@@ -12,6 +12,19 @@ typedef RemoteSubscriptionHosts = List<String> Function();
 /// replaces the built-in Tianji Cloud hosts.
 RemoteSubscriptionHosts? remoteSubscriptionHosts;
 
+/// Applies the remote configuration's host list, or clears it when the server
+/// sent none. The list is copied so later edits cannot change it underneath
+/// an in-flight failover.
+void applyRemoteSubscriptionHosts(List<String>? hosts) {
+  final cleaned = [
+    for (final host in hosts ?? const <String>[])
+      if (host.trim().isNotEmpty) host.trim(),
+  ];
+  remoteSubscriptionHosts = cleaned.isEmpty
+      ? null
+      : () => List<String>.unmodifiable(cleaned);
+}
+
 final _hostSwitches = <String, bool>{};
 
 void recordSubscriptionHostSwitch(String profileId, bool switched) {
@@ -53,6 +66,22 @@ int? parseProfileUpdateInterval(String? value) {
   final hours = int.tryParse(value?.trim() ?? '');
   if (hours == null || hours < 1 || hours > 48) return null;
   return hours;
+}
+
+/// Subscription response header first, then the remote configuration, then
+/// the local setting.
+Duration resolveSubscriptionUpdateInterval({
+  required Duration local,
+  int? headerHours,
+  int? remoteHours,
+}) {
+  if (headerHours != null && headerHours >= 1 && headerHours <= 48) {
+    return Duration(hours: headerHours);
+  }
+  if (remoteHours != null && remoteHours >= 1 && remoteHours <= 48) {
+    return Duration(hours: remoteHours);
+  }
+  return local;
 }
 
 bool shouldFailoverSubscriptionHost(Object error) {

@@ -225,6 +225,52 @@ class Preferences {
     }
   }
 
+  Future<String?> getRemoteConfigEnvelope() async =>
+      (await _store.value)?.getString(remoteConfigEnvelopeKey);
+
+  Future<void> saveRemoteConfigEnvelope(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(remoteConfigEnvelopeKey);
+    } else {
+      await store?.setString(remoteConfigEnvelopeKey, value);
+    }
+  }
+
+  Future<String?> getRemoteConfigEtag() async =>
+      (await _store.value)?.getString(remoteConfigEtagKey);
+
+  Future<void> saveRemoteConfigEtag(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(remoteConfigEtagKey);
+    } else {
+      await store?.setString(remoteConfigEtagKey, value);
+    }
+  }
+
+  Future<List<String>> getRemoteConfigDismissedNotices() async =>
+      (await _store.value)?.getStringList(remoteConfigDismissedNoticesKey) ??
+      const [];
+
+  Future<void> saveRemoteConfigDismissedNotices(List<String> ids) async {
+    await (await _store.value)?.setStringList(
+      remoteConfigDismissedNoticesKey,
+      ids,
+    );
+  }
+
+  Future<List<String>> getRemoteConfigSeenCriticalNotices() async =>
+      (await _store.value)?.getStringList(remoteConfigSeenCriticalNoticesKey) ??
+      const [];
+
+  Future<void> saveRemoteConfigSeenCriticalNotices(List<String> ids) async {
+    await (await _store.value)?.setStringList(
+      remoteConfigSeenCriticalNoticesKey,
+      ids,
+    );
+  }
+
   Future<String?> getTianjiNodesCache() async =>
       (await _store.value)?.getString('tianjiNodesCache');
 

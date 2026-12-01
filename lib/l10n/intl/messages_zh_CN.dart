@@ -2227,6 +2227,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "remote": MessageLookupByLibrary.simpleMessage("远程"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage("远程目标"),
     "remoteDnsResolve": MessageLookupByLibrary.simpleMessage("远程 DNS 解析"),
+    "remoteTelegramSupport": MessageLookupByLibrary.simpleMessage(
+      "Telegram 客服群",
+    ),
+    "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
+      "当前版本过旧，请更新后继续使用",
+    ),
+    "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage("需要更新"),
     "remove": MessageLookupByLibrary.simpleMessage("移除"),
     "rename": MessageLookupByLibrary.simpleMessage("重命名"),
     "renew": MessageLookupByLibrary.simpleMessage("续费"),

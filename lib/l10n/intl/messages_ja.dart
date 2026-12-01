@@ -2492,6 +2492,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "remote": MessageLookupByLibrary.simpleMessage("リモート"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage("リモート宛先"),
     "remoteDnsResolve": MessageLookupByLibrary.simpleMessage("リモート DNS 解決"),
+    "remoteTelegramSupport": MessageLookupByLibrary.simpleMessage(
+      "Telegram サポート",
+    ),
+    "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
+      "このバージョンは古すぎます。続行するにはアップデートしてください。",
+    ),
+    "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage(
+      "アップデートが必要です",
+    ),
     "remove": MessageLookupByLibrary.simpleMessage("削除"),
     "rename": MessageLookupByLibrary.simpleMessage("名前を変更"),
     "renew": MessageLookupByLibrary.simpleMessage("更新する"),

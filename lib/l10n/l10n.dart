@@ -14718,6 +14718,36 @@ class AppLocalizations {
     );
   }
 
+  /// `Update required`
+  String get remoteUpdateRequiredTitle {
+    return Intl.message(
+      'Update required',
+      name: 'remoteUpdateRequiredTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This version is too old. Please update to continue.`
+  String get remoteUpdateRequiredMessage {
+    return Intl.message(
+      'This version is too old. Please update to continue.',
+      name: 'remoteUpdateRequiredMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Telegram support`
+  String get remoteTelegramSupport {
+    return Intl.message(
+      'Telegram support',
+      name: 'remoteTelegramSupport',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Service`
   String get service {
     return Intl.message('Service', name: 'service', desc: '', args: []);

@@ -2459,6 +2459,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "remote": MessageLookupByLibrary.simpleMessage("원격"),
     "remoteDestination": MessageLookupByLibrary.simpleMessage("원격 목적지"),
     "remoteDnsResolve": MessageLookupByLibrary.simpleMessage("원격 DNS 확인"),
+    "remoteTelegramSupport": MessageLookupByLibrary.simpleMessage(
+      "Telegram 고객 지원",
+    ),
+    "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
+      "이 버전은 너무 오래되었습니다. 계속하려면 업데이트하세요.",
+    ),
+    "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage(
+      "업데이트 필요",
+    ),
     "remove": MessageLookupByLibrary.simpleMessage("제거"),
     "rename": MessageLookupByLibrary.simpleMessage("이름 변경"),
     "renew": MessageLookupByLibrary.simpleMessage("갱신"),

@@ -1,6 +1,7 @@
 import 'package:fl_clash/application.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/manager/manager.dart';
+import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +9,7 @@ const _leaf = SizedBox.shrink();
 
 Widget? _childOf(Widget widget) {
   return switch (widget) {
+    RemoteUpdateGuard(:final child) => child,
     AppEnvManager(:final child) => child,
     LocaleManager(:final child) => child,
     ThemeManager(:final child) => child,
@@ -57,6 +59,7 @@ Widget _stack({required bool isDesktop}) {
 void main() {
   test('the desktop manager stack nests in ownership order', () {
     expect(_chainFrom(_stack(isDesktop: true)), [
+      RemoteUpdateGuard,
       AppEnvManager,
       LocaleManager,
       ThemeManager,
@@ -73,6 +76,7 @@ void main() {
 
   test('the mobile manager stack nests in ownership order', () {
     expect(_chainFrom(_stack(isDesktop: false)), [
+      RemoteUpdateGuard,
       AppEnvManager,
       LocaleManager,
       ThemeManager,

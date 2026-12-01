@@ -191,7 +191,9 @@ class MacOSMenuBar extends ConsumerWidget {
         menus: [
           _item(
             strings.menuContactSupport,
-            () => dialogs.openUrl('mailto:$supportEmail'),
+            () => dialogs.openUrl(
+              'mailto:${ref.read(remoteSupportLinksProvider).email}',
+            ),
           ),
           _item(
             strings.diagnosticsTitle,

@@ -3060,6 +3060,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "remoteDnsResolve": MessageLookupByLibrary.simpleMessage(
       "Удалённое разрешение DNS",
     ),
+    "remoteTelegramSupport": MessageLookupByLibrary.simpleMessage(
+      "Поддержка в Telegram",
+    ),
+    "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
+      "Эта версия устарела. Обновите приложение, чтобы продолжить.",
+    ),
+    "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage(
+      "Требуется обновление",
+    ),
     "remove": MessageLookupByLibrary.simpleMessage("Убрать"),
     "rename": MessageLookupByLibrary.simpleMessage("Переименовать"),
     "renew": MessageLookupByLibrary.simpleMessage("Продлить"),

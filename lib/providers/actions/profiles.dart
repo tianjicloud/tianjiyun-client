@@ -116,13 +116,16 @@ class ProfilesAction extends _$ProfilesAction {
       profileId: profile.id.toString(),
       url: profile.url,
     );
-    if (resolved != null) {
-      final hours = await preferences.getSubscriptionUpdateIntervalHours(
-        profile.id.toString(),
-      );
-      if (hours != null) return Duration(hours: hours);
-    }
-    return profile.autoUpdateDuration;
+    if (resolved == null) return profile.autoUpdateDuration;
+    final headerHours = await preferences.getSubscriptionUpdateIntervalHours(
+      profile.id.toString(),
+    );
+    final remoteHours = ref.read(remoteConfigProvider)?.profileUpdateHours;
+    return resolveSubscriptionUpdateInterval(
+      local: profile.autoUpdateDuration,
+      headerHours: headerHours,
+      remoteHours: remoteHours,
+    );
   }
 
   void putProfile(Profile profile) {

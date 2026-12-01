@@ -3104,6 +3104,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "remoteDnsResolve": MessageLookupByLibrary.simpleMessage(
       "Resolución DNS remota",
     ),
+    "remoteTelegramSupport": MessageLookupByLibrary.simpleMessage(
+      "Soporte de Telegram",
+    ),
+    "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
+      "Esta versión es demasiado antigua. Actualiza para continuar.",
+    ),
+    "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage(
+      "Actualización necesaria",
+    ),
     "remove": MessageLookupByLibrary.simpleMessage("Quitar"),
     "rename": MessageLookupByLibrary.simpleMessage("Renombrar"),
     "renew": MessageLookupByLibrary.simpleMessage("Renovar"),
