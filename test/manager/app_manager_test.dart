@@ -340,7 +340,7 @@ void main() {
       final routes = {
         'lines': PageLabel.proxies,
         'outboundMode': PageLabel.tools,
-        'subscription': PageLabel.profiles,
+        'subscription': PageLabel.account,
         'residential': PageLabel.dashboard,
         'residentialRetry': PageLabel.dashboard,
       };
@@ -370,7 +370,7 @@ void main() {
       fakeApp: fakeApp,
       profile: businessProfile(),
     );
-    expect(container.read(currentPageLabelProvider), PageLabel.profiles);
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
   });
 
   testWidgets('expiry notification uses seven-day bounds and daily dedupe', (

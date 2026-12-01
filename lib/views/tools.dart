@@ -175,9 +175,6 @@ class _BusinessMobileTools extends ConsumerWidget {
     final l10n = context.appLocalizations;
     final entries = {for (final item in navigation) item.label: item};
     final requests = ref.watch(requestsProvider).list.length;
-    final accessList = ref.watch(
-      accessControlStateProvider.select((state) => state.currentList),
-    );
     final probes = ref.watch(serviceStatusProvider);
     final diagnosticTargets = [
       ServiceTarget.chatgpt,
@@ -194,6 +191,145 @@ class _BusinessMobileTools extends ConsumerWidget {
               ServiceProbeStatus.available,
         )
         .length;
+
+    Widget value(String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          text,
+          style: BusinessText.metaLabel(
+            context,
+          ).copyWith(color: BusinessPalette.secondary),
+        ),
+        const SizedBox(width: 6),
+        const DisclosureIndicator(),
+      ],
+    );
+
+    Widget icon(Glyph glyph) => DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.colorScheme.surfaceContainerHighest,
+        shape: AppShape.all(10),
+      ),
+      child: SizedBox(
+        width: 24,
+        height: 24,
+        child: Center(
+          child: GlyphIcon(
+            glyph,
+            size: MacOSMetrics.sidebarIconSize(context, fallback: 24),
+          ),
+        ),
+      ),
+    );
+
+    Widget nav(PageLabel label, {String? title, String? trailing}) {
+      final item = entries[label];
+      return ListItem.open(
+        leading: icon(item?.glyph ?? AppGlyphs.settings),
+        title: Text(title ?? label.label),
+        trailing: trailing == null ? null : value(trailing),
+        widget: item?.builder(context) ?? const SizedBox.shrink(),
+      );
+    }
+
+    return Scaffold(
+      title: l10n.tools,
+      body: ListView(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: context.sectionsTopPadding,
+          bottom: 20 + context.bottomInset,
+        ),
+        children: [
+          _BusinessMobileSection(
+            title: l10n.businessToolsBrowse,
+            items: [
+              nav(
+                PageLabel.requests,
+                title: l10n.businessToolsConnectionRequests,
+                trailing: l10n.businessToolsRequestCount(requests),
+              ),
+              ListItem.open(
+                leading: icon(AppGlyphs.target),
+                title: Text(l10n.diagnosticsTitle),
+                trailing: hasDiagnostics
+                    ? value(l10n.businessToolsPassedCount(passedDiagnostics))
+                    : null,
+                widget: const DiagnosticsView(),
+              ),
+              ListItem.open(
+                leading: icon(AppGlyphs.dns),
+                title: Text(l10n.businessSettingsDnsResources),
+                widget: _BusinessDnsResourcesPage(navigation: navigation),
+              ),
+              ListItem.open(
+                leading: icon(AppGlyphs.logs),
+                title: Text(l10n.businessToolsRuntimeLogs),
+                widget:
+                    entries[PageLabel.logs]?.builder(context) ??
+                    const SizedBox.shrink(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _BusinessMobileSettingsSections(
+            navigation: navigation,
+            developerMode: developerMode,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BusinessMobileSettingsView extends ConsumerWidget {
+  const BusinessMobileSettingsView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final developerMode = ref.watch(
+      appSettingProvider.select((state) => state.developerMode),
+    );
+    final navigation = ref
+        .watch(moreToolsSelectorStateProvider)
+        .navigationItems;
+    return BaseScaffold(
+      title: context.appLocalizations.settings,
+      body: ListView(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: context.sectionsTopPadding,
+          bottom: 20 + context.bottomInset,
+        ),
+        children: [
+          _BusinessMobileSettingsSections(
+            navigation: navigation,
+            developerMode: developerMode,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BusinessMobileSettingsSections extends ConsumerWidget {
+  const _BusinessMobileSettingsSections({
+    required this.navigation,
+    required this.developerMode,
+  });
+
+  final List<NavigationItem> navigation;
+  final bool developerMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final accessList = ref.watch(
+      accessControlStateProvider.select((state) => state.currentList),
+    );
     final themeMode = ref.watch(
       themeSettingProvider.select((state) => state.themeMode),
     );
@@ -242,16 +378,6 @@ class _BusinessMobileTools extends ConsumerWidget {
       ),
     );
 
-    Widget nav(PageLabel label, {String? title, String? trailing}) {
-      final item = entries[label];
-      return ListItem.open(
-        leading: icon(item?.glyph ?? AppGlyphs.settings),
-        title: Text(title ?? label.label),
-        trailing: trailing == null ? null : value(trailing),
-        widget: item?.builder(context) ?? const SizedBox.shrink(),
-      );
-    }
-
     Widget setting(
       String title,
       Glyph glyph,
@@ -264,130 +390,85 @@ class _BusinessMobileTools extends ConsumerWidget {
       widget: page,
     );
 
-    return Scaffold(
-      title: l10n.tools,
-      body: ListView(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: context.sectionsTopPadding,
-          bottom: 20 + context.bottomInset,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _BusinessMobileSection(
+          title: l10n.network,
+          items: [
+            if (defaultTargetPlatform == TargetPlatform.android)
+              ListItem(
+                leading: icon(AppGlyphs.vpn),
+                title: Text(l10n.alwaysOnVpn),
+                subtitle: Text(l10n.alwaysOnVpnDescription),
+                trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                onTap: () {
+                  final plugin = app;
+                  if (plugin != null) {
+                    unawaited(plugin.openVpnSettings().then<void>((_) {}));
+                  }
+                },
+              ),
+            ListItem.open(
+              leading: icon(AppGlyphs.appsList),
+              title: Text(l10n.businessToolsPerAppProxy),
+              trailing: accessList.isNotEmpty
+                  ? value(l10n.businessToolsApplicationCount(accessList.length))
+                  : null,
+              widget: const AccessView(),
+            ),
+            Ipv6Item(leading: icon(AppGlyphs.vpn)),
+            BypassPrivateRouteItem(
+              title: l10n.businessToolsLocalDirect,
+              leading: icon(AppGlyphs.wifi),
+            ),
+          ],
         ),
-        children: [
-          _BusinessMobileSection(
-            title: l10n.businessToolsBrowse,
-            items: [
-              nav(
-                PageLabel.requests,
-                title: l10n.businessToolsConnectionRequests,
-                trailing: l10n.businessToolsRequestCount(requests),
-              ),
-              ListItem.open(
-                leading: icon(AppGlyphs.target),
-                title: Text(l10n.diagnosticsTitle),
-                trailing: hasDiagnostics
-                    ? value(l10n.businessToolsPassedCount(passedDiagnostics))
-                    : null,
-                widget: const DiagnosticsView(),
-              ),
-              ListItem.open(
-                leading: icon(AppGlyphs.dns),
-                title: Text(l10n.businessSettingsDnsResources),
-                widget: _BusinessDnsResourcesPage(navigation: navigation),
-              ),
-              ListItem.open(
-                leading: icon(AppGlyphs.logs),
-                title: Text(l10n.businessToolsRuntimeLogs),
-                widget:
-                    entries[PageLabel.logs]?.builder(context) ??
-                    const SizedBox.shrink(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _BusinessMobileSection(
-            title: l10n.network,
-            items: [
-              if (defaultTargetPlatform == TargetPlatform.android)
-                ListItem(
-                  leading: icon(AppGlyphs.vpn),
-                  title: Text(l10n.alwaysOnVpn),
-                  subtitle: Text(l10n.alwaysOnVpnDescription),
-                  trailing: const GlyphIcon(AppGlyphs.chevronForward),
-                  onTap: () {
-                    final plugin = app;
-                    if (plugin != null) {
-                      unawaited(plugin.openVpnSettings().then<void>((_) {}));
-                    }
-                  },
+        const SizedBox(height: 14),
+        _BusinessMobileSection(
+          title: l10n.businessToolsGeneral,
+          items: [
+            setting(
+              l10n.businessToolsAppearance,
+              AppGlyphs.paintbrush,
+              const ThemeView(business: true),
+              trailing: themeLabel,
+            ),
+            setting(
+              l10n.language,
+              AppGlyphs.language,
+              const ThemeView(business: true),
+              trailing: localeLabel,
+            ),
+            setting(
+              l10n.backupAndRestore,
+              AppGlyphs.cloudSync,
+              const BackupAndRestore(),
+            ),
+            setting(
+              l10n.businessAdvancedNetworkSettings,
+              AppGlyphs.wrench,
+              _BusinessNetworkPage(navigation: navigation),
+            ),
+            setting(
+              l10n.about,
+              AppGlyphs.info,
+              const AboutView(business: true),
+            ),
+            if (developerMode)
+              setting(l10n.developerMode, AppGlyphs.cpu, const DeveloperView()),
+            if (system.hasHelperService)
+              setting(
+                l10n.systemService,
+                AppGlyphs.settings,
+                BaseScaffold(
+                  title: l10n.systemService,
+                  body: const SystemServiceView(),
                 ),
-              ListItem.open(
-                leading: icon(AppGlyphs.appsList),
-                title: Text(l10n.businessToolsPerAppProxy),
-                trailing: accessList.isNotEmpty
-                    ? value(
-                        l10n.businessToolsApplicationCount(accessList.length),
-                      )
-                    : null,
-                widget: const AccessView(),
               ),
-              Ipv6Item(leading: icon(AppGlyphs.vpn)),
-              BypassPrivateRouteItem(
-                title: l10n.businessToolsLocalDirect,
-                leading: icon(AppGlyphs.wifi),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _BusinessMobileSection(
-            title: l10n.businessToolsGeneral,
-            items: [
-              setting(
-                l10n.businessToolsAppearance,
-                AppGlyphs.paintbrush,
-                const ThemeView(business: true),
-                trailing: themeLabel,
-              ),
-              setting(
-                l10n.language,
-                AppGlyphs.language,
-                const ThemeView(business: true),
-                trailing: localeLabel,
-              ),
-              setting(
-                l10n.backupAndRestore,
-                AppGlyphs.cloudSync,
-                const BackupAndRestore(),
-              ),
-              setting(
-                l10n.businessAdvancedNetworkSettings,
-                AppGlyphs.wrench,
-                _BusinessNetworkPage(navigation: navigation),
-              ),
-              setting(
-                l10n.about,
-                AppGlyphs.info,
-                const AboutView(business: true),
-              ),
-              if (developerMode)
-                setting(
-                  l10n.developerMode,
-                  AppGlyphs.cpu,
-                  const DeveloperView(),
-                ),
-              if (system.hasHelperService)
-                setting(
-                  l10n.systemService,
-                  AppGlyphs.settings,
-                  BaseScaffold(
-                    title: l10n.systemService,
-                    body: const SystemServiceView(),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -401,6 +482,18 @@ class _BusinessDnsResourcesPage extends StatelessWidget {
   Widget build(BuildContext context) => BaseScaffold(
     title: context.appLocalizations.businessSettingsDnsResources,
     body: _DnsSettingsView(navigation: navigation),
+  );
+}
+
+class BusinessMobileDnsResourcesView extends ConsumerWidget {
+  const BusinessMobileDnsResourcesView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => BaseScaffold(
+    title: context.appLocalizations.businessSettingsDnsResources,
+    body: _DnsSettingsView(
+      navigation: ref.watch(moreToolsSelectorStateProvider).navigationItems,
+    ),
   );
 }
 
@@ -511,6 +604,12 @@ class _BusinessSettingsLayoutState
         l10n.businessSettingsNetworkAdvanced,
         'DNS',
         _DnsSettingsView(navigation: navigation),
+      ),
+      _SettingsEntry(
+        'resources',
+        l10n.businessSettingsNetworkAdvanced,
+        l10n.resources,
+        const ResourcesView(),
       ),
       _SettingsEntry(
         'rules',

@@ -106,23 +106,30 @@ class TjButton extends StatelessWidget {
       TjButtonSize.regular => TjText.bodyStrong(context),
       TjButtonSize.small => TjText.footnoteStrong(context),
     };
-    final row = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon case final icon?) ...[
-          IconTheme(
-            data: IconThemeData(size: 18, color: foreground),
-            child: icon,
-          ),
-          const SizedBox(width: TjSpace.xs),
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: style.copyWith(color: foreground),
+    );
+    final row = LayoutBuilder(
+      builder: (context, constraints) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon case final icon?) ...[
+            IconTheme(
+              data: IconThemeData(size: 18, color: foreground),
+              child: icon,
+            ),
+            const SizedBox(width: TjSpace.xs),
+          ],
+          if (constraints.maxWidth.isFinite)
+            Flexible(child: labelText)
+          else
+            labelText,
         ],
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style.copyWith(color: foreground),
-        ),
-      ],
+      ),
     );
     final content = Stack(
       alignment: Alignment.center,

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -337,9 +338,14 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         detailIsVerdict: true,
         onAction: globalIpv6.asData?.value == true && !tunActive
             ? () {
+                final account =
+                    isTianjiSubscriptionProfile(
+                      ref.read(currentProfileProvider),
+                    ) &&
+                    ref.read(isMobileViewProvider);
                 ref
                     .read(currentPageLabelProvider.notifier)
-                    .toPage(PageLabel.tools);
+                    .toPage(account ? PageLabel.account : PageLabel.tools);
                 Navigator.of(context).pop();
               }
             : null,

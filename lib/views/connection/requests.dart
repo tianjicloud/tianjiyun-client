@@ -10,6 +10,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -23,11 +24,13 @@ class RequestsView extends ConsumerStatefulWidget {
   final ScrollController? scrollController;
   final RequestFeed? initialFeed;
   final Future<List<TrackerInfo>> Function()? connectionsReader;
+  final bool embedded;
 
   const RequestsView({
     super.key,
     this.scrollController,
     this.initialFeed,
+    this.embedded = false,
     @visibleForTesting this.connectionsReader,
   });
 
@@ -127,6 +130,65 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       builder: (context, body) {
         final pinned = !ViewScope.isMobileOf(context);
         final businessMobile = isBusiness && !pinned;
+        final column = Column(
+          children: [
+            if (pinned)
+              _buildControls(
+                context,
+                horizontalInset: isBusiness
+                    ? MacOSMetrics.pageMargin(context, fallback: 28)
+                    : 16,
+              )
+            else if (businessMobile)
+              _buildBusinessMobileControls(context)
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                child: _buildMobileFeedSelector(context),
+              ),
+            if (pinned &&
+                isBusiness &&
+                MacOSStyle.of(context) &&
+                _feed == RequestFeed.live)
+              ValueListenableBuilder<TrackerInfosState>(
+                valueListenable: _live,
+                builder: (context, _, _) => _buildLiveSummary(context, 28),
+              ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: pinned && isBusiness && _feed == RequestFeed.live
+                      ? MacOSMetrics.pageMargin(context, fallback: 28)
+                      : 0,
+                  right: pinned && isBusiness && _feed == RequestFeed.live
+                      ? MacOSMetrics.pageMargin(context, fallback: 28)
+                      : 0,
+                  bottom: pinned && isBusiness && _feed == RequestFeed.live
+                      ? MacOSMetrics.pageMargin(context, fallback: 12)
+                      : 0,
+                ),
+                child: body!,
+              ),
+            ),
+            if (_feed == RequestFeed.live &&
+                (pinned || !isBusiness) &&
+                !(pinned && isBusiness && MacOSStyle.of(context)))
+              ValueListenableBuilder<TrackerInfosState>(
+                valueListenable: _live,
+                builder: (context, _, _) =>
+                    _buildLiveSummary(context, pinned && isBusiness ? 28 : 16),
+              ),
+          ],
+        );
+        if (widget.embedded) {
+          return FloatingBarScope(
+            inset: 0,
+            child: TopInsetScope(
+              inset: 0,
+              child: AppBarClearance(child: column),
+            ),
+          );
+        }
         return Scaffold(
           businessTitleInset: isBusiness,
           title: pinned || businessMobile ? null : _labelOf(_feed),
@@ -155,60 +217,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               : const [],
           iconActions: !pinned && !businessMobile ? _buildActions() : const [],
           menuItems: _filters.menuItems(context, pinned: pinned),
-          body: AppBarClearance(
-            child: Column(
-              children: [
-                if (pinned)
-                  _buildControls(
-                    context,
-                    horizontalInset: isBusiness
-                        ? MacOSMetrics.pageMargin(context, fallback: 28)
-                        : 16,
-                  )
-                else if (businessMobile)
-                  _buildBusinessMobileControls(context)
-                else
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                    child: _buildMobileFeedSelector(context),
-                  ),
-                if (pinned &&
-                    isBusiness &&
-                    MacOSStyle.of(context) &&
-                    _feed == RequestFeed.live)
-                  ValueListenableBuilder<TrackerInfosState>(
-                    valueListenable: _live,
-                    builder: (context, _, _) => _buildLiveSummary(context, 28),
-                  ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: pinned && isBusiness && _feed == RequestFeed.live
-                          ? MacOSMetrics.pageMargin(context, fallback: 28)
-                          : 0,
-                      right: pinned && isBusiness && _feed == RequestFeed.live
-                          ? MacOSMetrics.pageMargin(context, fallback: 28)
-                          : 0,
-                      bottom: pinned && isBusiness && _feed == RequestFeed.live
-                          ? MacOSMetrics.pageMargin(context, fallback: 12)
-                          : 0,
-                    ),
-                    child: body!,
-                  ),
-                ),
-                if (_feed == RequestFeed.live &&
-                    (pinned || !isBusiness) &&
-                    !(pinned && isBusiness && MacOSStyle.of(context)))
-                  ValueListenableBuilder<TrackerInfosState>(
-                    valueListenable: _live,
-                    builder: (context, _, _) => _buildLiveSummary(
-                      context,
-                      pinned && isBusiness ? 28 : 16,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          body: AppBarClearance(child: column),
         );
       },
     );
@@ -486,11 +495,15 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       upload += connection.uploadSpeed ?? 0;
     }
     final strings = context.appLocalizations;
-    final style = AppTextStyle.footnote
+    final scheme = context.colorScheme;
+    final labelStyle = AppTextStyle.footnote
+        .of(context)
+        .copyWith(color: scheme.onSurfaceVariant);
+    final valueStyle = AppTextStyle.footnote
         .of(context)
         .toTabular
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
-    double measure(String value) {
+        .copyWith(color: scheme.onSurface);
+    double measure(String value, TextStyle style) {
       final painter = TextPainter(
         text: TextSpan(text: value, style: style),
         textDirection: Directionality.of(context),
@@ -501,32 +514,36 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       return width;
     }
 
-    final countWidth = measure('99999');
-    final trafficWidth = [
-      '1023.9KB/s',
-      '1023.9MB/s',
-      '1023.9GB/s',
-    ].map(measure).reduce((left, right) => left > right ? left : right);
-    Widget label(String key, String value) => Flexible(
-      child: Text(
-        key: ValueKey(key),
-        value,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      ),
-    );
-    Widget slot(String key, String value, double width) => SizedBox(
-      key: ValueKey(key),
-      width: width,
-      child: Text(
-        value,
-        maxLines: 1,
-        textAlign: TextAlign.end,
-        overflow: TextOverflow.fade,
-        softWrap: false,
-        style: style,
-      ),
+    final countWidth = measure('99999', valueStyle);
+    final trafficWidth = ['1023.9KB/s', '1023.9MB/s', '1023.9GB/s']
+        .map((value) => measure(value, valueStyle))
+        .reduce((left, right) => left > right ? left : right);
+    Widget group(
+      String labelKey,
+      String labelText,
+      String valueKey,
+      String value,
+      double width,
+    ) => Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(labelText, key: ValueKey(labelKey), style: labelStyle),
+        const SizedBox(width: 6),
+        SizedBox(
+          key: ValueKey(valueKey),
+          width: width,
+          child: Text(
+            value,
+            maxLines: 1,
+            textAlign: TextAlign.start,
+            overflow: TextOverflow.fade,
+            softWrap: false,
+            style: valueStyle,
+          ),
+        ),
+      ],
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -537,21 +554,28 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Row(
+        child: Wrap(
           key: const ValueKey('requestsLiveSummary'),
-          mainAxisSize: MainAxisSize.max,
-          spacing: 0,
+          spacing: 24,
+          runSpacing: 6,
           children: [
-            label('requestsSummaryConnectionsLabel', strings.connections),
-            slot('requestsSummaryCount', '${connections.length}', countWidth),
-            label('requestsSummaryDownloadLabel', strings.download),
-            slot(
+            group(
+              'requestsSummaryConnectionsLabel',
+              strings.connections,
+              'requestsSummaryCount',
+              '${connections.length}',
+              countWidth,
+            ),
+            group(
+              'requestsSummaryDownloadLabel',
+              strings.download,
               'requestsSummaryDownload',
               '${trackerTrafficText(download)}/s',
               trafficWidth,
             ),
-            label('requestsSummaryUploadLabel', strings.upload),
-            slot(
+            group(
+              'requestsSummaryUploadLabel',
+              strings.upload,
               'requestsSummaryUpload',
               '${trackerTrafficText(upload)}/s',
               trafficWidth,
@@ -577,6 +601,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         scrollController: widget.scrollController,
         connectionsReader: widget.connectionsReader,
         isBusiness: isBusiness,
+        embedded: widget.embedded,
       ),
     };
   }
@@ -802,6 +827,7 @@ class _LiveFeed extends ConsumerStatefulWidget {
   final ScrollController? scrollController;
   final Future<List<TrackerInfo>> Function()? connectionsReader;
   final bool isBusiness;
+  final bool embedded;
 
   const _LiveFeed({
     super.key,
@@ -810,6 +836,7 @@ class _LiveFeed extends ConsumerStatefulWidget {
     required this.scrollController,
     required this.connectionsReader,
     required this.isBusiness,
+    required this.embedded,
   });
 
   @override
@@ -928,15 +955,25 @@ class _LiveFeedState extends ConsumerState<_LiveFeed>
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
+    final connected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     return ValueListenableBuilder<TrackerInfosState>(
       valueListenable: widget.listController,
       builder: (context, state, _) {
         final connections = widget.filters.apply(state.list);
+        final searching = state.isSearching || widget.filters.isFiltering;
+        if (widget.embedded && _loaded && connections.isEmpty && !searching) {
+          return TjEmpty(
+            message: connected
+                ? appLocalizations.nullTip(appLocalizations.connections)
+                : appLocalizations.businessActivityConnectionsEmpty,
+            glyph: AppGlyphs.connections,
+          );
+        }
         return NullStatusSwitcher(
           isLoading: !_loaded,
           loadingStatus: const Center(child: ActivityIndicator.page()),
           isEmpty: connections.isEmpty,
-          isSearching: state.isSearching || widget.filters.isFiltering,
+          isSearching: searching,
           nullStatus: NullStatus(
             label: appLocalizations.nullTip(appLocalizations.connections),
             illustration: NullStatusIllustration.connections,

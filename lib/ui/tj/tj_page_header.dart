@@ -16,8 +16,10 @@ class TjPageHeader extends StatelessWidget {
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
     final gutter = TjSpace.pageGutter(context);
+    // Lines the title up with the title a page's own bar would draw.
+    final top = context.appBarInset - 51;
     return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, TjSpace.xs, gutter, TjSpace.xs),
+      padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
       child: Row(
         children: [
           if (canPop) ...[

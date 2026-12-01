@@ -11,7 +11,13 @@ PageLabel? notificationRoutePage(String route) => switch (route) {
 PageLabel? businessNotificationRoutePage(
   String route, {
   required bool business,
-}) => business ? notificationRoutePage(route) : null;
+}) {
+  if (!business) return null;
+  return switch (route) {
+    'subscription' => PageLabel.account,
+    _ => notificationRoutePage(route),
+  };
+}
 
 class ResidentialFailureTracker {
   String? _exit;

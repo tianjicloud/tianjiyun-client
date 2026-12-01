@@ -15087,6 +15087,108 @@ class AppLocalizations {
       args: [count],
     );
   }
+
+  /// `Me`
+  String get businessMine {
+    return Intl.message('Me', name: 'businessMine', desc: '', args: []);
+  }
+
+  /// `Account`
+  String get businessAccount {
+    return Intl.message('Account', name: 'businessAccount', desc: '', args: []);
+  }
+
+  /// `Activity`
+  String get businessActivity {
+    return Intl.message(
+      'Activity',
+      name: 'businessActivity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active`
+  String get businessStatusActive {
+    return Intl.message(
+      'Active',
+      name: 'businessStatusActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expiring soon`
+  String get businessStatusExpiringSoon {
+    return Intl.message(
+      'Expiring soon',
+      name: 'businessStatusExpiringSoon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No subscription imported yet`
+  String get businessNoSubscription {
+    return Intl.message(
+      'No subscription imported yet',
+      name: 'businessNoSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 configuration} other{{count} configurations}}`
+  String businessConfigCount(int count) {
+    return Intl.plural(
+      count,
+      one: '1 configuration',
+      other: '$count configurations',
+      name: 'businessConfigCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Remaining`
+  String get businessRemainingLabel {
+    return Intl.message(
+      'Remaining',
+      name: 'businessRemainingLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expiry date`
+  String get businessExpiryDateLabel {
+    return Intl.message(
+      'Expiry date',
+      name: 'businessExpiryDateLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Total {quota}`
+  String businessTrafficTotal(String quota) {
+    return Intl.message(
+      'Total $quota',
+      name: 'businessTrafficTotal',
+      desc: '',
+      args: [quota],
+    );
+  }
+
+  /// `Live connections will appear here after you connect.`
+  String get businessActivityConnectionsEmpty {
+    return Intl.message(
+      'Live connections will appear here after you connect.',
+      name: 'businessActivityConnectionsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

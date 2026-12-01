@@ -37,6 +37,8 @@ String _navigationLabel(
     PageLabel.resources => l10n.resources,
     PageLabel.dns => l10n.dnsResourcesDesktop,
     PageLabel.residential => l10n.residentialTitle,
+    PageLabel.account => mobile ? l10n.businessMine : l10n.businessAccount,
+    PageLabel.activity => l10n.businessActivity,
   };
 }
 

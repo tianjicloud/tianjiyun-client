@@ -1,4 +1,6 @@
 export 'about.dart';
+export 'account/account_view.dart';
+export 'activity/activity_view.dart';
 export 'access.dart';
 export 'backup_and_restore.dart';
 export 'connection/requests.dart';

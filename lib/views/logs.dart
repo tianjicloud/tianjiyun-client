@@ -44,7 +44,9 @@ class LogListController extends ValueNotifier<LogsState> {
 }
 
 class LogsView extends ConsumerStatefulWidget {
-  const LogsView({super.key});
+  const LogsView({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<LogsView> createState() => _LogsViewState();
@@ -129,6 +131,9 @@ class _LogsViewState extends ConsumerState<LogsView>
       listenable: Listenable.merge([_filters, _filters.options]),
       child: body,
       builder: (context, body) {
+        if (widget.embedded) {
+          return TopInsetScope(inset: 0, child: body!);
+        }
         final pinned = !ViewScope.isMobileOf(context);
         return Scaffold(
           businessTitleInset: true,

@@ -32,6 +32,17 @@ NavigationItemsState navigationItemsState(Ref ref) {
   );
 }
 
+final activityTabProvider = NotifierProvider<ActivityTabNotifier, ActivityTab>(
+  ActivityTabNotifier.new,
+);
+
+class ActivityTabNotifier extends Notifier<ActivityTab> {
+  @override
+  ActivityTab build() => ActivityTab.connections;
+
+  void select(ActivityTab tab) => state = tab;
+}
+
 @riverpod
 NavigationItemsState currentNavigationItemsState(Ref ref) {
   final viewWidth = ref.watch(viewWidthProvider);
@@ -39,24 +50,26 @@ NavigationItemsState currentNavigationItemsState(Ref ref) {
   final isBusiness = isTianjiSubscriptionProfile(
     ref.watch(currentProfileProvider),
   );
-  if (viewWidth > maxMobileWidth && isBusiness) {
-    final businessDestinations = {
-      PageLabel.dashboard,
-      PageLabel.proxies,
-      PageLabel.profiles,
-      PageLabel.residential,
-      PageLabel.requests,
-      PageLabel.dns,
-      PageLabel.logs,
-      PageLabel.tools,
+  final isMobile = viewWidth <= maxMobileWidth;
+  if (isBusiness) {
+    final byLabel = {
+      for (final item in navigationItemsState.value) item.label: item,
     };
+    final order = isMobile
+        ? const [PageLabel.dashboard, PageLabel.proxies, PageLabel.account]
+        : const [
+            PageLabel.dashboard,
+            PageLabel.proxies,
+            PageLabel.residential,
+            PageLabel.account,
+            PageLabel.activity,
+            PageLabel.tools,
+          ];
     return NavigationItemsState(
-      value: navigationItemsState.value
-          .where((item) => businessDestinations.contains(item.label))
-          .toList(),
+      value: [for (final label in order) ?byLabel[label]],
     );
   }
-  final navigationItemMode = switch (viewWidth <= maxMobileWidth) {
+  final navigationItemMode = switch (isMobile) {
     true => NavigationItemMode.mobile,
     false => NavigationItemMode.desktop,
   };

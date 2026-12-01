@@ -1853,5 +1853,18 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "businessMine": "Me",
+  "businessAccount": "Account",
+  "businessActivity": "Activity",
+  "businessStatusActive": "Active",
+  "businessStatusExpiringSoon": "Expiring soon",
+  "businessNoSubscription": "No subscription imported yet",
+  "businessConfigCount": "{count, plural, =1{1 configuration} other{{count} configurations}}",
+  "businessRemainingLabel": "Remaining",
+  "businessExpiryDateLabel": "Expiry date",
+  "businessTrafficTotal": "Total {quota}",
+  "businessActivityConnectionsEmpty": "Live connections will appear here after you connect.",
+  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
 }

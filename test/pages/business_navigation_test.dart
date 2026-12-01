@@ -49,6 +49,21 @@ List<NavigationItem> _items() => [
     label: PageLabel.requests,
     builder: (_) => const Text('request route'),
   ),
+  NavigationItem(
+    glyph: AppGlyphs.account,
+    label: PageLabel.account,
+    builder: (_) => const Text('account route'),
+  ),
+  NavigationItem(
+    glyph: AppGlyphs.logs,
+    label: PageLabel.activity,
+    builder: (_) => const Text('activity route'),
+  ),
+  NavigationItem(
+    glyph: AppGlyphs.tools,
+    label: PageLabel.tools,
+    builder: (_) => const Text('tools route'),
+  ),
 ];
 
 ProviderContainer _container(Profile profile) {
@@ -103,6 +118,29 @@ void main() {
     expect(find.textContaining('25% used'), findsOneWidget);
     expect(find.textContaining('days'), findsOneWidget);
     expect(find.text('Orders'), findsNothing);
+
+    for (final label in [
+      'Dashboard',
+      'Lines',
+      'Account',
+      'Activity',
+      'Settings',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    final labelTops = [
+      for (final label in [
+        'Dashboard',
+        'Lines',
+        'Account',
+        'Activity',
+        'Settings',
+      ])
+        tester.getTopLeft(find.text(label)).dy,
+    ];
+    for (var index = 1; index < labelTops.length; index++) {
+      expect(labelTops[index], greaterThan(labelTops[index - 1]));
+    }
 
     final sidebarRow = find.byKey(const ValueKey('business-sidebar-dashboard'));
     final rowCenter = tester.getRect(sidebarRow).center.dy;
@@ -268,6 +306,12 @@ void main() {
     expect(BottomInsetScope.of(insetContext), 72);
     expect(find.text('Orders'), findsNothing);
     expect(find.text('Tianji Plan'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Lines'), findsOneWidget);
+    expect(find.text('Me'), findsOneWidget);
+    expect(find.text('Activity'), findsNothing);
+    expect(find.text('Account'), findsNothing);
+    expect(find.text('Settings'), findsNothing);
 
     final contentRect = tester.getRect(
       find.byKey(const ValueKey('bottom-content')),

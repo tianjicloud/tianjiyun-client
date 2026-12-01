@@ -1853,5 +1853,18 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "businessMine": "我的",
+  "businessAccount": "账户",
+  "businessActivity": "活动",
+  "businessStatusActive": "生效中",
+  "businessStatusExpiringSoon": "即将到期",
+  "businessNoSubscription": "还没有导入订阅",
+  "businessConfigCount": "{count} 个配置",
+  "businessRemainingLabel": "剩余",
+  "businessExpiryDateLabel": "到期日期",
+  "businessTrafficTotal": "共 {quota}",
+  "businessActivityConnectionsEmpty": "连接后这里会显示实时连接",
+  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
 }

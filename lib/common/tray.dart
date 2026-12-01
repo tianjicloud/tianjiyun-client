@@ -439,8 +439,10 @@ class AppTray implements TrayPort {
       menu.add(
         TrayMenuAction(
           label: l10n.diagnosticsTitle,
-          onSelected: () =>
-              read(currentPageLabelProvider.notifier).toPage(PageLabel.logs),
+          onSelected: () {
+            read(activityTabProvider.notifier).select(ActivityTab.logs);
+            read(currentPageLabelProvider.notifier).toPage(PageLabel.activity);
+          },
         ),
       );
       menu.add(

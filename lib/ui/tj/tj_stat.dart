@@ -10,6 +10,7 @@ class TjStat extends StatelessWidget {
     required this.label,
     required this.value,
     this.unit,
+    this.footnote,
     this.valueColor,
     this.size = TjStatSize.regular,
     this.minWidth,
@@ -18,6 +19,7 @@ class TjStat extends StatelessWidget {
   final String label;
   final String value;
   final String? unit;
+  final String? footnote;
   final Color? valueColor;
   final TjStatSize size;
   final double? minWidth;
@@ -42,23 +44,42 @@ class TjStat extends StatelessWidget {
         const SizedBox(height: TjSpace.xxs),
         ConstrainedBox(
           constraints: BoxConstraints(minWidth: minWidth ?? 0),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final valueText = Text(
                 value,
                 maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
                 style: TjText.number(valueStyle).copyWith(color: color),
-              ),
-              if (unit case final unit?) ...[
-                const SizedBox(width: 2),
-                Text(unit, style: TjText.footnote(context)),
-              ],
-            ],
+              );
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  if (constraints.maxWidth.isFinite)
+                    Flexible(child: valueText)
+                  else
+                    valueText,
+                  if (unit case final unit?) ...[
+                    const SizedBox(width: 2),
+                    Text(unit, style: TjText.footnote(context)),
+                  ],
+                ],
+              );
+            },
           ),
         ),
+        if (footnote case final footnote?) ...[
+          const SizedBox(height: TjSpace.xxs),
+          Text(
+            footnote,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TjText.footnote(context),
+          ),
+        ],
       ],
     );
   }

@@ -17,6 +17,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -499,4 +500,26 @@ void main() {
       );
     },
   );
+
+  test('a business subscription opens the account page after import', () async {
+    final business = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        currentProfileProvider.overrideWithValue(
+          Profile.normal(
+            url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+          ),
+        ),
+      ],
+    );
+    addTearDown(business.dispose);
+    globalState.container = business;
+
+    await business
+        .read(profilesActionProvider.notifier)
+        .addProfilesFromLinks(const []);
+
+    expect(business.read(currentPageLabelProvider), PageLabel.account);
+  });
 }

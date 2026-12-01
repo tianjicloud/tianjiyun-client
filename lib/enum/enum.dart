@@ -553,7 +553,11 @@ enum PageLabel {
   resources,
   dns,
   residential,
+  account,
+  activity,
 }
+
+enum ActivityTab { connections, logs, dns }
 
 enum RuleAction {
   DOMAIN('DOMAIN'),

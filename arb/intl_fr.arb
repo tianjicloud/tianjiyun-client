@@ -1853,5 +1853,18 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "businessMine": "Moi",
+  "businessAccount": "Compte",
+  "businessActivity": "Activité",
+  "businessStatusActive": "Actif",
+  "businessStatusExpiringSoon": "Expire bientôt",
+  "businessNoSubscription": "Aucun abonnement importé",
+  "businessConfigCount": "{count, plural, =1{1 configuration} other{{count} configurations}}",
+  "businessRemainingLabel": "Restant",
+  "businessExpiryDateLabel": "Date d'expiration",
+  "businessTrafficTotal": "Total {quota}",
+  "businessActivityConnectionsEmpty": "Les connexions en temps réel apparaîtront ici après la connexion.",
+  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
 }

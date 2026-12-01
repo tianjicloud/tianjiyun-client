@@ -16,6 +16,14 @@ void main() {
         businessNotificationRoutePage('lines', business: true),
         PageLabel.proxies,
       );
+      expect(
+        businessNotificationRoutePage('subscription', business: true),
+        PageLabel.account,
+      );
+      expect(
+        businessNotificationRoutePage('subscription', business: false),
+        isNull,
+      );
     });
   });
 

@@ -1853,5 +1853,18 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "businessMine": "マイ",
+  "businessAccount": "アカウント",
+  "businessActivity": "アクティビティ",
+  "businessStatusActive": "有効",
+  "businessStatusExpiringSoon": "まもなく期限切れ",
+  "businessNoSubscription": "サブスクリプションがまだインポートされていません",
+  "businessConfigCount": "{count} 個の設定",
+  "businessRemainingLabel": "残り",
+  "businessExpiryDateLabel": "有効期限",
+  "businessTrafficTotal": "合計 {quota}",
+  "businessActivityConnectionsEmpty": "接続するとここにリアルタイムの接続が表示されます",
+  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
 }

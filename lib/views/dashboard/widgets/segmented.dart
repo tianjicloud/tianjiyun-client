@@ -24,6 +24,7 @@ class BusinessSegmented<T> extends StatelessWidget {
     this.height = 38,
     this.expand = false,
     this.mobile = false,
+    this.segmentPadding,
   });
 
   final List<BusinessSegment<T>> items;
@@ -32,6 +33,7 @@ class BusinessSegmented<T> extends StatelessWidget {
   final double height;
   final bool expand;
   final bool mobile;
+  final double? segmentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +85,9 @@ class BusinessSegmented<T> extends StatelessWidget {
       onTap: onSelected == null ? null : () => onSelected!(item.value),
       child: Container(
         height: controlHeight,
-        padding: EdgeInsets.symmetric(horizontal: mobile ? 7 : 9),
+        padding: EdgeInsets.symmetric(
+          horizontal: segmentPadding ?? (mobile ? 7 : 9),
+        ),
         decoration: ShapeDecoration(
           color: isSelected ? context.colorScheme.surface : null,
           shape: AppShape.full,

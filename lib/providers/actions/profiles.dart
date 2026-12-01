@@ -444,7 +444,12 @@ class ProfilesAction extends _$ProfilesAction {
     if (globalState.navigatorKey.currentState?.canPop() ?? false) {
       globalState.navigatorKey.currentState?.popUntil((route) => route.isFirst);
     }
-    ref.read(currentPageLabelProvider.notifier).value = PageLabel.profiles;
+    final business = isTianjiSubscriptionProfile(
+      ref.read(currentProfileProvider),
+    );
+    ref.read(currentPageLabelProvider.notifier).value = business
+        ? PageLabel.account
+        : PageLabel.profiles;
   }
 
   Future<String?> addProfileFromLink(

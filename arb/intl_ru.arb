@@ -1853,5 +1853,18 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "businessMine": "Я",
+  "businessAccount": "Аккаунт",
+  "businessActivity": "Активность",
+  "businessStatusActive": "Активна",
+  "businessStatusExpiringSoon": "Скоро истекает",
+  "businessNoSubscription": "Подписка ещё не импортирована",
+  "businessConfigCount": "{count, plural, =1{1 конфигурация} few{{count} конфигурации} other{{count} конфигураций}}",
+  "businessRemainingLabel": "Осталось",
+  "businessExpiryDateLabel": "Дата истечения",
+  "businessTrafficTotal": "Всего {quota}",
+  "businessActivityConnectionsEmpty": "После подключения здесь появятся подключения в реальном времени.",
+  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
 }

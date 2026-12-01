@@ -1,7 +1,7 @@
 import 'package:fl_clash/common/fixed.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
@@ -189,8 +189,27 @@ void main() {
     });
 
     test('toProfiles changes page', () {
-      container.read(currentPageLabelProvider.notifier).toProfiles();
-      expect(container.read(currentPageLabelProvider), PageLabel.profiles);
+      final personal = ProviderContainer(
+        overrides: [currentProfileProvider.overrideWithValue(null)],
+      );
+      addTearDown(personal.dispose);
+      personal.read(currentPageLabelProvider.notifier).toProfiles();
+      expect(personal.read(currentPageLabelProvider), PageLabel.profiles);
+    });
+
+    test('toProfiles lands on account for a business subscription', () {
+      final business = ProviderContainer(
+        overrides: [
+          currentProfileProvider.overrideWithValue(
+            Profile.normal(
+              url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+            ),
+          ),
+        ],
+      );
+      addTearDown(business.dispose);
+      business.read(currentPageLabelProvider.notifier).toProfiles();
+      expect(business.read(currentPageLabelProvider), PageLabel.account);
     });
   });
 

@@ -25,10 +25,17 @@ class TjSectionDivider extends StatelessWidget {
 }
 
 class TjSection extends StatelessWidget {
-  const TjSection({super.key, this.title, this.footer, required this.children});
+  const TjSection({
+    super.key,
+    this.title,
+    this.footer,
+    this.first = false,
+    required this.children,
+  });
 
   final String? title;
   final String? footer;
+  final bool first;
   final List<Widget> children;
 
   static double _textStartOf(Widget child) =>
@@ -79,15 +86,20 @@ class TjSection extends StatelessWidget {
           ),
         if (children.isNotEmpty)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: level.colorOf(scheme),
-                shape: TjRadius.cardShape,
-              ),
-              child: SurfaceScope(
-                level: level,
-                child: Column(children: _rows()),
+            padding: EdgeInsetsDirectional.only(
+              top: title == null && !first ? TjSpace.xl : 0,
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: level.colorOf(scheme),
+                  shape: TjRadius.cardShape,
+                ),
+                child: SurfaceScope(
+                  level: level,
+                  child: Column(children: _rows()),
+                ),
               ),
             ),
           ),
