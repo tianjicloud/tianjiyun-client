@@ -448,6 +448,16 @@ class GeneralView extends ConsumerWidget {
                 onChanged: (value) =>
                     ref.read(healthServiceProvider.notifier).setEnabled(value),
               ),
+              ListItem.toggle(
+                title: Text(l10n.autoSwitchNotice),
+                subtitle: Text(l10n.autoSwitchNoticeDescription),
+                value: ref.watch(
+                  appSettingProvider.select((state) => state.autoSwitchNotice),
+                ),
+                onChanged: (value) => ref
+                    .read(appSettingProvider.notifier)
+                    .update((state) => state.copyWith(autoSwitchNotice: value)),
+              ),
             ],
           ),
           SizedBox(height: MacOSMetrics.cardGap(context, fallback: 0)),

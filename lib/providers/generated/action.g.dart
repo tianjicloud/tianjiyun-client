@@ -323,7 +323,7 @@ final class CoreActionProvider extends $NotifierProvider<CoreAction, void> {
   }
 }
 
-String _$coreActionHash() => r'8cc7314b3497b92fa16697adcb84b80c3f38a3b5';
+String _$coreActionHash() => r'cc48a51d42752ed408c2a6da18bde253ad72be7b';
 
 abstract class _$CoreAction extends $Notifier<void> {
   void build();
@@ -528,7 +528,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'36239b46ad721b45bf5def0357ff1f73ae2c2872';
+String _$proxiesActionHash() => r'883b4bb947678bd2a33b526b12dcae3708e624ce';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -580,7 +580,7 @@ final class ProfilesActionProvider
   }
 }
 
-String _$profilesActionHash() => r'd92f469a3eba28bc144ee47ef0143c678e670dff';
+String _$profilesActionHash() => r'9e810b4f449685633fd3adb8456e62b9a52ca931';
 
 abstract class _$ProfilesAction extends $Notifier<void> {
   void build();

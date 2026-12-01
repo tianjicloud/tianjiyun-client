@@ -16,6 +16,7 @@ import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/auto_switch.dart';
 import 'package:fl_clash/providers/core_startup_error.dart';
 import 'package:fl_clash/providers/remote_config.dart';
 import 'package:fl_clash/providers/selection_check.dart';
@@ -87,7 +88,6 @@ class HealthService extends Notifier<HealthServiceState> {
   bool _initialized = false;
   final _ready = Completer<void>();
   late DateTime _lastSelectedSample;
-  final _previousPicks = <String, String>{};
   ExitCheckResult? _lastExit;
   DateTime? _crashAttemptAt;
   final _handledRequests = HandledLogRequests();
@@ -109,8 +109,21 @@ class HealthService extends Notifier<HealthServiceState> {
     );
     final sink = _HealthSink(this);
     healthTelemetry = sink;
+    final autoSwitchSubscription = ref.watch(autoSwitchEventsProvider).listen((
+      event,
+    ) {
+      if (_collecting) {
+        _collector.autoSwitch(
+          group: event.group,
+          from: event.from,
+          to: event.to,
+          at: _now.millisecondsSinceEpoch ~/ 1000,
+        );
+      }
+    });
     ref.onDispose(() {
       _timer?.cancel();
+      unawaited(autoSwitchSubscription.cancel());
       if (identical(healthTelemetry, sink)) {
         clearHealthTelemetry();
       }
@@ -174,7 +187,6 @@ class HealthService extends Notifier<HealthServiceState> {
       _timer?.cancel();
       _timer = null;
       _collector.reset(now: _now, duration: _windowDuration(null));
-      _previousPicks.clear();
       _lastSelectedSample = _now;
       await _reporter.clear();
       return;
@@ -197,7 +209,6 @@ class HealthService extends Notifier<HealthServiceState> {
       _collector.setDuration(window);
       final now = _now;
       _sampleSelected(now);
-      _detectAutoSwitches();
       final session = await _session();
       final target = session == null
           ? null
@@ -238,31 +249,6 @@ class HealthService extends Notifier<HealthServiceState> {
       final name = group.realNow;
       if (name.isEmpty || !seen.add(name)) continue;
       _collector.selectedSeconds(name, elapsed);
-    }
-  }
-
-  void _detectAutoSwitches() {
-    final profile = ref.read(currentProfileProvider);
-    if (_tianjiProfile(profile) == null) return;
-    final groups = ref.read(groupsProvider);
-    final at = _now.millisecondsSinceEpoch ~/ 1000;
-    for (final group in groups) {
-      if (group.type != GroupType.URLTest && group.type != GroupType.Fallback) {
-        continue;
-      }
-      final current = group.realNow;
-      if (current.isEmpty) continue;
-      final previous = _previousPicks[group.name];
-      _previousPicks[group.name] = current;
-      if (previous == null || previous == current) continue;
-      final manual = profile?.overrides.manualSelections[group.name];
-      if (manual != null && manual.node == current) continue;
-      _collector.autoSwitch(
-        group: group.name,
-        from: previous,
-        to: current,
-        at: at,
-      );
     }
   }
 

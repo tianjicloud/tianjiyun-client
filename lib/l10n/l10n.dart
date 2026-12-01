@@ -14298,6 +14298,86 @@ class AppLocalizations {
     );
   }
 
+  /// `Line switch alerts`
+  String get autoSwitchNotice {
+    return Intl.message(
+      'Line switch alerts',
+      name: 'autoSwitchNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show a light tip when an automatic group switches lines.`
+  String get autoSwitchNoticeDescription {
+    return Intl.message(
+      'Show a light tip when an automatic group switches lines.',
+      name: 'autoSwitchNoticeDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switched to {node}`
+  String autoSwitchNoticeTitle(String node) {
+    return Intl.message(
+      'Switched to $node',
+      name: 'autoSwitchNoticeTitle',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} is temporarily unavailable`
+  String autoSwitchNoticeBody(String node) {
+    return Intl.message(
+      '$node is temporarily unavailable',
+      name: 'autoSwitchNoticeBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} timed out`
+  String autoSwitchNoticeTimeoutBody(String node) {
+    return Intl.message(
+      '$node timed out',
+      name: 'autoSwitchNoticeTimeoutBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} connection failed`
+  String autoSwitchNoticeFailedBody(String node) {
+    return Intl.message(
+      '$node connection failed',
+      name: 'autoSwitchNoticeFailedBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `Current line {node} is unavailable`
+  String lineUnavailableNotice(String node) {
+    return Intl.message(
+      'Current line $node is unavailable',
+      name: 'lineUnavailableNotice',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `Switch line`
+  String get lineUnavailableAction {
+    return Intl.message(
+      'Switch line',
+      name: 'lineUnavailableAction',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `checked`
   String get businessDetectedAt {
     return Intl.message(
