@@ -379,7 +379,10 @@ class _BusinessMobileTools extends ConsumerWidget {
                 setting(
                   l10n.systemService,
                   AppGlyphs.settings,
-                  const SystemServiceView(),
+                  BaseScaffold(
+                    title: l10n.systemService,
+                    body: const SystemServiceView(),
+                  ),
                 ),
             ],
           ),
@@ -824,7 +827,10 @@ class _RuleSettingsView extends ConsumerWidget {
           items: [
             _BusinessManageRow(
               title: l10n.general,
-              page: const GeneralOverridesView(),
+              page: BaseScaffold(
+                title: l10n.general,
+                body: const GeneralOverridesView(),
+              ),
             ),
           ],
         ),
@@ -1035,7 +1041,10 @@ class _NetworkSettingsView extends ConsumerWidget {
             _BusinessManageRow(
               title: 'IPv6',
               subtitle: l10n.ipv6Desc,
-              page: const GeneralOverridesView(),
+              page: const BaseScaffold(
+                title: 'IPv6',
+                body: GeneralOverridesView(),
+              ),
             ),
             ConfigToggleItem(
               title: (l) => l.findProcessMode,
@@ -1226,7 +1235,10 @@ class _BusinessMobileNetworkSettings extends ConsumerWidget {
             l10n.businessNetworkStack,
             l10n.businessStackModeDescription,
             stackLabel,
-            const _TunSettingsView(),
+            BaseScaffold(
+              title: l10n.businessNetworkStack,
+              body: const _TunSettingsView(),
+            ),
           ),
           toggle(
             l10n.dnsHijacking,
@@ -1253,7 +1265,10 @@ class _BusinessMobileNetworkSettings extends ConsumerWidget {
             l10n.businessMoreVpnSettings,
             l10n.businessMoreVpnDescription,
             '',
-            const _TunSettingsView(),
+            BaseScaffold(
+              title: l10n.businessMoreVpnSettings,
+              body: const _TunSettingsView(),
+            ),
           ),
         ]),
         section(l10n.businessDnsAndSniffing, [
@@ -1283,27 +1298,39 @@ class _BusinessMobileNetworkSettings extends ConsumerWidget {
             l10n.businessOnDemandConnection,
             l10n.excludeSsidsDesc,
             l10n.businessWifiRulesCount(wifiRules.length),
-            const OnDemandView(business: true),
+            BaseScaffold(
+              title: l10n.businessOnDemandConnection,
+              body: const OnDemandView(business: true),
+            ),
           ),
           row(
             l10n.businessSettingsRules,
             l10n.businessRuleOverrideDescription,
             '',
-            const _RuleSettingsView(),
+            BaseScaffold(
+              title: l10n.businessSettingsRules,
+              body: const _RuleSettingsView(),
+            ),
           ),
           if (mitmFeature)
             row(
               l10n.mitm,
               l10n.businessMitmDescription,
               mitmEnabled ? l10n.enabled : l10n.disabled,
-              MitmView(isAndroid: system.isAndroid, business: true),
+              BaseScaffold(
+                title: l10n.mitm,
+                body: MitmView(isAndroid: system.isAndroid, business: true),
+              ),
             ),
           if (developerMode)
             row(
               l10n.developerMode,
               l10n.businessDeveloperDescription,
               '',
-              const DeveloperView(business: true),
+              BaseScaffold(
+                title: l10n.developerMode,
+                body: const DeveloperView(business: true),
+              ),
             ),
         ]),
       ],
@@ -1844,10 +1871,12 @@ class _TunSettingsView extends ConsumerWidget {
       HelperServiceStatus.abnormal => l10n.systemServiceAbnormal,
       null => l10n.loading,
     };
+    final mobile = context.isMobileView;
     return ListView(
       padding: EdgeInsets.only(
-        left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 0),
+        left: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
+        right: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 0),
+        top: mobile ? context.sectionsTopPadding : 0,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -1859,7 +1888,10 @@ class _TunSettingsView extends ConsumerWidget {
               MacOSPagedSheetRoute(
                 macOS: MacOSStyle.of(context),
                 reducedMotion: context.disableAnimations,
-                builder: (_) => const SystemServiceView(),
+                builder: (_) => BaseScaffold(
+                  title: l10n.systemService,
+                  body: const SystemServiceView(),
+                ),
               ),
             ),
             child: Padding(
@@ -2243,10 +2275,13 @@ class _GeneralItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final title = context.appLocalizations.general;
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.settings),
-      title: Text(context.appLocalizations.general),
-      widget: const GeneralView(),
+      title: Text(title),
+      widget: context.isMobileView
+          ? BaseScaffold(title: title, body: const GeneralView())
+          : const GeneralView(),
     );
   }
 }
@@ -2281,11 +2316,16 @@ class _SystemServiceItem extends StatelessWidget {
   const _SystemServiceItem();
 
   @override
-  Widget build(BuildContext context) => ListItem.open(
-    leading: const GlyphIcon(AppGlyphs.settings),
-    title: Text(context.appLocalizations.systemService),
-    widget: const SystemServiceView(),
-  );
+  Widget build(BuildContext context) {
+    final title = context.appLocalizations.systemService;
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.settings),
+      title: Text(title),
+      widget: context.isMobileView
+          ? BaseScaffold(title: title, body: const SystemServiceView())
+          : const SystemServiceView(),
+    );
+  }
 }
 
 class _DeveloperItem extends StatelessWidget {

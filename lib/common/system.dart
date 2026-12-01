@@ -135,8 +135,12 @@ class System {
 
   late final bool _hasSystemd = Directory('/run/systemd/system').existsSync();
 
+  @visibleForTesting
+  bool? hasHelperServiceOverride;
+
   bool get hasHelperService =>
-      isWindows || (isLinux && !isAppImage && _hasSystemd);
+      hasHelperServiceOverride ??
+      (isWindows || (isLinux && !isAppImage && _hasSystemd));
 
   Future<bool> checkIsAdmin() async {
     if (hasHelperService) {
