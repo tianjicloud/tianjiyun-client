@@ -342,42 +342,44 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m130(days) => "До окончания плана осталось ${days} дн.";
 
-  static String m131(value) => "Пик ${value}";
+  static String m131(hours) => "Каждые ${hours} ч (задаётся Tianji Cloud)";
 
-  static String m132(value) => "Всего ${value}";
+  static String m132(value) => "Пик ${value}";
 
-  static String m133(transport) => "Заголовки ${transport}";
+  static String m133(value) => "Всего ${value}";
 
-  static String m134(count) =>
+  static String m134(transport) => "Заголовки ${transport}";
+
+  static String m135(count) =>
       "Не удалось прочитать профилей: ${count}; они пропущены.";
 
-  static String m135(label) => "Значение «${label}» должно быть URL";
+  static String m136(label) => "Значение «${label}» должно быть URL";
 
-  static String m136(date) => "Действителен до ${date}";
-
-  static String m137(count) =>
-      "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
+  static String m137(date) => "Действителен до ${date}";
 
   static String m138(count) =>
+      "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
+
+  static String m139(count) =>
       "${Intl.plural(count, one: '${count} г. назад', few: '${count} г. назад', many: '${count} л. назад', other: '${count} г. назад')}";
 
-  static String m139(hours) => "автообновление каждые ${hours} ч";
+  static String m140(hours) => "автообновление каждые ${hours} ч";
 
-  static String m140(count, unit) => "Автообновление каждые ${count} ${unit}";
+  static String m141(count, unit) => "Автообновление каждые ${count} ${unit}";
 
-  static String m141(date) => "Истекает ${date}";
+  static String m142(date) => "Истекает ${date}";
 
-  static String m142(count) =>
+  static String m143(count) =>
       "На основе текущей подписки · правил переопределения: ${count}";
 
-  static String m143(count) => "Ссылка подписки · истекла ${count} дн. назад";
+  static String m144(count) => "Ссылка подписки · истекла ${count} дн. назад";
 
-  static String m144(scheme) =>
+  static String m145(scheme) =>
       "Можно вставить ссылку из буфера обмена, выбрать локальный YAML-файл или открыть ${scheme} в браузере для импорта ссылки.";
 
-  static String m145(date) => "Локальный файл · импортирован ${date}";
+  static String m146(date) => "Локальный файл · импортирован ${date}";
 
-  static String m146(quota) => "Всего ${quota}";
+  static String m147(quota) => "Всего ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -3664,6 +3666,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Режим темы"),
+    "tianjiSubscriptionUpdateInterval": m131,
     "tight": MessageLookupByLibrary.simpleMessage("Плотный"),
     "time": MessageLookupByLibrary.simpleMessage("Время"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(
@@ -3688,7 +3691,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "Напрямую (регион не подтверждён)",
     ),
-    "trafficPeak": m131,
+    "trafficPeak": m132,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage(
       "Сэкономлено за месяц",
     ),
@@ -3699,10 +3702,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "Только этот устройство, за этот месяц. Учитывается трафик, перехваченный приложением.",
     ),
-    "trafficTotal": m132,
+    "trafficTotal": m133,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
     "transport": MessageLookupByLibrary.simpleMessage("Транспорт"),
-    "transportHeaders": m133,
+    "transportHeaders": m134,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "Скопировать команду прокси для терминала",
     ),
@@ -3750,7 +3753,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("Свернуть в окно"),
     "unnamed": MessageLookupByLibrary.simpleMessage("Без названия"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("Открепить окно"),
-    "unreadableProfileRows": m134,
+    "unreadableProfileRows": m135,
     "update": MessageLookupByLibrary.simpleMessage("Обновить"),
     "updateAll": MessageLookupByLibrary.simpleMessage("Обновить все"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3780,7 +3783,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("Перезапись URL"),
-    "urlTip": m135,
+    "urlTip": m136,
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системный hosts",
@@ -3791,7 +3794,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("Имя пользователя"),
-    "validUntil": m136,
+    "validUntil": m137,
     "value": MessageLookupByLibrary.simpleMessage("Значение"),
     "view": MessageLookupByLibrary.simpleMessage("Просмотр"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Показать всё"),
@@ -3813,17 +3816,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "«Записывать в систему» также устанавливает системные часы; Android это игнорирует.",
     ),
-    "yearsAgo": m137,
-    "yearsAgoShort": m138,
+    "yearsAgo": m138,
+    "yearsAgoShort": m139,
     "yes": MessageLookupByLibrary.simpleMessage("Да"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
-    "zzAutoUpdateHours": m139,
-    "zzAutoUpdateIntervalLabel": m140,
-    "zzExpiryDate": m141,
-    "zzProfileBasedOnOverrides": m142,
-    "zzProfileExpiredDays": m143,
-    "zzProfileImportHint": m144,
-    "zzProfileImportedOn": m145,
+    "zzAutoUpdateHours": m140,
+    "zzAutoUpdateIntervalLabel": m141,
+    "zzExpiryDate": m142,
+    "zzProfileBasedOnOverrides": m143,
+    "zzProfileExpiredDays": m144,
+    "zzProfileImportHint": m145,
+    "zzProfileImportedOn": m146,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("Буфер обмена"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("Локальный файл"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("Сканировать"),
@@ -3832,6 +3835,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage(
       "Продлить / улучшить",
     ),
-    "zzTotalQuota": m146,
+    "zzTotalQuota": m147,
   };
 }

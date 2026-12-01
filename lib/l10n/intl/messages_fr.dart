@@ -355,44 +355,47 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m130(days) => "Votre forfait expire dans ${days} jours";
 
-  static String m131(value) => "Pic ${value}";
+  static String m131(hours) =>
+      "Toutes les ${hours} heures (défini par Tianji Cloud)";
 
-  static String m132(value) => "Total ${value}";
+  static String m132(value) => "Pic ${value}";
 
-  static String m133(transport) => "En-têtes ${transport}";
+  static String m133(value) => "Total ${value}";
 
-  static String m134(count) => "${count} profils illisibles ont été ignorés.";
+  static String m134(transport) => "En-têtes ${transport}";
 
-  static String m135(label) => "${label} doit être une URL";
+  static String m135(count) => "${count} profils illisibles ont été ignorés.";
 
-  static String m136(date) => "Valide jusqu’au ${date}";
+  static String m136(label) => "${label} doit être une URL";
 
-  static String m137(count) =>
-      "${Intl.plural(count, one: 'il y a 1 an', other: 'il y a ${count} ans')}";
+  static String m137(date) => "Valide jusqu’au ${date}";
 
   static String m138(count) =>
+      "${Intl.plural(count, one: 'il y a 1 an', other: 'il y a ${count} ans')}";
+
+  static String m139(count) =>
       "${Intl.plural(count, other: 'il y a ${count} a')}";
 
-  static String m139(hours) =>
+  static String m140(hours) =>
       "mise à jour automatique toutes les ${hours} heures";
 
-  static String m140(count, unit) =>
+  static String m141(count, unit) =>
       "Mise à jour automatique toutes les ${count} ${unit}";
 
-  static String m141(date) => "Expire le ${date}";
-
-  static String m142(count) =>
-      "Basé sur l’abonnement actuel · ${count} règles de remplacement";
+  static String m142(date) => "Expire le ${date}";
 
   static String m143(count) =>
+      "Basé sur l’abonnement actuel · ${count} règles de remplacement";
+
+  static String m144(count) =>
       "Lien d’abonnement · expiré depuis ${count} jours";
 
-  static String m144(scheme) =>
+  static String m145(scheme) =>
       "Vous pouvez aussi coller un lien du presse-papiers, choisir un fichier YAML local ou ouvrir ${scheme} dans un navigateur pour importer un lien.";
 
-  static String m145(date) => "Fichier local · importé le ${date}";
+  static String m146(date) => "Fichier local · importé le ${date}";
 
-  static String m146(quota) => "Total ${quota}";
+  static String m147(quota) => "Total ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -3740,6 +3743,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Thème"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Couleur du thème"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Mode du thème"),
+    "tianjiSubscriptionUpdateInterval": m131,
     "tight": MessageLookupByLibrary.simpleMessage("Serrée"),
     "time": MessageLookupByLibrary.simpleMessage("Heure"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(
@@ -3764,7 +3768,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "Direct (région non confirmée)",
     ),
-    "trafficPeak": m131,
+    "trafficPeak": m132,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage(
       "Économisé ce mois",
     ),
@@ -3777,10 +3781,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "Cet appareil uniquement, ce mois-ci. Seul le trafic capturé par l\'application est compté.",
     ),
-    "trafficTotal": m132,
+    "trafficTotal": m133,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "transport": MessageLookupByLibrary.simpleMessage("Transport"),
-    "transportHeaders": m133,
+    "transportHeaders": m134,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "Copier la commande proxy du terminal",
     ),
@@ -3826,7 +3830,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unpinWindow": MessageLookupByLibrary.simpleMessage(
       "Désépingler la fenêtre",
     ),
-    "unreadableProfileRows": m134,
+    "unreadableProfileRows": m135,
     "update": MessageLookupByLibrary.simpleMessage("Mettre à jour"),
     "updateAll": MessageLookupByLibrary.simpleMessage("Tout mettre à jour"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3860,7 +3864,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("Réécriture d’URL"),
-    "urlTip": m135,
+    "urlTip": m136,
     "useHosts": MessageLookupByLibrary.simpleMessage("Utiliser hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Utiliser les hosts du système",
@@ -3869,7 +3873,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("Nom d’utilisateur"),
-    "validUntil": m136,
+    "validUntil": m137,
     "value": MessageLookupByLibrary.simpleMessage("Valeur"),
     "view": MessageLookupByLibrary.simpleMessage("Afficher"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Tout afficher"),
@@ -3889,17 +3893,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "Écrire dans le système règle aussi l’horloge système ; Android l’ignore.",
     ),
-    "yearsAgo": m137,
-    "yearsAgoShort": m138,
+    "yearsAgo": m138,
+    "yearsAgoShort": m139,
     "yes": MessageLookupByLibrary.simpleMessage("Oui"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Chinois simplifié"),
-    "zzAutoUpdateHours": m139,
-    "zzAutoUpdateIntervalLabel": m140,
-    "zzExpiryDate": m141,
-    "zzProfileBasedOnOverrides": m142,
-    "zzProfileExpiredDays": m143,
-    "zzProfileImportHint": m144,
-    "zzProfileImportedOn": m145,
+    "zzAutoUpdateHours": m140,
+    "zzAutoUpdateIntervalLabel": m141,
+    "zzExpiryDate": m142,
+    "zzProfileBasedOnOverrides": m143,
+    "zzProfileExpiredDays": m144,
+    "zzProfileImportHint": m145,
+    "zzProfileImportedOn": m146,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("Presse-papiers"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("Fichier local"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("Scanner"),
@@ -3908,6 +3912,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage(
       "Renouveler / améliorer",
     ),
-    "zzTotalQuota": m146,
+    "zzTotalQuota": m147,
   };
 }

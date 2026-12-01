@@ -232,6 +232,26 @@ class Preferences {
     await (await _store.value)?.setString('tianjiNodesCache', value);
   }
 
+  Future<String?> getSubscriptionEtag(String profileId) async =>
+      (await _store.value)?.getString('subscriptionEtag:$profileId');
+
+  Future<void> saveSubscriptionEtag(String profileId, String etag) async {
+    await (await _store.value)?.setString('subscriptionEtag:$profileId', etag);
+  }
+
+  Future<int?> getSubscriptionUpdateIntervalHours(String profileId) async =>
+      (await _store.value)?.getInt('subscriptionUpdateInterval:$profileId');
+
+  Future<void> saveSubscriptionUpdateIntervalHours(
+    String profileId,
+    int hours,
+  ) async {
+    await (await _store.value)?.setInt(
+      'subscriptionUpdateInterval:$profileId',
+      hours,
+    );
+  }
+
   Future<Map<String, Map<String, Object?>>> getProviderUpdateFailures() async {
     final store = await _store.value;
     if (store == null) return {};

@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -603,6 +604,22 @@ class _SubscriptionUpdateDurationItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider);
+    final serverHours = profile != null && isTianjiSubscriptionProfile(profile)
+        ? ref.watch(subscriptionUpdateIntervalProvider(profile.id)).value
+        : null;
+    if (profile != null && serverHours != null) {
+      return ListItem(
+        title: Text(context.appLocalizations.businessSubscriptionAutoUpdate),
+        subtitle: Text(
+          context.appLocalizations.businessSubscriptionAutoUpdateDesc,
+        ),
+        trailing: Text(
+          context.appLocalizations.tianjiSubscriptionUpdateInterval(
+            serverHours,
+          ),
+        ),
+      );
+    }
     final duration = profile?.autoUpdateDuration ?? defaultUpdateDuration;
     return ListItem<Duration>.options(
       title: Text(context.appLocalizations.businessSubscriptionAutoUpdate),

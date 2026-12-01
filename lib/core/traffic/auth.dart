@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:fl_clash/core/traffic/report.dart';
 
-const _tianjiTrafficHosts = {
+const tianjiTrafficHosts = {
   'bslvn.divinations.top',
   'vn3kq.divinations.top',
   'sub1.tianjiyun.org',
@@ -79,7 +79,7 @@ bool _validSubscriptionOrigin(Uri uri) {
   if (uri.userInfo.isNotEmpty) return false;
   if (uri.fragment.isNotEmpty) return false;
   if (uri.hasPort && uri.port != 443) return false;
-  return _tianjiTrafficHosts.contains(uri.host.toLowerCase());
+  return tianjiTrafficHosts.contains(uri.host.toLowerCase());
 }
 
 String? _subscriptionToken(Uri uri) {

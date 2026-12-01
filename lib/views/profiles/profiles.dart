@@ -1283,6 +1283,12 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     final used = info == null ? null : info.upload + info.download;
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
     final mobile = ref.watch(isMobileViewProvider);
+    final serverHours = isTianjiSubscriptionProfile(profile)
+        ? ref.watch(subscriptionUpdateIntervalProvider(profile.id)).value
+        : null;
+    final updateInterval = serverHours == null
+        ? profile.autoUpdateDuration
+        : Duration(hours: serverHours);
     final action = ProfileItem(
       profile: profile,
       groupValue: currentProfileId,
@@ -1314,6 +1320,8 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                 isUpdating: isUpdating,
                 colorScheme: colorScheme,
                 ref: ref,
+                updateInterval: updateInterval,
+                serverHours: serverHours,
               );
             }
             return _buildMobile(
@@ -1324,6 +1332,8 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
               usage: usage,
               used: used,
               isUpdating: isUpdating,
+              updateInterval: updateInterval,
+              serverHours: serverHours,
             );
           },
         ),
@@ -1339,6 +1349,8 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required double? usage,
     required int? used,
     required bool isUpdating,
+    required Duration updateInterval,
+    required int? serverHours,
   }) {
     final l10n = context.appLocalizations;
     final colorScheme = context.colorScheme;
@@ -1348,11 +1360,15 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
         .inDays
         .clamp(0, 999999)
         .toInt();
-    final interval = profile.autoUpdateDuration;
     final intervalLabel = profile.autoUpdate
-        ? interval.inHours >= 1
-              ? l10n.zzAutoUpdateHours(interval.inHours)
-              : l10n.zzAutoUpdateIntervalLabel(interval.inMinutes, l10n.minutes)
+        ? serverHours != null
+              ? l10n.tianjiSubscriptionUpdateInterval(serverHours)
+              : updateInterval.inHours >= 1
+              ? l10n.zzAutoUpdateHours(updateInterval.inHours)
+              : l10n.zzAutoUpdateIntervalLabel(
+                  updateInterval.inMinutes,
+                  l10n.minutes,
+                )
         : null;
     final menuItems = [
       PopupMenuItem(
@@ -1504,6 +1520,8 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required bool isUpdating,
     required ColorScheme colorScheme,
     required WidgetRef ref,
+    required Duration updateInterval,
+    required int? serverHours,
   }) {
     final l10n = context.appLocalizations;
     final expire = info?.expireDate;
@@ -1513,9 +1531,10 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
               ? maskTianjiSubscriptionUrl(profile.url)
               : '${url.scheme}://${url.host}/••••••••'
         : null;
-    final updateInterval = profile.autoUpdateDuration;
     final intervalLabel = profile.autoUpdate
-        ? updateInterval.inHours >= 1
+        ? serverHours != null
+              ? l10n.tianjiSubscriptionUpdateInterval(serverHours)
+              : updateInterval.inHours >= 1
               ? l10n.zzAutoUpdateHours(updateInterval.inHours)
               : l10n.zzAutoUpdateIntervalLabel(
                   updateInterval.inMinutes,

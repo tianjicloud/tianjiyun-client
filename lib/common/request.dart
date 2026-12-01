@@ -66,6 +66,8 @@ class Request {
     String url,
     ResponseType responseType, {
     String? userAgent,
+    Map<String, String>? headers,
+    bool allowNotModified = false,
   }) {
     final target = downloadTarget(url);
     final cancelToken = CancelToken();
@@ -78,7 +80,13 @@ class Request {
           target.uri,
           options: Options(
             responseType: responseType,
-            headers: {...target.headers, ...userAgentHeaders},
+            headers: {...target.headers, ...userAgentHeaders, ...?headers},
+            validateStatus: allowNotModified
+                ? (status) =>
+                      status != null &&
+                      (status == HttpStatus.notModified ||
+                          (status >= 200 && status < 300))
+                : null,
           ),
           cancelToken: cancelToken,
         )
@@ -97,12 +105,16 @@ class Request {
   Future<Response<Uint8List>> getFileResponseForUrl(
     String url, {
     String? userAgent,
+    Map<String, String>? headers,
+    bool allowNotModified = false,
   }) async {
     try {
       return await _download<Uint8List>(
         url,
         ResponseType.bytes,
         userAgent: userAgent,
+        headers: headers,
+        allowNotModified: allowNotModified,
       );
     } catch (e) {
       commonPrint.log(
