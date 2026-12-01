@@ -4116,6 +4116,36 @@ class AppLocalizations {
     );
   }
 
+  /// `Connection lost. Recovering automatically…`
+  String get coreRecoveryInterrupted {
+    return Intl.message(
+      'Connection lost. Recovering automatically…',
+      name: 'coreRecoveryInterrupted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection restored`
+  String get coreRecoverySucceeded {
+    return Intl.message(
+      'Connection restored',
+      name: 'coreRecoverySucceeded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection lost. Automatic recovery failed after {count} attempts`
+  String coreRecoveryFailed(Object count) {
+    return Intl.message(
+      'Connection lost. Automatic recovery failed after $count attempts',
+      name: 'coreRecoveryFailed',
+      desc: '',
+      args: [count],
+    );
+  }
+
   /// `Connecting…`
   String get connecting {
     return Intl.message('Connecting…', name: 'connecting', desc: '', args: []);
@@ -14318,6 +14348,86 @@ class AppLocalizations {
     );
   }
 
+  /// `Line switch alerts`
+  String get autoSwitchNotice {
+    return Intl.message(
+      'Line switch alerts',
+      name: 'autoSwitchNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show a light tip when an automatic group switches lines.`
+  String get autoSwitchNoticeDescription {
+    return Intl.message(
+      'Show a light tip when an automatic group switches lines.',
+      name: 'autoSwitchNoticeDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switched to {node}`
+  String autoSwitchNoticeTitle(String node) {
+    return Intl.message(
+      'Switched to $node',
+      name: 'autoSwitchNoticeTitle',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} is temporarily unavailable`
+  String autoSwitchNoticeBody(String node) {
+    return Intl.message(
+      '$node is temporarily unavailable',
+      name: 'autoSwitchNoticeBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} timed out`
+  String autoSwitchNoticeTimeoutBody(String node) {
+    return Intl.message(
+      '$node timed out',
+      name: 'autoSwitchNoticeTimeoutBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `{node} connection failed`
+  String autoSwitchNoticeFailedBody(String node) {
+    return Intl.message(
+      '$node connection failed',
+      name: 'autoSwitchNoticeFailedBody',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `Current line {node} is unavailable`
+  String lineUnavailableNotice(String node) {
+    return Intl.message(
+      'Current line $node is unavailable',
+      name: 'lineUnavailableNotice',
+      desc: '',
+      args: [node],
+    );
+  }
+
+  /// `Switch line`
+  String get lineUnavailableAction {
+    return Intl.message(
+      'Switch line',
+      name: 'lineUnavailableAction',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `checked`
   String get businessDetectedAt {
     return Intl.message(
@@ -14733,6 +14843,36 @@ class AppLocalizations {
     return Intl.message(
       'Contact support',
       name: 'businessContactSupport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update required`
+  String get remoteUpdateRequiredTitle {
+    return Intl.message(
+      'Update required',
+      name: 'remoteUpdateRequiredTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This version is too old. Please update to continue.`
+  String get remoteUpdateRequiredMessage {
+    return Intl.message(
+      'This version is too old. Please update to continue.',
+      name: 'remoteUpdateRequiredMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Telegram support`
+  String get remoteTelegramSupport {
+    return Intl.message(
+      'Telegram support',
+      name: 'remoteTelegramSupport',
       desc: '',
       args: [],
     );
@@ -15235,6 +15375,171 @@ class AppLocalizations {
     return Intl.message(
       'Connections that use the proxy briefly reconnect after switching.',
       name: 'businessSwitchConfirmBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Anonymous usage statistics`
+  String get healthTelemetryTitle {
+    return Intl.message(
+      'Anonymous usage statistics',
+      name: 'healthTelemetryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.`
+  String get healthTelemetryDescription {
+    return Intl.message(
+      'Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.',
+      name: 'healthTelemetryDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs to support`
+  String get logUploadAction {
+    return Intl.message(
+      'Upload logs to support',
+      name: 'logUploadAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs to support`
+  String get logUploadSheetTitle {
+    return Intl.message(
+      'Upload logs to support',
+      name: 'logUploadSheetTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `URLs and IP addresses are removed before upload.`
+  String get logUploadPrivacyNote {
+    return Intl.message(
+      'URLs and IP addresses are removed before upload.',
+      name: 'logUploadPrivacyNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Describe the problem (optional, 500 characters max)`
+  String get logUploadNoteLabel {
+    return Intl.message(
+      'Describe the problem (optional, 500 characters max)',
+      name: 'logUploadNoteLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload`
+  String get logUploadSubmit {
+    return Intl.message('Upload', name: 'logUploadSubmit', desc: '', args: []);
+  }
+
+  /// `Logs uploaded`
+  String get logUploadSuccess {
+    return Intl.message(
+      'Logs uploaded',
+      name: 'logUploadSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send this number to support`
+  String get logUploadCodeHint {
+    return Intl.message(
+      'Send this number to support',
+      name: 'logUploadCodeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy`
+  String get logUploadCopyCode {
+    return Intl.message('Copy', name: 'logUploadCopyCode', desc: '', args: []);
+  }
+
+  /// `Copied`
+  String get logUploadCopied {
+    return Intl.message('Copied', name: 'logUploadCopied', desc: '', args: []);
+  }
+
+  /// `Upload failed: {reason}`
+  String logUploadFailed(Object reason) {
+    return Intl.message(
+      'Upload failed: $reason',
+      name: 'logUploadFailed',
+      desc: '',
+      args: [reason],
+    );
+  }
+
+  /// `Export to file`
+  String get logUploadExportFallback {
+    return Intl.message(
+      'Export to file',
+      name: 'logUploadExportFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select a Tianji Cloud subscription first.`
+  String get logUploadNoSubscription {
+    return Intl.message(
+      'Select a Tianji Cloud subscription first.',
+      name: 'logUploadNoSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Support requested your logs`
+  String get logRequestTitle {
+    return Intl.message(
+      'Support requested your logs',
+      name: 'logRequestTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Support would like to view your logs: {reason}`
+  String logRequestReason(Object reason) {
+    return Intl.message(
+      'Support would like to view your logs: $reason',
+      name: 'logRequestReason',
+      desc: '',
+      args: [reason],
+    );
+  }
+
+  /// `Agree and upload`
+  String get logRequestAgree {
+    return Intl.message(
+      'Agree and upload',
+      name: 'logRequestAgree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not now`
+  String get logRequestDecline {
+    return Intl.message(
+      'Not now',
+      name: 'logRequestDecline',
       desc: '',
       args: [],
     );

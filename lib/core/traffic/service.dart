@@ -66,6 +66,12 @@ class TrafficAccountingService {
 
   bool get isStarted => _startFuture != null;
 
+  /// The shared installation id and report scope once the accounting state is
+  /// loaded, so other signed requests reuse the same session credential.
+  String? get installationId => _stateLoaded ? _state.installationId : null;
+
+  String? get scopeKey => _stateLoaded ? _state.scopeKey : null;
+
   Future<void> start() {
     final existing = _startFuture;
     if (existing != null) return existing;

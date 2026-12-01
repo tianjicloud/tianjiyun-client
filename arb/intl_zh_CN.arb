@@ -517,6 +517,9 @@
   "request": "请求",
   "connected": "已连接",
   "disconnected": "已断开",
+  "coreRecoveryInterrupted": "连接中断，正在自动恢复",
+  "coreRecoverySucceeded": "已恢复连接",
+  "coreRecoveryFailed": "连接中断，已自动恢复 {count} 次仍失败",
   "connecting": "连接中…",
   "restartCoreTip": "您确定要重启核心吗？",
   "forceRestartCoreTip": "您确定要强制重启核心吗？",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "换线提醒",
+  "autoSwitchNoticeDescription": "自动分组切换线路时给出轻提示。",
+  "autoSwitchNoticeTitle": "已自动切换到 {node}",
+  "autoSwitchNoticeBody": "{node} 暂时不可用",
+  "autoSwitchNoticeTimeoutBody": "{node} 超时",
+  "autoSwitchNoticeFailedBody": "{node} 连接失败",
+  "lineUnavailableNotice": "当前线路 {node} 不可用",
+  "lineUnavailableAction": "换一条",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "检测",
   "logRedactionNotice": "导出的报告已去除订阅令牌、密码、UUID、私钥及 Authorization、Cookie 头。",
   "profileShowPlanInfo": "在首页显示套餐信息",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "导出报告给客服",
   "providerUpdateFailedUsingOld": "更新失败，使用旧版",
   "businessContactSupport": "联系客服",
+  "remoteUpdateRequiredTitle": "需要更新",
+  "remoteUpdateRequiredMessage": "当前版本过旧，请更新后继续使用",
+  "remoteTelegramSupport": "Telegram 客服群",
   "service": "服务",
   "restartService": "重启服务",
   "localProxyPort": "本地代理端口",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "家宽出口方式",
   "businessSwitchConfirmTitle": "切换到 {name}？",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "切换后需要代理的连接会短暂重建。"
+  "businessSwitchConfirmBody": "切换后需要代理的连接会短暂重建。",
+  "healthTelemetryTitle": "匿名使用统计",
+  "healthTelemetryDescription": "帮助天机云发现不稳定的线路，只上报线路成功率与延迟，不含访问记录和 IP",
+  "logUploadAction": "上传日志给客服",
+  "logUploadSheetTitle": "上传日志给客服",
+  "logUploadPrivacyNote": "上传前会去掉网址和 IP。",
+  "logUploadNoteLabel": "问题描述（可选，最多 500 字）",
+  "logUploadSubmit": "上传",
+  "logUploadSuccess": "日志已上传",
+  "logUploadCodeHint": "把这个编号发给客服",
+  "logUploadCopyCode": "复制",
+  "logUploadCopied": "已复制",
+  "logUploadFailed": "上传失败：{reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "导出到文件",
+  "logUploadNoSubscription": "请先选择天机云订阅。",
+  "logRequestTitle": "客服请求查看日志",
+  "logRequestReason": "客服希望查看你的日志：{reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "同意上传",
+  "logRequestDecline": "不同意"
 }

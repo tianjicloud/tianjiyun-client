@@ -15,6 +15,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +52,8 @@ Widget buildManagerStack({
   final managedApp = AppEnvManager(
     child: LocaleManager(child: ThemeManager(child: platformState)),
   );
-  return system.isMacOS ? MacOSMenuBar(child: managedApp) : managedApp;
+  final guardedApp = RemoteUpdateGuard(child: managedApp);
+  return system.isMacOS ? MacOSMenuBar(child: guardedApp) : guardedApp;
 }
 
 class Application extends ConsumerStatefulWidget {
@@ -61,9 +63,12 @@ class Application extends ConsumerStatefulWidget {
   ConsumerState<Application> createState() => ApplicationState();
 }
 
-class ApplicationState extends ConsumerState<Application> {
+class ApplicationState extends ConsumerState<Application>
+    with WidgetsBindingObserver {
   Timer? _autoUpdateProfilesTaskTimer;
+  Timer? _remoteConfigTaskTimer;
   bool _preHasVpn = false;
+  bool _networkObserved = false;
   // Windows can only watch SIGINT and SIGHUP.
   final _terminateSignals = system.isDesktop && !system.isWindows
       ? ProcessSignal.sigterm.watch()
@@ -73,6 +78,7 @@ class ApplicationState extends ConsumerState<Application> {
   void initState() {
     super.initState();
     SystemNavigator.setFrameworkHandlesBack(true);
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       if (globalState.navigatorKey.currentContext != null) {
         await bootstrap.attach();
@@ -80,6 +86,7 @@ class ApplicationState extends ConsumerState<Application> {
         exit(0);
       }
       _autoUpdateProfilesTask();
+      _remoteConfigTask();
       _initLink();
       if (!safeModeBuild) {
         unawaited(app?.initShortcuts());
@@ -130,6 +137,22 @@ class ApplicationState extends ConsumerState<Application> {
     });
   }
 
+  void _remoteConfigTask() {
+    unawaited(ref.read(remoteConfigProvider.notifier).initialize());
+    _remoteConfigTaskTimer ??= Timer.periodic(remoteConfigRefreshInterval, (_) {
+      unawaited(ref.read(remoteConfigProvider.notifier).refresh());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(
+        ref.read(remoteConfigProvider.notifier).maybeRefreshOnForeground(),
+      );
+    }
+  }
+
   Future<void> _handleConnectivityChanged(
     List<ConnectivityResult> results,
   ) async {
@@ -137,7 +160,8 @@ class ApplicationState extends ConsumerState<Application> {
     unawaited(systemDnsCoordinator?.resync() ?? Future.value());
     unawaited(ref.read(systemActionProvider.notifier).updateLocalIp());
     final hasVpn = results.contains(ConnectivityResult.vpn);
-    if (_preHasVpn == hasVpn) {
+    final networkChanged = _preHasVpn == hasVpn;
+    if (networkChanged) {
       ref.read(routeTrackerProvider.notifier).bumpHostEpoch();
       // Android's NetworkObserver tells the Core about a new network itself.
       if (system.isDesktop) {
@@ -148,6 +172,10 @@ class ApplicationState extends ConsumerState<Application> {
         );
       }
     }
+    if (_networkObserved && networkChanged) {
+      ref.read(networkSelfCheckProvider).onNetworkChanged(results);
+    }
+    _networkObserved = true;
     _preHasVpn = hasVpn;
   }
 
@@ -208,8 +236,10 @@ class ApplicationState extends ConsumerState<Application> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     linkManager.destroy();
     _autoUpdateProfilesTaskTimer?.cancel();
+    _remoteConfigTaskTimer?.cancel();
     super.dispose();
   }
 }

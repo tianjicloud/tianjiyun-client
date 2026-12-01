@@ -517,6 +517,9 @@
   "request": "Request",
   "connected": "Connected",
   "disconnected": "Disconnected",
+  "coreRecoveryInterrupted": "Connection lost. Recovering automatically…",
+  "coreRecoverySucceeded": "Connection restored",
+  "coreRecoveryFailed": "Connection lost. Automatic recovery failed after {count} attempts",
   "connecting": "Connecting…",
   "restartCoreTip": "Are you sure you want to restart the core?",
   "forceRestartCoreTip": "Are you sure you want to force restart the core?",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "Line switch alerts",
+  "autoSwitchNoticeDescription": "Show a light tip when an automatic group switches lines.",
+  "autoSwitchNoticeTitle": "Switched to {node}",
+  "autoSwitchNoticeBody": "{node} is temporarily unavailable",
+  "autoSwitchNoticeTimeoutBody": "{node} timed out",
+  "autoSwitchNoticeFailedBody": "{node} connection failed",
+  "lineUnavailableNotice": "Current line {node} is unavailable",
+  "lineUnavailableAction": "Switch line",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "checked",
   "logRedactionNotice": "Exported reports redact subscription tokens, passwords, UUIDs, private keys and authorization or cookie headers.",
   "profileShowPlanInfo": "Show plan information on home",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "Export support report",
   "providerUpdateFailedUsingOld": "Update failed, using old version",
   "businessContactSupport": "Contact support",
+  "remoteUpdateRequiredTitle": "Update required",
+  "remoteUpdateRequiredMessage": "This version is too old. Please update to continue.",
+  "remoteTelegramSupport": "Telegram support",
   "service": "Service",
   "restartService": "Restart service",
   "localProxyPort": "Local proxy port",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "Residential exit mode",
   "businessSwitchConfirmTitle": "Switch to {name}?",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "Connections that use the proxy briefly reconnect after switching."
+  "businessSwitchConfirmBody": "Connections that use the proxy briefly reconnect after switching.",
+  "healthTelemetryTitle": "Anonymous usage statistics",
+  "healthTelemetryDescription": "Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.",
+  "logUploadAction": "Upload logs to support",
+  "logUploadSheetTitle": "Upload logs to support",
+  "logUploadPrivacyNote": "URLs and IP addresses are removed before upload.",
+  "logUploadNoteLabel": "Describe the problem (optional, 500 characters max)",
+  "logUploadSubmit": "Upload",
+  "logUploadSuccess": "Logs uploaded",
+  "logUploadCodeHint": "Send this number to support",
+  "logUploadCopyCode": "Copy",
+  "logUploadCopied": "Copied",
+  "logUploadFailed": "Upload failed: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Export to file",
+  "logUploadNoSubscription": "Select a Tianji Cloud subscription first.",
+  "logRequestTitle": "Support requested your logs",
+  "logRequestReason": "Support would like to view your logs: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Agree and upload",
+  "logRequestDecline": "Not now"
 }

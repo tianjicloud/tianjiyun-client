@@ -1,12 +1,16 @@
 export 'action.dart';
 export 'app.dart';
+export 'auto_switch.dart';
 export 'core_startup_error.dart';
 export 'provider_update_failures.dart';
 export 'config.dart';
 export 'core.dart';
 export 'database.dart';
+export 'health.dart';
+export 'network_self_check.dart';
 export 'on_demand.dart';
 export 'onboarding.dart';
+export 'remote_config.dart';
 export 'residential.dart';
 export 'route_state.dart';
 export 'scene.dart';

@@ -201,6 +201,18 @@ const trafficAccountingSampleInterval = Duration(seconds: 10);
 const trafficAccountingFlushInterval = Duration(seconds: 60);
 const trafficReportInterval = Duration(minutes: 5);
 
+const remoteConfigEnvelopeKey = 'remoteConfigEnvelope';
+const remoteConfigEtagKey = 'remoteConfigEtag';
+const remoteConfigDismissedNoticesKey = 'remoteConfigDismissedNotices';
+const remoteConfigSeenCriticalNoticesKey = 'remoteConfigSeenCriticalNotices';
+const remoteConfigRefreshInterval = Duration(minutes: 60);
+const remoteConfigForegroundRefreshInterval = Duration(minutes: 15);
+
+const healthTelemetryEnabledKey = 'healthTelemetryEnabled';
+const healthTelemetryBacklogKey = 'healthTelemetryBacklog';
+const healthHandledLogRequestsKey = 'healthHandledLogRequests';
+const healthPendingCrashKey = 'healthPendingCrash';
+
 // iOS 27's system colors but the deeper blue of earlier iOS, in the order of the
 // macOS accent colors.
 const defaultPrimaryColors = [

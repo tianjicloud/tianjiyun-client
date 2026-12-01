@@ -1501,7 +1501,9 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                   label: l10n.zzRenewUpgradeShort,
                   width: buttonWidth,
                   height: 44,
-                  onPressed: () => dialogs.openUrl(userPanelUrl),
+                  onPressed: () => dialogs.openUrl(
+                    ref.read(remoteSupportLinksProvider).renewUrl,
+                  ),
                 ),
               ],
             );
@@ -1608,7 +1610,9 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                             PopupMenuItem(
                               glyph: AppGlyphs.openExternal,
                               label: l10n.renewUpgrade,
-                              onPressed: () => dialogs.openUrl(userPanelUrl),
+                              onPressed: () => dialogs.openUrl(
+                                ref.read(remoteSupportLinksProvider).renewUrl,
+                              ),
                             ),
                             ...action._menuItems(context, ref),
                           ],
@@ -1755,7 +1759,9 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                   BusinessPrimaryButton(
                     label: l10n.renewUpgrade,
                     width: 200,
-                    onPressed: () => dialogs.openUrl(userPanelUrl),
+                    onPressed: () => dialogs.openUrl(
+                      ref.read(remoteSupportLinksProvider).renewUrl,
+                    ),
                   ),
                   BusinessSecondaryButton(
                     label: l10n.immediateUpdate,

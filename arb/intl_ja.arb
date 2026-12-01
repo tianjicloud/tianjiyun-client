@@ -517,6 +517,9 @@
   "request": "リクエスト",
   "connected": "接続済み",
   "disconnected": "切断済み",
+  "coreRecoveryInterrupted": "接続が切断されました。自動的に復旧しています…",
+  "coreRecoverySucceeded": "接続を復旧しました",
+  "coreRecoveryFailed": "接続が切断されました。{count} 回自動復旧を試みましたが失敗しました",
   "connecting": "接続中…",
   "restartCoreTip": "コアを再起動してもよろしいですか？",
   "forceRestartCoreTip": "コアを強制再起動してもよろしいですか？",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "回線切替のお知らせ",
+  "autoSwitchNoticeDescription": "自動グループが回線を切り替えたときに軽いヒントを表示します。",
+  "autoSwitchNoticeTitle": "{node} に自動で切り替えました",
+  "autoSwitchNoticeBody": "{node} は一時的に利用できません",
+  "autoSwitchNoticeTimeoutBody": "{node} がタイムアウトしました",
+  "autoSwitchNoticeFailedBody": "{node} への接続に失敗しました",
+  "lineUnavailableNotice": "現在の回線 {node} を利用できません",
+  "lineUnavailableAction": "回線を変更",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "検出",
   "logRedactionNotice": "エクスポートしたレポートでは、購読トークン、パスワード、UUID、秘密鍵、Authorization と Cookie ヘッダーを伏せます。",
   "profileShowPlanInfo": "ホームにプラン情報を表示",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "サポート用レポートを出力",
   "providerUpdateFailedUsingOld": "更新失敗、旧バージョンを使用",
   "businessContactSupport": "サポートに連絡",
+  "remoteUpdateRequiredTitle": "アップデートが必要です",
+  "remoteUpdateRequiredMessage": "このバージョンは古すぎます。続行するにはアップデートしてください。",
+  "remoteTelegramSupport": "Telegram サポート",
   "service": "サービス",
   "restartService": "サービスを再起動",
   "localProxyPort": "ローカルプロキシポート",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "住宅回線の出口方式",
   "businessSwitchConfirmTitle": "{name} に切り替えますか？",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "切り替えると、プロキシを使う接続は一時的に再接続します。"
+  "businessSwitchConfirmBody": "切り替えると、プロキシを使う接続は一時的に再接続します。",
+  "healthTelemetryTitle": "匿名利用統計",
+  "healthTelemetryDescription": "天机云が不安定な回線を見つけられるよう、回線の成功率と遅延のみを送信します。閲覧履歴や IP は送信しません。",
+  "logUploadAction": "サポートにログを送信",
+  "logUploadSheetTitle": "サポートにログを送信",
+  "logUploadPrivacyNote": "送信前に URL と IP を削除します。",
+  "logUploadNoteLabel": "問題の説明（任意、500 文字以内）",
+  "logUploadSubmit": "送信",
+  "logUploadSuccess": "ログを送信しました",
+  "logUploadCodeHint": "この番号をサポートに送ってください",
+  "logUploadCopyCode": "コピー",
+  "logUploadCopied": "コピーしました",
+  "logUploadFailed": "送信に失敗しました：{reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "ファイルに書き出す",
+  "logUploadNoSubscription": "先に天机云のサブスクリプションを選択してください。",
+  "logRequestTitle": "サポートがログを要求しています",
+  "logRequestReason": "サポートがログの確認を希望しています：{reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "同意して送信",
+  "logRequestDecline": "今はしない"
 }

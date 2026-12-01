@@ -5,7 +5,15 @@ enum CoreProcessOwner { direct, helper }
 
 enum CoreLifecycleOutcome { applied, coalesced, superseded }
 
-enum DesktopCorePhase { idle, starting, running, stopping, failed, closed }
+enum DesktopCorePhase {
+  idle,
+  starting,
+  recovering,
+  running,
+  stopping,
+  failed,
+  closed,
+}
 
 final class CoreLifecycleResult {
   final int revision;
@@ -131,6 +139,16 @@ final class DesktopCoreStarting extends DesktopCoreState {
   DesktopCorePhase get phase => DesktopCorePhase.starting;
 }
 
+final class DesktopCoreRecovering extends DesktopCoreState {
+  final DesktopCoreFailure failure;
+  final int attempt;
+
+  const DesktopCoreRecovering(this.failure, {required this.attempt});
+
+  @override
+  DesktopCorePhase get phase => DesktopCorePhase.recovering;
+}
+
 final class DesktopCoreRunning extends DesktopCoreState {
   final DesktopCoreSession session;
 
@@ -166,6 +184,61 @@ final class DesktopCoreClosed extends DesktopCoreState {
 
   @override
   DesktopCorePhase get phase => DesktopCorePhase.closed;
+}
+
+enum DesktopCoreRecoveryPhase { interrupted, recovering, recovered, exhausted }
+
+final class DesktopCoreRecoveryEvent {
+  final DesktopCoreRecoveryPhase phase;
+  final int attempt;
+  final Duration delay;
+  final DesktopCoreFailure? failure;
+  final DesktopCoreSession? session;
+
+  const DesktopCoreRecoveryEvent.interrupted(DesktopCoreFailure this.failure)
+    : phase = DesktopCoreRecoveryPhase.interrupted,
+      attempt = 0,
+      delay = Duration.zero,
+      session = null;
+
+  const DesktopCoreRecoveryEvent.recovering(
+    DesktopCoreFailure this.failure, {
+    required this.attempt,
+    required this.delay,
+  }) : phase = DesktopCoreRecoveryPhase.recovering,
+       session = null;
+
+  const DesktopCoreRecoveryEvent.recovered(
+    DesktopCoreSession this.session, {
+    required this.attempt,
+  }) : phase = DesktopCoreRecoveryPhase.recovered,
+       failure = null,
+       delay = Duration.zero;
+
+  const DesktopCoreRecoveryEvent.exhausted(
+    DesktopCoreFailure this.failure, {
+    required this.attempt,
+  }) : phase = DesktopCoreRecoveryPhase.exhausted,
+       delay = Duration.zero,
+       session = null;
+}
+
+final class DesktopCoreRecoveryPolicy {
+  final List<Duration> delays;
+  final Duration stableReset;
+  final Duration window;
+
+  const DesktopCoreRecoveryPolicy({
+    this.delays = const [
+      Duration.zero,
+      Duration(seconds: 2),
+      Duration(seconds: 5),
+      Duration(seconds: 15),
+      Duration(seconds: 30),
+    ],
+    this.stableReset = const Duration(minutes: 5),
+    this.window = const Duration(minutes: 10),
+  });
 }
 
 String createCoreSessionId() {

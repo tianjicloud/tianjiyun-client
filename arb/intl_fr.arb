@@ -517,6 +517,9 @@
   "request": "Requête",
   "connected": "Connecté",
   "disconnected": "Déconnecté",
+  "coreRecoveryInterrupted": "Connexion interrompue. Récupération automatique…",
+  "coreRecoverySucceeded": "Connexion rétablie",
+  "coreRecoveryFailed": "Connexion interrompue. La récupération automatique a échoué après {count} tentatives",
   "connecting": "Connexion…",
   "restartCoreTip": "Voulez-vous vraiment redémarrer le cœur ?",
   "forceRestartCoreTip": "Voulez-vous vraiment forcer le redémarrage du cœur ?",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "Alertes de changement de ligne",
+  "autoSwitchNoticeDescription": "Afficher une info discrète lorsqu’un groupe automatique change de ligne.",
+  "autoSwitchNoticeTitle": "Basculé automatiquement vers {node}",
+  "autoSwitchNoticeBody": "{node} est temporairement indisponible",
+  "autoSwitchNoticeTimeoutBody": "{node} a expiré",
+  "autoSwitchNoticeFailedBody": "La connexion à {node} a échoué",
+  "lineUnavailableNotice": "La ligne actuelle {node} est indisponible",
+  "lineUnavailableAction": "Changer de ligne",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "détecté",
   "logRedactionNotice": "Les rapports exportés masquent les jetons d’abonnement, mots de passe, UUID, clés privées et en-têtes Authorization ou Cookie.",
   "profileShowPlanInfo": "Afficher les informations du forfait sur l’accueil",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "Exporter le rapport pour le support",
   "providerUpdateFailedUsingOld": "Échec de la mise à jour, ancienne version utilisée",
   "businessContactSupport": "Contacter le support",
+  "remoteUpdateRequiredTitle": "Mise à jour requise",
+  "remoteUpdateRequiredMessage": "Cette version est trop ancienne. Veuillez mettre à jour pour continuer.",
+  "remoteTelegramSupport": "Assistance Telegram",
   "service": "Service",
   "restartService": "Redémarrer le service",
   "localProxyPort": "Port proxy local",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "Mode de sortie résidentielle",
   "businessSwitchConfirmTitle": "Passer à {name} ?",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "Les connexions via le proxy seront brièvement rétablies."
+  "businessSwitchConfirmBody": "Les connexions via le proxy seront brièvement rétablies.",
+  "healthTelemetryTitle": "Statistiques d'usage anonymes",
+  "healthTelemetryDescription": "Aidez Tianji Cloud à repérer les lignes instables. Seuls le taux de réussite et la latence sont envoyés, sans historique de navigation ni IP.",
+  "logUploadAction": "Envoyer les journaux au support",
+  "logUploadSheetTitle": "Envoyer les journaux au support",
+  "logUploadPrivacyNote": "Les URL et adresses IP sont supprimées avant l'envoi.",
+  "logUploadNoteLabel": "Décrivez le problème (facultatif, 500 caractères max)",
+  "logUploadSubmit": "Envoyer",
+  "logUploadSuccess": "Journaux envoyés",
+  "logUploadCodeHint": "Envoyez ce numéro au support",
+  "logUploadCopyCode": "Copier",
+  "logUploadCopied": "Copié",
+  "logUploadFailed": "Échec de l'envoi : {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Exporter vers un fichier",
+  "logUploadNoSubscription": "Sélectionnez d'abord un abonnement Tianji Cloud.",
+  "logRequestTitle": "Le support demande vos journaux",
+  "logRequestReason": "Le support souhaite consulter vos journaux : {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Accepter et envoyer",
+  "logRequestDecline": "Pas maintenant"
 }

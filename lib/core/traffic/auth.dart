@@ -265,6 +265,21 @@ class TianjiTrafficAuthenticator implements TrafficReportAuthenticator {
     required String scopeKey,
   }) async {
     if (endpoint != profile.reportEndpoint) return null;
+    return authorizationForEndpoint(
+      endpoint,
+      installationId: installationId,
+      scopeKey: scopeKey,
+    );
+  }
+
+  /// Reuses the same cached session for another endpoint on this subscription
+  /// origin, so a client-side caller does not exchange a second token.
+  Future<String?> authorizationForEndpoint(
+    Uri endpoint, {
+    required String installationId,
+    required String scopeKey,
+  }) async {
+    if (endpoint.origin != profile.origin.origin) return null;
     if (installationId.isEmpty || scopeKey.isEmpty) return null;
     final key = _cacheKey(installationId, scopeKey);
     final cached = _validSession(key);
@@ -290,6 +305,17 @@ class TianjiTrafficAuthenticator implements TrafficReportAuthenticator {
     required String scopeKey,
   }) {
     if (endpoint != profile.reportEndpoint) return;
+    cache.remove(_cacheKey(installationId, scopeKey));
+  }
+
+  /// Drops the cached session after another endpoint on this origin rejected
+  /// it, using the same cache key the report path does.
+  void invalidateEndpoint({
+    required Uri endpoint,
+    required String installationId,
+    required String scopeKey,
+  }) {
+    if (endpoint.origin != profile.origin.origin) return;
     cache.remove(_cacheKey(installationId, scopeKey));
   }
 

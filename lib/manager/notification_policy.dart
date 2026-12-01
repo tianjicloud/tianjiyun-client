@@ -5,6 +5,7 @@ PageLabel? notificationRoutePage(String route) => switch (route) {
   'residential' || 'residentialRetry' => PageLabel.dashboard,
   'outboundMode' => PageLabel.tools,
   'subscription' => PageLabel.profiles,
+  'logs' => PageLabel.logs,
   _ => null,
 };
 
@@ -15,6 +16,7 @@ PageLabel? businessNotificationRoutePage(
   if (!business) return null;
   return switch (route) {
     'subscription' => PageLabel.account,
+    'logs' => PageLabel.activity,
     _ => notificationRoutePage(route),
   };
 }

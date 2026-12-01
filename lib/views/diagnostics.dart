@@ -17,6 +17,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
     show BusinessPrimaryButton;
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,29 +122,38 @@ class DiagnosticsView extends ConsumerWidget {
                   MacOSMetrics.pageMargin(context, fallback: 16),
                   16 + context.bottomInset,
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: MacOSMetrics.buttonHeight(context, fallback: 50),
-                  child: FilledButton(
-                    key: const ValueKey('diagnosticsRunButton'),
-                    onPressed: isLoading ? null : () => refreshDiagnostics(ref),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text(
-                          hasResult
-                              ? context.appLocalizations.diagnosticsRunAgain
-                              : context.appLocalizations.diagnosticsStart,
-                          key: const ValueKey('diagnosticsRunButtonLabel'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: MacOSMetrics.buttonHeight(context, fallback: 50),
+                      child: FilledButton(
+                        key: const ValueKey('diagnosticsRunButton'),
+                        onPressed: isLoading
+                            ? null
+                            : () => refreshDiagnostics(ref),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Text(
+                              hasResult
+                                  ? context.appLocalizations.diagnosticsRunAgain
+                                  : context.appLocalizations.diagnosticsStart,
+                              key: const ValueKey('diagnosticsRunButtonLabel'),
+                            ),
+                            if (isLoading)
+                              const PositionedDirectional(
+                                start: 16,
+                                child: ActivityIndicator(),
+                              ),
+                          ],
                         ),
-                        if (isLoading)
-                          const PositionedDirectional(
-                            start: 16,
-                            child: ActivityIndicator(),
-                          ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const LogUploadButton(),
+                  ],
                 ),
               ),
             ],

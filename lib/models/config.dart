@@ -308,6 +308,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
     @Default(false) bool backgroundResidentialCheck,
+    @Default(true) bool autoSwitchNotice,
     @Default(true)
     @JsonKey(readValue: _readSidebarExpanded)
     bool sidebarExpanded,

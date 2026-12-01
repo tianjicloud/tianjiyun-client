@@ -66,6 +66,8 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.read(autoSwitchNoticeProvider);
+    ref.read(networkSelfCheckProvider);
     if (_app != null) {
       _app!.onRoute = _handleRoute;
       unawaited(
@@ -315,12 +317,14 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     _updateVisible(state);
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
+      ref.read(networkSelfCheckProvider).onPaused();
       if (_residentialFailures.shouldSendOnBackground &&
           _residentialExit != null) {
         unawaited(_sendResidentialFailure(_residentialExit!));
       }
     }
     if (state == AppLifecycleState.resumed) {
+      ref.read(networkSelfCheckProvider).onResumed();
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
       // A certificate removed meanwhile stops decryption before the next start.
       if (mitmFeature && ref.read(patchClashConfigProvider).mitm.enable) {

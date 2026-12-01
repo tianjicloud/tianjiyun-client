@@ -803,7 +803,9 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                           BusinessPrimaryButton(
                             label: l10n.businessProfileEditRenew,
                             width: double.infinity,
-                            onPressed: () => dialogs.openUrl(userPanelUrl),
+                            onPressed: () => dialogs.openUrl(
+                              ref.read(remoteSupportLinksProvider).renewUrl,
+                            ),
                           ),
                         ],
                       ),

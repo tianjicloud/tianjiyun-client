@@ -517,6 +517,9 @@
   "request": "요청",
   "connected": "연결됨",
   "disconnected": "연결 끊김",
+  "coreRecoveryInterrupted": "연결이 끊어졌습니다. 자동으로 복구 중…",
+  "coreRecoverySucceeded": "연결이 복구되었습니다",
+  "coreRecoveryFailed": "연결이 끊어졌습니다. 자동 복구를 {count}회 시도했지만 실패했습니다",
   "connecting": "연결 중…",
   "restartCoreTip": "코어를 다시 시작하시겠습니까?",
   "forceRestartCoreTip": "코어를 강제로 다시 시작하시겠습니까?",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "회선 전환 알림",
+  "autoSwitchNoticeDescription": "자동 그룹이 회선을 전환할 때 가벼운 알림을 표시합니다.",
+  "autoSwitchNoticeTitle": "{node}(으)로 자동 전환되었습니다",
+  "autoSwitchNoticeBody": "{node} 회선을 일시적으로 사용할 수 없습니다",
+  "autoSwitchNoticeTimeoutBody": "{node} 시간 초과",
+  "autoSwitchNoticeFailedBody": "{node} 연결 실패",
+  "lineUnavailableNotice": "현재 회선 {node}을(를) 사용할 수 없습니다",
+  "lineUnavailableAction": "회선 변경",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "확인",
   "logRedactionNotice": "내보낸 보고서에서 구독 토큰, 비밀번호, UUID, 개인 키, Authorization 및 Cookie 헤더를 숨깁니다.",
   "profileShowPlanInfo": "홈에 요금제 정보 표시",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "고객 지원용 보고서 내보내기",
   "providerUpdateFailedUsingOld": "업데이트 실패, 이전 버전 사용 중",
   "businessContactSupport": "고객 지원 문의",
+  "remoteUpdateRequiredTitle": "업데이트 필요",
+  "remoteUpdateRequiredMessage": "이 버전은 너무 오래되었습니다. 계속하려면 업데이트하세요.",
+  "remoteTelegramSupport": "Telegram 고객 지원",
   "service": "서비스",
   "restartService": "서비스 다시 시작",
   "localProxyPort": "로컬 프록시 포트",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "주거용 회선 출구 방식",
   "businessSwitchConfirmTitle": "{name}(으)로 전환할까요?",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "전환하면 프록시를 사용하는 연결이 잠시 다시 연결됩니다."
+  "businessSwitchConfirmBody": "전환하면 프록시를 사용하는 연결이 잠시 다시 연결됩니다.",
+  "healthTelemetryTitle": "익명 사용 통계",
+  "healthTelemetryDescription": "천지 클라우드가 불안정한 회선을 찾도록 돕습니다. 회선 성공률과 지연만 전송하며 방문 기록과 IP는 포함하지 않습니다.",
+  "logUploadAction": "고객센터에 로그 업로드",
+  "logUploadSheetTitle": "고객센터에 로그 업로드",
+  "logUploadPrivacyNote": "업로드 전에 URL과 IP를 제거합니다.",
+  "logUploadNoteLabel": "문제 설명(선택, 최대 500자)",
+  "logUploadSubmit": "업로드",
+  "logUploadSuccess": "로그를 업로드했습니다",
+  "logUploadCodeHint": "이 번호를 고객센터에 보내주세요",
+  "logUploadCopyCode": "복사",
+  "logUploadCopied": "복사됨",
+  "logUploadFailed": "업로드 실패: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "파일로 내보내기",
+  "logUploadNoSubscription": "먼저 천지 클라우드 구독을 선택하세요.",
+  "logRequestTitle": "고객센터에서 로그를 요청했습니다",
+  "logRequestReason": "고객센터에서 로그를 확인하려 합니다: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "동의하고 업로드",
+  "logRequestDecline": "나중에"
 }

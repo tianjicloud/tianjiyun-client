@@ -25,10 +25,19 @@ class CoreAction extends _$CoreAction {
   Future<void> startCore() async {
     ref.read(coreStartupErrorProvider.notifier).clear();
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+    healthTelemetry.connectAttempt();
     try {
       final result = await startLifecycle();
-      await _applyLifecycleResult(result);
-    } catch (error) {
+      final applied = await _applyLifecycleResult(result);
+      if (applied) {
+        healthTelemetry.connectSuccess();
+      }
+    } catch (error, stackTrace) {
+      healthTelemetry.connectFailure(classifyConnectFailure(error));
+      healthTelemetry.crashReport(
+        error: error.toString(),
+        stack: '$stackTrace',
+      );
       ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
       ref.read(coreStartupErrorProvider.notifier).record(error);
       dialogs.showBanner(error.toString(), level: BannerLevel.error);
@@ -112,12 +121,14 @@ class CoreAction extends _$CoreAction {
 
   Future<bool> _runRestartWorker() async {
     ref.read(coreStartupErrorProvider.notifier).clear();
+    healthTelemetry.connectAttempt();
     try {
       ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
       final result = await restartLifecycle();
       if (!await _applyLifecycleResult(result, statusFirst: true)) {
         return false;
       }
+      healthTelemetry.connectSuccess();
 
       var appliedRevision = 0;
       var applied = true;
@@ -135,7 +146,12 @@ class CoreAction extends _$CoreAction {
         appliedRevision = revision;
       }
       return applied;
-    } catch (error) {
+    } catch (error, stackTrace) {
+      healthTelemetry.connectFailure(classifyConnectFailure(error));
+      healthTelemetry.crashReport(
+        error: error.toString(),
+        stack: '$stackTrace',
+      );
       ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
       ref.read(coreStartupErrorProvider.notifier).record(error);
       rethrow;

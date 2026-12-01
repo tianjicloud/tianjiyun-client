@@ -517,6 +517,9 @@
   "request": "Solicitud",
   "connected": "Conectado",
   "disconnected": "Desconectado",
+  "coreRecoveryInterrupted": "Conexión interrumpida. Recuperando automáticamente…",
+  "coreRecoverySucceeded": "Conexión restaurada",
+  "coreRecoveryFailed": "Conexión interrumpida. La recuperación automática falló tras {count} intentos",
   "connecting": "Conectando…",
   "restartCoreTip": "¿Seguro que quieres reiniciar el núcleo?",
   "forceRestartCoreTip": "¿Seguro que quieres forzar el reinicio del núcleo?",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "Avisos de cambio de línea",
+  "autoSwitchNoticeDescription": "Mostrar un aviso ligero cuando un grupo automático cambia de línea.",
+  "autoSwitchNoticeTitle": "Cambiado automáticamente a {node}",
+  "autoSwitchNoticeBody": "{node} no está disponible temporalmente",
+  "autoSwitchNoticeTimeoutBody": "{node} agotó el tiempo de espera",
+  "autoSwitchNoticeFailedBody": "La conexión con {node} falló",
+  "lineUnavailableNotice": "La línea actual {node} no está disponible",
+  "lineUnavailableAction": "Cambiar línea",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "comprobado",
   "logRedactionNotice": "Los informes exportados ocultan tokens de suscripción, contraseñas, UUID, claves privadas y encabezados Authorization o Cookie.",
   "profileShowPlanInfo": "Mostrar información del plan en inicio",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "Exportar informe para soporte",
   "providerUpdateFailedUsingOld": "Error al actualizar, se usa la versión anterior",
   "businessContactSupport": "Contactar con soporte",
+  "remoteUpdateRequiredTitle": "Actualización necesaria",
+  "remoteUpdateRequiredMessage": "Esta versión es demasiado antigua. Actualiza para continuar.",
+  "remoteTelegramSupport": "Soporte de Telegram",
   "service": "Servicio",
   "restartService": "Reiniciar servicio",
   "localProxyPort": "Puerto proxy local",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "Modo de salida residencial",
   "businessSwitchConfirmTitle": "¿Cambiar a {name}?",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "Las conexiones que usan el proxy se restablecerán brevemente."
+  "businessSwitchConfirmBody": "Las conexiones que usan el proxy se restablecerán brevemente.",
+  "healthTelemetryTitle": "Estadísticas de uso anónimas",
+  "healthTelemetryDescription": "Ayuda a Tianji Cloud a encontrar líneas inestables. Solo se envían la tasa de éxito y la latencia, sin historial de navegación ni IP.",
+  "logUploadAction": "Enviar registros al soporte",
+  "logUploadSheetTitle": "Enviar registros al soporte",
+  "logUploadPrivacyNote": "Las URL y las direcciones IP se eliminan antes de enviar.",
+  "logUploadNoteLabel": "Describe el problema (opcional, máx. 500 caracteres)",
+  "logUploadSubmit": "Enviar",
+  "logUploadSuccess": "Registros enviados",
+  "logUploadCodeHint": "Envía este número al soporte",
+  "logUploadCopyCode": "Copiar",
+  "logUploadCopied": "Copiado",
+  "logUploadFailed": "Error al enviar: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Exportar a archivo",
+  "logUploadNoSubscription": "Selecciona primero una suscripción de Tianji Cloud.",
+  "logRequestTitle": "El soporte solicita tus registros",
+  "logRequestReason": "El soporte desea ver tus registros: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Aceptar y enviar",
+  "logRequestDecline": "Ahora no"
 }

@@ -224,7 +224,9 @@ class ProfilesCard extends ConsumerWidget {
                 BusinessPrimaryButton(
                   label: renewLabel,
                   width: 60,
-                  onPressed: () => dialogs.openUrl(userPanelUrl),
+                  onPressed: () => dialogs.openUrl(
+                    ref.read(remoteSupportLinksProvider).renewUrl,
+                  ),
                 ),
               ],
             ),

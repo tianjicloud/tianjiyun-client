@@ -20,6 +20,7 @@ import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
+import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -304,6 +305,7 @@ class _BusinessBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const RemoteNoticeBanner(),
               AnimatedSize(
                 alignment: Alignment.topCenter,
                 duration: context.motionDuration(commonDuration),

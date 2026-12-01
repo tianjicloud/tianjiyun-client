@@ -225,6 +225,91 @@ class Preferences {
     }
   }
 
+  Future<String?> getRemoteConfigEnvelope() async =>
+      (await _store.value)?.getString(remoteConfigEnvelopeKey);
+
+  Future<void> saveRemoteConfigEnvelope(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(remoteConfigEnvelopeKey);
+    } else {
+      await store?.setString(remoteConfigEnvelopeKey, value);
+    }
+  }
+
+  Future<String?> getRemoteConfigEtag() async =>
+      (await _store.value)?.getString(remoteConfigEtagKey);
+
+  Future<void> saveRemoteConfigEtag(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(remoteConfigEtagKey);
+    } else {
+      await store?.setString(remoteConfigEtagKey, value);
+    }
+  }
+
+  Future<List<String>> getRemoteConfigDismissedNotices() async =>
+      (await _store.value)?.getStringList(remoteConfigDismissedNoticesKey) ??
+      const [];
+
+  Future<void> saveRemoteConfigDismissedNotices(List<String> ids) async {
+    await (await _store.value)?.setStringList(
+      remoteConfigDismissedNoticesKey,
+      ids,
+    );
+  }
+
+  Future<List<String>> getRemoteConfigSeenCriticalNotices() async =>
+      (await _store.value)?.getStringList(remoteConfigSeenCriticalNoticesKey) ??
+      const [];
+
+  Future<void> saveRemoteConfigSeenCriticalNotices(List<String> ids) async {
+    await (await _store.value)?.setStringList(
+      remoteConfigSeenCriticalNoticesKey,
+      ids,
+    );
+  }
+
+  Future<bool> getHealthTelemetryEnabled() async =>
+      (await _store.value)?.getBool(healthTelemetryEnabledKey) ?? true;
+
+  Future<void> saveHealthTelemetryEnabled(bool value) async {
+    await (await _store.value)?.setBool(healthTelemetryEnabledKey, value);
+  }
+
+  Future<String?> getHealthTelemetryBacklog() async =>
+      (await _store.value)?.getString(healthTelemetryBacklogKey);
+
+  Future<void> saveHealthTelemetryBacklog(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(healthTelemetryBacklogKey);
+    } else {
+      await store?.setString(healthTelemetryBacklogKey, value);
+    }
+  }
+
+  Future<List<String>> getHandledLogRequests() async =>
+      (await _store.value)?.getStringList(healthHandledLogRequestsKey) ??
+      const [];
+
+  Future<void> saveHandledLogRequests(List<String> ids) async {
+    await (await _store.value)?.setStringList(healthHandledLogRequestsKey, ids);
+  }
+
+  Future<String?> getPendingCrashReport() async =>
+      (await _store.value)?.getString(healthPendingCrashKey);
+
+  Future<void> savePendingCrashReport(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(healthPendingCrashKey);
+    } else {
+      await store?.setString(healthPendingCrashKey, value);
+    }
+  }
+
   Future<String?> getTianjiNodesCache() async =>
       (await _store.value)?.getString('tianjiNodesCache');
 

@@ -517,6 +517,9 @@
   "request": "Запрос",
   "connected": "Подключено",
   "disconnected": "Отключено",
+  "coreRecoveryInterrupted": "Соединение прервано. Выполняется автоматическое восстановление…",
+  "coreRecoverySucceeded": "Соединение восстановлено",
+  "coreRecoveryFailed": "Соединение прервано. Автоматическое восстановление не удалось после {count} попыток",
   "connecting": "Подключение…",
   "restartCoreTip": "Вы уверены, что хотите перезапустить ядро?",
   "forceRestartCoreTip": "Вы уверены, что хотите принудительно перезапустить ядро?",
@@ -1759,6 +1762,19 @@
   "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
   "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
   "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "autoSwitchNotice": "Уведомления о смене линии",
+  "autoSwitchNoticeDescription": "Показывать подсказку, когда автоматическая группа меняет линию.",
+  "autoSwitchNoticeTitle": "Автоматически переключено на {node}",
+  "autoSwitchNoticeBody": "{node} временно недоступна",
+  "autoSwitchNoticeTimeoutBody": "{node}: тайм-аут",
+  "autoSwitchNoticeFailedBody": "Не удалось подключиться к {node}",
+  "lineUnavailableNotice": "Текущая линия {node} недоступна",
+  "lineUnavailableAction": "Сменить линию",
+  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
+  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
   "businessDetectedAt": "проверено",
   "logRedactionNotice": "В экспортированных отчетах скрываются токены подписки, пароли, UUID, закрытые ключи, а также заголовки Authorization и Cookie.",
   "profileShowPlanInfo": "Показывать сведения о тарифе на главной",
@@ -1803,6 +1819,9 @@
   "exportSupportReport": "Экспортировать отчёт для поддержки",
   "providerUpdateFailedUsingOld": "Не удалось обновить, используется старая версия",
   "businessContactSupport": "Связаться с поддержкой",
+  "remoteUpdateRequiredTitle": "Требуется обновление",
+  "remoteUpdateRequiredMessage": "Эта версия устарела. Обновите приложение, чтобы продолжить.",
+  "remoteTelegramSupport": "Поддержка в Telegram",
   "service": "Служба",
   "restartService": "Перезапустить службу",
   "localProxyPort": "Локальный порт прокси",
@@ -1872,5 +1891,33 @@
   "businessResidentialModeTitle": "Режим резидентного выхода",
   "businessSwitchConfirmTitle": "Переключиться на {name}?",
   "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
-  "businessSwitchConfirmBody": "Подключения через прокси ненадолго переподключатся."
+  "businessSwitchConfirmBody": "Подключения через прокси ненадолго переподключатся.",
+  "healthTelemetryTitle": "Анонимная статистика",
+  "healthTelemetryDescription": "Помогите Tianji Cloud находить нестабильные линии. Отправляются только успешность и задержка линий, без истории посещений и IP.",
+  "logUploadAction": "Отправить журналы в поддержку",
+  "logUploadSheetTitle": "Отправить журналы в поддержку",
+  "logUploadPrivacyNote": "Перед отправкой URL и IP удаляются.",
+  "logUploadNoteLabel": "Описание проблемы (необязательно, до 500 символов)",
+  "logUploadSubmit": "Отправить",
+  "logUploadSuccess": "Журналы отправлены",
+  "logUploadCodeHint": "Сообщите этот номер поддержке",
+  "logUploadCopyCode": "Копировать",
+  "logUploadCopied": "Скопировано",
+  "logUploadFailed": "Не удалось отправить: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Экспортировать в файл",
+  "logUploadNoSubscription": "Сначала выберите подписку Tianji Cloud.",
+  "logRequestTitle": "Поддержка запросила журналы",
+  "logRequestReason": "Поддержка хочет просмотреть ваши журналы: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Согласиться и отправить",
+  "logRequestDecline": "Не сейчас"
 }

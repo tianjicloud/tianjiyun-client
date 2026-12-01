@@ -18,6 +18,7 @@ import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
     show BusinessSecondaryButton;
 import 'package:fl_clash/views/disclaimer.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,6 +94,7 @@ class AboutView extends ConsumerWidget {
     final download = ref.watch(updateDownloadStateProvider);
     final updateTag = download?.tag;
     final upToDate = ref.watch(updateCheckResultProvider) == true;
+    final supportLinks = ref.watch(remoteSupportLinksProvider);
     final hasUpdate =
         updateTag != null &&
         compareVersions(updateTag.replaceFirst(RegExp(r'^v'), ''), version) > 0;
@@ -119,8 +121,21 @@ class AboutView extends ConsumerWidget {
       _buildBusinessLink(
         context,
         title: appLocalizations.businessContactSupport,
-        subtitle: supportEmail,
-        onTap: () => dialogs.openUrl('mailto:$supportEmail'),
+        subtitle: supportLinks.email,
+        onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
+      ),
+      if (supportLinks.telegram != null)
+        _buildBusinessLink(
+          context,
+          title: appLocalizations.remoteTelegramSupport,
+          subtitle: supportLinks.telegram!,
+          onTap: () => dialogs.openUrl(supportLinks.telegram!),
+        ),
+      _buildBusinessLink(
+        context,
+        title: appLocalizations.logUploadAction,
+        subtitle: appLocalizations.logUploadPrivacyNote,
+        onTap: () => showLogUploadSheet(context: context, ref: ref),
       ),
       _buildBusinessLink(
         context,
@@ -233,6 +248,7 @@ class AboutView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
+    final supportLinks = ref.watch(remoteSupportLinksProvider);
     if (business) {
       if (ref.watch(isMobileViewProvider)) {
         return _buildBusinessMobile(
@@ -289,9 +305,16 @@ class AboutView extends ConsumerWidget {
               _buildLinkItem(
                 glyph: AppGlyphs.code,
                 title: appLocalizations.businessContactSupport,
-                url: 'mailto:$supportEmail',
-                label: supportEmail,
+                url: 'mailto:${supportLinks.email}',
+                label: supportLinks.email,
               ),
+              if (supportLinks.telegram != null)
+                _buildLinkItem(
+                  glyph: AppGlyphs.code,
+                  title: appLocalizations.remoteTelegramSupport,
+                  url: supportLinks.telegram!,
+                  label: supportLinks.telegram!,
+                ),
               _buildLinkItem(
                 glyph: AppGlyphs.code,
                 title: appLocalizations.project,
@@ -356,6 +379,7 @@ class AboutView extends ConsumerWidget {
         .split('_')
         .last;
     final update = ref.watch(updateDownloadStateProvider);
+    final supportLinks = ref.watch(remoteSupportLinksProvider);
     final updateLabel = switch (update) {
       UpdateReady() => l10n.updateReady,
       UpdateDownloading() => l10n.downloadingUpdate,
@@ -485,15 +509,26 @@ class AboutView extends ConsumerWidget {
               ),
               ListItem(
                 title: Text(l10n.businessContactSupport),
-                trailing: const Row(
+                trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(supportEmail),
-                    SizedBox(width: 4),
-                    DisclosureIndicator(),
+                    Text(supportLinks.email),
+                    const SizedBox(width: 4),
+                    const DisclosureIndicator(),
                   ],
                 ),
-                onTap: () => dialogs.openUrl('mailto:$supportEmail'),
+                onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
+              ),
+              if (supportLinks.telegram != null)
+                ListItem(
+                  title: Text(l10n.remoteTelegramSupport),
+                  trailing: const DisclosureIndicator(),
+                  onTap: () => dialogs.openUrl(supportLinks.telegram!),
+                ),
+              ListItem(
+                title: Text(l10n.logUploadAction),
+                trailing: const DisclosureIndicator(),
+                onTap: () => showLogUploadSheet(context: context, ref: ref),
               ),
             ],
           ),

@@ -517,6 +517,47 @@ class ProxiesAction extends _$ProxiesAction {
     ]);
   }
 
+  Future<int?> probeDelay(Proxy proxy, [String? testUrl]) async {
+    final targets = _resolveDelayTestTargets([
+      (proxies: [proxy], testUrl: testUrl),
+    ]);
+    if (targets.isEmpty) return null;
+    final target = targets.first;
+    final timeout = Duration(
+      milliseconds: ref.read(appSettingProvider).delayTestTimeout,
+    );
+    try {
+      final delay = await _core.testDelay(
+        TestDelayParams(
+          proxyName: target.proxyName,
+          testUrl: target.testUrl,
+          timeout: timeout.inMilliseconds,
+        ),
+      );
+      final value = delay.value;
+      if (value == null || value < 0) {
+        healthTelemetry.delayFailure(
+          target.proxyName,
+          timedOut: value == delayTimedOutValue,
+        );
+      } else {
+        healthTelemetry.delaySample(target.proxyName, value);
+      }
+      setDelay(delay);
+      return value;
+    } catch (error) {
+      healthTelemetry.delayFailure(
+        target.proxyName,
+        timedOut: error is TimeoutException,
+      );
+      commonPrint.log(
+        'Delay probe failed for ${target.proxyName}: $error',
+        logLevel: coreFailureLogLevel(error),
+      );
+      return null;
+    }
+  }
+
   Future<void> delayTest(List<Proxy> proxies, [String? testUrl]) async {
     await _runDelayTests([(proxies: proxies, testUrl: testUrl)]);
     ref.read(sortNumProvider.notifier).add();
@@ -643,10 +684,23 @@ class ProxiesAction extends _$ProxiesAction {
           timeout: job.timeout.inMilliseconds,
         ),
       );
+      final value = delay.value;
+      if (value == null || value < 0) {
+        healthTelemetry.delayFailure(
+          target.proxyName,
+          timedOut: value == delayTimedOutValue,
+        );
+      } else {
+        healthTelemetry.delaySample(target.proxyName, value);
+      }
       if (!job.cancelled) {
         setDelay(delay);
       }
     } catch (error) {
+      healthTelemetry.delayFailure(
+        target.proxyName,
+        timedOut: error is TimeoutException,
+      );
       if (error is CoreMethodException && error.isCoreUnavailable) {
         job.cancelled = true;
       }

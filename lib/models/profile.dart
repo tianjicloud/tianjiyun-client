@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -213,18 +214,27 @@ extension ProfileExtension on Profile {
     }
     final profileId = id.toString();
     final etag = await preferences.getSubscriptionEtag(profileId);
-    final result = await fetchSubscription(
-      request: request,
-      url: Uri.parse(url),
-      etag: etag,
-      userAgent: userAgent,
-    );
+    healthTelemetry.subscriptionAttempt();
+    final ({Response<Uint8List> response, bool switched}) result;
+    try {
+      result = await fetchSubscription(
+        request: request,
+        url: Uri.parse(url),
+        etag: etag,
+        userAgent: userAgent,
+      );
+    } catch (error) {
+      healthTelemetry.subscriptionFailure(classifySubscriptionFailure(error));
+      rethrow;
+    }
     final response = result.response;
     recordSubscriptionHostSwitch(profileId, result.switched);
+    if (result.switched) healthTelemetry.subscriptionHostFallback();
     final interval = parseProfileUpdateInterval(
       response.headers.value('profile-update-interval'),
     );
     if (response.statusCode == HttpStatus.notModified) {
+      healthTelemetry.subscriptionNotModified();
       if (interval != null) {
         await preferences.saveSubscriptionUpdateIntervalHours(
           profileId,
@@ -239,7 +249,14 @@ extension ProfileExtension on Profile {
         lastUpdateDate: DateTime.now(),
       );
     }
-    final saved = await _saveResponse(response, validate: validate);
+    final Profile saved;
+    try {
+      saved = await _saveResponse(response, validate: validate);
+    } catch (error) {
+      healthTelemetry.subscriptionFailure(classifySubscriptionFailure(error));
+      rethrow;
+    }
+    healthTelemetry.subscriptionSuccess();
     if (interval != null) {
       await preferences.saveSubscriptionUpdateIntervalHours(
         profileId,
