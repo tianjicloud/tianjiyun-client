@@ -75,6 +75,10 @@ class CoreService extends CoreHandlerInterface {
   }
 
   @override
+  Stream<DesktopCoreRecoveryEvent> get recoveryEvents =>
+      _lifecycle.recoveryEvents;
+
+  @override
   Future<CoreLifecycleResult> start() => _lifecycle.start();
 
   @override

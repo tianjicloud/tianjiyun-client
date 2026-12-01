@@ -4116,6 +4116,36 @@ class AppLocalizations {
     );
   }
 
+  /// `Connection lost. Recovering automatically…`
+  String get coreRecoveryInterrupted {
+    return Intl.message(
+      'Connection lost. Recovering automatically…',
+      name: 'coreRecoveryInterrupted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection restored`
+  String get coreRecoverySucceeded {
+    return Intl.message(
+      'Connection restored',
+      name: 'coreRecoverySucceeded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection lost. Automatic recovery failed after {count} attempts`
+  String coreRecoveryFailed(Object count) {
+    return Intl.message(
+      'Connection lost. Automatic recovery failed after $count attempts',
+      name: 'coreRecoveryFailed',
+      desc: '',
+      args: [count],
+    );
+  }
+
   /// `Connecting…`
   String get connecting {
     return Intl.message('Connecting…', name: 'connecting', desc: '', args: []);

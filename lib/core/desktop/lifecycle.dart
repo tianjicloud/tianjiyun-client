@@ -11,6 +11,8 @@ abstract interface class DesktopCoreLifecycleController {
 
   Stream<DesktopCoreFailure> get crashEvents;
 
+  Stream<DesktopCoreRecoveryEvent> get recoveryEvents;
+
   Future<CoreLifecycleResult> start();
 
   Future<CoreLifecycleResult> restart();
@@ -129,12 +131,18 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
   final DesktopCoreTimeouts timeouts;
   final String Function() sessionIdFactory;
   final bool verifyPeerPid;
+  final bool enableAutoRecovery;
+  final DesktopCoreRecoveryPolicy recoveryPolicy;
+  final DateTime Function() _clock;
+  final Future<void> Function(Duration) _recoveryDelay;
   final DesktopCoreTransportBinding _transport;
 
   final StreamController<DesktopCoreState> _stateController =
       StreamController<DesktopCoreState>.broadcast();
   final StreamController<DesktopCoreFailure> _crashController =
       StreamController<DesktopCoreFailure>.broadcast();
+  final StreamController<DesktopCoreRecoveryEvent> _recoveryController =
+      StreamController<DesktopCoreRecoveryEvent>.broadcast();
   final List<_PendingLifecycleCommand> _pending = [];
 
   late final StreamSubscription<DesktopTransportEvent> _transportSubscription;
@@ -143,6 +151,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
   _SessionDisconnect? _sessionDisconnect;
   Future<void>? _worker;
   Future<void>? _unexpectedDisconnectOperation;
+  Future<void>? _recoveryOperation;
   CoreProcessLease? _unconfirmedLease;
   Future<CoreLifecycleResult>? _closeResult;
   int _revision = 0;
@@ -152,6 +161,11 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
   );
   Completer<void> _intentChanged = Completer<void>();
   bool _terminalRequested = false;
+  int _recoveryAttempts = 0;
+  DateTime? _recoveryWindowStart;
+  DateTime? _recoveryRunningSince;
+  int _recoveryGeneration = 0;
+  bool _recovering = false;
 
   factory DesktopCoreLifecycle({
     required DesktopCoreTransport Function() transportFactory,
@@ -159,6 +173,11 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
     DesktopCoreTimeouts timeouts = const DesktopCoreTimeouts(),
     String Function()? sessionIdFactory,
     bool verifyPeerPid = false,
+    bool enableAutoRecovery = true,
+    DesktopCoreRecoveryPolicy recoveryPolicy =
+        const DesktopCoreRecoveryPolicy(),
+    DateTime Function()? clock,
+    Future<void> Function(Duration)? recoveryDelay,
   }) {
     return DesktopCoreLifecycle._(
       transportFactory: transportFactory,
@@ -166,6 +185,10 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
       timeouts: timeouts,
       sessionIdFactory: sessionIdFactory ?? createCoreSessionId,
       verifyPeerPid: verifyPeerPid,
+      enableAutoRecovery: enableAutoRecovery,
+      recoveryPolicy: recoveryPolicy,
+      clock: clock ?? DateTime.now,
+      recoveryDelay: recoveryDelay ?? ((delay) => Future<void>.delayed(delay)),
       transport: DesktopCoreTransportBinding(transportFactory()),
     );
   }
@@ -176,8 +199,14 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
     required this.timeouts,
     required this.sessionIdFactory,
     required this.verifyPeerPid,
+    required this.enableAutoRecovery,
+    required this.recoveryPolicy,
+    required DateTime Function() clock,
+    required Future<void> Function(Duration) recoveryDelay,
     required DesktopCoreTransportBinding transport,
-  }) : _transport = transport {
+  }) : _clock = clock,
+       _recoveryDelay = recoveryDelay,
+       _transport = transport {
     _transportSubscription = _transport.events.listen(_handleTransportEvent);
   }
 
@@ -191,6 +220,10 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
 
   @override
   Stream<DesktopCoreFailure> get crashEvents => _crashController.stream;
+
+  @override
+  Stream<DesktopCoreRecoveryEvent> get recoveryEvents =>
+      _recoveryController.stream;
 
   @override
   Future<CoreLifecycleResult> start() => _submit(_LifecycleTarget.running);
@@ -212,7 +245,10 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
     return result;
   }
 
-  Future<CoreLifecycleResult> _submit(_LifecycleTarget target) {
+  Future<CoreLifecycleResult> _submit(
+    _LifecycleTarget target, {
+    bool recovery = false,
+  }) {
     if (_terminalRequested) {
       return Future.error(
         DesktopCoreFailure(
@@ -221,6 +257,9 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
           revision: _revision,
         ),
       );
+    }
+    if (!recovery) {
+      _cancelRecovery(reset: true);
     }
     if (target == _LifecycleTarget.closed) {
       _terminalRequested = true;
@@ -356,6 +395,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
         _publish(DesktopCoreClosed(intent.revision));
         await _stateController.close();
         await _crashController.close();
+        await _recoveryController.close();
         return _LifecycleAchievement.closed;
     }
   }
@@ -452,6 +492,9 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
       _session = session;
       _sessionDisconnect = _SessionDisconnect(session);
       leaseReleased = true;
+      if (_recoveryAttempts > 0) {
+        _recoveryRunningSince = _clock();
+      }
       _publish(DesktopCoreRunning(session));
       return true;
     } catch (error, stackTrace) {
@@ -748,9 +791,16 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
       cause: cause,
       stackTrace: stackTrace,
     );
-    _publish(DesktopCoreFailed(failure));
-    if (!_crashController.isClosed) {
-      _crashController.add(failure);
+    final recovering = _shouldRecover;
+    if (recovering) {
+      _publish(DesktopCoreRecovering(failure, attempt: _recoveryAttempts + 1));
+      _emitRecovery(DesktopCoreRecoveryEvent.interrupted(failure));
+      _startRecovery(failure);
+    } else {
+      _publish(DesktopCoreFailed(failure));
+      if (!_crashController.isClosed) {
+        _crashController.add(failure);
+      }
     }
     late final Future<void> operation;
     operation = session.lease
@@ -769,6 +819,131 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
           }
         });
     _unexpectedDisconnectOperation = operation;
+  }
+
+  bool get _shouldRecover =>
+      enableAutoRecovery && _wantsRunning && !_terminalRequested;
+
+  void _startRecovery(DesktopCoreFailure failure) {
+    if (_recoveryOperation != null) {
+      return;
+    }
+    final generation = ++_recoveryGeneration;
+    _recovering = true;
+    late final Future<void> operation;
+    operation = _runRecovery(failure, generation).whenComplete(() {
+      if (identical(_recoveryOperation, operation)) {
+        _recoveryOperation = null;
+      }
+    });
+    _recoveryOperation = operation;
+  }
+
+  Future<void> _runRecovery(
+    DesktopCoreFailure initialFailure,
+    int generation,
+  ) async {
+    var failure = initialFailure;
+    _prepareRecoveryWindow();
+    while (_isRecoveryCurrent(generation)) {
+      if (_recoveryAttempts >= recoveryPolicy.delays.length) {
+        _giveUp(failure, generation);
+        return;
+      }
+      final attempt = _recoveryAttempts + 1;
+      final delay = recoveryPolicy.delays[_recoveryAttempts];
+      _recoveryAttempts = attempt;
+      _emitRecovery(
+        DesktopCoreRecoveryEvent.recovering(
+          failure,
+          attempt: attempt,
+          delay: delay,
+        ),
+      );
+      await _recoveryDelay(delay);
+      if (!_isRecoveryCurrent(generation)) {
+        return;
+      }
+      try {
+        final result = await _submit(_LifecycleTarget.running, recovery: true);
+        if (!_isRecoveryCurrent(generation)) {
+          return;
+        }
+        final session = result.session;
+        if (session != null && _state is DesktopCoreRunning) {
+          _recovering = false;
+          _recoveryRunningSince = _clock();
+          _emitRecovery(
+            DesktopCoreRecoveryEvent.recovered(session, attempt: attempt),
+          );
+          return;
+        }
+        if (!_wantsRunning) {
+          return;
+        }
+      } catch (error) {
+        if (!_isRecoveryCurrent(generation)) {
+          return;
+        }
+        if (error is DesktopCoreFailure) {
+          failure = error;
+        }
+      }
+    }
+  }
+
+  void _prepareRecoveryWindow() {
+    final now = _clock();
+    final runningSince = _recoveryRunningSince;
+    if (_recoveryAttempts > 0 &&
+        runningSince != null &&
+        now.difference(runningSince) >= recoveryPolicy.stableReset) {
+      _recoveryAttempts = 0;
+      _recoveryWindowStart = null;
+    }
+    final windowStart = _recoveryWindowStart;
+    if (windowStart == null) {
+      _recoveryWindowStart = now;
+      return;
+    }
+    if (now.difference(windowStart) >= recoveryPolicy.window) {
+      _recoveryAttempts = 0;
+      _recoveryWindowStart = now;
+    }
+  }
+
+  void _giveUp(DesktopCoreFailure failure, int generation) {
+    if (!_isRecoveryCurrent(generation)) {
+      return;
+    }
+    _recovering = false;
+    final attempt = _recoveryAttempts;
+    _publish(DesktopCoreFailed(failure));
+    _emitRecovery(
+      DesktopCoreRecoveryEvent.exhausted(failure, attempt: attempt),
+    );
+  }
+
+  bool _isRecoveryCurrent(int generation) {
+    return _recovering && generation == _recoveryGeneration && _shouldRecover;
+  }
+
+  void _cancelRecovery({required bool reset}) {
+    _recoveryGeneration++;
+    _recovering = false;
+    _recoveryOperation = null;
+    if (!reset) {
+      return;
+    }
+    _recoveryAttempts = 0;
+    _recoveryWindowStart = null;
+    _recoveryRunningSince = null;
+  }
+
+  void _emitRecovery(DesktopCoreRecoveryEvent event) {
+    if (!_recoveryController.isClosed) {
+      _recoveryController.add(event);
+    }
   }
 
   DesktopCoreFailure _failure({

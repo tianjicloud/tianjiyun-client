@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -26,7 +28,13 @@ import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 import '../helpers/test_app.dart';
 
-class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {
+  // ignore: close_sinks
+  final recovery = StreamController<DesktopCoreRecoveryEvent>.broadcast();
+
+  @override
+  Stream<DesktopCoreRecoveryEvent> get recoveryEvents => recovery.stream;
+}
 
 const _nullProfileSetupState = SetupState(
   profileId: null,
@@ -41,6 +49,12 @@ const _nullProfileSetupState = SetupState(
 );
 
 const _crash = CoreEvent(type: CoreEventType.crash, data: 'boom');
+
+const _recoveryFailure = DesktopCoreFailure(
+  code: 'unexpected_disconnect',
+  phase: DesktopCorePhase.running,
+  revision: 1,
+);
 
 CoreEvent _geoUpdate({
   bool updating = false,
@@ -62,6 +76,13 @@ class _ApplyRecordingSetupAction extends SetupAction {
   int updates = 0;
   int applies = 0;
   int globalRulesApplies = 0;
+  final List<bool> runRequests = [];
+
+  @override
+  Future<bool> setRunning(bool running, {bool initialize = false}) async {
+    runRequests.add(running);
+    return true;
+  }
 
   @override
   void applyIfGlobalRulesUsed() => globalRulesApplies++;
@@ -74,6 +95,15 @@ class _ApplyRecordingSetupAction extends SetupAction {
   @override
   void applyProfileDebounce({bool silence = false, bool force = false}) {
     applies++;
+  }
+}
+
+class _RecordingCoreAction extends CoreAction {
+  int inits = 0;
+
+  @override
+  Future<void> initCore() async {
+    inits++;
   }
 }
 
@@ -626,4 +656,136 @@ void main() {
       },
     );
   });
+
+  testWidgets('a foreground recovery shows the banner and reconnects', (
+    tester,
+  ) async {
+    final coreInterface = _coreInterface();
+    final coreAction = _RecordingCoreAction();
+    final setupAction = _ApplyRecordingSetupAction();
+    final container = await _pumpCoreManager(
+      tester,
+      coreInterface,
+      overrides: [
+        coreActionProvider.overrideWith(() => coreAction),
+        setupActionProvider.overrideWith(() => setupAction),
+      ],
+    );
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+    container.read(appVisibleProvider.notifier).value = true;
+
+    coreInterface.recovery.add(
+      const DesktopCoreRecoveryEvent.interrupted(_recoveryFailure),
+    );
+    await tester.pump();
+    expect(container.read(coreStatusProvider), CoreStatus.connecting);
+    expect(
+      find.text(currentAppLocalizations.coreRecoveryInterrupted),
+      findsOneWidget,
+    );
+
+    coreInterface.recovery.add(
+      const DesktopCoreRecoveryEvent.recovered(
+        DesktopCoreSession(
+          sessionId: 'session',
+          lease: _NoopLease(),
+          connectionGeneration: 2,
+        ),
+        attempt: 1,
+      ),
+    );
+    await _waitForSetupToSettle(tester, () => coreAction.inits == 1);
+    await tester.pump();
+
+    expect(container.read(coreStatusProvider), CoreStatus.connected);
+    expect(setupAction.runRequests, [true]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a completed recovery shows the success banner', (tester) async {
+    final coreInterface = _coreInterface();
+    final container = await _pumpCoreManager(
+      tester,
+      coreInterface,
+      overrides: [
+        coreActionProvider.overrideWith(() => _RecordingCoreAction()),
+        setupActionProvider.overrideWith(() => _ApplyRecordingSetupAction()),
+      ],
+    );
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+
+    coreInterface.recovery.add(
+      const DesktopCoreRecoveryEvent.recovered(
+        DesktopCoreSession(
+          sessionId: 'session',
+          lease: _NoopLease(),
+          connectionGeneration: 2,
+        ),
+        attempt: 1,
+      ),
+    );
+    await _waitForSetupToSettle(tester, () => true);
+    await tester.pump();
+
+    expect(
+      find.text(currentAppLocalizations.coreRecoverySucceeded),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a background failure sends one system notification', (
+    tester,
+  ) async {
+    final coreInterface = _coreInterface();
+    final setupAction = _ApplyRecordingSetupAction();
+    final notifications = <String>[];
+    final container = await _pumpCoreManager(
+      tester,
+      coreInterface,
+      overrides: [
+        setupActionProvider.overrideWith(() => setupAction),
+        coreRecoveryNotificationProvider.overrideWithValue((message) async {
+          notifications.add(message);
+        }),
+      ],
+    );
+    container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+    container.read(appVisibleProvider.notifier).value = false;
+
+    coreInterface.recovery.add(
+      const DesktopCoreRecoveryEvent.exhausted(_recoveryFailure, attempt: 5),
+    );
+    await tester.pump();
+
+    expect(container.read(coreStatusProvider), CoreStatus.disconnected);
+    expect(setupAction.runRequests, [false]);
+    expect(notifications, [currentAppLocalizations.coreRecoveryFailed(5)]);
+    expect(
+      find.text(currentAppLocalizations.coreRecoveryFailed(5)),
+      findsNothing,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
+
+final class _NoopLease implements CoreProcessLease {
+  const _NoopLease();
+
+  @override
+  CoreProcessOwner get owner => CoreProcessOwner.direct;
+
+  @override
+  int get pid => 1;
+
+  @override
+  String get sessionId => 'session';
+
+  @override
+  Future<CoreProcessStopResult> stop(Duration timeout) async {
+    return const CoreProcessStopResult(stopped: true, exitConfirmed: true);
+  }
 }

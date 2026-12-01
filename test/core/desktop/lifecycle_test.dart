@@ -727,10 +727,276 @@ void main() {
       await lifecycle.close();
     },
   );
+
+  test('unexpected disconnect recovers with the documented backoff', () async {
+    final delays = <Duration>[];
+    final clock = _Clock();
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+      clock: clock.now,
+      delay: (delay) async => delays.add(delay),
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+    launcher.startErrorAt = (count) =>
+        count < 5 ? StateError('spawn failed') : null;
+
+    transport.disconnect(1);
+    await _waitForStartCount(launcher, 5);
+    transport.connect(pid: 42, generation: 2);
+    await _waitForRecovery(events, DesktopCoreRecoveryPhase.recovered);
+
+    expect(delays, const [
+      Duration.zero,
+      Duration(seconds: 2),
+      Duration(seconds: 5),
+      Duration(seconds: 15),
+    ]);
+    expect(events.first.phase, DesktopCoreRecoveryPhase.interrupted);
+    expect(
+      events
+          .where((event) => event.phase == DesktopCoreRecoveryPhase.recovering)
+          .map((event) => event.attempt),
+      [1, 2, 3, 4],
+    );
+    expect(events.last.attempt, 4);
+    expect(lifecycle.state, isA<DesktopCoreRunning>());
+    await _closeRunning(lifecycle, transport, launcher.lease, 2);
+  });
+
+  test('five failed recoveries give up in the ten minute window', () async {
+    final delays = <Duration>[];
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+      delay: (delay) async => delays.add(delay),
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+    launcher.startErrorAt = (_) => StateError('spawn failed');
+
+    transport.disconnect(1);
+    await _waitForRecovery(events, DesktopCoreRecoveryPhase.exhausted);
+
+    expect(delays, const [
+      Duration.zero,
+      Duration(seconds: 2),
+      Duration(seconds: 5),
+      Duration(seconds: 15),
+      Duration(seconds: 30),
+    ]);
+    expect(launcher.startCount, 6);
+    expect(events.last.attempt, 5);
+    expect(lifecycle.state, isA<DesktopCoreFailed>());
+    await lifecycle.close();
+  });
+
+  test('stopping during recovery cancels the restart', () async {
+    final gate = Completer<void>();
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+      delay: (delay) async {
+        if (delay == Duration.zero) {
+          await gate.future;
+        }
+      },
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+
+    transport.disconnect(1);
+    await _waitForRecovery(events, DesktopCoreRecoveryPhase.recovering);
+    final stop = lifecycle.stop();
+    gate.complete();
+
+    expect((await stop).outcome, CoreLifecycleOutcome.applied);
+    await pumpEventQueue();
+    expect(launcher.startCount, 1);
+    expect(
+      events.where(
+        (event) => event.phase == DesktopCoreRecoveryPhase.recovered,
+      ),
+      isEmpty,
+    );
+    expect(lifecycle.state, isA<DesktopCoreIdle>());
+    await lifecycle.close();
+  });
+
+  test('a stable five minute run resets the recovery count', () async {
+    final clock = _Clock();
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+      clock: clock.now,
+      delay: (_) async {},
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+    launcher.startErrorAt = (count) =>
+        count == 2 ? StateError('spawn failed') : null;
+
+    transport.disconnect(1);
+    await _waitForStartCount(launcher, 3);
+    transport.connect(pid: 42, generation: 2);
+    await _waitForRecovery(events, DesktopCoreRecoveryPhase.recovered);
+    clock.advance(const Duration(minutes: 5, seconds: 1));
+
+    transport.disconnect(2);
+    await _waitForStartCount(launcher, 4);
+    transport.connect(pid: 42, generation: 3);
+    await _waitForRecovery(
+      events,
+      DesktopCoreRecoveryPhase.recovered,
+      count: 2,
+    );
+
+    final attempts = events
+        .where((event) => event.phase == DesktopCoreRecoveryPhase.recovering)
+        .map((event) => event.attempt)
+        .toList();
+    expect(attempts, [1, 2, 1]);
+    await _closeRunning(lifecycle, transport, launcher.lease, 3);
+  });
+
+  test('a user stop does not trigger recovery', () async {
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+
+    final stop = lifecycle.stop();
+    await launcher.lease.stopStarted;
+    transport.disconnect(1);
+    await stop;
+    await pumpEventQueue();
+
+    expect(events, isEmpty);
+    expect(launcher.startCount, 1);
+    await lifecycle.close();
+  });
+
+  test('a configuration failure does not trigger recovery', () async {
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42)
+      ..startError = StateError('invalid config');
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+
+    final start = lifecycle.start();
+    transport.ready();
+    await expectLater(start, throwsA(_hasCode('start_failed')));
+    await pumpEventQueue();
+
+    expect(events, isEmpty);
+    expect(launcher.startCount, 1);
+    await lifecycle.close();
+  });
+
+  test('closing the application does not trigger recovery', () async {
+    final transport = FakeDesktopCoreTransport();
+    final launcher = FakeLauncher(owner: CoreProcessOwner.direct, pid: 42);
+    final lifecycle = _createRecoveryLifecycle(
+      transport: transport,
+      launcher: launcher,
+    );
+    final events = <DesktopCoreRecoveryEvent>[];
+    final subscription = lifecycle.recoveryEvents.listen(events.add);
+    addTearDown(subscription.cancel);
+    await _startConnected(lifecycle, transport, launcher, pid: 42);
+
+    final close = lifecycle.close();
+    await launcher.lease.stopStarted;
+    transport.disconnect(1);
+    await close;
+
+    expect(events, isEmpty);
+    expect(launcher.startCount, 1);
+  });
 }
 
 Matcher _hasCode(String code) {
   return isA<DesktopCoreFailure>().having((error) => error.code, 'code', code);
+}
+
+final class _Clock {
+  DateTime _now = DateTime(2026);
+
+  DateTime now() => _now;
+
+  void advance(Duration duration) => _now = _now.add(duration);
+}
+
+DesktopCoreLifecycle _createRecoveryLifecycle({
+  required FakeDesktopCoreTransport transport,
+  required FakeLauncher launcher,
+  DateTime Function()? clock,
+  Future<void> Function(Duration)? delay,
+  DesktopCoreRecoveryPolicy policy = const DesktopCoreRecoveryPolicy(),
+}) {
+  return DesktopCoreLifecycle(
+    transportFactory: () => transport,
+    launcherResolver: MutableLauncherResolver(launcher),
+    sessionIdFactory: () => _sessionId,
+    verifyPeerPid: true,
+    enableAutoRecovery: true,
+    recoveryPolicy: policy,
+    clock: clock,
+    recoveryDelay: delay,
+    timeouts: const DesktopCoreTimeouts(
+      ready: Duration(seconds: 1),
+      connection: Duration(seconds: 1),
+      disconnection: Duration(seconds: 1),
+    ),
+  );
+}
+
+Future<void> _waitForStartCount(FakeLauncher launcher, int count) async {
+  for (var i = 0; i < 500 && launcher.startCount < count; i++) {
+    await pumpEventQueue(times: 1);
+  }
+  expect(launcher.startCount, greaterThanOrEqualTo(count));
+}
+
+Future<void> _waitForRecovery(
+  List<DesktopCoreRecoveryEvent> events,
+  DesktopCoreRecoveryPhase phase, {
+  int count = 1,
+}) async {
+  bool reached() =>
+      events.where((event) => event.phase == phase).length >= count;
+  for (var i = 0; i < 500 && !reached(); i++) {
+    await pumpEventQueue(times: 1);
+  }
+  expect(reached(), isTrue, reason: 'no $phase recovery event');
 }
 
 void _afterMicrotasks(int count, void Function() action) {
@@ -750,6 +1016,7 @@ DesktopCoreLifecycle _createLifecycle({
     launcherResolver: resolver,
     sessionIdFactory: () => _sessionId,
     verifyPeerPid: true,
+    enableAutoRecovery: false,
     timeouts: const DesktopCoreTimeouts(
       ready: Duration(seconds: 1),
       connection: Duration(seconds: 1),

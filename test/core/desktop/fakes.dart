@@ -203,6 +203,7 @@ final class FakeLauncher implements CoreProcessLauncher {
   final FakeProcessLease lease;
   Completer<void>? startGate;
   Object? startError;
+  Object? Function(int startCount)? startErrorAt;
   final Completer<void> _started = Completer<void>();
   int startCount = 0;
 
@@ -223,7 +224,7 @@ final class FakeLauncher implements CoreProcessLauncher {
       _started.complete();
     }
     await startGate?.future;
-    final error = startError;
+    final error = startErrorAt?.call(startCount) ?? startError;
     if (error != null) {
       Error.throwWithStackTrace(error, StackTrace.current);
     }

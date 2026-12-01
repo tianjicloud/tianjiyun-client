@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
+import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -14,6 +16,27 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/banner.dart';
+
+typedef CoreRecoveryNotification = Future<void> Function(String message);
+
+final coreRecoveryNotificationProvider = Provider<CoreRecoveryNotification>((
+  ref,
+) {
+  return (message) async {
+    final plugin = app;
+    if (plugin == null) {
+      return;
+    }
+    final l10n = currentAppLocalizations;
+    await plugin.sendEventNotification(
+      kind: 'coreRecoveryFailure',
+      title: l10n.disconnected,
+      body: message,
+      channelName: l10n.eventAlerts,
+      route: 'logs',
+    );
+  };
+});
 
 class CoreManager extends ConsumerStatefulWidget {
   final Widget child;
@@ -27,6 +50,10 @@ class CoreManager extends ConsumerStatefulWidget {
 class _CoreContainerState extends ConsumerState<CoreManager>
     with CoreEventListener {
   CoreController get _core => ref.read(coreHandlerProvider);
+
+  StreamSubscription<DesktopCoreRecoveryEvent>? _recoverySubscription;
+  bool _recovering = false;
+  int _recoveryAttempts = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +122,12 @@ class _CoreContainerState extends ConsumerState<CoreManager>
         _syncLogStream();
       }
     }, fireImmediately: true);
+    _recoverySubscription = _core.recoveryEvents.listen(_onRecovery);
+    ref.listenManual(isStartProvider, (prev, next) {
+      if (prev == true && !next && _recovering) {
+        unawaited(_cancelRecoveryForUserStop());
+      }
+    });
   }
 
   void _syncLogStream() {
@@ -110,8 +143,148 @@ class _CoreContainerState extends ConsumerState<CoreManager>
 
   @override
   void dispose() {
+    _recoverySubscription?.cancel();
     coreEventManager.removeListener(this);
     super.dispose();
+  }
+
+  bool get _isForeground => ref.read(appVisibleProvider);
+
+  Future<void> _onRecovery(DesktopCoreRecoveryEvent event) async {
+    switch (event.phase) {
+      case DesktopCoreRecoveryPhase.interrupted:
+        _recovering = true;
+        _recoveryAttempts = event.attempt;
+        healthTelemetry.connectFailure(ConnectFailure.coreStartFailed);
+        ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+        if (_isForeground) {
+          dialogs.showBanner(
+            currentAppLocalizations.coreRecoveryInterrupted,
+            level: BannerLevel.warning,
+          );
+        }
+      case DesktopCoreRecoveryPhase.recovering:
+        _recovering = true;
+        _recoveryAttempts = event.attempt;
+        ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+      case DesktopCoreRecoveryPhase.recovered:
+        _recovering = false;
+        _recoveryAttempts = event.attempt;
+        await _applyRecovered();
+      case DesktopCoreRecoveryPhase.exhausted:
+        _recovering = false;
+        _recoveryAttempts = event.attempt;
+        healthTelemetry.connectFailure(ConnectFailure.coreStartFailed);
+        await _handleRecoveryExhausted(event);
+    }
+  }
+
+  Future<void> _applyRecovered() async {
+    try {
+      await ref.read(coreActionProvider.notifier).initCore();
+      if (!mounted) {
+        return;
+      }
+      final applied = await ref
+          .read(setupActionProvider.notifier)
+          .setRunning(true, initialize: true);
+      if (!mounted) {
+        return;
+      }
+      ref.read(coreStatusProvider.notifier).value = applied
+          ? CoreStatus.connected
+          : CoreStatus.disconnected;
+      if (applied) {
+        healthTelemetry.connectSuccess();
+        if (_isForeground) {
+          dialogs.showBanner(
+            currentAppLocalizations.coreRecoverySucceeded,
+            level: BannerLevel.info,
+          );
+        }
+      }
+    } catch (error) {
+      commonPrint.log(
+        'core recovery apply failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+      if (mounted) {
+        ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+      }
+    }
+  }
+
+  Future<void> _handleRecoveryExhausted(DesktopCoreRecoveryEvent event) async {
+    ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+    try {
+      await ref.read(setupActionProvider.notifier).setRunning(false);
+    } catch (error) {
+      commonPrint.log(
+        'stopping after a failed recovery failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+    if (!mounted) {
+      return;
+    }
+    final message = currentAppLocalizations.coreRecoveryFailed(event.attempt);
+    if (_isForeground) {
+      dialogs.showBanner(
+        message,
+        level: BannerLevel.error,
+        onTap: _showRecoveryActions,
+      );
+    } else {
+      await ref.read(coreRecoveryNotificationProvider)(message);
+    }
+  }
+
+  Future<void> _cancelRecoveryForUserStop() async {
+    _recovering = false;
+    ref.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
+    try {
+      await _core.stop();
+    } catch (error) {
+      commonPrint.log(
+        'cancelling core recovery failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
+  }
+
+  Future<void> _showRecoveryActions() async {
+    final l10n = currentAppLocalizations;
+    final retry = await dialogs.showMessage(
+      title: l10n.disconnected,
+      message: TextSpan(text: l10n.coreRecoveryFailed(_recoveryAttempts)),
+      confirmText: l10n.retry,
+      cancelText: l10n.diagnosticsTitle,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (retry == true) {
+      await _retryRecovery();
+    } else if (retry == false) {
+      ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.logs);
+    }
+  }
+
+  Future<void> _retryRecovery() async {
+    try {
+      await ref.read(coreActionProvider.notifier).startCore();
+      if (!mounted) {
+        return;
+      }
+      await ref
+          .read(setupActionProvider.notifier)
+          .setRunning(true, initialize: true);
+    } catch (error) {
+      commonPrint.log(
+        'retrying after a failed recovery failed: ${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
+    }
   }
 
   @override
