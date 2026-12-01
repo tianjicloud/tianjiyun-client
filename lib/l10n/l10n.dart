@@ -12333,6 +12333,66 @@ class AppLocalizations {
     );
   }
 
+  /// `Advanced`
+  String get businessSettingsAdvanced {
+    return Intl.message(
+      'Advanced',
+      name: 'businessSettingsAdvanced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Behavior`
+  String get businessSettingsBehavior {
+    return Intl.message(
+      'Behavior',
+      name: 'businessSettingsBehavior',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reminders`
+  String get businessSettingsReminders {
+    return Intl.message(
+      'Reminders',
+      name: 'businessSettingsReminders',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy`
+  String get businessSettingsPrivacy {
+    return Intl.message(
+      'Privacy',
+      name: 'businessSettingsPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Startup`
+  String get businessSettingsStartup {
+    return Intl.message(
+      'Startup',
+      name: 'businessSettingsStartup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No changes are usually needed. A wrong value can break connectivity; defaults can be restored here at any time.`
+  String get businessAdvancedFootnote {
+    return Intl.message(
+      'No changes are usually needed. A wrong value can break connectivity; defaults can be restored here at any time.',
+      name: 'businessAdvancedFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Network (advanced)`
   String get businessSettingsNetworkAdvanced {
     return Intl.message(

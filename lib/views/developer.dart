@@ -109,7 +109,11 @@ class DeveloperView extends ConsumerWidget {
       ),
     );
     return ListView(
-      padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+      padding: EdgeInsets.only(
+        left: 40,
+        top: context.sectionsTopPadding,
+        bottom: context.bottomInset + 20,
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 14),

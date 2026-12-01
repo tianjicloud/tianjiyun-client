@@ -521,6 +521,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "연결하면 실시간 연결이 여기에 표시됩니다",
     ),
+    "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
+      "일반적으로 수정할 필요가 없습니다. 잘못된 값은 연결을 끊을 수 있으며, 여기에서 언제든지 기본값으로 복원할 수 있습니다.",
+    ),
     "businessAdvancedNetworkSettings": MessageLookupByLibrary.simpleMessage(
       "고급 네트워크 설정",
     ),
@@ -994,7 +997,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage(
       "Tianji Cloud 정보",
     ),
+    "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("고급"),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("모양"),
+    "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("동작"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("일반"),
     "businessSettingsDnsResources": MessageLookupByLibrary.simpleMessage(
       "DNS 및 리소스",
@@ -1008,7 +1013,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "네트워크 (고급)",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("기타"),
+    "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("개인정보"),
+    "businessSettingsReminders": MessageLookupByLibrary.simpleMessage("알림"),
     "businessSettingsRules": MessageLookupByLibrary.simpleMessage("규칙 및 재정의"),
+    "businessSettingsStartup": MessageLookupByLibrary.simpleMessage("시작"),
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "시작 및 창",
     ),

@@ -525,6 +525,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "接続するとここにリアルタイムの接続が表示されます",
     ),
+    "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
+      "通常は変更不要です。誤った値は接続できなくなる可能性がありますが、ここでいつでも既定値に戻せます。",
+    ),
     "businessAdvancedNetworkSettings": MessageLookupByLibrary.simpleMessage(
       "ネットワーク詳細設定",
     ),
@@ -1004,7 +1007,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("ログイン不要"),
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage("天机云について"),
+    "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("詳細"),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("外観"),
+    "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("動作"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("よく使う項目"),
     "businessSettingsDnsResources": MessageLookupByLibrary.simpleMessage(
       "DNS とリソース",
@@ -1018,7 +1023,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "ネットワーク（詳細）",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("その他"),
+    "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("プライバシー"),
+    "businessSettingsReminders": MessageLookupByLibrary.simpleMessage("リマインダー"),
     "businessSettingsRules": MessageLookupByLibrary.simpleMessage("ルールと上書き"),
+    "businessSettingsStartup": MessageLookupByLibrary.simpleMessage("起動"),
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "起動とウィンドウ",
     ),

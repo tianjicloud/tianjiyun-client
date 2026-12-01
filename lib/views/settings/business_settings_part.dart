@@ -1,0 +1,936 @@
+part of '../tools.dart';
+
+enum BusinessSettingsCategory { general, network, update, advanced }
+
+extension BusinessSettingsCategoryLabels on BusinessSettingsCategory {
+  String label(AppLocalizations l10n) => switch (this) {
+    BusinessSettingsCategory.general => l10n.businessToolsGeneral,
+    BusinessSettingsCategory.network => l10n.network,
+    BusinessSettingsCategory.update => l10n.update,
+    BusinessSettingsCategory.advanced => l10n.businessSettingsAdvanced,
+  };
+
+  Glyph get glyph => switch (this) {
+    BusinessSettingsCategory.general => AppGlyphs.settings,
+    BusinessSettingsCategory.network => AppGlyphs.vpn,
+    BusinessSettingsCategory.update => AppGlyphs.cloudSync,
+    BusinessSettingsCategory.advanced => AppGlyphs.wrench,
+  };
+}
+
+void _openBody(BuildContext context, String title, Widget body) {
+  BaseNavigator.push(context, BaseScaffold(title: title, body: body));
+}
+
+void _openTheme(BuildContext context) {
+  final l10n = context.appLocalizations;
+  if (context.isMobileView) {
+    BaseNavigator.push(context, const ThemeView(business: true));
+    return;
+  }
+  _openBody(
+    context,
+    l10n.businessToolsAppearanceLanguage,
+    Padding(
+      padding: EdgeInsets.only(top: context.sectionsTopPadding),
+      child: const ThemeView(business: true),
+    ),
+  );
+}
+
+void _openAbout(BuildContext context) {
+  final l10n = context.appLocalizations;
+  if (context.isMobileView) {
+    BaseNavigator.push(context, const AboutView(business: true));
+    return;
+  }
+  _openBody(
+    context,
+    l10n.about,
+    Padding(
+      padding: EdgeInsets.only(top: context.sectionsTopPadding),
+      child: const AboutView(business: true),
+    ),
+  );
+}
+
+class BusinessSettingsDesktopView extends ConsumerWidget {
+  const BusinessSettingsDesktopView({super.key, required this.developerMode});
+
+  final bool developerMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final selectedKey = ref.watch(macOSSettingsSelectionProvider);
+    final selected = BusinessSettingsCategory.values.firstWhere(
+      (category) => category.name == selectedKey,
+      orElse: () => BusinessSettingsCategory.general,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TjPageHeader(title: l10n.settings),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: TjSpace.pageGutter(context),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 220,
+                  child: ListView(
+                    padding: EdgeInsets.only(
+                      top: TjSpace.xs,
+                      bottom: context.bottomInset + TjSpace.xl,
+                    ),
+                    children: [
+                      TjSection(
+                        first: true,
+                        gutter: TjSpace.xs,
+                        children: [
+                          for (final category
+                              in BusinessSettingsCategory.values)
+                            TjRow.check(
+                              leading: GlyphIcon(category.glyph),
+                              title: category.label(l10n),
+                              selected: category == selected,
+                              onTap: () => ref
+                                  .read(macOSSettingsSelectionProvider.notifier)
+                                  .select(category.name),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: TjSpace.md),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: ListView(
+                        padding: EdgeInsets.only(
+                          top: TjSpace.xs,
+                          bottom: context.bottomInset + TjSpace.xxl,
+                        ),
+                        children: _sectionsFor(
+                          context,
+                          ref,
+                          selected,
+                          developerMode,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class BusinessSettingsMobileView extends ConsumerWidget {
+  const BusinessSettingsMobileView({super.key, required this.developerMode});
+
+  final bool developerMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    return _BusinessSettingsSurface(
+      title: l10n.settings,
+      children: [
+        TjSection(
+          first: true,
+          children: [
+            for (final category in BusinessSettingsCategory.values)
+              TjRow.nav(
+                leading: GlyphIcon(category.glyph),
+                title: category.label(l10n),
+                onTap: () => BaseNavigator.push(
+                  context,
+                  BusinessSettingsCategoryView(
+                    category: category,
+                    developerMode: developerMode,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class BusinessSettingsCategoryView extends ConsumerWidget {
+  const BusinessSettingsCategoryView({
+    super.key,
+    required this.category,
+    required this.developerMode,
+  });
+
+  final BusinessSettingsCategory category;
+  final bool developerMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _BusinessSettingsSurface(
+      title: category.label(context.appLocalizations),
+      children: _sectionsFor(context, ref, category, developerMode),
+    );
+  }
+}
+
+class _BusinessSettingsSurface extends StatelessWidget {
+  const _BusinessSettingsSurface({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TjPageHeader(title: title),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.only(
+                bottom: context.bottomInset + TjSpace.xxl,
+              ),
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+List<Widget> _sectionsFor(
+  BuildContext context,
+  WidgetRef ref,
+  BusinessSettingsCategory category,
+  bool developerMode,
+) => switch (category) {
+  BusinessSettingsCategory.general => _generalSections(context, ref),
+  BusinessSettingsCategory.network => _networkSections(context, ref),
+  BusinessSettingsCategory.update => _updateSections(context, ref),
+  BusinessSettingsCategory.advanced => _advancedSections(
+    context,
+    ref,
+    developerMode,
+  ),
+};
+
+List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
+  final l10n = context.appLocalizations;
+  final profile = ref.watch(currentProfileProvider);
+  final themeMode = ref.watch(
+    themeSettingProvider.select((state) => state.themeMode),
+  );
+  final themeLabel = switch (themeMode) {
+    ThemeMode.system => l10n.businessFollowSystem,
+    ThemeMode.light => l10n.light,
+    ThemeMode.dark => l10n.dark,
+  };
+  final locale = getLocaleForString(
+    ref.watch(appSettingProvider.select((state) => state.locale)),
+  );
+  final localeLabel = switch (locale?.toString()) {
+    null => l10n.businessFollowSystem,
+    'zh_CN' => l10n.businessToolsSimplifiedChinese,
+    _ => locale!.label,
+  };
+  final minimize = ref.watch(
+    appSettingProvider.select((state) => state.minimizeOnExit),
+  );
+  final minimizeLabel = MacOSStyle.of(context)
+      ? minimize
+            ? l10n.macosBusinessMinimizeToMenuBar
+            : l10n.exit
+      : minimize
+      ? l10n.businessMinimizeToTray
+      : l10n.exit;
+  return [
+    TjSection(
+      first: true,
+      title: l10n.businessToolsAppearanceLanguage,
+      children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.paintbrush),
+          title: l10n.businessToolsAppearance,
+          value: themeLabel,
+          onTap: () => _openTheme(context),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.language),
+          title: l10n.language,
+          value: localeLabel,
+          onTap: () => _openTheme(context),
+        ),
+      ],
+    ),
+    TjSection(
+      title: l10n.businessSettingsReminders,
+      children: [
+        if (profile != null)
+          TjRow.toggle(
+            leading: const GlyphIcon(AppGlyphs.clock),
+            title: l10n.profileExpiryNotifications,
+            value: profile.subscriptionExpiryNotifications,
+            onChanged: (value) => ref
+                .read(profilesProvider.notifier)
+                .updateProfile(
+                  profile.id,
+                  (state) =>
+                      state.copyWith(subscriptionExpiryNotifications: value),
+                ),
+          ),
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.sync),
+          title: l10n.autoSwitchNotice,
+          subtitle: l10n.autoSwitchNoticeDescription,
+          value: ref.watch(
+            appSettingProvider.select((state) => state.autoSwitchNotice),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(autoSwitchNotice: value)),
+        ),
+      ],
+    ),
+    TjSection(
+      title: l10n.businessSettingsPrivacy,
+      children: [
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.dataUsage),
+          title: l10n.healthTelemetryTitle,
+          subtitle: l10n.healthTelemetryDescription,
+          value: ref.watch(
+            healthServiceProvider.select((state) => state.enabled),
+          ),
+          onChanged: (value) =>
+              ref.read(healthServiceProvider.notifier).setEnabled(value),
+        ),
+      ],
+    ),
+    if (system.isDesktop)
+      TjSection(
+        title: l10n.businessSettingsStartup,
+        children: [
+          TjRow.toggle(
+            title: l10n.businessAutoLaunchTitle,
+            subtitle: MacOSStyle.of(context)
+                ? l10n.macosBusinessAutoLaunchDesc
+                : l10n.businessAutoLaunchDesc,
+            value: ref.watch(
+              appSettingProvider.select((state) => state.autoLaunch),
+            ),
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(autoLaunch: value)),
+          ),
+          TjRow.toggle(
+            title: l10n.silentLaunch,
+            value: ref.watch(
+              appSettingProvider.select((state) => state.silentLaunch),
+            ),
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(silentLaunch: value)),
+          ),
+          TjRow.toggle(
+            title: l10n.businessAutoRunTitle,
+            subtitle: l10n.businessAutoRunDesc,
+            value: ref.watch(
+              appSettingProvider.select((state) => state.autoRun),
+            ),
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(autoRun: value)),
+          ),
+          TjRow.toggle(
+            title: l10n.businessCloseWindow,
+            subtitle: minimizeLabel,
+            value: minimize,
+            onChanged: (value) => ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(minimizeOnExit: value)),
+          ),
+        ],
+      ),
+    TjSection(
+      title: l10n.businessToolsGeneral,
+      children: [
+        if (system.isDesktop)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.keyboard),
+            title: l10n.hotkeyManagement,
+            onTap: () => _openBody(
+              context,
+              l10n.hotkeyManagement,
+              const HotKeyView(business: true),
+            ),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.wifi),
+          title: l10n.businessOnDemandConnection,
+          onTap: () => _openBody(
+            context,
+            l10n.businessOnDemandConnection,
+            const OnDemandView(business: true),
+          ),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.cloudSync),
+          title: l10n.backupAndRestore,
+          onTap: () => BaseNavigator.push(
+            context,
+            const BackupAndRestore(business: true),
+          ),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.info),
+          title: l10n.about,
+          onTap: () => _openAbout(context),
+        ),
+      ],
+    ),
+  ];
+}
+
+List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
+  final l10n = context.appLocalizations;
+  final isDesktop = system.isDesktop;
+  final isAndroid = system.isAndroid;
+  final accessList = ref.watch(
+    accessControlStateProvider.select((state) => state.currentList),
+  );
+  return [
+    if (isDesktop) const _BusinessTakeoverSection(),
+    if (isAndroid)
+      TjSection(
+        first: !isDesktop,
+        title: l10n.businessVpn,
+        children: [
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.vpn),
+            title: l10n.alwaysOnVpn,
+            subtitle: l10n.alwaysOnVpnDescription,
+            onTap: () {
+              final plugin = app;
+              if (plugin != null) {
+                unawaited(plugin.openVpnSettings().then<void>((_) {}));
+              }
+            },
+          ),
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.appsList),
+            title: l10n.businessToolsPerAppProxy,
+            value: accessList.isEmpty
+                ? null
+                : l10n.businessToolsApplicationCount(accessList.length),
+            onTap: () => BaseNavigator.push(context, const AccessView()),
+          ),
+        ],
+      ),
+    TjSection(
+      title: l10n.network,
+      first: !isDesktop && !isAndroid,
+      children: [
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.vpn),
+          title: 'IPv6',
+          subtitle: l10n.ipv6Desc,
+          value: ref.watch(vpnSettingProvider.select((state) => state.ipv6)),
+          onChanged: (value) => ref
+              .read(vpnSettingProvider.notifier)
+              .update((state) => state.copyWith(ipv6: value)),
+        ),
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.wifi),
+          title: l10n.businessToolsLocalDirect,
+          value: ref.watch(
+            networkSettingProvider.select((state) => state.bypassPrivateRoute),
+          ),
+          onChanged: (value) => ref
+              .read(networkSettingProvider.notifier)
+              .update((state) => state.copyWith(bypassPrivateRoute: value)),
+        ),
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.residential),
+          title: l10n.backgroundResidentialCheck,
+          subtitle: l10n.backgroundResidentialCheckDescription,
+          value: ref.watch(
+            appSettingProvider.select(
+              (state) => state.backgroundResidentialCheck,
+            ),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update(
+                (state) => state.copyWith(backgroundResidentialCheck: value),
+              ),
+        ),
+      ],
+    ),
+  ];
+}
+
+List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
+  final l10n = context.appLocalizations;
+  final profile = ref.watch(currentProfileProvider);
+  final serverHours = profile != null && isTianjiSubscriptionProfile(profile)
+      ? ref.watch(subscriptionUpdateIntervalProvider(profile.id)).value
+      : null;
+  final duration = profile?.autoUpdateDuration ?? defaultUpdateDuration;
+  final intervalLabel = serverHours != null
+      ? l10n.tianjiSubscriptionUpdateInterval(serverHours)
+      : switch (duration.inHours) {
+          1 => l10n.businessUpdateHour1,
+          6 => l10n.businessUpdateHour6,
+          12 => l10n.businessUpdateHour12,
+          _ => l10n.businessUpdateDaily,
+        };
+  return [
+    TjSection(
+      first: true,
+      title: l10n.update,
+      children: [
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.refresh),
+          title: l10n.autoCheckUpdate,
+          value: ref.watch(
+            appSettingProvider.select((state) => state.autoCheckUpdate),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(autoCheckUpdate: value)),
+        ),
+        const _BusinessVersionRow(),
+        if (profile != null)
+          TjRow.toggle(
+            leading: const GlyphIcon(AppGlyphs.sync),
+            title: l10n.businessSubscriptionAutoUpdate,
+            subtitle: intervalLabel,
+            value: profile.autoUpdate,
+            onChanged: (value) => ref
+                .read(profilesProvider.notifier)
+                .updateProfile(
+                  profile.id,
+                  (state) => state.copyWith(autoUpdate: value),
+                ),
+          ),
+      ],
+    ),
+  ];
+}
+
+class _BusinessVersionRow extends ConsumerWidget {
+  const _BusinessVersionRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
+    return TjRow(
+      leading: const GlyphIcon(AppGlyphs.info),
+      title: l10n.businessVersion,
+      subtitle: l10n.businessClientVersionDesc,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            globalState.packageInfo.version,
+            style: TjText.footnote(context),
+          ),
+          const SizedBox(width: TjSpace.xs),
+          SizedBox(
+            width: 120,
+            child: TjButton.plain(
+              label: l10n.checkUpdate,
+              size: TjButtonSize.small,
+              busy: loading,
+              onPressed: () => _checkForUpdate(context, ref),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _checkForUpdate(BuildContext context, WidgetRef ref) async {
+  if (ref.read(loadingProvider(LoadingTag.checkUpdate))) {
+    return;
+  }
+  final commonAction = ref.read(commonActionProvider.notifier);
+  final result = await globalState.loadingRun(
+    () async => (release: await request.checkForUpdate()),
+    title: context.appLocalizations.checkUpdate,
+    tag: LoadingTag.checkUpdate,
+  );
+  if (result == null) {
+    return;
+  }
+  ref.read(updateCheckResultProvider.notifier).record(result.release == null);
+  unawaited(
+    commonAction.checkUpdateResultHandle(data: result.release, isUser: true),
+  );
+}
+
+List<Widget> _advancedSections(
+  BuildContext context,
+  WidgetRef ref,
+  bool developerMode,
+) {
+  final l10n = context.appLocalizations;
+  final profile = ref.watch(currentProfileProvider);
+  final navigation = ref.watch(moreToolsSelectorStateProvider).navigationItems;
+  final timeout = ref.watch(
+    appSettingProvider.select((state) => state.delayTestTimeout),
+  );
+  final testUrl = ref.watch(
+    patchClashConfigProvider.select((state) => state.testUrl),
+  );
+  final vpn = ref.watch(vpnSettingProvider);
+  final findProcess = ref.watch(
+    patchClashConfigProvider.select((state) => state.findProcessMode),
+  );
+  final gutter = TjSpace.pageGutter(context) + TjSpace.md;
+  return [
+    Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        gutter,
+        TjSpace.md,
+        gutter,
+        TjSpace.xs,
+      ),
+      child: Text(
+        l10n.businessAdvancedFootnote,
+        style: TjText.footnote(context),
+      ),
+    ),
+    TjSection(
+      title: l10n.connection,
+      children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.vpn),
+          title: l10n.businessSettingsTun,
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsTun,
+            const _TunSettingsView(),
+          ),
+        ),
+        if (system.isDesktop)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.importFile),
+            title: l10n.businessSettingsInboundPorts,
+            onTap: () => _openBody(
+              context,
+              l10n.businessSettingsInboundPorts,
+              _NetworkSettingsView(navigation: navigation),
+            ),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.dns),
+          title: 'DNS',
+          onTap: () => BaseNavigator.push(context, const DnsView()),
+        ),
+        if (profile != null)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.target),
+            title: l10n.sniffer,
+            onTap: () => BaseNavigator.push(context, SnifferView(profile.id)),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.rules),
+          title: l10n.businessSettingsRules,
+          onTap: () => _openBody(
+            context,
+            l10n.systemService,
+            Padding(
+              padding: EdgeInsets.only(top: context.sectionsTopPadding),
+              child: const SystemServiceView(),
+            ),
+          ),
+        ),
+        if (mitmFeature)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.lockOpen),
+            title: l10n.mitm,
+            onTap: () => BaseNavigator.push(
+              context,
+              MitmView(isAndroid: system.isAndroid, business: true),
+            ),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.resources),
+          title: l10n.resources,
+          onTap: () => BaseNavigator.push(context, const ResourcesView()),
+        ),
+      ],
+    ),
+    TjSection(
+      title: l10n.businessSettingsBehavior,
+      children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.clock),
+          title: l10n.delayTestTimeout,
+          value: '$timeout ms',
+          onTap: () => _openBody(
+            context,
+            l10n.delayTestTimeout,
+            const _BusinessDelayTestTimeoutPage(),
+          ),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.link),
+          title: l10n.testUrl,
+          value: testUrl,
+          onTap: () =>
+              _openBody(context, l10n.testUrl, const GeneralOverridesView()),
+        ),
+        TjRow.toggle(
+          title: l10n.checkCertificate,
+          value: ref.watch(
+            appSettingProvider.select((state) => state.checkCertificate),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(checkCertificate: value)),
+        ),
+        TjRow.toggle(
+          title: l10n.findProcessMode,
+          value: findProcess == FindProcessMode.always,
+          onChanged: (value) => ref
+              .read(patchClashConfigProvider.notifier)
+              .update(
+                (state) => state.copyWith(
+                  findProcessMode: value
+                      ? FindProcessMode.always
+                      : FindProcessMode.off,
+                ),
+              ),
+        ),
+        TjRow.toggle(
+          title: l10n.autoCloseConnections,
+          value: ref.watch(
+            appSettingProvider.select((state) => state.closeConnections),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(closeConnections: value)),
+        ),
+        TjRow.toggle(
+          title: l10n.onlyStatisticsProxy,
+          value: ref.watch(
+            appSettingProvider.select((state) => state.onlyStatisticsProxy),
+          ),
+          onChanged: (value) => ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(onlyStatisticsProxy: value)),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.iconTile),
+          title: l10n.businessSettingsIconsUa,
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsIconsUa,
+            const _IconAndUaSettingsView(),
+          ),
+        ),
+      ],
+    ),
+    TjSection(
+      title: l10n.system,
+      children: [
+        if (system.hasHelperService)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.settings),
+            title: l10n.systemService,
+            onTap: () => _openBody(
+              context,
+              l10n.systemService,
+              Padding(
+                padding: EdgeInsets.only(top: context.sectionsTopPadding),
+                child: const SystemServiceView(),
+              ),
+            ),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.sliders),
+          title: l10n.serviceManage,
+          onTap: () => BaseNavigator.push(context, const ServiceManageView()),
+        ),
+        if (developerMode)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.cpu),
+            title: l10n.developerMode,
+            onTap: () => _openBody(
+              context,
+              l10n.developerMode,
+              const DeveloperView(business: true),
+            ),
+          ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.wrench),
+          title: l10n.advancedConfig,
+          onTap: () => _openBody(
+            context,
+            l10n.advancedConfig,
+            Padding(
+              padding: EdgeInsets.only(top: context.sectionsTopPadding),
+              child: const GeneralView(advancedOnly: true),
+            ),
+          ),
+        ),
+        if (system.isAndroid) ...[
+          TjRow.toggle(
+            title: l10n.dnsHijacking,
+            subtitle: l10n.dnsHijackDesc,
+            value: vpn.dnsHijacking,
+            onChanged: (value) => ref
+                .read(vpnSettingProvider.notifier)
+                .update((state) => state.copyWith(dnsHijacking: value)),
+          ),
+          TjRow.toggle(
+            title: l10n.allowBypass,
+            subtitle: l10n.businessAllowBypassDescription,
+            value: vpn.allowBypass,
+            onChanged: (value) => ref
+                .read(vpnSettingProvider.notifier)
+                .update((state) => state.copyWith(allowBypass: value)),
+          ),
+          TjRow.toggle(
+            title: l10n.businessSystemProxyHttp,
+            subtitle: l10n.businessSystemProxyDescription,
+            value: vpn.systemProxy,
+            onChanged: (value) => ref
+                .read(vpnSettingProvider.notifier)
+                .update((state) => state.copyWith(systemProxy: value)),
+          ),
+        ],
+      ],
+    ),
+  ];
+}
+
+class _BusinessDelayTestTimeoutPage extends StatelessWidget {
+  const _BusinessDelayTestTimeoutPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: EdgeInsets.only(
+        top: context.sectionsTopPadding,
+        bottom: context.bottomInset + TjSpace.xxl,
+      ),
+      children: const [
+        BusinessSettingsCard(items: [DelayTestTimeoutItem()]),
+      ],
+    );
+  }
+}
+
+class _BusinessTakeoverSection extends ConsumerStatefulWidget {
+  const _BusinessTakeoverSection();
+
+  @override
+  ConsumerState<_BusinessTakeoverSection> createState() =>
+      _BusinessTakeoverSectionState();
+}
+
+class _BusinessTakeoverSectionState
+    extends ConsumerState<_BusinessTakeoverSection> {
+  bool _pendingProxyOff = false;
+  bool _previousProxy = false;
+
+  void _selectTun() {
+    final systemProxy = ref.read(networkSettingProvider).systemProxy;
+    final authorization = ref.read(authorizedTunEnableProvider);
+    _previousProxy = systemProxy;
+    _pendingProxyOff =
+        systemProxy && authorization != TunAuthorizationState.authorized;
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: true));
+    ref
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: false));
+  }
+
+  void _selectProxy() {
+    _pendingProxyOff = false;
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: false));
+    ref
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: true));
+  }
+
+  void _restoreProxy() {
+    if (!_previousProxy) {
+      return;
+    }
+    ref
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: true));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final tunEnabled = ref.watch(
+      patchClashConfigProvider.select((state) => state.tun.enable),
+    );
+    ref.listen(patchClashConfigProvider.select((state) => state.tun.enable), (
+      previous,
+      next,
+    ) {
+      if (_pendingProxyOff &&
+          !next &&
+          ref.read(authorizedTunEnableProvider) == TunAuthorizationState.none) {
+        _pendingProxyOff = false;
+        _restoreProxy();
+      }
+    });
+    ref.listen(authorizedTunEnableProvider, (previous, next) {
+      if (next == TunAuthorizationState.authorized && _pendingProxyOff) {
+        _pendingProxyOff = false;
+      }
+    });
+    return TjSection(
+      first: true,
+      title: l10n.networkTakeover,
+      children: [
+        TjRow.check(
+          leading: const GlyphIcon(AppGlyphs.wifi),
+          title: l10n.systemProxy,
+          subtitle: l10n.businessSystemProxyDescription,
+          selected: !tunEnabled,
+          onTap: _selectProxy,
+        ),
+        TjRow.check(
+          leading: const GlyphIcon(AppGlyphs.vpn),
+          title: l10n.tun,
+          subtitle: l10n.businessTunTakeoverDescription,
+          selected: tunEnabled,
+          onTap: _selectTun,
+        ),
+      ],
+    );
+  }
+}

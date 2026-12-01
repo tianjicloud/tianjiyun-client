@@ -505,6 +505,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "连接后这里会显示实时连接",
     ),
+    "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
+      "一般无需修改。改错可能导致无法连接，可随时在此恢复默认。",
+    ),
     "businessAdvancedNetworkSettings": MessageLookupByLibrary.simpleMessage(
       "进阶网络设置",
     ),
@@ -910,7 +913,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("无需登录"),
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage("关于天机云"),
+    "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("高级"),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("外观"),
+    "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("行为"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("常用"),
     "businessSettingsDnsResources": MessageLookupByLibrary.simpleMessage(
       "DNS 与资源",
@@ -924,7 +929,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "网络（进阶）",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("其他"),
+    "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("隐私"),
+    "businessSettingsReminders": MessageLookupByLibrary.simpleMessage("提醒"),
     "businessSettingsRules": MessageLookupByLibrary.simpleMessage("规则与覆写"),
+    "businessSettingsStartup": MessageLookupByLibrary.simpleMessage("启动"),
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "启动与窗口",
     ),

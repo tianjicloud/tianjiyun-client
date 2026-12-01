@@ -111,7 +111,11 @@ class HotKeyView extends StatelessWidget {
     final labels = ShortcutLabels.host();
     if (business) {
       return ListView(
-        padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+        padding: EdgeInsets.only(
+          left: 40,
+          top: context.sectionsTopPadding,
+          bottom: context.bottomInset + 20,
+        ),
         children: [
           BusinessSettingsCard(
             title: appLocalizations.hotkeyManagement,

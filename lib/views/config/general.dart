@@ -599,7 +599,10 @@ class GeneralOverridesView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListView(
-    padding: EdgeInsets.only(bottom: context.bottomInset + 20),
+    padding: EdgeInsets.only(
+      top: context.sectionsTopPadding,
+      bottom: context.bottomInset + 20,
+    ),
     children: [
       OverrideSection(
         title: context.appLocalizations.general,

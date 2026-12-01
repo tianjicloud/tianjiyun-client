@@ -639,6 +639,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "Las conexiones en tiempo real aparecerán aquí después de conectarte.",
     ),
+    "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
+      "Normalmente no hace falta cambiar nada. Un valor incorrecto puede impedir la conexión; aquí puedes restaurar los valores predeterminados en cualquier momento.",
+    ),
     "businessAdvancedNetworkSettings": MessageLookupByLibrary.simpleMessage(
       "Red avanzada",
     ),
@@ -1208,8 +1211,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage(
       "Acerca de Tianji Cloud",
     ),
+    "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage(
+      "Avanzado",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage(
       "Apariencia",
+    ),
+    "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage(
+      "Comportamiento",
     ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("General"),
     "businessSettingsDnsResources": MessageLookupByLibrary.simpleMessage(
@@ -1226,9 +1235,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Red (avanzado)",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("Otros"),
+    "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Privacidad",
+    ),
+    "businessSettingsReminders": MessageLookupByLibrary.simpleMessage(
+      "Recordatorios",
+    ),
     "businessSettingsRules": MessageLookupByLibrary.simpleMessage(
       "Reglas y sobrescrituras",
     ),
+    "businessSettingsStartup": MessageLookupByLibrary.simpleMessage("Inicio"),
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "Inicio y ventana",
     ),

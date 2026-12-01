@@ -382,7 +382,11 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
   Widget _buildBusinessPage(List<String> ssids) {
     final l10n = context.appLocalizations;
     return ListView(
-      padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+      padding: EdgeInsets.only(
+        left: 40,
+        top: context.sectionsTopPadding,
+        bottom: context.bottomInset + 20,
+      ),
       children: [
         BusinessSettingsCard(title: l10n.onDemand, items: [_onDemandToggle()]),
         const SizedBox(height: 14),

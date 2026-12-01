@@ -11,8 +11,10 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/service_status.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
@@ -49,6 +51,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/advanced.dart';
 import 'developer.dart';
 import 'theme.dart';
+
+part 'settings/business_settings_part.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
@@ -124,7 +128,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       _getOtherList(developerMode),
     ];
     if (business && !isMobile) {
-      return _BusinessSettingsLayout(developerMode: developerMode);
+      return BusinessSettingsDesktopView(developerMode: developerMode);
     }
     return Scaffold(
       title: business && !isMobile
@@ -292,26 +296,7 @@ class BusinessMobileSettingsView extends ConsumerWidget {
     final developerMode = ref.watch(
       appSettingProvider.select((state) => state.developerMode),
     );
-    final navigation = ref
-        .watch(moreToolsSelectorStateProvider)
-        .navigationItems;
-    return BaseScaffold(
-      title: context.appLocalizations.settings,
-      body: ListView(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: context.sectionsTopPadding,
-          bottom: 20 + context.bottomInset,
-        ),
-        children: [
-          _BusinessMobileSettingsSections(
-            navigation: navigation,
-            developerMode: developerMode,
-          ),
-        ],
-      ),
-    );
+    return BusinessSettingsMobileView(developerMode: developerMode);
   }
 }
 
@@ -528,344 +513,6 @@ class _BusinessMobileSection extends StatelessWidget {
   );
 }
 
-class _BusinessSettingsLayout extends ConsumerStatefulWidget {
-  const _BusinessSettingsLayout({required this.developerMode});
-
-  final bool developerMode;
-
-  @override
-  ConsumerState<_BusinessSettingsLayout> createState() =>
-      _BusinessSettingsLayoutState();
-}
-
-class _BusinessSettingsLayoutState
-    extends ConsumerState<_BusinessSettingsLayout> {
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final navigation = ref
-        .watch(moreToolsSelectorStateProvider)
-        .navigationItems;
-    final profile = ref.watch(currentProfileProvider);
-    final selectedKey = ref.watch(macOSSettingsSelectionProvider);
-    final entries = [
-      _SettingsEntry(
-        'general',
-        l10n.businessSettingsCommon,
-        l10n.general,
-        GeneralView(hideAdvanced: MacOSStyle.of(context)),
-      ),
-      if (MacOSStyle.of(context))
-        _SettingsEntry(
-          'advanced-general',
-          l10n.businessSettingsNetworkAdvanced,
-          l10n.advancedConfig,
-          const GeneralView(advancedOnly: true),
-        ),
-      _SettingsEntry(
-        'appearance',
-        l10n.businessSettingsCommon,
-        l10n.businessSettingsAppearance,
-        const ThemeView(business: true),
-      ),
-      if (system.isDesktop)
-        _SettingsEntry(
-          'hotkeys',
-          l10n.businessSettingsCommon,
-          l10n.businessSettingsHotkeys,
-          const HotKeyView(business: true),
-        ),
-      _SettingsEntry(
-        'on-demand',
-        l10n.businessSettingsCommon,
-        l10n.businessOnDemandConnection,
-        const OnDemandView(business: true),
-      ),
-      _SettingsEntry(
-        'backup',
-        l10n.businessSettingsCommon,
-        l10n.backupAndRestore,
-        const BackupAndRestore(business: true),
-      ),
-      _SettingsEntry(
-        'network',
-        l10n.businessSettingsNetworkAdvanced,
-        l10n.businessSettingsInboundPorts,
-        _NetworkSettingsView(navigation: navigation),
-      ),
-      _SettingsEntry(
-        'tun',
-        l10n.businessSettingsNetworkAdvanced,
-        l10n.businessSettingsTun,
-        const _TunSettingsView(),
-      ),
-      _SettingsEntry(
-        'dns',
-        l10n.businessSettingsNetworkAdvanced,
-        'DNS',
-        _DnsSettingsView(navigation: navigation),
-      ),
-      _SettingsEntry(
-        'resources',
-        l10n.businessSettingsNetworkAdvanced,
-        l10n.resources,
-        const ResourcesView(),
-      ),
-      _SettingsEntry(
-        'rules',
-        l10n.businessSettingsNetworkAdvanced,
-        l10n.businessSettingsRules,
-        const _RuleSettingsView(),
-      ),
-      if (profile != null)
-        _SettingsEntry(
-          'sniffer',
-          l10n.businessSettingsNetworkAdvanced,
-          l10n.sniffer,
-          SnifferView(profile.id),
-        ),
-      if (mitmFeature)
-        _SettingsEntry(
-          'mitm',
-          l10n.businessSettingsNetworkAdvanced,
-          l10n.mitm,
-          MitmView(isAndroid: system.isAndroid, business: true),
-        ),
-      _SettingsEntry(
-        'user-agents',
-        l10n.businessSettingsNetworkAdvanced,
-        l10n.businessSettingsIconsUa,
-        const _IconAndUaSettingsView(),
-      ),
-      if (system.isAndroid)
-        _SettingsEntry(
-          'access',
-          l10n.businessSettingsNetworkAdvanced,
-          l10n.accessControl,
-          const AccessView(),
-        ),
-      _SettingsEntry(
-        'service-management',
-        l10n.businessSettingsOther,
-        l10n.serviceManage,
-        const ServiceManageView(),
-      ),
-      if (system.hasHelperService)
-        _SettingsEntry(
-          'system-service',
-          l10n.businessSettingsOther,
-          l10n.systemService,
-          const SystemServiceView(),
-        ),
-      _SettingsEntry(
-        'other',
-        l10n.businessSettingsOther,
-        l10n.businessSettingsAbout,
-        const AboutView(business: true),
-      ),
-      if (widget.developerMode)
-        _SettingsEntry(
-          'developer',
-          l10n.businessSettingsOther,
-          l10n.developerMode,
-          const DeveloperView(business: true),
-        ),
-    ];
-    final active = entries.firstWhere(
-      (entry) => entry.key == selectedKey,
-      orElse: () => entries.first,
-    );
-    final sections = <String, List<_SettingsEntry>>{};
-    for (final entry in entries) {
-      sections.putIfAbsent(entry.section, () => []).add(entry);
-    }
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        MacOSMetrics.pageMargin(context, fallback: 29),
-        MacOSStyle.of(context) ? 12 : 50,
-        MacOSMetrics.pageMargin(context, fallback: 24),
-        20,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(l10n.settings, style: BusinessText.pageTitle(context)),
-          ),
-          Expanded(
-            child: MacOSStyle.of(context)
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: BusinessSegmented<String>(
-                          items: [
-                            for (final section in sections.keys)
-                              BusinessSegment(value: section, label: section),
-                          ],
-                          selected: active.section,
-                          onSelected: (section) => ref
-                              .read(macOSSettingsSelectionProvider.notifier)
-                              .select(sections[section]!.first.key),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: MacOSMetrics.sidebarRowHeight(
-                          context,
-                          fallback: 32,
-                        ),
-                        child: PrismListView(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: sections[active.section]!.length,
-                          gap: 4,
-                          itemBuilder: (_, index) {
-                            final entry = sections[active.section]![index];
-                            return _SettingsNavigationItem(
-                              entry: entry,
-                              selected: entry.key == active.key,
-                              onPressed: () => ref
-                                  .read(macOSSettingsSelectionProvider.notifier)
-                                  .select(entry.key),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: KeyedSubtree(
-                          key: ValueKey(active.key),
-                          child: active.page,
-                        ),
-                      ),
-                    ],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: 160,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: [
-                            for (final section in sections.entries) ...[
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-                                child: Text(
-                                  section.key,
-                                  style: AppTextStyle.caption1
-                                      .of(context)
-                                      .copyWith(
-                                        color: context
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ),
-                              for (final entry in section.value)
-                                _SettingsNavigationItem(
-                                  entry: entry,
-                                  selected: entry.key == active.key,
-                                  onPressed: () => ref
-                                      .read(
-                                        macOSSettingsSelectionProvider.notifier,
-                                      )
-                                      .select(entry.key),
-                                ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: KeyedSubtree(
-                          key: ValueKey(active.key),
-                          child: active.page,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsEntry {
-  const _SettingsEntry(this.key, this.section, this.title, this.page);
-
-  final String key;
-  final String section;
-  final String title;
-  final Widget page;
-}
-
-class _SettingsNavigationItem extends StatelessWidget {
-  const _SettingsNavigationItem({
-    required this.entry,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final _SettingsEntry entry;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = selected
-        ? context.colorScheme.onSurface
-        : context.colorScheme.onSurfaceVariant;
-    final shape = AppShape.all(BusinessRadius.navItem);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: FocusRing(
-        shape: shape,
-        child: PressRegion(
-          onTap: onPressed,
-          shape: shape,
-          overlay: PressRegion.hoverOverlay,
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: selected
-                  ? context.colorScheme.surface
-                  : const Color(0x00FFFFFF),
-              shape: shape,
-              shadows: selected
-                  ? [
-                      BusinessShadow.selectedLine(
-                        BusinessPalette.sidebarSelectionShadow,
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: SizedBox(
-              height: MacOSMetrics.sidebarRowHeight(context, fallback: 32),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    entry.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.subheadline
-                        .of(context, emphasized: selected)
-                        .copyWith(color: foreground),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _RuleSettingsView extends ConsumerWidget {
   const _RuleSettingsView();
 
@@ -883,6 +530,7 @@ class _RuleSettingsView extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
         right: MacOSMetrics.pageMargin(context, fallback: 0),
+        top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -1121,6 +769,7 @@ class _NetworkSettingsView extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
         right: MacOSMetrics.pageMargin(context, fallback: 0),
+        top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -1586,6 +1235,7 @@ class _DnsSettingsViewState extends ConsumerState<_DnsSettingsView> {
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
         right: MacOSMetrics.pageMargin(context, fallback: 0),
+        top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -1975,7 +1625,7 @@ class _TunSettingsView extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
         right: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 0),
-        top: mobile ? context.sectionsTopPadding : 0,
+        top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -2185,6 +1835,7 @@ class _IconAndUaSettingsView extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
         right: MacOSMetrics.pageMargin(context, fallback: 0),
+        top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [

@@ -1,0 +1,247 @@
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/tools.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../helpers/test_app.dart';
+import '../../helpers/test_profiles.dart';
+import '../../helpers/traffic_stats_store.dart';
+
+const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
+
+Profile _profile() =>
+    Profile.normal(label: 'Tianji Plan', url: _subscriptionUrl);
+
+Future<ProviderContainer> _pumpCategory(
+  WidgetTester tester,
+  BusinessSettingsCategory category, {
+  Size size = const Size(1400, 3000),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final profile = _profile();
+  final container = ProviderContainer(
+    overrides: [
+      idleTrafficStatsOverride(),
+      viewModeProvider.overrideWithValue(ViewMode.desktop),
+      profilesProvider.overrideWith(() => TestProfiles([profile])),
+      currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+    ],
+  );
+  addTearDown(container.dispose);
+  globalState.container = container;
+  container.read(viewSizeProvider.notifier).update((_) => size);
+  container
+      .read(appSettingProvider.notifier)
+      .update((state) => state.copyWith(developerMode: true));
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TestApp(
+        child: BusinessTheme(
+          child: BusinessSettingsCategoryView(
+            category: category,
+            developerMode: true,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+List<String> _rowTitles(WidgetTester tester) {
+  return [
+    for (final row in tester.widgetList<TjRow>(find.byType(TjRow))) row.title,
+  ];
+}
+
+void main() {
+  setUpAll(() {
+    globalState.appEnv = 'dev';
+    globalState.packageInfo = PackageInfo(
+      appName: 'TianjiCloud',
+      packageName: 'org.tianjiyun.app',
+      version: '0.9.10',
+      buildNumber: '1',
+    );
+  });
+
+  setUp(() {
+    system.hasHelperServiceOverride = true;
+  });
+
+  tearDown(() {
+    system.hasHelperServiceOverride = null;
+  });
+
+  testWidgets('通用 keeps every setting the old general surface had', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.general);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.businessToolsAppearance,
+        l.language,
+        l.profileExpiryNotifications,
+        l.autoSwitchNotice,
+        l.healthTelemetryTitle,
+        l.businessAutoLaunchTitle,
+        l.silentLaunch,
+        l.businessAutoRunTitle,
+        l.businessCloseWindow,
+        l.hotkeyManagement,
+        l.businessOnDemandConnection,
+        l.backupAndRestore,
+        l.about,
+      ]),
+    );
+  });
+
+  testWidgets('网络 keeps every setting the old network surface had', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.network);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.systemProxy,
+        l.tun,
+        'IPv6',
+        l.businessToolsLocalDirect,
+        l.backgroundResidentialCheck,
+      ]),
+    );
+  });
+
+  testWidgets('更新 keeps every setting the old update surface had', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.update);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.autoCheckUpdate,
+        l.businessVersion,
+        l.businessSubscriptionAutoUpdate,
+      ]),
+    );
+  });
+
+  testWidgets('高级 keeps every setting the old advanced surface had', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.advanced);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.businessSettingsTun,
+        l.businessSettingsInboundPorts,
+        'DNS',
+        l.sniffer,
+        l.businessSettingsRules,
+        if (mitmFeature) l.mitm,
+        l.resources,
+        l.delayTestTimeout,
+        l.testUrl,
+        l.checkCertificate,
+        l.findProcessMode,
+        l.autoCloseConnections,
+        l.onlyStatisticsProxy,
+        l.businessSettingsIconsUa,
+        l.systemService,
+        l.serviceManage,
+        l.developerMode,
+        l.advancedConfig,
+      ]),
+    );
+  });
+
+  testWidgets('advanced subpages keep the old professional settings', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.advanced);
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.businessSettingsInboundPorts));
+    await tester.pumpAndSettle();
+    expect(find.text(l.mixedPort), findsWidgets);
+    expect(find.text(l.allowLan), findsWidgets);
+    expect(find.text(l.systemProxy), findsWidgets);
+    expect(find.text(l.findProcessMode), findsWidgets);
+    expect(find.text(l.externalController), findsWidgets);
+    expect(find.text(l.authentication), findsWidgets);
+    expect(find.text(l.bypassDomain), findsWidgets);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l.advancedConfig));
+    await tester.pumpAndSettle();
+    expect(find.text(l.logLevel), findsWidgets);
+    expect(find.text(l.logcat), findsWidgets);
+    expect(find.text(l.checkCertificate), findsWidgets);
+    expect(find.text(l.port), findsWidgets);
+    expect(find.text('Hosts'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the mobile entry exposes all four categories', (tester) async {
+    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = _profile();
+    final container = ProviderContainer(
+      overrides: [
+        idleTrafficStatsOverride(),
+        viewModeProvider.overrideWithValue(ViewMode.mobile),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container
+        .read(viewSizeProvider.notifier)
+        .update((_) => const Size(390, 2000));
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          child: BusinessTheme(child: BusinessMobileSettingsView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.businessToolsGeneral,
+        l.network,
+        l.update,
+        l.businessSettingsAdvanced,
+      ]),
+    );
+  });
+}

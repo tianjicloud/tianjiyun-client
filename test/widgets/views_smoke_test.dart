@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
@@ -70,13 +71,15 @@ void main() {
     container
         .read(viewSizeProvider.notifier)
         .update((_) => const Size(1400, 1000));
-    container.read(macOSSettingsSelectionProvider.notifier).select('tun');
+    container.read(macOSSettingsSelectionProvider.notifier).select('advanced');
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: const TestApp(child: BusinessTheme(child: ToolsView())),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.businessSettingsTun));
     await tester.pumpAndSettle();
     final bannerSlot = find.byKey(const ValueKey('tun-unauthorized-slot'));
     expect(bannerSlot, findsOneWidget);

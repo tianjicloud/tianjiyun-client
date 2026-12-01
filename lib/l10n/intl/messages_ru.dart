@@ -625,6 +625,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "После подключения здесь появятся подключения в реальном времени.",
     ),
+    "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
+      "Обычно менять не нужно. Неверное значение может нарушить подключение; здесь всегда можно вернуть настройки по умолчанию.",
+    ),
     "businessAdvancedNetworkSettings": MessageLookupByLibrary.simpleMessage(
       "Расширенные сетевые настройки",
     ),
@@ -1196,8 +1199,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage(
       "О Tianji Cloud",
     ),
+    "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage(
+      "Дополнительно",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage(
       "Внешний вид",
+    ),
+    "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage(
+      "Поведение",
     ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("Основное"),
     "businessSettingsDnsResources": MessageLookupByLibrary.simpleMessage(
@@ -1216,9 +1225,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сеть (дополнительно)",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("Другое"),
+    "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage(
+      "Конфиденциальность",
+    ),
+    "businessSettingsReminders": MessageLookupByLibrary.simpleMessage(
+      "Напоминания",
+    ),
     "businessSettingsRules": MessageLookupByLibrary.simpleMessage(
       "Правила и переопределения",
     ),
+    "businessSettingsStartup": MessageLookupByLibrary.simpleMessage("Запуск"),
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "Запуск и окно",
     ),

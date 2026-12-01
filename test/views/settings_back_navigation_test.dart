@@ -99,10 +99,13 @@ void main() {
       mode: ViewMode.desktop,
       profile: _businessProfile(),
     );
-    container.read(macOSSettingsSelectionProvider.notifier).select('tun');
+    container.read(macOSSettingsSelectionProvider.notifier).select('advanced');
     await tester.pumpAndSettle();
 
     final l10n = tester.element(find.byType(ToolsView)).appLocalizations;
+    await tester.tap(find.text(l10n.businessSettingsTun));
+    await tester.pumpAndSettle();
+
     final banner = find.text(l10n.businessTunTakeoverDescription);
     expect(banner, findsOneWidget);
 
