@@ -1919,5 +1919,10 @@
     }
   },
   "logRequestAgree": "Aceptar y enviar",
-  "logRequestDecline": "Ahora no"
+  "logRequestDecline": "Ahora no",
+  "vpnPermissionNotGranted": "No se concedió el permiso de VPN, así que la VPN no se inició. Una VPN siempre activa configurada en otra app también lo impide.",
+  "vpnServiceStartFailed": "No se pudo iniciar el servicio VPN.",
+  "coreStopped": "Núcleo detenido",
+  "coreStoppedDesc": "La app perdió la conexión con el núcleo",
+  "coreStoppedWithReason": "La app perdió la conexión con el núcleo: {reason}"
 }

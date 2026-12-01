@@ -214,6 +214,19 @@ void main() {
     expect(signals.hasListener, isFalse);
   });
 
+  testWidgets('the screens going dark and lighting up are recorded', (
+    tester,
+  ) async {
+    final listener = await pumpWindowManager(tester);
+    expect(container.read(screensSeenProvider), isTrue);
+
+    listener.onWindowScreensUnseen();
+    expect(container.read(screensSeenProvider), isFalse);
+
+    listener.onWindowScreensSeen();
+    expect(container.read(screensSeenProvider), isTrue);
+  });
+
   testWidgets('moving the window records its new position', (tester) async {
     final listener = await pumpWindowManager(tester);
     window.bounds = const Rect.fromLTWH(120, 64, 1000, 800);

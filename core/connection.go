@@ -106,6 +106,7 @@ func handleClearDnsCache() {
 // Android's NetworkObserver reports through handleResetNetwork.
 func handleNetworkChanged() {
 	handleClearDnsCache()
+	bumpRouteEpoch()
 }
 
 // A connection that went out over a network the device has left hangs until

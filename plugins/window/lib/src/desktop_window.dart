@@ -83,6 +83,10 @@ class DesktopWindow {
         listener.onWindowShouldTerminate();
       case WindowEvent.activate:
         listener.onWindowActivate();
+      case WindowEvent.screensUnseen:
+        listener.onWindowScreensUnseen();
+      case WindowEvent.screensSeen:
+        listener.onWindowScreensSeen();
     }
   }
 

@@ -15544,6 +15544,56 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.`
+  String get vpnPermissionNotGranted {
+    return Intl.message(
+      'VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.',
+      name: 'vpnPermissionNotGranted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The VPN service could not start.`
+  String get vpnServiceStartFailed {
+    return Intl.message(
+      'The VPN service could not start.',
+      name: 'vpnServiceStartFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Core stopped`
+  String get coreStopped {
+    return Intl.message(
+      'Core stopped',
+      name: 'coreStopped',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The app lost its connection to the core`
+  String get coreStoppedDesc {
+    return Intl.message(
+      'The app lost its connection to the core',
+      name: 'coreStoppedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The app lost its connection to the core: {reason}`
+  String coreStoppedWithReason(Object reason) {
+    return Intl.message(
+      'The app lost its connection to the core: $reason',
+      name: 'coreStoppedWithReason',
+      desc: '',
+      args: [reason],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

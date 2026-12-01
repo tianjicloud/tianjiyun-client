@@ -20,7 +20,6 @@ import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/line_data.dart';
-import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -92,8 +91,7 @@ class CurrentOutboundCard extends ConsumerStatefulWidget {
       _CurrentOutboundCardState();
 }
 
-class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
-    with ProbeStartHold<CurrentOutboundCard> {
+class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
   late final OutboundIpProbe _probe;
 
   @override
@@ -131,7 +129,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
     );
     final ipInfo = entry.value;
-    final phase = shownPhase(entry);
+    final phase = entry.phase;
     final failed = phase == ProbePhase.failed && ipInfo == null;
     final qualityState = ipInfo == null
         ? null

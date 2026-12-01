@@ -1919,5 +1919,10 @@
     }
   },
   "logRequestAgree": "Agree and upload",
-  "logRequestDecline": "Not now"
+  "logRequestDecline": "Not now",
+  "vpnPermissionNotGranted": "VPN permission was not granted, so the VPN did not start. An always-on VPN set for another app also blocks it.",
+  "vpnServiceStartFailed": "The VPN service could not start.",
+  "coreStopped": "Core stopped",
+  "coreStoppedDesc": "The app lost its connection to the core",
+  "coreStoppedWithReason": "The app lost its connection to the core: {reason}"
 }

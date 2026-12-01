@@ -1919,5 +1919,10 @@
     }
   },
   "logRequestAgree": "同意上传",
-  "logRequestDecline": "不同意"
+  "logRequestDecline": "不同意",
+  "vpnPermissionNotGranted": "未获得 VPN 权限，VPN 没有启动。其他应用设为始终开启的 VPN 时也会如此。",
+  "vpnServiceStartFailed": "VPN 服务无法启动。",
+  "coreStopped": "核心已停止",
+  "coreStoppedDesc": "应用与核心的连接已断开",
+  "coreStoppedWithReason": "应用与核心的连接已断开：{reason}"
 }

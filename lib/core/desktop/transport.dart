@@ -49,6 +49,8 @@ abstract interface class DesktopCoreTransport {
 
   Future<void> open();
 
+  Future<void> reset();
+
   Future<TransportConnected> waitUntilConnected(Duration timeout);
 
   void send(List<int> frame);
@@ -127,6 +129,9 @@ final class DesktopCoreTransportBinding implements DesktopCoreTransport {
   Future<void> open() => _transport.open();
 
   @override
+  Future<void> reset() => _transport.reset();
+
+  @override
   Future<TransportConnected> waitUntilConnected(Duration timeout) {
     return _transport.waitUntilConnected(timeout);
   }
@@ -164,6 +169,7 @@ final class IpcCoreTransport implements DesktopCoreTransport {
   StreamSubscription<IpcEvent>? _subscription;
   Future<void>? _openOperation;
   Future<void>? _closeOperation;
+  int _openGeneration = 0;
   DesktopTransportState _state = DesktopTransportState.idle;
   TransportConnected? _connection;
   TransportFailed? _failure;
@@ -194,16 +200,20 @@ final class IpcCoreTransport implements DesktopCoreTransport {
     if (failure != null) {
       return Future.error(failure.error, failure.stackTrace);
     }
-    return _openOperation ??= _open();
+    return _openOperation ??= _open(++_openGeneration);
   }
 
-  Future<void> _open() async {
+  Future<void> _open(int generation) async {
     _state = DesktopTransportState.starting;
     try {
       final server = await _bind(address);
-      if (_state == DesktopTransportState.closed) {
+      if (_state == DesktopTransportState.closed ||
+          generation != _openGeneration) {
         await server.close();
-        throw StateError('IPC transport is closed');
+        if (_state == DesktopTransportState.closed) {
+          throw StateError('IPC transport is closed');
+        }
+        throw StateError('IPC transport was reset');
       }
       _server = server;
       _state = DesktopTransportState.ready;
@@ -320,6 +330,27 @@ final class IpcCoreTransport implements DesktopCoreTransport {
       throw StateError('IPC transport is not open');
     }
     server.send(message: frame);
+  }
+
+  @override
+  Future<void> reset() async {
+    if (_state == DesktopTransportState.closed) {
+      return;
+    }
+    _openOperation = null;
+    _openGeneration++;
+    final connection = _connection;
+    _connection = null;
+    _failure = null;
+    _state = DesktopTransportState.idle;
+    final server = _server;
+    _server = null;
+    await _subscription?.cancel();
+    _subscription = null;
+    await server?.close();
+    if (connection != null) {
+      _eventController.add(TransportDisconnected(connection.generation));
+    }
   }
 
   @override

@@ -29,5 +29,9 @@ abstract mixin class WindowListener {
 
   void onWindowActivate() {}
 
+  void onWindowScreensUnseen() {}
+
+  void onWindowScreensSeen() {}
+
   void onWindowEvent(WindowEvent event) {}
 }
