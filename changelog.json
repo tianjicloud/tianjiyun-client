@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.29",
+      "tag": "v0.9.29",
+      "date": "2026-12-01",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "2512107",
+              "scope": "dashboard",
+              "text": "Hold the connect button still and open up the mobile home"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.28",
       "tag": "v0.9.28",
       "date": "2026-11-19",

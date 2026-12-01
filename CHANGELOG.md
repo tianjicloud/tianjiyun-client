@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.29 (2026-12-01)
+
+**Features**
+
+- **dashboard** Hold the connect button still and open up the mobile home (2512107)
+
 ## v0.9.28 (2026-11-19)
 
 **Features**
