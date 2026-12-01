@@ -13,6 +13,9 @@ class TjRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.destructive = false,
+    this.highlighted = false,
+    this.titleMaxLines = 2,
+    this.titleTooltip = false,
   });
 
   factory TjRow.nav({
@@ -56,19 +59,23 @@ class TjRow extends StatelessWidget {
     Widget? leading,
     required String title,
     String? subtitle,
+    String? value,
     required bool selected,
     VoidCallback? onTap,
     bool destructive = false,
+    int titleMaxLines = 2,
+    bool titleTooltip = false,
   }) => TjRow(
     key: key,
     leading: leading,
     title: title,
     subtitle: subtitle,
-    trailing: selected
-        ? const SelectionCheck()
-        : const SizedBox(width: SelectionCheck.size),
+    trailing: _CheckTrailing(value: value, selected: selected),
     onTap: onTap,
     destructive: destructive,
+    highlighted: selected,
+    titleMaxLines: titleMaxLines,
+    titleTooltip: titleTooltip,
   );
 
   factory TjRow.value({
@@ -94,6 +101,12 @@ class TjRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool destructive;
 
+  /// A selected row in a run stands out with the brand tint.
+  final bool highlighted;
+
+  final int titleMaxLines;
+  final bool titleTooltip;
+
   OutlinedBorder _shapeOf(ItemPosition? position) {
     if (position == null) {
       return TjRadius.highlightShape;
@@ -112,6 +125,14 @@ class TjRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final subtitle = this.subtitle;
+    final titleText = Text(
+      title,
+      maxLines: titleMaxLines,
+      overflow: TextOverflow.ellipsis,
+      style: TjText.body(
+        context,
+      ).copyWith(color: destructive ? scheme.error : scheme.onSurface),
+    );
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: subtitle == null ? 52 : 64),
       child: Padding(
@@ -130,14 +151,10 @@ class TjRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TjText.body(context).copyWith(
-                      color: destructive ? scheme.error : scheme.onSurface,
-                    ),
-                  ),
+                  if (titleTooltip)
+                    Tooltip(message: title, child: titleText)
+                  else
+                    titleText,
                   if (subtitle != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
@@ -164,7 +181,9 @@ class TjRow extends StatelessWidget {
       return row;
     }
     return PressSurface(
-      fill: Colors.transparent,
+      fill: highlighted
+          ? scheme.primary.withValues(alpha: 0.08)
+          : Colors.transparent,
       shape: _shapeOf(ItemPositionProvider.of(context)?.position),
       onPressed: onTap,
       child: row,
@@ -194,6 +213,31 @@ class _LeadingWell extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _CheckTrailing extends StatelessWidget {
+  const _CheckTrailing({required this.value, required this.selected});
+
+  final String? value;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (value != null) ...[
+          Text(value, style: TjText.footnote(context)),
+          const SizedBox(width: TjSpace.xs),
+        ],
+        if (selected)
+          const SelectionCheck()
+        else
+          const SizedBox(width: SelectionCheck.size),
+      ],
     );
   }
 }

@@ -68,4 +68,17 @@ void main() {
     );
     expect(cardTopOf(tester), 24);
   });
+
+  testWidgets('a section header carries a trailing action', (tester) async {
+    await tester.pumpWidget(
+      tjHarness(
+        const TjSection(
+          title: 'Section',
+          trailing: SizedBox(key: Key('action'), width: 24),
+          children: [TjRow(title: 'One')],
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('action')), findsOneWidget);
+  });
 }

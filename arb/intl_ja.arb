@@ -1358,6 +1358,8 @@
   "businessSearchHint": "回線名または地域を検索",
   "businessExitVerifiedShort": "出口を確認済み",
   "businessCurrentLineState": "現在：{name} · {status}",
+  "businessSortDefault": "並び替え：デフォルト",
+  "businessSortDelay": "並び替え：遅延",
   "businessSortByDelay": "遅延順に並べ替え",
   "businessTestAll": "すべて測定",
   "@businessExitVerifiedDetail": {
@@ -1866,5 +1868,9 @@
   "businessTrafficTotal": "合計 {quota}",
   "businessActivityConnectionsEmpty": "接続するとここにリアルタイムの接続が表示されます",
   "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "businessResidentialModeTitle": "住宅回線の出口方式",
+  "businessSwitchConfirmTitle": "{name} に切り替えますか？",
+  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "businessSwitchConfirmBody": "切り替えると、プロキシを使う接続は一時的に再接続します。"
 }

@@ -1358,6 +1358,8 @@
   "businessSearchHint": "Поиск линии или региона",
   "businessExitVerifiedShort": "Выход проверен",
   "businessCurrentLineState": "Сейчас: {name} · {status}",
+  "businessSortDefault": "Сортировка: по умолчанию",
+  "businessSortDelay": "Сортировка: задержка",
   "businessSortByDelay": "Сортировать по задержке",
   "businessTestAll": "Проверить все",
   "@businessExitVerifiedDetail": {
@@ -1866,5 +1868,9 @@
   "businessTrafficTotal": "Всего {quota}",
   "businessActivityConnectionsEmpty": "После подключения здесь появятся подключения в реальном времени.",
   "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "businessResidentialModeTitle": "Режим резидентного выхода",
+  "businessSwitchConfirmTitle": "Переключиться на {name}?",
+  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "businessSwitchConfirmBody": "Подключения через прокси ненадолго переподключатся."
 }

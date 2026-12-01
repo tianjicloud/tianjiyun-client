@@ -17,6 +17,7 @@ class TjNotice extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.onClose,
+    this.compact = false,
   });
 
   final TjNoticeLevel level;
@@ -25,6 +26,9 @@ class TjNotice extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onClose;
+
+  /// One line with no message, for a fixed-height slot that stays put.
+  final bool compact;
 
   Glyph get _glyph => switch (level) {
     TjNoticeLevel.info => AppGlyphs.info,
@@ -59,12 +63,41 @@ class TjNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final accent = _accentOf(scheme);
+    final decoration = ShapeDecoration(
+      color: _containerOf(scheme),
+      shape: TjRadius.cardShape,
+    );
+    if (compact) {
+      final action = actionLabel != null && onAction != null
+          ? TjButton.plain(
+              label: actionLabel!,
+              onPressed: onAction,
+              size: TjButtonSize.small,
+            )
+          : null;
+      final row = _compactLayout(context, accent: accent, action: action);
+      return DecoratedBox(
+        decoration: decoration,
+        child: action == null
+            ? SizedBox(
+                height: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+                  child: row,
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TjSpace.sm,
+                  vertical: TjSpace.xs,
+                ),
+                child: row,
+              ),
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: _containerOf(scheme),
-          shape: TjRadius.cardShape,
-        ),
+        decoration: decoration,
         child: Padding(
           padding: const EdgeInsets.all(TjSpace.md),
           child: _layout(
@@ -74,6 +107,33 @@ class TjNotice extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _compactLayout(
+    BuildContext context, {
+    required Color accent,
+    required Widget? action,
+  }) {
+    return Row(
+      children: [
+        IconTheme(
+          data: IconThemeData(size: 16, color: accent),
+          child: GlyphIcon(_glyph),
+        ),
+        const SizedBox(width: TjSpace.sm),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: action == null
+                ? TjText.footnote(context)
+                : TjText.bodyStrong(context),
+          ),
+        ),
+        if (action != null) ...[const SizedBox(width: TjSpace.sm), action],
+      ],
     );
   }
 
@@ -150,17 +210,23 @@ class TjNotice extends StatelessWidget {
 }
 
 class TjNoticeSlot extends StatelessWidget {
-  const TjNoticeSlot({super.key, this.child, this.height = 0});
+  const TjNoticeSlot({
+    super.key,
+    this.child,
+    this.height = 0,
+    this.alignment = Alignment.centerLeft,
+  });
 
   final Widget? child;
   final double height;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: alignment,
         child: AnimatedSwitcher(
           duration: TjMotion.stateOf(context),
           switchInCurve: TjMotion.curve,

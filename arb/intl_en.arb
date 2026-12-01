@@ -1358,6 +1358,8 @@
   "businessSearchHint": "Search line name or region",
   "businessExitVerifiedShort": "Exit verified",
   "businessCurrentLineState": "Current: {name} · {status}",
+  "businessSortDefault": "Sort: Default",
+  "businessSortDelay": "Sort: Delay",
   "businessSortByDelay": "Sort by delay",
   "businessTestAll": "Test all",
   "@businessExitVerifiedDetail": {
@@ -1866,5 +1868,9 @@
   "businessTrafficTotal": "Total {quota}",
   "businessActivityConnectionsEmpty": "Live connections will appear here after you connect.",
   "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "businessResidentialModeTitle": "Residential exit mode",
+  "businessSwitchConfirmTitle": "Switch to {name}?",
+  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "businessSwitchConfirmBody": "Connections that use the proxy briefly reconnect after switching."
 }

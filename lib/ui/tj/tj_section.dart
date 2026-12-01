@@ -24,18 +24,67 @@ class TjSectionDivider extends StatelessWidget {
   }
 }
 
+class TjSectionHeader extends StatelessWidget {
+  const TjSectionHeader({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.gutter,
+    this.top = TjSpace.xl,
+  });
+
+  final String title;
+  final Widget? trailing;
+  final double? gutter;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = gutter ?? TjSpace.pageGutter(context);
+    final trailing = this.trailing;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: inset + TjSpace.md,
+        end: inset + TjSpace.md,
+        top: top,
+        bottom: TjSpace.xs,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.title2(context),
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: TjSpace.xs),
+            trailing,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class TjSection extends StatelessWidget {
   const TjSection({
     super.key,
     this.title,
+    this.trailing,
     this.footer,
     this.first = false,
+    this.gutter,
     required this.children,
   });
 
   final String? title;
+  final Widget? trailing;
   final String? footer;
   final bool first;
+  final double? gutter;
   final List<Widget> children;
 
   static double _textStartOf(Widget child) =>
@@ -61,7 +110,7 @@ class TjSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = TjSpace.pageGutter(context);
+    final gutter = this.gutter ?? TjSpace.pageGutter(context);
     final level = context.raisedSurfaceLevel;
     final scheme = context.colorScheme;
     final title = this.title;
@@ -70,20 +119,7 @@ class TjSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: gutter + TjSpace.md,
-              end: gutter + TjSpace.md,
-              top: TjSpace.xl,
-              bottom: TjSpace.xs,
-            ),
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.title2(context),
-            ),
-          ),
+          TjSectionHeader(title: title, trailing: trailing, gutter: gutter),
         if (children.isNotEmpty)
           Padding(
             padding: EdgeInsetsDirectional.only(

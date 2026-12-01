@@ -3,15 +3,9 @@ import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/proxies/list.dart';
-import 'package:fl_clash/views/proxies/business_browser.dart';
-import 'package:fl_clash/views/proxies/business_list.dart';
-import 'package:fl_clash/views/config/providers.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
-import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
+import 'package:fl_clash/views/proxies/business_lines.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,191 +163,39 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
 
   @override
   Widget build(BuildContext context) {
-    final style = ref.watch(proxiesStyleSettingProvider);
     final business = isTianjiSubscriptionProfile(
       ref.watch(currentProfileProvider),
     );
-    final isMobile = ref.watch(isMobileViewProvider);
-    final businessDesktop = business && !isMobile;
-    final businessDesktopSearch =
-        businessDesktop && MediaQuery.sizeOf(context).width >= 900;
-    final groups = ref.watch(proxiesTabStateProvider).groups;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    if (business) {
+      return const BusinessLinesPage();
+    }
+    final style = ref.watch(proxiesStyleSettingProvider);
     final isLoading = ref.watch(loadingProvider(LoadingTag.proxies));
     final picker = widget.picker;
-    final primaryAction = businessDesktop || (business && isMobile)
-        ? null
-        : _buildPrimaryAction(business: business);
-    final desktopActions = businessDesktop
-        ? [
-            if (!businessDesktopSearch &&
-                style.businessProxiesView == BusinessProxiesView.list)
-              IconButtonData(
-                glyph: AppGlyphs.resources,
-                tooltip: context.appLocalizations.businessProvidersTitle,
-                onPressed: () => BaseNavigator.push<void>(
-                  context,
-                  const ClashProvidersView(),
-                ),
-              ),
-          ]
-        : [
-            if (_isTab && !picker)
-              IconButtonData(
-                glyph: AppGlyphs.locate,
-                onPressed: () {
-                  _proxiesTabKey.currentState?.scrollToGroupSelected();
-                },
-                tooltip: context.appLocalizations.scrollToSelected,
-              ),
-          ];
+    final primaryAction = _buildPrimaryAction(business: false);
+    final desktopActions = [
+      if (_isTab && !picker)
+        IconButtonData(
+          glyph: AppGlyphs.locate,
+          onPressed: () {
+            _proxiesTabKey.currentState?.scrollToGroupSelected();
+          },
+          tooltip: context.appLocalizations.scrollToSelected,
+        ),
+    ];
     return Scaffold(
-      businessTitleInset: business,
       isLoading: isLoading,
       resizeToAvoidBottomInset: false,
       primaryAction: primaryAction,
-      searchActions: business && isMobile ? const [] : [?primaryAction],
+      searchActions: [?primaryAction],
       iconActions: desktopActions,
-      menuItems: picker || businessDesktopSearch
-          ? const []
-          : _buildMenuItems(context, style),
-      title: business
-          ? context.appLocalizations.businessLines
-          : context.appLocalizations.proxies,
-      titleWidget: businessDesktopSearch
-          ? _BusinessProxyTitle(onSearch: _onSearch)
-          : null,
-      actions: businessDesktopSearch
-          ? [
-              BusinessSegmented<BusinessProxiesView>(
-                height: 30,
-                items: [
-                  BusinessSegment(
-                    value: BusinessProxiesView.cards,
-                    label: context.appLocalizations.businessCards,
-                  ),
-                  BusinessSegment(
-                    value: BusinessProxiesView.list,
-                    label: context.appLocalizations.list,
-                  ),
-                ],
-                selected: style.businessProxiesView,
-                onSelected: (value) => _updateStyle(
-                  (state) => state.copyWith(businessProxiesView: value),
-                ),
-              ),
-              BusinessSecondaryButton(
-                label: context.appLocalizations.businessSortByDelay,
-                width: 99 * textScale,
-                onPressed: () => _updateStyle(
-                  (state) => state.copyWith(
-                    sortType: state.sortType == ProxiesSortType.delay
-                        ? ProxiesSortType.none
-                        : ProxiesSortType.delay,
-                  ),
-                ),
-              ),
-              if (style.businessProxiesView == BusinessProxiesView.list)
-                BusinessSecondaryButton(
-                  label: context.appLocalizations.businessProvidersTitle,
-                  width: 136 * textScale,
-                  onPressed: () => BaseNavigator.push<void>(
-                    context,
-                    const ClashProvidersView(),
-                  ),
-                ),
-              BusinessPrimaryButton(
-                label: context.appLocalizations.businessTestAll,
-                width: 86 * textScale,
-                onPressed: groups.isEmpty
-                    ? null
-                    : () => ref
-                          .read(proxiesActionProvider.notifier)
-                          .delayTestGroups(groups),
-              ),
-              PopupAnchor(
-                targetBuilder: (open) => IconButton(
-                  tooltip: context.appLocalizations.more,
-                  onPressed: open,
-                  style: ButtonStyle.from(
-                    shape: AppShape.md,
-                    fixedSize: const Size(34, 34),
-                    minimumSize: const Size(34, 34),
-                    maximumSize: const Size(34, 34),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: TapTargetSize.shrinkWrap,
-                  ),
-                  icon: const GlyphIcon(AppGlyphs.more),
-                ),
-                popupBuilder: (_) => PopupMenu(
-                  maxVisibleItems: 7,
-                  items: _buildMenuItems(context, style),
-                ),
-              ),
-            ]
-          : null,
-      searchState: businessDesktopSearch
-          ? null
-          : AppBarSearchState(onSearch: _onSearch),
-      body: switch ((business, style.type, style.businessProxiesView)) {
-        (true, ProxiesType.list, BusinessProxiesView.list) =>
-          const BusinessProxyList(),
-        (true, ProxiesType.list, _) => const BusinessProxyBrowser(),
-        (_, ProxiesType.tab, _) => _tabView,
-        (_, ProxiesType.list, _) => const ProxiesListView(),
+      menuItems: picker ? const [] : _buildMenuItems(context, style),
+      title: context.appLocalizations.proxies,
+      searchState: AppBarSearchState(onSearch: _onSearch),
+      body: switch (style.type) {
+        ProxiesType.tab => _tabView,
+        ProxiesType.list => const ProxiesListView(),
       },
-    );
-  }
-}
-
-class _BusinessProxyTitle extends StatelessWidget {
-  const _BusinessProxyTitle({required this.onSearch});
-
-  final ValueChanged<String> onSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    return Row(
-      children: [
-        Text(
-          context.appLocalizations.businessLines,
-          style: AppTextStyle.pageTitle.of(context),
-        ),
-        const Spacer(),
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: context.colorScheme.brightness == Brightness.dark
-                ? context.colorScheme.surfaceContainer
-                : const Color(0xFFFFFFFF),
-            shape: RoundedSuperellipseBorder(
-              side: BorderSide(
-                color: context.colorScheme.brightness == Brightness.dark
-                    ? BusinessPalette.secondaryButtonDarkStroke
-                    : BusinessPalette.searchStroke,
-                width: 0.5,
-              ),
-              borderRadius: AppRadius.full,
-            ),
-            shadows: [
-              const BoxShadow(
-                color: BusinessPalette.searchShadow,
-                blurRadius: 3,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            width: 240 * textScale,
-            height: 34,
-            child: SearchField(
-              height: 34,
-              hintText: context.appLocalizations.businessSearchHint,
-              onChanged: onSearch,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

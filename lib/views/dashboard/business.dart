@@ -263,11 +263,7 @@ class _BusinessBody extends ConsumerWidget {
     );
     Widget configuredCard(BusinessDashboardCard card) => switch (card) {
       BusinessDashboardCard.residentialLines =>
-        mobile
-            ? QuickLines(
-                onChooseResidential: () => showResidentialExitSheet(context),
-              )
-            : const BusinessLineCard(),
+        mobile ? const QuickLines() : const BusinessLineCard(),
       BusinessDashboardCard.monthlyTraffic =>
         mobile && hasMobileMetrics
             ? const MobileUsageCard()
@@ -399,17 +395,10 @@ class _BusinessBody extends ConsumerWidget {
                   ],
                   if (mobile && platform == SupportPlatform.Android)
                     const BusinessOutboundModeWarning(),
-                  if (isDefaultLayout && !density.isDesktop)
-                    QuickLines(
-                      onChooseResidential: () =>
-                          showResidentialExitSheet(context),
-                    ),
+                  if (isDefaultLayout && !density.isDesktop) const QuickLines(),
                   if (MacOSStyle.of(context) &&
                       cards.contains(BusinessDashboardCard.residentialLines))
-                    QuickLines(
-                      onChooseResidential: () =>
-                          showResidentialExitSheet(context),
-                    ),
+                    const QuickLines(),
                   if (mobile) const _MobileExpiryNotice(),
                   if (isDefaultLayout && density.isDesktop) ...[
                     if (needsTakeover)

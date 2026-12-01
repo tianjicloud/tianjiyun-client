@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
@@ -17,9 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'card.dart';
 
 class QuickLines extends ConsumerWidget {
-  const QuickLines({super.key, required this.onChooseResidential});
-
-  final VoidCallback onChooseResidential;
+  const QuickLines({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,7 +77,14 @@ class QuickLines extends ConsumerWidget {
           line: line,
           connected: connected,
           onTap: line.residential
-              ? onChooseResidential
+              ? () {
+                  ref
+                      .read(proxiesActionProvider.notifier)
+                      .updateCurrentGroupName(tianjiResidentialRootName);
+                  ref
+                      .read(currentPageLabelProvider.notifier)
+                      .toPage(PageLabel.proxies);
+                }
               : () => unawaited(
                   ref
                       .read(proxiesActionProvider.notifier)

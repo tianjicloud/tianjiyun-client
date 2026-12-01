@@ -11348,6 +11348,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Sort: Default`
+  String get businessSortDefault {
+    return Intl.message(
+      'Sort: Default',
+      name: 'businessSortDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sort: Delay`
+  String get businessSortDelay {
+    return Intl.message(
+      'Sort: Delay',
+      name: 'businessSortDelay',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Sort by delay`
   String get businessSortByDelay {
     return Intl.message(
@@ -15185,6 +15205,36 @@ class AppLocalizations {
     return Intl.message(
       'Live connections will appear here after you connect.',
       name: 'businessActivityConnectionsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Residential exit mode`
+  String get businessResidentialModeTitle {
+    return Intl.message(
+      'Residential exit mode',
+      name: 'businessResidentialModeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch to {name}?`
+  String businessSwitchConfirmTitle(String name) {
+    return Intl.message(
+      'Switch to $name?',
+      name: 'businessSwitchConfirmTitle',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Connections that use the proxy briefly reconnect after switching.`
+  String get businessSwitchConfirmBody {
+    return Intl.message(
+      'Connections that use the proxy briefly reconnect after switching.',
+      name: 'businessSwitchConfirmBody',
       desc: '',
       args: [],
     );

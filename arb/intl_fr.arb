@@ -1358,6 +1358,8 @@
   "businessSearchHint": "Rechercher un nom ou une région",
   "businessExitVerifiedShort": "Sortie vérifiée",
   "businessCurrentLineState": "Actuel : {name} · {status}",
+  "businessSortDefault": "Tri : par défaut",
+  "businessSortDelay": "Tri : latence",
   "businessSortByDelay": "Trier par latence",
   "businessTestAll": "Tout tester",
   "@businessExitVerifiedDetail": {
@@ -1866,5 +1868,9 @@
   "businessTrafficTotal": "Total {quota}",
   "businessActivityConnectionsEmpty": "Les connexions en temps réel apparaîtront ici après la connexion.",
   "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "businessResidentialModeTitle": "Mode de sortie résidentielle",
+  "businessSwitchConfirmTitle": "Passer à {name} ?",
+  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "businessSwitchConfirmBody": "Les connexions via le proxy seront brièvement rétablies."
 }

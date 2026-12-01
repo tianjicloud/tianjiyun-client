@@ -60,7 +60,6 @@ NavigationItemsState currentNavigationItemsState(Ref ref) {
         : const [
             PageLabel.dashboard,
             PageLabel.proxies,
-            PageLabel.residential,
             PageLabel.account,
             PageLabel.activity,
             PageLabel.tools,

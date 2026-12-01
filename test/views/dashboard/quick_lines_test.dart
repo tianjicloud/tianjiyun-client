@@ -86,7 +86,6 @@ void main() {
     testWidgets('residential shortcut uses residential state: $active', (
       tester,
     ) async {
-      var opened = 0;
       late List<DashboardLine> lines;
       await tester.pumpWidget(
         ProviderScope(
@@ -135,7 +134,7 @@ void main() {
             child: Consumer(
               builder: (context, ref, child) {
                 lines = dashboardLines(ref);
-                return QuickLines(onChooseResidential: () => opened++);
+                return const QuickLines();
               },
             ),
           ),
@@ -151,8 +150,13 @@ void main() {
             .first,
       );
       await tester.pump();
-      expect(opened, 1);
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(QuickLines)),
+      );
+      expect(scope.read(currentPageLabelProvider), PageLabel.proxies);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
     });
   }
 
@@ -181,7 +185,7 @@ void main() {
                 child: DashboardDensityScope(
                   density: DashboardDensity.mobile,
                   scale: scale,
-                  child: QuickLines(onChooseResidential: () {}),
+                  child: const QuickLines(),
                 ),
               ),
             ),

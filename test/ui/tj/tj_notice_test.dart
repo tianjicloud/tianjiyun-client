@@ -77,4 +77,30 @@ void main() {
       );
     });
   }
+
+  testWidgets('a compact notice is one line and drops its message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      tjHarness(
+        Center(
+          child: SizedBox(
+            width: 360,
+            child: TjNotice(
+              compact: true,
+              level: TjNoticeLevel.warn,
+              title: 'Exit differs',
+              message: 'This message stays hidden.',
+              actionLabel: 'Verify again',
+              onAction: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Exit differs'), findsOneWidget);
+    expect(find.text('This message stays hidden.'), findsNothing);
+    expect(find.text('Verify again'), findsOneWidget);
+    expect(tester.getSize(find.byType(TjNotice)).height, lessThanOrEqualTo(68));
+  });
 }

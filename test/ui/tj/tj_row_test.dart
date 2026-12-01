@@ -59,6 +59,14 @@ void main() {
     expect(find.byType(SelectionCheck), findsNothing);
   });
 
+  testWidgets('a check row shows its value beside the check', (tester) async {
+    await tester.pumpWidget(
+      _row(TjRow.check(title: 'Line', value: '12', selected: true)),
+    );
+    expect(find.text('12'), findsOneWidget);
+    expect(find.byType(SelectionCheck), findsOneWidget);
+  });
+
   testWidgets('a press does not change the row size', (tester) async {
     await tester.pumpWidget(_row(TjRow(title: 'Press', onTap: () {})));
     final before = tester.getSize(find.byType(TjRow));

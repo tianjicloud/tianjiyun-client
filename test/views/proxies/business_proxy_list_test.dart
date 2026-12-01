@@ -2,17 +2,66 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/proxies/card.dart';
-import 'package:fl_clash/views/proxies/business_list.dart';
-import 'package:fl_clash/views/proxies/proxies.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/proxies/business_lines.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 import '../../helpers/host_scaffold.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
+
+const _url = 'https://sub1.tianjiyun.org/s/test_subscription_001';
+
+ProviderContainer _container({
+  required Profile profile,
+  required List<Group> groups,
+  List<Override> extra = const [],
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      tianjiApiEnabledProvider.overrideWithValue(false),
+      profilesProvider.overrideWith(() => TestProfiles([profile])),
+      currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+      groupsProvider.overrideWithValue(groups),
+      currentGroupsStateProvider.overrideWithValue(GroupsState(value: groups)),
+      patchClashConfigProvider.overrideWithBuild(
+        (_, _) => const PatchClashConfig(testUrl: ''),
+      ),
+      ...extra,
+    ],
+  );
+  globalState.container = container;
+  return container;
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  ProviderContainer container, {
+  TextScaler textScaler = TextScaler.noScaling,
+  Locale locale = const Locale('en'),
+}) async {
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MediaQuery(
+        data: MediaQueryData(
+          size: tester.view.physicalSize / tester.view.devicePixelRatio,
+          textScaler: textScaler,
+        ),
+        child: TestApp(
+          locale: locale,
+          homeBuilder: (child) => HostScaffold(body: child),
+          child: const BusinessLinesPage(),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+}
 
 void main() {
   for (final platform in [
@@ -27,13 +76,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final profile =
-          Profile.normal(
-            url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
-          ).copyWith(
-            currentGroupName: 'Japan',
-            selectedMap: const {'Japan': 'Tokyo'},
-          );
+      final profile = Profile.normal(url: _url).copyWith(
+        currentGroupName: 'Japan',
+        selectedMap: const {'Japan': 'Tokyo'},
+      );
       const proxy = Proxy(name: 'Tokyo', type: 'ss');
       const groups = [
         Group(
@@ -44,56 +90,33 @@ void main() {
           all: [proxy],
         ),
       ];
-      final container = ProviderContainer(
-        overrides: [
-          profilesProvider.overrideWith(() => TestProfiles([profile])),
-          currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-          currentGroupsStateProvider.overrideWithValue(
-            const GroupsState(value: groups),
-          ),
-          groupsProvider.overrideWithValue(groups),
-          proxiesTabStateProvider.overrideWithValue(
-            const ProxiesTabState(
-              groups: groups,
-              currentGroupName: 'Japan',
-              proxyCardType: ProxyCardType.compact,
-            ),
-          ),
-          patchClashConfigProvider.overrideWithBuild(
-            (_, _) => const PatchClashConfig(testUrl: ''),
-          ),
+      final container = _container(
+        profile: profile,
+        groups: groups,
+        extra: [
           tianjiNodeProvider(
             'Tokyo',
           ).overrideWithValue(const TianjiNode(name: 'Tokyo', multiplier: 0.5)),
         ],
       );
       addTearDown(container.dispose);
-      globalState.container = container;
       container.read(viewSizeProvider.notifier).value = const Size(1280, 900);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            theme: ThemeData(platform: platform),
-            homeBuilder: _host,
-            child: const BusinessProxyList(),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('—'), findsOneWidget);
-      final card = find.byType(ProxyCard);
-      expect(card, findsOneWidget);
-      final rowRect = tester.getRect(card);
+
+      await _pump(tester, container);
+      final row = find.byType(TjLineRow);
+      final rect = tester.getRect(row);
       expect(find.text('Rate 0.5×'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+
       container
           .read(delayDataSourceProvider.notifier)
           .setDelay(const Delay(name: 'Tokyo', url: '', value: 85));
       await tester.pump();
       expect(find.text('85 ms'), findsOneWidget);
-      expect(tester.getRect(card), rowRect);
-      expect(find.text('Rate 0.5×'), findsOneWidget);
+      expect(tester.getRect(row), rect);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
     });
   }
 
@@ -103,171 +126,73 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final profile = Profile.normal(
-      url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+      url: _url,
     ).copyWith(currentGroupName: 'Japan');
-    const proxy = Proxy(name: 'Tokyo', type: 'ss');
     const groups = [
       Group(
         name: 'Japan',
         type: GroupType.Selector,
         hidden: false,
-        all: [proxy],
+        all: [Proxy(name: 'Tokyo', type: 'ss')],
       ),
     ];
-    final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(() => TestProfiles([profile])),
-        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-        currentGroupsStateProvider.overrideWithValue(
-          const GroupsState(value: groups),
-        ),
-        groupsProvider.overrideWithValue(groups),
-        proxiesTabStateProvider.overrideWithValue(
-          const ProxiesTabState(
-            groups: groups,
-            currentGroupName: 'Japan',
-            proxyCardType: ProxyCardType.compact,
-          ),
-        ),
-        patchClashConfigProvider.overrideWithBuild(
-          (_, _) => const PatchClashConfig(testUrl: ''),
-        ),
-        tianjiNodeProvider(
-          'Tokyo',
-        ).overrideWithValue(const TianjiNode(name: 'Tokyo')),
-      ],
-    );
+    final container = _container(profile: profile, groups: groups);
     addTearDown(container.dispose);
-    globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(1280, 900);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(1.6)),
-          child: TestApp(
-            locale: Locale('ru'),
-            homeBuilder: _host,
-            child: BusinessProxyList(),
-          ),
-        ),
-      ),
+
+    await _pump(
+      tester,
+      container,
+      textScaler: const TextScaler.linear(1.6),
+      locale: const Locale('ru'),
     );
-    await tester.pump();
     container
         .read(delayDataSourceProvider.notifier)
         .setDelay(const Delay(name: 'Tokyo', url: '', value: -1));
     await tester.pump();
-    expect(find.byType(ProxyCard), findsOneWidget);
+    expect(find.byType(TjLineRow), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('business view preference switches and persists list mode', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 900);
+  testWidgets('a group chip switches the visible lines', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final profile =
-        Profile.normal(
-          url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
-        ).copyWith(
-          currentGroupName: 'AI',
-          selectedMap: const {'AI': '🇺🇸 Los Angeles'},
-        );
+    final profile = Profile.normal(url: _url).copyWith(currentGroupName: 'AI');
     const groups = [
       Group(
         name: 'AI',
         type: GroupType.Selector,
         hidden: false,
-        now: '🇺🇸 Los Angeles',
         all: [
+          Proxy(name: '🇯🇵 Tokyo', type: 'ss'),
           Proxy(name: '🇺🇸 Los Angeles', type: 'ss'),
-          Proxy(name: '🇯🇵 Tokyo', type: 'vmess'),
         ],
       ),
       Group(
-        name: 'Auto',
-        type: GroupType.URLTest,
+        name: '🇺🇸 US',
+        type: GroupType.Selector,
         hidden: false,
-        now: '🇯🇵 Tokyo',
-        all: [Proxy(name: '🇯🇵 Tokyo', type: 'ss')],
-      ),
-      Group(name: '场景模式', type: GroupType.Selector, hidden: false),
-      Group(
-        name: '⚡ 自动选择',
-        type: GroupType.URLTest,
-        hidden: false,
-        all: [Proxy(name: '🇯🇵 Tokyo', type: 'ss')],
-      ),
-      Group(
-        name: '🇯🇵 Tokyo 1.5x',
-        type: GroupType.URLTest,
-        hidden: false,
-        all: [Proxy(name: '🇯🇵 Tokyo 1.5x', type: 'ss')],
+        all: [Proxy(name: '🇺🇸 New York', type: 'ss')],
       ),
     ];
-    final container = ProviderContainer(
-      overrides: [
-        profilesProvider.overrideWith(() => TestProfiles([profile])),
-        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
-        currentGroupsStateProvider.overrideWithValue(
-          const GroupsState(value: groups),
-        ),
-        groupsProvider.overrideWithValue(groups),
-      ],
-    );
+    final container = _container(profile: profile, groups: groups);
     addTearDown(container.dispose);
-    globalState.container = container;
-    container.read(viewSizeProvider.notifier).value = const Size(1280, 900);
-    expect(container.read(proxiesTabStateProvider).groups, hasLength(5));
-    expect(
-      container.read(proxiesTabStateProvider).groups.first.all,
-      hasLength(2),
-    );
+    container.read(viewSizeProvider.notifier).value = const Size(390, 844);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(
-          locale: Locale('zh', 'CN'),
-          homeBuilder: _host,
-          child: ProxiesView(),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.byType(BusinessProxyList), findsNothing);
-
-    await tester.tap(find.text('列表'));
-    await tester.pump();
-    expect(
-      container.read(proxiesStyleSettingProvider).businessProxiesView,
-      BusinessProxiesView.list,
-    );
-    expect(find.byType(BusinessProxyList), findsOneWidget);
-    expect(find.text('场景模式'), findsNothing);
-    expect(find.text('⚡ 自动选择'), findsNothing);
-    expect(find.text('🇯🇵 Tokyo 1.5x'), findsNothing);
-    expect(find.byType(ProxyCard), findsNWidgets(2));
+    await _pump(tester, container);
     expect(find.text('Tokyo'), findsOneWidget);
-    expect(find.text('ss'), findsNothing);
-    expect(tester.getRect(find.byType(ProxyCard).first).height, closeTo(44, 1));
+    expect(find.text('New York'), findsNothing);
 
-    await tester.tap(find.text('AI').last);
+    await tester.tap(find.widgetWithText(TjChoiceChip, 'US'));
     await tester.pump();
-    expect(find.byType(ProxyCard), findsNothing);
-    await tester.tap(find.text('AI').last);
-    await tester.pump();
-    expect(find.byType(ProxyCard), findsNWidgets(2));
-
-    await tester.tap(find.byType(ProxyCard).hitTestable().last);
-    await tester.pump();
-    expect(container.read(selectedProxyNameProvider('AI')), '🇯🇵 Tokyo');
-    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Tokyo'), findsNothing);
+    expect(find.text('New York'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
   });
 }
-
-Widget _host(Widget child) => HostScaffold(body: child);

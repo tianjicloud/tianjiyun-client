@@ -1358,6 +1358,8 @@
   "businessSearchHint": "搜索线路名或地区",
   "businessExitVerifiedShort": "出口已校验",
   "businessCurrentLineState": "当前：{name} · {status}",
+  "businessSortDefault": "排序：默认",
+  "businessSortDelay": "排序：延迟",
   "businessSortByDelay": "按延迟排序",
   "businessTestAll": "全部测速",
   "@businessExitVerifiedDetail": {
@@ -1866,5 +1868,9 @@
   "businessTrafficTotal": "共 {quota}",
   "businessActivityConnectionsEmpty": "连接后这里会显示实时连接",
   "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}}
+  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "businessResidentialModeTitle": "家宽出口方式",
+  "businessSwitchConfirmTitle": "切换到 {name}？",
+  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "businessSwitchConfirmBody": "切换后需要代理的连接会短暂重建。"
 }

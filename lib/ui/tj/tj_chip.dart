@@ -6,6 +6,67 @@ import 'tokens.dart';
 
 enum TjChipTone { neutral, brand, ok, warn, danger }
 
+class TjChoiceChip extends StatelessWidget {
+  const TjChoiceChip({
+    super.key,
+    required this.label,
+    this.count,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final foreground = selected ? scheme.primary : scheme.onSurface;
+    final count = this.count;
+    return PressSurface(
+      fill: selected
+          ? scheme.primary.withValues(alpha: 0.12)
+          : SurfaceLevel.block.colorOf(scheme),
+      shape: AppShape.full,
+      onPressed: onTap,
+      child: SizedBox(
+        height: 32,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      (selected
+                              ? TjText.footnoteStrong(context)
+                              : TjText.footnote(context))
+                          .copyWith(color: foreground),
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: TjSpace.xxs),
+                Text(
+                  '$count',
+                  style: TjText.caption(context).copyWith(
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class TjChip extends StatelessWidget {
   const TjChip({
     super.key,
