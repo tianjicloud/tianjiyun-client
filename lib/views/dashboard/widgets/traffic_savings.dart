@@ -94,9 +94,10 @@ class TrafficSavingsCard extends ConsumerWidget {
                       ),
                       Text(
                         dashboardTraffic(bytes),
-                        style: BusinessText.quickMeta(context)
-                            .copyWith(color: context.colorScheme.onSurface)
-                            .toJetBrainsMono,
+                        style: BusinessText.quickMeta(context).copyWith(
+                          color: context.colorScheme.onSurface,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ],
                   ),

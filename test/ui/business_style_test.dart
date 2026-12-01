@@ -63,11 +63,11 @@ void main() {
       BusinessText.customRuleContent(context),
       BusinessText.mobileSubscriptionMetric(context),
       BusinessText.inlineIp(context),
-      BusinessText.quickLineDelay(context),
     ]) {
       expect(style.fontFamily, mono);
     }
     for (final style in [
+      BusinessText.quickLineDelay(context),
       BusinessText.dnsPreviewTitle(context),
       BusinessText.customEditorTitle(context),
       BusinessText.mobileSubscriptionTitle(context),

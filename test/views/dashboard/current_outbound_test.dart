@@ -18,6 +18,7 @@ import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/current_outbound.dart';
+import 'package:fl_clash/views/dashboard/widgets/selection_notice.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -1028,14 +1029,14 @@ void main() {
         );
 
         Rect cardRect() {
-          final box = tester.renderObject<RenderBox>(
-            find
-                .descendant(
-                  of: find.byType(CurrentOutboundCard),
-                  matching: find.byType(DashboardCard),
-                )
-                .first,
+          final card = find.descendant(
+            of: find.byType(CurrentOutboundCard),
+            matching: find.byType(DashboardCard),
           );
+          final target = card.evaluate().isEmpty
+              ? find.byType(CurrentOutboundCard)
+              : card.first;
+          final box = tester.renderObject<RenderBox>(target);
           return box.localToGlobal(Offset.zero) & box.size;
         }
 
@@ -1079,6 +1080,110 @@ void main() {
       }
       container = containerWith();
       addTearDown(tester.view.reset);
+    });
+
+    Finder orbitPaint() => find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is OrbitPainter,
+    );
+
+    testWidgets('mobile hero keeps the start button and height fixed', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      container = containerWith();
+      await pumpCard(tester, business: true);
+
+      final idleButton = tester.getRect(orbitPaint());
+      final idleHero = tester.getRect(find.byType(CurrentOutboundCard));
+
+      container.read(runTimeProvider.notifier).value = 1;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(tester.getRect(orbitPaint()), idleButton);
+      expect(tester.getRect(find.byType(CurrentOutboundCard)), idleHero);
+    });
+
+    testWidgets('mobile hero height ignores the selection notice', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      var verdict = SelectionVerdict.untouched;
+      container = ProviderContainer(
+        overrides: [
+          initProvider.overrideWithBuild((_, _) => true),
+          profilesProvider.overrideWithValue(const [_profile]),
+          outboundIpProbeProvider.overrideWith(_Ips.new),
+          ipQualityProvider.overrideWith((_, _) async => _residential),
+          setupActionProvider.overrideWith(_RecordingSetupAction.new),
+          selectionCheckProvider.overrideWithBuild((_, _) => verdict),
+        ],
+      );
+      await pumpCard(tester, business: true);
+
+      double heroHeight() =>
+          tester.getRect(find.byType(CurrentOutboundCard)).height;
+      double noticeOpacity() => tester
+          .widget<AnimatedOpacity>(
+            find
+                .ancestor(
+                  of: find.byType(SelectionNotice),
+                  matching: find.byType(AnimatedOpacity),
+                )
+                .first,
+          )
+          .opacity;
+
+      final idleHeight = heroHeight();
+      expect(noticeOpacity(), 0);
+
+      verdict = SelectionVerdict.notCaptured;
+      container.invalidate(selectionCheckProvider);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(noticeOpacity(), 0);
+
+      verdict = SelectionVerdict.untouched;
+      container.read(runTimeProvider.notifier).value = 1;
+      container.invalidate(selectionCheckProvider);
+      await tester.pump(const Duration(milliseconds: 250));
+      final hiddenHeight = heroHeight();
+      expect(noticeOpacity(), 0);
+
+      verdict = SelectionVerdict.notCaptured;
+      container.invalidate(selectionCheckProvider);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(noticeOpacity(), 1);
+
+      expect(hiddenHeight, idleHeight);
+      expect(heroHeight(), idleHeight);
+    });
+
+    testWidgets('desktop start button keeps its rect from idle to connected', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      container = containerWith();
+      await pumpCard(
+        tester,
+        business: true,
+        density: DashboardDensity.standard,
+        targetPlatform: TargetPlatform.windows,
+      );
+
+      final idleButton = tester.getRect(orbitPaint());
+
+      container.read(runTimeProvider.notifier).value = 1;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(tester.getRect(orbitPaint()), idleButton);
     });
 
     Finder startButton() =>
@@ -1156,13 +1261,14 @@ void main() {
         tester.view.devicePixelRatio = 1;
         container = containerWith();
         await pumpCard(tester, business: true, density: density);
+        final cardFinder = find.descendant(
+          of: find.byType(CurrentOutboundCard),
+          matching: find.byType(DashboardCard),
+        );
         final card = tester.renderObject<RenderBox>(
-          find
-              .descendant(
-                of: find.byType(CurrentOutboundCard),
-                matching: find.byType(DashboardCard),
-              )
-              .first,
+          cardFinder.evaluate().isEmpty
+              ? find.byType(CurrentOutboundCard)
+              : cardFinder.first,
         );
         final button = tester.renderObject<RenderBox>(startButton());
         final cardBounds =

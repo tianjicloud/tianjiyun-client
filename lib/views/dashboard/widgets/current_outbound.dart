@@ -263,10 +263,18 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
           : verifiedExit
           ? colors.ok
           : colorScheme.onSurfaceVariant;
+      final toggleSize = density.isDesktop
+          ? MacOSMetrics.dashboardPowerSize(context, fallback: 184)
+          : 168.0;
+      final glowColor = !active
+          ? null
+          : exitAbnormal
+          ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
+          : verifiedExit
+          ? colors.ok
+          : colorScheme.primary;
       final toggle = _StartToggle(
-        size: density.isDesktop
-            ? MacOSMetrics.dashboardPowerSize(context, fallback: 184)
-            : 180,
+        size: toggleSize,
         enabled: hasProfile,
         running: isStart,
         suspended: suspended,
@@ -330,7 +338,12 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Center(child: toggle),
+                        Center(
+                          child: SizedBox.square(
+                            dimension: toggleSize * 1.3 + 4,
+                            child: Center(child: toggle),
+                          ),
+                        ),
                         Container(
                           width: 1,
                           height: MacOSStyle.of(context) ? 112 : 132,
@@ -360,81 +373,153 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                 ),
                 const SizedBox(height: 6),
                 SizedBox(
-                  height: 380,
-                  child: Column(
-                    mainAxisAlignment: isStart
-                        ? MainAxisAlignment.start
-                        : MainAxisAlignment.center,
+                  height: 310,
+                  child: Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Center(child: toggle),
-                      const SizedBox(height: 10),
-                      if (isStart)
-                        SizedBox(
-                          height: 190,
-                          child: _MobileConnectedSummary(
-                            info: ipInfo,
-                            failed: failed,
-                            loading: loading,
-                            active: active,
-                            quality: quality,
-                            line: line,
-                            onRefresh: () => _refresh(ipInfo?.ip),
+                      Positioned(
+                        top: -66,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: IgnorePointer(
+                            child: RepaintBoundary(
+                              child: AnimatedOpacity(
+                                opacity: glowColor == null ? 0 : 1,
+                                duration: context.motionDuration(
+                                  const Duration(milliseconds: 200),
+                                ),
+                                child: SizedBox.square(
+                                  dimension: 300,
+                                  child: DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      shape: AppShape.circle,
+                                      gradient: RadialGradient(
+                                        colors: [
+                                          (glowColor ?? Colors.transparent)
+                                              .withValues(alpha: 0.14),
+                                          (glowColor ?? Colors.transparent)
+                                              .withValues(alpha: 0),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                        )
-                      else
-                        const _BusinessIdlePrompt(),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 56,
-                  child: ClipRect(
-                    child: Visibility(
-                      visible: showBusinessSelection,
-                      maintainAnimation: true,
-                      maintainSize: true,
-                      maintainState: true,
-                      child: const SingleChildScrollView(
-                        child: SelectionNotice(),
+                        ),
                       ),
-                    ),
+                      Positioned.fill(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Center(child: toggle),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              height: 132,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) => FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(
+                                    width: constraints.maxWidth,
+                                    child: AnimatedSwitcher(
+                                      duration: context.motionDuration(
+                                        const Duration(milliseconds: 200),
+                                      ),
+                                      layoutBuilder:
+                                          (currentChild, previousChildren) =>
+                                              Stack(
+                                                alignment: Alignment.topCenter,
+                                                children: [
+                                                  ...previousChildren,
+                                                  ?currentChild,
+                                                ],
+                                              ),
+                                      child: isStart
+                                          ? _MobileConnectedSummary(
+                                              key: const ValueKey('connected'),
+                                              info: ipInfo,
+                                              failed: failed,
+                                              loading: loading,
+                                              active: active,
+                                              quality: quality,
+                                              line: line,
+                                              onRefresh: () =>
+                                                  _refresh(ipInfo?.ip),
+                                              metricsHidden:
+                                                  showBusinessSelection,
+                                            )
+                                          : const _BusinessIdlePrompt(
+                                              key: ValueKey('idle'),
+                                            ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 56,
+                        child: IgnorePointer(
+                          ignoring: !showBusinessSelection,
+                          child: AnimatedOpacity(
+                            opacity: showBusinessSelection ? 1 : 0,
+                            duration: context.motionDuration(
+                              const Duration(milliseconds: 200),
+                            ),
+                            child: const ClipRect(
+                              child: SingleChildScrollView(
+                                child: SelectionNotice(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             );
-      final businessContent = density.isDesktop
-          ? content
-          : ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 410),
-              child: content,
-            );
+      final semanticLabel = rootAccess
+          ? '${appLocalizations.status} ${appLocalizations.root}'
+          : appLocalizations.status;
+      final mobile = !density.isDesktop;
+      final cardPadding = density.isDesktop
+          ? EdgeInsetsDirectional.fromSTEB(
+              MacOSStyle.of(context) ? 16 : 26,
+              MacOSStyle.of(context) ? 8 : 13,
+              MacOSStyle.of(context) ? 16 : 26,
+              MacOSStyle.of(context) ? 8 : 13,
+            )
+          : const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 18);
+      if (mobile && !_heroHasBackdrop(context)) {
+        return Semantics(
+          container: true,
+          label: semanticLabel,
+          child: Padding(padding: cardPadding, child: content),
+        );
+      }
       return DashboardCard(
         radius: density.isDesktop
             ? BusinessRadius.heroDesktop
             : BusinessRadius.heroMobile,
         clipBehavior: Clip.antiAlias,
         padding: EdgeInsets.zero,
-        semanticLabel: rootAccess
-            ? '${appLocalizations.status} ${appLocalizations.root}'
-            : appLocalizations.status,
+        semanticLabel: semanticLabel,
         side: rootAccess
             ? const BorderSide(color: BusinessPalette.blue, width: 1.5)
             : BorderSide.none,
         child: Stack(
           children: [
-            Positioned.fill(child: _HeroBackdrop(mobile: !density.isDesktop)),
-            Padding(
-              padding: density.isDesktop
-                  ? EdgeInsetsDirectional.fromSTEB(
-                      MacOSStyle.of(context) ? 16 : 26,
-                      MacOSStyle.of(context) ? 8 : 13,
-                      MacOSStyle.of(context) ? 16 : 26,
-                      MacOSStyle.of(context) ? 8 : 13,
-                    )
-                  : const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 18),
-              child: businessContent,
-            ),
+            Positioned.fill(child: _HeroBackdrop(mobile: mobile)),
+            Padding(padding: cardPadding, child: content),
           ],
         ),
       );
@@ -739,7 +824,7 @@ class _BusinessStatusLine extends StatelessWidget {
 }
 
 class _BusinessIdlePrompt extends ConsumerWidget {
-  const _BusinessIdlePrompt();
+  const _BusinessIdlePrompt({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1103,6 +1188,7 @@ class _BusinessHeroDetails extends ConsumerWidget {
 
 class _MobileConnectedSummary extends ConsumerWidget {
   const _MobileConnectedSummary({
+    super.key,
     required this.info,
     required this.failed,
     required this.loading,
@@ -1110,6 +1196,7 @@ class _MobileConnectedSummary extends ConsumerWidget {
     required this.quality,
     required this.line,
     required this.onRefresh,
+    this.metricsHidden = false,
   });
 
   final IpInfo? info;
@@ -1119,6 +1206,7 @@ class _MobileConnectedSummary extends ConsumerWidget {
   final IpQuality? quality;
   final DashboardLine? line;
   final VoidCallback onRefresh;
+  final bool metricsHidden;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1130,13 +1218,14 @@ class _MobileConnectedSummary extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: 8,
       children: [
         _BusinessIp(
           info: active ? info : null,
           failed: failed,
           loading: loading,
-          size: 30,
+          size: 26,
+          centered: true,
           active: active,
           onRefresh: onRefresh,
         ),
@@ -1146,35 +1235,39 @@ class _MobileConnectedSummary extends ConsumerWidget {
           loading: active && loading,
           large: true,
         ),
-        Container(height: 1, color: DashboardColors.of(context).tone),
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: _MobileMetric(
-                label: context.appLocalizations.delay,
-                value: delay == null ? null : '$delay ms',
-                color: businessDelayColor(context.colorScheme, delay),
-                active: active,
+        AnimatedOpacity(
+          opacity: metricsHidden ? 0 : 1,
+          duration: context.motionDuration(const Duration(milliseconds: 200)),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: _MobileMetric(
+                  label: context.appLocalizations.delay,
+                  value: delay == null ? null : '$delay ms',
+                  color: businessDelayColor(context.colorScheme, delay),
+                  active: active,
+                ),
               ),
-            ),
-            Expanded(
-              child: _MobileMetric(
-                label: context.appLocalizations.download,
-                value: '${speed.down.traffic.value} ${speed.down.traffic.unit}',
-                suffix: '/s',
-                active: active,
+              Expanded(
+                child: _MobileMetric(
+                  label: context.appLocalizations.download,
+                  value:
+                      '${speed.down.traffic.value} ${speed.down.traffic.unit}',
+                  suffix: '/s',
+                  active: active,
+                ),
               ),
-            ),
-            Expanded(
-              child: _MobileMetric(
-                label: context.appLocalizations.upload,
-                value: '${speed.up.traffic.value} ${speed.up.traffic.unit}',
-                suffix: '/s',
-                active: active,
+              Expanded(
+                child: _MobileMetric(
+                  label: context.appLocalizations.upload,
+                  value: '${speed.up.traffic.value} ${speed.up.traffic.unit}',
+                  suffix: '/s',
+                  active: active,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -1226,6 +1319,7 @@ class _BusinessIp extends StatelessWidget {
     required this.size,
     required this.active,
     required this.onRefresh,
+    this.centered = false,
   });
 
   final IpInfo? info;
@@ -1234,6 +1328,7 @@ class _BusinessIp extends StatelessWidget {
   final double size;
   final bool active;
   final VoidCallback onRefresh;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -1247,7 +1342,7 @@ class _BusinessIp extends StatelessWidget {
     }
     if (info != null) {
       return Align(
-        alignment: BusinessTheme.of(context) && size == 30
+        alignment: centered
             ? Alignment.center
             : AlignmentDirectional.centerStart,
         child: Tooltip(
@@ -1270,7 +1365,9 @@ class _BusinessIp extends StatelessWidget {
     if (failed) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: centered
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Text(
             context.appLocalizations.serviceFailed,
@@ -1292,9 +1389,7 @@ class _BusinessIp extends StatelessWidget {
       );
     }
     return Align(
-      alignment: BusinessTheme.of(context) && size == 30
-          ? Alignment.center
-          : AlignmentDirectional.centerStart,
+      alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
       child: SkeletonText(width: size * 3.2, style: style),
     );
   }
@@ -1435,14 +1530,21 @@ class _HeroSpeeds extends ConsumerWidget {
     if (!vertical) {
       return Wrap(spacing: 28, runSpacing: 10, children: cells);
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: MacOSStyle.of(context) ? 6 : 18,
-      children: cells,
+    return SizedBox(
+      width: 112 * DashboardDensityScope.scaleOf(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: MacOSStyle.of(context) ? 6 : 18,
+        children: cells,
+      ),
     );
   }
 }
+
+bool _heroHasBackdrop(BuildContext context) =>
+    AppBackgroundScope.hasImage(context) &&
+    context.colorScheme.brightness == Brightness.dark;
 
 class _HeroBackdrop extends StatelessWidget {
   const _HeroBackdrop({required this.mobile});
@@ -1451,10 +1553,7 @@ class _HeroBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image =
-        AppBackgroundScope.hasImage(context) &&
-        context.colorScheme.brightness == Brightness.dark;
-    if (!image) {
+    if (!_heroHasBackdrop(context)) {
       return const SizedBox.shrink();
     }
     return Stack(
@@ -1888,8 +1987,9 @@ class _Cell extends StatelessWidget {
   }
 }
 
-TextStyle _cellStyle(BuildContext context) =>
-    BusinessText.heroMetaValue(context).toJetBrainsMono;
+TextStyle _cellStyle(BuildContext context) => BusinessText.heroMetaValue(
+  context,
+).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
 class _CellText extends StatelessWidget {
   const _CellText(this.text, {this.color});

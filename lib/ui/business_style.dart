@@ -81,8 +81,8 @@ abstract final class BusinessPalette {
   static const disconnectedBackgroundDark = Color(0xFF242B34);
   static const idleOrbitPlate = Color(0x0A768096);
   static const idleOrbitPlateDark = Color(0x0A768096);
-  static const dockLight = Color(0xF0FFFFFF);
-  static const dockDark = Color(0xF0131921);
+  static const dockLight = Color(0xFFFFFFFF);
+  static const dockDark = Color(0xFF131921);
   static const noticeDark = Color(0xFF1C2430);
   static const error = Color(0xFFB42335);
   static const errorBackground = Color(0xFFFCEBED);
@@ -250,7 +250,7 @@ abstract final class BusinessText {
         size: math.min(size, 46),
         leading: math.min(size, 46),
         weight: FontWeight.w600,
-      ).copyWith(letterSpacing: -0.3, fontFeatures: _tabular).toJetBrainsMono;
+      ).copyWith(letterSpacing: 0, fontFeatures: _tabular);
 
   static TextStyle heroStatus(BuildContext context) => AppTextStyle.custom(
     context,
@@ -264,7 +264,7 @@ abstract final class BusinessText {
     size: 20,
     leading: 24,
     weight: FontWeight.w600,
-  ).toJetBrainsMono;
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle countryCode(BuildContext context) => AppTextStyle.custom(
     context,
@@ -322,7 +322,7 @@ abstract final class BusinessText {
     size: 22,
     leading: 26,
     weight: FontWeight.w600,
-  ).toJetBrainsMono;
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle actionLabel(
     BuildContext context, {
@@ -420,7 +420,7 @@ abstract final class BusinessText {
     size: 15,
     leading: 18,
     weight: FontWeight.w600,
-  ).toJetBrainsMono;
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle linesNodeTitle(
     BuildContext context, {
@@ -481,7 +481,7 @@ abstract final class BusinessText {
     context,
     size: mobile || compact ? 10 : 11,
     leading: mobile || compact ? 12 : 14,
-  );
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle quickMetaCompact(BuildContext context) =>
       AppTextStyle.custom(context, size: 11.5, leading: 15);
@@ -501,7 +501,11 @@ abstract final class BusinessText {
       ).copyWith(fontFeatures: _tabular);
 
   static TextStyle dataBigUnit(BuildContext context, {bool mobile = false}) =>
-      AppTextStyle.custom(context, size: mobile ? 13 : 15, leading: 20);
+      AppTextStyle.custom(
+        context,
+        size: mobile ? 13 : 15,
+        leading: 20,
+      ).copyWith(fontFeatures: _tabular);
 
   static TextStyle residentialExit(
     BuildContext context, {
@@ -568,7 +572,7 @@ abstract final class BusinessText {
     size: 15,
     leading: 20,
     weight: FontWeight.w600,
-  ).copyWith(fontFeatures: _tabular).toJetBrainsMono;
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle diagnosticsCount(
     BuildContext context, {
@@ -602,7 +606,7 @@ abstract final class BusinessText {
     context,
     size: 12,
     leading: 16,
-  ).copyWith(fontFeatures: _tabular).toJetBrainsMono;
+  ).copyWith(fontFeatures: _tabular);
 
   static TextStyle quickSectionTitle(BuildContext context) =>
       AppTextStyle.custom(
@@ -631,7 +635,7 @@ abstract final class BusinessText {
         size: 18,
         leading: 22,
         weight: FontWeight.w700,
-      ).copyWith(fontFeatures: _tabular).toJetBrainsMono;
+      ).copyWith(fontFeatures: _tabular);
 
   static TextStyle mobileUsageUnit(BuildContext context) => AppTextStyle.custom(
     context,
