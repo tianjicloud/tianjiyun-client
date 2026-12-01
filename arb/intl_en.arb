@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "Anonymous usage statistics",
+  "healthTelemetryDescription": "Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.",
+  "logUploadAction": "Upload logs to support",
+  "logUploadSheetTitle": "Upload logs to support",
+  "logUploadPrivacyNote": "URLs and IP addresses are removed before upload.",
+  "logUploadNoteLabel": "Describe the problem (optional, 500 characters max)",
+  "logUploadSubmit": "Upload",
+  "logUploadSuccess": "Logs uploaded",
+  "logUploadCodeHint": "Send this number to support",
+  "logUploadCopyCode": "Copy",
+  "logUploadCopied": "Copied",
+  "logUploadFailed": "Upload failed: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Export to file",
+  "logUploadNoSubscription": "Select a Tianji Cloud subscription first.",
+  "logRequestTitle": "Support requested your logs",
+  "logRequestReason": "Support would like to view your logs: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Agree and upload",
+  "logRequestDecline": "Not now"
 }

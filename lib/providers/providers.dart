@@ -5,6 +5,7 @@ export 'provider_update_failures.dart';
 export 'config.dart';
 export 'core.dart';
 export 'database.dart';
+export 'health.dart';
 export 'on_demand.dart';
 export 'onboarding.dart';
 export 'remote_config.dart';

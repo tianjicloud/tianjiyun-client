@@ -165,6 +165,7 @@ class Bootstrap {
   ProviderContainer get _container => globalState.container;
 
   Future<void> _initApp() async {
+    final health = _container.read(healthServiceProvider.notifier);
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
     unawaited(
       _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
@@ -182,6 +183,9 @@ class Bootstrap {
     await _handleFailedPreference();
     await _showCrashRecoveryTip();
     _container.read(trafficStatsProvider);
+    if (_bootDecision.isDegraded) {
+      await health.recordBootFailure(_bootDecision.toString());
+    }
     await _container.read(coreActionProvider.notifier).startCore();
     if (!_bootDecision.isDegraded) {
       await _container.read(setupActionProvider.notifier).initStatus();

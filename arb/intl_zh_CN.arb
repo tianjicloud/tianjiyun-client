@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "匿名使用统计",
+  "healthTelemetryDescription": "帮助天机云发现不稳定的线路，只上报线路成功率与延迟，不含访问记录和 IP",
+  "logUploadAction": "上传日志给客服",
+  "logUploadSheetTitle": "上传日志给客服",
+  "logUploadPrivacyNote": "上传前会去掉网址和 IP。",
+  "logUploadNoteLabel": "问题描述（可选，最多 500 字）",
+  "logUploadSubmit": "上传",
+  "logUploadSuccess": "日志已上传",
+  "logUploadCodeHint": "把这个编号发给客服",
+  "logUploadCopyCode": "复制",
+  "logUploadCopied": "已复制",
+  "logUploadFailed": "上传失败：{reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "导出到文件",
+  "logUploadNoSubscription": "请先选择天机云订阅。",
+  "logRequestTitle": "客服请求查看日志",
+  "logRequestReason": "客服希望查看你的日志：{reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "同意上传",
+  "logRequestDecline": "不同意"
 }

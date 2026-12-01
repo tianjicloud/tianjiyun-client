@@ -18,6 +18,7 @@ import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
     show BusinessSecondaryButton;
 import 'package:fl_clash/views/disclaimer.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -130,6 +131,12 @@ class AboutView extends ConsumerWidget {
           subtitle: supportLinks.telegram!,
           onTap: () => dialogs.openUrl(supportLinks.telegram!),
         ),
+      _buildBusinessLink(
+        context,
+        title: appLocalizations.logUploadAction,
+        subtitle: appLocalizations.logUploadPrivacyNote,
+        onTap: () => showLogUploadSheet(context: context, ref: ref),
+      ),
       _buildBusinessLink(
         context,
         title: appLocalizations.project,
@@ -518,6 +525,11 @@ class AboutView extends ConsumerWidget {
                   trailing: const DisclosureIndicator(),
                   onTap: () => dialogs.openUrl(supportLinks.telegram!),
                 ),
+              ListItem(
+                title: Text(l10n.logUploadAction),
+                trailing: const DisclosureIndicator(),
+                onTap: () => showLogUploadSheet(context: context, ref: ref),
+              ),
             ],
           ),
           const SizedBox(height: 14),

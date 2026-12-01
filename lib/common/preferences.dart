@@ -271,6 +271,45 @@ class Preferences {
     );
   }
 
+  Future<bool> getHealthTelemetryEnabled() async =>
+      (await _store.value)?.getBool(healthTelemetryEnabledKey) ?? true;
+
+  Future<void> saveHealthTelemetryEnabled(bool value) async {
+    await (await _store.value)?.setBool(healthTelemetryEnabledKey, value);
+  }
+
+  Future<String?> getHealthTelemetryBacklog() async =>
+      (await _store.value)?.getString(healthTelemetryBacklogKey);
+
+  Future<void> saveHealthTelemetryBacklog(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(healthTelemetryBacklogKey);
+    } else {
+      await store?.setString(healthTelemetryBacklogKey, value);
+    }
+  }
+
+  Future<List<String>> getHandledLogRequests() async =>
+      (await _store.value)?.getStringList(healthHandledLogRequestsKey) ??
+      const [];
+
+  Future<void> saveHandledLogRequests(List<String> ids) async {
+    await (await _store.value)?.setStringList(healthHandledLogRequestsKey, ids);
+  }
+
+  Future<String?> getPendingCrashReport() async =>
+      (await _store.value)?.getString(healthPendingCrashKey);
+
+  Future<void> savePendingCrashReport(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(healthPendingCrashKey);
+    } else {
+      await store?.setString(healthPendingCrashKey, value);
+    }
+  }
+
   Future<String?> getTianjiNodesCache() async =>
       (await _store.value)?.getString('tianjiNodesCache');
 

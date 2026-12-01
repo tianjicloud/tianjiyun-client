@@ -15117,6 +15117,171 @@ class AppLocalizations {
       args: [count],
     );
   }
+
+  /// `Anonymous usage statistics`
+  String get healthTelemetryTitle {
+    return Intl.message(
+      'Anonymous usage statistics',
+      name: 'healthTelemetryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.`
+  String get healthTelemetryDescription {
+    return Intl.message(
+      'Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.',
+      name: 'healthTelemetryDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs to support`
+  String get logUploadAction {
+    return Intl.message(
+      'Upload logs to support',
+      name: 'logUploadAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs to support`
+  String get logUploadSheetTitle {
+    return Intl.message(
+      'Upload logs to support',
+      name: 'logUploadSheetTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `URLs and IP addresses are removed before upload.`
+  String get logUploadPrivacyNote {
+    return Intl.message(
+      'URLs and IP addresses are removed before upload.',
+      name: 'logUploadPrivacyNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Describe the problem (optional, 500 characters max)`
+  String get logUploadNoteLabel {
+    return Intl.message(
+      'Describe the problem (optional, 500 characters max)',
+      name: 'logUploadNoteLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload`
+  String get logUploadSubmit {
+    return Intl.message('Upload', name: 'logUploadSubmit', desc: '', args: []);
+  }
+
+  /// `Logs uploaded`
+  String get logUploadSuccess {
+    return Intl.message(
+      'Logs uploaded',
+      name: 'logUploadSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send this number to support`
+  String get logUploadCodeHint {
+    return Intl.message(
+      'Send this number to support',
+      name: 'logUploadCodeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy`
+  String get logUploadCopyCode {
+    return Intl.message('Copy', name: 'logUploadCopyCode', desc: '', args: []);
+  }
+
+  /// `Copied`
+  String get logUploadCopied {
+    return Intl.message('Copied', name: 'logUploadCopied', desc: '', args: []);
+  }
+
+  /// `Upload failed: {reason}`
+  String logUploadFailed(Object reason) {
+    return Intl.message(
+      'Upload failed: $reason',
+      name: 'logUploadFailed',
+      desc: '',
+      args: [reason],
+    );
+  }
+
+  /// `Export to file`
+  String get logUploadExportFallback {
+    return Intl.message(
+      'Export to file',
+      name: 'logUploadExportFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select a Tianji Cloud subscription first.`
+  String get logUploadNoSubscription {
+    return Intl.message(
+      'Select a Tianji Cloud subscription first.',
+      name: 'logUploadNoSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Support requested your logs`
+  String get logRequestTitle {
+    return Intl.message(
+      'Support requested your logs',
+      name: 'logRequestTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Support would like to view your logs: {reason}`
+  String logRequestReason(Object reason) {
+    return Intl.message(
+      'Support would like to view your logs: $reason',
+      name: 'logRequestReason',
+      desc: '',
+      args: [reason],
+    );
+  }
+
+  /// `Agree and upload`
+  String get logRequestAgree {
+    return Intl.message(
+      'Agree and upload',
+      name: 'logRequestAgree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not now`
+  String get logRequestDecline {
+    return Intl.message(
+      'Not now',
+      name: 'logRequestDecline',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

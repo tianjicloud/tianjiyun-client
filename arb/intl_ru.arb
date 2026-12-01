@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "Анонимная статистика",
+  "healthTelemetryDescription": "Помогите Tianji Cloud находить нестабильные линии. Отправляются только успешность и задержка линий, без истории посещений и IP.",
+  "logUploadAction": "Отправить журналы в поддержку",
+  "logUploadSheetTitle": "Отправить журналы в поддержку",
+  "logUploadPrivacyNote": "Перед отправкой URL и IP удаляются.",
+  "logUploadNoteLabel": "Описание проблемы (необязательно, до 500 символов)",
+  "logUploadSubmit": "Отправить",
+  "logUploadSuccess": "Журналы отправлены",
+  "logUploadCodeHint": "Сообщите этот номер поддержке",
+  "logUploadCopyCode": "Копировать",
+  "logUploadCopied": "Скопировано",
+  "logUploadFailed": "Не удалось отправить: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Экспортировать в файл",
+  "logUploadNoSubscription": "Сначала выберите подписку Tianji Cloud.",
+  "logRequestTitle": "Поддержка запросила журналы",
+  "logRequestReason": "Поддержка хочет просмотреть ваши журналы: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Согласиться и отправить",
+  "logRequestDecline": "Не сейчас"
 }

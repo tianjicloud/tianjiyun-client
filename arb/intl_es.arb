@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "Estadísticas de uso anónimas",
+  "healthTelemetryDescription": "Ayuda a Tianji Cloud a encontrar líneas inestables. Solo se envían la tasa de éxito y la latencia, sin historial de navegación ni IP.",
+  "logUploadAction": "Enviar registros al soporte",
+  "logUploadSheetTitle": "Enviar registros al soporte",
+  "logUploadPrivacyNote": "Las URL y las direcciones IP se eliminan antes de enviar.",
+  "logUploadNoteLabel": "Describe el problema (opcional, máx. 500 caracteres)",
+  "logUploadSubmit": "Enviar",
+  "logUploadSuccess": "Registros enviados",
+  "logUploadCodeHint": "Envía este número al soporte",
+  "logUploadCopyCode": "Copiar",
+  "logUploadCopied": "Copiado",
+  "logUploadFailed": "Error al enviar: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "Exportar a archivo",
+  "logUploadNoSubscription": "Selecciona primero una suscripción de Tianji Cloud.",
+  "logRequestTitle": "El soporte solicita tus registros",
+  "logRequestReason": "El soporte desea ver tus registros: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "Aceptar y enviar",
+  "logRequestDecline": "Ahora no"
 }

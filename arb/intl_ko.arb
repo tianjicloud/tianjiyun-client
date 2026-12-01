@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "익명 사용 통계",
+  "healthTelemetryDescription": "천지 클라우드가 불안정한 회선을 찾도록 돕습니다. 회선 성공률과 지연만 전송하며 방문 기록과 IP는 포함하지 않습니다.",
+  "logUploadAction": "고객센터에 로그 업로드",
+  "logUploadSheetTitle": "고객센터에 로그 업로드",
+  "logUploadPrivacyNote": "업로드 전에 URL과 IP를 제거합니다.",
+  "logUploadNoteLabel": "문제 설명(선택, 최대 500자)",
+  "logUploadSubmit": "업로드",
+  "logUploadSuccess": "로그를 업로드했습니다",
+  "logUploadCodeHint": "이 번호를 고객센터에 보내주세요",
+  "logUploadCopyCode": "복사",
+  "logUploadCopied": "복사됨",
+  "logUploadFailed": "업로드 실패: {reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "파일로 내보내기",
+  "logUploadNoSubscription": "먼저 천지 클라우드 구독을 선택하세요.",
+  "logRequestTitle": "고객센터에서 로그를 요청했습니다",
+  "logRequestReason": "고객센터에서 로그를 확인하려 합니다: {reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "동의하고 업로드",
+  "logRequestDecline": "나중에"
 }

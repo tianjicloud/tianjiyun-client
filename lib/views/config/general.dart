@@ -439,6 +439,15 @@ class GeneralView extends ConsumerWidget {
                       (state) => state.copyWith(locale: value?.toString()),
                     ),
               ),
+              ListItem.toggle(
+                title: Text(l10n.healthTelemetryTitle),
+                subtitle: Text(l10n.healthTelemetryDescription),
+                value: ref.watch(
+                  healthServiceProvider.select((state) => state.enabled),
+                ),
+                onChanged: (value) =>
+                    ref.read(healthServiceProvider.notifier).setEnabled(value),
+              ),
             ],
           ),
           SizedBox(height: MacOSMetrics.cardGap(context, fallback: 0)),

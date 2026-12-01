@@ -1856,5 +1856,33 @@
     "placeholders": {
       "count": {}
     }
-  }
+  },
+  "healthTelemetryTitle": "匿名利用統計",
+  "healthTelemetryDescription": "天机云が不安定な回線を見つけられるよう、回線の成功率と遅延のみを送信します。閲覧履歴や IP は送信しません。",
+  "logUploadAction": "サポートにログを送信",
+  "logUploadSheetTitle": "サポートにログを送信",
+  "logUploadPrivacyNote": "送信前に URL と IP を削除します。",
+  "logUploadNoteLabel": "問題の説明（任意、500 文字以内）",
+  "logUploadSubmit": "送信",
+  "logUploadSuccess": "ログを送信しました",
+  "logUploadCodeHint": "この番号をサポートに送ってください",
+  "logUploadCopyCode": "コピー",
+  "logUploadCopied": "コピーしました",
+  "logUploadFailed": "送信に失敗しました：{reason}",
+  "@logUploadFailed": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logUploadExportFallback": "ファイルに書き出す",
+  "logUploadNoSubscription": "先に天机云のサブスクリプションを選択してください。",
+  "logRequestTitle": "サポートがログを要求しています",
+  "logRequestReason": "サポートがログの確認を希望しています：{reason}",
+  "@logRequestReason": {
+    "placeholders": {
+      "reason": {}
+    }
+  },
+  "logRequestAgree": "同意して送信",
+  "logRequestDecline": "今はしない"
 }

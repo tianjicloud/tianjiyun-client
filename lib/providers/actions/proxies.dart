@@ -643,10 +643,23 @@ class ProxiesAction extends _$ProxiesAction {
           timeout: job.timeout.inMilliseconds,
         ),
       );
+      final value = delay.value;
+      if (value == null || value < 0) {
+        healthTelemetry.delayFailure(
+          target.proxyName,
+          timedOut: value == delayTimedOutValue,
+        );
+      } else {
+        healthTelemetry.delaySample(target.proxyName, value);
+      }
       if (!job.cancelled) {
         setDelay(delay);
       }
     } catch (error) {
+      healthTelemetry.delayFailure(
+        target.proxyName,
+        timedOut: error is TimeoutException,
+      );
       if (error is CoreMethodException && error.isCoreUnavailable) {
         job.cancelled = true;
       }
