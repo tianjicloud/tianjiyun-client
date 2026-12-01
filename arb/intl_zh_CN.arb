@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "托盘图标会一直显示连接状态",
   "businessSubscriptionAutoUpdate": "订阅自动更新",
   "businessSubscriptionAutoUpdateDesc": "线路变动后无需手动刷新",
+  "tianjiSubscriptionUpdateInterval": "每 {hours} 小时（由天机云设置）",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "客户端版本",
   "businessClientVersionDesc": "当前安装的客户端版本",
   "businessSettingsHotkeys": "快捷键",

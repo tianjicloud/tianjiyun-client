@@ -314,38 +314,40 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m130(days) => "요금제가 ${days}일 후 만료됩니다";
 
-  static String m131(value) => "최고 ${value}";
+  static String m131(hours) => "${hours}시간마다 (톈지윤에서 설정)";
 
-  static String m132(value) => "합계 ${value}";
+  static String m132(value) => "최고 ${value}";
 
-  static String m133(transport) => "${transport} 요청 헤더";
+  static String m133(value) => "합계 ${value}";
 
-  static String m134(count) => "읽을 수 없는 프로필 ${count}개를 건너뛰었습니다.";
+  static String m134(transport) => "${transport} 요청 헤더";
 
-  static String m135(label) => "${label}은(는) URL이어야 합니다";
+  static String m135(count) => "읽을 수 없는 프로필 ${count}개를 건너뛰었습니다.";
 
-  static String m136(date) => "${date}까지 유효";
+  static String m136(label) => "${label}은(는) URL이어야 합니다";
 
-  static String m137(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m137(date) => "${date}까지 유효";
 
   static String m138(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
-  static String m139(hours) => "${hours}시간마다 자동 업데이트";
+  static String m139(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
-  static String m140(count, unit) => "${count}${unit}마다 자동 업데이트";
+  static String m140(hours) => "${hours}시간마다 자동 업데이트";
 
-  static String m141(date) => "${date} 만료";
+  static String m141(count, unit) => "${count}${unit}마다 자동 업데이트";
 
-  static String m142(count) => "현재 구독 기반 · 재정의 규칙 ${count}개";
+  static String m142(date) => "${date} 만료";
 
-  static String m143(count) => "구독 링크 · ${count}일 전에 만료";
+  static String m143(count) => "현재 구독 기반 · 재정의 규칙 ${count}개";
 
-  static String m144(scheme) =>
+  static String m144(count) => "구독 링크 · ${count}일 전에 만료";
+
+  static String m145(scheme) =>
       "클립보드에서 링크를 붙여넣거나 로컬 YAML 파일을 선택하거나 브라우저에서 ${scheme}를 열어 링크를 가져올 수 있습니다.";
 
-  static String m145(date) => "로컬 파일 · ${date} 가져옴";
+  static String m146(date) => "로컬 파일 · ${date} 가져옴";
 
-  static String m146(quota) => "총 ${quota}";
+  static String m147(quota) => "총 ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2955,6 +2957,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("테마"),
     "themeColor": MessageLookupByLibrary.simpleMessage("테마 색상"),
     "themeMode": MessageLookupByLibrary.simpleMessage("테마 모드"),
+    "tianjiSubscriptionUpdateInterval": m131,
     "tight": MessageLookupByLibrary.simpleMessage("좁게"),
     "time": MessageLookupByLibrary.simpleMessage("시간"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("첫 바이트까지 시간"),
@@ -2977,7 +2980,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "직접 연결 (지역 미확인)",
     ),
-    "trafficPeak": m131,
+    "trafficPeak": m132,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage("이번 달 절약"),
     "trafficStats": MessageLookupByLibrary.simpleMessage("트래픽 통계"),
     "trafficStatsDesc": MessageLookupByLibrary.simpleMessage(
@@ -2986,10 +2989,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "이 기기의 이번 달만 집계합니다. 앱이 캡처한 트래픽이 대상입니다.",
     ),
-    "trafficTotal": m132,
+    "trafficTotal": m133,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
-    "transportHeaders": m133,
+    "transportHeaders": m134,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "터미널 프록시 명령 복사",
     ),
@@ -3025,7 +3028,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("이전 크기로 복원"),
     "unnamed": MessageLookupByLibrary.simpleMessage("이름 없음"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("창 고정 해제"),
-    "unreadableProfileRows": m134,
+    "unreadableProfileRows": m135,
     "update": MessageLookupByLibrary.simpleMessage("업데이트"),
     "updateAll": MessageLookupByLibrary.simpleMessage("모두 업데이트"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3053,14 +3056,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 재작성"),
-    "urlTip": m135,
+    "urlTip": m136,
     "useHosts": MessageLookupByLibrary.simpleMessage("hosts 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 hosts 사용"),
     "usedShort": MessageLookupByLibrary.simpleMessage("사용"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("사용자 이름"),
-    "validUntil": m136,
+    "validUntil": m137,
     "value": MessageLookupByLibrary.simpleMessage("값"),
     "view": MessageLookupByLibrary.simpleMessage("보기"),
     "viewAll": MessageLookupByLibrary.simpleMessage("모두 보기"),
@@ -3076,23 +3079,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",
     ),
-    "yearsAgo": m137,
-    "yearsAgoShort": m138,
+    "yearsAgo": m138,
+    "yearsAgoShort": m139,
     "yes": MessageLookupByLibrary.simpleMessage("예"),
     "zhCN": MessageLookupByLibrary.simpleMessage("중국어 간체"),
-    "zzAutoUpdateHours": m139,
-    "zzAutoUpdateIntervalLabel": m140,
-    "zzExpiryDate": m141,
-    "zzProfileBasedOnOverrides": m142,
-    "zzProfileExpiredDays": m143,
-    "zzProfileImportHint": m144,
-    "zzProfileImportedOn": m145,
+    "zzAutoUpdateHours": m140,
+    "zzAutoUpdateIntervalLabel": m141,
+    "zzExpiryDate": m142,
+    "zzProfileBasedOnOverrides": m143,
+    "zzProfileExpiredDays": m144,
+    "zzProfileImportHint": m145,
+    "zzProfileImportedOn": m146,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("클립보드"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("로컬 파일"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("스캔"),
     "zzRemaining": MessageLookupByLibrary.simpleMessage("남은 기간"),
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("일"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("갱신 / 업그레이드"),
-    "zzTotalQuota": m146,
+    "zzTotalQuota": m147,
   };
 }

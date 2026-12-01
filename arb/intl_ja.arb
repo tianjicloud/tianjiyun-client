@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "トレイアイコンに接続状態を常に表示",
   "businessSubscriptionAutoUpdate": "サブスクリプションの自動更新",
   "businessSubscriptionAutoUpdateDesc": "回線の変更後に自動で更新",
+  "tianjiSubscriptionUpdateInterval": "{hours} 時間ごと（天機雲が設定）",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "クライアントバージョン",
   "businessClientVersionDesc": "現在インストールされているクライアントバージョン",
   "businessSettingsHotkeys": "ショートカット",

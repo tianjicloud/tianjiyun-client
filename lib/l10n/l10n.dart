@@ -12503,6 +12503,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Every {hours} hours (set by Tianji Cloud)`
+  String tianjiSubscriptionUpdateInterval(int hours) {
+    return Intl.message(
+      'Every $hours hours (set by Tianji Cloud)',
+      name: 'tianjiSubscriptionUpdateInterval',
+      desc: '',
+      args: [hours],
+    );
+  }
+
   /// `Client version`
   String get businessClientVersion {
     return Intl.message(

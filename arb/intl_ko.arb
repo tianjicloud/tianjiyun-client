@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "트레이 아이콘에 연결 상태가 계속 표시됩니다",
   "businessSubscriptionAutoUpdate": "구독 자동 업데이트",
   "businessSubscriptionAutoUpdateDesc": "회선이 변경되면 자동으로 새로 고칩니다",
+  "tianjiSubscriptionUpdateInterval": "{hours}시간마다 (톈지윤에서 설정)",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "클라이언트 버전",
   "businessClientVersionDesc": "현재 설치된 클라이언트 버전",
   "businessSettingsHotkeys": "단축키",

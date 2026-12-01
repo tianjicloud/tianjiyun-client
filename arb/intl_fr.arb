@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "L’icône de la barre affiche toujours l’état de connexion",
   "businessSubscriptionAutoUpdate": "Mise à jour automatique de l’abonnement",
   "businessSubscriptionAutoUpdateDesc": "Actualisation automatique après un changement de ligne",
+  "tianjiSubscriptionUpdateInterval": "Toutes les {hours} heures (défini par Tianji Cloud)",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "Version du client",
   "businessClientVersionDesc": "Version du client actuellement installée",
   "businessSettingsHotkeys": "Raccourcis",

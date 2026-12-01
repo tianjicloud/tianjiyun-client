@@ -19,6 +19,7 @@ final profileFilePickerProvider = Provider<ProfileFilePicker>(
 @Riverpod(keepAlive: true)
 class ProfilesAction extends _$ProfilesAction {
   CoreController get _core => ref.read(coreHandlerProvider);
+  final _autoUpdateBackoff = AutoUpdateBackoff();
 
   @override
   void build() {}
@@ -89,23 +90,39 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   Future<void> autoUpdateProfiles() async {
+    final now = DateTime.now();
     for (final id in [
       for (final profile in ref.read(profilesProvider)) profile.id,
     ]) {
       final profile = ref.read(profilesProvider).getProfile(id);
       if (profile == null || !profile.autoUpdate) continue;
-      final isNotNeedUpdate = profile.lastUpdateDate
-          ?.add(profile.autoUpdateDuration)
-          .isBeforeNow;
-      if (isNotNeedUpdate == false || profile.type != ProfileType.url) {
-        continue;
-      }
+      if (profile.type != ProfileType.url) continue;
+      final interval = await _updateInterval(profile);
+      final isDue = profile.lastUpdateDate?.add(interval).isBefore(now) ?? true;
+      if (!isDue) continue;
+      final nextAttempt = _autoUpdateBackoff.nextAttemptAt(id, interval);
+      if (nextAttempt != null && now.isBefore(nextAttempt)) continue;
       try {
         await updateProfile(profile);
       } catch (e) {
+        _autoUpdateBackoff.recordFailure(id, DateTime.now());
         commonPrint.log(compactError(e), logLevel: LogLevel.warning);
       }
     }
+  }
+
+  Future<Duration> _updateInterval(Profile profile) async {
+    final resolved = TianjiTrafficProfile.resolve(
+      profileId: profile.id.toString(),
+      url: profile.url,
+    );
+    if (resolved != null) {
+      final hours = await preferences.getSubscriptionUpdateIntervalHours(
+        profile.id.toString(),
+      );
+      if (hours != null) return Duration(hours: hours);
+    }
+    return profile.autoUpdateDuration;
   }
 
   void putProfile(Profile profile) {
@@ -201,6 +218,8 @@ class ProfilesAction extends _$ProfilesAction {
     try {
       ref.read(profilesProvider.notifier).put(profile);
       final updated = await _download(profile);
+      _autoUpdateBackoff.recordSuccess(profile.id);
+      ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
       // The download can take minutes; edits and deletes made meanwhile win.
       final latest = ref.read(profilesProvider).getProfile(profile.id);
       if (latest == null) {

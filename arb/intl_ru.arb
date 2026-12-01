@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "Значок в трее всегда показывает состояние соединения",
   "businessSubscriptionAutoUpdate": "Автообновление подписки",
   "businessSubscriptionAutoUpdateDesc": "Обновлять после изменения линий",
+  "tianjiSubscriptionUpdateInterval": "Каждые {hours} ч (задаётся Tianji Cloud)",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "Версия клиента",
   "businessClientVersionDesc": "Установленная версия клиента",
   "businessSettingsHotkeys": "Горячие клавиши",

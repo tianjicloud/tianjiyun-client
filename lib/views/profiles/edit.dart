@@ -88,6 +88,10 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     _fileInfoNotifier.value = fileInfo;
   }
 
+  int? get _serverUpdateHours => isTianjiSubscriptionProfile(widget.profile)
+      ? ref.watch(subscriptionUpdateIntervalProvider(widget.profile.id)).value
+      : null;
+
   ({_ProfileField field, String message})? _issue(
     AppLocalizations appLocalizations,
   ) {
@@ -428,6 +432,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               _AutoUpdateIntervalField(
                 controller: _autoUpdateDurationController,
                 invalid: issue?.field == _ProfileField.autoUpdateInterval,
+                serverHours: _serverUpdateHours,
                 onChanged: _handleChanged,
               ),
           ],
@@ -689,6 +694,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                       fieldLabel(l10n.businessProfileAddAutoUpdate),
                       _BusinessIntervalInput(
                         controller: _autoUpdateDurationController,
+                        serverHours: _serverUpdateHours,
                         onChanged: (value) {
                           _setAutoUpdate(true);
                           _handleChanged(value);
@@ -902,6 +908,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               controller: _autoUpdateDurationController,
               enabled: _autoUpdate,
               includeDisabled: true,
+              serverHours: _serverUpdateHours,
               onChanged: (value) {
                 _setAutoUpdate(value != 'disabled');
                 if (value != 'disabled') _handleChanged(value);
@@ -1092,15 +1099,34 @@ class _BusinessIntervalInput extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.includeDisabled = false,
+    this.serverHours,
   });
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final bool enabled;
   final bool includeDisabled;
+  final int? serverHours;
 
   @override
   Widget build(BuildContext context) {
     final minutes = int.tryParse(controller.text) ?? 360;
+    if (serverHours case final hours?) {
+      return Container(
+        height: 48,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: ShapeDecoration(
+          color: context.colorScheme.surface,
+          shape: AppShape.all(12).copyWith(
+            side: BorderSide(color: context.colorScheme.outlineVariant),
+          ),
+        ),
+        child: Text(
+          context.appLocalizations.tianjiSubscriptionUpdateInterval(hours),
+          style: BusinessText.dataBody(context),
+        ),
+      );
+    }
     return PopupAnchor(
       targetBuilder: (open) => GestureDetector(
         onTap: open,
@@ -1424,15 +1450,25 @@ class _AutoUpdateIntervalField extends StatelessWidget {
     required this.controller,
     required this.invalid,
     required this.onChanged,
+    this.serverHours,
   });
 
   final TextEditingController controller;
   final bool invalid;
   final ValueChanged<String> onChanged;
+  final int? serverHours;
 
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
+    if (serverHours case final hours?) {
+      return FormRow(
+        title: appLocalizations.autoUpdateInterval,
+        trailing: Text(
+          appLocalizations.tianjiSubscriptionUpdateInterval(hours),
+        ),
+      );
+    }
     return FormRow(
       title: appLocalizations.autoUpdateInterval,
       invalid: invalid,

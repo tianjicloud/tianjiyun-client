@@ -1538,6 +1538,14 @@
   "businessMinimizeDesc": "El icono de la bandeja siempre muestra el estado de conexión",
   "businessSubscriptionAutoUpdate": "Actualización automática de suscripción",
   "businessSubscriptionAutoUpdateDesc": "Se actualiza cuando cambian las líneas",
+  "tianjiSubscriptionUpdateInterval": "Cada {hours} horas (definido por Tianji Cloud)",
+  "@tianjiSubscriptionUpdateInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessClientVersion": "Versión del cliente",
   "businessClientVersionDesc": "Versión del cliente instalada",
   "businessSettingsHotkeys": "Atajos",

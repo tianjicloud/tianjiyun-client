@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -197,10 +200,63 @@ extension ProfileExtension on Profile {
     required ValidateConfig validate,
     String? userAgent,
   }) async {
-    final response = await request.getFileResponseForUrl(
-      url,
+    final resolved = TianjiTrafficProfile.resolve(
+      profileId: id.toString(),
+      url: url,
+    );
+    if (resolved == null) {
+      final response = await request.getFileResponseForUrl(
+        url,
+        userAgent: userAgent,
+      );
+      return _saveResponse(response, validate: validate);
+    }
+    final profileId = id.toString();
+    final etag = await preferences.getSubscriptionEtag(profileId);
+    final result = await fetchSubscription(
+      request: request,
+      url: Uri.parse(url),
+      etag: etag,
       userAgent: userAgent,
     );
+    final response = result.response;
+    recordSubscriptionHostSwitch(profileId, result.switched);
+    final interval = parseProfileUpdateInterval(
+      response.headers.value('profile-update-interval'),
+    );
+    if (response.statusCode == HttpStatus.notModified) {
+      if (interval != null) {
+        await preferences.saveSubscriptionUpdateIntervalHours(
+          profileId,
+          interval,
+        );
+      }
+      final userinfo = response.headers.value('subscription-userinfo');
+      return copyWith(
+        subscriptionInfo: userinfo == null
+            ? subscriptionInfo
+            : SubscriptionInfo.formHString(userinfo),
+        lastUpdateDate: DateTime.now(),
+      );
+    }
+    final saved = await _saveResponse(response, validate: validate);
+    if (interval != null) {
+      await preferences.saveSubscriptionUpdateIntervalHours(
+        profileId,
+        interval,
+      );
+    }
+    final etagValue = response.headers.value('etag');
+    if (etagValue != null && etagValue.isNotEmpty) {
+      await preferences.saveSubscriptionEtag(profileId, etagValue);
+    }
+    return saved;
+  }
+
+  Future<Profile> _saveResponse(
+    Response<Uint8List> response, {
+    required ValidateConfig validate,
+  }) {
     final disposition = response.headers.value('content-disposition');
     final userinfo = response.headers.value('subscription-userinfo');
     return copyWith(
