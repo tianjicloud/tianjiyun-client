@@ -1,0 +1,150 @@
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import 'tokens.dart';
+
+enum TjButtonSize { regular, small }
+
+enum _TjButtonKind { primary, secondary, plain }
+
+class TjButton extends StatelessWidget {
+  const TjButton._({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.busy = false,
+    this.size = TjButtonSize.regular,
+    required _TjButtonKind kind,
+  }) : _kind = kind;
+
+  const TjButton.primary({
+    Key? key,
+    required String label,
+    VoidCallback? onPressed,
+    Widget? icon,
+    bool busy = false,
+    TjButtonSize size = TjButtonSize.regular,
+  }) : this._(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         icon: icon,
+         busy: busy,
+         size: size,
+         kind: _TjButtonKind.primary,
+       );
+
+  const TjButton.secondary({
+    Key? key,
+    required String label,
+    VoidCallback? onPressed,
+    Widget? icon,
+    bool busy = false,
+    TjButtonSize size = TjButtonSize.regular,
+  }) : this._(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         icon: icon,
+         busy: busy,
+         size: size,
+         kind: _TjButtonKind.secondary,
+       );
+
+  const TjButton.plain({
+    Key? key,
+    required String label,
+    VoidCallback? onPressed,
+    Widget? icon,
+    bool busy = false,
+    TjButtonSize size = TjButtonSize.regular,
+  }) : this._(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         icon: icon,
+         busy: busy,
+         size: size,
+         kind: _TjButtonKind.plain,
+       );
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Widget? icon;
+  final bool busy;
+  final TjButtonSize size;
+  final _TjButtonKind _kind;
+
+  double _heightOf(BuildContext context) => switch (size) {
+    TjButtonSize.regular => context.isMobileView ? 48 : 36,
+    TjButtonSize.small => context.isMobileView ? 36 : 28,
+  };
+
+  double get _horizontalPadding =>
+      size == TjButtonSize.regular ? TjSpace.lg : TjSpace.sm + 2;
+
+  Color _fillOf(BuildContext context) => switch (_kind) {
+    _TjButtonKind.primary => context.colorScheme.primary,
+    _TjButtonKind.secondary => context.raisedSurfaceLevel.colorOf(
+      context.colorScheme,
+    ),
+    _TjButtonKind.plain => Colors.transparent,
+  };
+
+  Color _foregroundOf(ColorScheme scheme) => switch (_kind) {
+    _TjButtonKind.primary => scheme.onPrimary,
+    _TjButtonKind.secondary => scheme.onSurface,
+    _TjButtonKind.plain => scheme.primary,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final foreground = _foregroundOf(scheme);
+    final style = switch (size) {
+      TjButtonSize.regular => TjText.bodyStrong(context),
+      TjButtonSize.small => TjText.footnoteStrong(context),
+    };
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon case final icon?) ...[
+          IconTheme(
+            data: IconThemeData(size: 18, color: foreground),
+            child: icon,
+          ),
+          const SizedBox(width: TjSpace.xs),
+        ],
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style.copyWith(color: foreground),
+        ),
+      ],
+    );
+    final content = Stack(
+      alignment: Alignment.center,
+      children: [
+        Opacity(opacity: busy ? 0 : 1, child: row),
+        if (busy) ActivityIndicator(size: 16, color: foreground),
+      ],
+    );
+    final button = SizedBox(
+      height: _heightOf(context),
+      child: PressSurface(
+        fill: _fillOf(context),
+        shape: TjRadius.buttonShape,
+        foreground: foreground,
+        textStyle: style,
+        padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+        onPressed: busy ? null : onPressed,
+        look: PressLook.tint,
+        childFills: true,
+        child: content,
+      ),
+    );
+    return onPressed == null ? Opacity(opacity: 0.38, child: button) : button;
+  }
+}

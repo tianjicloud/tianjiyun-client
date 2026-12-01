@@ -4,12 +4,13 @@ import 'package:fl_clash/common/network_error.dart';
 import 'package:fl_clash/core/desktop/launch_policy.dart';
 import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/ui/tj/tj_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/l10n.dart';
 
 final currentAppLocalizations = AppLocalizations.current;
 
-class AppUiLocalizations implements UiLocalizations {
+class AppUiLocalizations implements UiLocalizations, TjStrings {
   const AppUiLocalizations(this._localizations);
 
   static const LocalizationsDelegate<UiLocalizations> delegate =
@@ -76,6 +77,9 @@ class AppUiLocalizations implements UiLocalizations {
 
   @override
   String get submit => _localizations.submit;
+
+  @override
+  String get timeout => _localizations.timeout;
 }
 
 class _AppUiLocalizationsDelegate

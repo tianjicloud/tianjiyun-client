@@ -1,0 +1,106 @@
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import 'tj_row.dart';
+import 'tokens.dart';
+
+class TjSectionDivider extends StatelessWidget {
+  const TjSectionDivider({super.key, this.startInset = TjSpace.md});
+
+  final double startInset;
+
+  @override
+  Widget build(BuildContext context) {
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    return SizedBox(
+      height: 0.5 / devicePixelRatio,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: startInset),
+        child: ColoredBox(
+          color: context.colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+    );
+  }
+}
+
+class TjSection extends StatelessWidget {
+  const TjSection({super.key, this.title, this.footer, required this.children});
+
+  final String? title;
+  final String? footer;
+  final List<Widget> children;
+
+  static double _textStartOf(Widget child) =>
+      child is TjRow && child.leading != null
+      ? TjSpace.md + 32 + TjSpace.sm
+      : TjSpace.md;
+
+  List<Widget> _rows() {
+    final rows = <Widget>[];
+    for (var index = 0; index < children.length; index++) {
+      rows.add(
+        ItemPositionProvider(
+          position: ItemPosition.get(index, children.length),
+          child: children[index],
+        ),
+      );
+      if (index < children.length - 1) {
+        rows.add(TjSectionDivider(startInset: _textStartOf(children[index])));
+      }
+    }
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gutter = TjSpace.pageGutter(context);
+    final level = context.raisedSurfaceLevel;
+    final scheme = context.colorScheme;
+    final title = this.title;
+    final footer = this.footer;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: gutter + TjSpace.md,
+              end: gutter + TjSpace.md,
+              top: TjSpace.xl,
+              bottom: TjSpace.xs,
+            ),
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.title2(context),
+            ),
+          ),
+        if (children.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: level.colorOf(scheme),
+                shape: TjRadius.cardShape,
+              ),
+              child: SurfaceScope(
+                level: level,
+                child: Column(children: _rows()),
+              ),
+            ),
+          ),
+        if (footer != null)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: gutter + TjSpace.md,
+              end: gutter + TjSpace.md,
+              top: TjSpace.xs,
+            ),
+            child: Text(footer, style: TjText.footnote(context)),
+          ),
+      ],
+    );
+  }
+}
