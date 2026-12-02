@@ -11,7 +11,6 @@ import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -80,11 +79,10 @@ Color _statusColor(BuildContext context, ServiceProbeStatus status) {
   return (localizations.servicePending, idle);
 }
 
-/// A service as the card shows it: a failure held through a start reads as
-/// still checking, without the result it replaced.
 class _ServiceView {
-  _ServiceView(this.target, ProbeEntry<ServiceCheck> entry, this.phase)
-    : check = phase == entry.phase ? entry.value : null;
+  _ServiceView(this.target, ProbeEntry<ServiceCheck> entry, [ProbePhase? phase])
+    : phase = phase ?? entry.phase,
+      check = (phase ?? entry.phase) == entry.phase ? entry.value : null;
 
   final ServiceTarget target;
   final ProbePhase phase;
@@ -165,8 +163,7 @@ class BusinessAIStatusCard extends StatelessWidget {
   }
 }
 
-class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip>
-    with ProbeStartHold<BusinessAIStatusStrip> {
+class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip> {
   static const _targets = [
     ServiceTarget.chatgpt,
     ServiceTarget.claude,
@@ -213,7 +210,7 @@ class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip>
     final state = ref.watch(serviceStatusProvider);
     final route = ref.watch(routeTrackerProvider);
     ProbePhase phaseOf(ProbeEntry<ServiceCheck> entry) {
-      final phase = shownPhase(entry);
+      final phase = entry.phase;
       final stamp = entry.stamp;
       return phase != ProbePhase.empty && stamp != null && !route.isFresh(stamp)
           ? ProbePhase.empty
@@ -444,8 +441,7 @@ class _AIStatusPill extends ConsumerWidget {
   }
 }
 
-class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard>
-    with ProbeStartHold<ServiceStatusCard> {
+class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
   late final ServiceStatus _services;
   Set<ServiceTarget> _shown = const {};
   Set<ServiceTarget> _watched = const {};
@@ -502,12 +498,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard>
     _syncShown(shown.toSet(), shownCount);
     final state = ref.watch(serviceStatusProvider);
     final services = [
-      for (final target in shown)
-        _ServiceView(
-          target,
-          state.entryOf(target),
-          shownPhase(state.entryOf(target)),
-        ),
+      for (final target in shown) _ServiceView(target, state.entryOf(target)),
     ];
     final problems = services.where((service) => service.abnormal).length;
     final verdict = problems > 0
@@ -1193,7 +1184,7 @@ class _ServiceRowState extends ConsumerState<_ServiceRow>
           )
         : null;
     final outboundIp = ipEntry?.value;
-    final service = _ServiceView(target, entry, entry.phase);
+    final service = _ServiceView(target, entry);
     return LayoutBuilder(
       builder: (context, constraints) => DecorationListItem(
         minVerticalPadding: _rowBadgeInset,

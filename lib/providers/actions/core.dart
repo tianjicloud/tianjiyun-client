@@ -122,8 +122,11 @@ class CoreAction extends _$CoreAction {
   Future<bool> _runRestartWorker() async {
     ref.read(coreStartupErrorProvider.notifier).clear();
     healthTelemetry.connectAttempt();
+    final setup = ref.read(setupActionProvider.notifier);
+    var authorizedNow = false;
     try {
       ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+      authorizedNow = await setup._authorizeTunBeforeRestart();
       final result = await restartLifecycle();
       if (!await _applyLifecycleResult(result, statusFirst: true)) {
         return false;
@@ -134,7 +137,7 @@ class CoreAction extends _$CoreAction {
       var applied = true;
       while (appliedRevision < _requestedRestartRevision) {
         final revision = _requestedRestartRevision;
-        if (ref.read(isStartProvider)) {
+        if (ref.read(setupActionProvider.notifier).wantsRunning) {
           applied = await ref
               .read(setupActionProvider.notifier)
               .setRunning(true, initialize: true);
@@ -147,6 +150,9 @@ class CoreAction extends _$CoreAction {
       }
       return applied;
     } catch (error, stackTrace) {
+      if (authorizedNow) {
+        setup._forgetTunAuthorization();
+      }
       healthTelemetry.connectFailure(classifyConnectFailure(error));
       healthTelemetry.crashReport(
         error: error.toString(),

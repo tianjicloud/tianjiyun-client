@@ -148,6 +148,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
   late final StreamSubscription<DesktopTransportEvent> _transportSubscription;
   DesktopCoreState _state = const DesktopCoreIdle();
   DesktopCoreSession? _session;
+  int? _sessionLaunchRevision;
   _SessionDisconnect? _sessionDisconnect;
   Future<void>? _worker;
   Future<void>? _unexpectedDisconnectOperation;
@@ -303,7 +304,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
       try {
         final achievement = await _reconcile(intent);
         final settled = _desired;
-        if (!_satisfies(achievement, settled.target)) {
+        if (!_satisfies(achievement, settled)) {
           continue;
         }
         _completeCommands(settled);
@@ -439,6 +440,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
       if (!await _ensureTransportReady()) {
         return false;
       }
+      final launchEpoch = _revision;
       final launcher = await launcherResolver.resolve();
       if (!_wantsRunning) {
         return false;
@@ -490,6 +492,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
         connectionGeneration: connected.generation,
       );
       _session = session;
+      _sessionLaunchRevision = launchEpoch;
       _sessionDisconnect = _SessionDisconnect(session);
       leaseReleased = true;
       if (_recoveryAttempts > 0) {
@@ -523,10 +526,11 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
 
   Future<bool> _ensureTransportReady() async {
     if (_transport.state == DesktopTransportState.failed ||
-        _transport.state == DesktopTransportState.closed ||
-        (_transport.state == DesktopTransportState.connected &&
-            _session == null)) {
+        _transport.state == DesktopTransportState.closed) {
       await _transport.replace(transportFactory());
+    } else if (_transport.state == DesktopTransportState.starting ||
+        _transport.state == DesktopTransportState.connected) {
+      await _transport.reset();
     }
     if (_transport.state == DesktopTransportState.ready ||
         _transport.state == DesktopTransportState.connected) {
@@ -683,19 +687,21 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
   void _clearSession(DesktopCoreSession session) {
     if (identical(_session, session)) {
       _session = null;
+      _sessionLaunchRevision = null;
     }
     if (identical(_sessionDisconnect?.session, session)) {
       _sessionDisconnect = null;
     }
   }
 
-  bool _satisfies(_LifecycleAchievement achievement, _LifecycleTarget target) {
-    return switch (target) {
+  bool _satisfies(_LifecycleAchievement achievement, _LifecycleIntent settled) {
+    return switch (settled.target) {
       _LifecycleTarget.running =>
         achievement == _LifecycleAchievement.runningExisting ||
             achievement == _LifecycleAchievement.runningFresh,
       _LifecycleTarget.restarted =>
-        achievement == _LifecycleAchievement.runningFresh,
+        achievement == _LifecycleAchievement.runningFresh &&
+            (_sessionLaunchRevision ?? -1) >= settled.revision,
       _LifecycleTarget.stopped => achievement == _LifecycleAchievement.idle,
       _LifecycleTarget.closed => achievement == _LifecycleAchievement.closed,
     };

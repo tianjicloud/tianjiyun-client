@@ -486,7 +486,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'afff2a30ab43c6416843d863832aa12e0b4bbfab';
+String _$sharedStateHash() => r'1e4e72406050fdcaa73964a3502e56101a5fa1e3';
 
 @ProviderFor(vpnRouteAddress)
 final vpnRouteAddressProvider = VpnRouteAddressProvider._();
@@ -3667,7 +3667,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'abae5dcf58ddb2eded77d0815f2bbd48bbc42682';
+String _$setupStateHash() => r'90c4385d2f9199c491e02c58883f988494b02129';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {

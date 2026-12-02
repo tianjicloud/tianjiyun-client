@@ -2,6 +2,69 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.30",
+      "tag": "v0.9.30",
+      "date": "2026-12-01",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "9f04df0",
+              "scope": "proxies",
+              "text": "Rebuild the lines page and fold residential into it"
+            },
+            {
+              "id": "8873a29",
+              "scope": "desktop",
+              "text": "Bring the Core back after it exits unexpectedly"
+            },
+            {
+              "id": "4de8361",
+              "scope": "stability",
+              "text": "Tell the user about line switches and recheck after network changes"
+            },
+            {
+              "id": "ff67d33",
+              "scope": "navigation",
+              "text": "Regroup the Tianji Cloud app around home, lines and account"
+            },
+            {
+              "id": "3a8bf04",
+              "scope": "health",
+              "text": "Report anonymous line health and upload redacted logs"
+            },
+            {
+              "id": "b8bf916",
+              "scope": "remote",
+              "text": "Apply Tianji Cloud's signed client configuration"
+            },
+            {
+              "id": "35e14c5",
+              "scope": "ui",
+              "text": "Add the Quiet component set for the redesign"
+            },
+            {
+              "id": "b4cc092",
+              "scope": "profiles",
+              "text": "Let Tianji Cloud pace subscription updates"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "a21d04b",
+              "scope": "settings",
+              "text": "Give every pushed settings page a way back"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.29",
       "tag": "v0.9.29",
       "date": "2026-12-01",

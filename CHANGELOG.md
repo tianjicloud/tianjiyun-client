@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.9.30 (2026-12-01)
+
+**Features**
+
+- **proxies** Rebuild the lines page and fold residential into it (9f04df0)
+- **desktop** Bring the Core back after it exits unexpectedly (8873a29)
+- **stability** Tell the user about line switches and recheck after network changes (4de8361)
+- **navigation** Regroup the Tianji Cloud app around home, lines and account (ff67d33)
+- **health** Report anonymous line health and upload redacted logs (3a8bf04)
+- **remote** Apply Tianji Cloud's signed client configuration (b8bf916)
+- **ui** Add the Quiet component set for the redesign (35e14c5)
+- **profiles** Let Tianji Cloud pace subscription updates (b4cc092)
+
+**Bug Fixes**
+
+- **settings** Give every pushed settings page a way back (a21d04b)
+
 ## v0.9.29 (2026-12-01)
 
 **Features**

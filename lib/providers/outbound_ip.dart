@@ -69,6 +69,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         routeVersion: result.routeVersion,
         hits: result.hits,
         chains: result.chains,
+        timedOut: result.error == probeErrorTimeout,
       ),
       // A node leaves through the same address whatever it is asked for.
       if (value != null && exit != null && exit != target)

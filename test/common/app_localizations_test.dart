@@ -187,6 +187,28 @@ void main() {
     );
   });
 
+  group('a lost Core session', () {
+    test('says the connection is gone when it has no cause', () async {
+      expect(
+        coreSessionLostMessage(null, appLocalizations),
+        'The app lost its connection to the core',
+      );
+      final zh = await AppLocalizations.load(const Locale('zh', 'CN'));
+      expect(coreSessionLostMessage(null, zh), '应用与核心的连接已断开');
+      await AppLocalizations.load(const Locale('en'));
+    });
+
+    test('adds the cause in the words used for any error', () {
+      expect(
+        coreSessionLostMessage(
+          const CoreMethodException(code: 'io', message: 'pipe reset'),
+          appLocalizations,
+        ),
+        'The app lost its connection to the core: pipe reset',
+      );
+    });
+  });
+
   group('policy-blocked Core launch', () {
     const blocked = DesktopCoreFailure(
       code: 'start_failed',
