@@ -28,7 +28,8 @@
 | **Q3** | **高频二级页（订阅管理与导入、网络诊断、关于、强制更新）** | **已完成（`f61633df`, `e701d8cf`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
 | **Q4** | **设置深层子页、错误/扫码入口与导航壳 Quiet 统一** | **已完成（`0620fa5d`, `4d99420e`）** | [`03-settings-subviews-and-navigation.md`](./03-settings-subviews-and-navigation.md) |
 | **Q5** | **在线更新弹窗、下载/就绪状态卡、胶囊与入口同步重构** | **已完成（`fe17ca29`, `47e3bf66`, `ad6ac436`）** | [`04-online-update.md`](./04-online-update.md) |
-| **Q6** | **高阶配置/编辑子页 Quiet 收尾及旧 Business 控件物理退场** | **进行中** | [`05-expert-editors-cleanup.md`](./05-expert-editors-cleanup.md) |
+| **Q6** | **高阶配置/编辑子页 Quiet 收尾及旧 Business 控件物理退场** | **已完成（`a1a47be8`, `0f4e1fdd`, `dc4028b5`）** | [`05-expert-editors-cleanup.md`](./05-expert-editors-cleanup.md) |
+| **Q7** | **强隐私防泄漏保护（DNS/WebRTC STUN/QUIC/DoT/IPv6 防送中）** | **进行中** | [`06-privacy-anti-leak.md`](./06-privacy-anti-leak.md) |
 
 ## 如何派单给模型 / OpenCode 执行
 
