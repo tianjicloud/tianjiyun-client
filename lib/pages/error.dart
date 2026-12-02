@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -52,6 +52,14 @@ class InitErrorApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.delegate.supportedLocales,
+      builder: (context, child) {
+        final size = MediaQuery.sizeOf(context);
+        return ViewScope(
+          size: size,
+          isMobile: getViewMode(size.width) == ViewMode.mobile,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: InitErrorScreen(
         error: error,
         stack: stack,
@@ -371,14 +379,8 @@ class _ErrorPageBodyState extends State<ErrorPageBody> {
                                     const SizedBox(height: 12),
                                   if (_detailsExpanded &&
                                       widget.onClearData != null)
-                                    BusinessSecondaryButton(
+                                    TjButton.secondary(
                                       label: appLocalizations.clearData,
-                                      width: 120,
-                                      height: 40,
-                                      labelColor:
-                                          BusinessPalette.errorForegroundFor(
-                                            context.colorScheme.brightness,
-                                          ),
                                       onPressed: _isExiting ? null : _clearData,
                                     ),
                                   Wrap(
@@ -387,44 +389,34 @@ class _ErrorPageBodyState extends State<ErrorPageBody> {
                                     children: [
                                       if (portConflict &&
                                           widget.onAutoChangePort != null)
-                                        BusinessPrimaryButton(
+                                        TjButton.primary(
                                           label:
                                               appLocalizations.autoChangePort,
-                                          width: 176,
-                                          height: 40,
                                           onPressed: widget.onAutoChangePort,
                                         ),
                                       if (widget.onExportReport != null)
-                                        BusinessSecondaryButton(
+                                        TjButton.secondary(
                                           label: appLocalizations
                                               .exportSupportReport,
-                                          width: 176,
-                                          height: 40,
                                           onPressed: widget.onExportReport,
                                         ),
                                       if (portConflict &&
                                           widget.onAutoChangePort != null)
-                                        BusinessSecondaryButton(
+                                        TjButton.secondary(
                                           label: appLocalizations
                                               .businessCopyErrorInfo,
-                                          width: 176,
-                                          height: 40,
                                           onPressed: _copyDetails,
                                         )
                                       else
-                                        BusinessPrimaryButton(
+                                        TjButton.primary(
                                           label: appLocalizations
                                               .businessCopyErrorInfo,
-                                          glyph: AppGlyphs.copy,
-                                          width: 176,
-                                          height: 40,
+                                          icon: const GlyphIcon(AppGlyphs.copy),
                                           onPressed: _copyDetails,
                                         ),
                                       if (widget.onExit != null)
-                                        BusinessSecondaryButton(
+                                        TjButton.secondary(
                                           label: appLocalizations.exit,
-                                          width: 88,
-                                          height: 40,
                                           onPressed: _isExiting ? null : _exit,
                                         ),
                                     ],

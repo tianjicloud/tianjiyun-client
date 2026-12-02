@@ -4,10 +4,8 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,14 +115,18 @@ class HotKeyView extends StatelessWidget {
           bottom: context.bottomInset + 20,
         ),
         children: [
-          BusinessSettingsCard(
-            title: appLocalizations.hotkeyManagement,
-            items: [
-              for (final (_, actions) in _sections(appLocalizations))
+          for (final (index, (title, actions)) in _sections(
+            appLocalizations,
+          ).indexed)
+            TjSection(
+              first: index == 0,
+              gutter: 0,
+              title: title,
+              children: [
                 for (final action in actions)
                   _HotKeyItem(action: action, labels: labels, business: true),
-            ],
-          ),
+              ],
+            ),
         ],
       );
     }
@@ -212,19 +214,17 @@ class _HotKeyItem extends ConsumerWidget {
       final keyLabel = key == null
           ? appLocalizations.hotkeyNotSet
           : labels.parts(hotKeyAction.modifiers, key).join(' + ');
-      return ListItem(
-        title: Text(action.label),
-        subtitle: Text(failure ?? appLocalizations.businessHotkeyHint),
+      void open() => dialogs.showCommonDialog(
+        child: HotKeyRecorder(hotKeyAction: hotKeyAction, labels: labels),
+      );
+      return TjRow(
+        title: action.label,
+        subtitle: failure ?? appLocalizations.businessHotkeyHint,
         trailing: key == null
-            ? BusinessSecondaryButton(
+            ? TjButton.secondary(
                 label: appLocalizations.hotkeyNotSet,
-                width: 86,
-                onPressed: () => dialogs.showCommonDialog(
-                  child: HotKeyRecorder(
-                    hotKeyAction: hotKeyAction,
-                    labels: labels,
-                  ),
-                ),
+                size: TjButtonSize.small,
+                onPressed: open,
               )
             : DecoratedBox(
                 decoration: ShapeDecoration(
@@ -244,9 +244,7 @@ class _HotKeyItem extends ConsumerWidget {
                   ),
                 ),
               ),
-        onTap: () => dialogs.showCommonDialog(
-          child: HotKeyRecorder(hotKeyAction: hotKeyAction, labels: labels),
-        ),
+        onTap: open,
       );
     }
     return DecorationListItem(

@@ -12,10 +12,8 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/config_item.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,50 +157,52 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
       return ListView(
         padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
         children: [
-          BusinessSettingsCard(
+          TjSection(
+            first: true,
+            gutter: 0,
             title: appLocalizations.local,
-            items: [
-              ListItem(
-                title: Text(appLocalizations.backup),
-                subtitle: Text(appLocalizations.businessBackupDesc),
-                trailing: BusinessPrimaryButton(
+            children: [
+              TjRow(
+                title: appLocalizations.backup,
+                subtitle: appLocalizations.businessBackupDesc,
+                trailing: TjButton.primary(
                   label: appLocalizations.businessBackupNow,
-                  width: 110,
+                  size: TjButtonSize.small,
                   onPressed: isLoading ? null : _backupOnLocal,
                 ),
               ),
-              ListItem(
-                title: Text(appLocalizations.restore),
-                subtitle: Text(appLocalizations.businessBackupDesc),
-                trailing: BusinessSecondaryButton(
+              TjRow(
+                title: appLocalizations.restore,
+                subtitle: appLocalizations.businessBackupDesc,
+                trailing: TjButton.secondary(
                   label: appLocalizations.businessRestoreAction,
-                  width: 100,
+                  size: TjButtonSize.small,
                   onPressed: isLoading ? null : _restoreOnLocal,
                 ),
               ),
             ],
           ),
           const _LastBackupSummary(),
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
+          TjSection(
+            gutter: 0,
             title: appLocalizations.remote,
-            items: [
+            children: [
               if (dav == null)
-                ListItem(
-                  title: Text(appLocalizations.pleaseBindWebDAV),
-                  trailing: BusinessSecondaryButton(
+                TjRow(
+                  title: appLocalizations.pleaseBindWebDAV,
+                  trailing: TjButton.secondary(
                     label: appLocalizations.bind,
-                    width: 86,
+                    size: TjButtonSize.small,
                     onPressed: () => _showAddWebDAV(dav),
                   ),
                 )
               else ...[
-                ListItem(
-                  title: Text(dav.user),
-                  subtitle: Text(dav.uri.toString()),
-                  trailing: BusinessSecondaryButton(
+                TjRow(
+                  title: dav.user,
+                  subtitle: dav.uri.toString(),
+                  trailing: TjButton.secondary(
                     label: appLocalizations.edit,
-                    width: 86,
+                    size: TjButtonSize.small,
                     onPressed: () => _showAddWebDAV(dav),
                   ),
                 ),
@@ -215,29 +215,29 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
                   maxLength: TextInputLimits.fileName,
                   onChanged: (value) => _handleChange(value, ref),
                 ),
-                ListItem(
-                  title: Text(appLocalizations.backup),
-                  trailing: BusinessPrimaryButton(
+                TjRow(
+                  title: appLocalizations.backup,
+                  trailing: TjButton.primary(
                     label: appLocalizations.businessBackupNow,
-                    width: 110,
+                    size: TjButtonSize.small,
                     onPressed: isLoading ? null : _backupOnWebDAV,
                   ),
                 ),
-                ListItem(
-                  title: Text(appLocalizations.restore),
-                  trailing: BusinessSecondaryButton(
+                TjRow(
+                  title: appLocalizations.restore,
+                  trailing: TjButton.secondary(
                     label: appLocalizations.businessRestoreAction,
-                    width: 100,
+                    size: TjButtonSize.small,
                     onPressed: isLoading ? null : _restoreOnWebDAV,
                   ),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
+          TjSection(
+            gutter: 0,
             title: appLocalizations.other,
-            items: [
+            children: [
               ConfigOptionsItem<RestoreStrategy>(
                 title: (l) => l.restoreStrategy,
                 options: RestoreStrategy.values,

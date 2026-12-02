@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -265,16 +264,12 @@ class _BusinessDisclaimerCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   spacing: 12,
                   children: [
-                    BusinessSecondaryButton(
+                    TjButton.secondary(
                       label: l.exit,
-                      width: 72,
-                      height: 42,
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
-                    BusinessPrimaryButton(
+                    TjButton.primary(
                       label: l.businessDisclaimerAgree,
-                      width: 132,
-                      height: 42,
                       onPressed: () => _agree(context),
                     ),
                   ],

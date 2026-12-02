@@ -877,7 +877,7 @@ class _BusinessDelayTestTimeoutPage extends StatelessWidget {
         bottom: context.bottomInset + TjSpace.xxl,
       ),
       children: const [
-        BusinessSettingsCard(items: [DelayTestTimeoutItem()]),
+        TjSection(first: true, children: [DelayTestTimeoutItem()]),
       ],
     );
   }

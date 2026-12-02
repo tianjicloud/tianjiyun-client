@@ -2,8 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton;
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -224,12 +223,12 @@ class _SystemServiceViewState extends ConsumerState<SystemServiceView> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 const SizedBox(height: 8),
-                                BusinessPrimaryButton(
+                                TjButton.primary(
                                   label: status == HelperServiceStatus.notReady
                                       ? l10n.systemServiceInstall
                                       : l10n.systemServiceRepair,
-                                  width: 104,
-                                  glyph: AppGlyphs.wrench,
+                                  size: TjButtonSize.small,
+                                  icon: const GlyphIcon(AppGlyphs.wrench),
                                   onPressed: _installing || _loading
                                       ? null
                                       : _install,

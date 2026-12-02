@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/pages/error.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,12 @@ import '../helpers/test_app.dart';
 
 final _stack = StackTrace.fromString('#0 boot (package:fl_clash/main.dart:1)');
 
+Widget _withViewScope(BuildContext context, Widget? child) => ViewScope(
+  size: MediaQuery.sizeOf(context),
+  isMobile: false,
+  child: child ?? const SizedBox.shrink(),
+);
+
 Widget _screen({
   ThemeData? theme,
   AsyncCallback? onClearData,
@@ -17,6 +24,7 @@ Widget _screen({
 }) {
   return HostApp(
     theme: theme,
+    builder: _withViewScope,
     home: InitErrorScreen(
       error: StateError('boot failed'),
       stack: _stack,
@@ -71,6 +79,7 @@ void main() {
     await tester.pumpWidget(
       HostApp(
         locale: const Locale('zh', 'CN'),
+        builder: _withViewScope,
         home: InitErrorScreen(
           error: StateError(
             'listen tcp 127.0.0.1:7890: bind: address already in use',
@@ -101,6 +110,7 @@ void main() {
     await tester.pumpWidget(
       HostApp(
         locale: const Locale('en'),
+        builder: _withViewScope,
         home: ErrorPageBody(
           error: StateError(
             'listen tcp 127.0.0.1:7890: bind: address already in use',
@@ -229,8 +239,8 @@ void main() {
 
     expect(exits, 0);
     expect(find.textContaining("Couldn't clear the data"), findsOneWidget);
-    final exitButton = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Exit'), matching: find.byType(FilledButton)),
+    final exitButton = tester.widget<TjButton>(
+      find.ancestor(of: find.text('Exit'), matching: find.byType(TjButton)),
     );
     expect(exitButton.onPressed, isNotNull);
   });

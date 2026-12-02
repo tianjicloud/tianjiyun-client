@@ -7,10 +7,9 @@ import 'package:fl_clash/manager/theme_manager.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -372,10 +371,8 @@ class _ScanPageState extends ConsumerState<ScanPage>
                         left: 0,
                         right: 0,
                         child: Center(
-                          child: BusinessSecondaryButton(
+                          child: TjButton.secondary(
                             label: appLocalizations.pickFromAlbum,
-                            width: 220,
-                            height: 48,
                             onPressed: _pickFromAlbum,
                           ),
                         ),
