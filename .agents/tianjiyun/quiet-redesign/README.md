@@ -26,7 +26,8 @@
 | **Q1** | **首页（`BusinessDashboardView` 及子卡片/弹层）** | **已完成（`cd38f7ed`, `21c8a3d7`）** | [`01-dashboard.md`](./01-dashboard.md) |
 | **Q2** | **Onboarding 首次导入/连接/失败恢复** | **已完成（`b109cbe9`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
 | **Q3** | **高频二级页（订阅管理与导入、网络诊断、关于、强制更新）** | **已完成（`f61633df`, `e701d8cf`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
-| **Q4** | **设置深层子页、错误/扫码入口与导航壳 Quiet 统一** | **下一步（进行中）** | [`03-settings-subviews-and-navigation.md`](./03-settings-subviews-and-navigation.md) |
+| **Q4** | **设置深层子页、错误/扫码入口与导航壳 Quiet 统一** | **已完成（`0620fa5d`, `4d99420e`）** | [`03-settings-subviews-and-navigation.md`](./03-settings-subviews-and-navigation.md) |
+| **Q5** | **在线更新弹窗、下载/就绪状态卡、胶囊与入口同步重构** | **已完成（`fe17ca29`, `47e3bf66`）** | [`04-online-update.md`](./04-online-update.md) |
 
 ## 如何派单给模型 / OpenCode 执行
 
