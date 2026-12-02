@@ -2,6 +2,39 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.32",
+      "tag": "v0.9.32",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "0c97b7c",
+              "scope": "privacy",
+              "text": "Added strict leak protection toggle in Privacy settings enforcing Fake-IP rule-aware DNS, desktop strict-route, IPv6 block, and WebRTC STUN/QUIC/DoT bypass blocking"
+            },
+            {
+              "id": "739a664",
+              "scope": "ui",
+              "text": "Removed unused BusinessSettingsCard, BusinessPrimaryButton, and BusinessSecondaryButton definitions after completing the Quiet migration"
+            },
+            {
+              "id": "dc4028b",
+              "scope": "profiles",
+              "text": "Replaced remaining BusinessSettingsCard, BusinessPrimaryButton, and BusinessSecondaryButton usages across profile edit, extend, and custom editor views with Tianji Quiet components"
+            },
+            {
+              "id": "0f4e1fd",
+              "scope": "views",
+              "text": "Unified logs, DNS queries, proxy and clash providers, MITM, core detail, and connection tracker views on Tianji Quiet components"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.31",
       "tag": "v0.9.31",
       "date": "2026-12-02",

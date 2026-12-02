@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.32 (2026-12-02)
+
+**Features**
+
+- **privacy** Added strict leak protection toggle in Privacy settings enforcing Fake-IP rule-aware DNS, desktop strict-route, IPv6 block, and WebRTC STUN/QUIC/DoT bypass blocking (0c97b7c)
+- **ui** Removed unused BusinessSettingsCard, BusinessPrimaryButton, and BusinessSecondaryButton definitions after completing the Quiet migration (739a664)
+- **profiles** Replaced remaining BusinessSettingsCard, BusinessPrimaryButton, and BusinessSecondaryButton usages across profile edit, extend, and custom editor views with Tianji Quiet components (dc4028b)
+- **views** Unified logs, DNS queries, proxy and clash providers, MITM, core detail, and connection tracker views on Tianji Quiet components (0f4e1fd)
+
 ## v0.9.31 (2026-12-02)
 
 **Features**
