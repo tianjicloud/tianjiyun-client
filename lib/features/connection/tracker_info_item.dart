@@ -5,9 +5,8 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -808,19 +807,23 @@ class _BusinessTrackerInfoDetailView extends ConsumerWidget {
                   spacing: 8,
                   children: [
                     if (canAddRule)
-                      BusinessSecondaryButton(
-                        label: context.appLocalizations.connectionAddDomainRule,
+                      SizedBox(
                         width: width,
-                        height: 40,
-                        onPressed: () => _addDomainRule(context, ref),
+                        child: TjButton.secondary(
+                          label:
+                              context.appLocalizations.connectionAddDomainRule,
+                          size: TjButtonSize.small,
+                          onPressed: () => _addDomainRule(context, ref),
+                        ),
                       ),
                     if (onClose != null)
-                      BusinessSecondaryButton(
-                        label: context.appLocalizations.connectionCloseThis,
+                      SizedBox(
                         width: width,
-                        height: 40,
-                        labelColor: scheme.error,
-                        onPressed: () => onClose!(trackerInfo),
+                        child: TjButton.secondary(
+                          label: context.appLocalizations.connectionCloseThis,
+                          size: TjButtonSize.small,
+                          onPressed: () => onClose!(trackerInfo),
+                        ),
                       ),
                   ],
                 );

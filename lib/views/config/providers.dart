@@ -8,10 +8,8 @@ import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -388,10 +386,9 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
             ),
           ),
           const SizedBox(width: 10),
-          BusinessSecondaryButton(
+          TjButton.secondary(
             label: context.appLocalizations.update,
-            width: 64,
-            height: 30,
+            size: TjButtonSize.small,
             onPressed: updating || !provider.isRemote
                 ? null
                 : () => _put(provider, previous: provider, refresh: true),
@@ -450,32 +447,28 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
           builder: (context, constraints) {
             final proxyCard = proxyProviders.isEmpty
                 ? null
-                : BusinessSettingsCard(
+                : TjSection(
                     title:
                         '${appLocalizations.businessProxyProviders} · ${proxyProviders.length}',
-                    items: [
-                      for (
-                        var index = 0;
-                        index < proxyProviders.length;
-                        index++
-                      )
-                        _BusinessProxyProviderItem(
-                          provider: proxyProviders[index],
-                        ),
+                    gutter: 0,
+                    children: [
+                      for (final provider in proxyProviders)
+                        _BusinessProxyProviderItem(provider: provider),
                     ],
                   );
             final ruleCard = providers.isEmpty
                 ? null
-                : BusinessSettingsCard(
+                : TjSection(
                     title:
                         '${appLocalizations.businessRuleProviders} · ${providers.length}',
+                    gutter: 0,
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         PopupAnchor(
-                          targetBuilder: (open) => BusinessSecondaryButton(
+                          targetBuilder: (open) => TjButton.secondary(
                             label: '＋ ${appLocalizations.add}',
-                            width: 78,
+                            size: TjButtonSize.small,
                             onPressed: open,
                           ),
                           popupBuilder: (_) => PopupMenu(
@@ -500,12 +493,9 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
                         ),
                       ],
                     ),
-                    items: [
-                      for (final provider in providers) ...[
+                    children: [
+                      for (final provider in providers)
                         _buildBusinessItem(provider),
-                        if (provider != providers.last)
-                          const SizedBox(height: 16),
-                      ],
                     ],
                   );
             final cards = [?proxyCard, ?ruleCard];
@@ -704,10 +694,9 @@ class _BusinessProxyProviderItem extends ConsumerWidget {
             height: 30,
             child: updating
                 ? const Center(child: ActivityIndicator(size: 20))
-                : BusinessSecondaryButton(
+                : TjButton.secondary(
                     label: l.update,
-                    width: 64,
-                    height: 30,
+                    size: TjButtonSize.small,
                     onPressed: provider.vehicleType == 'HTTP'
                         ? () async {
                             await globalState.safeRun(

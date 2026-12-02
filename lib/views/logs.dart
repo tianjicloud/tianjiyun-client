@@ -7,10 +7,9 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -315,10 +314,9 @@ class _LogsViewState extends ConsumerState<LogsView>
                   ),
                 ),
                 const SizedBox(width: 4),
-                BusinessSecondaryButton(
+                TjButton.secondary(
                   label: appLocalizations.exportShort,
-                  width: 62,
-                  height: MacOSMetrics.buttonHeight(context, fallback: 30),
+                  size: TjButtonSize.small,
                   onPressed: _handleExport,
                 ),
               ],

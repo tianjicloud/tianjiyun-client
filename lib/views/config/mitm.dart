@@ -14,10 +14,10 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
+import 'package:fl_clash/views/business_settings_card.dart'
+    show BusinessWarningBanner;
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,18 +134,19 @@ class _MitmViewState extends ConsumerState<MitmView> {
         ),
         BusinessWarningBanner(message: l10n.businessMitmWarning),
         const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
           title: l10n.certificate,
-          items: [
+          gutter: 0,
+          children: [
             if (certificate == null)
               ListItem(
                 title: Text(l10n.mitmTrustNotInstalled),
                 subtitle: certificateState.error == null
                     ? null
                     : Text(compactError(certificateState.error!)),
-                trailing: BusinessSecondaryButton(
+                trailing: TjButton.secondary(
                   label: l10n.generateCertificate,
-                  width: 112,
+                  size: TjButtonSize.small,
                   onPressed: () => _generateCertificate(
                     ref.read(mitmCaProvider.notifier),
                     l10n.generateCertificate,
@@ -166,16 +167,16 @@ class _MitmViewState extends ConsumerState<MitmView> {
                   spacing: 8,
                   children: [
                     if (installable)
-                      BusinessSecondaryButton(
+                      TjButton.secondary(
                         label: trust?.trust == MitmTrust.untrusted
                             ? l10n.trustCertificate
                             : l10n.installCertificate,
-                        width: 112,
+                        size: TjButtonSize.small,
                         onPressed: () => _install(context, ref),
                       ),
-                    BusinessSecondaryButton(
+                    TjButton.secondary(
                       label: l10n.exportCertificate,
-                      width: 96,
+                      size: TjButtonSize.small,
                       onPressed: () => _export(context, certificate),
                     ),
                   ],
@@ -185,15 +186,16 @@ class _MitmViewState extends ConsumerState<MitmView> {
           ],
         ),
         const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
           title: '${l10n.mitmModules} · ${modules.length}',
-          trailing: BusinessSecondaryButton(
+          gutter: 0,
+          trailing: TjButton.secondary(
             label: l10n.businessManage,
-            width: 84,
+            size: TjButtonSize.small,
             onPressed: () =>
                 BaseNavigator.push(context, const MitmModulesView()),
           ),
-          items: [
+          children: [
             for (final module in modules)
               ListItem.toggle(
                 title: Text(module.name),
@@ -207,17 +209,19 @@ class _MitmViewState extends ConsumerState<MitmView> {
           ],
         ),
         const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
           title: l10n.httpCapture,
-          items: [
+          gutter: 0,
+          children: [
             _MitmCaptureItem(isAndroid: isAndroid),
             const _MitmHostnameItem(),
           ],
         ),
         const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
           title: l10n.options,
-          items: [
+          gutter: 0,
+          children: [
             ConfigToggleItem(
               title: (l) => l.skipServerCertVerify,
               selector: patchClashConfigProvider.select(

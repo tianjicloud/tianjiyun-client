@@ -3,10 +3,8 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/dashboard/widgets/memory_info.dart'
     show MemoryReader, MemorySnapshot;
 import 'package:fl_clash/widgets/widgets.dart';
@@ -110,19 +108,21 @@ class _CoreDetailViewState extends ConsumerState<CoreDetailView> {
                 24 + context.bottomInset,
               ),
               children: [
-                BusinessSettingsCard(
+                TjSection(
                   key: MacOSStyle.of(context)
                       ? const ValueKey('macos-service-status-first-card')
                       : null,
                   title: l10n.service,
-                  trailing: BusinessSecondaryButton(
+                  gutter: 0,
+                  first: true,
+                  trailing: TjButton.secondary(
                     label: l10n.restartService,
-                    width: 132,
+                    size: TjButtonSize.small,
                     onPressed: status == CoreStatus.connecting
                         ? null
                         : _restart,
                   ),
-                  items: [
+                  children: [
                     ListItem(
                       title: Text(l10n.serviceStatus),
                       trailing: Text(
@@ -156,14 +156,17 @@ class _CoreDetailViewState extends ConsumerState<CoreDetailView> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                BusinessSettingsCard(
+                TjSection(
                   title: l10n.memoryInfo,
-                  trailing: BusinessSecondaryButton(
+                  gutter: 0,
+                  first: true,
+                  trailing: TjButton.secondary(
                     label: l10n.releaseCache,
-                    width: 132,
+                    size: TjButtonSize.small,
                     onPressed: running ? _releaseCache : null,
                   ),
-                  items: [
+                  footer: system.isAndroid ? l10n.androidSharedMemory : null,
+                  children: [
                     if (MacOSStyle.of(context))
                       FutureBuilder(
                         future: _memory,
@@ -271,12 +274,6 @@ class _CoreDetailViewState extends ConsumerState<CoreDetailView> {
                         ),
                     ],
                   ],
-                  footer: system.isAndroid
-                      ? Text(
-                          l10n.androidSharedMemory,
-                          style: BusinessText.metaValue(context),
-                        )
-                      : null,
                 ),
               ],
             ),

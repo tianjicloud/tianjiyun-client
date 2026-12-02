@@ -13,10 +13,8 @@ import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/provider_update_failures.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -80,20 +78,17 @@ class _ExternalProvidersSliverState
       return SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: BusinessSettingsCard(
+          child: TjSection(
             title: appLocalizations.businessProxyProviders,
-            trailing: BusinessSecondaryButton(
+            gutter: 0,
+            trailing: TjButton.secondary(
               label: appLocalizations.updateAll,
-              width: 88,
-              height: 30,
+              size: TjButtonSize.small,
               onPressed: _isUpdating ? null : _updateProviders,
             ),
-            items: [
-              for (var index = 0; index < proxyProviders.length; index++) ...[
-                _BusinessProviderRow(provider: proxyProviders[index]),
-                if (index + 1 < proxyProviders.length)
-                  const SizedBox(height: 16),
-              ],
+            children: [
+              for (final provider in proxyProviders)
+                _BusinessProviderRow(provider: provider),
             ],
           ),
         ),
@@ -196,10 +191,9 @@ class _BusinessProviderRow extends ConsumerWidget {
             height: 30,
             child: updating
                 ? const Center(child: ActivityIndicator(size: 20))
-                : BusinessSecondaryButton(
+                : TjButton.secondary(
                     label: context.appLocalizations.update,
-                    width: 64,
-                    height: 30,
+                    size: TjButtonSize.small,
                     onPressed: provider.vehicleType == 'HTTP'
                         ? () async {
                             await globalState.safeRun(

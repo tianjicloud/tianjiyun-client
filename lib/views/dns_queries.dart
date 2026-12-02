@@ -6,7 +6,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -846,81 +845,88 @@ class _DnsQueryDetailViewState extends ConsumerState<DnsQueryDetailView> {
             20,
           ),
           children: [
-            BusinessSettingsCard(
-              title: '',
-              items: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          dnsQuery.domain,
-                          style: BusinessText.customEditorTitle(context)
-                              .toJetBrainsMono
-                              .copyWith(color: context.colorScheme.onSurface),
-                        ),
-                      ),
-                      _DnsDetailBadge(
-                        label: _dnsRecordTypeLabel(l, dnsQuery.type),
-                        color: context.colorScheme.surfaceContainerHighest,
-                        foreground: context.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      _DnsDetailBadge(
-                        label: dnsQuery.isFailed
-                            ? l.businessDnsFailed
-                            : l.businessDnsSucceeded,
-                        color: statusBackground,
-                        foreground: statusColor,
-                      ),
-                    ],
-                  ),
-                ),
-                for (var index = 0; index < rows.length; index++) ...[
-                  if (index > 0)
+            TjSection(
+              first: true,
+              gutter: 0,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: ColoredBox(
-                        color: context.colorScheme.outlineVariant.withValues(
-                          alpha: 0.45,
-                        ),
-                        child: const SizedBox(height: 1),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            rows[index].$1,
-                            style: BusinessText.metaLabel(context).copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
+                      padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              dnsQuery.domain,
+                              style: BusinessText.customEditorTitle(context)
+                                  .toJetBrainsMono
+                                  .copyWith(
+                                    color: context.colorScheme.onSurface,
+                                  ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 20),
-                        Flexible(
-                          child: SelectableText(
-                            rows[index].$2,
-                            textAlign: TextAlign.end,
-                            style: BusinessText.customRuleContent(context)
-                                .copyWith(
-                                  color: rows[index].$1 == l.error
-                                      ? context.colorScheme.error
-                                      : context.colorScheme.onSurface,
-                                ),
+                          _DnsDetailBadge(
+                            label: _dnsRecordTypeLabel(l, dnsQuery.type),
+                            color: context.colorScheme.surfaceContainerHighest,
+                            foreground: context.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          _DnsDetailBadge(
+                            label: dnsQuery.isFailed
+                                ? l.businessDnsFailed
+                                : l.businessDnsSucceeded,
+                            color: statusBackground,
+                            foreground: statusColor,
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (var index = 0; index < rows.length; index++) ...[
+                      if (index > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          child: ColoredBox(
+                            color: context.colorScheme.outlineVariant
+                                .withValues(alpha: 0.45),
+                            child: const SizedBox(height: 1),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                rows[index].$1,
+                                style: BusinessText.metaLabel(context).copyWith(
+                                  color: context.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Flexible(
+                              child: SelectableText(
+                                rows[index].$2,
+                                textAlign: TextAlign.end,
+                                style: BusinessText.customRuleContent(context)
+                                    .copyWith(
+                                      color: rows[index].$1 == l.error
+                                          ? context.colorScheme.error
+                                          : context.colorScheme.onSurface,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -952,9 +958,10 @@ class _DnsQueryDetailViewState extends ConsumerState<DnsQueryDetailView> {
           : BusinessPalette.connectedForegroundFor(
               context.colorScheme.brightness,
             );
-      return BusinessSettingsCard(
+      return TjSection(
         title: l.dnsRouteResult,
-        items: [
+        gutter: 0,
+        children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             child: Wrap(
