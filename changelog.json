@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.33",
+      "tag": "v0.9.33",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "425c780",
+              "scope": "ui",
+              "text": "Switched wide desktop Account view to a responsive two-column layout and fixed BaseScaffold header overlap and horizontal margins on pushed subviews"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.32",
       "tag": "v0.9.32",
       "date": "2026-12-02",

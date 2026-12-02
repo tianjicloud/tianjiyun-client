@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.33 (2026-12-02)
+
+**Bug Fixes**
+
+- **ui** Switched wide desktop Account view to a responsive two-column layout and fixed BaseScaffold header overlap and horizontal margins on pushed subviews (425c780)
+
 ## v0.9.32 (2026-12-02)
 
 **Features**
