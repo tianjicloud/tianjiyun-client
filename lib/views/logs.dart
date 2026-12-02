@@ -166,6 +166,17 @@ class _LogsViewState extends ConsumerState<LogsView>
         return LayoutBuilder(
           builder: (context, constraints) {
             if (!system.isDesktop || constraints.maxWidth < 1000) {
+              if (widget.embedded) {
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    MacOSMetrics.pageMargin(context, fallback: 28),
+                    8,
+                    MacOSMetrics.pageMargin(context, fallback: 28),
+                    context.bottomInset + 12,
+                  ),
+                  child: _logCard(context, feed, logs.length),
+                );
+              }
               if (MacOSStyle.of(context)) {
                 return Column(
                   children: [
@@ -241,30 +252,34 @@ class _LogsViewState extends ConsumerState<LogsView>
                     ),
                   ),
                 if (MacOSStyle.of(context)) const SizedBox(width: 8),
-                Expanded(
-                  child: BusinessSegmented<bool>(
-                    key: const ValueKey('logsDnsSegment'),
-                    height: MacOSMetrics.segmentedHeight(context, fallback: 30),
-                    expand: true,
-                    items: [
-                      BusinessSegment(
-                        value: false,
-                        label: appLocalizations.logsRunning,
+                if (!widget.embedded)
+                  Expanded(
+                    child: BusinessSegmented<bool>(
+                      key: const ValueKey('logsDnsSegment'),
+                      height: MacOSMetrics.segmentedHeight(
+                        context,
+                        fallback: 30,
                       ),
-                      BusinessSegment(
-                        value: true,
-                        label: appLocalizations.dnsQueries,
-                      ),
-                    ],
-                    selected: _showDns,
-                    onSelected: (value) {
-                      if (value) {
-                        BaseNavigator.push(context, const DnsQueriesView());
-                      }
-                      setState(() => _showDns = value);
-                    },
+                      expand: true,
+                      items: [
+                        BusinessSegment(
+                          value: false,
+                          label: appLocalizations.logsRunning,
+                        ),
+                        BusinessSegment(
+                          value: true,
+                          label: appLocalizations.dnsQueries,
+                        ),
+                      ],
+                      selected: _showDns,
+                      onSelected: (value) {
+                        if (value) {
+                          BaseNavigator.push(context, const DnsQueriesView());
+                        }
+                        setState(() => _showDns = value);
+                      },
+                    ),
                   ),
-                ),
                 Expanded(
                   child: BusinessSegmented<LogLevel?>(
                     height: MacOSMetrics.segmentedHeight(context, fallback: 30),

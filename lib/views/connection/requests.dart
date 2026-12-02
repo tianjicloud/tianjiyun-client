@@ -330,6 +330,36 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     BuildContext context, {
     required double horizontalInset,
   }) {
+    final l10n = context.appLocalizations;
+    final embeddedFeed = widget.embedded
+        ? ValueListenableBuilder<TrackerInfosState>(
+            valueListenable: _live,
+            builder: (context, state, _) => BusinessSegmented<RequestFeed>(
+              key: const ValueKey('embeddedRequestFeedSelector'),
+              selected: _feed,
+              height: 30,
+              items: [
+                BusinessSegment(
+                  value: RequestFeed.live,
+                  label:
+                      '${l10n.connectionsLiveShort} · ${state.trackerInfos.length}',
+                ),
+                BusinessSegment(
+                  value: RequestFeed.recent,
+                  label: l10n.recentRequests,
+                ),
+              ],
+              onSelected: _selectFeed,
+            ),
+          )
+        : null;
+    final closeAll = widget.embedded && _feed == RequestFeed.live
+        ? TjButton.secondary(
+            label: l10n.closeAllConnections,
+            size: TjButtonSize.small,
+            onPressed: () => _liveFeed.currentState?.closeAll(),
+          )
+        : null;
     return LayoutBuilder(
       builder: (context, constraints) => Padding(
         padding: EdgeInsets.fromLTRB(horizontalInset, 8, horizontalInset, 10),
@@ -338,6 +368,11 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
+                  if (embeddedFeed != null || closeAll != null)
+                    Row(
+                      spacing: 8,
+                      children: [?embeddedFeed, const Spacer(), ?closeAll],
+                    ),
                   _searchField(context, width: double.infinity),
                   SizedBox(
                     height: MacOSMetrics.chipHeight(context, fallback: 30),
@@ -348,7 +383,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                     spacing: 8,
                     children: [
                       Text(
-                        context.appLocalizations.groupBy,
+                        l10n.groupBy,
                         style: AppTextStyle.footnote
                             .of(context)
                             .copyWith(
@@ -360,18 +395,31 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                   ),
                 ],
               )
-            : Row(
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  _searchField(context, width: 280),
-                  Expanded(child: _filterBar(context)),
-                  Text(
-                    context.appLocalizations.groupBy,
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  if (embeddedFeed != null || closeAll != null)
+                    Row(
+                      spacing: 8,
+                      children: [?embeddedFeed, const Spacer(), ?closeAll],
+                    ),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      _searchField(context, width: 280),
+                      Expanded(child: _filterBar(context)),
+                      Text(
+                        l10n.groupBy,
+                        style: AppTextStyle.footnote
+                            .of(context)
+                            .copyWith(
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                      _groupingSelector(),
+                    ],
                   ),
-                  _groupingSelector(),
                 ],
               ),
       ),

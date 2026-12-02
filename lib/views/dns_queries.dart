@@ -5,6 +5,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
@@ -287,6 +288,14 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
             ),
           ),
         );
+        if (widget.embedded && !widget.desktopPanel) {
+          return Column(
+            children: [
+              _embeddedControls(context),
+              Expanded(child: TopInsetScope(inset: 0, child: body)),
+            ],
+          );
+        }
         if (!widget.desktopPanel) return body;
         final fakeIp = ref.watch(
           patchClashConfigProvider.select(
@@ -371,6 +380,84 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
           ],
         );
       },
+    );
+  }
+
+  Widget _embeddedControls(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final horizontalInset = TjSpace.pageGutter(context);
+    final inputHeight = MacOSMetrics.inputHeight(context, fallback: 34);
+    final search = SizedBox(
+      height: inputHeight,
+      child: SearchField(
+        height: inputHeight,
+        fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        onChanged: _listController.search,
+      ),
+    );
+    final segment = BusinessSegmented<DnsQueryInitiator?>(
+      height: 30,
+      items: [
+        BusinessSegment(value: null, label: l10n.all),
+        BusinessSegment(value: DnsQueryInitiator.app, label: l10n.app),
+        BusinessSegment(
+          value: DnsQueryInitiator.proxy,
+          label: l10n.dnsProxyRoute,
+        ),
+        BusinessSegment(value: DnsQueryInitiator.direct, label: l10n.direct),
+      ],
+      selected: _selectedInitiator,
+      onSelected: (initiator) {
+        for (final filter in _filters.filters) {
+          if (filter.kind == RecordFacetKind.initiator) {
+            _filters.remove(filter);
+          }
+        }
+        if (initiator case final initiator?) {
+          _filters.add(
+            RecordFilter(RecordFacetKind.initiator, initiator.label),
+          );
+        }
+      },
+    );
+    final clearButton = TjButton.secondary(
+      label: l10n.clearDnsCache,
+      size: TjButtonSize.small,
+      onPressed: _clearDnsCache,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Padding(
+        padding: EdgeInsets.fromLTRB(horizontalInset, 8, horizontalInset, 10),
+        child: constraints.maxWidth < 760
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  search,
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: segment,
+                        ),
+                      ),
+                      clearButton,
+                    ],
+                  ),
+                ],
+              )
+            : Row(
+                spacing: 8,
+                children: [
+                  SizedBox(width: 240, child: search),
+                  segment,
+                  const Spacer(),
+                  clearButton,
+                ],
+              ),
+      ),
     );
   }
 }

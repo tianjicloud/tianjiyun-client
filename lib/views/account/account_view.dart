@@ -35,26 +35,31 @@ class AccountView extends ConsumerWidget {
       children: [
         TjPageHeader(title: mobile ? l10n.businessMine : l10n.businessAccount),
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: mobile ? double.infinity : 720,
-              ),
-              child: ListView(
-                padding: EdgeInsets.only(
-                  top: TjSpace.xs,
-                  bottom: context.bottomInset + TjSpace.xxl,
-                ),
-                children: [
-                  _AccountCard(profile: profile),
-                  _SubscriptionSection(profile: profile),
-                  _HelpSection(mobile: mobile),
-                  if (mobile) const _SettingsSection(),
-                  const _AboutSection(),
-                ],
-              ),
+          child: ListView(
+            padding: EdgeInsets.only(
+              top: TjSpace.xs,
+              bottom: context.bottomInset + TjSpace.xxl,
             ),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: mobile ? double.infinity : 760,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _AccountCard(profile: profile),
+                      _SubscriptionSection(profile: profile),
+                      _HelpSection(mobile: mobile),
+                      if (mobile) const _SettingsSection(),
+                      const _AboutSection(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -187,16 +192,23 @@ class _AccountCard extends ConsumerWidget {
                   Expanded(
                     child: TjButton.primary(
                       label: context.appLocalizations.renewUpgrade,
-                      onPressed: () => dialogs.openUrl(userPanelUrl),
+                      onPressed: () => dialogs.openUrl(
+                        ref.read(remoteSupportLinksProvider).renewUrl,
+                      ),
                     ),
                   ),
                   Expanded(
                     child: TjButton.secondary(
                       label: context.appLocalizations.immediateUpdate,
                       busy: updating,
-                      onPressed: () => ref
-                          .read(profilesActionProvider.notifier)
-                          .updateProfile(profile, showLoading: true),
+                      onPressed: () => unawaited(
+                        globalState.safeRun(
+                          () => ref
+                              .read(profilesActionProvider.notifier)
+                              .updateProfile(profile, showLoading: true),
+                          title: context.appLocalizations.immediateUpdate,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -301,14 +313,15 @@ class _SubscriptionSection extends ConsumerWidget {
   }
 }
 
-class _HelpSection extends StatelessWidget {
+class _HelpSection extends ConsumerWidget {
   const _HelpSection({required this.mobile});
 
   final bool mobile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
+    final supportLinks = ref.watch(remoteSupportLinksProvider);
     return TjSection(
       title: l10n.businessHelp,
       children: [
@@ -320,10 +333,16 @@ class _HelpSection extends StatelessWidget {
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.send),
           title: l10n.businessContactSupport,
-          onTap: () => dialogs.openUrl('mailto:$supportEmail'),
+          onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
         ),
+        if (supportLinks.telegram case final telegram?)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.send),
+            title: l10n.remoteTelegramSupport,
+            onTap: () => dialogs.openUrl(telegram),
+          ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.info),
+          leading: const GlyphIcon(AppGlyphs.status),
           title: l10n.serviceStatus,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
@@ -402,7 +421,7 @@ class _AboutSection extends ConsumerWidget {
     return TjSection(
       children: [
         TjRow(
-          leading: const GlyphIcon(AppGlyphs.info),
+          leading: const GlyphIcon(AppGlyphs.cloudSync),
           title: l10n.businessVersion,
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
@@ -412,8 +431,8 @@ class _AboutSection extends ConsumerWidget {
                 style: TjText.footnote(context),
               ),
               const SizedBox(width: TjSpace.xs),
-              SizedBox(
-                width: narrow ? 104 : 140,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: narrow ? 104 : 148),
                 child: TjButton.plain(
                   label: l10n.checkUpdate,
                   size: TjButtonSize.small,

@@ -16,9 +16,7 @@ class TjSectionDivider extends StatelessWidget {
       height: 0.5 / devicePixelRatio,
       child: Padding(
         padding: EdgeInsetsDirectional.only(start: startInset),
-        child: ColoredBox(
-          color: context.colorScheme.outlineVariant.withValues(alpha: 0.5),
-        ),
+        child: ColoredBox(color: Divider.colorOf(context)),
       ),
     );
   }

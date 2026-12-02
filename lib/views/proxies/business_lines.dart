@@ -15,17 +15,21 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-ButtonStyle get _headerActionStyle => ButtonStyle.from(
-  fixedSize: const Size(32, 32),
-  minimumSize: const Size(32, 32),
-  maximumSize: const Size(32, 32),
-  padding: EdgeInsets.zero,
-  tapTargetSize: TapTargetSize.shrinkWrap,
-);
+ButtonStyle _headerActionStyle(BuildContext context) {
+  final size = context.isMobileView ? 40.0 : 32.0;
+  return ButtonStyle.from(
+    fixedSize: Size.square(size),
+    minimumSize: Size.square(size),
+    maximumSize: Size.square(size),
+    padding: EdgeInsets.zero,
+    tapTargetSize: TapTargetSize.shrinkWrap,
+  );
+}
 
 class BusinessLinesPage extends ConsumerStatefulWidget {
   const BusinessLinesPage({super.key});
@@ -39,6 +43,16 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
   final _searchFocusNode = FocusNode();
   bool _searchOpen = false;
   String? _pendingGroup;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialQuery = ref.read(queryProvider(QueryTag.proxies));
+    if (initialQuery.isNotEmpty) {
+      _searchOpen = true;
+      _searchController.text = initialQuery;
+    }
+  }
 
   @override
   void dispose() {
@@ -63,6 +77,11 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
       _searchController.clear();
       _setQuery('');
     }
+  }
+
+  void _closeSearch() {
+    if (!_searchOpen) return;
+    _toggleSearch();
   }
 
   void _selectGroup(String name) {
@@ -102,6 +121,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     }
     final visible = selected == null ? null : filtered.getGroup(selected.name);
     final proxies = visible?.all ?? const <Proxy>[];
+    final actionStyle = _headerActionStyle(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -111,31 +131,43 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             IconButton(
               tooltip: _searchOpen ? l10n.close : l10n.search,
               onPressed: _toggleSearch,
-              style: _headerActionStyle,
+              style: actionStyle,
               icon: GlyphIcon(_searchOpen ? AppGlyphs.close : AppGlyphs.search),
             ),
-            _DelayTestButton(groupName: selected?.name),
+            _DelayTestButton(groupName: selected?.name, style: actionStyle),
           ],
         ),
-        if (_searchOpen)
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              TjSpace.pageGutter(context),
-              TjSpace.xxs,
-              TjSpace.pageGutter(context),
-              0,
-            ),
-            child: SizedBox(
-              height: 40,
-              child: SearchField(
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                autofocus: true,
-                hintText: l10n.businessSearchHint,
-                onChanged: _setQuery,
-              ),
-            ),
-          ),
+        AnimatedSize(
+          duration: TjMotion.stateOf(context),
+          curve: TjMotion.curve,
+          alignment: Alignment.topCenter,
+          child: _searchOpen
+              ? Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    TjSpace.pageGutter(context),
+                    TjSpace.xxs,
+                    TjSpace.pageGutter(context),
+                    TjSpace.xxs,
+                  ),
+                  child: CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.escape):
+                          _closeSearch,
+                    },
+                    child: SizedBox(
+                      height: 40,
+                      child: SearchField(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        autofocus: true,
+                        hintText: l10n.businessSearchHint,
+                        onChanged: _setQuery,
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         if (allGroups.isEmpty)
           Expanded(
             child: TjEmpty(
@@ -291,9 +323,10 @@ List<Group> _businessGroups(List<Group> groups) {
 }
 
 class _DelayTestButton extends ConsumerWidget {
-  const _DelayTestButton({required this.groupName});
+  const _DelayTestButton({required this.groupName, required this.style});
 
   final String? groupName;
+  final ButtonStyle style;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -306,7 +339,7 @@ class _DelayTestButton extends ConsumerWidget {
           : () => ref
                 .read(proxiesActionProvider.notifier)
                 .delayTestPageGroup(groupName),
-      style: _headerActionStyle,
+      style: style,
       icon: testing
           ? ActivityIndicator(size: 12, color: context.colorScheme.primary)
           : const GlyphIcon(AppGlyphs.bolt),
@@ -528,6 +561,7 @@ class _LineSliver extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context)),
       sliver: SliverPrismList(
         itemCount: rows,
+        estimatedItemExtent: 64,
         itemBuilder: (context, index) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -572,6 +606,13 @@ class _LineCell extends StatelessWidget {
   final bool first;
   final bool last;
 
+  ItemPosition get _position {
+    if (first && last) return ItemPosition.startAndEnd;
+    if (first) return ItemPosition.start;
+    if (last) return ItemPosition.end;
+    return ItemPosition.middle;
+  }
+
   @override
   Widget build(BuildContext context) {
     final proxy = this.proxy;
@@ -588,12 +629,18 @@ class _LineCell extends StatelessWidget {
       ),
       child: SurfaceScope(
         level: level,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _LineRow(group: group, proxy: proxy, residential: residential),
-            if (!last) const TjSectionDivider(),
-          ],
+        child: ItemPositionProvider(
+          position: _position,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LineRow(group: group, proxy: proxy, residential: residential),
+              if (!last)
+                const TjSectionDivider(
+                  startInset: TjSpace.sm + 34 + TjSpace.sm,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -674,6 +721,12 @@ Future<void> _confirmResidential(
     context,
     title: l10n.businessSwitchConfirmTitle(name),
     child: Text(l10n.businessSwitchConfirmBody, style: TjText.body(context)),
+    secondary: Builder(
+      builder: (sheetContext) => TjButton.secondary(
+        label: l10n.cancel,
+        onPressed: () => Navigator.of(sheetContext).pop(false),
+      ),
+    ),
     primary: Builder(
       builder: (sheetContext) => TjButton.primary(
         label: l10n.switchProfileShort,

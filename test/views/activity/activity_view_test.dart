@@ -121,4 +121,27 @@ void main() {
 
     await _settleTimers(tester);
   });
+
+  testWidgets('embedded activity tabs expose their own controls', (
+    tester,
+  ) async {
+    await _pumpActivity(tester, initial: ActivityTab.connections);
+    final l10n = currentAppLocalizations;
+
+    expect(
+      find.byKey(const ValueKey('embeddedRequestFeedSelector')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.closeAllConnections), findsOneWidget);
+
+    await tester.tap(find.text(l10n.logs));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('logsDnsSegment')), findsNothing);
+
+    await tester.tap(find.text(l10n.dnsQueries));
+    await tester.pump();
+    expect(find.text(l10n.clearDnsCache), findsOneWidget);
+
+    await _settleTimers(tester);
+  });
 }

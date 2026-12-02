@@ -38,6 +38,45 @@ void _openTheme(BuildContext context) {
   );
 }
 
+Future<void> _showLanguageSheet(BuildContext context, WidgetRef ref) {
+  final l10n = context.appLocalizations;
+  final current = ref.read(appSettingProvider).locale;
+  String labelOf(Locale? locale) => switch (locale?.toString()) {
+    null => l10n.businessFollowSystem,
+    'zh_CN' => l10n.businessToolsSimplifiedChinese,
+    _ => locale!.label,
+  };
+  final options = <Locale?>[
+    null,
+    ...AppLocalizations.delegate.supportedLocales,
+  ];
+  return showTjSheet<void>(
+    context,
+    title: l10n.language,
+    child: Builder(
+      builder: (sheetContext) => TjSection(
+        first: true,
+        gutter: 0,
+        children: [
+          for (final option in options)
+            TjRow.check(
+              title: labelOf(option),
+              selected: current == option?.toString(),
+              onTap: () {
+                ref
+                    .read(appSettingProvider.notifier)
+                    .update(
+                      (state) => state.copyWith(locale: option?.toString()),
+                    );
+                Navigator.of(sheetContext).pop();
+              },
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 void _openAbout(BuildContext context) {
   final l10n = context.appLocalizations;
   if (context.isMobileView) {
@@ -276,7 +315,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           leading: const GlyphIcon(AppGlyphs.language),
           title: l10n.language,
           value: localeLabel,
-          onTap: () => _openTheme(context),
+          onTap: () => unawaited(_showLanguageSheet(context, ref)),
         ),
       ],
     ),

@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
+import 'package:fl_clash/common/window_drag_area.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/macos_style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -17,32 +21,40 @@ class TjPageHeader extends StatelessWidget {
     final canPop = navigator?.canPop() ?? false;
     final gutter = TjSpace.pageGutter(context);
     // Lines the title up with the title a page's own bar would draw.
-    final top = context.appBarInset - 51;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
-      child: Row(
-        children: [
-          if (canPop) ...[
-            IconButton(
-              tooltip: UiLocalizations.of(context).back,
-              onPressed: () => context.safeNestedPop(),
-              icon: const GlyphIcon(AppGlyphs.arrowBack),
-            ),
-            const SizedBox(width: TjSpace.xxs),
-          ],
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.title1(context),
-            ),
+    final top = math.max(0.0, context.appBarInset - 51);
+    return MacOSWindowDragArea(
+      enabled: MacOSStyle.of(context),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: context.isMobileView ? 40 : 32,
           ),
-          for (final action in actions) ...[
-            const SizedBox(width: TjSpace.xs),
-            action,
-          ],
-        ],
+          child: Row(
+            children: [
+              if (canPop) ...[
+                IconButton(
+                  tooltip: UiLocalizations.of(context).back,
+                  onPressed: () => context.safeNestedPop(),
+                  icon: const GlyphIcon(AppGlyphs.arrowBack),
+                ),
+                const SizedBox(width: TjSpace.xxs),
+              ],
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TjText.title1(context),
+                ),
+              ),
+              for (final action in actions) ...[
+                const SizedBox(width: TjSpace.xs),
+                action,
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

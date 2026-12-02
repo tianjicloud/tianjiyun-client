@@ -134,7 +134,13 @@ class TjButton extends StatelessWidget {
     final content = Stack(
       alignment: Alignment.center,
       children: [
-        Opacity(opacity: busy ? 0 : 1, child: row),
+        Visibility(
+          visible: !busy,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: row,
+        ),
         if (busy) ActivityIndicator(size: 16, color: foreground),
       ],
     );

@@ -85,6 +85,20 @@ class TjLineRow extends StatelessWidget {
     );
   }
 
+  OutlinedBorder _shapeOf(ItemPosition? position) {
+    if (position == null) {
+      return TjRadius.highlightShape;
+    }
+    final first =
+        position == ItemPosition.start || position == ItemPosition.startAndEnd;
+    final last =
+        position == ItemPosition.end || position == ItemPosition.startAndEnd;
+    return AppShape.vertical(
+      top: first ? TjRadius.card : AppCorner.none,
+      bottom: last ? TjRadius.card : AppCorner.none,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
@@ -174,7 +188,7 @@ class TjLineRow extends StatelessWidget {
       fill: selected
           ? scheme.primary.withValues(alpha: 0.08)
           : Colors.transparent,
-      shape: TjRadius.highlightShape,
+      shape: _shapeOf(ItemPositionProvider.of(context)?.position),
       onPressed: onTap,
       child: body,
     );
