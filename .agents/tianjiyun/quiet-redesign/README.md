@@ -25,7 +25,7 @@
 | P1 | 主题配色与对比度统一（`ThemeView` / `BusinessAppearance`） | 已完成并合入 | — |
 | **Q1** | **首页（`BusinessDashboardView` 及子卡片/弹层）** | **已完成（`cd38f7ed`, `21c8a3d7`）** | [`01-dashboard.md`](./01-dashboard.md) |
 | **Q2** | **Onboarding 首次导入/连接/失败恢复** | **已完成（`b109cbe9`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
-| **Q3** | **高频二级页（订阅管理、网络诊断、关于、外观）与导航壳** | **下一步（进行中）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
+| **Q3** | **高频二级页（订阅管理与导入、网络诊断、关于、强制更新）** | **已完成（`f61633df` + 订阅管理收口提交）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
 
 ## 如何派单给模型 / OpenCode 执行
 

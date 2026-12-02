@@ -9,9 +9,7 @@ import 'package:fl_clash/pages/scan.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -342,73 +340,46 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
   }) {
     final scheme = context.colorScheme;
     final border = AppInputBorder(
-      borderSide: BorderSide(color: scheme.outlineVariant, width: 1),
+      borderRadius: AppRadius.all(TjRadius.field),
+      borderSide: BorderSide.none,
     );
-    final inputStyle = AppTextStyle.custom(
-      context,
-      size: mono ? 13 : 14,
-      leading: 18,
+    final focusedBorder = border.copyWith(
+      borderSide: BorderSide(color: scheme.primary, width: 1.5),
+    );
+    final inputStyle = mono
+        ? TjText.footnote(context).toJetBrainsMono
+        : TjText.body(context);
+    final decoration = InputDecoration(
+      filled: true,
+      fillColor: SurfaceLevel.inset.colorOf(scheme),
+      hintText: hint,
+      hintStyle: inputStyle.copyWith(color: scheme.onSurfaceVariant),
+      contentPadding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: focusedBorder,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
-        Text(
-          label,
-          style: AppTextStyle.custom(
-            context,
-            size: 13,
-            leading: 16,
-            weight: FontWeight.w600,
-          ).copyWith(color: scheme.onSurface),
-        ),
+        Text(label, style: TjText.footnoteStrong(context)),
         SizedBox(
           height: 44,
           child: secret
               ? SecretTextFormField(
                   controller: controller,
-                  decoration: InputDecoration(
-                    hintText: hint,
-                    hintStyle: inputStyle.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    border: border,
-                    enabledBorder: border,
-                    focusedBorder: border,
-                  ),
+                  decoration: decoration,
                 )
               : TextField(
                   controller: controller,
                   autocorrect: false,
                   style: mono ? inputStyle.toJetBrainsMono : inputStyle,
-                  decoration: InputDecoration(
-                    hintText: hint,
-                    hintStyle: inputStyle.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    border: border,
-                    enabledBorder: border,
-                    focusedBorder: border,
-                  ),
+                  decoration: decoration,
                 ),
         ),
       ],
     );
-  }
-
-  double _submitWidth(BuildContext context, String label) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: BusinessText.actionLabel(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width + 40;
-    painter.dispose();
-    return width;
   }
 
   @override
@@ -449,29 +420,29 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
           child: DecoratedBox(
             key: const ValueKey('business-profile-add-dialog'),
             decoration: ShapeDecoration(
-              color: scheme.surface,
-              shape: AppShape.all(AppCorner.xxl),
-              shadows: const [
+              color: SurfaceLevel.floatingOf(scheme).colorOf(scheme),
+              shape: TjRadius.cardShape,
+              shadows: [
                 BoxShadow(
-                  color: BusinessPalette.searchShadow,
+                  color: scheme.shadow.withValues(alpha: 0.12),
                   blurRadius: 28,
-                  offset: Offset(0, 12),
+                  offset: const Offset(0, 12),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(28),
+              padding: const EdgeInsets.all(TjSpace.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 18,
+                spacing: TjSpace.md,
                 children: [
                   Row(
                     children: [
                       Expanded(
                         child: Text(
                           l10n.businessProfileAddTitle,
-                          style: BusinessText.subscriptionTitle(context),
+                          style: TjText.title2(context),
                         ),
                       ),
                       Semantics(
@@ -483,8 +454,8 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                               : () => Navigator.of(context).pop(),
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: scheme.surfaceContainerHigh,
-                              shape: AppShape.all(AppCorner.full),
+                              color: SurfaceLevel.inset.colorOf(scheme),
+                              shape: AppShape.full,
                             ),
                             child: const SizedBox.square(
                               dimension: 32,
@@ -498,65 +469,56 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                     ],
                   ),
                   Row(
-                    spacing: 10,
+                    spacing: TjSpace.xs,
                     children: [
                       for (final (source, title, description) in sources)
                         Expanded(
-                          child: GestureDetector(
-                            onTap: () => _choose(source),
-                            child: DecoratedBox(
-                              decoration: ShapeDecoration(
-                                color: scheme.surfaceContainerLow,
-                                shape: AppShape.all(AppCorner.lg).copyWith(
-                                  side: BorderSide(
-                                    color: _source == source
-                                        ? scheme.primary
-                                        : scheme.outlineVariant,
-                                    width: _source == source ? 2 : 0.5,
-                                  ),
+                          child: Semantics(
+                            button: true,
+                            selected: _source == source,
+                            child: GestureDetector(
+                              onTap: () => _choose(source),
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: _source == source
+                                      ? Color.alphaBlend(
+                                          scheme.primary.withValues(
+                                            alpha: 0.12,
+                                          ),
+                                          SurfaceLevel.block.colorOf(scheme),
+                                        )
+                                      : SurfaceLevel.block.colorOf(scheme),
+                                  shape: TjRadius.fieldShape,
                                 ),
-                                shadows: const [
-                                  BoxShadow(
-                                    color: BusinessPalette.searchShadow,
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: SizedBox(
-                                height: 60,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: BusinessText.cardTitle(context),
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          description,
-                                          maxLines: 2,
+                                child: SizedBox(
+                                  height: 60,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: TjSpace.sm,
+                                      vertical: TjSpace.xs,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          title,
+                                          maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style:
-                                              AppTextStyle.custom(
-                                                context,
-                                                size: 12,
-                                                leading: 15,
-                                              ).copyWith(
-                                                color: scheme.onSurfaceVariant,
-                                              ),
+                                          style: TjText.footnoteStrong(context),
                                         ),
-                                      ),
-                                    ],
+                                        Expanded(
+                                          child: Text(
+                                            description,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TjText.caption(context),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -570,7 +532,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                     duration: context.motionDuration(commonDuration),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 18,
+                      spacing: TjSpace.md,
                       children: [
                         if (_source == ProfileAddSource.link) ...[
                           _input(
@@ -585,12 +547,10 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                               ))
                             Text(
                               l10n.businessProfileAddClipboardRecognized,
-                              style: BusinessText.quickMeta(
-                                context,
-                              ).copyWith(color: scheme.onSurfaceVariant),
+                              style: TjText.caption(context),
                             ),
                           if (issue != null)
-                            Text(issue, style: TextStyle(color: scheme.error)),
+                            TjNotice(level: TjNoticeLevel.warn, title: issue),
                           _input(
                             l10n.businessProfileAddNameLabel,
                             _name,
@@ -602,12 +562,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                             children: [
                               Text(
                                 l10n.businessProfileAddAutoUpdate,
-                                style: AppTextStyle.custom(
-                                  context,
-                                  size: 13,
-                                  leading: 16,
-                                  weight: FontWeight.w600,
-                                ).copyWith(color: scheme.onSurface),
+                                style: TjText.footnoteStrong(context),
                               ),
                               PopupAnchor(
                                 targetBuilder: (open) => Semantics(
@@ -616,19 +571,16 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                                     onTap: open,
                                     child: DecoratedBox(
                                       decoration: ShapeDecoration(
-                                        color: scheme.surface,
-                                        shape: AppShape.input.copyWith(
-                                          borderSide: BorderSide(
-                                            color: scheme.outlineVariant,
-                                            width: 1,
-                                          ),
+                                        color: SurfaceLevel.inset.colorOf(
+                                          scheme,
                                         ),
+                                        shape: TjRadius.fieldShape,
                                       ),
                                       child: SizedBox(
                                         height: 44,
                                         child: Padding(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
+                                            horizontal: TjSpace.sm,
                                           ),
                                           child: Row(
                                             children: [
@@ -637,11 +589,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                                                   l10n.zzAutoUpdateHours(
                                                     _updateInterval.inHours,
                                                   ),
-                                                  style: AppTextStyle.custom(
-                                                    context,
-                                                    size: 14,
-                                                    leading: 18,
-                                                  ),
+                                                  style: TjText.body(context),
                                                 ),
                                               ),
                                               const GlyphIcon(
@@ -682,11 +630,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                                 children: [
                                   Text(
                                     l10n.businessProfileAddMoreOptions,
-                                    style: AppTextStyle.custom(
-                                      context,
-                                      size: 13,
-                                      leading: 16,
-                                    ).copyWith(color: scheme.onSurfaceVariant),
+                                    style: TjText.footnote(context),
                                   ),
                                   GlyphIcon(
                                     _showMoreOptions
@@ -722,21 +666,21 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                             duration: context.motionDuration(commonDuration),
                             child: _submitError == null
                                 ? const SizedBox.shrink()
-                                : Text(
-                                    _submitError!,
-                                    style: TextStyle(color: scheme.error),
+                                : TjNotice(
+                                    level: TjNoticeLevel.danger,
+                                    title: _submitError!,
                                   ),
                           ),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(TjSpace.sm),
                             decoration: ShapeDecoration(
-                              color: scheme.surfaceContainerLow,
-                              shape: AppShape.all(AppCorner.md),
+                              color: SurfaceLevel.block.colorOf(scheme),
+                              shape: TjRadius.fieldShape,
                             ),
                             child: Text(
                               l10n.businessProfileAddValidationNote,
-                              style: BusinessText.quickMeta(context),
+                              style: TjText.caption(context),
                             ),
                           ),
                         ],
@@ -744,27 +688,22 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                     ),
                   ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    spacing: 10,
+                    spacing: TjSpace.xs,
                     children: [
-                      BusinessSecondaryButton(
-                        label: l10n.cancel,
-                        width: 84,
-                        height: 36,
-                        onPressed: _submitting
-                            ? null
-                            : () => Navigator.of(context).pop(),
-                      ),
-                      BusinessPrimaryButton(
-                        label: _submitting
-                            ? l10n.loading
-                            : l10n.businessProfileAddSubmit,
-                        width: _submitWidth(
-                          context,
-                          l10n.businessProfileAddSubmit,
+                      Expanded(
+                        child: TjButton.secondary(
+                          label: l10n.cancel,
+                          onPressed: _submitting
+                              ? null
+                              : () => Navigator.of(context).pop(),
                         ),
-                        height: 36,
-                        onPressed: _submitting ? null : _submit,
+                      ),
+                      Expanded(
+                        child: TjButton.primary(
+                          label: l10n.businessProfileAddSubmit,
+                          busy: _submitting,
+                          onPressed: _submit,
+                        ),
                       ),
                     ],
                   ),

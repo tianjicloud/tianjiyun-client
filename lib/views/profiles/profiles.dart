@@ -15,12 +15,7 @@ import 'package:fl_clash/views/profiles/add.dart'
         ProfileAddSource,
         addProfileFromQrCode,
         showBusinessProfileAddDialog;
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show
-        BusinessPrimaryButton,
-        BusinessSecondaryButton,
-        DashboardChip,
-        DashboardChipTone;
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
@@ -141,32 +136,34 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
               ? null
               : [
                   if (businessDesktop) ...[
-                    BusinessSecondaryButton(
-                      label: appLocalizations.updateAll,
+                    SizedBox(
                       width: _scaledControlWidth(context, 110),
-                      onPressed: () => _updateProfiles(state.profiles),
+                      child: TjButton.secondary(
+                        label: appLocalizations.updateAll,
+                        onPressed: () => _updateProfiles(state.profiles),
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: TjSpace.xs),
                   ],
                   AddProfileMenu(
                     builder: (open) => switch ((
                       businessDesktop,
                       businessMobile,
                     )) {
-                      (true, _) =>
-                        MacOSStyle.of(context)
-                            ? BusinessSecondaryButton(
+                      (true, _) => SizedBox(
+                        width: _scaledControlWidth(context, 126),
+                        child: MacOSStyle.of(context)
+                            ? TjButton.secondary(
                                 label:
                                     '＋ ${appLocalizations.importSubscription}',
-                                width: _scaledControlWidth(context, 126),
                                 onPressed: open,
                               )
-                            : BusinessPrimaryButton(
+                            : TjButton.primary(
                                 label:
                                     '＋ ${appLocalizations.importSubscription}',
-                                width: _scaledControlWidth(context, 126),
                                 onPressed: open,
                               ),
+                      ),
                       (_, true) => _MobileImportButton(onPressed: open),
                       _ => IconButton(
                         tooltip: appLocalizations.addProfile,
@@ -180,12 +177,17 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
             children: [
               if (unreadableRows > 0)
                 Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    appLocalizations.unreadableProfileRows(unreadableRows),
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .copyWith(color: context.colorScheme.error),
+                  padding: const EdgeInsets.fromLTRB(
+                    TjSpace.md,
+                    TjSpace.sm,
+                    TjSpace.md,
+                    0,
+                  ),
+                  child: TjNotice(
+                    level: TjNoticeLevel.danger,
+                    title: appLocalizations.unreadableProfileRows(
+                      unreadableRows,
+                    ),
                   ),
                 ),
               Expanded(
@@ -475,8 +477,6 @@ class _BusinessProfilesList extends ConsumerWidget {
   }
 }
 
-const _businessProfileIconRadius = 10.0;
-
 bool _profileExpired(Profile profile) {
   final expiry = profile.subscriptionInfo?.expireDate;
   return profile.type == ProfileType.url &&
@@ -521,27 +521,26 @@ class _BusinessOtherProfilesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     return Card(
-      radius: BusinessPalette.cardRadius,
+      radius: TjRadius.card,
       padding: EdgeInsets.symmetric(
         horizontal: _businessSubscriptionContentInset(context, mobile: mobile),
-        vertical: 12,
+        vertical: TjSpace.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Text(
-                l10n.otherProfilesTitle,
-                style: BusinessText.cardTitle(context),
-              ),
+              Text(l10n.otherProfilesTitle, style: TjText.title2(context)),
               if (!mobile) ...[
                 const Spacer(),
-                BusinessSecondaryButton(
-                  label: l10n.sort,
-                  width: _scaledControlWidth(context, 60),
-                  height: 34,
-                  onPressed: onSort,
+                SizedBox(
+                  width: _scaledControlWidth(context, 68),
+                  child: TjButton.secondary(
+                    label: l10n.sort,
+                    size: TjButtonSize.small,
+                    onPressed: onSort,
+                  ),
                 ),
               ],
             ],
@@ -606,8 +605,8 @@ class _BusinessOtherProfileRow extends StatelessWidget {
       showsHover: mobile,
       leading: DecoratedBox(
         decoration: ShapeDecoration(
-          color: colorScheme.surfaceContainerHigh,
-          shape: AppShape.all(_businessProfileIconRadius),
+          color: SurfaceLevel.inset.colorOf(colorScheme),
+          shape: AppShape.all(TjRadius.chip),
         ),
         child: SizedBox.square(
           dimension: MacOSStyle.of(context) ? 32 : 36,
@@ -624,32 +623,29 @@ class _BusinessOtherProfileRow extends StatelessWidget {
         profile.realLabel,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: BusinessText.cardTitle(context),
+        style: TjText.bodyStrong(context),
       ),
       subtitle: Text(
         _businessProfileSubtitle(context, profile),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: BusinessText.metaLabel(
-          context,
-        ).copyWith(color: colorScheme.onSurfaceVariant),
+        style: TjText.caption(context),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 8,
+        spacing: TjSpace.xs,
         children: [
-          if (expired)
-            DashboardChip(
-              label: l10n.expiredStatus,
-              tone: DashboardChipTone.warn,
-            ),
+          if (expired) TjChip(label: l10n.expiredStatus, tone: TjChipTone.warn),
           if (!mobile)
-            BusinessSecondaryButton(
-              label: custom ? l10n.edit : l10n.switchProfileShort,
-              width: _scaledControlWidth(context, 60),
-              onPressed: custom
-                  ? () => _edit(context)
-                  : () => onSwitch(profile.id),
+            SizedBox(
+              width: _scaledControlWidth(context, 68),
+              child: TjButton.secondary(
+                label: custom ? l10n.edit : l10n.switchProfileShort,
+                size: TjButtonSize.small,
+                onPressed: custom
+                    ? () => _edit(context)
+                    : () => onSwitch(profile.id),
+              ),
             )
           else if (custom)
             const GlyphIcon(AppGlyphs.chevronForward),
@@ -850,9 +846,7 @@ class _ProfileSwitchPanelState extends State<_ProfileSwitchPanel> {
                                       Expanded(
                                         child: Text(
                                           l10n.switchProfile,
-                                          style: BusinessText.cardTitle(
-                                            context,
-                                          ),
+                                          style: TjText.title2(context),
                                         ),
                                       ),
                                       IconButton(
@@ -901,15 +895,18 @@ class _ProfileSwitchPanelState extends State<_ProfileSwitchPanel> {
                                         ),
                                         trailing: Row(
                                           mainAxisSize: MainAxisSize.min,
-                                          spacing: 8,
+                                          spacing: TjSpace.xs,
                                           children: [
                                             if (expired)
-                                              DashboardChip(
+                                              TjChip(
                                                 label: l10n.expiredStatus,
-                                                tone: DashboardChipTone.warn,
+                                                tone: TjChipTone.warn,
                                               ),
                                             if (isCurrent)
-                                              Text(l10n.currentProfileLabel),
+                                              Text(
+                                                l10n.currentProfileLabel,
+                                                style: TjText.footnote(context),
+                                              ),
                                           ],
                                         ),
                                         onTap: isCurrent
@@ -938,45 +935,47 @@ class _ProfileSwitchPanelState extends State<_ProfileSwitchPanel> {
                                     children: [
                                       Text(
                                         l10n.profileSwitchNote,
-                                        style: BusinessText.metaLabel(context)
-                                            .copyWith(
-                                              color: context
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
+                                        style: TjText.footnote(context),
                                       ),
-                                      const SizedBox(height: 16),
+                                      const SizedBox(height: TjSpace.md),
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.end,
                                         children: [
-                                          BusinessSecondaryButton(
-                                            label: l10n.cancel,
+                                          SizedBox(
                                             width: 84,
-                                            onPressed: Navigator.of(
-                                              context,
-                                            ).pop,
+                                            child: TjButton.secondary(
+                                              label: l10n.cancel,
+                                              onPressed: Navigator.of(
+                                                context,
+                                              ).pop,
+                                            ),
                                           ),
-                                          const SizedBox(width: 8),
-                                          BusinessPrimaryButton(
-                                            label: l10n.switchProfileShort,
+                                          const SizedBox(width: TjSpace.xs),
+                                          SizedBox(
                                             width: 84,
-                                            onPressed:
-                                                selectedId == null ||
-                                                    selectedId ==
-                                                        widget.currentProfileId
-                                                ? null
-                                                : () {
-                                                    widget.onConfirm(
-                                                      selectedId!,
-                                                    );
-                                                    dialogs.showBanner(
-                                                      l10n.applied,
-                                                      level:
-                                                          BannerLevel.success,
-                                                    );
-                                                    Navigator.of(context).pop();
-                                                  },
+                                            child: TjButton.primary(
+                                              label: l10n.switchProfileShort,
+                                              onPressed:
+                                                  selectedId == null ||
+                                                      selectedId ==
+                                                          widget
+                                                              .currentProfileId
+                                                  ? null
+                                                  : () {
+                                                      widget.onConfirm(
+                                                        selectedId!,
+                                                      );
+                                                      dialogs.showBanner(
+                                                        l10n.applied,
+                                                        level:
+                                                            BannerLevel.success,
+                                                      );
+                                                      Navigator.of(
+                                                        context,
+                                                      ).pop();
+                                                    },
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -1039,18 +1038,16 @@ class _BusinessImportHintCard extends StatelessWidget {
     final hint = l10n.zzProfileImportHint(scheme);
     final schemeStart = hint.indexOf(scheme);
     final schemeEnd = schemeStart + scheme.length;
-    final textStyle = BusinessText.actionLabel(
-      context,
-    ).copyWith(color: colorScheme.onSurfaceVariant);
+    final textStyle = TjText.footnote(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        shape: AppShape.all(BusinessPalette.cardRadius),
+        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        shape: TjRadius.cardShape,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: _businessSubscriptionContentInset(context, mobile: false),
-          vertical: 16,
+          vertical: TjSpace.md,
         ),
         child: Text.rich(
           TextSpan(
@@ -1092,26 +1089,26 @@ class _MobileSubscriptionMetric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: BusinessText.metaLabel(context)),
+        Text(label, style: TjText.caption(context)),
         const SizedBox(height: 2),
         Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: value,
-                style: BusinessText.mobileSubscriptionMetric(context),
+                style: TjText.number(TjText.title1(context)),
               ),
               if (unit.isNotEmpty)
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
+                    padding: const EdgeInsets.only(left: TjSpace.xxs),
                     child: Text(
                       unit,
                       style: largeUnit
-                          ? BusinessText.mobileSubscriptionLargeUnit(context)
-                          : BusinessText.mobileSubscriptionUnit(context),
+                          ? TjText.title1(context)
+                          : TjText.footnote(context),
                     ),
                   ),
                 ),
@@ -1123,7 +1120,7 @@ class _MobileSubscriptionMetric extends StatelessWidget {
             footnote!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: BusinessText.metaLabel(
+            style: TjText.caption(
               context,
             ).copyWith(color: colorScheme.onSurfaceVariant),
           ),
@@ -1144,7 +1141,7 @@ class _SubscriptionProgress extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: context.colorScheme.surfaceContainerHigh,
+          color: SurfaceLevel.inset.colorOf(context.colorScheme),
           shape: AppShape.full,
         ),
         child: Align(
@@ -1172,24 +1169,12 @@ class _MobileImportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      style: ButtonStyle.from(
-        backgroundColor: BusinessPalette.deep,
-        foregroundColor: Colors.white,
-        shape: AppShape.full,
-        fixedSize: Size(_scaledControlWidth(context, 92), 34),
-        minimumSize: Size(_scaledControlWidth(context, 92), 34),
-        maximumSize: Size(_scaledControlWidth(context, 92), 34),
-        padding: EdgeInsets.zero,
-        tapTargetSize: TapTargetSize.shrinkWrap,
-      ),
-      child: Text(
-        '＋ ${context.appLocalizations.import}',
-        style: BusinessText.actionLabel(
-          context,
-          emphasized: true,
-        ).copyWith(color: Colors.white),
+    return SizedBox(
+      width: _scaledControlWidth(context, 92),
+      child: TjButton.primary(
+        label: '＋ ${context.appLocalizations.import}',
+        size: TjButtonSize.small,
+        onPressed: onPressed,
       ),
     );
   }
@@ -1215,12 +1200,12 @@ class _MobileQuickImports extends StatelessWidget {
       (AppGlyphs.importFile, l10n.zzQuickLocalFile, onFile),
     ];
     return Row(
-      spacing: 8,
+      spacing: TjSpace.xs,
       children: [
         for (final item in items)
           Expanded(
             child: Card(
-              radius: BusinessPalette.buttonRadius,
+              radius: TjRadius.card,
               padding: EdgeInsets.zero,
               onPressed: item.$3,
               child: SizedBox(
@@ -1234,7 +1219,7 @@ class _MobileQuickImports extends StatelessWidget {
                       size: 20,
                       color: context.colorScheme.primary,
                     ),
-                    Text(item.$2, style: BusinessText.metaLabel(context)),
+                    Text(item.$2, style: TjText.caption(context)),
                   ],
                 ),
               ),
@@ -1298,17 +1283,13 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
       groupValue: currentProfileId,
       onChanged: (_) {},
     );
-    final colorScheme = context.colorScheme;
     return ContextMenuRegion(
       menuItems: isUpdating ? null : action._menuItems(context, ref),
       child: Card(
         key: MacOSStyle.of(context)
             ? const ValueKey('macos-subscription-primary-card')
             : null,
-        radius: MacOSMetrics.cardRadius(
-          context,
-          fallback: BusinessPalette.cardRadius,
-        ),
+        radius: TjRadius.card,
         padding: EdgeInsets.all(
           _businessSubscriptionContentInset(context, mobile: mobile),
         ),
@@ -1322,7 +1303,6 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                 usage: usage,
                 used: used,
                 isUpdating: isUpdating,
-                colorScheme: colorScheme,
                 ref: ref,
                 updateInterval: updateInterval,
                 serverHours: serverHours,
@@ -1357,7 +1337,6 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required int? serverHours,
   }) {
     final l10n = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final expire = info?.expireDate;
     final daysLeft = expire
         ?.difference(DateTime.now())
@@ -1395,7 +1374,7 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
               child: MarqueeText(
                 profile.realLabel,
                 scrollWhen: false,
-                style: BusinessText.mobileSubscriptionTitle(context),
+                style: TjText.title2(context),
               ),
             ),
             PopupAnchor(
@@ -1408,23 +1387,20 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: TjSpace.sm),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: TjSpace.xs,
+          runSpacing: TjSpace.xs,
           children: [
             if (info?.total case final total? when total > 0)
               _ProfileMetaChip(
                 label: '${total.traffic.value} ${total.traffic.unit}',
               ),
             if (isResidentialPolicyActive(profile))
-              DashboardChip(
-                label: l10n.residentialOutbound,
-                tone: DashboardChipTone.residential,
-              ),
+              TjChip(label: l10n.residentialOutbound, tone: TjChipTone.brand),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: TjSpace.lg),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1455,63 +1431,49 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
           ],
         ),
         if (usage != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: TjSpace.sm),
           _SubscriptionProgress(value: usage, height: 6),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: TjSpace.sm),
         Row(
           children: [
             LastUpdateTimeText(
               lastUpdateDate: profile.lastUpdateDate,
               compact: true,
-              style: BusinessText.metaLabel(
-                context,
-              ).copyWith(color: colorScheme.onSurfaceVariant),
+              style: TjText.caption(context),
             ),
-            Text(
-              ' · ',
-              style: BusinessText.metaLabel(
-                context,
-              ).copyWith(color: colorScheme.onSurfaceVariant),
-            ),
+            Text(' · ', style: TjText.caption(context)),
             Flexible(
               child: Text(
                 intervalLabel ?? l10n.autoUpdate,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: BusinessText.metaLabel(
-                  context,
-                ).copyWith(color: colorScheme.onSurfaceVariant),
+                style: TjText.caption(context),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final buttonWidth = (constraints.maxWidth - 8) / 2;
-            return Row(
-              spacing: 8,
-              children: [
-                BusinessSecondaryButton(
-                  label: l10n.immediateUpdate,
-                  width: buttonWidth,
-                  height: 44,
-                  onPressed: isUpdating
-                      ? null
-                      : () => action.updateProfile(ref),
+        const SizedBox(height: TjSpace.md),
+        Row(
+          spacing: TjSpace.xs,
+          children: [
+            Expanded(
+              child: TjButton.secondary(
+                label: l10n.immediateUpdate,
+                size: TjButtonSize.small,
+                onPressed: isUpdating ? null : () => action.updateProfile(ref),
+              ),
+            ),
+            Expanded(
+              child: TjButton.primary(
+                label: l10n.zzRenewUpgradeShort,
+                size: TjButtonSize.small,
+                onPressed: () => dialogs.openUrl(
+                  ref.read(remoteSupportLinksProvider).renewUrl,
                 ),
-                BusinessPrimaryButton(
-                  label: l10n.zzRenewUpgradeShort,
-                  width: buttonWidth,
-                  height: 44,
-                  onPressed: () => dialogs.openUrl(
-                    ref.read(remoteSupportLinksProvider).renewUrl,
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -1524,7 +1486,6 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required double? usage,
     required int? used,
     required bool isUpdating,
-    required ColorScheme colorScheme,
     required WidgetRef ref,
     required Duration updateInterval,
     required int? serverHours,
@@ -1564,44 +1525,26 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                           ? FlexFit.tight
                           : FlexFit.loose,
                       child: SizedBox(
-                        height: BusinessText.subscriptionTitle(context).height,
+                        height: TjText.title2(context).height,
                         child: MarqueeText(
                           profile.realLabel,
                           scrollWhen: true,
                           hoverToScroll: true,
-                          style: BusinessText.subscriptionTitle(context),
+                          style: TjText.title2(context),
                         ),
                       ),
                     ),
-                    DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: BusinessPalette.connectedContainerFor(
-                          colorScheme.brightness,
-                        ),
-                        shape: AppShape.full,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        child: Text(
-                          l10n.inUse,
-                          style: BusinessText.heroStatus(context).copyWith(
-                            color: BusinessPalette.connectedForegroundFor(
-                              colorScheme.brightness,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    TjChip(label: l10n.inUse, tone: TjChipTone.ok),
                     if (MacOSStyle.of(context)) ...[
-                      BusinessPrimaryButton(
-                        label: l10n.immediateUpdate,
+                      SizedBox(
                         width: 120,
-                        onPressed: isUpdating
-                            ? null
-                            : () => action.updateProfile(ref),
+                        child: TjButton.secondary(
+                          label: l10n.immediateUpdate,
+                          size: TjButtonSize.small,
+                          onPressed: isUpdating
+                              ? null
+                              : () => action.updateProfile(ref),
+                        ),
                       ),
                       PopupAnchor(
                         targetBuilder: (open) => IconButton(
@@ -1631,25 +1574,22 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                     maskedUrl,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .toJetBrainsMono
-                        .copyWith(color: colorScheme.onSurfaceVariant),
+                    style: TjText.footnote(context).toJetBrainsMono,
                   ),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: TjSpace.sm),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: TjSpace.xs,
+                  runSpacing: TjSpace.xs,
                   children: [
                     if (info?.total case final total? when total > 0)
                       _ProfileMetaChip(
                         label: '${total.traffic.value} ${total.traffic.unit}',
                       ),
                     if (isResidentialPolicyActive(profile))
-                      DashboardChip(
+                      TjChip(
                         label: l10n.residentialOutbound,
-                        tone: DashboardChipTone.residential,
+                        tone: TjChipTone.brand,
                       ),
                   ],
                 ),
@@ -1677,9 +1617,7 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                         value: info == null
                             ? '—'
                             : expire?.show ?? l10n.infiniteTime,
-                        valueStyle: BusinessText.subscriptionSecondaryValue(
-                          context,
-                        ),
+                        valueStyle: TjText.bodyStrong(context),
                         footnote: expire == null
                             ? null
                             : l10n.profileDaysLeft(
@@ -1698,17 +1636,13 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                         children: [
                           Text(
                             l10n.lastUpdated,
-                            style: AppTextStyle.footnote
-                                .of(context)
-                                .copyWith(color: colorScheme.onSurfaceVariant),
+                            style: TjText.caption(context),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: TjSpace.xxs),
                           SizedBox(
                             key: const ValueKey('subscription-update-slot'),
                             width: 88,
-                            height: BusinessText.subscriptionSecondaryValue(
-                              context,
-                            ).height,
+                            height: TjText.bodyStrong(context).height,
                             child: AnimatedSwitcher(
                               duration: context.motionDuration(commonDuration),
                               layoutBuilder: (current, previous) => Stack(
@@ -1723,23 +1657,13 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                                   : LastUpdateTimeText(
                                       key: const ValueKey('lastUpdate'),
                                       lastUpdateDate: profile.lastUpdateDate,
-                                      style:
-                                          BusinessText.subscriptionSecondaryValue(
-                                            context,
-                                          ),
+                                      style: TjText.bodyStrong(context),
                                       compact: true,
                                     ),
                             ),
                           ),
                           if (intervalLabel != null)
-                            Text(
-                              intervalLabel,
-                              style: AppTextStyle.footnote
-                                  .of(context)
-                                  .copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                            ),
+                            Text(intervalLabel, style: TjText.caption(context)),
                         ],
                       ),
                     ),
@@ -1758,31 +1682,42 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
+                spacing: TjSpace.xs,
                 children: [
-                  BusinessPrimaryButton(
-                    label: l10n.renewUpgrade,
+                  SizedBox(
                     width: 200,
-                    onPressed: () => dialogs.openUrl(
-                      ref.read(remoteSupportLinksProvider).renewUrl,
+                    child: TjButton.primary(
+                      label: l10n.renewUpgrade,
+                      onPressed: () => dialogs.openUrl(
+                        ref.read(remoteSupportLinksProvider).renewUrl,
+                      ),
                     ),
                   ),
-                  BusinessSecondaryButton(
-                    label: l10n.immediateUpdate,
+                  SizedBox(
                     width: 200,
-                    onPressed: isUpdating
-                        ? null
-                        : () => action.updateProfile(ref),
+                    child: TjButton.secondary(
+                      label: l10n.immediateUpdate,
+                      size: TjButtonSize.small,
+                      onPressed: isUpdating
+                          ? null
+                          : () => action.updateProfile(ref),
+                    ),
                   ),
-                  BusinessSecondaryButton(
-                    label: l10n.copySubscriptionLink,
+                  SizedBox(
                     width: 200,
-                    onPressed: () => action._handleCopyLink(context),
+                    child: TjButton.plain(
+                      label: l10n.copySubscriptionLink,
+                      size: TjButtonSize.small,
+                      onPressed: () => action._handleCopyLink(context),
+                    ),
                   ),
-                  BusinessSecondaryButton(
-                    label: l10n.edit,
+                  SizedBox(
                     width: 200,
-                    onPressed: () => action._handleEdit(context),
+                    child: TjButton.plain(
+                      label: l10n.edit,
+                      size: TjButtonSize.small,
+                      onPressed: () => action._handleEdit(context),
+                    ),
                   ),
                 ],
               ),
@@ -1814,37 +1749,30 @@ class _ProfileMetric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyle.footnote
-              .of(context)
-              .copyWith(color: context.colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 4),
+        Text(label, style: TjText.caption(context)),
+        const SizedBox(height: TjSpace.xxs),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: valueStyle ?? BusinessText.subscriptionMetric(context),
+          style: valueStyle ?? TjText.title2(context),
         ),
         if (footnote != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: TjSpace.xxs),
           Text(
             footnote!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.footnote
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
+            style: TjText.caption(context),
           ),
         ],
         if (progress case final value?) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: TjSpace.xs),
           SizedBox(
             height: 8,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: context.colorScheme.surfaceContainerHigh,
+                color: SurfaceLevel.inset.colorOf(context.colorScheme),
                 shape: AppShape.full,
               ),
               child: Align(
@@ -1875,7 +1803,7 @@ class _ProfileMetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DashboardChip(label: label, tone: DashboardChipTone.idle);
+    return TjChip(label: label);
   }
 }
 
@@ -2126,7 +2054,7 @@ class ProfileItem extends ConsumerWidget {
         enterActionsOnRight: true,
         radius: MacOSMetrics.cardRadius(
           context,
-          fallback: businessCompact ? BusinessPalette.cardRadius : AppCorner.xl,
+          fallback: businessCompact ? TjRadius.card : AppCorner.xl,
         ),
         isSelected: isSelected,
         onPressed: () {
@@ -2278,30 +2206,28 @@ class _ReorderableProfilesSheetState
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: BusinessPalette.customEditorCardFor(
-                context.colorScheme.brightness,
-              ),
-              shape: AppShape.all(BusinessPalette.cardRadius),
+              color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+              shape: TjRadius.cardShape,
             ),
             child: SizedBox(
               height: 56,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Row(
-                  spacing: 12,
+                  spacing: TjSpace.sm,
                   children: [
                     SortHandle(index: index),
                     DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: context.colorScheme.primaryContainer,
-                        shape: AppShape.all(AppCorner.sm),
+                        color: SurfaceLevel.inset.colorOf(context.colorScheme),
+                        shape: AppShape.all(TjRadius.chip),
                       ),
                       child: SizedBox.square(
                         dimension: 32,
                         child: Center(
                           child: GlyphIcon(
                             glyph,
-                            color: context.colorScheme.onPrimaryContainer,
+                            color: context.colorScheme.onSurfaceVariant,
                             size: 16,
                           ),
                         ),
@@ -2316,40 +2242,13 @@ class _ReorderableProfilesSheetState
                             profile.realLabel,
                             scrollWhen: !mobile,
                             hoverToScroll: !mobile,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.bodyStrong(context),
                           ),
-                          Text(
-                            subtitle,
-                            style: BusinessText.metaLabel(context).copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                          Text(subtitle, style: TjText.caption(context)),
                         ],
                       ),
                     ),
-                    if (isCurrent)
-                      DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: BusinessPalette.connectedContainerFor(
-                            context.colorScheme.brightness,
-                          ),
-                          shape: AppShape.full,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          child: Text(
-                            l.inUse,
-                            style: BusinessText.metaLabel(context).copyWith(
-                              color: BusinessPalette.connectedForegroundFor(
-                                context.colorScheme.brightness,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    if (isCurrent) TjChip(label: l.inUse, tone: TjChipTone.ok),
                   ],
                 ),
               ),
@@ -2393,9 +2292,7 @@ class _ReorderableProfilesSheetState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   appLocalizations.businessProfilesSortDescription,
-                  style: BusinessText.metaLabel(
-                    context,
-                  ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                  style: TjText.footnote(context),
                 ),
               ),
             ),
@@ -2429,10 +2326,12 @@ class _ReorderableProfilesSheetState
               ),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: BusinessPrimaryButton(
-                  label: appLocalizations.done,
+                child: SizedBox(
                   width: 100,
-                  onPressed: _handleSave,
+                  child: TjButton.primary(
+                    label: appLocalizations.done,
+                    onPressed: _handleSave,
+                  ),
                 ),
               ),
             ),

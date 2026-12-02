@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/list_item.dart';
+import 'package:fl_clash/ui/tj/tj.dart' show TjButton;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -12,8 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/press_surface.dart' show PressSurface;
 import 'package:prism_ui/prism_ui.dart' show AppBar, AppShape, Card, ThemeData;
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 
 import '../helpers/host_scaffold.dart';
@@ -111,16 +110,16 @@ _subscriptionContentGeometry(WidgetTester tester, {required bool macOS}) {
       ? find.descendant(of: primaryCard, matching: find.byTooltip(l10n.more))
       : find.ancestor(
           of: find.text(l10n.edit),
-          matching: find.byType(BusinessSecondaryButton),
+          matching: find.byType(TjButton),
         );
   final otherTail = macOS
       ? find.ancestor(
           of: find.text(l10n.switchProfileShort),
-          matching: find.byType(BusinessSecondaryButton),
+          matching: find.byType(TjButton),
         )
       : find.ancestor(
           of: find.text(l10n.sort),
-          matching: find.byType(BusinessSecondaryButton),
+          matching: find.byType(TjButton),
         );
   final primaryRect = tester.getRect(primaryCard);
   final otherRect = tester.getRect(otherCard);
@@ -152,7 +151,7 @@ void main() {
     final backupId = profiles.last.id;
     final otherSwitch = find.ancestor(
       of: find.text(l10n.switchProfileShort),
-      matching: find.byType(BusinessSecondaryButton),
+      matching: find.byType(TjButton),
     );
     await tester.tap(otherSwitch.first);
     await tester.pumpAndSettle();
@@ -177,7 +176,7 @@ void main() {
       final currentId = globalState.container.read(currentProfileIdProvider);
       final switchButton = find.ancestor(
         of: find.text(l10n.switchProfileShort),
-        matching: find.byType(BusinessSecondaryButton),
+        matching: find.byType(TjButton),
       );
       await tester.tap(switchButton.first);
       await tester.pumpAndSettle();
