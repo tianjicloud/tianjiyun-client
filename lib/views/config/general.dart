@@ -6,10 +6,9 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/theme_choices.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -380,9 +379,11 @@ class GeneralView extends ConsumerWidget {
       ),
       children: [
         if (!advancedOnly) ...[
-          BusinessSettingsCard(
+          TjSection(
+            first: true,
+            gutter: 0,
             title: l10n.businessSettingsStartupWindow,
-            items: [
+            children: [
               if (system.isDesktop)
                 ListItem.toggle(
                   title: Text(l10n.businessAutoLaunchTitle),
@@ -460,23 +461,21 @@ class GeneralView extends ConsumerWidget {
               ),
             ],
           ),
-          SizedBox(height: MacOSMetrics.cardGap(context, fallback: 0)),
-          if (!MacOSStyle.of(context)) ...[
-            const SizedBox(height: 14),
-            BusinessSettingsCard(
+          if (!MacOSStyle.of(context))
+            TjSection(
+              gutter: 0,
               title: l10n.businessSettingsAppearance,
-              items: [
+              children: [
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 7),
                   child: BusinessThemeChoices(),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-          ],
-          BusinessSettingsCard(
+          TjSection(
+            gutter: 0,
             title: l10n.update,
-            items: [
+            children: [
               const _SubscriptionUpdateDurationItem(),
               ListItem.toggle(
                 title: Text(l10n.backgroundResidentialCheck),
@@ -493,25 +492,12 @@ class GeneralView extends ConsumerWidget {
                           state.copyWith(backgroundResidentialCheck: value),
                     ),
               ),
-              ListItem(
-                title: Text.rich(
-                  TextSpan(
-                    text: '${l10n.businessClientVersion} ',
-                    children: [
-                      TextSpan(
-                        text: _clientVersion(),
-                        style: AppTextStyle.custom(
-                          context,
-                          size: 14,
-                          leading: 20,
-                        ).toJetBrainsMono,
-                      ),
-                    ],
-                  ),
-                ),
-                subtitle: Text(l10n.businessClientVersionDesc),
-                trailing: _BusinessSecondaryButton(
+              TjRow(
+                title: '${l10n.businessClientVersion} ${_clientVersion()}',
+                subtitle: l10n.businessClientVersionDesc,
+                trailing: TjButton.secondary(
                   label: l10n.checkUpdate,
+                  size: TjButtonSize.small,
                   onPressed: () => _checkForUpdate(context, ref),
                 ),
               ),
@@ -523,12 +509,12 @@ class GeneralView extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
         ],
         if (!hideAdvanced || advancedOnly)
-          BusinessSettingsCard(
+          TjSection(
+            gutter: 0,
             title: l10n.advancedConfig,
-            items: [
+            children: [
               if (system.isDesktop)
                 _toggle(
                   title: (l) => l.silentLaunch,
@@ -666,61 +652,6 @@ class _SubscriptionUpdateDurationItem extends ConsumerWidget {
               (state) => state.copyWith(autoUpdateDuration: value),
             );
       },
-    );
-  }
-}
-
-class _BusinessSecondaryButton extends StatelessWidget {
-  const _BusinessSecondaryButton({
-    required this.label,
-    required this.onPressed,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = context.colorScheme.brightness == Brightness.dark;
-    return FocusRing(
-      shape: AppShape.full,
-      child: PressRegion(
-        onTap: onPressed,
-        shape: AppShape.full,
-        overlay: PressRegion.hoverOverlay,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: dark
-                  ? [
-                      BusinessPalette.secondaryButtonDarkTop,
-                      BusinessPalette.secondaryButtonDarkBottom,
-                    ]
-                  : [
-                      BusinessPalette.secondaryButtonTop,
-                      BusinessPalette.secondaryButtonBottom,
-                    ],
-            ),
-            shape: RoundedSuperellipseBorder(
-              side: BorderSide(
-                color: dark
-                    ? BusinessPalette.secondaryButtonDarkStroke
-                    : BusinessPalette.secondaryButtonStroke,
-              ),
-              borderRadius: AppRadius.full,
-            ),
-          ),
-          child: SizedBox(
-            width: 86,
-            height: 34,
-            child: Center(
-              child: Text(label, style: BusinessText.actionLabel(context)),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

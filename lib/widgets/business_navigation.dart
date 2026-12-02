@@ -10,6 +10,7 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:flutter/widgets.dart';
@@ -305,16 +306,14 @@ class _BusinessSidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = context.colorScheme.brightness == Brightness.dark;
     final macOS = MacOSStyle.of(context);
-    final rowShape = AppShape.all(
-      MacOSMetrics.cardRadius(context, fallback: 10),
-    );
+    final rowShape = TjRadius.highlightShape;
     final foreground = selected
         ? (dark
               ? BusinessPalette.sidebarDarkSelected
               : context.colorScheme.onSurface)
         : (dark
               ? BusinessPalette.sidebarDarkSecondary
-              : BusinessPalette.sidebarSecondary);
+              : context.colorScheme.onSurfaceVariant);
     return Padding(
       padding: EdgeInsets.only(bottom: macOS ? 2 : 4),
       child: Semantics(
@@ -352,9 +351,7 @@ class _BusinessSidebarItem extends StatelessWidget {
                                     ? BusinessPalette.sidebarDarkBackground
                                     : BusinessPalette.sidebarSelection
                               : Colors.transparent,
-                          shape: RoundedSuperellipseBorder(
-                            borderRadius: rowShape.borderRadius,
-                          ),
+                          shape: rowShape,
                           shadows: selected && !dark && !macOS
                               ? const [
                                   BoxShadow(
@@ -487,7 +484,7 @@ class _SubscriptionSummary extends StatelessWidget {
                   style: BusinessText.sidebarAccount(context).copyWith(
                     color: dark
                         ? BusinessPalette.sidebarDarkSelected
-                        : BusinessPalette.deep,
+                        : context.colorScheme.onSurface,
                   ),
                 ),
                 MarqueeText(
@@ -497,7 +494,7 @@ class _SubscriptionSummary extends StatelessWidget {
                   style: BusinessText.sidebarAccountSub(context).copyWith(
                     color: dark
                         ? BusinessPalette.sidebarDarkSecondary
-                        : BusinessPalette.secondary,
+                        : context.colorScheme.onSurfaceVariant,
                   ),
                   scrollWhen: !mobile,
                   hoverToScroll: !mobile,
@@ -600,7 +597,7 @@ class _BusinessDockItem extends StatelessWidget {
     final color = selected
         ? (dark
               ? BusinessPalette.sidebarDarkSelectedAccent
-              : context.colorScheme.onSurface)
+              : context.colorScheme.primary)
         : (dark
               ? BusinessPalette.sidebarDarkMuted
               : context.colorScheme.onSurfaceVariant);

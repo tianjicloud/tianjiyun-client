@@ -7,9 +7,10 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, DashboardSwitch;
+    show DashboardSwitch;
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -772,10 +773,8 @@ class _BusinessProxyRestartBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          BusinessPrimaryButton(
+          TjButton.primary(
             label: context.appLocalizations.businessProxyReconnect,
-            width: 112,
-            height: 42,
             onPressed: onReconnect,
           ),
         ],

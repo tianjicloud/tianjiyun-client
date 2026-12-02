@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -388,11 +388,16 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
         bottom: context.bottomInset + 20,
       ),
       children: [
-        BusinessSettingsCard(title: l10n.onDemand, items: [_onDemandToggle()]),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
+          first: true,
+          gutter: 0,
+          title: l10n.onDemand,
+          children: [_onDemandToggle()],
+        ),
+        TjSection(
+          gutter: 0,
           title: l10n.excludeSsids,
-          items: [
+          children: [
             if (ssids.isEmpty)
               ListItem(
                 title: Text(l10n.businessOnDemandEmpty),
@@ -414,16 +419,15 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
             ),
           ],
         ),
-        if (_needsLocationPermission || _isAndroid) ...[
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
+        if (_needsLocationPermission || _isAndroid)
+          TjSection(
+            gutter: 0,
             title: l10n.other,
-            items: [
+            children: [
               if (_isAndroid) _buildBatteryOptimizationItem(),
               if (_needsLocationPermission) _buildLocationPermissionItem(),
             ],
           ),
-        ],
       ],
     );
   }

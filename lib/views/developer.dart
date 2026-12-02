@@ -7,11 +7,9 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/config/general.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,16 +117,17 @@ class DeveloperView extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 14),
           child: Text(
             l10n.businessDeveloperOptionsTitle,
-            style: BusinessText.pageTitle(context),
+            style: TjText.title1(context),
           ),
         ),
         BusinessWarningBanner(
           message: l10n.businessDeveloperOptionsDescription,
         ),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
+          first: true,
+          gutter: 0,
           title: l10n.logLevel,
-          items: [
+          children: [
             const LogLevelItem(),
             ConfigToggleItem(
               title: (l) => l.logcat,
@@ -139,10 +138,10 @@ class DeveloperView extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
+          gutter: 0,
           title: l10n.externalController,
-          items: [
+          children: [
             ConfigToggleItem(
               title: (l) => l.externalController,
               selector: patchClashConfigProvider.select(
@@ -164,10 +163,10 @@ class DeveloperView extends ConsumerWidget {
             if (externalController) const ExternalControllerSecretItem(),
           ],
         ),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
+          gutter: 0,
           title: l10n.developerMode,
-          items: [
+          children: [
             ListItem.toggle(
               title: Text(l10n.developerMode),
               value: ref.watch(
@@ -205,9 +204,9 @@ class DeveloperView extends ConsumerWidget {
             if (selfUpdateSuffix != null)
               ListItem(
                 title: Text(l10n.updateDownloadTest),
-                trailing: BusinessSecondaryButton(
+                trailing: TjButton.secondary(
                   label: l10n.updateDownloadTest,
-                  width: 64,
+                  size: TjButtonSize.small,
                   onPressed: ref.read(loadingProvider(LoadingTag.checkUpdate))
                       ? null
                       : () => unawaited(
@@ -219,17 +218,16 @@ class DeveloperView extends ConsumerWidget {
               ),
           ],
         ),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
+        TjSection(
+          gutter: 0,
           title: l10n.clearData,
-          items: [
+          children: [
             if (globalState.canCrashCore)
               ListItem(
                 title: Text(l10n.crashTest),
-                trailing: BusinessSecondaryButton(
+                trailing: TjButton.secondary(
                   label: l10n.crashTest,
-                  width: 64,
-                  labelColor: context.colorScheme.error,
+                  size: TjButtonSize.small,
                   onPressed: () async {
                     final result = await dialogs.showMessage(
                       message: TextSpan(text: l10n.confirmForceCrashCore),
@@ -243,10 +241,9 @@ class DeveloperView extends ConsumerWidget {
               ),
             ListItem(
               title: Text(l10n.clearData),
-              trailing: BusinessSecondaryButton(
+              trailing: TjButton.secondary(
                 label: l10n.clearData,
-                width: 84,
-                labelColor: context.colorScheme.error,
+                size: TjButtonSize.small,
                 onPressed: () async {
                   final result = await dialogs.showMessage(
                     message: TextSpan(text: l10n.confirmClearAllData),
@@ -261,10 +258,9 @@ class DeveloperView extends ConsumerWidget {
             ),
             ListItem(
               title: Text(l10n.pruneCache),
-              trailing: BusinessSecondaryButton(
+              trailing: TjButton.secondary(
                 label: l10n.pruneCache,
-                width: 72,
-                labelColor: context.colorScheme.error,
+                size: TjButtonSize.small,
                 onPressed: () =>
                     ref.read(storeActionProvider.notifier).shakingStore(),
               ),

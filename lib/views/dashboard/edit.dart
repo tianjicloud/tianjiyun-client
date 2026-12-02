@@ -7,10 +7,11 @@ import 'package:fl_clash/models/config.dart'
     show defaultBusinessDashboardCards, platformDefaultDashboardWidgets;
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_widget_registry.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton, DashboardSwitch;
+    show DashboardSwitch;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -57,7 +58,7 @@ class BusinessDashboardEditor extends ConsumerWidget {
       children: [
         Text(
           strings.businessDashboardEditorHint,
-          style: BusinessText.metaLabel(context),
+          style: TjText.footnote(context),
         ),
         _BusinessFixedRow(
           title: strings.status,
@@ -102,7 +103,7 @@ class BusinessDashboardEditor extends ConsumerWidget {
       children: [
         Text(
           strings.dashboardAddableSection,
-          style: BusinessText.cardTitle(context),
+          style: TjText.bodyStrong(context),
         ),
         for (final card in addable)
           _BusinessEditableCardRow(
@@ -143,9 +144,8 @@ class BusinessDashboardEditor extends ConsumerWidget {
             if (!MacOSStyle.of(context))
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: BusinessSecondaryButton(
+                child: TjButton.secondary(
                   label: strings.reset,
-                  width: 132,
                   onPressed: () => _save(ref, defaultBusinessDashboardCards),
                 ),
               ),
@@ -170,10 +170,8 @@ class _BusinessFixedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
-      color: MacOSStyle.of(context)
-          ? context.colorScheme.surface
-          : context.colorScheme.surfaceContainerLow,
-      shape: AppShape.all(BusinessPalette.cardRadius),
+      color: SurfaceLevel.card.colorOf(context.colorScheme),
+      shape: TjRadius.cardShape,
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -185,13 +183,8 @@ class _BusinessFixedRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: BusinessText.cardTitle(context)),
-                Text(
-                  description,
-                  style: BusinessText.metaLabel(
-                    context,
-                  ).copyWith(color: context.colorScheme.onSurfaceVariant),
-                ),
+                Text(title, style: TjText.bodyStrong(context)),
+                Text(description, style: TjText.footnote(context)),
               ],
             ),
           ),
@@ -205,7 +198,7 @@ class _BusinessFixedRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 child: Text(
                   context.appLocalizations.docked,
-                  style: BusinessText.metaLabel(context),
+                  style: TjText.caption(context),
                 ),
               ),
             )
@@ -238,8 +231,8 @@ class _BusinessEditableCardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
-      color: context.colorScheme.surface,
-      shape: AppShape.all(BusinessPalette.cardRadius),
+      color: SurfaceLevel.card.colorOf(context.colorScheme),
+      shape: TjRadius.cardShape,
     ),
     child: Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
@@ -251,17 +244,9 @@ class _BusinessEditableCardRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  card.label(context),
-                  style: BusinessText.cardTitle(context),
-                ),
+                Text(card.label(context), style: TjText.bodyStrong(context)),
                 if (card.description(context) case final description?)
-                  Text(
-                    description,
-                    style: BusinessText.metaLabel(
-                      context,
-                    ).copyWith(color: context.colorScheme.onSurfaceVariant),
-                  ),
+                  Text(description, style: TjText.footnote(context)),
               ],
             ),
           ),
@@ -541,14 +526,12 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
                     mainAxisAlignment: MainAxisAlignment.end,
                     spacing: 10,
                     children: [
-                      BusinessSecondaryButton(
+                      TjButton.secondary(
                         label: appLocalizations.reset,
-                        width: 132,
                         onPressed: _restoreDefaults,
                       ),
-                      BusinessPrimaryButton(
+                      TjButton.primary(
                         label: appLocalizations.done,
-                        width: 92,
                         onPressed: widget.onDone,
                       ),
                     ],
@@ -580,8 +563,8 @@ class _BusinessDashboardRow extends StatelessWidget {
     final colorScheme = context.colorScheme;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: colorScheme.surface,
-        shape: AppShape.all(BusinessPalette.cardRadius),
+        color: SurfaceLevel.card.colorOf(colorScheme),
+        shape: TjRadius.cardShape,
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 14, 12),
@@ -593,17 +576,9 @@ class _BusinessDashboardRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    item.label(context),
-                    style: BusinessText.cardTitle(context),
-                  ),
+                  Text(item.label(context), style: TjText.bodyStrong(context)),
                   if (item.description(context) case final description?)
-                    Text(
-                      description,
-                      style: BusinessText.metaLabel(
-                        context,
-                      ).copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
+                    Text(description, style: TjText.footnote(context)),
                 ],
               ),
             ),
