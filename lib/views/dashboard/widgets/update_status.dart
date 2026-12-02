@@ -214,9 +214,10 @@ class _UpdateStatusCard extends ConsumerWidget {
                             child: SizedBox(
                               height: 6,
                               child: LinearProgressIndicator(
+                                // Indeterminate null blocks pumpAndSettle until total arrives.
                                 value: progress.total > 0
                                     ? progress.received / progress.total
-                                    : null,
+                                    : 0,
                                 minHeight: 6,
                                 backgroundColor: SurfaceLevel.inset.colorOf(
                                   scheme,
