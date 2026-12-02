@@ -510,7 +510,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                                 shape: AppShape.all(AppCorner.lg).copyWith(
                                   side: BorderSide(
                                     color: _source == source
-                                        ? BusinessPalette.blue
+                                        ? scheme.primary
                                         : scheme.outlineVariant,
                                     width: _source == source ? 2 : 0.5,
                                   ),

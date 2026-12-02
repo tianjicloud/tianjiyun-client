@@ -425,6 +425,14 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("À propos"),
+    "accentAmber": MessageLookupByLibrary.simpleMessage("Ambre"),
+    "accentCoral": MessageLookupByLibrary.simpleMessage("Corail"),
+    "accentForest": MessageLookupByLibrary.simpleMessage("Forêt"),
+    "accentGraphite": MessageLookupByLibrary.simpleMessage("Graphite"),
+    "accentSakura": MessageLookupByLibrary.simpleMessage("Sakura"),
+    "accentTeal": MessageLookupByLibrary.simpleMessage("Turquoise"),
+    "accentTianjiBlue": MessageLookupByLibrary.simpleMessage("Bleu Tianji"),
+    "accentViolet": MessageLookupByLibrary.simpleMessage("Violet"),
     "accessControl": MessageLookupByLibrary.simpleMessage("Contrôle d’accès"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "Seules les apps sélectionnées passent par le VPN",
@@ -909,6 +917,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage(
       "Utilisé ce mois-ci",
+    ),
+    "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
+      "Plus d\'options d\'apparence",
     ),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Ouvrir les autres options d’interface VPN.",
@@ -3213,6 +3224,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("Nettoyer le cache"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Clé publique"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Noir pur"),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
+      "S\'applique uniquement au thème sombre et économise l\'énergie sur les écrans OLED",
+    ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Mode noir pur"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Code QR"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(

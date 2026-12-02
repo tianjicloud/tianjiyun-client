@@ -251,6 +251,10 @@ void main() {
       hits: [RouteHit(host: 'example.com', proxy: 'Proxy', exit: 'Tokyo')],
       chains: ['Tokyo'],
     );
+    final scheme = seededColorScheme(
+      seedColor: const Color(0xFF0F9D8E),
+      brightness: Brightness.light,
+    );
 
     Future<Color> ringColor({
       required bool running,
@@ -261,6 +265,7 @@ void main() {
       await tester.pumpWidget(
         TestApp(
           locale: const Locale('en'),
+          theme: ThemeData(colorScheme: scheme),
           overrides: [
             profilesProvider.overrideWithValue(const [_profile]),
             isStartProvider.overrideWithValue(running),
@@ -363,7 +368,7 @@ void main() {
         route: freshRoute,
         verdict: SelectionVerdict.untouched,
       ),
-      BusinessPalette.blue,
+      scheme.primary,
     );
     expect(
       await ringColor(
@@ -1394,5 +1399,40 @@ void main() {
       expect(toggle.onTap, isNull);
       expect(tester.takeException(), isNull);
     });
+  });
+  testWidgets('the business start button paints the chosen accent', (
+    tester,
+  ) async {
+    final scheme = seededColorScheme(
+      seedColor: const Color(0xFF0F9D8E),
+      brightness: Brightness.light,
+    );
+    await tester.pumpWidget(
+      TestApp(
+        locale: const Locale('en'),
+        theme: ThemeData(colorScheme: scheme),
+        overrides: [
+          profilesProvider.overrideWithValue(const [_profile]),
+          suspendProvider.overrideWithValue(false),
+          outboundIpProbeProvider.overrideWithBuild(
+            (_, _) => const RoutedProbeState({
+              routedOutbound: ProbeEntry(
+                phase: ProbePhase.fresh,
+                value: IpInfo(ip: _ip, countryCode: 'GB'),
+              ),
+            }),
+          ),
+          ipQualityProvider.overrideWith((_, _) async => _residential),
+        ],
+        child: BusinessAppearance(child: _card()),
+      ),
+    );
+    await tester.pump();
+    final paint = tester.widget<CustomPaint>(
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is OrbitPainter,
+      ),
+    );
+    expect((paint.painter! as OrbitPainter).primary, scheme.primary);
   });
 }

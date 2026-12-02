@@ -1152,9 +1152,9 @@ class _SubscriptionProgress extends StatelessWidget {
           child: FractionallySizedBox(
             widthFactor: value.clamp(0, 1),
             heightFactor: 1,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: BusinessPalette.blue,
+                color: context.colorScheme.primary,
                 shape: AppShape.full,
               ),
             ),
@@ -1229,7 +1229,11 @@ class _MobileQuickImports extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 6,
                   children: [
-                    GlyphIcon(item.$1, size: 20, color: BusinessPalette.blue),
+                    GlyphIcon(
+                      item.$1,
+                      size: 20,
+                      color: context.colorScheme.primary,
+                    ),
                     Text(item.$2, style: BusinessText.metaLabel(context)),
                   ],
                 ),
@@ -1848,9 +1852,9 @@ class _ProfileMetric extends StatelessWidget {
                 child: FractionallySizedBox(
                   widthFactor: value,
                   heightFactor: 1,
-                  child: const DecoratedBox(
+                  child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: BusinessPalette.blue,
+                      color: context.colorScheme.primary,
                       shape: AppShape.full,
                     ),
                   ),

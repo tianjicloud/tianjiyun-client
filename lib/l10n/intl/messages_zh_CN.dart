@@ -362,6 +362,14 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("关于"),
+    "accentAmber": MessageLookupByLibrary.simpleMessage("琥珀"),
+    "accentCoral": MessageLookupByLibrary.simpleMessage("珊瑚"),
+    "accentForest": MessageLookupByLibrary.simpleMessage("森林"),
+    "accentGraphite": MessageLookupByLibrary.simpleMessage("石墨"),
+    "accentSakura": MessageLookupByLibrary.simpleMessage("樱粉"),
+    "accentTeal": MessageLookupByLibrary.simpleMessage("青碧"),
+    "accentTianjiBlue": MessageLookupByLibrary.simpleMessage("天机蓝"),
+    "accentViolet": MessageLookupByLibrary.simpleMessage("紫罗兰"),
     "accessControl": MessageLookupByLibrary.simpleMessage("访问控制"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "只允许选中应用进入VPN",
@@ -684,6 +692,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("本月流量"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("本月已用"),
+    "businessMoreAppearance": MessageLookupByLibrary.simpleMessage("更多外观选项"),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
       "打开其余虚拟网卡接口选项。",
     ),
@@ -2294,6 +2303,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("修剪缓存"),
     "publicKey": MessageLookupByLibrary.simpleMessage("公钥"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("纯黑"),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage("仅深色模式生效，OLED 屏幕更省电"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("纯黑模式"),
     "qrcode": MessageLookupByLibrary.simpleMessage("二维码"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage("扫描二维码获取配置文件"),

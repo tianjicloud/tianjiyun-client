@@ -321,9 +321,7 @@ class _MetricBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = BusinessTheme.of(context)
-        ? BusinessPalette.blue
-        : context.colorScheme.primary;
+    final primary = context.colorScheme.primary;
     return Container(
       height: 7,
       decoration: ShapeDecoration(

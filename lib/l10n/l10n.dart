@@ -12693,6 +12693,71 @@ class AppLocalizations {
     );
   }
 
+  /// `Tianji blue`
+  String get accentTianjiBlue {
+    return Intl.message(
+      'Tianji blue',
+      name: 'accentTianjiBlue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Teal`
+  String get accentTeal {
+    return Intl.message('Teal', name: 'accentTeal', desc: '', args: []);
+  }
+
+  /// `Violet`
+  String get accentViolet {
+    return Intl.message('Violet', name: 'accentViolet', desc: '', args: []);
+  }
+
+  /// `Coral`
+  String get accentCoral {
+    return Intl.message('Coral', name: 'accentCoral', desc: '', args: []);
+  }
+
+  /// `Amber`
+  String get accentAmber {
+    return Intl.message('Amber', name: 'accentAmber', desc: '', args: []);
+  }
+
+  /// `Graphite`
+  String get accentGraphite {
+    return Intl.message('Graphite', name: 'accentGraphite', desc: '', args: []);
+  }
+
+  /// `Sakura`
+  String get accentSakura {
+    return Intl.message('Sakura', name: 'accentSakura', desc: '', args: []);
+  }
+
+  /// `Forest`
+  String get accentForest {
+    return Intl.message('Forest', name: 'accentForest', desc: '', args: []);
+  }
+
+  /// `More appearance options`
+  String get businessMoreAppearance {
+    return Intl.message(
+      'More appearance options',
+      name: 'businessMoreAppearance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only affects dark mode; saves power on OLED screens`
+  String get pureBlackDesc {
+    return Intl.message(
+      'Only affects dark mode; saves power on OLED screens',
+      name: 'pureBlackDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Proxy card density`
   String get businessProxyCardDensity {
     return Intl.message(

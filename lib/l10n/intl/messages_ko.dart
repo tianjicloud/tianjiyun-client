@@ -374,6 +374,14 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("정보"),
+    "accentAmber": MessageLookupByLibrary.simpleMessage("앰버"),
+    "accentCoral": MessageLookupByLibrary.simpleMessage("코랄"),
+    "accentForest": MessageLookupByLibrary.simpleMessage("포레스트"),
+    "accentGraphite": MessageLookupByLibrary.simpleMessage("그래파이트"),
+    "accentSakura": MessageLookupByLibrary.simpleMessage("사쿠라"),
+    "accentTeal": MessageLookupByLibrary.simpleMessage("틸"),
+    "accentTianjiBlue": MessageLookupByLibrary.simpleMessage("톈지 블루"),
+    "accentViolet": MessageLookupByLibrary.simpleMessage("바이올렛"),
     "accessControl": MessageLookupByLibrary.simpleMessage("접근 제어"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "선택한 앱만 VPN을 거칩니다",
@@ -726,6 +734,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("이번 달 트래픽"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("이번 달 사용량"),
+    "businessMoreAppearance": MessageLookupByLibrary.simpleMessage("추가 화면 옵션"),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
       "추가 VPN 인터페이스 설정을 엽니다.",
     ),
@@ -2532,6 +2541,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("캐시 정리"),
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
+      "다크 모드에서만 적용되며 OLED 화면의 전력을 절약합니다",
+    ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage("QR 코드를 스캔하여 프로필 가져오기"),

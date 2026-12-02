@@ -93,7 +93,7 @@ abstract final class BusinessPalette {
   static const cardRadius = 18.0;
   static const buttonRadius = 16.0;
   static LinearGradient gradient(ColorScheme scheme) => LinearGradient(
-    colors: [Color.lerp(blue, Colors.white, 0.12)!, blue],
+    colors: [Color.lerp(scheme.primary, Colors.white, 0.12)!, scheme.primary],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
@@ -165,6 +165,49 @@ abstract final class BusinessPalette {
   static Color idleOrbitPlateFor(Brightness brightness) =>
       brightness == Brightness.dark ? idleOrbitPlateDark : idleOrbitPlate;
 }
+
+const _minPrimaryContrast = 4.5;
+const _contrastLight = Color(0xFFFFFFFF);
+const _contrastDark = Color(0xFF000000);
+
+double _relativeLuminance(Color color) {
+  final argb = color.toARGB32();
+  double channel(int value) {
+    final v = value / 255;
+    return v <= 0.03928
+        ? v / 12.92
+        : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * channel((argb >> 16) & 0xFF) +
+      0.7152 * channel((argb >> 8) & 0xFF) +
+      0.0722 * channel(argb & 0xFF);
+}
+
+double contrastRatio(Color a, Color b) {
+  final la = _relativeLuminance(a);
+  final lb = _relativeLuminance(b);
+  final lighter = math.max(la, lb);
+  final darker = math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/// The readable label color for [primary], keeping buttons at 4.5:1 or more.
+Color onPrimaryFor(Color primary) {
+  final light = contrastRatio(primary, _contrastLight);
+  final dark = contrastRatio(primary, _contrastDark);
+  if (light >= _minPrimaryContrast && light >= dark) {
+    return _contrastLight;
+  }
+  if (dark >= _minPrimaryContrast) {
+    return _contrastDark;
+  }
+  return light >= dark ? _contrastLight : _contrastDark;
+}
+
+/// Every accent ends with an on-primary color a filled button can read.
+ColorScheme readablePrimaryScheme(ColorScheme scheme) =>
+    scheme.copyWith(onPrimary: onPrimaryFor(scheme.primary));
 
 abstract final class BusinessShadow {
   static BoxShadow selectedLine(Color color) => BoxShadow(

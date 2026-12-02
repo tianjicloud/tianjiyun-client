@@ -30,7 +30,7 @@ class TrafficSavingsCard extends ConsumerWidget {
               (
                 appLocalizations.businessProxyTraffic,
                 summary.monthProxy,
-                BusinessPalette.blue,
+                context.colorScheme.primary,
               ),
               (
                 appLocalizations.businessMainlandDirect,

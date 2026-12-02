@@ -1277,7 +1277,7 @@ class _BusinessFailureButton extends StatelessWidget {
         onPressed: onPressed,
         style: ButtonStyle.from(
           backgroundColor: Colors.transparent,
-          foregroundColor: BusinessPalette.onBlue,
+          foregroundColor: context.colorScheme.onPrimary,
           shape: shape,
           fixedSize: const Size(double.infinity, 54),
           minimumSize: const Size(double.infinity, 54),
@@ -1296,7 +1296,7 @@ class _BusinessFailureButton extends StatelessWidget {
           label,
           style: BusinessText.actionLabel(
             context,
-          ).copyWith(color: BusinessPalette.onBlue),
+          ).copyWith(color: context.colorScheme.onPrimary),
         ),
       );
     }

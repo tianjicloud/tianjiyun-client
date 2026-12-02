@@ -192,10 +192,10 @@ class _QuickLineCard extends StatelessWidget {
       semanticLabel: line.name,
       radius: mobile ? BusinessRadius.quickMobile : BusinessRadius.quickDesktop,
       side: line.current
-          ? const BorderSide(color: BusinessPalette.accent, width: 2)
+          ? BorderSide(color: colorScheme.primary, width: 2)
           : BorderSide.none,
       shadows: line.current
-          ? DashboardShadows.accentGlow(color: BusinessPalette.blue)
+          ? DashboardShadows.accentGlow(color: colorScheme.primary)
           : null,
       padding: EdgeInsetsDirectional.fromSTEB(
         mobile ? 12 : 18,

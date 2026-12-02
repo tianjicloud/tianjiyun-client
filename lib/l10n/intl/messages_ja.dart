@@ -368,6 +368,14 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("アプリについて"),
+    "accentAmber": MessageLookupByLibrary.simpleMessage("アンバー"),
+    "accentCoral": MessageLookupByLibrary.simpleMessage("コーラル"),
+    "accentForest": MessageLookupByLibrary.simpleMessage("フォレスト"),
+    "accentGraphite": MessageLookupByLibrary.simpleMessage("グラファイト"),
+    "accentSakura": MessageLookupByLibrary.simpleMessage("サクラ"),
+    "accentTeal": MessageLookupByLibrary.simpleMessage("ティール"),
+    "accentTianjiBlue": MessageLookupByLibrary.simpleMessage("天機ブルー"),
+    "accentViolet": MessageLookupByLibrary.simpleMessage("バイオレット"),
     "accessControl": MessageLookupByLibrary.simpleMessage("アクセス制御"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "選択したアプリのみVPNを経由します",
@@ -732,6 +740,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("今月の通信量"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("今月の使用量"),
+    "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
+      "その他の外観オプション",
+    ),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
       "その他の VPN インターフェイス設定を開きます。",
     ),
@@ -2564,6 +2575,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("キャッシュを整理"),
     "publicKey": MessageLookupByLibrary.simpleMessage("公開鍵"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("ピュアブラック"),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
+      "ダークモードでのみ適用され、OLED 画面では消費電力を抑えます",
+    ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("ピュアブラックモード"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QRコード"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(

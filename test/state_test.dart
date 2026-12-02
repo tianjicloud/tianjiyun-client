@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,18 +37,22 @@ void main() {
 
     expect(
       container.read(genColorSchemeProvider(Brightness.light)),
-      seededColorScheme(
-        seedColor: lightSeed,
-        brightness: Brightness.light,
-        style: style,
+      readablePrimaryScheme(
+        seededColorScheme(
+          seedColor: lightSeed,
+          brightness: Brightness.light,
+          style: style,
+        ),
       ),
     );
     expect(
       container.read(genColorSchemeProvider(Brightness.dark)),
-      seededColorScheme(
-        seedColor: darkSeed,
-        brightness: Brightness.dark,
-        style: style,
+      readablePrimaryScheme(
+        seededColorScheme(
+          seedColor: darkSeed,
+          brightness: Brightness.dark,
+          style: style,
+        ),
       ),
     );
   });
@@ -86,10 +91,12 @@ void main() {
     final custom = container.read(genColorSchemeProvider(Brightness.light));
     expect(
       custom,
-      seededColorScheme(
-        seedColor: customSeed,
-        brightness: Brightness.light,
-        style: ColorStyle.soft,
+      readablePrimaryScheme(
+        seededColorScheme(
+          seedColor: customSeed,
+          brightness: Brightness.light,
+          style: ColorStyle.soft,
+        ),
       ),
     );
 
@@ -99,11 +106,13 @@ void main() {
     final pureBlack = container.read(genColorSchemeProvider(Brightness.dark));
     expect(
       pureBlack,
-      seededColorScheme(
-        seedColor: customSeed,
-        brightness: Brightness.dark,
-        style: ColorStyle.soft,
-      ).toPureBlack(true),
+      readablePrimaryScheme(
+        seededColorScheme(
+          seedColor: customSeed,
+          brightness: Brightness.dark,
+          style: ColorStyle.soft,
+        ).toPureBlack(true),
+      ),
     );
   });
 
@@ -143,10 +152,12 @@ void main() {
 
     expect(
       container.read(genColorSchemeProvider(Brightness.light)),
-      seededColorScheme(
-        seedColor: accent,
-        brightness: Brightness.light,
-        style: container.read(themeSettingProvider).colorStyle,
+      readablePrimaryScheme(
+        seededColorScheme(
+          seedColor: accent,
+          brightness: Brightness.light,
+          style: container.read(themeSettingProvider).colorStyle,
+        ),
       ),
     );
   });

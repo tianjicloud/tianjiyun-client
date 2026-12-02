@@ -367,10 +367,7 @@ class _TakeoverBlockBody extends StatelessWidget {
                 height: 32,
                 decoration: ShapeDecoration(
                   color: Color.alphaBlend(
-                    (BusinessTheme.of(context)
-                            ? BusinessPalette.blue
-                            : colorScheme.primary)
-                        .withValues(alpha: value ? 0.28 : 0.16),
+                    colorScheme.primary.withValues(alpha: value ? 0.28 : 0.16),
                     BusinessPalette.deep,
                   ),
                   shape: AppShape.sm,
@@ -431,11 +428,7 @@ class VpnCard extends ConsumerWidget {
             shape: enabled
                 ? MaterialShapes.cookie6Sided
                 : MaterialShapes.circle,
-            color: enabled
-                ? BusinessTheme.of(context)
-                      ? BusinessPalette.blue
-                      : colorScheme.primary
-                : colors.tone,
+            color: enabled ? colorScheme.primary : colors.tone,
             size: _iconSize,
             child: GlyphIcon(
               AppGlyphs.vpn,

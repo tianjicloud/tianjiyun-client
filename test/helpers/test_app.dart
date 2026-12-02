@@ -20,6 +20,7 @@ class TestApp extends StatelessWidget {
   final ThemeMode? themeMode;
   final bool remoteFocus;
   final LiquidGlassQuality? liquidGlass;
+  final double? textScale;
 
   const TestApp({
     super.key,
@@ -34,6 +35,7 @@ class TestApp extends StatelessWidget {
     this.themeMode,
     this.remoteFocus = false,
     this.liquidGlass,
+    this.textScale,
   });
 
   static Widget _identity(Widget child) => child;
@@ -46,6 +48,7 @@ class TestApp extends StatelessWidget {
       theme: theme,
       darkTheme: darkTheme,
       themeMode: themeMode ?? ThemeMode.system,
+      textScale: textScale,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         AppUiLocalizations.delegate,

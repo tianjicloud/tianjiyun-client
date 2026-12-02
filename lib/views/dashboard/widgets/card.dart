@@ -530,7 +530,7 @@ class BusinessPrimaryButton extends StatelessWidget {
       onPressed: onPressed,
       style: ButtonStyle.from(
         backgroundColor: Colors.transparent,
-        foregroundColor: BusinessPalette.onBlue,
+        foregroundColor: context.colorScheme.onPrimary,
         disabledForegroundColor: context.colorScheme.onSurfaceVariant,
         shape: AppShape.full,
         fixedSize: Size(width, controlHeight),
@@ -558,7 +558,7 @@ class BusinessPrimaryButton extends StatelessWidget {
               label,
               style: BusinessText.actionLabel(
                 context,
-              ).copyWith(color: BusinessPalette.onBlue),
+              ).copyWith(color: context.colorScheme.onPrimary),
             )
           : Row(
               mainAxisSize: MainAxisSize.min,
@@ -572,7 +572,7 @@ class BusinessPrimaryButton extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: BusinessText.actionLabel(
                       context,
-                    ).copyWith(color: BusinessPalette.onBlue),
+                    ).copyWith(color: context.colorScheme.onPrimary),
                   ),
                 ),
               ],

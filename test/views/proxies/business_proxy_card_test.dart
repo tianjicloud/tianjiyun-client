@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
@@ -230,7 +231,7 @@ void main() {
   }
 
   testWidgets(
-    'selected business proxy shows its blue ring and selected semantics',
+    'selected business proxy shows its primary ring and selected semantics',
     (tester) async {
       final profile =
           Profile.normal(
@@ -263,12 +264,17 @@ void main() {
       );
       addTearDown(container.dispose);
       globalState.container = container;
+      final scheme = seededColorScheme(
+        seedColor: BusinessPalette.blue,
+        brightness: Brightness.light,
+      );
 
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const TestApp(
-            child: ProxyCard(
+          child: TestApp(
+            theme: ThemeData(colorScheme: scheme),
+            child: const ProxyCard(
               groupName: 'AI 专线',
               proxy: proxy,
               groupType: GroupType.Selector,
@@ -291,7 +297,7 @@ void main() {
           final shape = (widget.decoration as ShapeDecoration).shape;
           return shape is RoundedSuperellipseBorder &&
               shape.side.width == 2 &&
-              shape.side.color == BusinessPalette.blue;
+              shape.side.color == scheme.primary;
         }),
       );
       final selectedSemantics = find.descendant(

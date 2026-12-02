@@ -207,7 +207,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                   entry.phase == ProbePhase.probing));
       final ringColor = switch ((checking, failed, verdict)) {
         _ when connectingStatus || (MacOSStyle.of(context) && macConnecting) =>
-          BusinessPalette.blue,
+          colorScheme.primary,
         _ when !isStart => const Color(0xFF98A2AD),
         _ when exitAbnormal => BusinessPalette.exitWarningForegroundFor(
           colorScheme.brightness,
@@ -226,7 +226,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
         ) =>
           colors.warn,
         _ when verifiedExit => colors.ok,
-        _ when phase == ProbePhase.probing => BusinessPalette.blue,
+        _ when phase == ProbePhase.probing => colorScheme.primary,
         _ => const Color(0xFF98A2AD),
       };
       final statusText = MacOSStyle.of(context) && macConnecting
@@ -514,7 +514,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
         padding: EdgeInsets.zero,
         semanticLabel: semanticLabel,
         side: rootAccess
-            ? const BorderSide(color: BusinessPalette.blue, width: 1.5)
+            ? BorderSide(color: colorScheme.primary, width: 1.5)
             : BorderSide.none,
         child: Stack(
           children: [
@@ -2206,7 +2206,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
         BusinessTheme.of(context) && widget.pulseEnabled;
     final enabled = widget.enabled;
     final fill = enabled
-        ? BusinessPalette.blue
+        ? colorScheme.primary
         : DashboardColors.of(context).tone2;
     final ink = enabled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
     final tooltip = widget.suspended
@@ -2226,9 +2226,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           ? BusinessPalette.warning
           : widget.abnormal
           ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
-          : widget.running
-          ? BusinessPalette.blue
-          : BusinessPalette.accent;
+          : colorScheme.primary;
       final label = connecting
           ? appLocalizations.connecting
           : MacOSStyle.of(context) && widget.running
@@ -2278,9 +2276,9 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                         builder: (context, _) => CustomPaint(
                           painter: OrbitPainter(
                             color: widget.ringColor ?? animatedColor ?? color,
-                            primary: BusinessPalette.blue,
+                            primary: colorScheme.primary,
                             idleCore: MacOSStyle.of(context) && !widget.running
-                                ? BusinessPalette.blue
+                                ? colorScheme.primary
                                 : DashboardColors.of(context).card,
                             idleStroke: colorScheme.outlineVariant.withValues(
                               alpha: 0.65,
@@ -2324,8 +2322,8 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                                             colorScheme.brightness,
                                           )
                                         : widget.running
-                                        ? Colors.white
-                                        : BusinessPalette.blue,
+                                        ? colorScheme.onPrimary
+                                        : colorScheme.primary,
                                     fill: 0,
                                   ),
                                 ),

@@ -409,6 +409,14 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("О программе"),
+    "accentAmber": MessageLookupByLibrary.simpleMessage("Янтарный"),
+    "accentCoral": MessageLookupByLibrary.simpleMessage("Коралловый"),
+    "accentForest": MessageLookupByLibrary.simpleMessage("Лесной"),
+    "accentGraphite": MessageLookupByLibrary.simpleMessage("Графитовый"),
+    "accentSakura": MessageLookupByLibrary.simpleMessage("Сакура"),
+    "accentTeal": MessageLookupByLibrary.simpleMessage("Бирюзовый"),
+    "accentTianjiBlue": MessageLookupByLibrary.simpleMessage("Небесно-синий"),
+    "accentViolet": MessageLookupByLibrary.simpleMessage("Фиолетовый"),
     "accessControl": MessageLookupByLibrary.simpleMessage("Контроль доступа"),
     "accessControlAllowDesc": MessageLookupByLibrary.simpleMessage(
       "Через VPN проходят только выбранные приложения",
@@ -891,6 +899,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage(
       "Использовано за месяц",
+    ),
+    "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
+      "Другие параметры оформления",
     ),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Открыть остальные параметры интерфейса VPN.",
@@ -3158,6 +3169,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("Очистить кэш"),
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
+      "Действует только в тёмной теме и экономит энергию на OLED-экранах",
+    ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(

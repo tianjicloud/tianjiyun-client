@@ -564,15 +564,17 @@ class ProxyCard extends ConsumerWidget {
                 (!businessList || MacOSStyle.of(context))
             ? DecoratedBox(
                 decoration: ShapeDecoration(
-                  shadows: [BusinessShadow.selectedLine(BusinessPalette.blue)],
+                  shadows: [
+                    BusinessShadow.selectedLine(context.colorScheme.primary),
+                  ],
                   shape: AppShape.all(radius),
                 ),
                 child: DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: ShapeDecoration(
                     shape: AppShape.all(radius).copyWith(
-                      side: const BorderSide(
-                        color: BusinessPalette.blue,
+                      side: BorderSide(
+                        color: context.colorScheme.primary,
                         width: 2,
                       ),
                     ),
@@ -706,11 +708,11 @@ class _BusinessRadio extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
-      color: selected ? BusinessPalette.blue : Colors.transparent,
+      color: selected ? context.colorScheme.primary : Colors.transparent,
       shape: RoundedSuperellipseBorder(
         side: BorderSide(
           color: selected
-              ? BusinessPalette.blue
+              ? context.colorScheme.primary
               : context.colorScheme.outlineVariant,
           width: 2,
         ),
@@ -721,13 +723,13 @@ class _BusinessRadio extends StatelessWidget {
       width: 20,
       height: 20,
       child: selected
-          ? const Center(
+          ? Center(
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: BusinessPalette.onBlue,
-                  shape: CircleBorder(),
+                  color: context.colorScheme.onPrimary,
+                  shape: const CircleBorder(),
                 ),
-                child: SizedBox(width: 8, height: 8),
+                child: const SizedBox(width: 8, height: 8),
               ),
             )
           : null,

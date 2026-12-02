@@ -74,14 +74,12 @@ class DashboardColors {
           : colorScheme.onSuccessContainer,
       brandContainer: business
           ? Color.alphaBlend(
-              BusinessPalette.blue.withValues(
-                alpha: businessDark ? 0.22 : 0.12,
-              ),
+              colorScheme.primary.withValues(alpha: businessDark ? 0.22 : 0.12),
               card,
             )
           : colorScheme.primaryContainer,
       onBrandContainer: business
-          ? BusinessPalette.blue
+          ? colorScheme.primary
           : colorScheme.onPrimaryContainer,
       warn: businessDark
           ? const Color(0xFFFFC24D)

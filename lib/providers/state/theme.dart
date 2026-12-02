@@ -85,15 +85,17 @@ ColorScheme _cachedColorScheme(
   final key = (seedColor, brightness, style, pureBlack);
   final colorScheme =
       _colorSchemes.remove(key) ??
-      _tianjiDefaultColorScheme(
-        seededColorScheme(
+      readablePrimaryScheme(
+        _tianjiDefaultColorScheme(
+          seededColorScheme(
+            seedColor: seedColor,
+            brightness: brightness,
+            style: style,
+          ),
           seedColor: seedColor,
-          brightness: brightness,
           style: style,
+          pureBlack: pureBlack,
         ),
-        seedColor: seedColor,
-        style: style,
-        pureBlack: pureBlack,
       );
   _colorSchemes[key] = colorScheme;
   if (_colorSchemes.length > _maxCachedColorSchemes) {

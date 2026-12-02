@@ -873,7 +873,7 @@ class _PathLine extends StatelessWidget {
                     child: ColoredBox(
                       color: scheme.brightness == Brightness.light
                           ? BusinessPalette.timelineLine
-                          : BusinessPalette.blue.withValues(alpha: 0.34),
+                          : scheme.primary.withValues(alpha: 0.34),
                       child: const SizedBox(width: 1.5),
                     ),
                   ),
@@ -884,13 +884,13 @@ class _PathLine extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
                         color: finalStep
-                            ? BusinessPalette.blue
+                            ? scheme.primary
                             : scheme.brightness == Brightness.light
                             ? BusinessPalette.sidebarLight
                             : scheme.surfaceContainerHigh,
                         shape: AppShape.circle.copyWith(
                           side: BorderSide(
-                            color: BusinessPalette.blue,
+                            color: scheme.primary,
                             width: finalStep ? 0 : 2,
                           ),
                         ),

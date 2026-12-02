@@ -93,7 +93,7 @@ class _EditorTabButton extends StatelessWidget {
                           selected: false,
                         ).copyWith(
                           color: selected
-                              ? BusinessPalette.blue
+                              ? context.colorScheme.primary
                               : context.colorScheme.onSurfaceVariant,
                         ),
                   ),
@@ -101,7 +101,9 @@ class _EditorTabButton extends StatelessWidget {
                 SizedBox(
                   height: 2,
                   child: ColoredBox(
-                    color: selected ? BusinessPalette.blue : Colors.transparent,
+                    color: selected
+                        ? context.colorScheme.primary
+                        : Colors.transparent,
                   ),
                 ),
               ],

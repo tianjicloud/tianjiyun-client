@@ -1785,7 +1785,7 @@ class _ResidentialExitChoice extends ConsumerWidget {
           shape: RoundedSuperellipseBorder(
             side: BorderSide(
               color: selected
-                  ? BusinessPalette.blue
+                  ? context.colorScheme.primary
                   : context.colorScheme.outlineVariant,
               width: selected ? 2 : 1,
             ),
@@ -1883,11 +1883,11 @@ class _ResidentialRadio extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: ShapeDecoration(
-      color: selected ? BusinessPalette.blue : Colors.transparent,
+      color: selected ? context.colorScheme.primary : Colors.transparent,
       shape: RoundedSuperellipseBorder(
         side: BorderSide(
           color: selected
-              ? BusinessPalette.blue
+              ? context.colorScheme.primary
               : context.colorScheme.outlineVariant,
           width: 2,
         ),
@@ -1898,13 +1898,13 @@ class _ResidentialRadio extends StatelessWidget {
       width: 22,
       height: 22,
       child: selected
-          ? const Center(
+          ? Center(
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: BusinessPalette.onBlue,
-                  shape: CircleBorder(),
+                  color: context.colorScheme.onPrimary,
+                  shape: const CircleBorder(),
                 ),
-                child: SizedBox(width: 8, height: 8),
+                child: const SizedBox(width: 8, height: 8),
               ),
             )
           : null,

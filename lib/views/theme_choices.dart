@@ -37,7 +37,7 @@ class BusinessThemeChoices extends ConsumerWidget {
                       shape: RoundedSuperellipseBorder(
                         side: BorderSide(
                           color: selected == mode
-                              ? BusinessPalette.blue
+                              ? context.colorScheme.primary
                               : context.colorScheme.outlineVariant,
                           width: selected == mode ? 2 : 1,
                         ),

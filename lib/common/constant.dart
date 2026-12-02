@@ -225,6 +225,18 @@ const defaultPrimaryColors = [
   0xFF34C759,
   0xFF8E8E93,
 ];
+// The theme page's curated accents; Tianji blue stays first as the default.
+const curatedAccentColors = [
+  defaultPrimaryColor,
+  0xFF0F9D8E,
+  0xFF6E56CF,
+  0xFFE5484D,
+  0xFFD97706,
+  0xFF475569,
+  0xFFD6409F,
+  0xFF2F855A,
+];
+
 const previousDefaultPrimaryColors = [
   previousDefaultPrimaryColor,
   0xFFCB30E0,
