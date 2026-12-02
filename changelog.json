@@ -2,6 +2,83 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.31",
+      "tag": "v0.9.31",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "47e3bf6",
+              "scope": "update",
+              "text": "Redesigned update release modal, download progress card, ready-to-install action, and status pill in Tianji Quiet style and surfaced live update status in account, about, and settings views"
+            },
+            {
+              "id": "4d99420",
+              "scope": "ui",
+              "text": "Unified navigation contrast and superellipses along with general, on-demand, access, developer, and dashboard edit views using Tianji Quiet components"
+            },
+            {
+              "id": "0620fa5",
+              "scope": "views",
+              "text": "Unified tools subviews, backup/restore, hotkey, disclaimer, system service, error, and scan screens with Tianji Quiet components"
+            },
+            {
+              "id": "e701d8c",
+              "scope": "profiles",
+              "text": "Unified subscription cards, unreadable-row notice, and business add dialog with Tianji Quiet components"
+            },
+            {
+              "id": "f61633d",
+              "scope": "views",
+              "text": "Unified network diagnostics, business about screens, and the required update gate with Tianji Quiet components"
+            },
+            {
+              "id": "b109cbe",
+              "scope": "onboarding",
+              "text": "Unified onboarding screens, brand panel, plan card, and VPN authorization sheet with Tianji Quiet components"
+            },
+            {
+              "id": "21c8a3d",
+              "scope": "dashboard",
+              "text": "Replaced extra solid dashboard card buttons, converted line and residential pickers to TjSheet, and grouped mobile takeover toggles in TjSection"
+            },
+            {
+              "id": "cd38f7e",
+              "scope": "dashboard",
+              "text": "Aligned business dashboard cards, banners, status pills, and mobile hero focus handling with Tianji Quiet"
+            },
+            {
+              "id": "2eed4d3",
+              "scope": "theme",
+              "text": "Unified business theme mode, accent colors, and appearance options with Quiet controls"
+            },
+            {
+              "id": "45069e9",
+              "scope": "settings",
+              "text": "Regroup business settings into general, network, updates and advanced"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "e9af4c5",
+              "scope": "ui",
+              "text": "Polished Quiet headers, sheets, line rows, account scrolling, embedded activity controls, and a direct language picker"
+            },
+            {
+              "id": "51adf8a",
+              "text": "Port upstream FlClash v0.9.5 stability and performance fixes"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.30",
       "tag": "v0.9.30",
       "date": "2026-12-01",

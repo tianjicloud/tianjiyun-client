@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.9.31 (2026-12-02)
+
+**Features**
+
+- **update** Redesigned update release modal, download progress card, ready-to-install action, and status pill in Tianji Quiet style and surfaced live update status in account, about, and settings views (47e3bf6)
+- **ui** Unified navigation contrast and superellipses along with general, on-demand, access, developer, and dashboard edit views using Tianji Quiet components (4d99420)
+- **views** Unified tools subviews, backup/restore, hotkey, disclaimer, system service, error, and scan screens with Tianji Quiet components (0620fa5)
+- **profiles** Unified subscription cards, unreadable-row notice, and business add dialog with Tianji Quiet components (e701d8c)
+- **views** Unified network diagnostics, business about screens, and the required update gate with Tianji Quiet components (f61633d)
+- **onboarding** Unified onboarding screens, brand panel, plan card, and VPN authorization sheet with Tianji Quiet components (b109cbe)
+- **dashboard** Replaced extra solid dashboard card buttons, converted line and residential pickers to TjSheet, and grouped mobile takeover toggles in TjSection (21c8a3d)
+- **dashboard** Aligned business dashboard cards, banners, status pills, and mobile hero focus handling with Tianji Quiet (cd38f7e)
+- **theme** Unified business theme mode, accent colors, and appearance options with Quiet controls (2eed4d3)
+- **settings** Regroup business settings into general, network, updates and advanced (45069e9)
+
+**Bug Fixes**
+
+- **ui** Polished Quiet headers, sheets, line rows, account scrolling, embedded activity controls, and a direct language picker (e9af4c5)
+- Port upstream FlClash v0.9.5 stability and performance fixes (51adf8a)
+
 ## v0.9.30 (2026-12-01)
 
 **Features**
