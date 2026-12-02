@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/ui/business_style.dart';
@@ -135,7 +137,10 @@ class _SystemServiceViewState extends ConsumerState<SystemServiceView> {
     return Align(
       alignment: AlignmentDirectional.topStart,
       child: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 24),
+        padding: EdgeInsets.only(
+          top: math.max(12.0, context.sectionsTopPadding),
+          bottom: 24,
+        ),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: brightness == Brightness.dark

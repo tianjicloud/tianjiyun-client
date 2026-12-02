@@ -155,7 +155,11 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore>
     final isLoading = ref.watch(loadingProvider(LoadingTag.backup_restore));
     if (widget.business) {
       return ListView(
-        padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+        padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
+            .copyWith(
+              top: context.sectionsTopPadding,
+              bottom: context.bottomInset + 20,
+            ),
         children: [
           TjSection(
             first: true,

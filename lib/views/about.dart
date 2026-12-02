@@ -142,7 +142,10 @@ class AboutView extends ConsumerWidget {
       ),
     ];
     return ListView(
-      padding: EdgeInsets.only(bottom: context.bottomInset + TjSpace.xxl),
+      padding: EdgeInsets.only(
+        top: context.sectionsTopPadding,
+        bottom: context.bottomInset + TjSpace.xxl,
+      ),
       children: [
         Center(
           child: ConstrainedBox(

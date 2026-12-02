@@ -36,40 +36,74 @@ class AccountView extends ConsumerWidget {
       children: [
         TjPageHeader(title: mobile ? l10n.businessMine : l10n.businessAccount),
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.only(
-              top: TjSpace.xs,
-              bottom: context.bottomInset + TjSpace.xxl,
-            ),
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: mobile ? double.infinity : 760,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _AccountCard(profile: profile),
-                      _SubscriptionSection(profile: profile),
-                      _HelpSection(mobile: mobile),
-                      if (mobile) const _SettingsSection(),
-                      const _AboutSection(),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: TjSpace.pageGutter(context),
-                        ),
-                        child: const UpdateStatusSlot(
-                          topGap: TjSpace.md,
-                          gap: 0,
-                        ),
-                      ),
-                    ],
-                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final twoColumn = !mobile && constraints.maxWidth >= 880;
+              final pageGutter = TjSpace.pageGutter(context);
+              return ListView(
+                padding: EdgeInsets.only(
+                  top: TjSpace.xs,
+                  bottom: context.bottomInset + TjSpace.xxl,
                 ),
-              ),
-            ],
+                children: [
+                  if (twoColumn)
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pageGutter),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 11,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _AccountCard(profile: profile, gutter: 0),
+                                _SubscriptionSection(
+                                  profile: profile,
+                                  gutter: 0,
+                                ),
+                                const UpdateStatusSlot(
+                                  topGap: TjSpace.md,
+                                  gap: 0,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: TjSpace.lg),
+                          const Expanded(
+                            flex: 10,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _AboutSection(first: true, gutter: 0),
+                                _HelpSection(mobile: false, gutter: 0),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _AccountCard(profile: profile),
+                        _SubscriptionSection(profile: profile),
+                        _HelpSection(mobile: mobile),
+                        if (mobile) const _SettingsSection(),
+                        const _AboutSection(),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: pageGutter),
+                          child: const UpdateStatusSlot(
+                            topGap: TjSpace.md,
+                            gap: 0,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -82,9 +116,10 @@ void _openImport(BuildContext context, WidgetRef ref) {
 }
 
 class _AccountCard extends ConsumerWidget {
-  const _AccountCard({required this.profile});
+  const _AccountCard({required this.profile, this.gutter});
 
   final Profile? profile;
+  final double? gutter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,6 +127,7 @@ class _AccountCard extends ConsumerWidget {
     if (profile == null || !isTianjiSubscriptionProfile(profile)) {
       return TjSection(
         first: true,
+        gutter: gutter,
         children: [
           Padding(
             padding: const EdgeInsets.all(TjSpace.md),
@@ -119,6 +155,7 @@ class _AccountCard extends ConsumerWidget {
     final usage = info?.usage;
     return TjSection(
       first: true,
+      gutter: gutter,
       children: [
         Padding(
           padding: const EdgeInsets.all(TjSpace.md),
@@ -291,9 +328,10 @@ class _UsageBar extends StatelessWidget {
 }
 
 class _SubscriptionSection extends ConsumerWidget {
-  const _SubscriptionSection({required this.profile});
+  const _SubscriptionSection({required this.profile, this.gutter});
 
   final Profile? profile;
+  final double? gutter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -306,6 +344,7 @@ class _SubscriptionSection extends ConsumerWidget {
               '${l10n.businessSubscriptionUpdatedAt(updated.getLastUpdateTimeDesc(context))}';
     return TjSection(
       title: l10n.businessSubscriptions,
+      gutter: gutter,
       children: [
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.profiles),
@@ -324,9 +363,10 @@ class _SubscriptionSection extends ConsumerWidget {
 }
 
 class _HelpSection extends ConsumerWidget {
-  const _HelpSection({required this.mobile});
+  const _HelpSection({required this.mobile, this.gutter});
 
   final bool mobile;
+  final double? gutter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -334,6 +374,7 @@ class _HelpSection extends ConsumerWidget {
     final supportLinks = ref.watch(remoteSupportLinksProvider);
     return TjSection(
       title: l10n.businessHelp,
+      gutter: gutter,
       children: [
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.target),
@@ -402,7 +443,10 @@ class _SettingsSection extends StatelessWidget {
 }
 
 class _AboutSection extends ConsumerWidget {
-  const _AboutSection();
+  const _AboutSection({this.first = false, this.gutter});
+
+  final bool first;
+  final double? gutter;
 
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
     if (ref.read(loadingProvider(LoadingTag.checkUpdate))) {
@@ -429,6 +473,8 @@ class _AboutSection extends ConsumerWidget {
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
     final narrow = MediaQuery.sizeOf(context).width < 360;
     return TjSection(
+      first: first,
+      gutter: gutter,
       children: [
         TjRow(
           leading: const GlyphIcon(AppGlyphs.cloudSync),

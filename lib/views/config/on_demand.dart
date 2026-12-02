@@ -382,11 +382,11 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
   Widget _buildBusinessPage(List<String> ssids) {
     final l10n = context.appLocalizations;
     return ListView(
-      padding: EdgeInsets.only(
-        left: 40,
-        top: context.sectionsTopPadding,
-        bottom: context.bottomInset + 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
+          .copyWith(
+            top: context.sectionsTopPadding,
+            bottom: context.bottomInset + 20,
+          ),
       children: [
         TjSection(
           first: true,

@@ -366,4 +366,62 @@ void main() {
       page: find.byType(BusinessMobileSettingsView),
     );
   });
+
+  testWidgets('wide desktop fills the content width in two columns', (
+    tester,
+  ) async {
+    const width = 1200.0;
+    await _pumpAccount(
+      tester,
+      width: width,
+      mode: ViewMode.desktop,
+      profile: _profile(
+        expiresIn: const Duration(days: 30),
+        upload: 20 * _gigabyte,
+        download: 5 * _gigabyte,
+        total: 100 * _gigabyte,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final l10n = currentAppLocalizations;
+    final leftCard = tester.getRect(
+      find.ancestor(
+        of: find.text('Tianji Plan'),
+        matching: find.byType(TjSection),
+      ),
+    );
+    final rightCard = tester.getRect(
+      find.ancestor(
+        of: find.text(l10n.businessHelp),
+        matching: find.byType(TjSection),
+      ),
+    );
+    expect(rightCard.left, greaterThan(leftCard.right));
+    expect(rightCard.right, closeTo(width - 32, 1));
+    await _settle(tester);
+  });
+
+  testWidgets('desktop about subpage clears the floating title bar', (
+    tester,
+  ) async {
+    await _pumpAccount(
+      tester,
+      width: 1200,
+      mode: ViewMode.desktop,
+      profile: _profile(
+        expiresIn: const Duration(days: 30),
+        total: 100 * _gigabyte,
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.businessSettingsAbout));
+    await tester.pumpAndSettle();
+
+    final titleRect = tester.getRect(find.text(l10n.businessSettingsAbout));
+    final firstCard = tester.getRect(
+      find.ancestor(of: find.text(appName), matching: find.byType(TjSection)),
+    );
+    expect(firstCard.top, greaterThanOrEqualTo(titleRect.bottom));
+    await _settle(tester);
+  });
 }

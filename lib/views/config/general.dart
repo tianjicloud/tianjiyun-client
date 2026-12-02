@@ -373,10 +373,11 @@ class GeneralView extends ConsumerWidget {
     );
     final currentLocale = getLocaleForString(locale);
     return ListView(
-      padding: EdgeInsets.only(
-        left: MacOSStyle.of(context) ? 0 : 40,
-        bottom: context.bottomInset + 20,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
+          .copyWith(
+            top: context.sectionsTopPadding,
+            bottom: context.bottomInset + 20,
+          ),
       children: [
         if (!advancedOnly) ...[
           TjSection(

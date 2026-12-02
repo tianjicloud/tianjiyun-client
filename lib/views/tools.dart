@@ -478,7 +478,7 @@ class _RuleSettingsView extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 0),
+        right: MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -710,7 +710,7 @@ class _NetworkSettingsView extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 0),
+        right: MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -1131,7 +1131,7 @@ class _DnsSettingsViewState extends ConsumerState<_DnsSettingsView> {
     return ListView(
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 0),
+        right: MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -1519,7 +1519,7 @@ class _TunSettingsView extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.only(
         left: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
-        right: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 0),
+        right: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -1729,7 +1729,7 @@ class _IconAndUaSettingsView extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.only(
         left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 0),
+        right: MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),

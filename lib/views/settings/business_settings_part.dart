@@ -31,10 +31,7 @@ void _openTheme(BuildContext context) {
   _openBody(
     context,
     l10n.businessToolsAppearanceLanguage,
-    Padding(
-      padding: EdgeInsets.only(top: context.sectionsTopPadding),
-      child: const ThemeView(business: true),
-    ),
+    const ThemeView(business: true),
   );
 }
 
@@ -83,14 +80,7 @@ void _openAbout(BuildContext context) {
     BaseNavigator.push(context, const AboutView(business: true));
     return;
   }
-  _openBody(
-    context,
-    l10n.about,
-    Padding(
-      padding: EdgeInsets.only(top: context.sectionsTopPadding),
-      child: const AboutView(business: true),
-    ),
-  );
+  _openBody(context, l10n.about, const AboutView(business: true));
 }
 
 class BusinessSettingsDesktopView extends ConsumerWidget {
@@ -446,8 +436,9 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.cloudSync),
           title: l10n.backupAndRestore,
-          onTap: () => BaseNavigator.push(
+          onTap: () => _openBody(
             context,
+            l10n.backupAndRestore,
             const BackupAndRestore(business: true),
           ),
         ),
@@ -713,14 +704,8 @@ List<Widget> _advancedSections(
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.rules),
           title: l10n.businessSettingsRules,
-          onTap: () => _openBody(
-            context,
-            l10n.systemService,
-            Padding(
-              padding: EdgeInsets.only(top: context.sectionsTopPadding),
-              child: const SystemServiceView(),
-            ),
-          ),
+          onTap: () =>
+              _openBody(context, l10n.systemService, const SystemServiceView()),
         ),
         if (mitmFeature)
           TjRow.nav(
@@ -819,10 +804,7 @@ List<Widget> _advancedSections(
             onTap: () => _openBody(
               context,
               l10n.systemService,
-              Padding(
-                padding: EdgeInsets.only(top: context.sectionsTopPadding),
-                child: const SystemServiceView(),
-              ),
+              const SystemServiceView(),
             ),
           ),
         TjRow.nav(
@@ -846,10 +828,7 @@ List<Widget> _advancedSections(
           onTap: () => _openBody(
             context,
             l10n.advancedConfig,
-            Padding(
-              padding: EdgeInsets.only(top: context.sectionsTopPadding),
-              child: const GeneralView(advancedOnly: true),
-            ),
+            const GeneralView(advancedOnly: true),
           ),
         ),
         if (system.isAndroid) ...[
