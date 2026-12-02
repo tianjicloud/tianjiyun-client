@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.34 (2026-12-02)
+
+**Bug Fixes**
+
+- **dashboard** Isolated BusinessDashboardView desktop header edit and done buttons from TonalButtonTheme ElasticHover so hovering stays completely still without spring bounce. (af6e6ee)
+
 ## v0.9.33 (2026-12-02)
 
 **Bug Fixes**

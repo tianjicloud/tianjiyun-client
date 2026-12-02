@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.34",
+      "tag": "v0.9.34",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "af6e6ee",
+              "scope": "dashboard",
+              "text": "Isolated BusinessDashboardView desktop header edit and done buttons from TonalButtonTheme ElasticHover so hovering stays completely still without spring bounce."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.33",
       "tag": "v0.9.33",
       "date": "2026-12-02",
