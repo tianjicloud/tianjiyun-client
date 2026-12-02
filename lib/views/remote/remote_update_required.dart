@@ -1,9 +1,8 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,44 +44,29 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
     return PopScope(
       canPop: false,
       child: ColoredBox(
-        color: context.colorScheme.surface,
+        color: SurfaceLevel.page.colorOf(context.colorScheme),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(TjSpace.xl),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  spacing: 16,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: TjSpace.md,
                   children: [
-                    GlyphIcon(
-                      AppGlyphs.warning,
-                      size: 56,
-                      color: context.colorScheme.error,
+                    TjNotice(
+                      level: TjNoticeLevel.danger,
+                      title: strings.remoteUpdateRequiredTitle,
+                      message: text,
                     ),
-                    Text(
-                      strings.remoteUpdateRequiredTitle,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.title2.of(context),
-                    ),
-                    Text(
-                      text,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.subheadline.of(context),
-                    ),
-                    const SizedBox(height: 4),
-                    BusinessPrimaryButton(
+                    TjButton.primary(
                       label: strings.immediateUpdate,
-                      width: 200,
-                      height: 42,
                       onPressed: () => _update(ref),
                     ),
-                    BusinessSecondaryButton(
+                    TjButton.secondary(
                       label: strings.businessContactSupport,
-                      width: 200,
-                      height: 42,
                       onPressed: () => _contactSupport(ref),
                     ),
                   ],

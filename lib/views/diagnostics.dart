@@ -14,9 +14,7 @@ import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton;
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -88,25 +86,29 @@ class DiagnosticsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.appLocalizations;
     final isLoading = _isLoading(ref);
     final hasResult = _hasDiagnosticResult(ref);
-    return Scaffold(
-      title: context.appLocalizations.diagnosticsTitle,
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MacOSMetrics.narrowPageWidth(
-              context,
-              fallback: double.infinity,
-            ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TjPageHeader(title: strings.diagnosticsTitle),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MacOSMetrics.narrowPageWidth(
+                    context,
+                    fallback: double.infinity,
+                  ),
+                ),
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: MacOSMetrics.pageMargin(context, fallback: 16),
-                  ).copyWith(top: context.sectionsTopPadding, bottom: 16),
+                  padding: const EdgeInsets.only(
+                    top: TjSpace.xs,
+                    bottom: TjSpace.md,
+                  ),
                   child: DiagnosticsPanel(
                     onRun: () => refreshDiagnostics(ref),
                     isLoading: isLoading,
@@ -115,50 +117,40 @@ class DiagnosticsView extends ConsumerWidget {
                   ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  MacOSMetrics.pageMargin(context, fallback: 16),
-                  8,
-                  MacOSMetrics.pageMargin(context, fallback: 16),
-                  16 + context.bottomInset,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: MacOSMetrics.buttonHeight(context, fallback: 50),
-                      child: FilledButton(
-                        key: const ValueKey('diagnosticsRunButton'),
-                        onPressed: isLoading
-                            ? null
-                            : () => refreshDiagnostics(ref),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Text(
-                              hasResult
-                                  ? context.appLocalizations.diagnosticsRunAgain
-                                  : context.appLocalizations.diagnosticsStart,
-                              key: const ValueKey('diagnosticsRunButtonLabel'),
-                            ),
-                            if (isLoading)
-                              const PositionedDirectional(
-                                start: 16,
-                                child: ActivityIndicator(),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const LogUploadButton(),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              TjSpace.pageGutter(context),
+              TjSpace.xs,
+              TjSpace.pageGutter(context),
+              TjSpace.md + context.bottomInset,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: TjSpace.xs,
+              children: [
+                KeyedSubtree(
+                  key: const ValueKey('diagnosticsRunButtonLabel'),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TjButton.primary(
+                      key: const ValueKey('diagnosticsRunButton'),
+                      label: hasResult
+                          ? strings.diagnosticsRunAgain
+                          : strings.diagnosticsStart,
+                      busy: isLoading,
+                      onPressed: isLoading
+                          ? null
+                          : () => refreshDiagnostics(ref),
+                    ),
+                  ),
+                ),
+                const LogUploadButton(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -376,147 +368,77 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         .where((check) => check.result == DiagnosticResult.failed)
         .length;
     final unverified = checks.length - passed - failed;
-    final counts = MacOSStyle.of(context) && !widget.mobileLayout
-        ? Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              spacing: 10,
-              children: [
-                for (final (value, label, result) in [
-                  (failed, strings.diagnosticsFailed, DiagnosticResult.failed),
-                  (passed, strings.diagnosticsPassed, DiagnosticResult.passed),
-                  (
-                    unverified,
-                    strings.diagnosticsUnverified,
-                    DiagnosticResult.unverified,
-                  ),
-                ])
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '$value ',
-                          style: BusinessText.metaValue(
-                            context,
-                          ).copyWith(color: _resultColor(context, result)),
-                        ),
-                        TextSpan(
-                          text: label,
-                          style: BusinessText.metaLabel(context),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          )
-        : Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: _DiagnosticCount(
-                  value: passed,
-                  label: strings.diagnosticsPassed,
-                  result: DiagnosticResult.passed,
-                  mobile: widget.mobileLayout,
-                ),
-              ),
-              Expanded(
-                child: _DiagnosticCount(
-                  value: failed,
-                  label: strings.diagnosticsFailed,
-                  result: DiagnosticResult.failed,
-                  mobile: widget.mobileLayout,
-                ),
-              ),
-              Expanded(
-                child: _DiagnosticCount(
-                  value: unverified,
-                  label: strings.diagnosticsUnverified,
-                  result: DiagnosticResult.unverified,
-                  mobile: widget.mobileLayout,
-                ),
-              ),
-            ],
-          );
-    if (widget.mobileLayout) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+    final gutter = TjSpace.pageGutter(context);
+    final summary = isLoading
+        ? strings.loading
+        : failed > 0
+        ? '${strings.diagnosticsFailed} $failed · ${strings.diagnosticsPassed} $passed'
+        : '${strings.diagnosticsPassed} $passed · ${strings.diagnosticsUnverified} $unverified';
+    final notice = Padding(
+      padding: EdgeInsets.symmetric(horizontal: gutter),
+      child: TjNotice(
+        compact: true,
+        level: failed > 0 ? TjNoticeLevel.danger : TjNoticeLevel.info,
+        title: summary,
+      ),
+    );
+    final counts = Padding(
+      padding: EdgeInsets.symmetric(horizontal: gutter),
+      child: Wrap(
+        spacing: TjSpace.xs,
+        runSpacing: TjSpace.xs,
         children: [
-          counts,
-          Card(
-            radius: AppCorner.xl,
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var index = 0; index < checks.length; index++) ...[
-                  _DiagnosticRow(
-                    key: ValueKey('diagnostic-row:${checks[index].title}'),
-                    check: checks[index],
-                    mobile: true,
-                  ),
-                  if (index < checks.length - 1) const Divider(height: 1),
-                ],
-              ],
-            ),
+          TjChip(
+            label: '$passed ${strings.diagnosticsPassed}',
+            tone: TjChipTone.ok,
+            dot: true,
           ),
-          if (dnsDetail.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                dnsDetail,
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
-              ),
-            ),
-        ],
-      );
-    }
-    return Card(
-      radius: MacOSMetrics.cardRadius(context, fallback: AppCorner.xl),
-      padding: MacOSMetrics.cardPadding(context, const EdgeInsets.all(22)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  strings.diagnosticsTitle,
-                  style: BusinessText.cardTitle(context),
-                ),
-              ),
-              if (widget.showRunButton)
-                BusinessPrimaryButton(
-                  label: hasResult
-                      ? strings.diagnosticsRunAgain
-                      : strings.diagnosticsStart,
-                  width: 122,
-                  onPressed: isLoading ? null : widget.onRun,
-                ),
-            ],
+          TjChip(
+            label: '$failed ${strings.diagnosticsFailed}',
+            tone: TjChipTone.danger,
+            dot: true,
           ),
-          const SizedBox(height: 14),
-          counts,
-          const SizedBox(height: 10),
-          for (final check in checks)
-            _DiagnosticRow(
-              key: ValueKey('diagnostic-row:${check.title}'),
-              check: check,
-            ),
-          if (dnsDetail.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              dnsDetail,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
-            ),
-          ],
+          TjChip(
+            label: '$unverified ${strings.diagnosticsUnverified}',
+            tone: TjChipTone.neutral,
+            dot: true,
+          ),
         ],
       ),
+    );
+    final rows = TjSection(
+      first: true,
+      footer: dnsDetail.isEmpty ? null : dnsDetail,
+      children: [
+        for (final check in checks)
+          _DiagnosticRow(
+            key: ValueKey('diagnostic-row:${check.title}'),
+            check: check,
+          ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: TjSpace.sm,
+      children: [
+        notice,
+        counts,
+        rows,
+        if (widget.showRunButton)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: SizedBox(
+              width: double.infinity,
+              child: TjButton.primary(
+                label: hasResult
+                    ? strings.diagnosticsRunAgain
+                    : strings.diagnosticsStart,
+                busy: isLoading,
+                onPressed: isLoading ? null : widget.onRun,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -674,68 +596,14 @@ String _selectionDetail(
   SelectionVerdict.egressAnomaly => strings.businessExitAnomaly,
 };
 
-class _DiagnosticCount extends StatelessWidget {
-  const _DiagnosticCount({
-    required this.value,
-    required this.label,
-    required this.result,
-    required this.mobile,
-  });
-
-  final int value;
-  final String label;
-  final DiagnosticResult result;
-  final bool mobile;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _resultColor(context, result);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: color.withValues(alpha: 0.1),
-        shape: AppShape.md,
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: mobile ? 12 : 10,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$value',
-              style: BusinessText.diagnosticsCount(
-                context,
-                mobile: mobile,
-              ).copyWith(color: color),
-            ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: BusinessText.diagnosticsCountLabel(
-                context,
-                mobile: mobile,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _DiagnosticRow extends StatelessWidget {
-  const _DiagnosticRow({super.key, required this.check, this.mobile = false});
+  const _DiagnosticRow({super.key, required this.check});
 
   final _DiagnosticCheck check;
-  final bool mobile;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
-    final color = _resultColor(context, check.result);
     final glyph = switch (check.result) {
       DiagnosticResult.passed => AppGlyphs.check,
       DiagnosticResult.failed => AppGlyphs.close,
@@ -746,166 +614,47 @@ class _DiagnosticRow extends StatelessWidget {
       DiagnosticResult.failed => strings.diagnosticsFailed,
       DiagnosticResult.unverified => strings.diagnosticsUnverified,
     };
+    final tone = switch (check.result) {
+      DiagnosticResult.passed => TjChipTone.ok,
+      DiagnosticResult.failed => TjChipTone.danger,
+      DiagnosticResult.unverified => TjChipTone.neutral,
+    };
     final action = check.onAction;
-    final showDetail =
-        check.suggestion != null ||
-        (check.detail != null &&
-            check.detail != strings.servicePending &&
-            check.detail != status &&
-            (check.detailIsVerdict ||
-                check.result == DiagnosticResult.unverified ||
-                (check.result == DiagnosticResult.failed &&
-                    check.title == strings.diagnosticsLineCheck)));
-    final content = Row(
-      crossAxisAlignment: mobile
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        SizedBox.square(
-          dimension: 22,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Center(child: GlyphIcon(glyph, size: 13, color: color)),
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: Text(
-            check.title,
-            style: BusinessText.diagnosticsCheckTitle(context, mobile: mobile),
-          ),
-        ),
-        if (!mobile)
-          Expanded(
-            flex: 3,
-            child: SizedBox(
-              height: _twoLineHeight(context, BusinessText.metaLabel(context)),
-              child: Text(
-                check.detailIsVerdict
-                    ? check.detail ?? status
-                    : showDetail
-                    ? '$status（${[check.detail, check.suggestion].whereType<String>().join(' ')}）'
-                    : status,
-                textAlign: TextAlign.end,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: BusinessText.metaLabel(context).copyWith(color: color),
-              ),
-            ),
-          ),
-      ],
-    );
-    if (mobile) {
-      final row = Row(
-        spacing: 10,
+    return TjRow(
+      leading: GlyphIcon(glyph),
+      title: check.title,
+      subtitle: _rowDetail(check, status, strings),
+      subtitleMaxLines: 1,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox.square(
-            dimension: 22,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: GlyphIcon(glyph, size: 13, color: color)),
+          TjChip(label: status, tone: tone, dot: true),
+          if (action != null) ...[
+            const SizedBox(width: TjSpace.xs),
+            TjButton.plain(
+              label: strings.diagnosticsEnableTun,
+              size: TjButtonSize.small,
+              onPressed: action,
             ),
-          ),
-          Expanded(
-            child: Text(
-              check.title,
-              style: BusinessText.diagnosticsCheckTitle(context, mobile: true),
-            ),
-          ),
-          Text(
-            status,
-            style: BusinessText.metaLabel(context).copyWith(color: color),
-          ),
-        ],
-      );
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4,
-          children: [
-            row,
-            AnimatedSize(
-              duration: context.motionDuration(
-                const Duration(milliseconds: 180),
-              ),
-              curve: Curves.easeOut,
-              alignment: Alignment.topCenter,
-              child: showDetail
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 32),
-                      child: Text(
-                        [
-                          check.detail,
-                          check.suggestion,
-                        ].whereType<String>().join(' '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.footnote
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            if (action != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: action,
-                  child: Text(strings.diagnosticsEnableTun),
-                ),
-              ),
           ],
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: action != null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                content,
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: action,
-                    child: Text(strings.diagnosticsEnableTun),
-                  ),
-                ),
-              ],
-            )
-          : content,
+        ],
+      ),
     );
   }
 }
 
-double _twoLineHeight(BuildContext context, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(text: 'A\nA', style: style),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 2,
-  )..layout();
-  final height = painter.height;
-  painter.dispose();
-  return height;
+String _rowDetail(
+  _DiagnosticCheck check,
+  String status,
+  AppLocalizations strings,
+) {
+  final suggestion = check.suggestion;
+  if (check.result == DiagnosticResult.failed && suggestion != null) {
+    return suggestion;
+  }
+  final detail = check.detail;
+  if (detail != null && detail != status && detail != strings.servicePending) {
+    return detail;
+  }
+  return suggestion ?? ' ';
 }
-
-Color _resultColor(BuildContext context, DiagnosticResult result) =>
-    switch (result) {
-      DiagnosticResult.passed => context.colorScheme.success,
-      DiagnosticResult.failed => context.colorScheme.error,
-      DiagnosticResult.unverified => context.colorScheme.onSurfaceVariant,
-    };

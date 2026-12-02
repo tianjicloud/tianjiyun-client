@@ -15,6 +15,7 @@ class TjRow extends StatelessWidget {
     this.destructive = false,
     this.highlighted = false,
     this.titleMaxLines = 2,
+    this.subtitleMaxLines = 2,
     this.titleTooltip = false,
     this.wrapTitle = false,
   });
@@ -108,6 +109,7 @@ class TjRow extends StatelessWidget {
   final bool highlighted;
 
   final int titleMaxLines;
+  final int subtitleMaxLines;
   final bool titleTooltip;
 
   /// Lets the title wrap without a line cap or ellipsis, for long option names.
@@ -169,7 +171,7 @@ class TjRow extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         subtitle,
-                        maxLines: 2,
+                        maxLines: subtitleMaxLines,
                         overflow: TextOverflow.ellipsis,
                         style: TjText.footnote(context),
                       ),

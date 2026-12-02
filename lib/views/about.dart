@@ -10,13 +10,10 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
-import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/disclaimer.dart';
 import 'package:fl_clash/views/log_upload.dart';
 import 'package:flutter/widgets.dart';
@@ -72,17 +69,11 @@ class AboutView extends ConsumerWidget {
     );
   }
 
-  Widget _buildBusinessLink(
-    BuildContext context, {
+  Widget _buildBusinessLink({
     required String title,
     required String subtitle,
     required VoidCallback onTap,
-  }) => ListItem(
-    title: Text(title),
-    subtitle: Text(subtitle),
-    trailing: const DisclosureIndicator(),
-    onTap: onTap,
-  );
+  }) => TjRow.nav(title: title, subtitle: subtitle, onTap: onTap);
 
   Widget _buildBusinessPage(
     BuildContext context,
@@ -107,44 +98,37 @@ class AboutView extends ConsumerWidget {
         .last;
     final links = [
       _buildBusinessLink(
-        context,
         title: appLocalizations.businessAboutPanel,
         subtitle: userPanelUrl,
         onTap: () => dialogs.openUrl(userPanelUrl),
       ),
       _buildBusinessLink(
-        context,
         title: appLocalizations.serviceStatus,
         subtitle: statusPageUrl,
         onTap: () => dialogs.openUrl(statusPageUrl),
       ),
       _buildBusinessLink(
-        context,
         title: appLocalizations.businessContactSupport,
         subtitle: supportLinks.email,
         onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
       ),
       if (supportLinks.telegram != null)
         _buildBusinessLink(
-          context,
           title: appLocalizations.remoteTelegramSupport,
           subtitle: supportLinks.telegram!,
           onTap: () => dialogs.openUrl(supportLinks.telegram!),
         ),
       _buildBusinessLink(
-        context,
         title: appLocalizations.logUploadAction,
         subtitle: appLocalizations.logUploadPrivacyNote,
         onTap: () => showLogUploadSheet(context: context, ref: ref),
       ),
       _buildBusinessLink(
-        context,
         title: appLocalizations.project,
         subtitle: 'github.com/$repository',
         onTap: () => dialogs.openUrl('https://github.com/$repository'),
       ),
       _buildBusinessLink(
-        context,
         title: appLocalizations.core,
         subtitle: 'github.com/chen08209/Clash.Meta',
         onTap: () => dialogs.openUrl(
@@ -152,93 +136,95 @@ class AboutView extends ConsumerWidget {
         ),
       ),
       _buildBusinessLink(
-        context,
         title: 'FlClash',
         subtitle: 'github.com/chen08209/FlClash',
         onTap: () => dialogs.openUrl('https://github.com/chen08209/FlClash'),
       ),
     ];
     return ListView(
-      padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+      padding: EdgeInsets.only(bottom: context.bottomInset + TjSpace.xxl),
       children: [
-        BusinessSettingsCard(
-          title: appLocalizations.about,
-          trailing: BusinessSecondaryButton(
-            label: appLocalizations.checkUpdate,
-            width: 96,
-            onPressed: isLoading ? null : () => _checkUpdate(context, ref),
-          ),
-          items: [
-            ListItem(
-              minVerticalPadding: 16,
-              leading: const BusinessBrandMark(size: 64),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    appName,
-                    style: AppTextStyle.title3.of(context, emphasized: true),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TjSection(
+                  first: true,
+                  title: appLocalizations.about,
+                  trailing: TjButton.secondary(
+                    label: appLocalizations.checkUpdate,
+                    size: TjButtonSize.small,
+                    busy: isLoading,
+                    onPressed: isLoading
+                        ? null
+                        : () => _checkUpdate(context, ref),
                   ),
-                  Text(
-                    'TIANJI CLOUD',
-                    style: AppTextStyle.caption1
-                        .of(context)
-                        .copyWith(letterSpacing: 2),
-                  ),
-                ],
-              ),
-              subtitle: Text.rich(
-                TextSpan(
                   children: [
-                    TextSpan(
-                      text: '${appLocalizations.businessClientVersion} ',
-                    ),
-                    TextSpan(
-                      text: version,
-                      style: AppTextStyle.subheadline
-                          .of(context)
-                          .toJetBrainsMono,
-                    ),
-                    TextSpan(text: ' · $platform $architecture · mihomo'),
-                  ],
-                ),
-              ),
-              trailing: hasUpdate
-                  ? Text(
-                      appLocalizations.businessUpdateAvailable(
-                        updateTag.replaceFirst(RegExp(r'^v'), ''),
-                      ),
-                      style: AppTextStyle.caption1
-                          .of(context)
-                          .copyWith(
-                            color: BusinessPalette.warningForegroundFor(
-                              context.colorScheme.brightness,
+                    Padding(
+                      padding: const EdgeInsets.all(TjSpace.md),
+                      child: Row(
+                        children: [
+                          const BusinessBrandMark(size: 64),
+                          const SizedBox(width: TjSpace.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(appName, style: TjText.title2(context)),
+                                const SizedBox(height: TjSpace.xxs),
+                                Text(
+                                  'TIANJI CLOUD',
+                                  style: TjText.caption(
+                                    context,
+                                  ).copyWith(letterSpacing: 2),
+                                ),
+                              ],
                             ),
                           ),
-                    )
-                  : null,
+                          if (hasUpdate) ...[
+                            const SizedBox(width: TjSpace.sm),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 180),
+                              child: TjChip(
+                                label: appLocalizations.businessUpdateAvailable(
+                                  updateTag.replaceFirst(RegExp(r'^v'), ''),
+                                ),
+                                tone: TjChipTone.warn,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    TjRow.value(
+                      title: appLocalizations.businessClientVersion,
+                      value: '$version · $platform $architecture',
+                    ),
+                    if (upToDate)
+                      TjRow(
+                        leading: const GlyphIcon(AppGlyphs.checkCircle),
+                        title: appLocalizations.alreadyLatest,
+                      ),
+                  ],
+                ),
+                const _LastBackupItem(),
+                TjSection(title: appLocalizations.more, children: links),
+                TjSection(
+                  title: appLocalizations.disclaimer,
+                  children: [
+                    _buildBusinessLink(
+                      title: appLocalizations.disclaimerPrivacyTitle,
+                      subtitle: appLocalizations.disclaimerLicenseTitle,
+                      onTap: () =>
+                          BaseNavigator.push(context, const DisclaimerView()),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            if (upToDate)
-              ListItem(
-                title: Text(appLocalizations.alreadyLatest),
-                leading: const GlyphIcon(AppGlyphs.checkCircle),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        const _LastBackupItem(),
-        BusinessSettingsCard(title: appLocalizations.more, items: links),
-        const SizedBox(height: 14),
-        BusinessSettingsCard(
-          title: appLocalizations.disclaimer,
-          items: [
-            _buildBusinessLink(
-              context,
-              title: appLocalizations.disclaimerPrivacyTitle,
-              subtitle: appLocalizations.disclaimerLicenseTitle,
-              onTap: () => BaseNavigator.push(context, const DisclaimerView()),
-            ),
-          ],
+          ),
         ),
       ],
     );
@@ -386,168 +372,153 @@ class AboutView extends ConsumerWidget {
       null => isLoading ? l10n.loading : null,
     };
     const backupPage = BackupAndRestore();
+    final updateSlot = Builder(
+      builder: (context) {
+        final style = TjText.footnote(context);
+        final widths = [l10n.updateReady, l10n.downloadingUpdate, l10n.loading]
+            .map((label) {
+              final painter = TextPainter(
+                text: TextSpan(text: label, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                locale: Localizations.maybeLocaleOf(context),
+                maxLines: 1,
+              )..layout();
+              final width = painter.width;
+              painter.dispose();
+              return width;
+            });
+        return SizedBox(
+          key: const ValueKey('about-update-status-slot'),
+          width: widths.reduce(math.max),
+          height: style.height,
+          child: AnimatedSwitcher(
+            duration: context.motionDuration(commonDuration),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: AlignmentDirectional.centerEnd,
+              children: [...previous, ?current],
+            ),
+            child: updateLabel == null
+                ? const SizedBox.shrink(key: ValueKey('empty'))
+                : Text(
+                    updateLabel,
+                    key: ValueKey(updateLabel),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: style,
+                  ),
+          ),
+        );
+      },
+    );
     return BaseScaffold(
       title: l10n.businessAboutBackupTitle,
       body: ListView(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
           top: context.sectionsTopPadding,
-          bottom: context.bottomInset + 20,
+          bottom: context.bottomInset + TjSpace.xxl,
         ),
         children: [
-          BusinessSettingsCard(
-            items: [
-              ListItem(
-                minVerticalPadding: 14,
-                leading: const BusinessBrandMark(size: 64),
-                title: Text(
-                  appName,
-                  style: AppTextStyle.title3.of(context, emphasized: true),
-                ),
-                subtitle: Text(
-                  '${l10n.businessVersion} $version · $architecture',
-                  style: AppTextStyle.caption1
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
-                ),
-                trailing: Builder(
-                  builder: (context) {
-                    final style = AppTextStyle.caption1
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant);
-                    final widths =
-                        [
-                          l10n.updateReady,
-                          l10n.downloadingUpdate,
-                          l10n.loading,
-                        ].map((label) {
-                          final painter = TextPainter(
-                            text: TextSpan(text: label, style: style),
-                            textDirection: Directionality.of(context),
-                            textScaler: MediaQuery.textScalerOf(context),
-                            locale: Localizations.maybeLocaleOf(context),
-                            maxLines: 1,
-                          )..layout();
-                          final width = painter.width;
-                          painter.dispose();
-                          return width;
-                        });
-                    return SizedBox(
-                      key: const ValueKey('about-update-status-slot'),
-                      width: widths.reduce(math.max),
-                      height: style.height,
-                      child: AnimatedSwitcher(
-                        duration: context.motionDuration(commonDuration),
-                        layoutBuilder: (current, previous) => Stack(
-                          alignment: AlignmentDirectional.centerEnd,
-                          children: [...previous, ?current],
-                        ),
-                        child: updateLabel == null
-                            ? const SizedBox.shrink(key: ValueKey('empty'))
-                            : Text(
-                                updateLabel,
-                                key: ValueKey(updateLabel),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.end,
-                                style: style,
-                              ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
-            title: l10n.backupAndRestore,
-            items: [
-              ListItem.open(
-                title: Text(l10n.businessWebDavBackup),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+          TjSection(
+            first: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(TjSpace.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(l10n.businessBackupNow),
-                    const SizedBox(width: 4),
-                    const DisclosureIndicator(),
+                    Row(
+                      children: [
+                        const BusinessBrandMark(size: 64),
+                        const SizedBox(width: TjSpace.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(appName, style: TjText.title2(context)),
+                              const SizedBox(height: TjSpace.xxs),
+                              Text(
+                                '${l10n.businessVersion} $version · $architecture',
+                                style: TjText.footnote(context),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: TjSpace.xs),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: updateSlot,
+                    ),
                   ],
                 ),
-                widget: backupPage,
-              ),
-              ListItem.open(
-                title: Text(l10n.businessLocalExport),
-                widget: backupPage,
-              ),
-              ListItem.open(
-                title: Text(l10n.businessRestoreFromFileWebDav),
-                widget: backupPage,
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
+          TjSection(
+            title: l10n.backupAndRestore,
+            children: [
+              TjRow.nav(
+                title: l10n.businessWebDavBackup,
+                value: l10n.businessBackupNow,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+              TjRow.nav(
+                title: l10n.businessLocalExport,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+              TjRow.nav(
+                title: l10n.businessRestoreFromFileWebDav,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+            ],
+          ),
+          TjSection(
             title: l10n.businessHelp,
-            items: [
-              ListItem(
-                title: Text(l10n.businessAboutPanel),
-                trailing: const DisclosureIndicator(),
+            children: [
+              TjRow.nav(
+                title: l10n.businessAboutPanel,
                 onTap: () => dialogs.openUrl(userPanelUrl),
               ),
-              ListItem(
-                title: Text(l10n.serviceStatus),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.businessServiceNoLogin),
-                    const SizedBox(width: 4),
-                    const DisclosureIndicator(),
-                  ],
-                ),
+              TjRow.nav(
+                title: l10n.serviceStatus,
+                value: l10n.businessServiceNoLogin,
                 onTap: () => dialogs.openUrl(statusPageUrl),
               ),
-              ListItem(
-                title: Text(l10n.businessContactSupport),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(supportLinks.email),
-                    const SizedBox(width: 4),
-                    const DisclosureIndicator(),
-                  ],
-                ),
+              TjRow.nav(
+                title: l10n.businessContactSupport,
+                value: supportLinks.email,
                 onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
               ),
               if (supportLinks.telegram != null)
-                ListItem(
-                  title: Text(l10n.remoteTelegramSupport),
-                  trailing: const DisclosureIndicator(),
+                TjRow.nav(
+                  title: l10n.remoteTelegramSupport,
                   onTap: () => dialogs.openUrl(supportLinks.telegram!),
                 ),
-              ListItem(
-                title: Text(l10n.logUploadAction),
-                trailing: const DisclosureIndicator(),
+              TjRow.nav(
+                title: l10n.logUploadAction,
                 onTap: () => showLogUploadSheet(context: context, ref: ref),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          BusinessSettingsCard(
+          TjSection(
             title: l10n.businessLegal,
-            items: [
-              ListItem.open(
-                title: Text(l10n.disclaimer),
-                widget: const DisclaimerView(),
+            children: [
+              TjRow.nav(
+                title: l10n.disclaimer,
+                onTap: () =>
+                    BaseNavigator.push(context, const DisclaimerView()),
               ),
-              ListItem.open(
-                title: Text(l10n.businessPrivacyTerms),
-                widget: const DisclaimerView(),
+              TjRow.nav(
+                title: l10n.businessPrivacyTerms,
+                onTap: () =>
+                    BaseNavigator.push(context, const DisclaimerView()),
               ),
-              ListItem(
-                title: Text(l10n.businessOpenSource),
-                subtitle: Text(l10n.businessOpenSourceDescription),
-                trailing: const DisclosureIndicator(),
+              TjRow.nav(
+                title: l10n.businessOpenSource,
+                subtitle: l10n.businessOpenSourceDescription,
                 onTap: () => dialogs.openUrl('https://github.com/$repository'),
               ),
             ],
@@ -567,16 +538,13 @@ class _LastBackupItem extends StatelessWidget {
     builder: (context, snapshot) {
       final value = snapshot.data;
       if (value == null) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: BusinessSettingsCard(
-          items: [
-            ListItem(
-              title: Text(context.appLocalizations.lastBackupTime),
-              subtitle: Text(DateTime.fromMillisecondsSinceEpoch(value).show),
-            ),
-          ],
-        ),
+      return TjSection(
+        children: [
+          TjRow.value(
+            title: context.appLocalizations.lastBackupTime,
+            value: DateTime.fromMillisecondsSinceEpoch(value).show,
+          ),
+        ],
       );
     },
   );

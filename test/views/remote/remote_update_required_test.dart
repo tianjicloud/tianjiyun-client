@@ -12,6 +12,7 @@ void main() {
       ProviderScope(
         child: HostApp(
           navigatorKey: navigatorKey,
+          builder: (context, child) => wrapAppScopes(context, child!),
           home: const SizedBox.shrink(),
         ),
       ),

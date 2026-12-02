@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/health/log_uploader.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -164,15 +165,13 @@ class _LogUploadDialogState extends State<_LogUploadDialog> {
 }
 
 class LogUploadButton extends ConsumerWidget {
-  const LogUploadButton({super.key, this.business = true});
-
-  final bool business;
+  const LogUploadButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return TextButton(
+    return TjButton.secondary(
+      label: context.appLocalizations.logUploadAction,
       onPressed: () => showLogUploadSheet(context: context, ref: ref),
-      child: Text(context.appLocalizations.logUploadAction),
     );
   }
 }
