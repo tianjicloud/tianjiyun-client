@@ -98,18 +98,21 @@ final class SetupPatchProvider
     extends
         $FunctionalProvider<
           ({
+            bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
           ({
+            bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
           ({
+            bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
             PatchClashConfig patchConfig,
@@ -119,6 +122,7 @@ final class SetupPatchProvider
     with
         $Provider<
           ({
+            bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
             PatchClashConfig patchConfig,
@@ -143,6 +147,7 @@ final class SetupPatchProvider
   @override
   $ProviderElement<
     ({
+      bool antiLeakMode,
       bool appendSystemDns,
       bool bypassPrivateRoute,
       PatchClashConfig patchConfig,
@@ -153,6 +158,7 @@ final class SetupPatchProvider
 
   @override
   ({
+    bool antiLeakMode,
     bool appendSystemDns,
     bool bypassPrivateRoute,
     PatchClashConfig patchConfig,
@@ -165,6 +171,7 @@ final class SetupPatchProvider
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(
     ({
+      bool antiLeakMode,
       bool appendSystemDns,
       bool bypassPrivateRoute,
       PatchClashConfig patchConfig,
@@ -177,6 +184,7 @@ final class SetupPatchProvider
       providerOverride:
           $SyncValueProvider<
             ({
+              bool antiLeakMode,
               bool appendSystemDns,
               bool bypassPrivateRoute,
               PatchClashConfig patchConfig,
@@ -187,7 +195,7 @@ final class SetupPatchProvider
   }
 }
 
-String _$setupPatchHash() => r'767436e2ac7c9ada4a147557f4912657b002a466';
+String _$setupPatchHash() => r'ab7c9758a965a8d5f522c8a20ef163a9d59b9143';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
@@ -563,7 +571,7 @@ final class VpnOptionsProvider
   }
 }
 
-String _$vpnOptionsHash() => r'c00e87278b32dd8977ed136aace10dccfe05508d';
+String _$vpnOptionsHash() => r'8e92e2e79c1ed9b723d8b8d39bfe9f75eb25a0cc';
 
 @ProviderFor(AccessControlState)
 final accessControlStateProvider = AccessControlStateProvider._();

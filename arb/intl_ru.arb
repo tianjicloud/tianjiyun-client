@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "Не удалось запустить службу VPN.",
   "coreStopped": "Ядро остановлено",
   "coreStoppedDesc": "Приложение потеряло связь с ядром",
-  "coreStoppedWithReason": "Приложение потеряло связь с ядром: {reason}"
+  "coreStoppedWithReason": "Приложение потеряло связь с ядром: {reason}",
+  "antiLeakMode": "Усиленная защита от утечек",
+  "antiLeakModeDesc": "Принудительно включает Fake-IP DNS по правилам, строгую маршрутизацию, отключает IPv6 и блокирует обход через WebRTC STUN, QUIC и DoT.",
+  "antiLeakModeBoundaryNote": "Примечание: прокси защищает сетевой уровень, но отпечатки JS, WebGL и Canvas внутри браузера ограничиваются настройками самого браузера."
 }

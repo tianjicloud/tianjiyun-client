@@ -15724,6 +15724,36 @@ class AppLocalizations {
       args: [reason],
     );
   }
+
+  /// `Strict leak protection`
+  String get antiLeakMode {
+    return Intl.message(
+      'Strict leak protection',
+      name: 'antiLeakMode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Locks Fake-IP rule DNS, strict routing, IPv6 block, and drops WebRTC STUN, QUIC, and DoT bypasses to prevent IP and location leaks.`
+  String get antiLeakModeDesc {
+    return Intl.message(
+      'Locks Fake-IP rule DNS, strict routing, IPv6 block, and drops WebRTC STUN, QUIC, and DoT bypasses to prevent IP and location leaks.',
+      name: 'antiLeakModeDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.`
+  String get antiLeakModeBoundaryNote {
+    return Intl.message(
+      'Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.',
+      name: 'antiLeakModeBoundaryNote',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

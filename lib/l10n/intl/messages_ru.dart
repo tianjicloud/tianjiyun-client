@@ -515,6 +515,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "На Android ядро работает в процессе приложения, поэтому память объединена.",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("Ответы"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage(
+      "Усиленная защита от утечек",
+    ),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "Примечание: прокси защищает сетевой уровень, но отпечатки JS, WebGL и Canvas внутри браузера ограничиваются настройками самого браузера.",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Принудительно включает Fake-IP DNS по правилам, строгую маршрутизацию, отключает IPv6 и блокирует обход через WebRTC STUN, QUIC и DoT.",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("Приложение"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage(
       "Контроль доступа приложений",

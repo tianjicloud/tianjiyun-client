@@ -438,6 +438,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Android 内核与界面运行在同一进程，因此显示合并内存。",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("应答"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage("强隐私防泄漏保护"),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "注：客户端已拦截系统层 DNS、IPv6、QUIC 与 STUN 旁路泄漏；浏览器内部的 JS / WebGL / Canvas 指纹仍需在浏览器设置或扩展中限制。",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "强制启用 Fake-IP 规则分流解析、严格路由与 IPv6 禁用，并拦截 WebRTC STUN、QUIC 与旁路 DoT，防止真实 IP 与定位“送中”泄漏。",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("应用"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage("应用访问控制"),
     "appBackground": MessageLookupByLibrary.simpleMessage("背景"),

@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "The VPN service could not start.",
   "coreStopped": "Core stopped",
   "coreStoppedDesc": "The app lost its connection to the core",
-  "coreStoppedWithReason": "The app lost its connection to the core: {reason}"
+  "coreStoppedWithReason": "The app lost its connection to the core: {reason}",
+  "antiLeakMode": "Strict leak protection",
+  "antiLeakModeDesc": "Locks Fake-IP rule DNS, strict routing, IPv6 block, and drops WebRTC STUN, QUIC, and DoT bypasses to prevent IP and location leaks.",
+  "antiLeakModeBoundaryNote": "Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation."
 }

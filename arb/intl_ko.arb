@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "VPN 서비스를 시작하지 못했습니다.",
   "coreStopped": "코어가 중지됨",
   "coreStoppedDesc": "앱과 코어의 연결이 끊어졌습니다",
-  "coreStoppedWithReason": "앱과 코어의 연결이 끊어졌습니다: {reason}"
+  "coreStoppedWithReason": "앱과 코어의 연결이 끊어졌습니다: {reason}",
+  "antiLeakMode": "강력한 유출 방지",
+  "antiLeakModeDesc": "Fake-IP 규칙 DNS, 엄격 라우팅, IPv6 차단을 적용하고 WebRTC STUN·QUIC·DoT 우회 유출을 차단합니다.",
+  "antiLeakModeBoundaryNote": "참고: 네트워크 계층의 유출은 차단되지만 브라우저 내부 JS·WebGL·Canvas 지문은 브라우저 설정이나 확장으로 제한해야 합니다."
 }

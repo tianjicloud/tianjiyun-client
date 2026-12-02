@@ -48,6 +48,7 @@ CoreOptions coreOptions(Ref ref) {
   PatchClashConfig patchConfig,
   bool appendSystemDns,
   bool bypassPrivateRoute,
+  bool antiLeakMode,
   ({String? identity, String? exit}) residential,
 })
 setupPatch(Ref ref) {
@@ -73,6 +74,9 @@ setupPatch(Ref ref) {
         ref.watch(
           networkSettingProvider.select((state) => state.bypassPrivateRoute),
         ),
+    antiLeakMode: ref.watch(
+      networkSettingProvider.select((state) => state.antiLeakMode),
+    ),
     residential: residential,
   );
 }
@@ -281,6 +285,7 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
     networkSettingProvider.select(
       (state) => (
         bypassDomain: state.bypassDomain,
+        antiLeakMode: state.antiLeakMode,
         authenticated: state.authentication.credentials.isNotEmpty,
       ),
     ),
@@ -302,8 +307,8 @@ Future<VpnOptions> vpnOptions(Ref ref) async {
     systemProxy:
         vpnSetting.systemProxy && !networkSetting.authenticated && !safeMode,
     port: clashConfig.mixedPort,
-    ipv6: vpnSetting.ipv6,
-    dnsHijacking: vpnSetting.dnsHijacking,
+    ipv6: vpnSetting.ipv6 && !networkSetting.antiLeakMode,
+    dnsHijacking: vpnSetting.dnsHijacking || networkSetting.antiLeakMode,
     accessControlProps: vpnSetting.accessControlProps,
     allowBypass: vpnSetting.allowBypass,
     bypassDomain: networkSetting.bypassDomain,

@@ -1092,6 +1092,37 @@ void main() {
     expect(zh.stopTip, isNot(en.stopTip));
     expect(zh.startTip, isNot(en.startTip));
   });
+
+  test(
+    'antiLeakMode propagates to setupPatch and hardens vpnOptions',
+    () async {
+      container.listen(setupPatchProvider, (_, _) {});
+      container.listen(vpnOptionsProvider, (_, _) {});
+      container
+          .read(vpnSettingProvider.notifier)
+          .update((state) => state.copyWith(ipv6: true, dnsHijacking: false));
+
+      await container.read(vpnOptionsProvider.future);
+      expect(container.read(setupPatchProvider).antiLeakMode, isFalse);
+      expect(container.read(sharedStateProvider).vpnOptions?.ipv6, isTrue);
+      expect(
+        container.read(sharedStateProvider).vpnOptions?.dnsHijacking,
+        isFalse,
+      );
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(antiLeakMode: true));
+      await container.read(vpnOptionsProvider.future);
+
+      expect(container.read(setupPatchProvider).antiLeakMode, isTrue);
+      expect(container.read(sharedStateProvider).vpnOptions?.ipv6, isFalse);
+      expect(
+        container.read(sharedStateProvider).vpnOptions?.dnsHijacking,
+        isTrue,
+      );
+    },
+  );
 }
 
 TestProfiles _profiles(ProviderContainer container) {

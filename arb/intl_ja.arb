@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "VPN サービスを起動できませんでした。",
   "coreStopped": "コアが停止しました",
   "coreStoppedDesc": "アプリとコアの接続が切れました",
-  "coreStoppedWithReason": "アプリとコアの接続が切れました：{reason}"
+  "coreStoppedWithReason": "アプリとコアの接続が切れました：{reason}",
+  "antiLeakMode": "強力な漏洩防止",
+  "antiLeakModeDesc": "Fake-IP ルール DNS、厳格ルーティング、IPv6 無効化を強制し、WebRTC STUN・QUIC・DoT バイパスを遮断して漏洩を防ぎます。",
+  "antiLeakModeBoundaryNote": "注：プロキシ層ではブラウザ内部の JS・WebGL・Canvas フィンガープリントは変更できないため、必要に応じてブラウザ側でも制限してください。"
 }

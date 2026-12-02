@@ -448,6 +448,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Android ではコアと画面が同じプロセスで動くため、メモリを合算して表示します。",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("応答"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage("強力な漏洩防止"),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "注：プロキシ層ではブラウザ内部の JS・WebGL・Canvas フィンガープリントは変更できないため、必要に応じてブラウザ側でも制限してください。",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Fake-IP ルール DNS、厳格ルーティング、IPv6 無効化を強制し、WebRTC STUN・QUIC・DoT バイパスを遮断して漏洩を防ぎます。",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("アプリ"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage("アプリアクセス制御"),
     "appBackground": MessageLookupByLibrary.simpleMessage("背景"),

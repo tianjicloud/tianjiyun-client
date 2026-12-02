@@ -350,7 +350,20 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
     ),
     TjSection(
       title: l10n.businessSettingsPrivacy,
+      footer: l10n.antiLeakModeBoundaryNote,
       children: [
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.lock),
+          title: l10n.antiLeakMode,
+          subtitle: l10n.antiLeakModeDesc,
+          subtitleMaxLines: 3,
+          value: ref.watch(
+            networkSettingProvider.select((state) => state.antiLeakMode),
+          ),
+          onChanged: (value) => ref
+              .read(networkSettingProvider.notifier)
+              .update((state) => state.copyWith(antiLeakMode: value)),
+        ),
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.dataUsage),
           title: l10n.healthTelemetryTitle,

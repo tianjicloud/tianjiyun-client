@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "VPN 服务无法启动。",
   "coreStopped": "核心已停止",
   "coreStoppedDesc": "应用与核心的连接已断开",
-  "coreStoppedWithReason": "应用与核心的连接已断开：{reason}"
+  "coreStoppedWithReason": "应用与核心的连接已断开：{reason}",
+  "antiLeakMode": "强隐私防泄漏保护",
+  "antiLeakModeDesc": "强制启用 Fake-IP 规则分流解析、严格路由与 IPv6 禁用，并拦截 WebRTC STUN、QUIC 与旁路 DoT，防止真实 IP 与定位“送中”泄漏。",
+  "antiLeakModeBoundaryNote": "注：客户端已拦截系统层 DNS、IPv6、QUIC 与 STUN 旁路泄漏；浏览器内部的 JS / WebGL / Canvas 指纹仍需在浏览器设置或扩展中限制。"
 }

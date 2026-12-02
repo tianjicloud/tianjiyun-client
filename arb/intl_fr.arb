@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "Le service VPN n'a pas pu démarrer.",
   "coreStopped": "Cœur arrêté",
   "coreStoppedDesc": "L’application a perdu la connexion au cœur",
-  "coreStoppedWithReason": "L’application a perdu la connexion au cœur : {reason}"
+  "coreStoppedWithReason": "L’application a perdu la connexion au cœur : {reason}",
+  "antiLeakMode": "Protection anti-fuite renforcée",
+  "antiLeakModeDesc": "Force le DNS Fake-IP par règles, le routage strict, désactive IPv6 et bloque les contournements WebRTC STUN, QUIC et DoT.",
+  "antiLeakModeBoundaryNote": "Remarque : le client protège la couche réseau ; les empreintes JS, WebGL et Canvas internes au navigateur relèvent des réglages du navigateur."
 }

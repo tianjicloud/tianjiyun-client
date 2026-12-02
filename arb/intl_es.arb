@@ -1941,5 +1941,8 @@
   "vpnServiceStartFailed": "No se pudo iniciar el servicio VPN.",
   "coreStopped": "Núcleo detenido",
   "coreStoppedDesc": "La app perdió la conexión con el núcleo",
-  "coreStoppedWithReason": "La app perdió la conexión con el núcleo: {reason}"
+  "coreStoppedWithReason": "La app perdió la conexión con el núcleo: {reason}",
+  "antiLeakMode": "Protección antifugas estricta",
+  "antiLeakModeDesc": "Fuerza DNS Fake-IP por reglas, enrutamiento estricto, bloquea IPv6 e impide fugas por WebRTC STUN, QUIC y DoT.",
+  "antiLeakModeBoundaryNote": "Nota: el cliente protege la capa de red; las huellas JS, WebGL y Canvas del navegador deben limitarse en el propio navegador."
 }

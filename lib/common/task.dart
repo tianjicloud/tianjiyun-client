@@ -122,6 +122,57 @@ Future<RealProfile> makeRealProfileTask(MakeRealProfileState data) async {
   return compute<MakeRealProfileState, RealProfile>(_makeRealProfileTask, data);
 }
 
+const _antiLeakRawRules = [
+  'AND,((NETWORK,UDP),(DST-PORT,3478/19302)),REJECT-DROP',
+  'AND,((NETWORK,UDP),(DST-PORT,443)),REJECT-DROP',
+  'DST-PORT,853,REJECT',
+];
+
+const _antiLeakProxyNameservers = [
+  'https://1.1.1.1/dns-query',
+  'https://dns.google/dns-query',
+];
+
+void _hardenTunForAntiLeak(Map<dynamic, dynamic> tun) {
+  tun['strict-route'] = true;
+  final current = tun['dns-hijack'] is List
+      ? List<String>.from((tun['dns-hijack'] as List).map((e) => e.toString()))
+      : <String>[];
+  tun['dns-hijack'] = {
+    ...defaultDnsHijack,
+    'tcp://any:53',
+    ...current,
+  }.toList();
+}
+
+void _hardenDnsForAntiLeak(Map<String, dynamic> rawDns, String systemDns) {
+  rawDns.addAll(
+    const Dns(
+      enable: true,
+      enhancedMode: DnsMode.fakeIp,
+      respectRules: true,
+      ipv6: false,
+    ).overrideJson(const {
+      DnsOverrideKey.enable,
+      DnsOverrideKey.enhancedMode,
+      DnsOverrideKey.respectRules,
+      DnsOverrideKey.ipv6,
+    }),
+  );
+  for (final key in const ['nameserver', 'default-nameserver']) {
+    final servers = rawDns[key];
+    if (servers is List) {
+      rawDns[key] = servers.where((item) => item != systemDns).toList();
+    }
+  }
+  final proxyNameserver = rawDns['proxy-server-nameserver'];
+  if (proxyNameserver is! List || proxyNameserver.isEmpty) {
+    rawDns['proxy-server-nameserver'] = List<String>.from(
+      _antiLeakProxyNameservers,
+    );
+  }
+}
+
 Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   var rawConfig = Map<String, dynamic>.from(data.rawConfig);
   final realPatchConfig = data.realPatchConfig;
@@ -234,6 +285,10 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       ...privateRouteAddress,
     ];
   }
+  if (data.antiLeakMode) {
+    rawConfig['ipv6'] = false;
+    _hardenTunForAntiLeak(tun);
+  }
   rawConfig['tun'] = tun;
   rawConfig['geo-auto-update'] = realPatchConfig.geoAutoUpdate;
   rawConfig['geo-update-interval'] = realPatchConfig.geoUpdateInterval;
@@ -321,7 +376,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         : <String, dynamic>{};
     rawConfig['ntp'] = {...rawNtp, ...ntpOverride};
   }
-  if (appendSystemDns) {
+  if (data.antiLeakMode) {
+    _hardenDnsForAntiLeak(rawDns, systemDns);
+  } else if (appendSystemDns) {
     final List<String> nameserver = List<String>.from(
       rawConfig['dns']['nameserver'] ?? [],
     );
@@ -389,7 +446,13 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         .map((item) => item.definition)
         .toList();
   }
-  rawConfig['rules'] = [...mitm.rules, ...rules];
+  final leakRules = data.antiLeakMode
+      ? [
+          for (final rule in _antiLeakRawRules)
+            if (!mitm.rules.contains(rule) && !rules.contains(rule)) rule,
+        ]
+      : const <String>[];
+  rawConfig['rules'] = [...mitm.rules, ...leakRules, ...rules];
   if (data.residentialExit == null) {
     final sceneName = data.scene;
     final sceneKind = sceneName == null

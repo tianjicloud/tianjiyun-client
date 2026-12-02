@@ -305,6 +305,7 @@ _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
       bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
       autoSetSystemDns: json['autoSetSystemDns'] as bool? ?? true,
       appendSystemDns: json['appendSystemDns'] as bool? ?? false,
+      antiLeakMode: json['antiLeakMode'] as bool? ?? false,
       authentication: json['authentication'] == null
           ? defaultAuthenticationProps
           : AuthenticationProps.fromJson(
@@ -319,6 +320,7 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
       'bypassPrivateRoute': instance.bypassPrivateRoute,
       'autoSetSystemDns': instance.autoSetSystemDns,
       'appendSystemDns': instance.appendSystemDns,
+      'antiLeakMode': instance.antiLeakMode,
       'authentication': instance.authentication,
     };
 

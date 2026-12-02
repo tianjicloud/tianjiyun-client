@@ -502,6 +502,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "Android runs the kernel in the same process, so this is combined memory.",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("Answers"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage(
+      "Strict leak protection",
+    ),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Locks Fake-IP rule DNS, strict routing, IPv6 block, and drops WebRTC STUN, QUIC, and DoT bypasses to prevent IP and location leaks.",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("App"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage(
       "App access control",

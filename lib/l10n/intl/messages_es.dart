@@ -524,6 +524,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "En Android, el núcleo comparte proceso con la aplicación, por eso la memoria aparece combinada.",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("Respuestas"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage(
+      "Protección antifugas estricta",
+    ),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "Nota: el cliente protege la capa de red; las huellas JS, WebGL y Canvas del navegador deben limitarse en el propio navegador.",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Fuerza DNS Fake-IP por reglas, enrutamiento estricto, bloquea IPv6 e impide fugas por WebRTC STUN, QUIC y DoT.",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("App"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage(
       "Control de acceso de apps",

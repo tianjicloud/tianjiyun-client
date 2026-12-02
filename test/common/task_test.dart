@@ -944,4 +944,70 @@ DOMAIN-SUFFIX,ads.example.com,REJECT
     expect(encoded, contains('first'));
     expect(encoded, contains('\n'));
   });
+
+  test(
+    'makeRealProfileTask enforces anti-leak DNS, TUN, IPv6, and bypass rules',
+    () async {
+      final tempDir = Directory.systemTemp.createTempSync('task-anti-leak-');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final result = await makeRealProfileTask(
+        MakeRealProfileState(
+          profilesPath: tempDir.path,
+          profileId: 23,
+          rawConfig: {
+            'ipv6': true,
+            'dns': {
+              'enable': true,
+              'enhanced-mode': 'redir-host',
+              'ipv6': true,
+              'nameserver': ['https://doh.pub/dns-query', 'system://'],
+            },
+            'rules': ['MATCH,Proxy'],
+          },
+          realPatchConfig: const PatchClashConfig(),
+          appendSystemDns: true,
+          antiLeakMode: true,
+          proxyGroups: const [],
+          rules: const [],
+          addedRules: const [],
+          defaultUA: 'FlClash-Test',
+        ),
+      );
+
+      final config = loadYaml(result.yaml) as YamlMap;
+      expect(config['ipv6'], isFalse);
+
+      final tun = config['tun'] as YamlMap;
+      expect(tun['strict-route'], isTrue);
+      expect(
+        List<String>.from(tun['dns-hijack'] as YamlList),
+        containsAll(['any:53', 'tcp://any:53']),
+      );
+
+      final dns = config['dns'] as YamlMap;
+      expect(dns['enable'], isTrue);
+      expect(dns['enhanced-mode'], 'fake-ip');
+      expect(dns['respect-rules'], isTrue);
+      expect(dns['ipv6'], isFalse);
+      expect(
+        List<String>.from(dns['nameserver'] as YamlList),
+        isNot(contains('system://')),
+      );
+      expect(
+        List<String>.from(dns['proxy-server-nameserver'] as YamlList),
+        containsAll([
+          'https://1.1.1.1/dns-query',
+          'https://dns.google/dns-query',
+        ]),
+      );
+
+      final rules = List<String>.from(config['rules'] as YamlList);
+      expect(rules.take(4).toList(), [
+        'AND,((NETWORK,UDP),(DST-PORT,3478/19302)),REJECT-DROP',
+        'AND,((NETWORK,UDP),(DST-PORT,443)),REJECT-DROP',
+        'DST-PORT,853,REJECT',
+        'MATCH,Proxy',
+      ]);
+    },
+  );
 }

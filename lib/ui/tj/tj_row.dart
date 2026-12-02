@@ -46,6 +46,7 @@ class TjRow extends StatelessWidget {
     required bool value,
     ValueChanged<bool>? onChanged,
     bool destructive = false,
+    int subtitleMaxLines = 2,
   }) => TjRow(
     key: key,
     leading: leading,
@@ -54,6 +55,7 @@ class TjRow extends StatelessWidget {
     trailing: Switch(value: value, onChanged: onChanged),
     onTap: onChanged == null ? null : () => onChanged(!value),
     destructive: destructive,
+    subtitleMaxLines: subtitleMaxLines,
   );
 
   factory TjRow.check({

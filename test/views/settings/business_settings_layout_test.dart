@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -131,4 +132,24 @@ void main() {
       }
     });
   }
+
+  testWidgets(
+    'anti-leak toggle renders in privacy section and persists state',
+    (tester) async {
+      final container = await _pumpDesktop(tester, const Size(1280, 2000));
+      container
+          .read(macOSSettingsSelectionProvider.notifier)
+          .select(BusinessSettingsCategory.general.name);
+      await tester.pumpAndSettle();
+
+      final l10n = currentAppLocalizations;
+      final label = find.text(l10n.antiLeakMode);
+      expect(label, findsOneWidget);
+      await tester.ensureVisible(label);
+      await tester.tap(label);
+      await tester.pumpAndSettle();
+
+      expect(container.read(networkSettingProvider).antiLeakMode, isTrue);
+    },
+  );
 }

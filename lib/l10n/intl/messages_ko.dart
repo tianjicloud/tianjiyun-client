@@ -450,6 +450,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Android에서는 코어와 앱이 같은 프로세스를 사용하므로 메모리를 합산해 표시합니다.",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("응답"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage("강력한 유출 방지"),
+    "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
+      "참고: 네트워크 계층의 유출은 차단되지만 브라우저 내부 JS·WebGL·Canvas 지문은 브라우저 설정이나 확장으로 제한해야 합니다.",
+    ),
+    "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
+      "Fake-IP 규칙 DNS, 엄격 라우팅, IPv6 차단을 적용하고 WebRTC STUN·QUIC·DoT 우회 유출을 차단합니다.",
+    ),
     "app": MessageLookupByLibrary.simpleMessage("앱"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage("앱 접근 제어"),
     "appBackground": MessageLookupByLibrary.simpleMessage("배경"),

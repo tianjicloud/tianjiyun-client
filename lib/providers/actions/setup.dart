@@ -605,6 +605,7 @@ class SetupAction extends _$SetupAction {
         (state) => (
           appendSystemDns: state.appendSystemDns,
           bypassPrivateRoute: state.bypassPrivateRoute,
+          antiLeakMode: state.antiLeakMode,
           authentication: state.authentication,
         ),
       ),
@@ -658,6 +659,7 @@ class SetupAction extends _$SetupAction {
         realPatchConfig: patchConfig,
         overrides: setupState.overrides,
         bypassPrivateRoute: networkSetting.bypassPrivateRoute,
+        antiLeakMode: networkSetting.antiLeakMode,
         keepEmptyDnsOverrides: setupState.profileType != ProfileType.custom,
         appendSystemDns: appendSystemDns,
         addedRules: setupState.addedRules,

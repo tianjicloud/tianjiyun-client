@@ -441,6 +441,16 @@ class GeneralView extends ConsumerWidget {
                     ),
               ),
               ListItem.toggle(
+                title: Text(l10n.antiLeakMode),
+                subtitle: Text(l10n.antiLeakModeDesc),
+                value: ref.watch(
+                  networkSettingProvider.select((state) => state.antiLeakMode),
+                ),
+                onChanged: (value) => ref
+                    .read(networkSettingProvider.notifier)
+                    .update((state) => state.copyWith(antiLeakMode: value)),
+              ),
+              ListItem.toggle(
                 title: Text(l10n.healthTelemetryTitle),
                 subtitle: Text(l10n.healthTelemetryDescription),
                 value: ref.watch(
