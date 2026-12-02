@@ -1965,6 +1965,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "large": MessageLookupByLibrary.simpleMessage("크게"),
     "lastBackupTime": MessageLookupByLibrary.simpleMessage("마지막 백업 시간"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("마지막 업데이트"),
+    "later": MessageLookupByLibrary.simpleMessage("나중에"),
     "launchInterrupted": MessageLookupByLibrary.simpleMessage("시작이 완료되지 않음"),
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "지난번 시작하는 중에 앱이 예기치 않게 종료되었습니다. 이번 실행에서는 자동 설정을 건너뛰었으니 직접 시작하여 다시 시도하세요.",

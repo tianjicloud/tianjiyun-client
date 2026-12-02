@@ -4,14 +4,12 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'card.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 String _progressText(UpdateDownloading download) {
@@ -19,7 +17,8 @@ String _progressText(UpdateDownloading download) {
   if (download.total <= 0) {
     return received;
   }
-  return '$received / ${download.total.traffic.show}';
+  final percent = download.received * 100 ~/ download.total;
+  return '$percent% · $received / ${download.total.traffic.show}';
 }
 
 String _readyTip(AppLocalizations appLocalizations) => system.isWindows
@@ -30,9 +29,10 @@ String _readyTip(AppLocalizations appLocalizations) => system.isWindows
 /// the last download on screen as it leaves, and takes its own gap so the cards
 /// below close up with it.
 class UpdateStatusSlot extends ConsumerStatefulWidget {
-  const UpdateStatusSlot({super.key, required this.gap});
+  const UpdateStatusSlot({super.key, required this.gap, this.topGap = 0});
 
   final double gap;
+  final double topGap;
 
   @override
   ConsumerState<UpdateStatusSlot> createState() => _UpdateStatusSlotState();
@@ -101,7 +101,7 @@ class _UpdateStatusSlotState extends ConsumerState<UpdateStatusSlot>
       child: FadeTransition(
         opacity: _curve,
         child: Padding(
-          padding: EdgeInsets.only(bottom: widget.gap),
+          padding: EdgeInsets.only(top: widget.topGap, bottom: widget.gap),
           child: RepaintBoundary(child: _UpdateStatusCard(download)),
         ),
       ),
@@ -118,60 +118,150 @@ class _UpdateStatusCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final action = ref.read(commonActionProvider.notifier);
+    final scheme = context.colorScheme;
     final ready = download is UpdateReady;
-    return DashboardCard(
+    final accent = ready
+        ? BusinessPalette.okForegroundFor(scheme.brightness)
+        : scheme.primary;
+    final card = PressRegion(
+      key: const ValueKey('update-status-card'),
+      shape: TjRadius.cardShape,
+      fill: SurfaceLevel.card.colorOf(scheme),
+      overlay: ready ? PressRegion.hoverOverlay : null,
       onTap: ready ? () => unawaited(action.installUpdate()) : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
-        children: [
-          DashboardCardHeader(
-            glyph: ready ? AppGlyphs.checkCircle : AppGlyphs.cloudDownload,
-            title: ready
-                ? appLocalizations.updateReady
-                : appLocalizations.downloadingUpdate,
-            leading: [DashboardChip(label: download.tag)],
-            trailing: [
-              Transform.translate(
-                offset: const Offset(8, 0),
-                child: DashboardIconButton(
-                  glyph: AppGlyphs.close,
-                  tooltip: appLocalizations.cancel,
-                  onPressed: ready
-                      ? () => unawaited(action.discardUpdate())
-                      : action.cancelUpdateDownload,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 44,
-            child: switch (download) {
-              final UpdateDownloading progress => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
+      child: Padding(
+        padding: const EdgeInsets.all(TjSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Row(
                 children: [
-                  LinearProgressIndicator(
-                    minHeight: 4,
-                    value: progress.total > 0
-                        ? progress.received / progress.total
-                        : null,
+                  GlyphIcon(
+                    ready ? AppGlyphs.checkCircle : AppGlyphs.cloudDownload,
+                    size: 18,
+                    color: accent,
                   ),
-                  Text(
-                    _progressText(progress),
-                    style: DashboardText.label(context),
+                  const SizedBox(width: TjSpace.xs),
+                  Expanded(
+                    child: Text(
+                      ready
+                          ? appLocalizations.updateReady
+                          : appLocalizations.downloadingUpdate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TjText.title2(context),
+                    ),
+                  ),
+                  const SizedBox(width: TjSpace.xs),
+                  TjChip(label: download.tag),
+                  const SizedBox(width: TjSpace.xxs),
+                  IconButton(
+                    tooltip: appLocalizations.cancel,
+                    iconSize: 16,
+                    style: ButtonStyle.from(
+                      minimumSize: const Size.square(28),
+                      padding: const EdgeInsets.all(TjSpace.xxs),
+                      tapTargetSize: TapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: ready
+                        ? () => unawaited(action.discardUpdate())
+                        : action.cancelUpdateDownload,
+                    icon: const GlyphIcon(AppGlyphs.close),
                   ),
                 ],
               ),
-              UpdateReady() => Text(
-                _readyTip(appLocalizations),
-                style: DashboardText.label(context),
-              ),
-            },
-          ),
-        ],
+            ),
+            const SizedBox(height: TjSpace.sm),
+            // Lay out both bodies so downloading and ready share one height.
+            IndexedStack(
+              index: ready ? 1 : 0,
+              children: [
+                ExcludeSemantics(
+                  excluding: ready,
+                  child: ExcludeFocus(
+                    excluding: ready,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TjSpace.xs,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                switch (download) {
+                                  final UpdateDownloading progress =>
+                                    _progressText(progress),
+                                  UpdateReady() => '',
+                                },
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TjText.number(TjText.caption(context)),
+                              ),
+                            ),
+                            const SizedBox(width: TjSpace.xs),
+                            TjButton.plain(
+                              label: appLocalizations.cancel,
+                              size: TjButtonSize.small,
+                              onPressed: action.cancelUpdateDownload,
+                            ),
+                          ],
+                        ),
+                        switch (download) {
+                          final UpdateDownloading progress => ClipRSuperellipse(
+                            borderRadius: AppRadius.all(4),
+                            child: SizedBox(
+                              height: 6,
+                              child: LinearProgressIndicator(
+                                value: progress.total > 0
+                                    ? progress.received / progress.total
+                                    : null,
+                                minHeight: 6,
+                                backgroundColor: SurfaceLevel.inset.colorOf(
+                                  scheme,
+                                ),
+                              ),
+                            ),
+                          ),
+                          UpdateReady() => const SizedBox(height: 6),
+                        },
+                      ],
+                    ),
+                  ),
+                ),
+                ExcludeSemantics(
+                  excluding: !ready,
+                  child: ExcludeFocus(
+                    excluding: !ready,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _readyTip(appLocalizations),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TjText.caption(context),
+                          ),
+                        ),
+                        const SizedBox(width: TjSpace.xs),
+                        TjButton.primary(
+                          label: appLocalizations.update,
+                          size: TjButtonSize.small,
+                          onPressed: () => unawaited(action.installUpdate()),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
+    return card;
   }
 }
 
@@ -209,17 +299,20 @@ class UpdateStatusButton extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
     final ready = download is UpdateReady;
-    final statusColor = ready ? colorScheme.successContainer : null;
-    final pane = TonalButtonTheme.glassOf(context) && statusColor != null
-        ? LiquidGlassStyle.tinted(colorScheme, statusColor)
-        : null;
+    final readyColor = BusinessPalette.okForegroundFor(colorScheme.brightness);
+    final foreground = ready ? readyColor : colorScheme.onSurface;
+    final fill = ready
+        ? readyColor.withValues(alpha: 0.14)
+        : SurfaceLevel.block.colorOf(colorScheme);
     final label = switch (download) {
       null => '',
       UpdateReady() => appLocalizations.updateReady,
       UpdateDownloading(:final received, :final total) =>
         total > 0 ? '${received * 100 ~/ total}%' : received.traffic.show,
     };
-    final labelStyle = AppTextStyle.subheadline.of(context).toTabular;
+    final labelStyle = TjText.number(
+      TjText.footnote(context),
+    ).copyWith(color: foreground);
     final labelWidth = [appLocalizations.updateReady, '100%', '999.9 PB']
         .map((value) {
           final painter = TextPainter(
@@ -242,42 +335,46 @@ class UpdateStatusButton extends ConsumerWidget {
               message: ready
                   ? appLocalizations.updateReady
                   : appLocalizations.downloadingUpdate,
-              child: FilledButton.icon(
-                onPressed: () => unawaited(_handlePressed(download, ref)),
-                style: ButtonStyle.from(
-                  backgroundColor: pane == null
-                      ? statusColor
-                      : Colors.transparent,
-                  foregroundColor: ready
-                      ? colorScheme.onSuccessContainer
-                      : null,
-                  backgroundBuilder: pane == null
-                      ? null
-                      : LiquidGlass.buttonBackground((_) => pane),
-                  pressLook: PressLook.none,
-                ),
-                icon: GlyphIcon(
-                  ready ? AppGlyphs.checkCircle : AppGlyphs.cloudDownload,
-                  fill: 1,
-                  size: globalState.measure.textHeight(
-                    AppTextStyle.subheadline,
-                  ),
-                ),
-                label: SizedBox(
-                  width: labelWidth,
-                  child: AnimatedSwitcher(
-                    duration: context.motionDuration(commonDuration),
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.center,
-                      children: [...previous, ?current],
-                    ),
-                    child: Text(
-                      label,
-                      key: ValueKey(label),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: labelStyle,
+              child: PressRegion(
+                shape: AppShape.full,
+                fill: fill,
+                overlay: PressRegion.hoverOverlay,
+                onTap: () => unawaited(_handlePressed(download, ref)),
+                child: SizedBox(
+                  height: 32,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconTheme(
+                          data: IconThemeData(size: 16, color: foreground),
+                          child: GlyphIcon(
+                            ready
+                                ? AppGlyphs.checkCircle
+                                : AppGlyphs.cloudDownload,
+                          ),
+                        ),
+                        const SizedBox(width: TjSpace.xs),
+                        SizedBox(
+                          width: labelWidth,
+                          child: AnimatedSwitcher(
+                            duration: context.motionDuration(commonDuration),
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: Alignment.center,
+                              children: [...previous, ?current],
+                            ),
+                            child: Text(
+                              label,
+                              key: ValueKey(label),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: labelStyle,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

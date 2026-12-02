@@ -2490,6 +2490,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dernière sauvegarde",
     ),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("Dernière mise à jour"),
+    "later": MessageLookupByLibrary.simpleMessage("Plus tard"),
     "launchInterrupted": MessageLookupByLibrary.simpleMessage(
       "Démarrage inachevé",
     ),

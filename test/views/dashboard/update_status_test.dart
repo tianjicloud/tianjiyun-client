@@ -2,7 +2,6 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +68,7 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, 0.25);
-    final card = find.byType(DashboardCard);
+    final card = find.byKey(const ValueKey('update-status-card'));
     final cardRect = tester.getRect(card);
 
     download.value = const UpdateReady('v0.9.3', '/update/FlClash.apk');

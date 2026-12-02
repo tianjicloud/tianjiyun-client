@@ -1767,6 +1767,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "large": MessageLookupByLibrary.simpleMessage("大"),
     "lastBackupTime": MessageLookupByLibrary.simpleMessage("上次备份时间"),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("上次更新"),
+    "later": MessageLookupByLibrary.simpleMessage("稍后"),
     "launchInterrupted": MessageLookupByLibrary.simpleMessage("启动未完成"),
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "应用上次在启动过程中意外退出。已跳过本次自动配置，你可以手动启动重试。",

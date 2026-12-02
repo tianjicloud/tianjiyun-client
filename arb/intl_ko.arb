@@ -400,6 +400,7 @@
   "releaseMemoryFailed": "메모리를 해제하지 못했습니다",
   "dialog": "대화상자",
   "cancel": "취소",
+  "later": "나중에",
   "fileIsUpdate": "파일이 수정되었습니다. 변경 사항을 저장하시겠습니까?",
   "profileHasUpdate": "프로필이 수정되었습니다. 자동 업데이트를 끄시겠습니까?",
   "hasCacheChange": "변경 사항을 캐시하시겠습니까?",

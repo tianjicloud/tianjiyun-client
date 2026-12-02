@@ -61,6 +61,24 @@ class Dialogs {
     );
   }
 
+  /// The release notes for a newer build: true downloads or opens the release
+  /// page, false declines, and null dismisses the panel while it stays on offer.
+  Future<bool?> showUpdateReleaseModal({
+    required String tag,
+    String? body,
+    bool noLongerRemind = false,
+    BuildContext? context,
+  }) {
+    return showFloatingDialog<bool>(
+      context: context ?? _context,
+      child: UpdateReleaseDialog(
+        tag: tag,
+        body: body,
+        noLongerRemind: noLongerRemind,
+      ),
+    );
+  }
+
   /// Asked on leaving with unsaved changes: true saves, false leaves without
   /// saving, and null, the alert dismissed, stays.
   Future<bool?> showSaveChanges({String? title}) {

@@ -400,6 +400,7 @@
   "releaseMemoryFailed": "No se pudo liberar la memoria",
   "dialog": "Diálogo",
   "cancel": "Cancelar",
+  "later": "Más tarde",
   "fileIsUpdate": "El archivo se ha modificado. ¿Guardar los cambios?",
   "profileHasUpdate": "El perfil se ha modificado. ¿Desactivar la actualización automática?",
   "hasCacheChange": "¿Guardar los cambios en la caché?",

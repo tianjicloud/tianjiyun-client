@@ -572,6 +572,10 @@ List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
           ),
       ],
     ),
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context)),
+      child: const UpdateStatusSlot(topGap: TjSpace.md, gap: 0),
+    ),
   ];
 }
 

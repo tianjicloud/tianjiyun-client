@@ -209,6 +209,12 @@ class AboutView extends ConsumerWidget {
                       ),
                   ],
                 ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: TjSpace.pageGutter(context),
+                  ),
+                  child: const UpdateStatusSlot(topGap: TjSpace.md, gap: 0),
+                ),
                 const _LastBackupItem(),
                 TjSection(title: appLocalizations.more, children: links),
                 TjSection(
@@ -456,6 +462,12 @@ class AboutView extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: TjSpace.pageGutter(context),
+            ),
+            child: const UpdateStatusSlot(topGap: TjSpace.md, gap: 0),
           ),
           TjSection(
             title: l10n.backupAndRestore,

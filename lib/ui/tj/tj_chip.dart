@@ -73,6 +73,7 @@ class TjChip extends StatelessWidget {
     required this.label,
     this.tone = TjChipTone.neutral,
     this.dot = false,
+    this.tabular = false,
   });
 
   static const height = 22.0;
@@ -80,6 +81,9 @@ class TjChip extends StatelessWidget {
   final String label;
   final TjChipTone tone;
   final bool dot;
+
+  /// Lays out the label in tabular figures, for a value that changes width.
+  final bool tabular;
 
   ({Color foreground, Color background}) _colorsOf(ColorScheme scheme) {
     final brightness = scheme.brightness;
@@ -137,9 +141,11 @@ class TjChip extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TjText.caption(
-                    context,
-                  ).copyWith(color: colors.foreground),
+                  style:
+                      (tabular
+                              ? TjText.number(TjText.caption(context))
+                              : TjText.caption(context))
+                          .copyWith(color: colors.foreground),
                 ),
               ),
             ],

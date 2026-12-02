@@ -13,6 +13,7 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/connection/requests.dart';
+import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/add.dart'
@@ -55,6 +56,15 @@ class AccountView extends ConsumerWidget {
                       _HelpSection(mobile: mobile),
                       if (mobile) const _SettingsSection(),
                       const _AboutSection(),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: TjSpace.pageGutter(context),
+                        ),
+                        child: const UpdateStatusSlot(
+                          topGap: TjSpace.md,
+                          gap: 0,
+                        ),
+                      ),
                     ],
                   ),
                 ),

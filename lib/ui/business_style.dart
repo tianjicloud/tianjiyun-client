@@ -109,6 +109,10 @@ abstract final class BusinessPalette {
   static Color connectedForegroundFor(Brightness brightness) =>
       brightness == Brightness.dark ? connectedTextDark : connectedText;
 
+  /// The success foreground, named for a state rather than a connection.
+  static Color okForegroundFor(Brightness brightness) =>
+      connectedForegroundFor(brightness);
+
   static Color warningContainerFor(Brightness brightness) =>
       brightness == Brightness.dark ? warningBackgroundDark : warningBackground;
 

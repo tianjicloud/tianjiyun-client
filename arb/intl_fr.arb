@@ -400,6 +400,7 @@
   "releaseMemoryFailed": "Échec de la libération de la mémoire",
   "dialog": "Boîte de dialogue",
   "cancel": "Annuler",
+  "later": "Plus tard",
   "fileIsUpdate": "Le fichier a été modifié. Enregistrer les modifications ?",
   "profileHasUpdate": "Le profil a été modifié. Désactiver la mise à jour automatique ?",
   "hasCacheChange": "Mettre les modifications en cache ?",

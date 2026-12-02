@@ -2442,6 +2442,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Время последней резервной копии",
     ),
     "lastUpdated": MessageLookupByLibrary.simpleMessage("Последнее обновление"),
+    "later": MessageLookupByLibrary.simpleMessage("Позже"),
     "launchInterrupted": MessageLookupByLibrary.simpleMessage(
       "Запуск не завершён",
     ),

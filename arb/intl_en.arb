@@ -400,6 +400,7 @@
   "releaseMemoryFailed": "Failed to release memory",
   "dialog": "Dialog",
   "cancel": "Cancel",
+  "later": "Later",
   "fileIsUpdate": "The file has been modified. Save the changes?",
   "profileHasUpdate": "The profile has been modified. Turn off auto update?",
   "hasCacheChange": "Cache the changes?",

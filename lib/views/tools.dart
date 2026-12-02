@@ -36,6 +36,7 @@ import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
+import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:fl_clash/widgets/widgets.dart';

@@ -3211,6 +3211,11 @@ class AppLocalizations {
     return Intl.message('Cancel', name: 'cancel', desc: '', args: []);
   }
 
+  /// `Later`
+  String get later {
+    return Intl.message('Later', name: 'later', desc: '', args: []);
+  }
+
   /// `The file has been modified. Save the changes?`
   String get fileIsUpdate {
     return Intl.message(
