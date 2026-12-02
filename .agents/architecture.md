@@ -214,7 +214,10 @@ through `VpnOptions` and the `options` argument of `startTun`; the VpnService bu
 
 The TUN fields start at mihomo's own defaults, and a saved zero MTU or empty congestion controller, which mihomo reads
 as those defaults, decodes to them. The outbound rows are plain settings written over every profile, and changing one
-re-applies the profile; keep-alive is forced off on Android, and only Linux honours `routing-mark`.
+re-applies the profile; keep-alive is forced off on Android, and only Linux honours `routing-mark`. When
+`NetworkProps.antiLeakMode` is enabled in Privacy settings, `_makeRealProfileTask` locks Fake-IP `respect-rules`, drops
+`system://` DNS, disables IPv6, forces desktop `tun.strict-route` with `tcp://any:53`, and prepends STUN/QUIC/DoT reject
+rules while `vpnOptionsProvider` clamps Android VPN `ipv6` off and `dnsHijacking` on.
 
 ## HTTPS Decryption
 

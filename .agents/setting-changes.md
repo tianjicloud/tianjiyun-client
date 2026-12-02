@@ -51,12 +51,16 @@ Prefer update whenever Go has a setter for the setting, because an apply reloads
 ## Apply
 
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
-rebuilds the profile YAML and hands it to Go's `applyConfig` through `setupConfig`. The provider holds three values:
+rebuilds the profile YAML and hands it to Go's `applyConfig` through `setupConfig`. The provider watches these
+values:
 
 - `PatchClashConfig.setupOnly`: the config with every field that update carries reset to its default.
 - `NetworkProps.appendSystemDns`.
 - `NetworkProps.bypassPrivateRoute` on desktop, where the task adds the private ranges to the TUN's final
   `route-exclude-address`.
+- `NetworkProps.antiLeakMode`, where `_makeRealProfileTask` locks Fake-IP rule-aware DNS, drops `system://` DNS,
+  disables IPv6, enforces desktop `tun.strict-route` + `tcp://any:53`, and prepends WebRTC STUN/QUIC/DoT reject rules.
+- `currentProfileProvider` residential policy selection/exit identity (`residential`).
 
 A change to anything else in `PatchClashConfig` therefore reaches it. Today that is the DNS, TUN and general overrides
 (`dns`, `dnsOverrideKeys`, `tunOverride`, `tunOverrideKeys`, `generalOverrideKeys`, `geodata-loader`), `hosts`, the
@@ -116,7 +120,7 @@ asks for nothing. The tap runs `SetupAction.restartVpn`: a stop, then a start, a
 |------------------------|---------------------------------------------------------------|----------------------------------------|
 | `enable`               | `VpnProps.enable`, off in safe mode                           | always                                 |
 | `stack`                | `Tun.stack`                                                   | with the VPN                           |
-| `ipv6`, `dnsHijacking` | `VpnProps`                                                    | with the VPN                           |
+| `ipv6`, `dnsHijacking` | `VpnProps` clamped by `NetworkProps.antiLeakMode` (`ipv6 = false`, `dnsHijacking = true`) | with the VPN |
 | `allowBypass`          | `VpnProps`                                                    | with the VPN                           |
 | `accessControlProps`   | `VpnProps.accessControlProps`                                 | `enable`, `mode` and that mode's list  |
 | `systemProxy`          | `VpnProps.systemProxy`, off under local auth or safe mode     | with the VPN                           |
@@ -149,6 +153,7 @@ Each path watches its own provider, so a single setting can take more than one o
 - MTU, congestion control and routes: Android's rows take the restart path; on desktop they are TUN overrides, applied
   with the profile.
 - `bypassPrivateRoute`: apply on desktop, restart on Android.
+- `antiLeakMode`: apply via `setupPatchProvider`, plus VPN restart on Android when `ipv6` or `dnsHijacking` changes.
 - Local authentication: update applies it to the inbounds. It also switches the VPN system proxy, which needs a
   restart.
 
