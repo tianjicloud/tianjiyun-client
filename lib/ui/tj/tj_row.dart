@@ -16,6 +16,7 @@ class TjRow extends StatelessWidget {
     this.highlighted = false,
     this.titleMaxLines = 2,
     this.titleTooltip = false,
+    this.wrapTitle = false,
   });
 
   factory TjRow.nav({
@@ -65,6 +66,7 @@ class TjRow extends StatelessWidget {
     bool destructive = false,
     int titleMaxLines = 2,
     bool titleTooltip = false,
+    bool wrapTitle = false,
   }) => TjRow(
     key: key,
     leading: leading,
@@ -76,6 +78,7 @@ class TjRow extends StatelessWidget {
     highlighted: selected,
     titleMaxLines: titleMaxLines,
     titleTooltip: titleTooltip,
+    wrapTitle: wrapTitle,
   );
 
   factory TjRow.value({
@@ -107,6 +110,9 @@ class TjRow extends StatelessWidget {
   final int titleMaxLines;
   final bool titleTooltip;
 
+  /// Lets the title wrap without a line cap or ellipsis, for long option names.
+  final bool wrapTitle;
+
   OutlinedBorder _shapeOf(ItemPosition? position) {
     if (position == null) {
       return TjRadius.highlightShape;
@@ -125,14 +131,17 @@ class TjRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final subtitle = this.subtitle;
-    final titleText = Text(
-      title,
-      maxLines: titleMaxLines,
-      overflow: TextOverflow.ellipsis,
-      style: TjText.body(
-        context,
-      ).copyWith(color: destructive ? scheme.error : scheme.onSurface),
-    );
+    final titleStyle = TjText.body(
+      context,
+    ).copyWith(color: destructive ? scheme.error : scheme.onSurface);
+    final Widget titleText = wrapTitle
+        ? EmojiText(title, style: titleStyle)
+        : Text(
+            title,
+            maxLines: titleMaxLines,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
+          );
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: subtitle == null ? 52 : 64),
       child: Padding(

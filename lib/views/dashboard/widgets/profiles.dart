@@ -213,16 +213,20 @@ class ProfilesCard extends ConsumerWidget {
             ),
             Row(
               children: [
-                BusinessSecondaryButton(
-                  label: appLocalizations.businessSubscriptionDetails,
-                  width: 86,
-                  onPressed: () => _openProfile(context, profile),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TjButton.plain(
+                      label: appLocalizations.businessSubscriptionDetails,
+                      size: TjButtonSize.small,
+                      onPressed: () => _openProfile(context, profile),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 8),
-                const Spacer(),
-                BusinessPrimaryButton(
+                const SizedBox(width: TjSpace.xs),
+                TjButton.secondary(
                   label: renewLabel,
-                  width: 60,
+                  size: TjButtonSize.small,
                   onPressed: () => dialogs.openUrl(
                     ref.read(remoteSupportLinksProvider).renewUrl,
                   ),

@@ -195,6 +195,67 @@ class NetworkTakeoverTile extends StatelessWidget {
   }
 }
 
+/// One takeover switch as a grouped [TjRow.toggle] on the phone dashboard.
+class NetworkTakeoverToggle extends ConsumerWidget {
+  const NetworkTakeoverToggle(this.kind, {super.key});
+
+  final TakeoverSwitch kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final systemProxy = kind == TakeoverSwitch.systemProxy;
+    final value = systemProxy
+        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
+        : ref.watch(
+            patchClashConfigProvider.select((state) => state.tun.enable),
+          );
+    final subtitle = !value
+        ? appLocalizations.disabled
+        : systemProxy
+        ? appLocalizations.portValue(
+            ref.watch(
+              patchClashConfigProvider.select((state) => state.mixedPort),
+            ),
+          )
+        : appLocalizations.enabled;
+    void change(bool next) => systemProxy
+        ? ref
+              .read(networkSettingProvider.notifier)
+              .update((state) => state.copyWith(systemProxy: next))
+        : ref
+              .read(patchClashConfigProvider.notifier)
+              .update((state) => state.copyWith.tun(enable: next));
+    return TjRow.toggle(
+      leading: GlyphIcon(systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn),
+      title: _titleOf(context, kind),
+      subtitle: subtitle,
+      value: value,
+      onChanged: change,
+    );
+  }
+}
+
+/// The VPN switch as a grouped [TjRow.toggle] on the phone dashboard.
+class VpnToggle extends ConsumerWidget {
+  const VpnToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final enabled = ref.watch(
+      vpnSettingProvider.select((state) => state.enable),
+    );
+    return TjRow.toggle(
+      leading: const GlyphIcon(AppGlyphs.vpn),
+      title: 'VPN',
+      subtitle: enabled ? appLocalizations.enabled : appLocalizations.disabled,
+      value: enabled,
+      onChanged: (value) => _setVpn(ref, value),
+    );
+  }
+}
+
 void _setVpn(WidgetRef ref, bool value) => ref
     .read(vpnSettingProvider.notifier)
     .update((state) => state.copyWith(enable: value));

@@ -110,6 +110,15 @@ class TjSheet extends StatelessWidget {
             ),
             if (expandDesktop)
               Expanded(child: body)
+            else if (constraints.hasBoundedHeight)
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                  ),
+                  child: body,
+                ),
+              )
             else
               ConstrainedBox(
                 constraints: BoxConstraints(

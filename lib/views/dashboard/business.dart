@@ -8,15 +8,12 @@ import 'package:fl_clash/common/default_line.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
@@ -904,19 +901,28 @@ class _TakeoverRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!density.isDesktop) {
+      final hasTakeover = DashboardWidget.networkTakeover.platforms.contains(
+        platform,
+      );
+      return TjSection(
+        first: true,
+        gutter: 0,
+        children: [
+          if (hasTakeover) ...[
+            const NetworkTakeoverToggle(TakeoverSwitch.systemProxy),
+            const NetworkTakeoverToggle(TakeoverSwitch.tun),
+          ] else
+            const VpnToggle(),
+        ],
+      );
+    }
     final tiles = DashboardWidget.networkTakeover.platforms.contains(platform)
         ? const [
             NetworkTakeoverTile(TakeoverSwitch.systemProxy),
             NetworkTakeoverTile(TakeoverSwitch.tun),
           ]
         : const [VpnTile()];
-    if (!density.isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [...tiles],
-      );
-    }
     return SizedBox(
       height: (density.isCompact ? 56 : 64),
       child: Row(
@@ -990,9 +996,9 @@ class _ControlBar extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final blockWidgets = [...blocks];
-          final diagnostics = BusinessSecondaryButton(
+          final diagnostics = TjButton.secondary(
             label: strings.diagnosticsTitle,
-            width: 86,
+            size: TjButtonSize.small,
             onPressed: () => Navigator.of(context).push(
               MacOSPagedSheetRoute(
                 macOS: MacOSStyle.of(context),
@@ -1005,9 +1011,13 @@ class _ControlBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 14,
             children: [
-              Text(
-                strings.businessAiServiceLabel,
-                style: BusinessText.toggleTitle(context),
+              Flexible(
+                child: Text(
+                  strings.businessAiServiceLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BusinessText.toggleTitle(context),
+                ),
               ),
               const Flexible(child: BusinessAIStatusStrip()),
             ],
@@ -1107,9 +1117,10 @@ class BusinessLineCard extends ConsumerWidget {
               strings.businessLinesEmpty,
               style: DashboardText.rowTitle(context),
             ),
-            FilledButton(
+            TjButton.secondary(
+              label: strings.residentialManageSubscription,
+              size: TjButtonSize.small,
               onPressed: () => showProfilesSheet(context),
-              child: Text(strings.residentialManageSubscription),
             ),
           ] else ...[
             EmojiText(
@@ -1138,18 +1149,20 @@ class BusinessLineCard extends ConsumerWidget {
                 strings.businessRuleModeRequired,
                 style: DashboardText.label(context),
               ),
-              FilledButton(
+              TjButton.secondary(
+                label: strings.businessEnableRules,
+                size: TjButtonSize.small,
                 onPressed: () => ref
                     .read(patchClashConfigProvider.notifier)
                     .update((state) => state.copyWith(mode: Mode.rule)),
-                child: Text(strings.businessEnableRules),
               ),
             ] else
-              FilledButton(
+              TjButton.secondary(
+                label: strings.businessChooseLine,
+                size: TjButtonSize.small,
                 onPressed: catalog.root == null
                     ? () => showProxiesSheet(context)
                     : () => _showDefaultLineSheet(context),
-                child: Text(strings.businessChooseLine),
               ),
           ],
         ],
@@ -1163,13 +1176,10 @@ Future<void> _showDefaultLineSheet(BuildContext context) {
     context,
     listen: false,
   ).read(currentProfileProvider);
-  return showSheet<void>(
-    context: context,
-    builder: (_) => BusinessTheme.of(context)
-        ? BusinessAppearance(
-            child: _DefaultLineSheet(profileId: profile?.id, url: profile?.url),
-          )
-        : _DefaultLineSheet(profileId: profile?.id, url: profile?.url),
+  return showTjSheet<void>(
+    context,
+    title: context.appLocalizations.businessChooseLine,
+    child: _DefaultLineSheet(profileId: profile?.id, url: profile?.url),
   );
 }
 
@@ -1232,20 +1242,45 @@ class _DefaultLineSheetState extends ConsumerState<_DefaultLineSheet> {
       valid ? ref.watch(groupsProvider) : const [],
     );
     final selected = catalog.selected(ref.watch(selectedMapProvider));
-    return SelectionSheet<DefaultLineChoice>(
-      title: _applying
-          ? strings.residentialApplying
-          : _failed
-          ? strings.businessLineFailed
-          : strings.businessChooseLine,
-      sections: [SelectionSection(items: catalog.choices)],
-      labelBuilder: (choice) => choice.name,
-      titleBuilder: (choice, _) => EmojiText(choice.name),
-      selectedOf: (_) => selected,
-      emptyLabel: valid
-          ? strings.businessLinesEmpty
-          : strings.businessSelectionStale,
-      onSelected: (choice) => unawaited(_select(choice)),
+    final choices = catalog.choices;
+    final Widget content;
+    if (choices.isEmpty) {
+      content = Padding(
+        padding: const EdgeInsets.symmetric(vertical: TjSpace.lg),
+        child: Text(
+          valid ? strings.businessLinesEmpty : strings.businessSelectionStale,
+          style: TjText.footnote(context),
+        ),
+      );
+    } else {
+      content = TjSection(
+        first: true,
+        gutter: 0,
+        children: [
+          for (final choice in choices)
+            TjRow.check(
+              title: choice.name,
+              wrapTitle: true,
+              selected: choice == selected,
+              onTap: _applying ? null : () => unawaited(_select(choice)),
+            ),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_failed) ...[
+          TjNotice(
+            level: TjNoticeLevel.danger,
+            title: strings.businessLineFailed,
+            compact: true,
+          ),
+          const SizedBox(height: TjSpace.sm),
+        ],
+        content,
+      ],
     );
   }
 }
@@ -1292,22 +1327,22 @@ class ResidentialExitCard extends ConsumerWidget {
               title: appLocalizations.residentialTitle,
               trailing: BusinessTheme.of(context) && policy.active
                   ? [
-                      DashboardChip(
+                      TjChip(
                         label: appLocalizations.businessLockedExit,
-                        tone: DashboardChipTone.primary,
+                        tone: TjChipTone.brand,
                       ),
                     ]
                   : const [],
               leading: [
                 if (applying)
-                  DashboardChip(
+                  TjChip(
                     label: appLocalizations.residentialApplying,
-                    tone: DashboardChipTone.warn,
+                    tone: TjChipTone.warn,
                   )
                 else if (missing || failed)
-                  DashboardChip(
+                  TjChip(
                     label: appLocalizations.residentialUnavailable,
-                    tone: DashboardChipTone.warn,
+                    tone: TjChipTone.warn,
                   ),
               ],
             ),
@@ -1330,9 +1365,10 @@ class ResidentialExitCard extends ConsumerWidget {
               const SizedBox(height: 6),
               Text(appLocalizations.residentialNoPlanDesc, style: label),
               const SizedBox(height: 14),
-              FilledButton(
+              TjButton.secondary(
+                label: appLocalizations.residentialManageSubscription,
+                size: TjButtonSize.small,
                 onPressed: () => showProfilesSheet(context),
-                child: Text(appLocalizations.residentialManageSubscription),
               ),
             ] else if (missing) ...[
               Text(
@@ -1417,13 +1453,14 @@ class ResidentialExitCard extends ConsumerWidget {
                   style: label.copyWith(color: warn),
                 ),
                 const SizedBox(height: 10),
-                FilledButton(
+                TjButton.secondary(
+                  label: appLocalizations.retry,
+                  size: TjButtonSize.small,
                   onPressed: applying
                       ? null
                       : () => unawaited(
                           ref.read(residentialActionProvider.notifier).retry(),
                         ),
-                  child: Text(appLocalizations.retry),
                 ),
               ] else if (resetFailed) ...[
                 const SizedBox(height: 6),
@@ -1432,13 +1469,14 @@ class ResidentialExitCard extends ConsumerWidget {
                   style: label.copyWith(color: warn),
                 ),
                 const SizedBox(height: 10),
-                FilledButton(
+                TjButton.secondary(
+                  label: appLocalizations.retry,
+                  size: TjButtonSize.small,
                   onPressed: applying
                       ? null
                       : () => unawaited(
                           ref.read(residentialActionProvider.notifier).retry(),
                         ),
-                  child: Text(appLocalizations.retry),
                 ),
               ] else if (applying) ...[
                 const SizedBox(height: 6),
@@ -1462,19 +1500,21 @@ class ResidentialExitCard extends ConsumerWidget {
                   style: label.copyWith(color: warn),
                 ),
                 const SizedBox(height: 10),
-                FilledButton(
+                TjButton.secondary(
+                  label: appLocalizations.retry,
+                  size: TjButtonSize.small,
                   onPressed: () => unawaited(
                     ref.read(residentialActionProvider.notifier).retry(),
                   ),
-                  child: Text(appLocalizations.retry),
                 ),
               ],
               const SizedBox(height: 14),
-              FilledButton(
+              TjButton.secondary(
+                label: appLocalizations.residentialChoose,
+                size: TjButtonSize.small,
                 onPressed: applying
                     ? null
                     : () => showResidentialExitSheet(context),
-                child: Text(appLocalizations.residentialChoose),
               ),
             ],
             if (policy.active && !missing) ...[
@@ -1531,14 +1571,14 @@ class _ExitActions extends StatelessWidget {
       spacing: 12,
       runSpacing: 8,
       children: [
-        BusinessPrimaryButton(
+        TjButton.secondary(
           label: appLocalizations.residentialChange,
-          width: 86,
+          size: TjButtonSize.small,
           onPressed: applying ? null : onChoose,
         ),
-        BusinessSecondaryButton(
+        TjButton.plain(
           label: appLocalizations.residentialUseSubscription,
-          width: 99,
+          size: TjButtonSize.small,
           onPressed: applying ? null : onClear,
         ),
       ],
@@ -1547,242 +1587,130 @@ class _ExitActions extends StatelessWidget {
 }
 
 Future<void> showResidentialExitSheet(BuildContext context) {
-  final choices = ProviderScope.containerOf(
+  final appLocalizations = context.appLocalizations;
+  return showTjSheet<void>(
     context,
-    listen: false,
-  ).read(residentialPolicyProvider).choices.length;
-  final detent = (0.32 + choices * 0.088).clamp(0.36, 0.76).toDouble();
-  return showSheet<void>(
-    context: context,
-    props: SheetProps(detents: [detent]),
-    builder: (_) => BusinessTheme.of(context)
-        ? const BusinessAppearance(child: _ResidentialExitSheet())
-        : const _ResidentialExitSheet(),
+    title: appLocalizations.residentialExitSheetTitle,
+    child: const _ResidentialExitSheetBody(),
+    secondary: Consumer(
+      builder: (sheetContext, ref, _) => TjButton.secondary(
+        label: appLocalizations.residentialUseSubscription,
+        onPressed: () {
+          Navigator.of(sheetContext).pop();
+          unawaited(ref.read(residentialActionProvider.notifier).clear());
+        },
+      ),
+    ),
+    primary: Consumer(
+      builder: (sheetContext, ref, _) {
+        final selectedName = ref.watch(residentialPolicyProvider).selectedExit;
+        return TjButton.primary(
+          label: selectedName == null
+              ? appLocalizations.residentialChoose
+              : appLocalizations.residentialUseExit(
+                  _cleanResidentialName(selectedName),
+                ),
+          onPressed: selectedName == null
+              ? null
+              : () {
+                  Navigator.of(sheetContext).pop();
+                  unawaited(
+                    ref
+                        .read(residentialActionProvider.notifier)
+                        .select(selectedName),
+                  );
+                },
+        );
+      },
+    ),
   );
 }
 
-class _ResidentialExitSheet extends ConsumerWidget {
-  const _ResidentialExitSheet();
+class _ResidentialExitSheetBody extends ConsumerWidget {
+  const _ResidentialExitSheetBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final policy = ref.watch(residentialPolicyProvider);
-    final selectedName = policy.selectedExit;
-    final selectedLabel = selectedName == null
-        ? appLocalizations.residentialChoose
-        : appLocalizations.residentialUseExit(
-            _cleanResidentialName(selectedName),
-          );
     final note = policy.active
         ? policy.bulkBypass
               ? appLocalizations.residentialBulkBypass
               : appLocalizations.residentialBulkUnconfirmed
         : appLocalizations.residentialSubscriptionPolicy;
-    return Scaffold(
-      titleWidget: Text(
-        appLocalizations.residentialExitSheetTitle,
-        style: AppTextStyle.title2.of(context, emphasized: true),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 54, 16, 16 + context.bottomInset),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          appLocalizations.residentialExitSheetSubtitle,
+          style: TjText.footnote(context),
+        ),
+        const SizedBox(height: TjSpace.md),
+        if (policy.choices.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: TjSpace.md),
+            child: Text(
+              appLocalizations.residentialNoPlan,
+              style: TjText.body(context),
+            ),
+          )
+        else
+          TjSection(
+            first: true,
+            gutter: 0,
             children: [
-              Text(
-                appLocalizations.residentialExitSheetSubtitle,
-                style: AppTextStyle.caption1
-                    .of(context)
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              if (policy.choices.isEmpty)
-                Center(child: Text(appLocalizations.residentialNoPlan))
-              else
-                for (var index = 0; index < policy.choices.length; index++) ...[
-                  if (index > 0) const SizedBox(height: 8),
-                  _ResidentialExitChoice(
-                    item: policy.choices[index],
-                    selected: policy.choices[index] == selectedName,
-                    onPressed: () {
-                      final item = policy.choices[index];
-                      Navigator.of(context).pop();
-                      unawaited(
-                        ref
-                            .read(residentialActionProvider.notifier)
-                            .select(item),
-                      );
-                    },
-                  ),
-                ],
-              const SizedBox(height: 10),
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: context.colorScheme.surfaceContainerLow,
-                  shape: AppShape.md.copyWith(
-                    side: BorderSide(color: context.colorScheme.outlineVariant),
-                  ),
+              for (final item in policy.choices)
+                _ResidentialExitChoice(
+                  item: item,
+                  selected: item == policy.selectedExit,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text(
-                    note,
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: BusinessSecondaryButton(
-                      label: appLocalizations.residentialUseSubscription,
-                      width: 160,
-                      height: 48,
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        unawaited(
-                          ref.read(residentialActionProvider.notifier).clear(),
-                        );
-                      },
-                    ),
-                  ),
-                  Expanded(
-                    child: BusinessPrimaryButton(
-                      label: selectedLabel,
-                      width: 160,
-                      height: 48,
-                      onPressed: selectedName == null
-                          ? null
-                          : () {
-                              Navigator.of(context).pop();
-                              unawaited(
-                                ref
-                                    .read(residentialActionProvider.notifier)
-                                    .select(selectedName),
-                              );
-                            },
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
-        ),
-      ),
+        const SizedBox(height: TjSpace.sm),
+        TjNotice(level: TjNoticeLevel.info, title: note),
+      ],
     );
   }
 }
 
 class _ResidentialExitChoice extends ConsumerWidget {
-  const _ResidentialExitChoice({
-    required this.item,
-    required this.selected,
-    required this.onPressed,
-  });
+  const _ResidentialExitChoice({required this.item, required this.selected});
 
   final String item;
   final bool selected;
-  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
     final delay = ref.watch(
       delayProvider(proxyName: item, testUrl: ref.watch(realTestUrlProvider())),
     );
-    final codeAndName = _residentialRegion(item);
+    final region = _residentialRegion(item);
     final node = ref.watch(tianjiNodeProvider(item));
     final categories = ref.watch(tianjiCategoriesProvider);
     final substituted = _substitutedCategoriesText(
-      context.appLocalizations,
+      appLocalizations,
       node,
       categories,
     );
-    return PressRegion(
-      onTap: onPressed,
-      shape: AppShape.md,
-      overlay: PressRegion.hoverOverlay,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.colorScheme.surface,
-          shape: RoundedSuperellipseBorder(
-            side: BorderSide(
-              color: selected
-                  ? context.colorScheme.primary
-                  : context.colorScheme.outlineVariant,
-              width: selected ? 2 : 1,
-            ),
-            borderRadius: AppRadius.md,
-          ),
-        ),
-        child: SizedBox(
-          height: substituted == null ? 72 : 92,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              spacing: 10,
-              children: [
-                if (codeAndName.code case final code?)
-                  RegionCodeBadge(code: code),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        codeAndName.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: BusinessText.linesNodeTitle(
-                          context,
-                          emphasized: true,
-                        ),
-                      ),
-                      if (substituted != null) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          substituted,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.caption2
-                              .of(context)
-                              .copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Text(
-                  delay != null && delay > 0 ? '$delay ms' : '—',
-                  style: BusinessText.cardDelay(context).copyWith(
-                    color: businessDelayColor(context.colorScheme, delay),
-                  ),
-                ),
-                if (node?.expectedExit?.kind == 'datacenter')
-                  DashboardChip(
-                    label: context.appLocalizations.businessDatacenter,
-                    labelStyle: AppTextStyle.caption2.of(context),
-                  ),
-                if (node != null && node.expectedExit == null)
-                  Text(
-                    context.appLocalizations.businessNoExitInfo,
-                    style: AppTextStyle.caption2
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
-                  ),
-                _ResidentialRadio(selected: selected),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final tag =
+        substituted ??
+        (node?.expectedExit?.kind == 'datacenter'
+            ? appLocalizations.businessDatacenter
+            : node != null && node.expectedExit == null
+            ? appLocalizations.businessNoExitInfo
+            : null);
+    return TjRow.check(
+      leading: region.code == null ? null : TjChip(label: region.code!),
+      title: region.name,
+      subtitle: tag,
+      value: delay != null && delay > 0 ? '$delay ms' : '—',
+      selected: selected,
+      onTap: () {
+        Navigator.of(context).pop();
+        unawaited(ref.read(residentialActionProvider.notifier).select(item));
+      },
     );
   }
 }
@@ -1801,43 +1729,6 @@ String? _substitutedCategoriesText(
   return names.isEmpty
       ? null
       : strings.businessSubstitutedCategories(names.join('、'));
-}
-
-class _ResidentialRadio extends StatelessWidget {
-  const _ResidentialRadio({required this.selected});
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: selected ? context.colorScheme.primary : Colors.transparent,
-      shape: RoundedSuperellipseBorder(
-        side: BorderSide(
-          color: selected
-              ? context.colorScheme.primary
-              : context.colorScheme.outlineVariant,
-          width: 2,
-        ),
-        borderRadius: AppRadius.full,
-      ),
-    ),
-    child: SizedBox(
-      width: 22,
-      height: 22,
-      child: selected
-          ? Center(
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: context.colorScheme.onPrimary,
-                  shape: const CircleBorder(),
-                ),
-                child: const SizedBox(width: 8, height: 8),
-              ),
-            )
-          : null,
-    ),
-  );
 }
 
 ({String? code, String name}) _residentialRegion(String value) {
