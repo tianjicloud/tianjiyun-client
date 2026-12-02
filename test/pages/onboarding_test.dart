@@ -10,6 +10,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/onboarding/onboarding.dart';
 import 'package:fl_clash/views/onboarding/plan_card.dart';
@@ -235,6 +236,62 @@ void main() {
         },
       );
     }
+  });
+
+  testWidgets('failed page fits a phone and returns to the welcome page', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = homeContainer();
+    container.read(viewSizeProvider.notifier).value = const Size(360, 640);
+    container
+        .read(onboardingProvider.notifier)
+        .failed(ImportFailure.notSubscription);
+    await pumpHome(tester, container);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text(AppLocalizations.current.onboardingPasteAgain));
+    await tester.pump();
+
+    expect(container.read(onboardingProvider), isA<OnboardingWelcome>());
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('business failed page fits a phone and retries to welcome', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 700);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = homeContainer();
+    container.read(viewSizeProvider.notifier).value = const Size(390, 700);
+    container
+        .read(onboardingProvider.notifier)
+        .failed(ImportFailure.unreachable);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('en'),
+          child: BusinessTheme(child: OnboardingView()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    await tester.tap(
+      find.text(AppLocalizations.current.businessOnboardingFailedRetry),
+    );
+    await tester.pump();
+
+    expect(container.read(onboardingProvider), isA<OnboardingWelcome>());
+    expect(tester.takeException(), isNull);
   });
 
   group('OnboardingPlanCard', () {

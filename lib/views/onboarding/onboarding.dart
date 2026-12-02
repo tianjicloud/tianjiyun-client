@@ -11,10 +11,10 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton;
 import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -48,15 +48,20 @@ class OnboardingView extends ConsumerWidget {
                   url: state.url,
                 );
               }
+              final gutter = TjSpace.pageGutter(context);
               return SingleChildScrollView(
                 padding: useDesktopSplit
                     ? EdgeInsets.zero
-                    : const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    : EdgeInsets.symmetric(
+                        horizontal: gutter,
+                        vertical: TjSpace.xl,
+                      ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: math.max(
                       0,
-                      constraints.maxHeight - (useDesktopSplit ? 0 : 48),
+                      constraints.maxHeight -
+                          (useDesktopSplit ? 0 : TjSpace.xl * 2),
                     ),
                   ),
                   child: useDesktopSplit
@@ -67,7 +72,7 @@ class OnboardingView extends ConsumerWidget {
                         )
                       : Center(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
+                            constraints: const BoxConstraints(maxWidth: 520),
                             child: _onboardingContent(state),
                           ),
                         ),
@@ -111,12 +116,7 @@ class _DesktopOnboardingLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final activeStep = switch (state) {
-      OnboardingWelcome() || OnboardingDone() => 0,
-      OnboardingConfirm() || OnboardingImporting() || OnboardingFailed() => 1,
-      _ => 2,
-    };
+    final activeStep = _onboardingActiveStep(state);
     final business = BusinessTheme.of(context) && system.isDesktop;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
@@ -126,102 +126,7 @@ class _DesktopOnboardingLayout extends StatelessWidget {
           children: [
             SizedBox(
               width: 460,
-              child: DecoratedBox(
-                decoration: const BoxDecoration(color: BusinessPalette.deep),
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Image.asset(
-                        'assets/images/icon.png',
-                        width: 48,
-                        height: 48,
-                      ),
-                      const SizedBox(height: 28),
-                      if (business) ...[
-                        Text(
-                          appName,
-                          style: BusinessText.pageTitle(
-                            context,
-                          ).copyWith(color: BusinessPalette.onBlue),
-                        ),
-                        const SizedBox(height: 30),
-                        Text(
-                          l10n.businessOnboardingHeroTitle,
-                          style: BusinessText.pageTitle(
-                            context,
-                          ).copyWith(color: BusinessPalette.onBlue),
-                        ),
-                        const SizedBox(height: 22),
-                        for (final text in [
-                          l10n.businessOnboardingFactImport,
-                          l10n.businessOnboardingFactStatus,
-                          l10n.businessOnboardingFactDashboard,
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '•',
-                                  style: BusinessText.cardTitle(
-                                    context,
-                                  ).copyWith(color: BusinessPalette.onBlue),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    text,
-                                    style: BusinessText.cardTitle(context)
-                                        .copyWith(
-                                          color: BusinessPalette
-                                              .sidebarDarkSecondary,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ] else ...[
-                        Text(
-                          appName,
-                          style: AppTextStyle.title2
-                              .of(context, emphasized: true)
-                              .copyWith(color: BusinessPalette.onBlue),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.onboardingTitle,
-                          style: AppTextStyle.title1
-                              .of(context, emphasized: true)
-                              .copyWith(color: BusinessPalette.onBlue),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          l10n.onboardingDescription,
-                          style: AppTextStyle.body
-                              .of(context)
-                              .copyWith(
-                                color: BusinessPalette.sidebarDarkSecondary,
-                              ),
-                        ),
-                      ],
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () => dialogs.openUrl(userPanelUrl),
-                        child: Text(
-                          l10n.onboardingNoSubscription,
-                          style: AppTextStyle.callout
-                              .of(context)
-                              .copyWith(color: const Color(0xFFFFFFFF)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              child: _OnboardingBrandPanel(business: business),
             ),
             Expanded(
               child: Padding(
@@ -233,7 +138,7 @@ class _DesktopOnboardingLayout extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _OnboardingSteps(activeStep: activeStep),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: TjSpace.xxl),
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 520),
@@ -243,6 +148,68 @@ class _DesktopOnboardingLayout extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OnboardingBrandPanel extends StatelessWidget {
+  const _OnboardingBrandPanel({required this.business});
+
+  final bool business;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final facts = [
+      l10n.businessOnboardingFactImport,
+      l10n.businessOnboardingFactStatus,
+      l10n.businessOnboardingFactDashboard,
+    ];
+    return ColoredBox(
+      color: Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.10),
+        SurfaceLevel.card.colorOf(scheme),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(TjSpace.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const BusinessBrandMark(size: 48),
+            const SizedBox(height: TjSpace.xl),
+            Text(appName, style: TjText.title2(context)),
+            const SizedBox(height: TjSpace.sm),
+            Text(
+              business
+                  ? l10n.businessOnboardingHeroTitle
+                  : l10n.onboardingTitle,
+              style: TjText.title1(context),
+            ),
+            const SizedBox(height: TjSpace.sm),
+            if (business)
+              for (final fact in facts)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: TjSpace.sm),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•', style: TjText.body(context)),
+                      const SizedBox(width: TjSpace.xs),
+                      Expanded(child: Text(fact, style: TjText.body(context))),
+                    ],
+                  ),
+                )
+            else
+              Text(l10n.onboardingDescription, style: TjText.body(context)),
+            const Spacer(),
+            TjButton.plain(
+              label: l10n.onboardingNoSubscription,
+              onPressed: () => dialogs.openUrl(userPanelUrl),
             ),
           ],
         ),
@@ -267,8 +234,8 @@ class _OnboardingSteps extends StatelessWidget {
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 12,
-      runSpacing: 8,
+      spacing: TjSpace.sm,
+      runSpacing: TjSpace.xs,
       children: [
         for (var i = 0; i < labels.length; i++)
           _OnboardingStep(index: i, activeStep: activeStep, label: labels[i]),
@@ -290,20 +257,21 @@ class _OnboardingStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
     final selected = index == activeStep;
     final done = index < activeStep;
-    final color = done
-        ? const Color(0xFF0E8A5F)
+    final foreground = done
+        ? scheme.onPrimary
         : selected
-        ? context.colorScheme.primary
-        : context.colorScheme.onSurfaceVariant;
+        ? scheme.primary
+        : scheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 8,
+      spacing: TjSpace.xs,
       children: [
         DecoratedBox(
           decoration: ShapeDecoration(
-            color: done ? color : const Color(0x00000000),
+            color: done ? scheme.primary : SurfaceLevel.inset.colorOf(scheme),
             shape: AppShape.circle,
           ),
           child: SizedBox.square(
@@ -311,16 +279,18 @@ class _OnboardingStep extends StatelessWidget {
             child: Center(
               child: Text(
                 done ? '✓' : '${index + 1}',
-                style: AppTextStyle.caption1
-                    .of(context, emphasized: true)
-                    .copyWith(color: done ? const Color(0xFFFFFFFF) : color),
+                style: TjText.caption(context).copyWith(color: foreground),
               ),
             ),
           ),
         ),
         Text(
           label,
-          style: AppTextStyle.footnote.of(context).copyWith(color: color),
+          style: TjText.caption(context).copyWith(
+            color: done || selected
+                ? scheme.onSurface
+                : scheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -335,8 +305,7 @@ class _OnboardingBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.colorScheme.brightness == Brightness.dark;
-    const blue = Color(defaultPrimaryColor);
-    const cyan = Color(0xFF00C9E8);
+    final primary = context.colorScheme.primary;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -349,8 +318,8 @@ class _OnboardingBackdrop extends StatelessWidget {
                     center: const Alignment(-0.9, -0.85),
                     radius: 1.05,
                     colors: [
-                      blue.withValues(alpha: isDark ? 0.22 : 0.13),
-                      blue.withValues(alpha: 0),
+                      primary.withValues(alpha: isDark ? 0.22 : 0.13),
+                      primary.withValues(alpha: 0),
                     ],
                   ),
                 ),
@@ -360,8 +329,8 @@ class _OnboardingBackdrop extends StatelessWidget {
                       center: const Alignment(0.95, 0.7),
                       radius: 0.95,
                       colors: [
-                        cyan.withValues(alpha: isDark ? 0.14 : 0.10),
-                        cyan.withValues(alpha: 0),
+                        primary.withValues(alpha: isDark ? 0.14 : 0.10),
+                        primary.withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -460,65 +429,43 @@ class _WelcomeView extends ConsumerWidget {
       return _BusinessOnboardingImport(onScan: () => _scan(context, ref));
     }
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: SurfaceLevel.card.colorOf(colorScheme),
-              shape: AppShape.all(AppCorner.fit(96)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Image.asset(
-                'assets/images/icon.png',
-                width: 68,
-                height: 68,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 28),
+        const Center(child: BusinessBrandMark(size: 56)),
+        const SizedBox(height: TjSpace.xxl),
         Text(
           appLocalizations.onboardingTitle,
           textAlign: TextAlign.center,
-          style: AppTextStyle.title1.of(context, emphasized: true),
+          style: TjText.title1(context),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: TjSpace.sm),
         Text(
           appLocalizations.onboardingDescription,
           textAlign: TextAlign.center,
-          style: AppTextStyle.body
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+          style: TjText.footnote(context),
         ),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
+        const SizedBox(height: TjSpace.xxl),
+        TjButton.primary(
+          label: appLocalizations.onboardingPasteFromClipboard,
           onPressed: () => _paste(context, ref),
-          child: Text(appLocalizations.onboardingPasteFromClipboard),
         ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
-          onPressed: () => _scan(context, ref),
+        const SizedBox(height: TjSpace.xs),
+        TjButton.secondary(
+          label: appLocalizations.onboardingScanQr,
           icon: const GlyphIcon(AppGlyphs.qrCode),
-          label: Text(appLocalizations.onboardingScanQr),
+          onPressed: () => _scan(context, ref),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: TjSpace.xl),
         Text(
           appLocalizations.onboardingPrivacyNote,
           textAlign: TextAlign.center,
-          style: AppTextStyle.footnote
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+          style: TjText.footnote(context),
         ),
-        const SizedBox(height: 16),
-        TextButton(
+        const SizedBox(height: TjSpace.md),
+        TjButton.plain(
+          label: appLocalizations.onboardingNoSubscription,
           onPressed: () => dialogs.openUrl(userPanelUrl),
-          child: Text(appLocalizations.onboardingNoSubscription),
         ),
       ],
     );
@@ -560,68 +507,60 @@ class _BusinessOnboardingImportState
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colorScheme.surface,
-        shape: AppShape.all(BusinessPalette.cardRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l.businessOnboardingUrlLabel,
-              style: BusinessText.cardTitle(context),
-            ),
-            const SizedBox(height: 10),
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                shape: AppShape.all(AppRadius.sm.topLeft.x),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: TextField(
-                  controller: _controller,
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    hintText: l.businessOnboardingUrlHint,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+    return TjSection(
+      first: true,
+      gutter: 0,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(TjSpace.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l.businessOnboardingUrlLabel, style: TjText.title2(context)),
+              const SizedBox(height: TjSpace.sm),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: SurfaceLevel.inset.colorOf(colorScheme),
+                  shape: AppShape.all(TjRadius.field),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
+                  child: TextField(
+                    controller: _controller,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      hintText: l.businessOnboardingUrlHint,
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: TjSpace.md,
+                      ),
+                    ),
+                    style: TjText.body(context).toJetBrainsMono,
+                    onSubmitted: (_) => _continue(),
                   ),
-                  style: AppTextStyle.callout
-                      .of(context)
-                      .copyWith(color: colorScheme.onSurface)
-                      .toJetBrainsMono,
-                  onSubmitted: (_) => _continue(),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            BusinessPrimaryButton(
-              label: l.businessOnboardingImportConnect,
-              width: double.infinity,
-              onPressed: _continue,
-            ),
-            const SizedBox(height: 12),
-            BusinessSecondaryButton(
-              label: l.businessOnboardingScanFile,
-              width: double.infinity,
-              onPressed: () => widget.onScan(),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              l.onboardingPrivacyNote,
-              textAlign: TextAlign.center,
-              style: BusinessText.metaLabel(
-                context,
-              ).copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-          ],
+              const SizedBox(height: TjSpace.xl),
+              TjButton.primary(
+                label: l.businessOnboardingImportConnect,
+                onPressed: _continue,
+              ),
+              const SizedBox(height: TjSpace.xs),
+              TjButton.secondary(
+                label: l.businessOnboardingScanFile,
+                onPressed: () => widget.onScan(),
+              ),
+              const SizedBox(height: TjSpace.md),
+              Text(
+                l.onboardingPrivacyNote,
+                textAlign: TextAlign.center,
+                style: TjText.footnote(context),
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -634,48 +573,43 @@ class _ConfirmView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          appLocalizations.onboardingConfirmTitle,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
+        TjSection(
+          first: true,
+          gutter: 0,
+          title: appLocalizations.onboardingConfirmTitle,
+          footer: appLocalizations.onboardingConfirmNote,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(TjSpace.md),
+              child: SelectableText(
+                url,
+                textAlign: TextAlign.center,
+                style: TjText.body(context).toJetBrainsMono,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: ShapeDecoration(
-            color: SurfaceLevel.inset.colorOf(colorScheme),
-            shape: AppShape.md,
-          ),
-          child: SelectableText(
-            url,
-            textAlign: TextAlign.center,
-            style: AppTextStyle.callout
-                .of(context)
-                .copyWith(color: colorScheme.onSurface),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          appLocalizations.onboardingConfirmNote,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.footnote
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
-          onPressed: () => _importUrl(ref, url),
-          child: Text(appLocalizations.import),
-        ),
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: () => ref.read(onboardingProvider.notifier).welcome(),
-          child: Text(appLocalizations.cancel),
+        const SizedBox(height: TjSpace.xxl),
+        Row(
+          spacing: TjSpace.xs,
+          children: [
+            Expanded(
+              child: TjButton.secondary(
+                label: appLocalizations.cancel,
+                onPressed: () =>
+                    ref.read(onboardingProvider.notifier).welcome(),
+              ),
+            ),
+            Expanded(
+              child: TjButton.primary(
+                label: appLocalizations.import,
+                onPressed: () => _importUrl(ref, url),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -692,7 +626,6 @@ class _ProgressView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final (title, description) = switch (titleKey) {
       _ProgressTitle.importing => (
         appLocalizations.onboardingImporting,
@@ -707,23 +640,33 @@ class _ProgressView extends StatelessWidget {
         appLocalizations.onboardingConnectingDescription,
       ),
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TjSection(
+      first: true,
+      gutter: 0,
       children: [
-        const Center(child: ActivityIndicator(size: 44)),
-        const SizedBox(height: 28),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.body
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+        SizedBox(
+          height: 220,
+          child: Padding(
+            padding: const EdgeInsets.all(TjSpace.xl),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const ActivityIndicator(size: 44),
+                const SizedBox(height: TjSpace.xl),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TjText.title2(context),
+                ),
+                const SizedBox(height: TjSpace.xs),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: TjText.footnote(context),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -738,11 +681,8 @@ class _ImportedView extends ConsumerWidget {
 
   Future<void> _connect(BuildContext context, WidgetRef ref) async {
     if (system.isAndroid) {
-      final proceed = await showSheet<bool>(
-        context: context,
-        builder: (_) => const _VpnAuthorizationSheet(),
-      );
-      if (proceed != true) return;
+      final proceed = await _showVpnAuthorizationSheet(context);
+      if (!proceed) return;
     }
     ref.read(onboardingProvider.notifier).connecting();
   }
@@ -753,87 +693,62 @@ class _ImportedView extends ConsumerWidget {
     final profile = ref.watch(
       profilesProvider.select((profiles) => profiles.getProfile(profileId)),
     );
-    final colorScheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          appLocalizations.onboardingImported(proxyCount),
-          textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
+        Center(
+          child: TjChip(
+            label: appLocalizations.onboardingImported(proxyCount),
+            tone: TjChipTone.ok,
+            dot: true,
+          ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: TjSpace.xl),
         OnboardingPlanCard(info: profile?.subscriptionInfo),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
+        const SizedBox(height: TjSpace.xxl),
+        TjButton.primary(
+          label: appLocalizations.onboardingConnect,
           onPressed: () => _connect(context, ref),
-          child: Text(appLocalizations.onboardingConnect),
         ),
-        const SizedBox(height: 12),
-        TextButton(
+        const SizedBox(height: TjSpace.xs),
+        TjButton.plain(
+          label: appLocalizations.onboardingNotNow,
           onPressed: () => _finishTo(ref, PageLabel.dashboard),
-          child: Text(appLocalizations.onboardingNotNow),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: TjSpace.xs),
         Text(
           appLocalizations.onboardingPrivacyNote,
           textAlign: TextAlign.center,
-          style: AppTextStyle.footnote
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+          style: TjText.footnote(context),
         ),
       ],
     );
   }
 }
 
-class _VpnAuthorizationSheet extends StatelessWidget {
-  const _VpnAuthorizationSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (context.isMobileView) const SheetDragHandle(),
-            const SizedBox(height: 20),
-            Text(
-              appLocalizations.onboardingVpnTitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.title3.of(context, emphasized: true),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              appLocalizations.onboardingVpnDescription,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.body
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 28),
-            FilledButton(
-              style: const ButtonStyle(minimumSize: Size.fromHeight(48)),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(appLocalizations.onboardingContinue),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(appLocalizations.onboardingNotNow),
-            ),
-          ],
-        ),
+Future<bool> _showVpnAuthorizationSheet(BuildContext context) async {
+  final appLocalizations = context.appLocalizations;
+  final proceed = await showTjSheet<bool>(
+    context,
+    title: appLocalizations.onboardingVpnTitle,
+    child: Text(
+      appLocalizations.onboardingVpnDescription,
+      style: TjText.body(context),
+    ),
+    secondary: Builder(
+      builder: (sheetContext) => TjButton.secondary(
+        label: appLocalizations.onboardingNotNow,
+        onPressed: () => Navigator.of(sheetContext).pop(false),
       ),
-    );
-  }
+    ),
+    primary: Builder(
+      builder: (sheetContext) => TjButton.primary(
+        label: appLocalizations.onboardingContinue,
+        onPressed: () => Navigator.of(sheetContext).pop(true),
+      ),
+    ),
+  );
+  return proceed == true;
 }
 
 class _FailedView extends ConsumerWidget {
@@ -845,7 +760,6 @@ class _FailedView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final (title, description) = switch (failure) {
       ImportFailure.expired => (
         appLocalizations.onboardingFailureExpiredTitle,
@@ -907,35 +821,15 @@ class _FailedView extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: GlyphIcon(
-            AppGlyphs.warning,
-            size: 56,
-            color: colorScheme.error,
-          ),
+        TjNotice(
+          level: TjNoticeLevel.danger,
+          title: title,
+          message: description,
         ),
-        const SizedBox(height: 20),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.body
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
-          onPressed: primaryAction,
-          child: Text(primaryLabel),
-        ),
-        const SizedBox(height: 12),
-        TextButton(onPressed: secondaryAction, child: Text(secondaryLabel)),
+        const SizedBox(height: TjSpace.xxl),
+        TjButton.primary(label: primaryLabel, onPressed: primaryAction),
+        const SizedBox(height: TjSpace.xs),
+        TjButton.secondary(label: secondaryLabel, onPressed: secondaryAction),
       ],
     );
   }
@@ -950,7 +844,6 @@ class _BusinessFailedMobileView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final step = _onboardingActiveStep(OnboardingFailed(failure, url: url));
     final profiles = ref.watch(profilesProvider);
     final profile = profiles
@@ -987,85 +880,39 @@ class _BusinessFailedMobileView extends ConsumerWidget {
       }
     }
 
+    final expired = failure == ImportFailure.expired && userPanelUrl.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(
+              TjSpace.lg,
+              TjSpace.lg,
+              TjSpace.lg,
+              TjSpace.sm,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _BusinessFailureProgress(step: step),
-                const SizedBox(height: 40),
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: BusinessPalette.warningContainerFor(
-                      colorScheme.brightness,
-                    ),
-                    shape: AppShape.all(18),
-                  ),
-                  child: const SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: Center(
-                      child: GlyphIcon(
-                        AppGlyphs.warningCircle,
-                        size: 28,
-                        color: BusinessPalette.warning,
-                      ),
-                    ),
-                  ),
+                _OnboardingFailureProgress(step: step),
+                const SizedBox(height: TjSpace.xxl),
+                TjNotice(
+                  level: TjNoticeLevel.danger,
+                  title: title,
+                  message: description,
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  title,
-                  style: AppTextStyle.custom(
-                    context,
-                    size: 26,
-                    leading: 32,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  style: AppTextStyle.custom(
-                    context,
-                    size: 15,
-                    leading: 25,
-                  ).copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: TjSpace.xl),
                 _BusinessFailureSubscriptionCard(
                   url: url,
                   profile: profile,
                   expiryDate: expiryDate,
                 ),
                 if (profiles.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: colorScheme.surfaceContainerHighest,
-                        shape: AppShape.all(12),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        child: Text(
-                          l10n.businessOnboardingFailedRetainedConfig,
-                          style: AppTextStyle.custom(
-                            context,
-                            size: 13,
-                            leading: 19,
-                          ).copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: TjSpace.sm),
+                  TjNotice(
+                    level: TjNoticeLevel.info,
+                    title: l10n.businessOnboardingFailedRetainedConfig,
                   ),
                 ],
               ],
@@ -1073,33 +920,35 @@ class _BusinessFailedMobileView extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(20, 8, 20, 12 + context.bottomInset),
+          padding: EdgeInsets.fromLTRB(
+            TjSpace.lg,
+            TjSpace.xs,
+            TjSpace.lg,
+            TjSpace.sm + context.bottomInset,
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (failure == ImportFailure.expired && userPanelUrl.isNotEmpty)
-                _BusinessFailureButton(
+              if (expired) ...[
+                TjButton.primary(
                   label: l10n.businessOnboardingFailedRenew,
-                  primary: true,
                   onPressed: () => dialogs.openUrl(userPanelUrl),
                 ),
-              if (failure == ImportFailure.expired && userPanelUrl.isNotEmpty)
-                const SizedBox(height: 10),
-              _BusinessFailureButton(
-                label: l10n.businessOnboardingFailedRetry,
-                onPressed: retry,
-              ),
-              const SizedBox(height: 2),
-              TextButton(
+                const SizedBox(height: TjSpace.xs),
+                TjButton.secondary(
+                  label: l10n.businessOnboardingFailedRetry,
+                  onPressed: retry,
+                ),
+              ] else
+                TjButton.primary(
+                  label: l10n.businessOnboardingFailedRetry,
+                  onPressed: retry,
+                ),
+              const SizedBox(height: TjSpace.xxs),
+              TjButton.plain(
+                label: l10n.businessOnboardingFailedChangeLink,
                 onPressed: () =>
                     ref.read(onboardingProvider.notifier).welcome(),
-                child: Text(
-                  l10n.businessOnboardingFailedChangeLink,
-                  style: AppTextStyle.custom(
-                    context,
-                    size: 14,
-                    leading: 20,
-                  ).copyWith(color: colorScheme.primary),
-                ),
               ),
             ],
           ),
@@ -1109,41 +958,40 @@ class _BusinessFailedMobileView extends ConsumerWidget {
   }
 }
 
-class _BusinessFailureProgress extends StatelessWidget {
-  const _BusinessFailureProgress({required this.step});
+class _OnboardingFailureProgress extends StatelessWidget {
+  const _OnboardingFailureProgress({required this.step});
 
   final int step;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             for (var index = 0; index < 3; index++) ...[
-              if (index > 0) const SizedBox(width: 6),
+              if (index > 0) const SizedBox(width: TjSpace.xxs),
               Expanded(
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color: index <= step
-                        ? context.colorScheme.primary
-                        : context.colorScheme.outlineVariant,
-                    shape: AppShape.all(2),
+                        ? scheme.primary
+                        : SurfaceLevel.block.colorOf(scheme),
+                    shape: AppShape.all(TjSpace.xxs),
                   ),
-                  child: const SizedBox(height: 4),
+                  child: const SizedBox(height: TjSpace.xxs),
                 ),
               ),
             ],
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: TjSpace.xs),
         Text(
           l10n.businessOnboardingFailedStep(step + 1, 3),
-          style: BusinessText.metaLabel(
-            context,
-          ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          style: TjText.caption(context),
         ),
       ],
     );
@@ -1167,152 +1015,40 @@ class _BusinessFailureSubscriptionCard extends StatelessWidget {
     final info = profile?.subscriptionInfo;
     final expired = expiryDate != null && expiryDate!.isBefore(DateTime.now());
     final days = expired ? DateTime.now().difference(expiryDate!).inDays : null;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.colorScheme.surface,
-        shape: AppShape.all(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.businessOnboardingFailedPastedUrl,
-              style: BusinessText.metaLabel(
-                context,
-              ).copyWith(color: context.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              url == null ? '' : maskTianjiSubscriptionUrl(url!),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.custom(context, size: 12.5, leading: 18)
-                  .toJetBrainsMono
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 14),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.colorScheme.outlineVariant,
+    return TjSection(
+      first: true,
+      gutter: 0,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(TjSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.businessOnboardingFailedPastedUrl,
+                style: TjText.caption(context),
               ),
-              child: const SizedBox(width: double.infinity, height: 1),
-            ),
-            if (info != null && profile!.label.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _BusinessFailureValueRow(
-                label: l10n.businessOnboardingFailedPackage,
-                value: profile!.label,
+              const SizedBox(height: TjSpace.xxs),
+              Text(
+                url == null ? '' : maskTianjiSubscriptionUrl(url!),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TjText.footnote(context).toJetBrainsMono,
               ),
             ],
-            if (expired && days != null) ...[
-              const SizedBox(height: 8),
-              _BusinessFailureValueRow(
-                label: l10n.businessOnboardingFailedStatus,
-                value: l10n.businessOnboardingFailedDays(days),
-                valueColor: BusinessPalette.warningForegroundFor(
-                  context.colorScheme.brightness,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BusinessFailureValueRow extends StatelessWidget {
-  const _BusinessFailureValueRow({
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          label,
-          style: AppTextStyle.subheadline
-              .of(context)
-              .copyWith(color: context.colorScheme.onSurfaceVariant),
-        ),
-      ),
-      Text(
-        value,
-        style: AppTextStyle.custom(
-          context,
-          size: 14,
-          leading: 20,
-          weight: FontWeight.w600,
-        ).copyWith(color: valueColor ?? context.colorScheme.onSurface),
-      ),
-    ],
-  );
-}
-
-class _BusinessFailureButton extends StatelessWidget {
-  const _BusinessFailureButton({
-    required this.label,
-    required this.onPressed,
-    this.primary = false,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = AppShape.all(14);
-    if (primary) {
-      return FilledButton(
-        onPressed: onPressed,
-        style: ButtonStyle.from(
-          backgroundColor: Colors.transparent,
-          foregroundColor: context.colorScheme.onPrimary,
-          shape: shape,
-          fixedSize: const Size(double.infinity, 54),
-          minimumSize: const Size(double.infinity, 54),
-          maximumSize: const Size(double.infinity, 54),
-          padding: EdgeInsets.zero,
-          tapTargetSize: TapTargetSize.shrinkWrap,
-          backgroundBuilder: (context, states, child) => DecoratedBox(
-            decoration: ShapeDecoration(
-              gradient: BusinessPalette.gradient(context.colorScheme),
-              shape: shape,
-            ),
-            child: child,
           ),
         ),
-        child: Text(
-          label,
-          style: BusinessText.actionLabel(
-            context,
-          ).copyWith(color: context.colorScheme.onPrimary),
-        ),
-      );
-    }
-    return FilledButton(
-      onPressed: onPressed,
-      style: ButtonStyle.from(
-        backgroundColor: context.colorScheme.surface,
-        foregroundColor: context.colorScheme.onSurface,
-        shape: shape,
-        fixedSize: const Size(double.infinity, 54),
-        minimumSize: const Size(double.infinity, 54),
-        maximumSize: const Size(double.infinity, 54),
-        padding: EdgeInsets.zero,
-        tapTargetSize: TapTargetSize.shrinkWrap,
-      ),
-      child: Text(label, style: BusinessText.actionLabel(context)),
+        if (info != null && profile!.label.isNotEmpty)
+          TjRow.value(
+            title: l10n.businessOnboardingFailedPackage,
+            value: profile!.label,
+          ),
+        if (expired && days != null)
+          TjRow.value(
+            title: l10n.businessOnboardingFailedStatus,
+            value: l10n.businessOnboardingFailedDays(days),
+          ),
+      ],
     );
   }
 }
@@ -1411,7 +1147,6 @@ class _ConnectSuccessView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final countryCode = ipInfo.countryCode?.toUpperCase() ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1420,56 +1155,40 @@ class _ConnectSuccessView extends ConsumerWidget {
           child: GlyphIcon(
             AppGlyphs.checkCircle,
             size: 60,
-            color: colorScheme.primary,
+            color: context.colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: TjSpace.sm),
         Text(
           appLocalizations.onboardingConnected,
           textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
+          style: TjText.title2(context),
         ),
         if (countryCode.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: ShapeDecoration(
-              color: SurfaceLevel.card.colorOf(colorScheme),
-              shape: AppShape.md,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    appLocalizations.onboardingExit,
-                    style: AppTextStyle.subheadline
-                        .of(context)
-                        .copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
-                ),
-                Text(
-                  '${countryCode.countryFlagEmoji} $countryCode',
-                  style: AppTextStyle.subheadline
-                      .of(context, emphasized: true)
-                      .copyWith(color: colorScheme.onSurface),
-                ),
-              ],
-            ),
+          const SizedBox(height: TjSpace.xl),
+          TjSection(
+            first: true,
+            gutter: 0,
+            children: [
+              TjRow.value(
+                title: appLocalizations.onboardingExit,
+                value: '${countryCode.countryFlagEmoji} $countryCode',
+              ),
+            ],
           ),
         ],
-        const SizedBox(height: 16),
-        Text(
-          appLocalizations.onboardingInternetVerified,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.body
-              .of(context)
-              .copyWith(color: colorScheme.primary),
+        const SizedBox(height: TjSpace.md),
+        Center(
+          child: TjChip(
+            label: appLocalizations.onboardingInternetVerified,
+            tone: TjChipTone.ok,
+            dot: true,
+          ),
         ),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
+        const SizedBox(height: TjSpace.xxl),
+        TjButton.primary(
+          label: appLocalizations.done,
           onPressed: () => _finishTo(ref, PageLabel.dashboard),
-          child: Text(appLocalizations.done),
         ),
       ],
     );
@@ -1482,36 +1201,18 @@ class _ConnectFailedView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: GlyphIcon(
-            AppGlyphs.warning,
-            size: 60,
-            color: colorScheme.error,
-          ),
+        TjNotice(
+          level: TjNoticeLevel.danger,
+          title: appLocalizations.onboardingConnectedNoInternet,
+          message: appLocalizations.onboardingNodeUnavailable,
         ),
-        const SizedBox(height: 20),
-        Text(
-          appLocalizations.onboardingConnectedNoInternet,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.title2.of(context, emphasized: true),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          appLocalizations.onboardingNodeUnavailable,
-          textAlign: TextAlign.center,
-          style: AppTextStyle.body
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 32),
-        FilledButton(
-          style: const ButtonStyle(minimumSize: Size.fromHeight(52)),
+        const SizedBox(height: TjSpace.xxl),
+        TjButton.primary(
+          label: appLocalizations.onboardingSwitchNode,
           onPressed: () => _finishTo(ref, PageLabel.proxies),
-          child: Text(appLocalizations.onboardingSwitchNode),
         ),
       ],
     );

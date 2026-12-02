@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
@@ -16,64 +17,41 @@ class OnboardingPlanCard extends StatelessWidget {
     final expire = summary.expire;
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return DecoratedBox(
       decoration: ShapeDecoration(
         color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.lg,
+        shape: TjRadius.cardShape,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (remaining != null) ...[
-            _PlanRow(
-              label: appLocalizations.onboardingRemainingTraffic,
+            TjRow.value(
+              title: appLocalizations.onboardingRemainingTraffic,
               value: remaining.traffic.show,
             ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: info?.usage ?? 0,
-              backgroundColor: colorScheme.primary.opacity15,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TjSpace.md,
+                0,
+                TjSpace.md,
+                TjSpace.md,
+              ),
+              child: LinearProgressIndicator(
+                value: info?.usage ?? 0,
+                minHeight: 6,
+                backgroundColor: SurfaceLevel.inset.colorOf(colorScheme),
+              ),
             ),
           ],
-          if (remaining != null && expire != null) const SizedBox(height: 16),
+          if (remaining != null && expire != null) const TjSectionDivider(),
           if (expire != null)
-            _PlanRow(
-              label: appLocalizations.onboardingExpireDate,
+            TjRow.value(
+              title: appLocalizations.onboardingExpireDate,
               value: expire.show,
             ),
         ],
       ),
-    );
-  }
-}
-
-class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: AppTextStyle.subheadline
-                .of(context)
-                .copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-        ),
-        Text(
-          value,
-          style: AppTextStyle.subheadline
-              .of(context, emphasized: true)
-              .copyWith(color: colorScheme.onSurface),
-        ),
-      ],
     );
   }
 }
