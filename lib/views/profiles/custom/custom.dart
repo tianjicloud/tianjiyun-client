@@ -9,6 +9,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/ntp.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
@@ -17,8 +18,6 @@ import 'package:fl_clash/views/profiles/edit.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -574,9 +573,9 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
             isLoading: _importing,
             actions: [
               if (isBusinessDesktop)
-                BusinessSecondaryButton(
+                TjButton.secondary(
                   label: appLocalizations.customPreviewMerged,
-                  width: 170,
+                  size: TjButtonSize.small,
                   onPressed: _handlePreview,
                 )
               else

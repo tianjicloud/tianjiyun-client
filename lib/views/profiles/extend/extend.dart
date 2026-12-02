@@ -8,10 +8,8 @@ import 'package:fl_clash/models/clash_config.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton;
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -241,14 +239,15 @@ class _BusinessExtendContent extends ConsumerWidget {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: BusinessSettingsCard(
+          child: TjSection(
             title: l.overridesLabel,
-            trailing: BusinessSecondaryButton(
+            gutter: 0,
+            trailing: TjButton.secondary(
               label: '＋ ${l.add}',
-              width: 92,
+              size: TjButtonSize.small,
               onPressed: () => editRule(),
             ),
-            items: [
+            children: [
               for (final rule in rules)
                 _BusinessExtendRow(
                   name:
@@ -277,17 +276,18 @@ class _BusinessExtendContent extends ConsumerWidget {
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 14)),
         SliverToBoxAdapter(
-          child: BusinessSettingsCard(
+          child: TjSection(
             title: l.script,
-            trailing: BusinessSecondaryButton(
+            gutter: 0,
+            trailing: TjButton.secondary(
               label: '＋ ${l.add}',
-              width: 92,
+              size: TjButtonSize.small,
               onPressed: () => showInSheet<void>(
                 context,
                 builder: (_) => const ScriptsView(),
               ),
             ),
-            items: [
+            children: [
               for (final script in scripts)
                 _BusinessExtendRow(
                   name: script.label,
@@ -352,10 +352,9 @@ class _BusinessExtendRow extends StatelessWidget {
           ),
         ),
         Switch(value: enabled, onChanged: onToggle),
-        BusinessSecondaryButton(
+        TjButton.secondary(
           label: context.appLocalizations.edit,
-          width: 64,
-          height: 30,
+          size: TjButtonSize.small,
           onPressed: onEdit,
         ),
       ],

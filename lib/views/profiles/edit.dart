@@ -11,11 +11,9 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton, DashboardCard;
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -535,22 +533,21 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             actions: businessEdit
                 ? mobileView
                       ? [
-                          BusinessPrimaryButton(
+                          TjButton.primary(
                             label: appLocalizations.save,
-                            width: 60,
-                            height: 36,
+                            size: TjButtonSize.small,
                             onPressed: _handleConfirm,
                           ),
                         ]
                       : [
-                          BusinessSecondaryButton(
+                          TjButton.secondary(
                             label: appLocalizations.cancel,
-                            width: 68,
+                            size: TjButtonSize.small,
                             onPressed: () => Navigator.of(context).maybePop(),
                           ),
-                          BusinessPrimaryButton(
+                          TjButton.primary(
                             label: appLocalizations.save,
-                            width: 68,
+                            size: TjButtonSize.small,
                             onPressed: _handleConfirm,
                           ),
                         ]
@@ -665,8 +662,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             spacing: 16,
             children: [
               Expanded(
-                child: DashboardCard(
-                  radius: 18,
+                child: _EditorSurface(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -756,8 +752,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                 width: 316,
                 child: Column(
                   children: [
-                    DashboardCard(
-                      radius: 18,
+                    _EditorSurface(
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -800,9 +795,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                               value: widget.profile.lastUpdateDate!.show,
                             ),
                           const SizedBox(height: 16),
-                          BusinessPrimaryButton(
+                          TjButton.primary(
                             label: l10n.businessProfileEditRenew,
-                            width: double.infinity,
                             onPressed: () => dialogs.openUrl(
                               ref.read(remoteSupportLinksProvider).renewUrl,
                             ),
@@ -811,8 +805,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    DashboardCard(
-                      radius: 18,
+                    _EditorSurface(
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -827,10 +820,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                             style: BusinessText.quickMeta(context),
                           ),
                           const SizedBox(height: 14),
-                          BusinessSecondaryButton(
+                          TjButton.secondary(
                             label: l10n.businessProfileEditDelete,
-                            width: double.infinity,
-                            labelColor: context.colorScheme.error,
                             onPressed: _handleDeleteProfile,
                           ),
                         ],
@@ -918,8 +909,10 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             ),
           ),
           const SizedBox(height: 16),
-          BusinessSettingsCard(
-            items: [
+          TjSection(
+            first: true,
+            gutter: 0,
+            children: [
               ListItem(
                 title: Text(l10n.profileShowPlanInfo),
                 trailing: Switch(
@@ -951,8 +944,10 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             ],
           ),
           const SizedBox(height: 16),
-          BusinessSettingsCard(
-            items: [
+          TjSection(
+            first: true,
+            gutter: 0,
+            children: [
               ListItem(
                 title: Text(l10n.businessProfileEditExtensionTitle),
                 trailing: Row(
@@ -1024,6 +1019,28 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _EditorSurface extends StatelessWidget {
+  const _EditorSurface({required this.padding, required this.child});
+
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const level = SurfaceLevel.card;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: level.colorOf(context.colorScheme),
+        shape: TjRadius.cardShape,
+      ),
+      child: SurfaceScope(
+        level: level,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }
@@ -1204,7 +1221,11 @@ class _BusinessEditRow extends StatelessWidget {
             ],
           ),
         ),
-        BusinessSecondaryButton(label: action, width: 76, onPressed: onPressed),
+        TjButton.secondary(
+          label: action,
+          size: TjButtonSize.small,
+          onPressed: onPressed,
+        ),
       ],
     ),
   );

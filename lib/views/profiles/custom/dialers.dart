@@ -3,8 +3,8 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton, DashboardChip;
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart' show DashboardChip;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,10 +266,9 @@ class _ProxyDialerItem extends ConsumerWidget {
                         labelStyle: BusinessText.proxyProtocol(context),
                       ),
                       if (issues.isNotEmpty) CustomIssueButton(issues: issues),
-                      BusinessSecondaryButton(
+                      TjButton.secondary(
                         label: context.appLocalizations.edit,
-                        width: 64,
-                        height: 30,
+                        size: TjButtonSize.small,
                         onPressed: onPressed,
                       ),
                     ],

@@ -8,8 +8,8 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessSecondaryButton, DashboardChip;
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart' show DashboardChip;
 import 'package:fl_clash/views/profiles/custom/members.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -453,10 +453,9 @@ class _BusinessProviderRow extends StatelessWidget {
                     if (invalidMessage case final message?)
                       InfoMessageButton(message: message)
                     else if (onEdit != null)
-                      BusinessSecondaryButton(
+                      TjButton.secondary(
                         label: context.appLocalizations.edit,
-                        width: 64,
-                        height: 30,
+                        size: TjButtonSize.small,
                         onPressed: onEdit,
                       ),
                   ],

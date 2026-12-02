@@ -10,8 +10,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart'
-    show BusinessPrimaryButton, BusinessSecondaryButton, DashboardChip;
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart' show DashboardChip;
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart';
@@ -412,10 +412,10 @@ class _CustomProxyGroupsSectionState
                               isSelected: _sorting,
                               onPressed: _toggleSorting,
                             ),
-                          BusinessPrimaryButton(
+                          TjButton.primary(
                             label: appLocalizations.add,
-                            glyph: AppGlyphs.add,
-                            width: 108,
+                            icon: const GlyphIcon(AppGlyphs.add),
+                            size: TjButtonSize.small,
                             onPressed: () => _handleAddOrUpdate(),
                           ),
                         ],
@@ -578,10 +578,9 @@ class _ProxyGroupItem extends ConsumerWidget {
                           onChanged: (_) => onSelected(),
                         )
                       else
-                        BusinessSecondaryButton(
+                        TjButton.secondary(
                           label: context.appLocalizations.edit,
-                          width: 64,
-                          height: 30,
+                          size: TjButtonSize.small,
                           onPressed: onPressed,
                         ),
                     ],
