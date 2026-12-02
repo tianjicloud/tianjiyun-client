@@ -27,7 +27,8 @@
 | **Q2** | **Onboarding 首次导入/连接/失败恢复** | **已完成（`b109cbe9`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
 | **Q3** | **高频二级页（订阅管理与导入、网络诊断、关于、强制更新）** | **已完成（`f61633df`, `e701d8cf`）** | [`02-onboarding-and-secondary-views.md`](./02-onboarding-and-secondary-views.md) |
 | **Q4** | **设置深层子页、错误/扫码入口与导航壳 Quiet 统一** | **已完成（`0620fa5d`, `4d99420e`）** | [`03-settings-subviews-and-navigation.md`](./03-settings-subviews-and-navigation.md) |
-| **Q5** | **在线更新弹窗、下载/就绪状态卡、胶囊与入口同步重构** | **已完成（`fe17ca29`, `47e3bf66`）** | [`04-online-update.md`](./04-online-update.md) |
+| **Q5** | **在线更新弹窗、下载/就绪状态卡、胶囊与入口同步重构** | **已完成（`fe17ca29`, `47e3bf66`, `ad6ac436`）** | [`04-online-update.md`](./04-online-update.md) |
+| **Q6** | **高阶配置/编辑子页 Quiet 收尾及旧 Business 控件物理退场** | **进行中** | [`05-expert-editors-cleanup.md`](./05-expert-editors-cleanup.md) |
 
 ## 如何派单给模型 / OpenCode 执行
 

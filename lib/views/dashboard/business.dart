@@ -130,9 +130,9 @@ class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
                 ],
           actions: [
             if (_editing && MacOSStyle.of(context))
-              BusinessSecondaryButton(
+              TjButton.secondary(
                 label: appLocalizations.reset,
-                width: 64,
+                size: TjButtonSize.small,
                 onPressed: () => ref
                     .read(appSettingProvider.notifier)
                     .update(
