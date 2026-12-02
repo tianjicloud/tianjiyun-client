@@ -13,6 +13,7 @@ Widget _app({
   required VoidCallback onDiagnostics,
 }) => TestApp(
   locale: const Locale('en'),
+  wrapInProviderScope: true,
   child: BusinessAppearance(
     child: HostScaffold(
       body: SizedBox(

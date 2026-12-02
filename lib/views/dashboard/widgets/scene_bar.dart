@@ -3,11 +3,10 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
-import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,7 +106,7 @@ class SceneBar extends ConsumerWidget {
     }
     return DashboardCard(
       semanticLabel: context.appLocalizations.scene,
-      radius: mobile ? BusinessRadius.sceneMobile : BusinessPalette.cardRadius,
+      radius: TjRadius.card,
       padding: EdgeInsetsDirectional.fromSTEB(
         mobile
             ? 14
@@ -236,49 +235,30 @@ class SceneUnavailableCard extends ConsumerWidget {
       child: SizedBox(
         height: visible ? 40 : 0,
         child: visible
-            ? Row(
-                spacing: 8,
-                children: [
-                  GlyphIcon(
-                    AppGlyphs.sliders,
-                    size: 16,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                  Expanded(
-                    child: Tooltip(
-                      message: strings.sceneUnavailableDesc,
-                      child: Text(
-                        strings.sceneUnavailable,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DashboardText.label(
-                          context,
-                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: strings.close,
-                    icon: const GlyphIcon(AppGlyphs.close, size: 16),
-                    onPressed: profile == null
-                        ? null
-                        : () {
-                            final current = ref.read(currentProfileProvider);
-                            if (current == null || current.id != profile.id) {
-                              return;
-                            }
-                            ref
-                                .read(profilesProvider.notifier)
-                                .put(
-                                  current.copyWith(
-                                    overrides: current.overrides.copyWith(
-                                      sceneNoticeDismissed: true,
-                                    ),
+            ? Tooltip(
+                message: strings.sceneUnavailableDesc,
+                child: TjNotice(
+                  level: TjNoticeLevel.info,
+                  title: strings.sceneUnavailable,
+                  compact: true,
+                  onClose: profile == null
+                      ? null
+                      : () {
+                          final current = ref.read(currentProfileProvider);
+                          if (current == null || current.id != profile.id) {
+                            return;
+                          }
+                          ref
+                              .read(profilesProvider.notifier)
+                              .put(
+                                current.copyWith(
+                                  overrides: current.overrides.copyWith(
+                                    sceneNoticeDismissed: true,
                                   ),
-                                );
-                          },
-                  ),
-                ],
+                                ),
+                              );
+                        },
+                ),
               )
             : const SizedBox.shrink(),
       ),

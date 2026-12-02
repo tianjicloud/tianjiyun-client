@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
@@ -35,14 +36,14 @@ _RowMetrics _tileMetricsOf(DashboardDensity density, BuildContext context) =>
     ? (
         padding: const EdgeInsets.fromLTRB(10, 0, 12, 0),
         titleStart: dashboardCardPadding(density, context: context).left,
-        radius: dashboardCardRadius(density, context: context),
+        radius: TjRadius.card,
         icon: 36,
         subtitle: false,
       )
     : (
         padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
         titleStart: dashboardCardPadding(density, context: context).left,
-        radius: dashboardCardRadius(density, context: context),
+        radius: TjRadius.card,
         icon: 40,
         subtitle: true,
       );

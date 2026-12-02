@@ -18,6 +18,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
@@ -716,7 +717,7 @@ class DesktopBarStatus extends ConsumerWidget {
       strings.suspended,
       strings.businessExitVerified,
     ];
-    final statusStyle = BusinessText.metaLabel(context);
+    final statusStyle = TjText.caption(context);
     final statusWidth = statusLabels
         .map((label) {
           final painter = TextPainter(
@@ -739,6 +740,11 @@ class DesktopBarStatus extends ConsumerWidget {
         : running
         ? strings.running
         : strings.notRunning;
+    final pillBackground = verified
+        ? dashboardColors.ok.withValues(alpha: 0.12)
+        : connecting || suspended
+        ? dashboardColors.warn.withValues(alpha: 0.12)
+        : SurfaceLevel.block.colorOf(context.colorScheme);
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
@@ -756,11 +762,10 @@ class DesktopBarStatus extends ConsumerWidget {
           width: statusWidth + 36,
           child: Container(
             key: const ValueKey('desktop-bar-status-pill'),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            height: TjChip.height,
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
             decoration: ShapeDecoration(
-              color: verified
-                  ? dashboardColors.okContainer
-                  : dashboardColors.tone,
+              color: pillBackground,
               shape: AppShape.full,
             ),
             child: Row(
@@ -826,7 +831,9 @@ class _MobileNotice extends ConsumerWidget {
         : '${context.appLocalizations.profileDaysLeft(daysLeft)} · ${context.appLocalizations.renew}';
     if (label == null) return const SizedBox.shrink();
     final soon = daysLeft != null && daysLeft <= 7;
-    final dark = context.colorScheme.brightness == Brightness.dark;
+    final scheme = context.colorScheme;
+    final warning = BusinessPalette.warningForegroundFor(scheme.brightness);
+    final foreground = soon ? warning : scheme.onSurfaceVariant;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 210),
       child: Tooltip(
@@ -838,38 +845,19 @@ class _MobileNotice extends ConsumerWidget {
           overlay: PressRegion.hoverOverlay,
           onTap: daysLeft == null ? null : () => showProfilesSheet(context),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            height: TjChip.height,
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
             decoration: ShapeDecoration(
               color: soon
-                  ? BusinessPalette.warningContainerFor(
-                      context.colorScheme.brightness,
-                    )
-                  : dark
-                  ? BusinessPalette.noticeDark
-                  : BusinessPalette.sidebarSelection,
-              shape: AppShape.full.copyWith(
-                side: BorderSide(
-                  color: soon
-                      ? BusinessPalette.warningContainerFor(
-                          context.colorScheme.brightness,
-                        )
-                      : context.colorScheme.outlineVariant,
-                ),
-              ),
+                  ? warning.withValues(alpha: 0.12)
+                  : SurfaceLevel.block.colorOf(scheme),
+              shape: AppShape.full,
             ),
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: BusinessText.notice(context).copyWith(
-                color: soon
-                    ? BusinessPalette.warningForegroundFor(
-                        context.colorScheme.brightness,
-                      )
-                    : dark
-                    ? context.colorScheme.onSurface
-                    : BusinessPalette.heroChipText,
-              ),
+              style: TjText.caption(context).copyWith(color: foreground),
             ),
           ),
         ),
@@ -898,44 +886,12 @@ class _MobileExpiryNotice extends ConsumerWidget {
           )
         : DateFormat.MMMd(locale.toString()).format(expiry);
     final strings = context.appLocalizations;
-    final brightness = context.colorScheme.brightness;
-    return PressRegion(
-      shape: AppShape.all(BusinessPalette.cardRadius),
-      overlay: PressRegion.hoverOverlay,
-      onTap: () => showProfilesSheet(context),
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 14, 11),
-        decoration: ShapeDecoration(
-          color: BusinessPalette.expiryContainerFor(brightness),
-          shape: AppShape.all(BusinessPalette.cardRadius).copyWith(
-            side: BorderSide(
-              color: BusinessPalette.expiryBorderFor(brightness),
-            ),
-          ),
-        ),
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                strings.businessExpiryNotice(date),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: BusinessText.actionLabel(context).copyWith(
-                  color: BusinessPalette.expiryForegroundFor(brightness),
-                ),
-              ),
-            ),
-            Text(
-              strings.renew,
-              style: BusinessText.actionLabel(context, emphasized: true)
-                  .copyWith(
-                    color: BusinessPalette.warningForegroundFor(brightness),
-                  ),
-            ),
-          ],
-        ),
-      ),
+    return TjNotice(
+      level: TjNoticeLevel.warn,
+      title: strings.businessExpiryNotice(date),
+      actionLabel: strings.renew,
+      onAction: () => showProfilesSheet(context),
+      compact: true,
     );
   }
 }
@@ -982,43 +938,15 @@ class BusinessOutboundModeWarning extends ConsumerWidget {
     );
     if (mode == Mode.rule) return const SizedBox.shrink();
     final strings = context.appLocalizations;
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
-      decoration: ShapeDecoration(
-        color: BusinessPalette.exitBannerBackgroundFor(
-          context.colorScheme.brightness,
-        ),
-        shape: AppShape.all(BusinessRadius.heroDesktop).copyWith(
-          side: BorderSide(
-            color: BusinessPalette.exitBannerStrokeFor(
-              context.colorScheme.brightness,
-            ),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          const GlyphIcon(
-            AppGlyphs.warning,
-            size: 18,
-            color: BusinessPalette.warning,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              mode == Mode.global
-                  ? strings.outboundModeGlobalWarning
-                  : strings.outboundModeDirectWarning,
-              style: BusinessText.cardTitle(context),
-            ),
-          ),
-          TextButton(
-            onPressed: () =>
-                ref.read(setupActionProvider.notifier).changeMode(Mode.rule),
-            child: Text(strings.outboundModeRestoreRule),
-          ),
-        ],
-      ),
+    return TjNotice(
+      level: TjNoticeLevel.warn,
+      title: mode == Mode.global
+          ? strings.outboundModeGlobalWarning
+          : strings.outboundModeDirectWarning,
+      actionLabel: strings.outboundModeRestoreRule,
+      onAction: () =>
+          ref.read(setupActionProvider.notifier).changeMode(Mode.rule),
+      compact: true,
     );
   }
 }
@@ -1054,7 +982,7 @@ class _ControlBar extends StatelessWidget {
     final strings = context.appLocalizations;
     return DashboardCard(
       semanticLabel: strings.serviceStatus,
-      radius: BusinessPalette.cardRadius,
+      radius: TjRadius.card,
       padding: EdgeInsets.symmetric(
         horizontal: density.isCompact ? 14 : 18,
         vertical: MacOSStyle.of(context) ? 4 : 0,
@@ -1135,7 +1063,7 @@ class _ControlBar extends StatelessWidget {
 Widget _controlDivider(BuildContext context) => SizedBox(
   width: 1,
   height: 28,
-  child: ColoredBox(color: context.colorScheme.outlineVariant),
+  child: ColoredBox(color: Divider.colorOf(context)),
 );
 
 class BusinessLineCard extends ConsumerWidget {

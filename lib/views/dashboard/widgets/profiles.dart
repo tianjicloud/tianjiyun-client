@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -145,9 +146,7 @@ class ProfilesCard extends ConsumerWidget {
                 '${used!.unit == total!.unit ? used.value : '${used.value} ${used.unit}'} / ${total.value} ${total.unit}';
       return DashboardCard(
         semanticLabel: cardTitle,
-        radius: mobile
-            ? BusinessRadius.metricMobile
-            : BusinessRadius.dataDesktop,
+        radius: TjRadius.card,
         padding: EdgeInsetsDirectional.fromSTEB(
           mobile ? 15 : 20,
           mobile ? 15 : 18,
@@ -356,7 +355,7 @@ class RemainingTrafficCard extends ConsumerWidget {
     final show = remaining.traffic;
     return DashboardCard(
       semanticLabel: strings.mobileRemainingTraffic,
-      radius: BusinessRadius.metricMobile,
+      radius: TjRadius.card,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -411,7 +410,7 @@ class MobileUsageCard extends ConsumerWidget {
     final used = usage.used.traffic;
     return DashboardCard(
       semanticLabel: strings.trafficStats,
-      radius: BusinessPalette.cardRadius,
+      radius: TjRadius.card,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -460,7 +459,7 @@ class PlanValidityCard extends ConsumerWidget {
     final days = profileDaysLeft(expiry);
     return DashboardCard(
       semanticLabel: strings.mobilePlanValidity,
-      radius: BusinessRadius.metricMobile,
+      radius: TjRadius.card,
       padding: const EdgeInsetsDirectional.fromSTEB(15, 15, 15, 15),
       child: Column(
         mainAxisSize: MainAxisSize.min,

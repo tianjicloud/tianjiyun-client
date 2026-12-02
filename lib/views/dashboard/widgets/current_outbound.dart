@@ -16,6 +16,7 @@ import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -505,9 +506,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         );
       }
       return DashboardCard(
-        radius: density.isDesktop
-            ? BusinessRadius.heroDesktop
-            : BusinessRadius.heroMobile,
+        radius: TjRadius.card,
         clipBehavior: Clip.antiAlias,
         padding: EdgeInsets.zero,
         semanticLabel: semanticLabel,
@@ -1233,38 +1232,50 @@ class _MobileConnectedSummary extends ConsumerWidget {
           loading: active && loading,
           large: true,
         ),
-        AnimatedOpacity(
-          opacity: metricsHidden ? 0 : 1,
-          duration: context.motionDuration(const Duration(milliseconds: 200)),
-          child: Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: _MobileMetric(
-                  label: context.appLocalizations.delay,
-                  value: delay == null ? null : '$delay ms',
-                  color: businessDelayColor(context.colorScheme, delay),
-                  active: active,
+        IgnorePointer(
+          ignoring: metricsHidden,
+          child: ExcludeSemantics(
+            excluding: metricsHidden,
+            child: ExcludeFocus(
+              excluding: metricsHidden,
+              child: AnimatedOpacity(
+                opacity: metricsHidden ? 0 : 1,
+                duration: context.motionDuration(
+                  const Duration(milliseconds: 200),
+                ),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: _MobileMetric(
+                        label: context.appLocalizations.delay,
+                        value: delay == null ? null : '$delay ms',
+                        color: businessDelayColor(context.colorScheme, delay),
+                        active: active,
+                      ),
+                    ),
+                    Expanded(
+                      child: _MobileMetric(
+                        label: context.appLocalizations.download,
+                        value:
+                            '${speed.down.traffic.value} ${speed.down.traffic.unit}',
+                        suffix: '/s',
+                        active: active,
+                      ),
+                    ),
+                    Expanded(
+                      child: _MobileMetric(
+                        label: context.appLocalizations.upload,
+                        value:
+                            '${speed.up.traffic.value} ${speed.up.traffic.unit}',
+                        suffix: '/s',
+                        active: active,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: _MobileMetric(
-                  label: context.appLocalizations.download,
-                  value:
-                      '${speed.down.traffic.value} ${speed.down.traffic.unit}',
-                  suffix: '/s',
-                  active: active,
-                ),
-              ),
-              Expanded(
-                child: _MobileMetric(
-                  label: context.appLocalizations.upload,
-                  value: '${speed.up.traffic.value} ${speed.up.traffic.unit}',
-                  suffix: '/s',
-                  active: active,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ],

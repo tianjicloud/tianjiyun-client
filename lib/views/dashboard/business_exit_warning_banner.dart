@@ -1,9 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/widgets/card.dart';
-import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -69,123 +67,80 @@ class BusinessExitWarningBanner extends StatelessWidget {
                 BusinessExitWarningKind.probeFailed => onRetry,
                 BusinessExitWarningKind.tunUnauthorized => onAuthorize,
               };
+              final accent = BusinessPalette.warningForegroundFor(
+                context.colorScheme.brightness,
+              );
               final details = Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: BusinessText.cardTitle(context)),
+                  Text(title, style: TjText.bodyStrong(context)),
                   Text(
                     description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: BusinessText.metaLabel(context),
+                    style: TjText.footnote(context),
                   ),
                 ],
               );
               final actions = Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: TjSpace.xs,
+                runSpacing: TjSpace.xs,
                 children: [
-                  _AmberActionButton(label: primary, onPressed: action),
-                  BusinessSecondaryButton(
+                  TjButton.secondary(
+                    label: primary,
+                    onPressed: action,
+                    size: TjButtonSize.small,
+                  ),
+                  TjButton.plain(
                     label: strings.businessViewDiagnostics,
-                    width: 112,
                     onPressed: onDiagnostics,
+                    size: TjButtonSize.small,
                   ),
                 ],
               );
-              return Container(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 14, 10),
+              final icon = IconTheme(
+                data: IconThemeData(size: 20, color: accent),
+                child: const GlyphIcon(AppGlyphs.warning),
+              );
+              return DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: BusinessPalette.exitBannerBackgroundFor(
-                    context.colorScheme.brightness,
-                  ),
-                  shape: AppShape.all(BusinessRadius.heroDesktop).copyWith(
-                    side: BorderSide(
-                      color: BusinessPalette.exitBannerStrokeFor(
-                        context.colorScheme.brightness,
-                      ),
-                    ),
-                  ),
+                  color: accent.withValues(alpha: 0.10),
+                  shape: TjRadius.cardShape,
                 ),
-                child: compact
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 8,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 10,
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(top: 1),
-                                child: GlyphIcon(
-                                  AppGlyphs.warning,
-                                  size: 18,
-                                  color: BusinessPalette.warning,
-                                ),
-                              ),
-                              Expanded(child: details),
-                            ],
-                          ),
-                          actions,
-                        ],
-                      )
-                    : Row(
-                        spacing: 14,
-                        children: [
-                          const GlyphIcon(
-                            AppGlyphs.warning,
-                            size: 18,
-                            color: BusinessPalette.warning,
-                          ),
-                          Expanded(child: details),
-                          actions,
-                        ],
-                      ),
+                child: Padding(
+                  padding: const EdgeInsets.all(TjSpace.md),
+                  child: compact
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: TjSpace.sm,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                icon,
+                                const SizedBox(width: TjSpace.sm),
+                                Expanded(child: details),
+                              ],
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: actions,
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            icon,
+                            const SizedBox(width: TjSpace.sm),
+                            Expanded(child: details),
+                            const SizedBox(width: TjSpace.sm),
+                            actions,
+                          ],
+                        ),
+                ),
               );
             },
           ),
-  );
-}
-
-class _AmberActionButton extends StatelessWidget {
-  const _AmberActionButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: onPressed,
-    style: ButtonStyle.from(
-      backgroundColor: BusinessPalette.exitWarningGradientEnd,
-      foregroundColor: BusinessPalette.exitWarningInk,
-      shape: AppShape.full,
-      minimumSize: const Size(0, 34),
-      maximumSize: const Size(double.infinity, 34),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      tapTargetSize: TapTargetSize.shrinkWrap,
-      backgroundBuilder: (context, states, child) => DecoratedBox(
-        decoration: const ShapeDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              BusinessPalette.exitWarningGradientStart,
-              BusinessPalette.exitWarningGradientEnd,
-            ],
-          ),
-          shape: AppShape.full,
-        ),
-        child: child,
-      ),
-    ),
-    child: Text(
-      label,
-      style: BusinessText.actionLabel(
-        context,
-      ).copyWith(color: BusinessPalette.exitWarningInk),
-    ),
   );
 }

@@ -7,10 +7,10 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/line_data.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
-import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -190,12 +190,12 @@ class _QuickLineCard extends StatelessWidget {
     final card = DashboardCard(
       onTap: onTap,
       semanticLabel: line.name,
-      radius: mobile ? BusinessRadius.quickMobile : BusinessRadius.quickDesktop,
-      side: line.current
-          ? BorderSide(color: colorScheme.primary, width: 2)
-          : BorderSide.none,
-      shadows: line.current
-          ? DashboardShadows.accentGlow(color: colorScheme.primary)
+      radius: TjRadius.card,
+      color: line.current
+          ? Color.alphaBlend(
+              colorScheme.primary.withValues(alpha: 0.08),
+              SurfaceLevel.card.colorOf(colorScheme),
+            )
           : null,
       padding: EdgeInsetsDirectional.fromSTEB(
         mobile ? 12 : 18,

@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -53,6 +54,7 @@ class DashboardCard extends StatelessWidget {
     this.clipBehavior = Clip.none,
     this.side = BorderSide.none,
     this.radius,
+    this.color,
     this.shadows,
     required this.child,
   });
@@ -64,6 +66,9 @@ class DashboardCard extends StatelessWidget {
   /// Overrides the density's card corner where the design gives the surface
   /// its own value.
   final double? radius;
+
+  /// Overrides the surface fill, for a state such as the selected quick line.
+  final Color? color;
   final List<BoxShadow>? shadows;
 
   /// Drawn over the content, which may bleed to the card's edge.
@@ -84,7 +89,7 @@ class DashboardCard extends StatelessWidget {
         fallback:
             radius ??
             (business
-                ? BusinessPalette.cardRadius
+                ? TjRadius.card
                 : dashboardCardRadius(density, context: context)),
       ),
     );
@@ -102,7 +107,11 @@ class DashboardCard extends StatelessWidget {
         : overWallpaper
         ? const BorderSide(color: Color(0x298C96FF))
         : BorderSide.none;
-    final cardColor = DashboardColors.of(context).card;
+    final cardColor =
+        color ??
+        (business
+            ? SurfaceLevel.card.colorOf(context.colorScheme)
+            : DashboardColors.of(context).card);
     final content = Padding(
       padding: padding == null
           ? MacOSMetrics.cardPadding(context, cardPadding)
@@ -118,10 +127,7 @@ class DashboardCard extends StatelessWidget {
             : cardColor,
         shape: shape,
         shadows:
-            shadows ??
-            (business && context.colorScheme.brightness == Brightness.dark
-                ? const []
-                : DashboardShadows.e1(context)),
+            shadows ?? (business ? const [] : DashboardShadows.e1(context)),
       ),
       foregroundDecoration: border == BorderSide.none
           ? null

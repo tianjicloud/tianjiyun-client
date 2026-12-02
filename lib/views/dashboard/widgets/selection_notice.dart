@@ -4,6 +4,7 @@ import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,28 +42,35 @@ class SelectionNotice extends ConsumerWidget {
     final confirming = verdict == SelectionVerdict.confirming;
     return Semantics(
       liveRegion: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            message,
-            style: AppTextStyle.subheadline
-                .of(context)
-                .copyWith(
-                  color: confirming
-                      ? context.colorScheme.onSurfaceVariant
-                      : context.colorScheme.error,
-                ),
-          ),
-          if (!confirming)
-            TextButton(
-              onPressed: () => ref
-                  .read(outboundIpProbeProvider.notifier)
-                  .refresh(const [routedOutbound]),
-              child: Text(l10n.selectionRecheck),
+      child: Align(
+        alignment: Alignment.center,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: TjSpace.xs,
+          runSpacing: TjSpace.xxs,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.footnote(context).copyWith(
+                color: confirming
+                    ? context.colorScheme.onSurfaceVariant
+                    : context.colorScheme.error,
+              ),
             ),
-        ],
+            if (!confirming)
+              TjButton.plain(
+                label: l10n.selectionRecheck,
+                onPressed: () => ref
+                    .read(outboundIpProbeProvider.notifier)
+                    .refresh(const [routedOutbound]),
+                size: TjButtonSize.small,
+              ),
+          ],
+        ),
       ),
     );
   }

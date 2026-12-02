@@ -86,7 +86,7 @@ void main() {
           .whereType<ShapeDecoration>()
           .first;
       if (brightness == Brightness.light) {
-        expect(decoration.shadows, isNotEmpty);
+        expect(decoration.shadows, isEmpty);
         final foreground = colors.onOkContainer.computeLuminance();
         final background = colors.okContainer.computeLuminance();
         expect(
@@ -98,6 +98,7 @@ void main() {
         expect(decoration.shadows, isEmpty);
         expect(colors.card, const Color(0xFF131A22));
       }
+      expect(decoration.color, SurfaceLevel.card.colorOf(scheme));
     });
   }
 }

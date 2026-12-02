@@ -9,6 +9,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -143,7 +144,7 @@ class BusinessAIStatusCard extends StatelessWidget {
     final strings = context.appLocalizations;
     return DashboardCard(
       semanticLabel: strings.serviceStatus,
-      radius: BusinessPalette.cardRadius,
+      radius: TjRadius.card,
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,

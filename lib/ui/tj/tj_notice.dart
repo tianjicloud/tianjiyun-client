@@ -115,6 +115,19 @@ class TjNotice extends StatelessWidget {
     required Color accent,
     required Widget? action,
   }) {
+    final close = onClose == null
+        ? null
+        : IconButton(
+            tooltip: UiLocalizations.of(context).close,
+            onPressed: onClose,
+            icon: const GlyphIcon(AppGlyphs.close),
+            iconSize: 16,
+            padding: const EdgeInsets.all(TjSpace.xxs),
+            style: ButtonStyle.from(
+              minimumSize: const Size(28, 28),
+              tapTargetSize: TapTargetSize.shrinkWrap,
+            ),
+          );
     return Row(
       children: [
         IconTheme(
@@ -133,6 +146,7 @@ class TjNotice extends StatelessWidget {
           ),
         ),
         if (action != null) ...[const SizedBox(width: TjSpace.sm), action],
+        if (close != null) ...[const SizedBox(width: TjSpace.xxs), close],
       ],
     );
   }
