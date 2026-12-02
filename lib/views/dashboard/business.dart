@@ -95,16 +95,12 @@ class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
                       style: BusinessText.pageTitle(context),
                     ),
                     const SizedBox(width: 10),
-                    IconButton(
+                    _HeaderIconButton(
+                      glyph: AppGlyphs.edit,
                       tooltip: appLocalizations.editDashboard,
+                      size: 28,
+                      glyphSize: 16,
                       onPressed: () => _setEditing(true),
-                      style: ButtonStyle.from(
-                        minimumSize: const Size(28, 28),
-                        maximumSize: const Size(28, 28),
-                        padding: EdgeInsets.zero,
-                        tapTargetSize: TapTargetSize.shrinkWrap,
-                      ),
-                      icon: const GlyphIcon(AppGlyphs.edit, size: 16),
                     ),
                   ],
                 )
@@ -112,22 +108,22 @@ class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
                   appLocalizations.dashboard,
                   style: BusinessText.pageTitle(context),
                 ),
-          confirmationAction: _editing
+          confirmationAction: _editing && mobile
               ? IconButtonData(
                   glyph: AppGlyphs.check,
                   tooltip: appLocalizations.done,
                   onPressed: () => _setEditing(false),
                 )
               : null,
-          iconActions: _editing || MacOSStyle.of(context)
-              ? const []
-              : [
+          iconActions: !_editing && mobile
+              ? [
                   IconButtonData(
                     glyph: AppGlyphs.edit,
                     tooltip: appLocalizations.editDashboard,
                     onPressed: () => _setEditing(true),
                   ),
-                ],
+                ]
+              : const [],
           actions: [
             if (_editing && MacOSStyle.of(context))
               TjButton.secondary(
@@ -141,10 +137,22 @@ class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
                       ),
                     ),
               )
+            else if (_editing && !mobile)
+              _HeaderIconButton(
+                glyph: AppGlyphs.check,
+                tooltip: appLocalizations.done,
+                onPressed: () => _setEditing(false),
+              )
             else if (!_editing && mobile) ...[
               const _MobileNotice(),
               const UpdateStatusButton(),
             ] else if (!_editing) ...[
+              if (!MacOSStyle.of(context))
+                _HeaderIconButton(
+                  glyph: AppGlyphs.edit,
+                  tooltip: appLocalizations.editDashboard,
+                  onPressed: () => _setEditing(true),
+                ),
               const DesktopBarStatus(),
               const UpdateStatusButton(),
             ],
@@ -1920,5 +1928,44 @@ class _RenderEqualHeightRow extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) {
     defaultPaint(context, offset);
+  }
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.glyph,
+    required this.tooltip,
+    required this.onPressed,
+    this.size = 32,
+    this.glyphSize = 18,
+  });
+
+  final Glyph glyph;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final double size;
+  final double glyphSize;
+
+  @override
+  Widget build(BuildContext context) {
+    // Isolate from Scaffold's TonalButtonTheme so ElasticHover does not bounce desktop hover.
+    return ButtonTheme(
+      data: const ButtonThemeData(),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        iconSize: glyphSize,
+        padding: EdgeInsets.zero,
+        style: ButtonStyle.from(
+          fixedSize: Size.square(size),
+          minimumSize: Size.square(size),
+          maximumSize: Size.square(size),
+          padding: EdgeInsets.zero,
+          tapTargetSize: TapTargetSize.shrinkWrap,
+          foregroundColor: context.colorScheme.onSurfaceVariant,
+        ),
+        icon: GlyphIcon(glyph, size: glyphSize),
+      ),
+    );
   }
 }
