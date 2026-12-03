@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.37 (2026-12-03)
+
+**Features**
+
+- **proxy** Add forced per-app proxy for AI and desktop apps (3600572)
+
+**Bug Fixes**
+
+- **dns** Align default fake-ip-filter NCSI hosts with mihomo core (3291c3c)
+
 ## v0.9.36 (2026-12-03)
 
 **Bug Fixes**

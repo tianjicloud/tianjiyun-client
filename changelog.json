@@ -2,6 +2,34 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.37",
+      "tag": "v0.9.37",
+      "date": "2026-12-03",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "3600572",
+              "scope": "proxy",
+              "text": "Add forced per-app proxy for AI and desktop apps"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "3291c3c",
+              "scope": "dns",
+              "text": "Align default fake-ip-filter NCSI hosts with mihomo core"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.36",
       "tag": "v0.9.36",
       "date": "2026-12-03",
