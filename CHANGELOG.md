@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.36 (2026-12-03)
+
+**Bug Fixes**
+
+- **remote** Preserve Cloudflare weak ETags in remote config If-None-Match requests and include sub.tianjiyun.org in Tianji traffic hosts. (42ce5ef)
+
 ## v0.9.35 (2026-12-03)
 
 Internal improvements only.

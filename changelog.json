@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.36",
+      "tag": "v0.9.36",
+      "date": "2026-12-03",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "42ce5ef",
+              "scope": "remote",
+              "text": "Preserve Cloudflare weak ETags in remote config If-None-Match requests and include sub.tianjiyun.org in Tianji traffic hosts."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.35",
       "tag": "v0.9.35",
       "date": "2026-12-03",
