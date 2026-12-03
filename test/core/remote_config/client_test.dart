@@ -201,4 +201,13 @@ void main() {
     expect(store.saves, 0);
     expect(store.envelope?.etag, 'etag-1');
   });
+
+  test('formatRemoteConfigIfNoneMatch preserves strong and weak ETags', () {
+    expect(formatRemoteConfigIfNoneMatch(null), isNull);
+    expect(formatRemoteConfigIfNoneMatch('  '), isNull);
+    expect(formatRemoteConfigIfNoneMatch('abc123'), '"abc123"');
+    expect(formatRemoteConfigIfNoneMatch('"abc123"'), '"abc123"');
+    expect(formatRemoteConfigIfNoneMatch('W/"abc123"'), 'W/"abc123"');
+    expect(formatRemoteConfigIfNoneMatch('*'), '*');
+  });
 }

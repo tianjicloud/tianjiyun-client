@@ -5,8 +5,9 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/core/remote_config/remote_config_verifier.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 const remoteConfigPath = '/s/tianji-client/config';
 const _maxRemoteConfigResponseBytes = 64 * 1024;
@@ -59,7 +60,7 @@ class HttpRemoteConfigTransport implements RemoteConfigTransport {
       request.followRedirects = false;
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       request.headers.set(HttpHeaders.authorizationHeader, authorization);
-      final ifNoneMatch = _ifNoneMatch(etag);
+      final ifNoneMatch = formatRemoteConfigIfNoneMatch(etag);
       if (ifNoneMatch != null) {
         request.headers.set(HttpHeaders.ifNoneMatchHeader, ifNoneMatch);
       }
@@ -93,10 +94,15 @@ class HttpRemoteConfigTransport implements RemoteConfigTransport {
   }
 }
 
-String? _ifNoneMatch(String? etag) {
+@visibleForTesting
+String? formatRemoteConfigIfNoneMatch(String? etag) {
   final trimmed = etag?.trim() ?? '';
   if (trimmed.isEmpty) return null;
-  if (trimmed.startsWith('"') && trimmed.endsWith('"')) return trimmed;
+  if (trimmed == '*' ||
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith('W/"') && trimmed.endsWith('"'))) {
+    return trimmed;
+  }
   return '"$trimmed"';
 }
 

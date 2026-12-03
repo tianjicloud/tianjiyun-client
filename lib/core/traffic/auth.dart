@@ -8,6 +8,7 @@ import 'package:fl_clash/core/traffic/report.dart';
 const tianjiTrafficHosts = {
   'bslvn.divinations.top',
   'vn3kq.divinations.top',
+  'sub.tianjiyun.org',
   'sub1.tianjiyun.org',
   'sub.nianyi.de5.net',
   'sub.242.cc.cd',
