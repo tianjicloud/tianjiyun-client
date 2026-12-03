@@ -17,7 +17,18 @@ UpdateParams updateParams(Ref ref) {
       ),
     ),
   );
-  return residentialActive ? params.copyWith(mode: Mode.rule) : params;
+  final forceFindProcess = ref.watch(
+    networkSettingProvider.select(
+      (state) =>
+          state.forcedAppMatchSpecsFor(currentAppProxyPlatform).isNotEmpty,
+    ),
+  );
+  final effective = residentialActive
+      ? params.copyWith(mode: Mode.rule)
+      : params;
+  return forceFindProcess
+      ? effective.copyWith(findProcessMode: FindProcessMode.always)
+      : effective;
 }
 
 @riverpod
@@ -49,6 +60,7 @@ CoreOptions coreOptions(Ref ref) {
   bool appendSystemDns,
   bool bypassPrivateRoute,
   bool antiLeakMode,
+  List<String> forcedAppMatchSpecs,
   ({String? identity, String? exit}) residential,
 })
 setupPatch(Ref ref) {
@@ -76,6 +88,11 @@ setupPatch(Ref ref) {
         ),
     antiLeakMode: ref.watch(
       networkSettingProvider.select((state) => state.antiLeakMode),
+    ),
+    forcedAppMatchSpecs: ref.watch(
+      networkSettingProvider.select(
+        (state) => state.forcedAppMatchSpecsFor(currentAppProxyPlatform),
+      ),
     ),
     residential: residential,
   );

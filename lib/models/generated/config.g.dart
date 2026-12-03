@@ -294,6 +294,31 @@ Map<String, dynamic> _$AuthenticationPropsToJson(
   'password': instance.password,
 };
 
+_AppProxyCustomEntry _$AppProxyCustomEntryFromJson(Map<String, dynamic> json) =>
+    _AppProxyCustomEntry(
+      id: json['id'] as String,
+      label: json['label'] as String,
+      pattern: json['pattern'] as String,
+      matchType:
+          $enumDecodeNullable(_$AppProxyMatchTypeEnumMap, json['matchType']) ??
+          AppProxyMatchType.processName,
+    );
+
+Map<String, dynamic> _$AppProxyCustomEntryToJson(
+  _AppProxyCustomEntry instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'label': instance.label,
+  'pattern': instance.pattern,
+  'matchType': _$AppProxyMatchTypeEnumMap[instance.matchType]!,
+};
+
+const _$AppProxyMatchTypeEnumMap = {
+  AppProxyMatchType.processName: 'processName',
+  AppProxyMatchType.processNameWildcard: 'processNameWildcard',
+  AppProxyMatchType.processPathWildcard: 'processPathWildcard',
+};
+
 _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
     _NetworkProps(
       systemProxy: json['systemProxy'] as bool? ?? true,
@@ -306,6 +331,19 @@ _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
       autoSetSystemDns: json['autoSetSystemDns'] as bool? ?? true,
       appendSystemDns: json['appendSystemDns'] as bool? ?? false,
       antiLeakMode: json['antiLeakMode'] as bool? ?? false,
+      appProxyEnabled: json['appProxyEnabled'] as bool? ?? false,
+      appProxyPresetIds:
+          (json['appProxyPresetIds'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          defaultAppProxyPresetIds,
+      appProxyCustomEntries:
+          (json['appProxyCustomEntries'] as List<dynamic>?)
+              ?.map(
+                (e) => AppProxyCustomEntry.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const [],
       authentication: json['authentication'] == null
           ? defaultAuthenticationProps
           : AuthenticationProps.fromJson(
@@ -321,7 +359,12 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
       'autoSetSystemDns': instance.autoSetSystemDns,
       'appendSystemDns': instance.appendSystemDns,
       'antiLeakMode': instance.antiLeakMode,
-      'authentication': instance.authentication,
+      'appProxyEnabled': instance.appProxyEnabled,
+      'appProxyPresetIds': instance.appProxyPresetIds,
+      'appProxyCustomEntries': instance.appProxyCustomEntries
+          .map((e) => e.toJson())
+          .toList(),
+      'authentication': instance.authentication.toJson(),
     };
 
 _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>

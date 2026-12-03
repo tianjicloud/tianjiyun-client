@@ -491,6 +491,13 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
       title: l10n.network,
       first: !isDesktop && !isAndroid,
       children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.sparkle),
+          title: l10n.appProxyTitle,
+          subtitle: l10n.appProxyDesc,
+          value: _appProxySummaryValue(l10n, ref),
+          onTap: () => BaseNavigator.push(context, const AppProxyView()),
+        ),
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.vpn),
           title: 'IPv6',

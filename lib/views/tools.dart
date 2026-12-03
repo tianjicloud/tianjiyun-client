@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -32,6 +33,7 @@ import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/resources.dart';
+import 'package:fl_clash/views/settings/app_proxy_view.dart';
 import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
@@ -87,6 +89,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
+        const _AppProxyItem(),
         const _BackupItem(),
         const _AdvancedConfigItem(),
         const _GeneralItem(),
@@ -329,6 +332,13 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
                   ? l10n.businessToolsApplicationCount(accessList.length)
                   : null,
               onTap: () => openPage(const AccessView()),
+            ),
+            TjRow.nav(
+              leading: const GlyphIcon(AppGlyphs.sparkle),
+              title: l10n.appProxyTitle,
+              subtitle: l10n.appProxyDesc,
+              value: _appProxySummaryValue(l10n, ref),
+              onTap: () => openPage(const AppProxyView()),
             ),
             TjRow.toggle(
               leading: const GlyphIcon(AppGlyphs.vpn),
@@ -1914,6 +1924,29 @@ class _AccessItem extends StatelessWidget {
       widget: const AccessView(),
     );
   }
+}
+
+class _AppProxyItem extends StatelessWidget {
+  const _AppProxyItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem.open(
+      leading: const GlyphIcon(AppGlyphs.sparkle),
+      title: Text(context.appLocalizations.appProxyTitle),
+      subtitle: Text(context.appLocalizations.appProxyDesc),
+      widget: const AppProxyView(),
+    );
+  }
+}
+
+String? _appProxySummaryValue(AppLocalizations l10n, WidgetRef ref) {
+  final network = ref.watch(networkSettingProvider);
+  if (!network.appProxyEnabled) {
+    return null;
+  }
+  final count = activeAppProxyCount(network, currentAppProxyPlatform);
+  return count > 0 ? l10n.businessToolsApplicationCount(count) : null;
 }
 
 class _GeneralItem extends StatelessWidget {

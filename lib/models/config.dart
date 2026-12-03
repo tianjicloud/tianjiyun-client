@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -436,7 +437,21 @@ extension AuthenticationPropsExt on AuthenticationProps {
 }
 
 @freezed
+abstract class AppProxyCustomEntry with _$AppProxyCustomEntry {
+  const factory AppProxyCustomEntry({
+    required String id,
+    required String label,
+    required String pattern,
+    @Default(AppProxyMatchType.processName) AppProxyMatchType matchType,
+  }) = _AppProxyCustomEntry;
+
+  factory AppProxyCustomEntry.fromJson(Map<String, Object?> json) =>
+      _$AppProxyCustomEntryFromJson(json);
+}
+
+@freezed
 abstract class NetworkProps with _$NetworkProps {
+  @JsonSerializable(explicitToJson: true)
   const factory NetworkProps({
     @Default(true) bool systemProxy,
     @Default(defaultBypassDomain) List<String> bypassDomain,
@@ -444,11 +459,28 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(true) bool autoSetSystemDns,
     @Default(false) bool appendSystemDns,
     @Default(false) bool antiLeakMode,
+    @Default(false) bool appProxyEnabled,
+    @Default(defaultAppProxyPresetIds) List<String> appProxyPresetIds,
+    @Default([]) List<AppProxyCustomEntry> appProxyCustomEntries,
     @Default(defaultAuthenticationProps) AuthenticationProps authentication,
   }) = _NetworkProps;
 
   factory NetworkProps.fromJson(Map<String, Object?>? json) =>
       json == null ? const NetworkProps() : _$NetworkPropsFromJson(json);
+}
+
+extension NetworkPropsAppProxyExt on NetworkProps {
+  List<String> forcedAppMatchSpecsFor(AppProxyPlatform? platform) {
+    return resolveForcedAppMatchSpecs(
+      enabled: appProxyEnabled,
+      presetIds: appProxyPresetIds,
+      customEntries: [
+        for (final entry in appProxyCustomEntries)
+          (matchType: entry.matchType, pattern: entry.pattern),
+      ],
+      platform: platform,
+    );
+  }
 }
 
 /// Reads the styles named `standard`, `icon` and `none` before they became

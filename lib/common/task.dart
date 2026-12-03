@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
+import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/core/residential_bulk.dart';
 import 'package:fl_clash/core/scene.dart';
@@ -260,7 +261,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['socks-port'] = realPatchConfig.socksPort;
   rawConfig['redir-port'] = realPatchConfig.redirPort;
   rawConfig['tproxy-port'] = realPatchConfig.tproxyPort;
-  rawConfig['find-process-mode'] = realPatchConfig.findProcessMode.name;
+  rawConfig['find-process-mode'] = data.forcedAppMatchSpecs.isNotEmpty
+      ? FindProcessMode.always.name
+      : realPatchConfig.findProcessMode.name;
   rawConfig['allow-lan'] = realPatchConfig.allowLan;
   // The app owns local inbound authentication; a profile-provided
   // skip-auth-prefixes could silently exempt loopback and defeat it.
@@ -452,7 +455,22 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
             if (!mitm.rules.contains(rule) && !rules.contains(rule)) rule,
         ]
       : const <String>[];
-  rawConfig['rules'] = [...mitm.rules, ...leakRules, ...rules];
+  final existingTopRules = [...mitm.rules, ...leakRules];
+  final appProxyTarget = data.forcedAppMatchSpecs.isNotEmpty
+      ? resolveAppProxyTarget(
+          rawConfig,
+          matchTarget: data.matchTarget,
+          fallbackRuleTarget: lastMatchTarget(rules),
+        )
+      : null;
+  final forcedAppRules = appProxyTarget != null
+      ? buildAppProxyTopRules(
+          matchSpecs: data.forcedAppMatchSpecs,
+          target: appProxyTarget,
+          existingRules: [...existingTopRules, ...rules],
+        )
+      : const <String>[];
+  rawConfig['rules'] = [...existingTopRules, ...forcedAppRules, ...rules];
   if (data.residentialExit == null) {
     final sceneName = data.scene;
     final sceneKind = sceneName == null

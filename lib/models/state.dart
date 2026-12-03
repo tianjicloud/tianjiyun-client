@@ -221,6 +221,7 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     @Default({}) Map<String, dynamic> injectedRuleProviders,
     String? matchTarget,
     @Default(false) bool safeMode,
+    @Default([]) List<String> forcedAppMatchSpecs,
     @Default([]) List<MitmModuleSource> mitmModules,
     String? residentialExit,
     String? scene,

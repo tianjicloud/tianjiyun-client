@@ -7918,8 +7918,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -15750,6 +15749,266 @@ class AppLocalizations {
     return Intl.message(
       'Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.',
       name: 'antiLeakModeBoundaryNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `App forced proxy`
+  String get appProxyTitle {
+    return Intl.message(
+      'App forced proxy',
+      name: 'appProxyTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.`
+  String get appProxyDesc {
+    return Intl.message(
+      'Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.',
+      name: 'appProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Force proxy for selected apps`
+  String get appProxyEnableLabel {
+    return Intl.message(
+      'Force proxy for selected apps',
+      name: 'appProxyEnableLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enables process lookup automatically and prioritizes selected apps ahead of normal rules. Other apps still follow normal rules.`
+  String get appProxyEnableDesc {
+    return Intl.message(
+      'Enables process lookup automatically and prioritizes selected apps ahead of normal rules. Other apps still follow normal rules.',
+      name: 'appProxyEnableDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI apps (presets)`
+  String get appProxyPresetsSection {
+    return Intl.message(
+      'AI apps (presets)',
+      name: 'appProxyPresetsSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom apps and processes`
+  String get appProxyCustomSection {
+    return Intl.message(
+      'Custom apps and processes',
+      name: 'appProxyCustomSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No custom apps added yet.`
+  String get appProxyCustomEmpty {
+    return Intl.message(
+      'No custom apps added yet.',
+      name: 'appProxyCustomEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pick from running or recent apps`
+  String get appProxyAddRecentOrRunning {
+    return Intl.message(
+      'Pick from running or recent apps',
+      name: 'appProxyAddRecentOrRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose app or executable file`
+  String get appProxyAddFromFile {
+    return Intl.message(
+      'Choose app or executable file',
+      name: 'appProxyAddFromFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter process name manually`
+  String get appProxyAddManual {
+    return Intl.message(
+      'Enter process name manually',
+      name: 'appProxyAddManual',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pick from installed Android apps`
+  String get appProxyAddFromAndroid {
+    return Intl.message(
+      'Pick from installed Android apps',
+      name: 'appProxyAddFromAndroid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `e.g. Cursor.exe, ChatGPT*, or */Cursor.app/*`
+  String get appProxyManualHint {
+    return Intl.message(
+      'e.g. Cursor.exe, ChatGPT*, or */Cursor.app/*',
+      name: 'appProxyManualHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search app or process name`
+  String get appProxySearchHint {
+    return Intl.message(
+      'Search app or process name',
+      name: 'appProxySearchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scanning apps and processes...`
+  String get appProxyLoadingApps {
+    return Intl.message(
+      'Scanning apps and processes...',
+      name: 'appProxyLoadingApps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No matching apps found. Launch the app once or choose its file directly.`
+  String get appProxyNoCandidates {
+    return Intl.message(
+      'No matching apps found. Launch the app once or choose its file directly.',
+      name: 'appProxyNoCandidates',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Added`
+  String get appProxyAddedBadge {
+    return Intl.message(
+      'Added',
+      name: 'appProxyAddedBadge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable TUN & grant permission`
+  String get appProxyTunPromptTitle {
+    return Intl.message(
+      'Enable TUN & grant permission',
+      name: 'appProxyTunPromptTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.`
+  String get appProxyTunPromptMessage {
+    return Intl.message(
+      'Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.',
+      name: 'appProxyTunPromptMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable & authorize`
+  String get appProxyTunPromptConfirm {
+    return Intl.message(
+      'Enable & authorize',
+      name: 'appProxyTunPromptConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN takeover is off. Desktop apps that bypass the system proxy will not route until TUN is enabled with administrator permission.`
+  String get appProxyTunInactiveBanner {
+    return Intl.message(
+      'TUN takeover is off. Desktop apps that bypass the system proxy will not route until TUN is enabled with administrator permission.',
+      name: 'appProxyTunInactiveBanner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable TUN`
+  String get appProxyTunEnableAction {
+    return Intl.message(
+      'Enable TUN',
+      name: 'appProxyTunEnableAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.`
+  String get appProxyAndroidAccessConflict {
+    return Intl.message(
+      'Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.',
+      name: 'appProxyAndroidAccessConflict',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recent network`
+  String get appProxySourceRecent {
+    return Intl.message(
+      'Recent network',
+      name: 'appProxySourceRecent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Installed`
+  String get appProxySourceInstalled {
+    return Intl.message(
+      'Installed',
+      name: 'appProxySourceInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Running`
+  String get appProxySourceRunning {
+    return Intl.message(
+      'Running',
+      name: 'appProxySourceRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Process or path pattern`
+  String get appProxyPatternLabel {
+    return Intl.message(
+      'Process or path pattern',
+      name: 'appProxyPatternLabel',
       desc: '',
       args: [],
     );

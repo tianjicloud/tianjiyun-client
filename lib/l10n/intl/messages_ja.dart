@@ -460,6 +460,68 @@ class MessageLookup extends MessageLookupByLibrary {
     "appBackground": MessageLookupByLibrary.simpleMessage("背景"),
     "appIconDesign": MessageLookupByLibrary.simpleMessage("アプリアイコンのデザイン"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("ローカルプロキシがありません"),
+    "appProxyAddFromAndroid": MessageLookupByLibrary.simpleMessage(
+      "インストール済み Android アプリから選択",
+    ),
+    "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
+      "ファイルから選択（.exe / .app）",
+    ),
+    "appProxyAddManual": MessageLookupByLibrary.simpleMessage("プロセス名を手入力"),
+    "appProxyAddRecentOrRunning": MessageLookupByLibrary.simpleMessage(
+      "実行中または最近の通信から選択",
+    ),
+    "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("追加済み"),
+    "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
+      "アプリ別 VPN フィルタにより、選択中の一部アプリが VPN トンネルから除外されています。",
+    ),
+    "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
+      "カスタムアプリはまだ追加されていません。",
+    ),
+    "appProxyCustomSection": MessageLookupByLibrary.simpleMessage(
+      "追加したアプリ・プロセス",
+    ),
+    "appProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "選択した AI・デスクトップアプリの通信を通常ルールより優先し、すべてプロキシ経由にします。",
+    ),
+    "appProxyEnableDesc": MessageLookupByLibrary.simpleMessage(
+      "プロセス識別を自動で有効にし、以下のアプリを最優先でプロキシに送ります。他のアプリは通常ルールに従います。",
+    ),
+    "appProxyEnableLabel": MessageLookupByLibrary.simpleMessage(
+      "選択アプリのフルプロキシを有効化",
+    ),
+    "appProxyLoadingApps": MessageLookupByLibrary.simpleMessage(
+      "アプリとプロセスを取得中...",
+    ),
+    "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
+      "例：Cursor.exe、ChatGPT*、*/Cursor.app/*",
+    ),
+    "appProxyNoCandidates": MessageLookupByLibrary.simpleMessage(
+      "候補が見つかりません。対象アプリを一度起動するかファイルを選択してください。",
+    ),
+    "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage(
+      "プロセス名またはパスパターン",
+    ),
+    "appProxyPresetsSection": MessageLookupByLibrary.simpleMessage(
+      "よく使う AI アプリ（プリセット）",
+    ),
+    "appProxySearchHint": MessageLookupByLibrary.simpleMessage(
+      "アプリ名またはプロセス名を検索",
+    ),
+    "appProxySourceInstalled": MessageLookupByLibrary.simpleMessage("インストール済み"),
+    "appProxySourceRecent": MessageLookupByLibrary.simpleMessage("最近の通信"),
+    "appProxySourceRunning": MessageLookupByLibrary.simpleMessage("実行中"),
+    "appProxyTitle": MessageLookupByLibrary.simpleMessage("アプリ別フルプロキシ"),
+    "appProxyTunEnableAction": MessageLookupByLibrary.simpleMessage("TUN を有効化"),
+    "appProxyTunInactiveBanner": MessageLookupByLibrary.simpleMessage(
+      "TUN が無効です。システムプロキシを無視するデスクトップアプリは TUN と管理者権限を許可するまで経由しません。",
+    ),
+    "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage("有効にして許可"),
+    "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
+      "多くのデスクトップ AI アプリはシステムプロキシを使用しません。この機能を使うには TUN 仮想アダプタの有効化が必要です。次のシステム確認画面で必ず管理者権限を許可してください。",
+    ),
+    "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
+      "TUN を有効にして権限を許可",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),

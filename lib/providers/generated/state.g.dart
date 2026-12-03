@@ -48,7 +48,7 @@ final class UpdateParamsProvider
   }
 }
 
-String _$updateParamsHash() => r'86163bff974cd0dafbb4927bee3303b6e2e5dcc3';
+String _$updateParamsHash() => r'd7be16df087128aebfc5fdb2d73caf44ecb93281';
 
 @ProviderFor(coreOptions)
 final coreOptionsProvider = CoreOptionsProvider._();
@@ -101,6 +101,7 @@ final class SetupPatchProvider
             bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
+            List<String> forcedAppMatchSpecs,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -108,6 +109,7 @@ final class SetupPatchProvider
             bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
+            List<String> forcedAppMatchSpecs,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -115,6 +117,7 @@ final class SetupPatchProvider
             bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
+            List<String> forcedAppMatchSpecs,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -125,6 +128,7 @@ final class SetupPatchProvider
             bool antiLeakMode,
             bool appendSystemDns,
             bool bypassPrivateRoute,
+            List<String> forcedAppMatchSpecs,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -150,6 +154,7 @@ final class SetupPatchProvider
       bool antiLeakMode,
       bool appendSystemDns,
       bool bypassPrivateRoute,
+      List<String> forcedAppMatchSpecs,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -161,6 +166,7 @@ final class SetupPatchProvider
     bool antiLeakMode,
     bool appendSystemDns,
     bool bypassPrivateRoute,
+    List<String> forcedAppMatchSpecs,
     PatchClashConfig patchConfig,
     ({String? exit, String? identity}) residential,
   })
@@ -174,6 +180,7 @@ final class SetupPatchProvider
       bool antiLeakMode,
       bool appendSystemDns,
       bool bypassPrivateRoute,
+      List<String> forcedAppMatchSpecs,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -187,6 +194,7 @@ final class SetupPatchProvider
               bool antiLeakMode,
               bool appendSystemDns,
               bool bypassPrivateRoute,
+              List<String> forcedAppMatchSpecs,
               PatchClashConfig patchConfig,
               ({String? exit, String? identity}) residential,
             })
@@ -195,7 +203,7 @@ final class SetupPatchProvider
   }
 }
 
-String _$setupPatchHash() => r'ab7c9758a965a8d5f522c8a20ef163a9d59b9143';
+String _$setupPatchHash() => r'2ad15f297c95a3801f17cdb00ccbcff31af5590d';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();

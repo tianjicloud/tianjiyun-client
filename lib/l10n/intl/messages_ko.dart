@@ -462,6 +462,70 @@ class MessageLookup extends MessageLookupByLibrary {
     "appBackground": MessageLookupByLibrary.simpleMessage("배경"),
     "appIconDesign": MessageLookupByLibrary.simpleMessage("앱 아이콘 디자인"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("로컬 프록시 없음"),
+    "appProxyAddFromAndroid": MessageLookupByLibrary.simpleMessage(
+      "설치된 Android 앱에서 선택",
+    ),
+    "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
+      "앱 또는 실행 파일 선택",
+    ),
+    "appProxyAddManual": MessageLookupByLibrary.simpleMessage("프로세스 이름 직접 입력"),
+    "appProxyAddRecentOrRunning": MessageLookupByLibrary.simpleMessage(
+      "실행 중 또는 최근 연결 앱에서 선택",
+    ),
+    "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("추가됨"),
+    "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
+      "앱별 VPN 필터 설정으로 인해 선택한 앱 일부가 VPN 터널에서 제외되어 있습니다.",
+    ),
+    "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
+      "추가된 사용자 지정 앱이 없습니다.",
+    ),
+    "appProxyCustomSection": MessageLookupByLibrary.simpleMessage(
+      "직접 추가한 앱 및 프로세스",
+    ),
+    "appProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "선택한 AI 및 데스크톱 앱의 모든 트래픽이 일반 규칙을 우회해 프록시로 전달됩니다.",
+    ),
+    "appProxyEnableDesc": MessageLookupByLibrary.simpleMessage(
+      "프로세스 감지를 자동으로 켜고 아래 앱을 일반 규칙보다 먼저 프록시로 보냅니다. 나머지 앱은 기존 규칙을 따릅니다.",
+    ),
+    "appProxyEnableLabel": MessageLookupByLibrary.simpleMessage(
+      "선택 앱 전체 프록시 켜기",
+    ),
+    "appProxyLoadingApps": MessageLookupByLibrary.simpleMessage(
+      "앱과 프로세스를 불러오는 중...",
+    ),
+    "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
+      "예: Cursor.exe, ChatGPT*, */Cursor.app/*",
+    ),
+    "appProxyNoCandidates": MessageLookupByLibrary.simpleMessage(
+      "일치하는 앱이 없습니다. 대상 앱을 한 번 실행하거나 파일을 직접 선택하세요.",
+    ),
+    "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage(
+      "프로세스 또는 경로 패턴",
+    ),
+    "appProxyPresetsSection": MessageLookupByLibrary.simpleMessage(
+      "주요 AI 앱 프리셋",
+    ),
+    "appProxySearchHint": MessageLookupByLibrary.simpleMessage(
+      "앱 또는 프로세스 이름 검색",
+    ),
+    "appProxySourceInstalled": MessageLookupByLibrary.simpleMessage("설치됨"),
+    "appProxySourceRecent": MessageLookupByLibrary.simpleMessage("최근 연결"),
+    "appProxySourceRunning": MessageLookupByLibrary.simpleMessage("실행 중"),
+    "appProxyTitle": MessageLookupByLibrary.simpleMessage("앱 전체 프록시"),
+    "appProxyTunEnableAction": MessageLookupByLibrary.simpleMessage("TUN 켜기"),
+    "appProxyTunInactiveBanner": MessageLookupByLibrary.simpleMessage(
+      "TUN이 꺼져 있어 시스템 프록시를 무시하는 데스크톱 앱에 적용되지 않습니다. TUN을 켜고 권한을 허용해 주세요.",
+    ),
+    "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage(
+      "켜고 권한 허용",
+    ),
+    "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
+      "많은 데스크톱 AI 앱은 시스템 프록시를 따르지 않습니다. 이 기능을 쓰려면 TUN 가상 어댑터가 필요하므로 다음 시스템 창에서 반드시 관리자 권한을 허용해 주세요.",
+    ),
+    "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
+      "TUN 켜기 및 권한 허용",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),

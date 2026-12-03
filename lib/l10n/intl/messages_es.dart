@@ -544,6 +544,82 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage(
       "No hay proxies locales",
     ),
+    "appProxyAddFromAndroid": MessageLookupByLibrary.simpleMessage(
+      "Elegir entre apps Android instaladas",
+    ),
+    "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
+      "Elegir archivo o aplicación",
+    ),
+    "appProxyAddManual": MessageLookupByLibrary.simpleMessage(
+      "Introducir proceso manualmente",
+    ),
+    "appProxyAddRecentOrRunning": MessageLookupByLibrary.simpleMessage(
+      "Elegir de apps activas o recientes",
+    ),
+    "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("Añadida"),
+    "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
+      "El filtro VPN por app excluye actualmente una o más apps seleccionadas del túnel VPN.",
+    ),
+    "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
+      "Aún no hay apps personalizadas.",
+    ),
+    "appProxyCustomSection": MessageLookupByLibrary.simpleMessage(
+      "Apps y procesos añadidos",
+    ),
+    "appProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Las apps de IA y escritorio elegidas omiten las reglas normales y envían todo su tráfico por el proxy.",
+    ),
+    "appProxyEnableDesc": MessageLookupByLibrary.simpleMessage(
+      "Activa la detección de procesos automáticamente y prioriza estas apps antes que las reglas generales.",
+    ),
+    "appProxyEnableLabel": MessageLookupByLibrary.simpleMessage(
+      "Forzar proxy en apps elegidas",
+    ),
+    "appProxyLoadingApps": MessageLookupByLibrary.simpleMessage(
+      "Buscando apps y procesos...",
+    ),
+    "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
+      "Ej.: Cursor.exe, ChatGPT* o */Cursor.app/*",
+    ),
+    "appProxyNoCandidates": MessageLookupByLibrary.simpleMessage(
+      "No se encontraron apps. Ábrela una vez o selecciona el archivo directamente.",
+    ),
+    "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage(
+      "Patrón de proceso o ruta",
+    ),
+    "appProxyPresetsSection": MessageLookupByLibrary.simpleMessage(
+      "Apps de IA (preajustes)",
+    ),
+    "appProxySearchHint": MessageLookupByLibrary.simpleMessage(
+      "Buscar nombre de app o proceso",
+    ),
+    "appProxySourceInstalled": MessageLookupByLibrary.simpleMessage(
+      "Instalada",
+    ),
+    "appProxySourceRecent": MessageLookupByLibrary.simpleMessage(
+      "Red reciente",
+    ),
+    "appProxySourceRunning": MessageLookupByLibrary.simpleMessage(
+      "En ejecución",
+    ),
+    "appProxyTitle": MessageLookupByLibrary.simpleMessage(
+      "Proxy forzado por app",
+    ),
+    "appProxyTunEnableAction": MessageLookupByLibrary.simpleMessage(
+      "Activar TUN",
+    ),
+    "appProxyTunInactiveBanner": MessageLookupByLibrary.simpleMessage(
+      "TUN está desactivado. Las apps que ignoran el proxy del sistema no pasarán hasta activar TUN con permisos.",
+    ),
+    "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage(
+      "Activar y autorizar",
+    ),
+    "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
+      "Muchas apps de IA ignoran el proxy del sistema. Para que funcione se requiere activar el adaptador TUN; acepta sin falta el aviso de administrador del sistema.",
+    ),
+    "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
+      "Activar TUN y conceder permiso",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Añadir DNS del sistema",
     ),
@@ -607,9 +683,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
     ),
-    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
-      "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
-    ),
+    "backgroundResidentialCheckDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
+        ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Color sólido"),
     "backup": MessageLookupByLibrary.simpleMessage("Copia de seguridad"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
@@ -979,9 +1056,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renovar ahora",
     ),
-    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
-      "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
-    ),
+    "businessOnboardingFailedRetainedConfig":
+        MessageLookupByLibrary.simpleMessage(
+          "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
+        ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Volver a validar",
     ),
@@ -1026,9 +1104,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileAddAutoUpdate": MessageLookupByLibrary.simpleMessage(
       "Actualización automática",
     ),
-    "businessProfileAddClipboardRecognized": MessageLookupByLibrary.simpleMessage(
-      "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
-    ),
+    "businessProfileAddClipboardRecognized":
+        MessageLookupByLibrary.simpleMessage(
+          "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
+        ),
     "businessProfileAddCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Añadir reglas a una suscripción existente",
     ),
@@ -1074,9 +1153,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Eliminar esta suscripción",
     ),
-    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
-      "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
-    ),
+    "businessProfileEditDeleteDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
+        ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Eliminar suscripción",
     ),
@@ -1103,9 +1183,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Abrir"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Plan"),
-    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
-      "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
-    ),
+    "businessProfileEditPreviewDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
+        ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Este enlace contiene un token personal. No lo compartas.",
     ),
@@ -2351,9 +2432,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificado instalado",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -2970,9 +3052,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "No se pudo importar",
     ),
-    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
-      "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
-    ),
+    "onboardingFailureUnreachableDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
+        ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "No se puede acceder a la dirección de suscripción",
     ),

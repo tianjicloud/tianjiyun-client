@@ -450,6 +450,60 @@ class MessageLookup extends MessageLookupByLibrary {
     "appBackground": MessageLookupByLibrary.simpleMessage("背景"),
     "appIconDesign": MessageLookupByLibrary.simpleMessage("应用图标设计"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("暂无本地代理"),
+    "appProxyAddFromAndroid": MessageLookupByLibrary.simpleMessage(
+      "从已安装 Android 应用中添加",
+    ),
+    "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
+      "从本机选择软件（.exe / .app）",
+    ),
+    "appProxyAddManual": MessageLookupByLibrary.simpleMessage("手动输入进程名或规则"),
+    "appProxyAddRecentOrRunning": MessageLookupByLibrary.simpleMessage(
+      "从运行中或最近联网软件中添加",
+    ),
+    "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("已添加"),
+    "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
+      "当前开启了分应用 VPN 过滤，部分已选软件未进入 VPN 隧道，可能无法走代理。",
+    ),
+    "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage("暂未添加其他软件"),
+    "appProxyCustomSection": MessageLookupByLibrary.simpleMessage("自定义添加软件与进程"),
+    "appProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "选中的 AI 与桌面软件不受普通规则漏匹配影响，全部流量直走代理。",
+    ),
+    "appProxyEnableDesc": MessageLookupByLibrary.simpleMessage(
+      "自动开启进程识别并将下列软件置顶走代理；微信、浏览器等其余日常软件仍按原规则分流。",
+    ),
+    "appProxyEnableLabel": MessageLookupByLibrary.simpleMessage("开启应用全走代理"),
+    "appProxyLoadingApps": MessageLookupByLibrary.simpleMessage(
+      "正在读取本机软件与进程...",
+    ),
+    "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
+      "例如：Cursor.exe、ChatGPT* 或 */Cursor.app/*",
+    ),
+    "appProxyNoCandidates": MessageLookupByLibrary.simpleMessage(
+      "暂未扫描到可添加软件，可先打开一次目标软件再试，或直接选择本机文件。",
+    ),
+    "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage("进程名或路径规则"),
+    "appProxyPresetsSection": MessageLookupByLibrary.simpleMessage(
+      "常用 AI 软件预设",
+    ),
+    "appProxySearchHint": MessageLookupByLibrary.simpleMessage("搜索软件名或进程名"),
+    "appProxySourceInstalled": MessageLookupByLibrary.simpleMessage("已安装"),
+    "appProxySourceRecent": MessageLookupByLibrary.simpleMessage("最近联网"),
+    "appProxySourceRunning": MessageLookupByLibrary.simpleMessage("运行中"),
+    "appProxyTitle": MessageLookupByLibrary.simpleMessage("应用全走代理"),
+    "appProxyTunEnableAction": MessageLookupByLibrary.simpleMessage(
+      "开启 TUN 并授权",
+    ),
+    "appProxyTunInactiveBanner": MessageLookupByLibrary.simpleMessage(
+      "当前尚未开启虚拟网卡（TUN），不走系统代理的桌面软件将无法生效，请开启并授予管理员权限。",
+    ),
+    "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage("开启并去授权"),
+    "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
+      "许多桌面与 AI 软件不走系统代理，开启「应用全走代理」需要同时启用虚拟网卡（TUN）接管流量。请在接下来的系统弹窗中务必点击允许并授予管理员权限，否则选中软件仍无法走代理。",
+    ),
+    "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
+      "开启虚拟网卡并授予系统权限",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),

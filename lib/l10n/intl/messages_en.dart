@@ -518,6 +518,78 @@ class MessageLookup extends MessageLookupByLibrary {
     "appBackground": MessageLookupByLibrary.simpleMessage("Background"),
     "appIconDesign": MessageLookupByLibrary.simpleMessage("App icon design"),
     "appProxiesEmpty": MessageLookupByLibrary.simpleMessage("No local proxies"),
+    "appProxyAddFromAndroid": MessageLookupByLibrary.simpleMessage(
+      "Pick from installed Android apps",
+    ),
+    "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
+      "Choose app or executable file",
+    ),
+    "appProxyAddManual": MessageLookupByLibrary.simpleMessage(
+      "Enter process name manually",
+    ),
+    "appProxyAddRecentOrRunning": MessageLookupByLibrary.simpleMessage(
+      "Pick from running or recent apps",
+    ),
+    "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("Added"),
+    "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
+      "Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.",
+    ),
+    "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
+      "No custom apps added yet.",
+    ),
+    "appProxyCustomSection": MessageLookupByLibrary.simpleMessage(
+      "Custom apps and processes",
+    ),
+    "appProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.",
+    ),
+    "appProxyEnableDesc": MessageLookupByLibrary.simpleMessage(
+      "Enables process lookup automatically and prioritizes selected apps ahead of normal rules. Other apps still follow normal rules.",
+    ),
+    "appProxyEnableLabel": MessageLookupByLibrary.simpleMessage(
+      "Force proxy for selected apps",
+    ),
+    "appProxyLoadingApps": MessageLookupByLibrary.simpleMessage(
+      "Scanning apps and processes...",
+    ),
+    "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
+      "e.g. Cursor.exe, ChatGPT*, or */Cursor.app/*",
+    ),
+    "appProxyNoCandidates": MessageLookupByLibrary.simpleMessage(
+      "No matching apps found. Launch the app once or choose its file directly.",
+    ),
+    "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage(
+      "Process or path pattern",
+    ),
+    "appProxyPresetsSection": MessageLookupByLibrary.simpleMessage(
+      "AI apps (presets)",
+    ),
+    "appProxySearchHint": MessageLookupByLibrary.simpleMessage(
+      "Search app or process name",
+    ),
+    "appProxySourceInstalled": MessageLookupByLibrary.simpleMessage(
+      "Installed",
+    ),
+    "appProxySourceRecent": MessageLookupByLibrary.simpleMessage(
+      "Recent network",
+    ),
+    "appProxySourceRunning": MessageLookupByLibrary.simpleMessage("Running"),
+    "appProxyTitle": MessageLookupByLibrary.simpleMessage("App forced proxy"),
+    "appProxyTunEnableAction": MessageLookupByLibrary.simpleMessage(
+      "Enable TUN",
+    ),
+    "appProxyTunInactiveBanner": MessageLookupByLibrary.simpleMessage(
+      "TUN takeover is off. Desktop apps that bypass the system proxy will not route until TUN is enabled with administrator permission.",
+    ),
+    "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage(
+      "Enable & authorize",
+    ),
+    "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
+      "Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.",
+    ),
+    "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
+      "Enable TUN & grant permission",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
     ),
@@ -575,9 +647,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Background residential check",
     ),
-    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
-      "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
-    ),
+    "backgroundResidentialCheckDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
+        ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Solid color"),
     "backup": MessageLookupByLibrary.simpleMessage("Backup"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
@@ -919,9 +992,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renew now",
     ),
-    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
-      "Your previous configuration is saved, and the client can continue to work.",
-    ),
+    "businessOnboardingFailedRetainedConfig":
+        MessageLookupByLibrary.simpleMessage(
+          "Your previous configuration is saved, and the client can continue to work.",
+        ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Revalidate",
     ),
@@ -1015,9 +1089,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Delete this subscription",
     ),
-    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
-      "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
-    ),
+    "businessProfileEditDeleteDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
+        ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Delete subscription",
     ),
@@ -2227,9 +2302,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificate installed",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -2794,9 +2870,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Import failed",
     ),
-    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
-      "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
-    ),
+    "onboardingFailureUnreachableDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
+        ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Can’t reach the subscription address",
     ),

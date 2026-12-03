@@ -426,6 +426,9 @@ class SetupAction extends _$SetupAction {
         _effectivePatchConfig(
           patchConfig,
           residentialActive: isResidentialPolicyActive(latest),
+          forceFindProcess: networkSetting
+              .forcedAppMatchSpecsFor(currentAppProxyPlatform)
+              .isNotEmpty,
         ).toUpdateParams(
           authentication: networkSetting.authentication.credentials,
           options: ref.read(coreOptionsProvider),
@@ -600,17 +603,11 @@ class SetupAction extends _$SetupAction {
       );
     }
     final defaultUA = globalState.packageInfo.ua;
-    final networkSetting = ref.read(
-      networkSettingProvider.select(
-        (state) => (
-          appendSystemDns: state.appendSystemDns,
-          bypassPrivateRoute: state.bypassPrivateRoute,
-          antiLeakMode: state.antiLeakMode,
-          authentication: state.authentication,
-        ),
-      ),
-    );
+    final networkSetting = ref.read(networkSettingProvider);
     final appendSystemDns = networkSetting.appendSystemDns;
+    final forcedAppMatchSpecs = networkSetting.forcedAppMatchSpecsFor(
+      currentAppProxyPlatform,
+    );
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent =
         !isCustom && setupState.extendType == ExtendType.script
@@ -671,6 +668,7 @@ class SetupAction extends _$SetupAction {
             ? setupState.matchTarget
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: ref.read(safeModeProvider),
+        forcedAppMatchSpecs: forcedAppMatchSpecs,
         mitmModules: setupState.mitmModules,
         residentialExit: selectedResidentialExit,
         scene: setupState.scene,
@@ -771,6 +769,7 @@ class SetupAction extends _$SetupAction {
   PatchClashConfig _effectivePatchConfig(
     PatchClashConfig patchConfig, {
     bool residentialActive = false,
+    bool forceFindProcess = false,
   }) {
     final PatchClashConfig effective;
     if (ref.read(safeModeProvider)) {
@@ -791,7 +790,12 @@ class SetupAction extends _$SetupAction {
             : patchConfig.externalController,
       );
     }
-    return residentialActive ? effective.copyWith(mode: Mode.rule) : effective;
+    final withMode = residentialActive
+        ? effective.copyWith(mode: Mode.rule)
+        : effective;
+    return forceFindProcess
+        ? withMode.copyWith(findProcessMode: FindProcessMode.always)
+        : withMode;
   }
 
   /// A business policy that cannot be built must not leave the previous
