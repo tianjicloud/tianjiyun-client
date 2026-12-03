@@ -175,7 +175,7 @@ jobs:
             arch: amd64
             targets: dmg
           - platform: macos
-            os: macos-26
+            os: macos-15
             arch: arm64
             targets: dmg
     steps:
@@ -212,7 +212,11 @@ jobs:
       - name: Setup Xcode
         if: matrix.platform == 'macos'
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app
+          if [ -d /Applications/Xcode_26.3.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.3.app
+          elif [ -d /Applications/Xcode_26.2.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.2.app
+          fi
           xcodebuild -version
 
       - name: Get Flutter dependencies
