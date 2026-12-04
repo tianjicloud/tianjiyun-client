@@ -783,6 +783,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessKernelUptime": MessageLookupByLibrary.simpleMessage("稼働時間"),
     "businessLegal": MessageLookupByLibrary.simpleMessage("法律情報"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("自動"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1列"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage("3列"),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage(
+      "1行あたりの列数",
+    ),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage("2列"),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("件"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "回線の切り替えを完了できませんでした。再試行してください。",
@@ -791,6 +798,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "ハンドルをドラッグして上部グループタブの順序を変更できます。",
     ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage("表示レイアウト"),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "選んだ回線を自動で確認します。",
     ),

@@ -532,6 +532,7 @@ abstract class ProxiesStyleProps with _$ProxiesStyleProps {
     @Default(ProxyCardType.standard)
     @JsonKey(fromJson: proxyCardTypeSafeFromJson)
     ProxyCardType cardType,
+    @Default(0) int businessLineColumns,
     @Default(false) bool hideTimeoutProxies,
   }) = _ProxiesStyleProps;
 

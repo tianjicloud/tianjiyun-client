@@ -1992,5 +1992,11 @@
       }
     }
   },
-  "appProxyRoutePickerHint": "Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover."
+  "appProxyRoutePickerHint": "Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover.",
+  "businessLineLayoutTitle": "Display layout",
+  "businessLineColumnsTitle": "Columns per row",
+  "businessLineColumnsAuto": "Auto",
+  "businessLineColumnsOne": "1 column",
+  "businessLineColumnsTwo": "2 columns",
+  "businessLineColumnsThree": "3 columns"
 }

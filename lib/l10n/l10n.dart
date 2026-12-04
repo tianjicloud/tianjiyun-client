@@ -16094,6 +16094,66 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Display layout`
+  String get businessLineLayoutTitle {
+    return Intl.message(
+      'Display layout',
+      name: 'businessLineLayoutTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Columns per row`
+  String get businessLineColumnsTitle {
+    return Intl.message(
+      'Columns per row',
+      name: 'businessLineColumnsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto`
+  String get businessLineColumnsAuto {
+    return Intl.message(
+      'Auto',
+      name: 'businessLineColumnsAuto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `1 column`
+  String get businessLineColumnsOne {
+    return Intl.message(
+      '1 column',
+      name: 'businessLineColumnsOne',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `2 columns`
+  String get businessLineColumnsTwo {
+    return Intl.message(
+      '2 columns',
+      name: 'businessLineColumnsTwo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `3 columns`
+  String get businessLineColumnsThree {
+    return Intl.message(
+      '3 columns',
+      name: 'businessLineColumnsThree',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

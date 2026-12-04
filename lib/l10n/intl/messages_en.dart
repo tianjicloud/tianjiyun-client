@@ -906,6 +906,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "Running time",
     ),
     "businessLegal": MessageLookupByLibrary.simpleMessage("Legal"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("Auto"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1 column"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage(
+      "3 columns",
+    ),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage(
+      "Columns per row",
+    ),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage("2 columns"),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("lines"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Could not finish switching lines. Retry.",
@@ -915,6 +924,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "Drag handles to customize the order of top group tabs.",
+    ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage(
+      "Display layout",
     ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "Your chosen line is checked automatically.",

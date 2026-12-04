@@ -964,6 +964,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tiempo activo",
     ),
     "businessLegal": MessageLookupByLibrary.simpleMessage("Información legal"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage(
+      "Automático",
+    ),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1 columna"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage(
+      "3 columnas",
+    ),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage(
+      "Columnas por fila",
+    ),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage(
+      "2 columnas",
+    ),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("líneas"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo completar el cambio. Reinténtalo.",
@@ -973,6 +986,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "Arrastra los controles para personalizar el orden de las pestañas de grupo.",
+    ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage(
+      "Diseño de vista",
     ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "La línea elegida se comprueba automáticamente.",

@@ -226,6 +226,14 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     final l10n = context.appLocalizations;
     final residential = selected.name == tianjiResidentialRootName;
     final showNotice = ref.watch(isStartProvider);
+    final maxColumns = desktop ? 3 : 2;
+    final autoColumns = MediaQuery.sizeOf(context).width >= 1100 ? 2 : 1;
+    final savedColumns = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.businessLineColumns),
+    );
+    final columns = savedColumns == 0
+        ? autoColumns
+        : savedColumns.clamp(1, maxColumns);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -275,7 +283,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                         child: const _SortButton(),
                       ),
                       const SizedBox(width: TjSpace.xxs),
-                      _MoreButton(groups: groups),
+                      _MoreButton(groups: groups, desktop: desktop),
                     ],
                   ),
                 ),
@@ -295,7 +303,8 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                   group: selected,
                   proxies: proxies,
                   residential: residential,
-                  columns: MediaQuery.sizeOf(context).width >= 1100 ? 2 : 1,
+                  columns: columns,
+                  narrow: !desktop && columns >= 2,
                 ),
               SliverToBoxAdapter(
                 child: SizedBox(height: context.bottomInset + TjSpace.xxl),
@@ -390,9 +399,10 @@ class _SortButton extends ConsumerWidget {
 }
 
 class _MoreButton extends StatelessWidget {
-  const _MoreButton({required this.groups});
+  const _MoreButton({required this.groups, required this.desktop});
 
   final List<Group> groups;
+  final bool desktop;
 
   @override
   Widget build(BuildContext context) {
@@ -405,6 +415,12 @@ class _MoreButton extends StatelessWidget {
       ),
       popupBuilder: (_) => PopupMenu(
         items: [
+          PopupMenuItem(
+            glyph: AppGlyphs.sliders,
+            label: l10n.businessLineLayoutTitle,
+            onPressed: () =>
+                unawaited(_showLineLayoutSheet(context, desktop: desktop)),
+          ),
           if (groups.length > 1)
             PopupMenuItem(
               glyph: AppGlyphs.sort,
@@ -419,6 +435,77 @@ class _MoreButton extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _showLineLayoutSheet(
+  BuildContext context, {
+  required bool desktop,
+}) {
+  final l10n = context.appLocalizations;
+  return showTjSheet<void>(
+    context,
+    title: l10n.businessLineLayoutTitle,
+    primary: Builder(
+      builder: (sheetContext) => TjButton.primary(
+        label: l10n.done,
+        onPressed: () => Navigator.of(sheetContext).pop(),
+      ),
+    ),
+    child: _LineLayoutSheetBody(desktop: desktop),
+  );
+}
+
+class _LineLayoutSheetBody extends ConsumerWidget {
+  const _LineLayoutSheetBody({required this.desktop});
+
+  final bool desktop;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final style = ref.watch(proxiesStyleSettingProvider);
+    final notifier = ref.read(proxiesStyleSettingProvider.notifier);
+    final columnOptions = [
+      (0, l10n.businessLineColumnsAuto),
+      (1, l10n.businessLineColumnsOne),
+      (2, l10n.businessLineColumnsTwo),
+      if (desktop) (3, l10n.businessLineColumnsThree),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TjSection(
+          first: true,
+          gutter: 0,
+          title: l10n.businessProxyCardDensity,
+          children: [
+            for (final type in ProxyCardType.values)
+              TjRow.check(
+                title: type.label,
+                selected: style.cardType == type,
+                onTap: () =>
+                    notifier.update((state) => state.copyWith(cardType: type)),
+              ),
+          ],
+        ),
+        TjSection(
+          gutter: 0,
+          title: l10n.businessLineColumnsTitle,
+          children: [
+            for (final (value, label) in columnOptions)
+              TjRow.check(
+                title: label,
+                selected: style.businessLineColumns == value,
+                onTap: () => notifier.update(
+                  (state) => state.copyWith(businessLineColumns: value),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -707,12 +794,14 @@ class _LineSliver extends ConsumerWidget {
     required this.proxies,
     required this.residential,
     required this.columns,
+    this.narrow = false,
   });
 
   final Group group;
   final List<Proxy> proxies;
   final bool residential;
   final int columns;
+  final bool narrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -735,7 +824,7 @@ class _LineSliver extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var column = 0; column < columns; column++) ...[
-              if (column > 0) const SizedBox(width: TjSpace.md),
+              if (column > 0) SizedBox(width: narrow ? TjSpace.xs : TjSpace.md),
               Expanded(
                 child: _LineCell(
                   group: group,
@@ -743,6 +832,7 @@ class _LineSliver extends ConsumerWidget {
                   residential: residential,
                   rowHeight: rowHeight,
                   compact: compact,
+                  narrow: narrow,
                   first: index == 0,
                   last: index == _lastRowOf(column),
                 ),
@@ -769,6 +859,7 @@ class _LineCell extends StatelessWidget {
     required this.residential,
     required this.rowHeight,
     required this.compact,
+    required this.narrow,
     required this.first,
     required this.last,
   });
@@ -778,6 +869,7 @@ class _LineCell extends StatelessWidget {
   final bool residential;
   final double rowHeight;
   final bool compact;
+  final bool narrow;
   final bool first;
   final bool last;
 
@@ -815,10 +907,13 @@ class _LineCell extends StatelessWidget {
                 residential: residential,
                 rowHeight: rowHeight,
                 compact: compact,
+                narrow: narrow,
               ),
               if (!last)
-                const TjSectionDivider(
-                  startInset: TjSpace.sm + 34 + TjSpace.sm,
+                TjSectionDivider(
+                  startInset: narrow
+                      ? TjSpace.xs
+                      : TjSpace.sm + 34 + TjSpace.sm,
                 ),
             ],
           ),
@@ -835,6 +930,7 @@ class _LineRow extends ConsumerWidget {
     required this.residential,
     required this.rowHeight,
     required this.compact,
+    required this.narrow,
   });
 
   final Group group;
@@ -842,6 +938,7 @@ class _LineRow extends ConsumerWidget {
   final bool residential;
   final double rowHeight;
   final bool compact;
+  final bool narrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -870,6 +967,7 @@ class _LineRow extends ConsumerWidget {
       key: ValueKey('${group.name}:${proxy.name}'),
       height: rowHeight,
       compact: compact,
+      narrow: narrow,
       regionCode: region.code ?? '--',
       name: region.name,
       tags: tags,

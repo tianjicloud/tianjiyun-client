@@ -964,6 +964,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "Durée d’exécution",
     ),
     "businessLegal": MessageLookupByLibrary.simpleMessage("Mentions légales"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("Auto"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1 colonne"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage(
+      "3 colonnes",
+    ),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage(
+      "Colonnes par ligne",
+    ),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage(
+      "2 colonnes",
+    ),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("lignes"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Le changement de ligne a échoué. Réessayez.",
@@ -973,6 +984,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "Faites glisser les poignées pour personnaliser l\'ordre des onglets de groupe.",
+    ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage(
+      "Mise en page",
     ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "La ligne choisie est vérifiée automatiquement.",

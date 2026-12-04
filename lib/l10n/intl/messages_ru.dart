@@ -943,6 +943,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLegal": MessageLookupByLibrary.simpleMessage(
       "Правовая информация",
     ),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("Авто"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1 колонка"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage(
+      "3 колонки",
+    ),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage(
+      "Колонок в ряду",
+    ),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage("2 колонки"),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("линий"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось завершить переключение. Повторите попытку.",
@@ -952,6 +961,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "Перетащите маркеры, чтобы настроить порядок вкладок групп сверху.",
+    ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage(
+      "Макет отображения",
     ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "Выбранная линия проверяется автоматически.",

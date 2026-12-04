@@ -19,6 +19,7 @@ class TjLineRow extends StatelessWidget {
     this.selected = false,
     this.height = 64,
     this.compact = false,
+    this.narrow = false,
     this.onTap,
   });
 
@@ -31,6 +32,7 @@ class TjLineRow extends StatelessWidget {
   final bool selected;
   final double height;
   final bool compact;
+  final bool narrow;
   final VoidCallback? onTap;
 
   Color _delayColor(ColorScheme scheme) {
@@ -109,14 +111,18 @@ class TjLineRow extends StatelessWidget {
     final body = SizedBox(
       height: height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? TjSpace.xs : TjSpace.sm,
+        ),
         child: Row(
           children: [
-            SizedBox(
-              width: 34,
-              child: Center(child: TjChip(label: regionCode)),
-            ),
-            const SizedBox(width: TjSpace.sm),
+            if (!narrow) ...[
+              SizedBox(
+                width: 34,
+                child: Center(child: TjChip(label: regionCode)),
+              ),
+              const SizedBox(width: TjSpace.sm),
+            ],
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -130,7 +136,7 @@ class TjLineRow extends StatelessWidget {
                         ? TjText.bodyStrong(context)
                         : TjText.body(context),
                   ),
-                  if (!compact && tags.isNotEmpty)
+                  if (!compact && !narrow && tags.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: TjSpace.xxs),
                       child: SizedBox(
@@ -160,9 +166,9 @@ class TjLineRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: TjSpace.sm),
+            SizedBox(width: narrow ? TjSpace.xxs : TjSpace.sm),
             SizedBox(
-              width: 72,
+              width: narrow ? 48 : 72,
               child: Align(
                 alignment: Alignment.centerRight,
                 child: FittedBox(
@@ -172,13 +178,13 @@ class TjLineRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: TjSpace.xs),
+            SizedBox(width: narrow ? 4 : TjSpace.xs),
             SizedBox(
-              width: 20,
+              width: narrow ? 16 : 20,
               child: selected
                   ? GlyphIcon(
                       AppGlyphs.check,
-                      size: 20,
+                      size: narrow ? 16 : 20,
                       fill: 1,
                       color: scheme.primary,
                     )

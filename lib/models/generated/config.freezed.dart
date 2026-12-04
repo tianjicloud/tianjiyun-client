@@ -2500,7 +2500,7 @@ $AuthenticationPropsCopyWith<$Res> get authentication {
 /// @nodoc
 mixin _$ProxiesStyleProps {
 
- ProxiesType get type; ProxiesSortType get sortType; ProxiesLayout get layout; BusinessProxiesView get businessProxiesView;@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle get iconStyle;@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType get cardType; bool get hideTimeoutProxies;
+ ProxiesType get type; ProxiesSortType get sortType; ProxiesLayout get layout; BusinessProxiesView get businessProxiesView;@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle get iconStyle;@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType get cardType; int get businessLineColumns; bool get hideTimeoutProxies;
 /// Create a copy of ProxiesStyleProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2514,20 +2514,20 @@ $ProxiesStylePropsCopyWith<ProxiesStyleProps> get copyWith => _$ProxiesStyleProp
 @override
 bool operator ==(Object other) {
   final _this = this as ProxiesStyleProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxiesStyleProps&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sortType, _this.sortType) || other.sortType == _this.sortType)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.businessProxiesView, _this.businessProxiesView) || other.businessProxiesView == _this.businessProxiesView)&&(identical(other.iconStyle, _this.iconStyle) || other.iconStyle == _this.iconStyle)&&(identical(other.cardType, _this.cardType) || other.cardType == _this.cardType)&&(identical(other.hideTimeoutProxies, _this.hideTimeoutProxies) || other.hideTimeoutProxies == _this.hideTimeoutProxies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProxiesStyleProps&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.sortType, _this.sortType) || other.sortType == _this.sortType)&&(identical(other.layout, _this.layout) || other.layout == _this.layout)&&(identical(other.businessProxiesView, _this.businessProxiesView) || other.businessProxiesView == _this.businessProxiesView)&&(identical(other.iconStyle, _this.iconStyle) || other.iconStyle == _this.iconStyle)&&(identical(other.cardType, _this.cardType) || other.cardType == _this.cardType)&&(identical(other.businessLineColumns, _this.businessLineColumns) || other.businessLineColumns == _this.businessLineColumns)&&(identical(other.hideTimeoutProxies, _this.hideTimeoutProxies) || other.hideTimeoutProxies == _this.hideTimeoutProxies));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProxiesStyleProps;
-  return Object.hash(runtimeType,_this.type,_this.sortType,_this.layout,_this.businessProxiesView,_this.iconStyle,_this.cardType,_this.hideTimeoutProxies);
+  return Object.hash(runtimeType,_this.type,_this.sortType,_this.layout,_this.businessProxiesView,_this.iconStyle,_this.cardType,_this.businessLineColumns,_this.hideTimeoutProxies);
 }
 
 @override
 String toString() {
   final _this = this as ProxiesStyleProps;
-  return 'ProxiesStyleProps(type: ${_this.type}, sortType: ${_this.sortType}, layout: ${_this.layout}, businessProxiesView: ${_this.businessProxiesView}, iconStyle: ${_this.iconStyle}, cardType: ${_this.cardType}, hideTimeoutProxies: ${_this.hideTimeoutProxies})';
+  return 'ProxiesStyleProps(type: ${_this.type}, sortType: ${_this.sortType}, layout: ${_this.layout}, businessProxiesView: ${_this.businessProxiesView}, iconStyle: ${_this.iconStyle}, cardType: ${_this.cardType}, businessLineColumns: ${_this.businessLineColumns}, hideTimeoutProxies: ${_this.hideTimeoutProxies})';
 }
 
 
@@ -2538,7 +2538,7 @@ abstract mixin class $ProxiesStylePropsCopyWith<$Res>  {
   factory $ProxiesStylePropsCopyWith(ProxiesStyleProps value, $Res Function(ProxiesStyleProps) _then) = _$ProxiesStylePropsCopyWithImpl;
 @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, bool hideTimeoutProxies
+ ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
 });
 
 
@@ -2555,7 +2555,7 @@ class _$ProxiesStylePropsCopyWithImpl<$Res>
 
 /// Create a copy of ProxiesStyleProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? businessProxiesView = null,Object? iconStyle = null,Object? cardType = null,Object? hideTimeoutProxies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? businessProxiesView = null,Object? iconStyle = null,Object? cardType = null,Object? businessLineColumns = null,Object? hideTimeoutProxies = null,}) {
   return _then(ProxiesStyleProps(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ProxiesType,sortType: null == sortType ? _self.sortType : sortType // ignore: cast_nullable_to_non_nullable
@@ -2563,7 +2563,8 @@ as ProxiesSortType,layout: null == layout ? _self.layout : layout // ignore: cas
 as ProxiesLayout,businessProxiesView: null == businessProxiesView ? _self.businessProxiesView : businessProxiesView // ignore: cast_nullable_to_non_nullable
 as BusinessProxiesView,iconStyle: null == iconStyle ? _self.iconStyle : iconStyle // ignore: cast_nullable_to_non_nullable
 as ProxiesIconStyle,cardType: null == cardType ? _self.cardType : cardType // ignore: cast_nullable_to_non_nullable
-as ProxyCardType,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
+as ProxyCardType,businessLineColumns: null == businessLineColumns ? _self.businessLineColumns : businessLineColumns // ignore: cast_nullable_to_non_nullable
+as int,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -2649,10 +2650,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  bool hideTimeoutProxies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps() when $default != null:
-return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.hideTimeoutProxies);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
   return orElse();
 
 }
@@ -2670,10 +2671,10 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  bool hideTimeoutProxies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps():
-return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.hideTimeoutProxies);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2690,10 +2691,10 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  bool hideTimeoutProxies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps() when $default != null:
-return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.hideTimeoutProxies);case _:
+return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
   return null;
 
 }
@@ -2705,7 +2706,7 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 @JsonSerializable()
 
 class _ProxiesStyleProps implements ProxiesStyleProps {
-  const _ProxiesStyleProps({this.type = ProxiesType.list, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.businessProxiesView = BusinessProxiesView.cards, @JsonKey(fromJson: proxiesIconStyleSafeFromJson) this.iconStyle = ProxiesIconStyle.filled, @JsonKey(fromJson: proxyCardTypeSafeFromJson) this.cardType = ProxyCardType.standard, this.hideTimeoutProxies = false});
+  const _ProxiesStyleProps({this.type = ProxiesType.list, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.businessProxiesView = BusinessProxiesView.cards, @JsonKey(fromJson: proxiesIconStyleSafeFromJson) this.iconStyle = ProxiesIconStyle.filled, @JsonKey(fromJson: proxyCardTypeSafeFromJson) this.cardType = ProxyCardType.standard, this.businessLineColumns = 0, this.hideTimeoutProxies = false});
   factory _ProxiesStyleProps.fromJson(Map<String, dynamic> json) => _$ProxiesStylePropsFromJson(json);
 
 @override@JsonKey() final  ProxiesType type;
@@ -2714,6 +2715,7 @@ class _ProxiesStyleProps implements ProxiesStyleProps {
 @override@JsonKey() final  BusinessProxiesView businessProxiesView;
 @override@JsonKey(fromJson: proxiesIconStyleSafeFromJson) final  ProxiesIconStyle iconStyle;
 @override@JsonKey(fromJson: proxyCardTypeSafeFromJson) final  ProxyCardType cardType;
+@override@JsonKey() final  int businessLineColumns;
 @override@JsonKey() final  bool hideTimeoutProxies;
 
 /// Create a copy of ProxiesStyleProps
@@ -2729,18 +2731,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxiesStyleProps&&(identical(other.type, type) || other.type == type)&&(identical(other.sortType, sortType) || other.sortType == sortType)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.businessProxiesView, businessProxiesView) || other.businessProxiesView == businessProxiesView)&&(identical(other.iconStyle, iconStyle) || other.iconStyle == iconStyle)&&(identical(other.cardType, cardType) || other.cardType == cardType)&&(identical(other.hideTimeoutProxies, hideTimeoutProxies) || other.hideTimeoutProxies == hideTimeoutProxies));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProxiesStyleProps&&(identical(other.type, type) || other.type == type)&&(identical(other.sortType, sortType) || other.sortType == sortType)&&(identical(other.layout, layout) || other.layout == layout)&&(identical(other.businessProxiesView, businessProxiesView) || other.businessProxiesView == businessProxiesView)&&(identical(other.iconStyle, iconStyle) || other.iconStyle == iconStyle)&&(identical(other.cardType, cardType) || other.cardType == cardType)&&(identical(other.businessLineColumns, businessLineColumns) || other.businessLineColumns == businessLineColumns)&&(identical(other.hideTimeoutProxies, hideTimeoutProxies) || other.hideTimeoutProxies == hideTimeoutProxies));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,sortType,layout,businessProxiesView,iconStyle,cardType,hideTimeoutProxies);
+    return Object.hash(runtimeType,type,sortType,layout,businessProxiesView,iconStyle,cardType,businessLineColumns,hideTimeoutProxies);
 }
 
 @override
 String toString() {
-    return 'ProxiesStyleProps(type: $type, sortType: $sortType, layout: $layout, businessProxiesView: $businessProxiesView, iconStyle: $iconStyle, cardType: $cardType, hideTimeoutProxies: $hideTimeoutProxies)';
+    return 'ProxiesStyleProps(type: $type, sortType: $sortType, layout: $layout, businessProxiesView: $businessProxiesView, iconStyle: $iconStyle, cardType: $cardType, businessLineColumns: $businessLineColumns, hideTimeoutProxies: $hideTimeoutProxies)';
 }
 
 
@@ -2751,7 +2753,7 @@ abstract mixin class _$ProxiesStylePropsCopyWith<$Res> implements $ProxiesStyleP
   factory _$ProxiesStylePropsCopyWith(_ProxiesStyleProps value, $Res Function(_ProxiesStyleProps) _then) = __$ProxiesStylePropsCopyWithImpl;
 @override @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, bool hideTimeoutProxies
+ ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
 });
 
 
@@ -2768,7 +2770,7 @@ class __$ProxiesStylePropsCopyWithImpl<$Res>
 
 /// Create a copy of ProxiesStyleProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? businessProxiesView = null,Object? iconStyle = null,Object? cardType = null,Object? hideTimeoutProxies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? sortType = null,Object? layout = null,Object? businessProxiesView = null,Object? iconStyle = null,Object? cardType = null,Object? businessLineColumns = null,Object? hideTimeoutProxies = null,}) {
   return _then(_ProxiesStyleProps(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as ProxiesType,sortType: null == sortType ? _self.sortType : sortType // ignore: cast_nullable_to_non_nullable
@@ -2776,7 +2778,8 @@ as ProxiesSortType,layout: null == layout ? _self.layout : layout // ignore: cas
 as ProxiesLayout,businessProxiesView: null == businessProxiesView ? _self.businessProxiesView : businessProxiesView // ignore: cast_nullable_to_non_nullable
 as BusinessProxiesView,iconStyle: null == iconStyle ? _self.iconStyle : iconStyle // ignore: cast_nullable_to_non_nullable
 as ProxiesIconStyle,cardType: null == cardType ? _self.cardType : cardType // ignore: cast_nullable_to_non_nullable
-as ProxyCardType,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
+as ProxyCardType,businessLineColumns: null == businessLineColumns ? _self.businessLineColumns : businessLineColumns // ignore: cast_nullable_to_non_nullable
+as int,hideTimeoutProxies: null == hideTimeoutProxies ? _self.hideTimeoutProxies : hideTimeoutProxies // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

@@ -779,6 +779,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessKernelUptime": MessageLookupByLibrary.simpleMessage("실행 시간"),
     "businessLegal": MessageLookupByLibrary.simpleMessage("법률 정보"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("자동"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("1열"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage("3열"),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage("행당 열 수"),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage("2열"),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("개 노드"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "회선 전환을 완료하지 못했습니다. 다시 시도하세요.",
@@ -787,6 +792,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "손잡이를 드래그하여 상단 그룹 탭 순서를 변경할 수 있습니다.",
     ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage("표시 레이아웃"),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "선택한 회선을 자동으로 확인합니다.",
     ),

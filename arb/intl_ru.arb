@@ -1978,5 +1978,11 @@
   "appProxyRouteDirect": "Напрямую",
   "appProxyRouteMultiCount": "{count} маршрутов",
   "appProxyRoutePickerTitle": "Выход для {app}",
-  "appProxyRoutePickerHint": "Выберите 1 выход для фиксации или несколько для автовыбора самого быстрого."
+  "appProxyRoutePickerHint": "Выберите 1 выход для фиксации или несколько для автовыбора самого быстрого.",
+  "businessLineLayoutTitle": "Макет отображения",
+  "businessLineColumnsTitle": "Колонок в ряду",
+  "businessLineColumnsAuto": "Авто",
+  "businessLineColumnsOne": "1 колонка",
+  "businessLineColumnsTwo": "2 колонки",
+  "businessLineColumnsThree": "3 колонки"
 }

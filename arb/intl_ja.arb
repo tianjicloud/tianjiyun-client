@@ -1978,5 +1978,11 @@
   "appProxyRouteDirect": "直接接続",
   "appProxyRouteMultiCount": "{count} 件の回線",
   "appProxyRoutePickerTitle": "{app} の出口回線",
-  "appProxyRoutePickerHint": "1 件選択すると固定接続、複数選択すると最速回線へ自動切替します。"
+  "appProxyRoutePickerHint": "1 件選択すると固定接続、複数選択すると最速回線へ自動切替します。",
+  "businessLineLayoutTitle": "表示レイアウト",
+  "businessLineColumnsTitle": "1行あたりの列数",
+  "businessLineColumnsAuto": "自動",
+  "businessLineColumnsOne": "1列",
+  "businessLineColumnsTwo": "2列",
+  "businessLineColumnsThree": "3列"
 }

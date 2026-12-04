@@ -1978,5 +1978,11 @@
   "appProxyRouteDirect": "직접 연결",
   "appProxyRouteMultiCount": "{count}개 회선",
   "appProxyRoutePickerTitle": "{app} 출구 회선",
-  "appProxyRoutePickerHint": "1개를 선택하면 해당 회선으로 고정되고, 여러 개를 선택하면 가장 빠른 회선으로 자동 전환됩니다."
+  "appProxyRoutePickerHint": "1개를 선택하면 해당 회선으로 고정되고, 여러 개를 선택하면 가장 빠른 회선으로 자동 전환됩니다.",
+  "businessLineLayoutTitle": "표시 레이아웃",
+  "businessLineColumnsTitle": "행당 열 수",
+  "businessLineColumnsAuto": "자동",
+  "businessLineColumnsOne": "1열",
+  "businessLineColumnsTwo": "2열",
+  "businessLineColumnsThree": "3열"
 }

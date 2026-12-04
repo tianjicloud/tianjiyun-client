@@ -733,12 +733,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessKernelUptime": MessageLookupByLibrary.simpleMessage("已运行"),
     "businessLegal": MessageLookupByLibrary.simpleMessage("法律"),
+    "businessLineColumnsAuto": MessageLookupByLibrary.simpleMessage("自动"),
+    "businessLineColumnsOne": MessageLookupByLibrary.simpleMessage("单列"),
+    "businessLineColumnsThree": MessageLookupByLibrary.simpleMessage("三列"),
+    "businessLineColumnsTitle": MessageLookupByLibrary.simpleMessage("每行列数"),
+    "businessLineColumnsTwo": MessageLookupByLibrary.simpleMessage("双列"),
     "businessLineCount": MessageLookupByLibrary.simpleMessage("条"),
     "businessLineFailed": MessageLookupByLibrary.simpleMessage("未能完成线路切换，请重试"),
     "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage("调整分组顺序"),
     "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
       "拖动右侧把手调整顶部分组标签顺序。",
     ),
+    "businessLineLayoutTitle": MessageLookupByLibrary.simpleMessage("显示布局"),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "选中线路后会自动核对出口。",
     ),

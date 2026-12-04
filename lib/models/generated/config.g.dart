@@ -402,6 +402,7 @@ _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>
       cardType: json['cardType'] == null
           ? ProxyCardType.standard
           : proxyCardTypeSafeFromJson(json['cardType']),
+      businessLineColumns: (json['businessLineColumns'] as num?)?.toInt() ?? 0,
       hideTimeoutProxies: json['hideTimeoutProxies'] as bool? ?? false,
     );
 
@@ -414,6 +415,7 @@ Map<String, dynamic> _$ProxiesStylePropsToJson(_ProxiesStyleProps instance) =>
           _$BusinessProxiesViewEnumMap[instance.businessProxiesView]!,
       'iconStyle': _$ProxiesIconStyleEnumMap[instance.iconStyle]!,
       'cardType': _$ProxyCardTypeEnumMap[instance.cardType]!,
+      'businessLineColumns': instance.businessLineColumns,
       'hideTimeoutProxies': instance.hideTimeoutProxies,
     };
 

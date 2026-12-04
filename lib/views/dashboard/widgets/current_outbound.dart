@@ -264,14 +264,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           : colorScheme.onSurfaceVariant;
       final toggleSize = density.isDesktop
           ? MacOSMetrics.dashboardPowerSize(context, fallback: 184)
-          : 168.0;
-      final glowColor = !active
-          ? null
-          : exitAbnormal
-          ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
-          : verifiedExit
-          ? colors.ok
-          : colorScheme.primary;
+          : 60.0;
       final toggle = _StartToggle(
         size: toggleSize,
         enabled: hasProfile,
@@ -279,6 +272,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         suspended: suspended,
         connecting: MacOSStyle.of(context) && macConnecting,
         pulseEnabled: density.isDesktop,
+        flat: !density.isDesktop,
         ringColor: exitAbnormal ? null : ringColor,
         abnormal: exitAbnormal,
         showLabel: density.isDesktop,
@@ -358,69 +352,35 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                 ],
               ),
             )
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: _BusinessStatusLine(
-                    text: statusText,
-                    tone: statusTone,
-                    checking: checking && connectingStatus,
-                    centered: true,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 310,
-                  child: Stack(
-                    clipBehavior: Clip.none,
+          : SizedBox(
+              height: 152,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 14,
                     children: [
-                      Positioned(
-                        top: -66,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: IgnorePointer(
-                            child: RepaintBoundary(
-                              child: AnimatedOpacity(
-                                opacity: glowColor == null ? 0 : 1,
-                                duration: context.motionDuration(
-                                  const Duration(milliseconds: 200),
-                                ),
-                                child: SizedBox.square(
-                                  dimension: 300,
-                                  child: DecoratedBox(
-                                    decoration: ShapeDecoration(
-                                      shape: AppShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          (glowColor ?? Colors.transparent)
-                                              .withValues(alpha: 0.14),
-                                          (glowColor ?? Colors.transparent)
-                                              .withValues(alpha: 0),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned.fill(
+                      toggle,
+                      Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
                           children: [
-                            Center(child: toggle),
-                            const SizedBox(height: 10),
+                            _BusinessStatusLine(
+                              text: statusText,
+                              tone: statusTone,
+                              checking: checking && connectingStatus,
+                              centered: false,
+                            ),
                             SizedBox(
-                              height: 132,
+                              height: 82,
                               child: LayoutBuilder(
                                 builder: (context, constraints) => FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: Alignment.topCenter,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: SizedBox(
                                     width: constraints.maxWidth,
                                     child: AnimatedSwitcher(
@@ -430,7 +390,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                       layoutBuilder:
                                           (currentChild, previousChildren) =>
                                               Stack(
-                                                alignment: Alignment.topCenter,
+                                                alignment: AlignmentDirectional
+                                                    .centerStart,
                                                 children: [
                                                   ...previousChildren,
                                                   ?currentChild,
@@ -449,9 +410,11 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                                   _refresh(ipInfo?.ip),
                                               metricsHidden:
                                                   showBusinessSelection,
+                                              compactHorizontal: true,
                                             )
                                           : const _BusinessIdlePrompt(
                                               key: ValueKey('idle'),
+                                              compactHorizontal: true,
                                             ),
                                     ),
                                   ),
@@ -461,30 +424,10 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                           ],
                         ),
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 56,
-                        child: IgnorePointer(
-                          ignoring: !showBusinessSelection,
-                          child: AnimatedOpacity(
-                            opacity: showBusinessSelection ? 1 : 0,
-                            duration: context.motionDuration(
-                              const Duration(milliseconds: 200),
-                            ),
-                            child: const ClipRect(
-                              child: SingleChildScrollView(
-                                child: SelectionNotice(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             );
       final semanticLabel = rootAccess
           ? '${appLocalizations.status} ${appLocalizations.root}'
@@ -821,7 +764,9 @@ class _BusinessStatusLine extends StatelessWidget {
 }
 
 class _BusinessIdlePrompt extends ConsumerWidget {
-  const _BusinessIdlePrompt({super.key});
+  const _BusinessIdlePrompt({super.key, this.compactHorizontal = false});
+
+  final bool compactHorizontal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -829,18 +774,23 @@ class _BusinessIdlePrompt extends ConsumerWidget {
     if (line == null) return const SizedBox.shrink();
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: compactHorizontal
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Text(
           context.appLocalizations.businessTapToConnect,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: BusinessText.residentialExit(
             context,
             mobile: true,
           ).copyWith(color: context.colorScheme.onSurface),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
           context.appLocalizations.businessConnectVia(line.displayName),
-          textAlign: TextAlign.center,
+          textAlign: compactHorizontal ? TextAlign.start : TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: BusinessText.mobileCardHeading(
@@ -1194,6 +1144,7 @@ class _MobileConnectedSummary extends ConsumerWidget {
     required this.line,
     required this.onRefresh,
     this.metricsHidden = false,
+    this.compactHorizontal = false,
   });
 
   final IpInfo? info;
@@ -1204,6 +1155,7 @@ class _MobileConnectedSummary extends ConsumerWidget {
   final DashboardLine? line;
   final VoidCallback onRefresh;
   final bool metricsHidden;
+  final bool compactHorizontal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1215,14 +1167,14 @@ class _MobileConnectedSummary extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: compactHorizontal ? 6 : 8,
       children: [
         _BusinessIp(
           info: active ? info : null,
           failed: failed,
           loading: loading,
-          size: 26,
-          centered: true,
+          size: compactHorizontal ? 20 : 26,
+          centered: !compactHorizontal,
           active: active,
           onRefresh: onRefresh,
         ),
@@ -1230,7 +1182,7 @@ class _MobileConnectedSummary extends ConsumerWidget {
           info: active ? info : null,
           quality: active ? quality : null,
           loading: active && loading,
-          large: true,
+          large: !compactHorizontal,
         ),
         IgnorePointer(
           ignoring: metricsHidden,
@@ -2075,6 +2027,7 @@ class _StartToggle extends ConsumerStatefulWidget {
     this.ringColor,
     this.abnormal = false,
     this.pulseEnabled = true,
+    this.flat = false,
     this.showLabel = true,
     this.idleLabel,
   });
@@ -2087,6 +2040,7 @@ class _StartToggle extends ConsumerStatefulWidget {
   final Color? ringColor;
   final bool abnormal;
   final bool pulseEnabled;
+  final bool flat;
   final bool showLabel;
 
   /// Replaces the start label while stopped, for the design's "tap to start".
@@ -2105,7 +2059,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   );
   late final CurvedAnimation _progress = CurvedAnimation(
     parent: _controller,
-    curve: MacOSStyle.of(context) ? Curves.easeOutCubic : Curves.easeOutBack,
+    curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeInCubic,
   );
   late final AnimationController _pulseController = AnimationController(
@@ -2249,6 +2203,42 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           : !widget.running && !widget.suspended && widget.idleLabel != null
           ? widget.idleLabel!
           : tooltip;
+      if (widget.flat) {
+        final activeFill = widget.abnormal
+            ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
+            : widget.ringColor ?? color;
+        final fill = widget.running
+            ? activeFill
+            : SurfaceLevel.inset.colorOf(colorScheme);
+        final iconColor = widget.running
+            ? colorScheme.onPrimary
+            : colorScheme.primary;
+        return Tooltip(
+          message: label,
+          child: Semantics(
+            button: true,
+            enabled: enabled,
+            label: label,
+            child: PressRegion(
+              onTap: enabled ? _toggle : null,
+              shape: AppShape.circle,
+              fill: fill,
+              overlay: PressRegion.pressOverlay,
+              onFocusChange: (value) => setState(() => _focused = value),
+              child: SizedBox.square(
+                dimension: size,
+                child: Center(
+                  child: GlyphIcon(
+                    widget.suspended ? AppGlyphs.wifiOff : AppGlyphs.power,
+                    size: size * 0.42,
+                    color: iconColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
       return LayoutBuilder(
         builder: (context, constraints) {
           final paintSize = includePulseOverflow

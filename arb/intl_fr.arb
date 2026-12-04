@@ -1978,5 +1978,11 @@
   "appProxyRouteDirect": "Direct",
   "appProxyRouteMultiCount": "{count} sorties",
   "appProxyRoutePickerTitle": "Sortie pour {app}",
-  "appProxyRoutePickerHint": "Sélectionnez 1 sortie pour la fixer, ou plusieurs pour choisir automatiquement la plus rapide."
+  "appProxyRoutePickerHint": "Sélectionnez 1 sortie pour la fixer, ou plusieurs pour choisir automatiquement la plus rapide.",
+  "businessLineLayoutTitle": "Mise en page",
+  "businessLineColumnsTitle": "Colonnes par ligne",
+  "businessLineColumnsAuto": "Auto",
+  "businessLineColumnsOne": "1 colonne",
+  "businessLineColumnsTwo": "2 colonnes",
+  "businessLineColumnsThree": "3 colonnes"
 }
