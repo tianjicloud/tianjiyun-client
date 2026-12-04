@@ -464,6 +464,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
       "当前开启了分应用 VPN 过滤，部分已选软件未进入 VPN 隧道，可能无法走代理。",
     ),
+    "appProxyAppsSection": MessageLookupByLibrary.simpleMessage("应用列表"),
     "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage("暂未添加其他软件"),
     "appProxyCustomSection": MessageLookupByLibrary.simpleMessage("自定义添加软件与进程"),
     "appProxyDesc": MessageLookupByLibrary.simpleMessage(

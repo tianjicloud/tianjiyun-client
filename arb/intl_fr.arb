@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "Réseau récent",
   "appProxySourceInstalled": "Installée",
   "appProxySourceRunning": "En cours",
-  "appProxyPatternLabel": "Nom de processus ou motif de chemin"
+  "appProxyPatternLabel": "Nom de processus ou motif de chemin",
+  "appProxyAppsSection": "Applications"
 }

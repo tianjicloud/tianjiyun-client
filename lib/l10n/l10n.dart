@@ -16014,6 +16014,16 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Apps`
+  String get appProxyAppsSection {
+    return Intl.message(
+      'Apps',
+      name: 'appProxyAppsSection',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

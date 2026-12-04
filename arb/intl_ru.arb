@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "Недавняя сеть",
   "appProxySourceInstalled": "Установлено",
   "appProxySourceRunning": "Запущено",
-  "appProxyPatternLabel": "Имя процесса или шаблон пути"
+  "appProxyPatternLabel": "Имя процесса или шаблон пути",
+  "appProxyAppsSection": "Приложения"
 }

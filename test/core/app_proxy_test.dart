@@ -208,44 +208,65 @@ void main() {
       expect(candidates.first.pattern, '*/Cursor.app/*');
     });
 
-    test(
-      'parses picked paths, macOS bundles, Windows JSON/CSV, and Linux comm',
-      () {
-        final macPick = candidateFromPickedPath(
-          '/Applications/Claude.app',
-          AppProxyPlatform.macos,
-        );
-        expect(macPick?.pattern, '*/Claude.app/*');
-        expect(macPick?.matchType, AppProxyMatchType.processPathWildcard);
+    test('parses picked paths, macOS bundles, Windows JSON/CSV, and Linux comm', () {
+      final macPick = candidateFromPickedPath(
+        '/Applications/Claude.app',
+        AppProxyPlatform.macos,
+      );
+      expect(macPick?.pattern, '*/Claude.app/*');
+      expect(macPick?.matchType, AppProxyMatchType.processPathWildcard);
 
-        final winPick = candidateFromPickedPath(
-          r'C:\Users\dev\AppData\Local\Programs\Windsurf\Windsurf.exe',
-          AppProxyPlatform.windows,
-        );
-        expect(winPick?.label, 'Windsurf');
-        expect(winPick?.pattern, 'Windsurf.exe');
-        expect(winPick?.matchType, AppProxyMatchType.processName);
+      final winPick = candidateFromPickedPath(
+        r'C:\Users\dev\AppData\Local\Programs\Windsurf\Windsurf.exe',
+        AppProxyPlatform.windows,
+      );
+      expect(winPick?.label, 'Windsurf');
+      expect(winPick?.pattern, 'Windsurf.exe');
+      expect(winPick?.matchType, AppProxyMatchType.processName);
 
-        final bundles = parseMacOsAppBundles(const [
-          'Cursor.app',
-          'ChatGPT.app',
-          'TianjiCloud.app',
-        ]);
-        expect(bundles.map((e) => e.label), ['ChatGPT', 'Cursor']);
+      final bundles = parseMacOsAppBundles(const [
+        'Cursor.app',
+        'ChatGPT.app',
+        'TianjiCloud.app',
+      ]);
+      expect(bundles.map((e) => e.label), ['ChatGPT', 'Cursor']);
 
-        final winJson = parseWindowsProcessJson(
-          '[{"ProcessName":"Cursor","Path":"C:\\\\Apps\\\\Cursor.exe","Product":"Cursor"},{"ProcessName":"mihomo","Path":"C:\\\\Apps\\\\mihomo.exe"}]',
-        );
-        expect(winJson.map((e) => e.pattern), ['Cursor.exe']);
+      final winJson = parseWindowsProcessJson(
+        '[{"Name":"Cursor","Path":"C:\\\\Apps\\\\Cursor.exe","Icon":"C:\\\\tmp\\\\cursor.png","Source":"installed"},{"ProcessName":"mihomo","Path":"C:\\\\Apps\\\\mihomo.exe"}]',
+      );
+      expect(winJson.map((e) => e.pattern), ['Cursor.exe']);
+      expect(winJson.first.label, 'Cursor');
+      expect(winJson.first.iconPath, r'C:\tmp\cursor.png');
+      expect(
+        matchPresetIdForCandidate(winJson.first, AppProxyPlatform.windows),
+        'cursor',
+      );
 
-        final winCsv = parseWindowsTasklistCsv(
-          '"Claude.exe","1234","Console","1","120,000 K"\n"fl_clash.exe","12","Console","1","10,000 K"',
-        );
-        expect(winCsv.map((e) => e.pattern), ['Claude.exe']);
+      final macJson = parseMacOsAppsJson(
+        '[{"name":"ChatGPT","bundle":"ChatGPT.app","icon":"/tmp/ChatGPT.png"},{"name":"TianjiCloud","bundle":"TianjiCloud.app","icon":""}]',
+      );
+      expect(macJson, hasLength(1));
+      expect(macJson.first.label, 'ChatGPT');
+      expect(macJson.first.iconPath, '/tmp/ChatGPT.png');
+      expect(
+        matchPresetIdForCandidate(macJson.first, AppProxyPlatform.macos),
+        'chatgpt',
+      );
 
-        final linux = parseLinuxCommOutput('cursor\nmihomo\nclaude\n');
-        expect(linux.map((e) => e.pattern), ['claude', 'cursor']);
-      },
-    );
+      final linuxDesktop = parseLinuxDesktopEntry(
+        '[Desktop Entry]\nName=Cursor\nExec=/usr/bin/cursor %F\nIcon=/usr/share/pixmaps/cursor.png\n',
+      );
+      expect(linuxDesktop?.label, 'Cursor');
+      expect(linuxDesktop?.pattern, 'cursor');
+      expect(linuxDesktop?.iconPath, '/usr/share/pixmaps/cursor.png');
+
+      final winCsv = parseWindowsTasklistCsv(
+        '"Claude.exe","1234","Console","1","120,000 K"\n"fl_clash.exe","12","Console","1","10,000 K"',
+      );
+      expect(winCsv.map((e) => e.pattern), ['Claude.exe']);
+
+      final linux = parseLinuxCommOutput('cursor\nmihomo\nclaude\n');
+      expect(linux.map((e) => e.pattern), ['claude', 'cursor']);
+    });
   });
 }

@@ -476,6 +476,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
       "앱별 VPN 필터 설정으로 인해 선택한 앱 일부가 VPN 터널에서 제외되어 있습니다.",
     ),
+    "appProxyAppsSection": MessageLookupByLibrary.simpleMessage("앱 목록"),
     "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
       "추가된 사용자 지정 앱이 없습니다.",
     ),

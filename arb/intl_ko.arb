@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "최근 연결",
   "appProxySourceInstalled": "설치됨",
   "appProxySourceRunning": "실행 중",
-  "appProxyPatternLabel": "프로세스 또는 경로 패턴"
+  "appProxyPatternLabel": "프로세스 또는 경로 패턴",
+  "appProxyAppsSection": "앱 목록"
 }

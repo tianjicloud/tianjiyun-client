@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "最近の通信",
   "appProxySourceInstalled": "インストール済み",
   "appProxySourceRunning": "実行中",
-  "appProxyPatternLabel": "プロセス名またはパスパターン"
+  "appProxyPatternLabel": "プロセス名またはパスパターン",
+  "appProxyAppsSection": "アプリ一覧"
 }

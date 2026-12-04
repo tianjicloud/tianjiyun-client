@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
@@ -8,6 +9,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -53,6 +55,28 @@ bool hasAndroidAppProxyConflict({
   };
 }
 
+class _AppListEntry {
+  const _AppListEntry({
+    required this.label,
+    required this.pattern,
+    required this.matchType,
+    required this.selected,
+    this.presetId,
+    this.customEntryId,
+    this.iconPath,
+    this.packageName,
+  });
+
+  final String label;
+  final String pattern;
+  final AppProxyMatchType matchType;
+  final bool selected;
+  final String? presetId;
+  final String? customEntryId;
+  final String? iconPath;
+  final String? packageName;
+}
+
 class AppProxyView extends ConsumerStatefulWidget {
   const AppProxyView({
     super.key,
@@ -69,6 +93,12 @@ class AppProxyView extends ConsumerStatefulWidget {
 }
 
 class _AppProxyViewState extends ConsumerState<AppProxyView> {
+  bool _loading = true;
+  bool _androidPermissionGranted = true;
+  String _query = '';
+  List<AppProxyCandidate> _discovered = const [];
+  Set<String> _pinnedSelectedKeys = const {};
+
   AppProxyPlatform? get _platform =>
       widget.platformOverride ?? currentAppProxyPlatform;
 
@@ -78,6 +108,119 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     AppProxyPlatform.linux => true,
     _ => false,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    _capturePinnedSelection();
+    unawaited(_loadApps());
+  }
+
+  void _capturePinnedSelection() {
+    final platform = _platform;
+    final network = ref.read(networkSettingProvider);
+    final keys = <String>{
+      for (final id in network.appProxyPresetIds) 'preset:$id',
+      for (final entry in network.appProxyCustomEntries)
+        '${entry.matchType.action},${entry.pattern.toLowerCase()}',
+    };
+    if (platform != null) {
+      for (final preset in appProxyPresetsForPlatform(platform)) {
+        if (network.appProxyPresetIds.contains(preset.id)) {
+          for (final matcher in preset.matchersFor(platform)) {
+            keys.add('${matcher.type.action},${matcher.pattern.toLowerCase()}');
+          }
+        }
+      }
+    }
+    _pinnedSelectedKeys = keys;
+  }
+
+  Future<void> _loadApps() async {
+    final platform = _platform;
+    if (platform == null) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+      return;
+    }
+    final requestCandidates = candidatesFromRequests(
+      ref.read(requestsProvider).list,
+      platform: platform,
+    );
+    var discovered = const <AppProxyCandidate>[];
+    var permissionGranted = true;
+    if (platform == AppProxyPlatform.android) {
+      final action = ref.read(systemActionProvider.notifier);
+      if (ref.read(packagesProvider).isEmpty) {
+        await action.getPackages();
+      }
+      permissionGranted = await action.isInstalledAppsPermissionGranted();
+      final packages = ref.read(packagesProvider);
+      discovered = [
+        for (final pkg in packages.whereVisible(
+          isFilterSystemApp: true,
+          isFilterNonInternetApp: true,
+        ))
+          AppProxyCandidate(
+            label: pkg.label,
+            subtitle: pkg.packageName,
+            pattern: pkg.packageName,
+            matchType: AppProxyMatchType.processName,
+            source: AppProxyCandidateSource.installed,
+            packageName: pkg.packageName,
+          ),
+      ];
+    } else {
+      final loader =
+          widget.discoverDesktopCandidates ?? discoverDesktopAppProxyCandidates;
+      discovered = await loader(platform);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _androidPermissionGranted = permissionGranted;
+      // Prefer installed entries (which carry real icons and localized names)
+      // over raw request process names when deduplicating.
+      _discovered = deduplicateAppProxyCandidates([
+        ...discovered,
+        ...requestCandidates,
+      ]);
+      _loading = false;
+    });
+  }
+
+  Future<void> _refreshApps() async {
+    setState(() => _loading = true);
+    if (_platform == AppProxyPlatform.android) {
+      await ref.read(systemActionProvider.notifier).getPackages();
+    }
+    await _loadApps();
+  }
+
+  Future<void> _grantAndroidInstalledAppsPermission() async {
+    final l10n = context.appLocalizations;
+    final granted = await ref
+        .read(systemActionProvider.notifier)
+        .requestInstalledAppsPermission();
+    if (!mounted) {
+      return;
+    }
+    if (!granted) {
+      final openSettings = await dialogs.showMessage(
+        context: context,
+        message: TextSpan(text: l10n.installedAppsPermissionDeniedMessage),
+        confirmText: l10n.settings,
+      );
+      if (openSettings == true) {
+        await app?.openAppSettings();
+      }
+      return;
+    }
+    setState(() => _loading = true);
+    await _loadApps();
+  }
 
   Future<bool> _confirmAndEnableTun() async {
     final l10n = context.appLocalizations;
@@ -121,19 +264,64 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         .update((state) => state.copyWith(appProxyEnabled: true));
   }
 
-  void _togglePreset(String id) {
+  void _toggleEntry(_AppListEntry item) {
+    if (item.presetId != null) {
+      final presetId = item.presetId!;
+      ref.read(networkSettingProvider.notifier).update((state) {
+        final next = [...state.appProxyPresetIds];
+        if (next.contains(presetId)) {
+          next.remove(presetId);
+        } else {
+          next.add(presetId);
+        }
+        return state.copyWith(appProxyPresetIds: next);
+      });
+      return;
+    }
+    final pattern = sanitizeAppProxyPattern(item.pattern);
+    if (pattern == null) {
+      return;
+    }
     ref.read(networkSettingProvider.notifier).update((state) {
-      final next = [...state.appProxyPresetIds];
-      if (next.contains(id)) {
-        next.remove(id);
-      } else {
-        next.add(id);
+      final existingIndex = state.appProxyCustomEntries.indexWhere(
+        (entry) =>
+            (item.customEntryId != null && entry.id == item.customEntryId) ||
+            (entry.matchType == item.matchType &&
+                entry.pattern.toLowerCase() == pattern.toLowerCase()),
+      );
+      if (existingIndex >= 0) {
+        final next = [...state.appProxyCustomEntries]..removeAt(existingIndex);
+        return state.copyWith(appProxyCustomEntries: next);
       }
-      return state.copyWith(appProxyPresetIds: next);
+      final nextEntry = AppProxyCustomEntry(
+        id: '${item.matchType.name}:${pattern.toLowerCase()}',
+        label: item.label,
+        pattern: pattern,
+        matchType: item.matchType,
+      );
+      return state.copyWith(
+        appProxyCustomEntries: [...state.appProxyCustomEntries, nextEntry],
+      );
     });
   }
 
-  void _upsertCustomCandidate(AppProxyCandidate candidate) {
+  void _addCandidate(AppProxyCandidate candidate) {
+    final platform = _platform;
+    if (platform == null) {
+      return;
+    }
+    final presetId = matchPresetIdForCandidate(candidate, platform);
+    if (presetId != null) {
+      ref.read(networkSettingProvider.notifier).update((state) {
+        if (state.appProxyPresetIds.contains(presetId)) {
+          return state;
+        }
+        return state.copyWith(
+          appProxyPresetIds: [...state.appProxyPresetIds, presetId],
+        );
+      });
+      return;
+    }
     final pattern = sanitizeAppProxyPattern(candidate.pattern);
     if (pattern == null) {
       return;
@@ -157,31 +345,6 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         appProxyCustomEntries: [...state.appProxyCustomEntries, nextEntry],
       );
     });
-  }
-
-  void _removeCustomEntry(String id) {
-    ref.read(networkSettingProvider.notifier).update((state) {
-      return state.copyWith(
-        appProxyCustomEntries: [
-          for (final entry in state.appProxyCustomEntries)
-            if (entry.id != id) entry,
-        ],
-      );
-    });
-  }
-
-  Future<void> _openCandidatePicker() async {
-    final platform = _platform;
-    if (platform == null) {
-      return;
-    }
-    await BaseNavigator.push<void>(
-      context,
-      _AppProxyPickerPage(
-        platform: platform,
-        discoverDesktopCandidates: widget.discoverDesktopCandidates,
-      ),
-    );
   }
 
   Future<void> _pickLocalExecutable() async {
@@ -209,7 +372,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     }
     final candidate = candidateFromPickedPath(pickedPath, platform);
     if (candidate != null) {
-      _upsertCustomCandidate(candidate);
+      _addCandidate(candidate);
     }
   }
 
@@ -251,7 +414,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         .replaceAll('*/', '')
         .replaceAll('/*', '')
         .replaceAll('*', '');
-    _upsertCustomCandidate(
+    _addCandidate(
       AppProxyCandidate(
         label: label.isEmpty ? sanitized : label,
         subtitle: sanitized,
@@ -260,6 +423,127 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         source: AppProxyCandidateSource.installed,
       ),
     );
+  }
+
+  List<_AppListEntry> _buildEntries({
+    required NetworkProps network,
+    required AppProxyPlatform? platform,
+  }) {
+    if (platform == null) {
+      return const [];
+    }
+    final entries = <_AppListEntry>[];
+    final seenPresetIds = <String>{};
+    final seenCustomKeys = <String>{};
+    final customByKey = {
+      for (final entry in network.appProxyCustomEntries)
+        '${entry.matchType.action},${entry.pattern.toLowerCase()}': entry,
+    };
+
+    for (final candidate in _discovered) {
+      final presetId = matchPresetIdForCandidate(candidate, platform);
+      if (presetId != null) {
+        if (!seenPresetIds.add(presetId)) {
+          continue;
+        }
+        entries.add(
+          _AppListEntry(
+            label: candidate.label,
+            pattern: candidate.pattern,
+            matchType: candidate.matchType,
+            selected: network.appProxyPresetIds.contains(presetId),
+            presetId: presetId,
+            iconPath: candidate.iconPath,
+            packageName: candidate.packageName,
+          ),
+        );
+        continue;
+      }
+      final key = candidate.specKey;
+      if (!seenCustomKeys.add(key)) {
+        continue;
+      }
+      final custom = customByKey[key];
+      entries.add(
+        _AppListEntry(
+          label: candidate.label,
+          pattern: candidate.pattern,
+          matchType: candidate.matchType,
+          selected: custom != null,
+          customEntryId: custom?.id,
+          iconPath: candidate.iconPath,
+          packageName: candidate.packageName,
+        ),
+      );
+    }
+
+    for (final custom in network.appProxyCustomEntries) {
+      final key = '${custom.matchType.action},${custom.pattern.toLowerCase()}';
+      if (!seenCustomKeys.add(key)) {
+        continue;
+      }
+      entries.add(
+        _AppListEntry(
+          label: custom.label,
+          pattern: custom.pattern,
+          matchType: custom.matchType,
+          selected: true,
+          customEntryId: custom.id,
+          packageName: platform == AppProxyPlatform.android
+              ? custom.pattern
+              : null,
+        ),
+      );
+    }
+
+    // Keep AI presets reachable when the host scan returns nothing or for
+    // CLI/not-yet-detected presets that the user already has enabled.
+    for (final preset in appProxyPresetsForPlatform(platform)) {
+      if (seenPresetIds.contains(preset.id)) {
+        continue;
+      }
+      final enabled = network.appProxyPresetIds.contains(preset.id);
+      if (_discovered.isNotEmpty && !enabled && preset.id != 'ai_cli') {
+        continue;
+      }
+      final firstMatcher = preset.matchersFor(platform).first;
+      entries.add(
+        _AppListEntry(
+          label: preset.name,
+          pattern: firstMatcher.pattern,
+          matchType: firstMatcher.type,
+          selected: enabled,
+          presetId: preset.id,
+          packageName: platform == AppProxyPlatform.android
+              ? firstMatcher.pattern
+              : null,
+        ),
+      );
+    }
+
+    bool isPinned(_AppListEntry item) {
+      if (item.presetId != null &&
+          _pinnedSelectedKeys.contains('preset:${item.presetId}')) {
+        return true;
+      }
+      final key = '${item.matchType.action},${item.pattern.toLowerCase()}';
+      return _pinnedSelectedKeys.contains(key);
+    }
+
+    entries.sort((a, b) {
+      final aPinned = isPinned(a) ? 0 : 1;
+      final bPinned = isPinned(b) ? 0 : 1;
+      if (aPinned != bPinned) {
+        return aPinned.compareTo(bPinned);
+      }
+      final aPreset = a.presetId != null ? 0 : 1;
+      final bPreset = b.presetId != null ? 0 : 1;
+      if (aPreset != bPreset) {
+        return aPreset.compareTo(bPreset);
+      }
+      return a.label.toLowerCase().compareTo(b.label.toLowerCase());
+    });
+    return entries;
   }
 
   @override
@@ -282,312 +566,209 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
           accessControl: accessControl,
           forcedSpecs: forcedSpecs,
         );
-    final presets = appProxyPresetsForPlatform(platform);
-    final gutter = TjSpace.pageGutter(context);
-
-    return BaseScaffold(
-      title: l10n.appProxyTitle,
-      body: ListView(
-        padding: EdgeInsets.only(
-          top: context.sectionsTopPadding,
-          bottom: context.bottomInset + TjSpace.xxl,
-        ),
-        children: [
-          if (showDesktopTunWarning) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter),
-              child: TjNotice(
-                level: TjNoticeLevel.warn,
-                title: l10n.appProxyTunInactiveBanner,
-                actionLabel: l10n.appProxyTunEnableAction,
-                onAction: _confirmAndEnableTun,
-              ),
-            ),
-            const SizedBox(height: TjSpace.md),
-          ],
-          if (showAndroidConflict) ...[
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: gutter),
-              child: TjNotice(
-                level: TjNoticeLevel.warn,
-                title: l10n.appProxyAndroidAccessConflict,
-              ),
-            ),
-            const SizedBox(height: TjSpace.md),
-          ],
-          TjSection(
-            first: !showDesktopTunWarning && !showAndroidConflict,
-            children: [
-              TjRow.toggle(
-                leading: const GlyphIcon(AppGlyphs.appsList),
-                title: l10n.appProxyEnableLabel,
-                subtitle: l10n.appProxyEnableDesc,
-                subtitleMaxLines: 4,
-                value: network.appProxyEnabled,
-                onChanged: _handleMasterToggle,
-              ),
-            ],
-          ),
-          TjSection(
-            title: l10n.appProxyCustomSection,
-            children: [
-              for (final entry in network.appProxyCustomEntries)
-                TjRow(
-                  leading: const GlyphIcon(AppGlyphs.appsList),
-                  title: entry.label,
-                  subtitle: entry.pattern,
-                  trailing: IconButton(
-                    tooltip: l10n.delete,
-                    onPressed: () => _removeCustomEntry(entry.id),
-                    icon: const GlyphIcon(AppGlyphs.delete, size: 18),
-                  ),
-                ),
-              TjRow.nav(
-                leading: const GlyphIcon(AppGlyphs.add),
-                title: platform == AppProxyPlatform.android
-                    ? l10n.appProxyAddFromAndroid
-                    : l10n.appProxyAddRecentOrRunning,
-                onTap: _openCandidatePicker,
-              ),
-              if (_isDesktop)
-                TjRow.nav(
-                  leading: const GlyphIcon(AppGlyphs.importFile),
-                  title: l10n.appProxyAddFromFile,
-                  onTap: _pickLocalExecutable,
-                ),
-              TjRow.nav(
-                leading: const GlyphIcon(AppGlyphs.edit),
-                title: l10n.appProxyAddManual,
-                onTap: _openManualEntryDialog,
-              ),
-            ],
-          ),
-          if (presets.isNotEmpty)
-            TjSection(
-              title: l10n.appProxyPresetsSection,
-              children: [
-                for (final preset in presets)
-                  TjRow.check(
-                    title: preset.name,
-                    subtitle: preset
-                        .matchersFor(platform!)
-                        .map((matcher) => matcher.pattern)
-                        .join(' · '),
-                    selected: network.appProxyPresetIds.contains(preset.id),
-                    onTap: () => _togglePreset(preset.id),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AppProxyPickerPage extends ConsumerStatefulWidget {
-  const _AppProxyPickerPage({
-    required this.platform,
-    this.discoverDesktopCandidates,
-  });
-
-  final AppProxyPlatform platform;
-  final Future<List<AppProxyCandidate>> Function(AppProxyPlatform platform)?
-  discoverDesktopCandidates;
-
-  @override
-  ConsumerState<_AppProxyPickerPage> createState() =>
-      _AppProxyPickerPageState();
-}
-
-class _AppProxyPickerPageState extends ConsumerState<_AppProxyPickerPage> {
-  bool _loading = true;
-  bool _androidPermissionGranted = true;
-  String _query = '';
-  List<AppProxyCandidate> _candidates = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_loadCandidates());
-  }
-
-  Future<void> _loadCandidates() async {
-    final requestCandidates = candidatesFromRequests(
-      ref.read(requestsProvider).list,
-      platform: widget.platform,
-    );
-    var discovered = const <AppProxyCandidate>[];
-    var permissionGranted = true;
-    if (widget.platform == AppProxyPlatform.android) {
-      final action = ref.read(systemActionProvider.notifier);
-      if (ref.read(packagesProvider).isEmpty) {
-        await action.getPackages();
-      }
-      permissionGranted = await action.isInstalledAppsPermissionGranted();
-      final packages = ref.read(packagesProvider);
-      discovered = [
-        for (final pkg in packages.whereVisible(
-          isFilterSystemApp: true,
-          isFilterNonInternetApp: true,
-        ))
-          AppProxyCandidate(
-            label: pkg.label,
-            subtitle: pkg.packageName,
-            pattern: pkg.packageName,
-            matchType: AppProxyMatchType.processName,
-            source: AppProxyCandidateSource.installed,
-          ),
-      ];
-    } else {
-      final loader =
-          widget.discoverDesktopCandidates ?? discoverDesktopAppProxyCandidates;
-      discovered = await loader(widget.platform);
-    }
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _androidPermissionGranted = permissionGranted;
-      _candidates = deduplicateAppProxyCandidates([
-        ...requestCandidates,
-        ...discovered,
-      ]);
-      _loading = false;
-    });
-  }
-
-  Future<void> _grantAndroidInstalledAppsPermission() async {
-    final l10n = context.appLocalizations;
-    final granted = await ref
-        .read(systemActionProvider.notifier)
-        .requestInstalledAppsPermission();
-    if (!mounted) {
-      return;
-    }
-    if (!granted) {
-      final openSettings = await dialogs.showMessage(
-        context: context,
-        message: TextSpan(text: l10n.installedAppsPermissionDeniedMessage),
-        confirmText: l10n.settings,
-      );
-      if (openSettings == true) {
-        await app?.openAppSettings();
-      }
-      return;
-    }
-    setState(() => _loading = true);
-    await _loadCandidates();
-  }
-
-  void _toggleCandidate(AppProxyCandidate candidate) {
-    final pattern = sanitizeAppProxyPattern(candidate.pattern);
-    if (pattern == null) {
-      return;
-    }
-    ref.read(networkSettingProvider.notifier).update((state) {
-      final existingIndex = state.appProxyCustomEntries.indexWhere(
-        (entry) =>
-            entry.matchType == candidate.matchType &&
-            entry.pattern.toLowerCase() == pattern.toLowerCase(),
-      );
-      if (existingIndex >= 0) {
-        final next = [...state.appProxyCustomEntries]..removeAt(existingIndex);
-        return state.copyWith(appProxyCustomEntries: next);
-      }
-      final nextEntry = AppProxyCustomEntry(
-        id: '${candidate.matchType.name}:${pattern.toLowerCase()}',
-        label: candidate.label,
-        pattern: pattern,
-        matchType: candidate.matchType,
-      );
-      return state.copyWith(
-        appProxyCustomEntries: [...state.appProxyCustomEntries, nextEntry],
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final customEntries = ref.watch(
-      networkSettingProvider.select((state) => state.appProxyCustomEntries),
-    );
-    final selectedKeys = {
-      for (final entry in customEntries)
-        '${entry.matchType.action},${entry.pattern.toLowerCase()}',
-    };
+    final allEntries = _buildEntries(network: network, platform: platform);
     final needle = _query.trim().toLowerCase();
     final filtered = needle.isEmpty
-        ? _candidates
+        ? allEntries
         : [
-            for (final item in _candidates)
+            for (final item in allEntries)
               if (item.label.toLowerCase().contains(needle) ||
                   item.pattern.toLowerCase().contains(needle))
                 item,
           ];
-
-    String sourceTag(AppProxyCandidateSource source) => switch (source) {
-      AppProxyCandidateSource.recent => l10n.appProxySourceRecent,
-      AppProxyCandidateSource.installed => l10n.appProxySourceInstalled,
-      AppProxyCandidateSource.running => l10n.appProxySourceRunning,
-    };
+    final needsAndroidPermission =
+        platform == AppProxyPlatform.android &&
+        !_androidPermissionGranted &&
+        _discovered.isEmpty;
 
     return Scaffold(
-      title: widget.platform == AppProxyPlatform.android
-          ? l10n.appProxyAddFromAndroid
-          : l10n.appProxyAddRecentOrRunning,
-      isLoading: _loading,
+      title: l10n.appProxyTitle,
+      isLoading: _loading && _discovered.isEmpty,
       searchState: AppBarSearchState(
         onSearch: (query) => setState(() => _query = query),
       ),
-      body:
-          widget.platform == AppProxyPlatform.android &&
-              !_androidPermissionGranted &&
-              filtered.isEmpty
-          ? NullStatus(
-              illustration: NullStatusIllustration.permission,
-              label: l10n.installedAppsPermissionRequired,
-              description: l10n.installedAppsPermissionDesc,
-              action: TonalButton(
-                size: TonalButtonSize.bar,
-                glyph: AppGlyphs.lockOpen,
-                label: l10n.authorize,
-                onPressed: _grantAndroidInstalledAppsPermission,
-              ),
-            )
-          : filtered.isEmpty
-          ? NullStatus(
-              illustration: NullStatusIllustration.apps,
-              label: _loading
-                  ? l10n.appProxyLoadingApps
-                  : l10n.appProxyNoCandidates,
-            )
-          : ListView(
-              padding: EdgeInsets.only(
-                top: context.sectionsTopPadding,
-                bottom: TjSpace.xxl,
-              ),
-              children: [
-                Builder(
-                  builder: (bodyContext) => Padding(
-                    padding: EdgeInsets.only(bottom: bodyContext.bottomInset),
-                    child: TjSection(
-                      first: true,
-                      children: [
-                        for (final item in filtered)
-                          TjRow.check(
-                            title: item.label,
-                            subtitle:
-                                '${sourceTag(item.source)} · ${item.pattern}',
-                            selected: selectedKeys.contains(item.specKey),
-                            onTap: () => _toggleCandidate(item),
-                          ),
-                      ],
-                    ),
+      menuItems: [
+        PopupMenuItem(
+          glyph: AppGlyphs.refresh,
+          label: l10n.systemServiceRefresh,
+          onPressed: _refreshApps,
+        ),
+        if (_isDesktop)
+          PopupMenuItem(
+            glyph: AppGlyphs.importFile,
+            label: l10n.appProxyAddFromFile,
+            onPressed: _pickLocalExecutable,
+          ),
+        PopupMenuItem(
+          glyph: AppGlyphs.edit,
+          label: l10n.appProxyAddManual,
+          onPressed: _openManualEntryDialog,
+        ),
+      ],
+      body: Builder(
+        builder: (bodyContext) {
+          final gutter = TjSpace.pageGutter(bodyContext);
+          return ListView(
+            padding: EdgeInsets.only(
+              top: bodyContext.sectionsTopPadding,
+              bottom: bodyContext.bottomInset + TjSpace.xxl,
+            ),
+            children: [
+              if (showDesktopTunWarning) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: gutter),
+                  child: TjNotice(
+                    level: TjNoticeLevel.warn,
+                    title: l10n.appProxyTunInactiveBanner,
+                    actionLabel: l10n.appProxyTunEnableAction,
+                    onAction: _confirmAndEnableTun,
                   ),
                 ),
+                const SizedBox(height: TjSpace.md),
               ],
-            ),
+              if (showAndroidConflict) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: gutter),
+                  child: TjNotice(
+                    level: TjNoticeLevel.warn,
+                    title: l10n.appProxyAndroidAccessConflict,
+                  ),
+                ),
+                const SizedBox(height: TjSpace.md),
+              ],
+              TjSection(
+                first: !showDesktopTunWarning && !showAndroidConflict,
+                children: [
+                  TjRow.toggle(
+                    leading: const GlyphIcon(AppGlyphs.sparkle),
+                    title: l10n.appProxyEnableLabel,
+                    subtitle: l10n.appProxyEnableDesc,
+                    subtitleMaxLines: 4,
+                    value: network.appProxyEnabled,
+                    onChanged: _handleMasterToggle,
+                  ),
+                ],
+              ),
+              if (needsAndroidPermission)
+                Padding(
+                  padding: const EdgeInsets.only(top: TjSpace.xl),
+                  child: NullStatus(
+                    illustration: NullStatusIllustration.permission,
+                    label: l10n.installedAppsPermissionRequired,
+                    description: l10n.installedAppsPermissionDesc,
+                    action: TonalButton(
+                      size: TonalButtonSize.bar,
+                      glyph: AppGlyphs.lockOpen,
+                      label: l10n.authorize,
+                      onPressed: _grantAndroidInstalledAppsPermission,
+                    ),
+                  ),
+                )
+              else if (filtered.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: TjSpace.xl),
+                  child: NullStatus(
+                    illustration: NullStatusIllustration.apps,
+                    label: _loading
+                        ? l10n.appProxyLoadingApps
+                        : l10n.appProxyNoCandidates,
+                  ),
+                )
+              else
+                TjSection(
+                  title: l10n.appProxyAppsSection,
+                  children: [
+                    for (final item in filtered)
+                      TjRow.check(
+                        leading: _AppProxyIcon(
+                          label: item.label,
+                          seed: item.packageName ?? item.pattern,
+                          iconPath: item.iconPath,
+                          packageName: item.packageName,
+                        ),
+                        title: item.label,
+                        selected: item.selected,
+                        onTap: () => _toggleEntry(item),
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
+}
+
+class _AppProxyIcon extends StatelessWidget {
+  const _AppProxyIcon({
+    required this.label,
+    required this.seed,
+    this.iconPath,
+    this.packageName,
+  });
+
+  final String label;
+  final String seed;
+  final String? iconPath;
+  final String? packageName;
+
+  @override
+  Widget build(BuildContext context) {
+    if (packageName != null && packageName!.isNotEmpty) {
+      return BusinessPackageIcon(
+        packageName: packageName!,
+        label: label,
+        size: 36,
+      );
+    }
+    final initial = label.isEmpty
+        ? '?'
+        : String.fromCharCode(label.runes.first).toUpperCase();
+    final hash = _iconSeedHash(seed);
+    final color = BusinessPalette
+        .connectionAppColors[hash % BusinessPalette.connectionAppColors.length];
+    final path = iconPath;
+    return SizedBox.square(
+      dimension: 36,
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.all(10),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(
+              color: color,
+              child: Center(
+                child: Text(
+                  initial,
+                  style: AppTextStyle.body
+                      .of(context, emphasized: true)
+                      .copyWith(color: BusinessPalette.onBlue),
+                ),
+              ),
+            ),
+            if (path != null && path.isNotEmpty)
+              Image(
+                image: ResizeImage(
+                  FileImage(File(path)),
+                  width: 72,
+                  height: 72,
+                ),
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+int _iconSeedHash(String value) {
+  var hash = 0x811c9dc5;
+  for (final rune in value.runes) {
+    hash = ((hash ^ rune) * 0x01000193) & 0xffffffff;
+  }
+  return hash;
 }

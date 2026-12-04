@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "最近联网",
   "appProxySourceInstalled": "已安装",
   "appProxySourceRunning": "运行中",
-  "appProxyPatternLabel": "进程名或路径规则"
+  "appProxyPatternLabel": "进程名或路径规则",
+  "appProxyAppsSection": "应用列表"
 }

@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "Red reciente",
   "appProxySourceInstalled": "Instalada",
   "appProxySourceRunning": "En ejecución",
-  "appProxyPatternLabel": "Patrón de proceso o ruta"
+  "appProxyPatternLabel": "Patrón de proceso o ruta",
+  "appProxyAppsSection": "Aplicaciones"
 }

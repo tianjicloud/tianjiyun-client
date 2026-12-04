@@ -1970,5 +1970,6 @@
   "appProxySourceRecent": "Recent network",
   "appProxySourceInstalled": "Installed",
   "appProxySourceRunning": "Running",
-  "appProxyPatternLabel": "Process or path pattern"
+  "appProxyPatternLabel": "Process or path pattern",
+  "appProxyAppsSection": "Apps"
 }

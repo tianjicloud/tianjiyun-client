@@ -534,6 +534,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyAndroidAccessConflict": MessageLookupByLibrary.simpleMessage(
       "Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.",
     ),
+    "appProxyAppsSection": MessageLookupByLibrary.simpleMessage("Apps"),
     "appProxyCustomEmpty": MessageLookupByLibrary.simpleMessage(
       "No custom apps added yet.",
     ),

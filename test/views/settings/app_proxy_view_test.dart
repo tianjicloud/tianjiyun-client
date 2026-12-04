@@ -45,7 +45,8 @@ Future<ProviderContainer> _pumpAppProxyView(
         child: BusinessTheme(
           child: AppProxyView(
             platformOverride: platform,
-            discoverDesktopCandidates: discoverDesktopCandidates,
+            discoverDesktopCandidates:
+                discoverDesktopCandidates ?? (_) async => const [],
           ),
         ),
       ),
@@ -106,41 +107,52 @@ void main() {
     expect(find.text(l.appProxyTunEnableAction), findsOneWidget);
   });
 
-  testWidgets(
-    'desktop picker adds candidate and reflects it in custom section',
-    (tester) async {
-      final container = await _pumpAppProxyView(
-        tester,
-        platform: AppProxyPlatform.macos,
-        tunEnabled: true,
-        discoverDesktopCandidates: (_) async => const [
-          AppProxyCandidate(
-            label: 'Trae',
-            subtitle: 'Trae.app',
-            pattern: '*/Trae.app/*',
-            matchType: AppProxyMatchType.processPathWildcard,
-            source: AppProxyCandidateSource.installed,
-          ),
-        ],
-      );
-      final l = currentAppLocalizations;
+  testWidgets('desktop shows discovered apps directly and toggles selection', (
+    tester,
+  ) async {
+    final container = await _pumpAppProxyView(
+      tester,
+      platform: AppProxyPlatform.macos,
+      tunEnabled: true,
+      discoverDesktopCandidates: (_) async => const [
+        AppProxyCandidate(
+          label: 'Cursor',
+          subtitle: 'Cursor.app',
+          pattern: '*/Cursor.app/*',
+          matchType: AppProxyMatchType.processPathWildcard,
+          source: AppProxyCandidateSource.installed,
+        ),
+        AppProxyCandidate(
+          label: 'Trae',
+          subtitle: 'Trae.app',
+          pattern: '*/Trae.app/*',
+          matchType: AppProxyMatchType.processPathWildcard,
+          source: AppProxyCandidateSource.installed,
+        ),
+      ],
+    );
 
-      await tester.tap(find.text(l.appProxyAddRecentOrRunning));
-      await tester.pumpAndSettle();
+    expect(find.text('Cursor'), findsOneWidget);
+    expect(find.text('Trae'), findsOneWidget);
 
-      expect(find.text('Trae'), findsOneWidget);
-      await tester.tap(find.text('Trae'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Trae'));
+    await tester.pumpAndSettle();
 
-      expect(
-        container
-            .read(networkSettingProvider)
-            .appProxyCustomEntries
-            .map((e) => e.pattern),
-        ['*/Trae.app/*'],
-      );
-    },
-  );
+    expect(
+      container
+          .read(networkSettingProvider)
+          .appProxyCustomEntries
+          .map((e) => e.pattern),
+      ['*/Trae.app/*'],
+    );
+
+    await tester.tap(find.text('Cursor'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(networkSettingProvider).appProxyPresetIds,
+      isNot(contains('cursor')),
+    );
+  });
 
   testWidgets(
     'android enables directly and warns on per-app VPN exclusion conflict',
