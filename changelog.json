@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.38",
+      "tag": "v0.9.38",
+      "date": "2026-12-04",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "d84db10",
+              "scope": "proxy",
+              "text": "Show native app names and icons in app proxy picker"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.37",
       "tag": "v0.9.37",
       "date": "2026-12-03",

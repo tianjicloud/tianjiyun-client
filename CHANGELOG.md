@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.38 (2026-12-04)
+
+**Features**
+
+- **proxy** Show native app names and icons in app proxy picker (d84db10)
+
 ## v0.9.37 (2026-12-03)
 
 **Features**
