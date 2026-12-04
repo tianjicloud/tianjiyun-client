@@ -297,11 +297,22 @@ jobs:
           cd dist
           sha256sum ./* > SHA256SUMS
 
+      - name: Check public release token
+        env:
+          PUBLIC_RELEASE_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$PUBLIC_RELEASE_TOKEN" ]; then
+            echo "::error::secret PUBLIC_RELEASE_TOKEN is not set"
+            exit 1
+          fi
+
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          repository: tianjicloud/tianjiyun-releases
+          token: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('preview-{0}', github.run_id) || github.ref_name }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: main
           name: ${{ github.event_name == 'workflow_dispatch' && format('天机云预览版 {0}', github.run_number) || github.ref_name }}
           prerelease: ${{ github.event_name == 'workflow_dispatch' }}
           make_latest: ${{ github.event_name == 'workflow_dispatch' && 'false' || 'legacy' }}
