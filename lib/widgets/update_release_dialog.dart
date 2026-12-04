@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-class UpdateReleaseDialog extends StatelessWidget {
+class UpdateReleaseDialog extends ConsumerWidget {
   const UpdateReleaseDialog({
     super.key,
     required this.tag,
@@ -32,13 +37,34 @@ class UpdateReleaseDialog extends StatelessWidget {
     return 'v$current → v$target';
   }
 
+  String _progressText(UpdateDownloading download) {
+    final received = download.received.traffic.show;
+    if (download.total <= 0) return received;
+    final percent = download.received * 100 ~/ download.total;
+    return '$percent% · $received / ${download.total.traffic.show}';
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final scheme = context.colorScheme;
+    final download = ref.watch(updateDownloadStateProvider);
+    final action = ref.read(commonActionProvider.notifier);
+    final isDownloading = download is UpdateDownloading;
+    final isReady = download is UpdateReady;
     final version = parseReleaseChangelog(body);
     final groups = version?.visibleGroups ?? const <ChangelogGroup>[];
     final bullets = groups.isEmpty ? parseReleaseBody(body) : const <String>[];
+    final readyAccent = BusinessPalette.okForegroundFor(scheme.brightness);
+    final headerIcon = isReady
+        ? AppGlyphs.checkCircle
+        : AppGlyphs.cloudDownload;
+    final headerColor = isReady ? readyAccent : scheme.primary;
+    final headerTitle = isReady
+        ? l10n.updateReady
+        : isDownloading
+        ? l10n.downloadingUpdate
+        : l10n.discoverNewVersion;
 
     final content = Center(
       child: Padding(
@@ -62,13 +88,13 @@ class UpdateReleaseDialog extends StatelessWidget {
                   Row(
                     children: [
                       IconTheme(
-                        data: IconThemeData(size: 20, color: scheme.primary),
-                        child: const GlyphIcon(AppGlyphs.cloudDownload),
+                        data: IconThemeData(size: 20, color: headerColor),
+                        child: GlyphIcon(headerIcon),
                       ),
                       const SizedBox(width: TjSpace.sm),
                       Expanded(
                         child: Text(
-                          l10n.discoverNewVersion,
+                          headerTitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TjText.title2(context),
@@ -93,12 +119,43 @@ class UpdateReleaseDialog extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: TjChip(
                       label: _versionLabel(),
-                      tone: TjChipTone.brand,
+                      tone: isReady ? TjChipTone.ok : TjChipTone.brand,
                       tabular: true,
                     ),
                   ),
                   const SizedBox(height: TjSpace.md),
-                  if (groups.isNotEmpty)
+                  if (isDownloading) ...[
+                    ClipRSuperellipse(
+                      borderRadius: AppRadius.full,
+                      child: SizedBox(
+                        height: 6,
+                        child: ColoredBox(
+                          color: SurfaceLevel.inset.colorOf(scheme),
+                          child: download.total > 0
+                              ? FractionallySizedBox(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  widthFactor:
+                                      (download.received / download.total)
+                                          .clamp(0.0, 1.0),
+                                  child: ColoredBox(color: scheme.primary),
+                                )
+                              : const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: TjSpace.sm),
+                    Text(
+                      _progressText(download),
+                      style: TjText.number(TjText.footnote(context)),
+                    ),
+                  ] else if (isReady)
+                    Text(
+                      system.isWindows
+                          ? '${l10n.updateReadyTip}\n${l10n.updateRestartTip}'
+                          : l10n.updateReadyTip,
+                      style: TjText.body(context),
+                    )
+                  else if (groups.isNotEmpty)
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 320),
                       child: SingleChildScrollView(
@@ -122,22 +179,62 @@ class UpdateReleaseDialog extends StatelessWidget {
                   Row(
                     spacing: TjSpace.xs,
                     children: [
-                      Expanded(
-                        child: TjButton.secondary(
-                          label: noLongerRemind
-                              ? l10n.noLongerRemind
-                              : l10n.later,
-                          onPressed: () => Navigator.of(context).pop(false),
+                      if (isDownloading) ...[
+                        Expanded(
+                          child: TjButton.secondary(
+                            label: l10n.cancel,
+                            onPressed: () {
+                              action.cancelUpdateDownload();
+                              Navigator.of(context).pop();
+                            },
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: TjButton.primary(
-                          label: selfUpdateSuffix == null
-                              ? l10n.goDownload
-                              : l10n.update,
-                          onPressed: () => Navigator.of(context).pop(true),
+                        Expanded(
+                          child: TjButton.primary(
+                            label: l10n.close,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
                         ),
-                      ),
+                      ] else if (isReady) ...[
+                        Expanded(
+                          child: TjButton.secondary(
+                            label: l10n.later,
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                        Expanded(
+                          child: TjButton.primary(
+                            label: l10n.immediateUpdate,
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                              unawaited(action.installUpdate());
+                            },
+                          ),
+                        ),
+                      ] else ...[
+                        Expanded(
+                          child: TjButton.secondary(
+                            label: noLongerRemind
+                                ? l10n.noLongerRemind
+                                : l10n.later,
+                            onPressed: () => Navigator.of(context).pop(false),
+                          ),
+                        ),
+                        Expanded(
+                          child: TjButton.primary(
+                            label: selfUpdateSuffix == null
+                                ? l10n.goDownload
+                                : l10n.update,
+                            onPressed: () {
+                              if (selfUpdateSuffix == null) {
+                                Navigator.of(context).pop(true);
+                              } else {
+                                action.startUpdateDownload(tag);
+                              }
+                            },
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],

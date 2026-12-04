@@ -1012,10 +1012,15 @@ void main() {
         if (!about) {
           await tester.tap(
             find.descendant(
-              of: find.byType(UpdateStatusSlot),
+              of: find.byType(UpdateStatusButton),
               matching: find.text('Update ready'),
             ),
           );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.tap(find.text('Update now'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
           expect(updateAction.installs, 1);
         }
         download.value = null;

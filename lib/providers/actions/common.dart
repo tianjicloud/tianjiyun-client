@@ -118,12 +118,8 @@ class CommonAction extends _$CommonAction {
         body: data['body'] as String?,
         noLongerRemind: !isUser,
       );
-      if (res == true) {
-        if (suffix == null) {
-          _openReleasePage();
-        } else {
-          unawaited(_downloadUpdate(tag, releaseAssetName(tag, suffix)));
-        }
+      if (res == true && suffix == null) {
+        _openReleasePage();
       } else if (!isUser && res == false) {
         ref
             .read(appSettingProvider.notifier)
@@ -161,13 +157,21 @@ class CommonAction extends _$CommonAction {
     await _downloadUpdate(tag, releaseAssetName(tag, suffix));
   }
 
+  void startUpdateDownload(String tag) {
+    final suffix = selfUpdateSuffix;
+    if (suffix == null) {
+      _openReleasePage();
+      return;
+    }
+    unawaited(_downloadUpdate(tag, releaseAssetName(tag, suffix)));
+  }
+
   Future<void> _downloadUpdate(String tag, String name) async {
     final download = ref.read(updateDownloadStateProvider.notifier);
     if (download.value != null) return;
     final cancelToken = CancelToken();
     _updateCancelToken = cancelToken;
     download.value = UpdateDownloading(tag);
-    dialogs.showBanner(currentAppLocalizations.updateDownloadStarted);
     try {
       final directory = await appPath.updateDirPath;
       await clearUpdateDownloads();

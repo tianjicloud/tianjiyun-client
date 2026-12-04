@@ -270,28 +270,11 @@ class _UpdateStatusCard extends ConsumerWidget {
 class UpdateStatusButton extends ConsumerWidget {
   const UpdateStatusButton({super.key});
 
-  Future<void> _handlePressed(UpdateDownload download, WidgetRef ref) async {
-    final appLocalizations = currentAppLocalizations;
-    final action = ref.read(commonActionProvider.notifier);
-    final res = await dialogs.showMessage(
-      title: download is UpdateReady
-          ? appLocalizations.updateReady
-          : appLocalizations.downloadingUpdate,
-      message: TextSpan(
-        text: download is UpdateReady
-            ? _readyTip(appLocalizations)
-            : appLocalizations.stopUpdateDownloadTip,
-      ),
-      confirmText: download is UpdateReady ? appLocalizations.update : null,
-      destructive: download is UpdateDownloading,
-    );
-    if (res != true) return;
-    switch (download) {
-      case UpdateReady():
-        await action.installUpdate();
-      case UpdateDownloading():
-        action.cancelUpdateDownload();
-    }
+  Future<void> _handlePressed(
+    BuildContext context,
+    UpdateDownload download,
+  ) async {
+    await dialogs.showUpdateReleaseModal(tag: download.tag, context: context);
   }
 
   @override
@@ -340,7 +323,7 @@ class UpdateStatusButton extends ConsumerWidget {
                 shape: AppShape.full,
                 fill: fill,
                 overlay: PressRegion.hoverOverlay,
-                onTap: () => unawaited(_handlePressed(download, ref)),
+                onTap: () => unawaited(_handlePressed(context, download)),
                 child: SizedBox(
                   height: 32,
                   child: Padding(

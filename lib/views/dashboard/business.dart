@@ -250,7 +250,6 @@ class _BusinessBody extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    UpdateStatusSlot(gap: gap),
                   ],
                 ),
               ),
