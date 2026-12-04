@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
@@ -270,7 +271,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         enabled: hasProfile,
         running: isStart,
         suspended: suspended,
-        connecting: MacOSStyle.of(context) && macConnecting,
+        connecting: MacOSStyle.of(context) ? macConnecting : null,
         pulseEnabled: density.isDesktop,
         flat: !density.isDesktop,
         ringColor: exitAbnormal ? null : ringColor,
@@ -353,16 +354,15 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
               ),
             )
           : SizedBox(
-              height: 152,
+              height: 156 * DashboardDensityScope.scaleOf(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     spacing: 14,
                     children: [
-                      toggle,
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -376,7 +376,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                               centered: false,
                             ),
                             SizedBox(
-                              height: 82,
+                              height:
+                                  54 * DashboardDensityScope.scaleOf(context),
                               child: LayoutBuilder(
                                 builder: (context, constraints) => FittedBox(
                                   fit: BoxFit.scaleDown,
@@ -398,19 +399,34 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                                 ],
                                               ),
                                       child: isStart
-                                          ? _MobileConnectedSummary(
-                                              key: const ValueKey('connected'),
-                                              info: ipInfo,
-                                              failed: failed,
-                                              loading: loading,
-                                              active: active,
-                                              quality: quality,
-                                              line: line,
-                                              onRefresh: () =>
-                                                  _refresh(ipInfo?.ip),
-                                              metricsHidden:
-                                                  showBusinessSelection,
-                                              compactHorizontal: true,
+                                          ? Column(
+                                              key: const ValueKey(
+                                                'connected-header',
+                                              ),
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              spacing: 4,
+                                              children: [
+                                                _BusinessIp(
+                                                  info: active ? ipInfo : null,
+                                                  failed: failed,
+                                                  loading: loading,
+                                                  size: 20,
+                                                  centered: false,
+                                                  active: active,
+                                                  onRefresh: () =>
+                                                      _refresh(ipInfo?.ip),
+                                                ),
+                                                _BusinessChips(
+                                                  info: active ? ipInfo : null,
+                                                  quality: active
+                                                      ? quality
+                                                      : null,
+                                                  loading: active && loading,
+                                                  large: false,
+                                                ),
+                                              ],
                                             )
                                           : const _BusinessIdlePrompt(
                                               key: ValueKey('idle'),
@@ -424,7 +440,28 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                           ],
                         ),
                       ),
+                      toggle,
                     ],
+                  ),
+                  SizedBox(
+                    height: 56 * DashboardDensityScope.scaleOf(context),
+                    child: AnimatedSwitcher(
+                      duration: context.motionDuration(
+                        const Duration(milliseconds: 200),
+                      ),
+                      child: showBusinessSelection
+                          ? const ClipRect(
+                              key: ValueKey('selection-notice'),
+                              child: SingleChildScrollView(
+                                child: SelectionNotice(),
+                              ),
+                            )
+                          : _MobileMetricsBar(
+                              key: const ValueKey('mobile-metrics'),
+                              delay: isStart ? delay : null,
+                              active: active,
+                            ),
+                    ),
                   ),
                 ],
               ),
@@ -1133,101 +1170,46 @@ class _BusinessHeroDetails extends ConsumerWidget {
   }
 }
 
-class _MobileConnectedSummary extends ConsumerWidget {
-  const _MobileConnectedSummary({
+class _MobileMetricsBar extends ConsumerWidget {
+  const _MobileMetricsBar({
     super.key,
-    required this.info,
-    required this.failed,
-    required this.loading,
+    required this.delay,
     required this.active,
-    required this.quality,
-    required this.line,
-    required this.onRefresh,
-    this.metricsHidden = false,
-    this.compactHorizontal = false,
   });
 
-  final IpInfo? info;
-  final bool failed;
-  final bool loading;
+  final int? delay;
   final bool active;
-  final IpQuality? quality;
-  final DashboardLine? line;
-  final VoidCallback onRefresh;
-  final bool metricsHidden;
-  final bool compactHorizontal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final info = this.info;
-    final delay = line?.delay;
     final speed = ref.watch(
       trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: compactHorizontal ? 6 : 8,
+    return Row(
+      spacing: 8,
       children: [
-        _BusinessIp(
-          info: active ? info : null,
-          failed: failed,
-          loading: loading,
-          size: compactHorizontal ? 20 : 26,
-          centered: !compactHorizontal,
-          active: active,
-          onRefresh: onRefresh,
+        Expanded(
+          child: _MobileMetric(
+            label: context.appLocalizations.delay,
+            value: delay == null ? null : '$delay ms',
+            color: businessDelayColor(context.colorScheme, delay),
+            active: active,
+          ),
         ),
-        _BusinessChips(
-          info: active ? info : null,
-          quality: active ? quality : null,
-          loading: active && loading,
-          large: !compactHorizontal,
+        Expanded(
+          child: _MobileMetric(
+            label: context.appLocalizations.download,
+            value: '${speed.down.traffic.value} ${speed.down.traffic.unit}',
+            suffix: '/s',
+            active: active,
+          ),
         ),
-        IgnorePointer(
-          ignoring: metricsHidden,
-          child: ExcludeSemantics(
-            excluding: metricsHidden,
-            child: ExcludeFocus(
-              excluding: metricsHidden,
-              child: AnimatedOpacity(
-                opacity: metricsHidden ? 0 : 1,
-                duration: context.motionDuration(
-                  const Duration(milliseconds: 200),
-                ),
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: _MobileMetric(
-                        label: context.appLocalizations.delay,
-                        value: delay == null ? null : '$delay ms',
-                        color: businessDelayColor(context.colorScheme, delay),
-                        active: active,
-                      ),
-                    ),
-                    Expanded(
-                      child: _MobileMetric(
-                        label: context.appLocalizations.download,
-                        value:
-                            '${speed.down.traffic.value} ${speed.down.traffic.unit}',
-                        suffix: '/s',
-                        active: active,
-                      ),
-                    ),
-                    Expanded(
-                      child: _MobileMetric(
-                        label: context.appLocalizations.upload,
-                        value:
-                            '${speed.up.traffic.value} ${speed.up.traffic.unit}',
-                        suffix: '/s',
-                        active: active,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        Expanded(
+          child: _MobileMetric(
+            label: context.appLocalizations.upload,
+            value: '${speed.up.traffic.value} ${speed.up.traffic.unit}',
+            suffix: '/s',
+            active: active,
           ),
         ),
       ],
@@ -2069,6 +2051,8 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   var _hovered = false;
   var _pressed = false;
   var _focused = false;
+  var _pendingToggle = false;
+  Timer? _pendingTimer;
   var oldConnecting = false;
 
   /// The M3 state layer, painted inside the shape: the card's decoration
@@ -2122,6 +2106,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   void didUpdateWidget(_StartToggle oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.running != widget.running) {
+      _clearPending();
       if (context.disableAnimations) {
         _controller.value = widget.running ? 1 : 0;
       } else {
@@ -2135,6 +2120,12 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     }
   }
 
+  void _clearPending() {
+    _pendingTimer?.cancel();
+    _pendingTimer = null;
+    _pendingToggle = false;
+  }
+
   void _pulseOnSettle(AnimationStatus status) {
     if (status != AnimationStatus.completed &&
         status != AnimationStatus.dismissed) {
@@ -2146,6 +2137,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
 
   @override
   void dispose() {
+    _clearPending();
     _controller.removeStatusListener(_pulseOnSettle);
     _progress.dispose();
     _controller.dispose();
@@ -2156,6 +2148,15 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   void _toggle() {
     _pulseController.stop();
     _pulseController.value = 0;
+    if (widget.flat && !_pendingToggle) {
+      setState(() => _pendingToggle = true);
+      _pendingTimer?.cancel();
+      _pendingTimer = Timer(const Duration(seconds: 6), () {
+        if (mounted && _pendingToggle) {
+          setState(() => _pendingToggle = false);
+        }
+      });
+    }
     ref.read(commonActionProvider.notifier).toggleRunning();
   }
 
@@ -2204,13 +2205,22 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           ? widget.idleLabel!
           : tooltip;
       if (widget.flat) {
+        final busy = connecting || _pendingToggle;
         final activeFill = widget.abnormal
             ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
             : widget.ringColor ?? color;
-        final fill = widget.running
+        final fill = !enabled
+            ? SurfaceLevel.inset.colorOf(colorScheme)
+            : busy
+            ? colorScheme.primary.withValues(alpha: 0.16)
+            : widget.running
             ? activeFill
             : SurfaceLevel.inset.colorOf(colorScheme);
-        final iconColor = widget.running
+        final iconColor = !enabled
+            ? colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
+            : busy
+            ? colorScheme.primary
+            : widget.running
             ? colorScheme.onPrimary
             : colorScheme.primary;
         return Tooltip(
@@ -2220,7 +2230,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
             enabled: enabled,
             label: label,
             child: PressRegion(
-              onTap: enabled ? _toggle : null,
+              onTap: enabled && !busy ? _toggle : null,
               shape: AppShape.circle,
               fill: fill,
               overlay: PressRegion.pressOverlay,
@@ -2228,11 +2238,15 @@ class _StartToggleState extends ConsumerState<_StartToggle>
               child: SizedBox.square(
                 dimension: size,
                 child: Center(
-                  child: GlyphIcon(
-                    widget.suspended ? AppGlyphs.wifiOff : AppGlyphs.power,
-                    size: size * 0.42,
-                    color: iconColor,
-                  ),
+                  child: busy
+                      ? ActivityIndicator(size: size * 0.36, color: iconColor)
+                      : GlyphIcon(
+                          widget.suspended
+                              ? AppGlyphs.wifiOff
+                              : AppGlyphs.power,
+                          size: size * 0.42,
+                          color: iconColor,
+                        ),
                 ),
               ),
             ),

@@ -217,42 +217,6 @@ class _BusinessBody extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const RemoteNoticeBanner(),
-              AnimatedSize(
-                alignment: Alignment.topCenter,
-                duration: context.motionDuration(commonDuration),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: warningKind == null ? 0 : gap,
-                  children: [
-                    if (warningKind != null && !MacOSStyle.of(context))
-                      BusinessExitWarningBanner(
-                        kind: warningKind,
-                        onRetry: () => ref
-                            .read(outboundIpProbeProvider.notifier)
-                            .refresh(const [routedOutbound]),
-                        onAuthorize: () async {
-                          try {
-                            await ref
-                                .read(setupActionProvider.notifier)
-                                .applyProfile(force: true);
-                          } catch (error) {
-                            dialogs.showBanner(
-                              error.toString(),
-                              level: BannerLevel.error,
-                            );
-                          }
-                        },
-                        onDiagnostics: () => Navigator.of(context).push(
-                          MacOSPagedSheetRoute(
-                            macOS: MacOSStyle.of(context),
-                            reducedMotion: context.disableAnimations,
-                            builder: (_) => const DiagnosticsView(),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
@@ -286,6 +250,32 @@ class _BusinessBody extends ConsumerWidget {
                           )
                   else
                     const RepaintBoundary(child: CurrentOutboundCard()),
+                  if (warningKind != null && !MacOSStyle.of(context))
+                    BusinessExitWarningBanner(
+                      kind: warningKind,
+                      onRetry: () => ref
+                          .read(outboundIpProbeProvider.notifier)
+                          .refresh(const [routedOutbound]),
+                      onAuthorize: () async {
+                        try {
+                          await ref
+                              .read(setupActionProvider.notifier)
+                              .applyProfile(force: true);
+                        } catch (error) {
+                          dialogs.showBanner(
+                            error.toString(),
+                            level: BannerLevel.error,
+                          );
+                        }
+                      },
+                      onDiagnostics: () => Navigator.of(context).push(
+                        MacOSPagedSheetRoute(
+                          macOS: MacOSStyle.of(context),
+                          reducedMotion: context.disableAnimations,
+                          builder: (_) => const DiagnosticsView(),
+                        ),
+                      ),
+                    ),
                   if (ref.watch(scenePolicyProvider).available)
                     density.isDesktop
                         ? SizedBox(
