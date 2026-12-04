@@ -15,7 +15,7 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const networkSelfCheckSettle = Duration(seconds: 3);
+const networkSelfCheckSettle = Duration(seconds: 5);
 const networkSelfCheckDebounce = Duration(minutes: 1);
 const networkSelfCheckResumeThreshold = Duration(minutes: 2);
 
@@ -142,6 +142,11 @@ class NetworkSelfCheck {
       if (autoGroup != null) {
         await _ref.read(networkSelfCheckGroupTestProvider)(autoGroup);
       } else {
+        final retry = await _ref.read(networkSelfCheckLineTestProvider)(
+          line.proxy,
+          line.testUrl,
+        );
+        if (retry == null || retry >= 0) return;
         _ref.read(networkSelfCheckNoticeProvider)(line.node);
       }
     } catch (error) {

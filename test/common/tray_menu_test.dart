@@ -330,7 +330,7 @@ void main() {
       contains(currentAppLocalizations.trayDisconnect),
       reason: 'the menu bar can stop a running connection',
     );
-    expect(labels, contains(currentAppLocalizations.scene));
+    expect(labels, isNot(contains(currentAppLocalizations.scene)));
     expect(labels, contains(currentAppLocalizations.outboundMode));
     expect(labels, contains(currentAppLocalizations.diagnosticsTitle));
     expect(labels, contains(currentAppLocalizations.trayPreferences));
@@ -338,40 +338,60 @@ void main() {
     expect(labels.last, currentAppLocalizations.exit);
   });
 
-  test('says why the macOS scene switch is off', () async {
-    const profile = Profile(
-      id: 1,
-      type: ProfileType.url,
-      label: 'Tianji',
-      url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
-      autoUpdateDuration: Duration(days: 1),
-    );
-    for (final (policy, reason) in [
-      (
-        const ScenePolicy(
-          available: true,
-          current: SceneKind.daily,
-          suspended: true,
-        ),
-        currentAppLocalizations.sceneSuspended,
-      ),
-      (
-        const ScenePolicy(available: false, current: null, suspended: false),
-        currentAppLocalizations.sceneUnavailable,
-      ),
-    ]) {
+  test(
+    'hides unavailable macOS scene switch and explains suspended state',
+    () async {
+      const profile = Profile(
+        id: 1,
+        type: ProfileType.url,
+        label: 'Tianji',
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+        autoUpdateDuration: Duration(days: 1),
+      );
       container.dispose();
       container = ProviderContainer(
         overrides: [
           currentProfileProvider.overrideWithValue(profile),
-          scenePolicyProvider.overrideWithValue(policy),
+          scenePolicyProvider.overrideWithValue(
+            const ScenePolicy(
+              available: true,
+              current: SceneKind.daily,
+              suspended: true,
+            ),
+          ),
         ],
       );
       await update(_trayState(isStart: true));
+      expect(_labels(showCall()), contains(currentAppLocalizations.scene));
+      expect(
+        _labels(showCall()),
+        contains(currentAppLocalizations.sceneSuspended),
+      );
 
-      expect(_labels(showCall()), contains(reason));
-    }
-  });
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          currentProfileProvider.overrideWithValue(profile),
+          scenePolicyProvider.overrideWithValue(
+            const ScenePolicy(
+              available: false,
+              current: null,
+              suspended: false,
+            ),
+          ),
+        ],
+      );
+      await update(_trayState(isStart: true));
+      expect(
+        _labels(showCall()),
+        isNot(contains(currentAppLocalizations.scene)),
+      );
+      expect(
+        _labels(showCall()),
+        isNot(contains(currentAppLocalizations.sceneUnavailable)),
+      );
+    },
+  );
 
   test('adds TUN and system proxy toggles once the core is running', () async {
     await update(_trayState(isStart: true));

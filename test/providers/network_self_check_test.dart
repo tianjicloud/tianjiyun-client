@@ -101,12 +101,12 @@ void main() {
 
   NetworkSelfCheck check() => container.read(networkSelfCheckProvider);
 
-  testWidgets('runs the check three seconds after a network change', (
+  testWidgets('runs the check five seconds after a network change', (
     tester,
   ) async {
     container.read(groupsProvider.notifier).value = _automaticGroups();
     check().onNetworkChanged([ConnectivityResult.wifi]);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 4));
     expect(lineTests, 0);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
@@ -122,7 +122,7 @@ void main() {
     delayValue = 120;
     container.read(groupsProvider.notifier).value = _automaticGroups();
     check().onNetworkChanged([ConnectivityResult.wifi]);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 1);
     expect(exitChecks, 1);
@@ -133,26 +133,28 @@ void main() {
   testWidgets('debounces repeated checks within a minute', (tester) async {
     container.read(groupsProvider.notifier).value = _automaticGroups();
     check().onNetworkChanged([ConnectivityResult.wifi]);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 1);
     check().onNetworkChanged([ConnectivityResult.mobile]);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 1);
     now = now.add(const Duration(minutes: 1, seconds: 1));
     check().onNetworkChanged([ConnectivityResult.wifi]);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 2);
   });
 
-  testWidgets('a manual line only warns instead of switching', (tester) async {
+  testWidgets('a manual line retries once and only warns if still failing', (
+    tester,
+  ) async {
     container.read(groupsProvider.notifier).value = _manualGroups();
     check().onNetworkChanged([ConnectivityResult.wifi]);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
-    expect(lineTests, 1);
+    expect(lineTests, 2);
     expect(exitChecks, 1);
     expect(groupTests, isEmpty);
     expect(notices, ['香港 01']);
@@ -165,7 +167,7 @@ void main() {
     check().onPaused();
     now = now.add(const Duration(minutes: 3));
     check().onResumed();
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 1);
   });
@@ -175,7 +177,7 @@ void main() {
     check().onPaused();
     now = now.add(const Duration(seconds: 30));
     check().onResumed();
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pump();
     expect(lineTests, 0);
   });

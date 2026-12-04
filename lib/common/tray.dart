@@ -346,40 +346,34 @@ class AppTray implements TrayPort {
     menu.add(const TrayMenuSeparator());
     if (isMacOS) {
       final policy = read(scenePolicyProvider);
-      final profileId = read(currentProfileProvider)?.id;
-      final sceneState = read(sceneActionProvider);
-      final sceneApplying =
-          sceneState.applying && sceneState.matches(profileId);
-      menu.add(
-        TrayMenuSegmented(
-          label: l10n.scene,
-          options: [
-            for (final scene in SceneKind.values)
-              TrayMenuSegmentOption(
-                id: scene.name,
-                label: switch (scene) {
-                  SceneKind.daily => l10n.sceneDaily,
-                  SceneKind.ai => l10n.sceneAi,
-                  SceneKind.watch => l10n.sceneWatch,
-                },
-                selected: policy.current == scene,
-                enabled:
-                    policy.available && !sceneApplying && !policy.suspended,
-                onSelected: () =>
-                    read(sceneActionProvider.notifier).select(scene),
-              ),
-          ],
-        ),
-      );
-      if (policy.suspended || !policy.available) {
+      if (policy.available) {
+        final profileId = read(currentProfileProvider)?.id;
+        final sceneState = read(sceneActionProvider);
+        final sceneApplying =
+            sceneState.applying && sceneState.matches(profileId);
         menu.add(
-          TrayMenuAction(
-            label: policy.suspended
-                ? l10n.sceneSuspended
-                : l10n.sceneUnavailable,
-            enabled: false,
+          TrayMenuSegmented(
+            label: l10n.scene,
+            options: [
+              for (final scene in SceneKind.values)
+                TrayMenuSegmentOption(
+                  id: scene.name,
+                  label: switch (scene) {
+                    SceneKind.daily => l10n.sceneDaily,
+                    SceneKind.ai => l10n.sceneAi,
+                    SceneKind.watch => l10n.sceneWatch,
+                  },
+                  selected: policy.current == scene,
+                  enabled: !sceneApplying && !policy.suspended,
+                  onSelected: () =>
+                      read(sceneActionProvider.notifier).select(scene),
+                ),
+            ],
           ),
         );
+        if (policy.suspended) {
+          menu.add(TrayMenuAction(label: l10n.sceneSuspended, enabled: false));
+        }
       }
       menu.add(
         TrayMenuSegmented(

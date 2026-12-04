@@ -920,7 +920,7 @@ void main() {
             expect(find.byType(OutboundModeInline), findsNothing);
             expect(find.byType(OutboundModeCard), findsNothing);
             expect(find.byType(MobileUsageCard), findsOneWidget);
-            expect(find.byType(BusinessAIStatusCard), findsOneWidget);
+            expect(find.byType(BusinessAIStatusCard), findsNothing);
           } else {
             expect(find.byType(OutboundModeInline), findsOneWidget);
             expect(find.byType(TrafficSavingsCard), findsOneWidget);

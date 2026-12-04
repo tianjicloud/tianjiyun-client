@@ -394,44 +394,34 @@ class _BusinessBody extends ConsumerWidget {
                           context,
                         ).copyWith(color: DashboardColors.of(context).warn),
                       ),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cards = hasMobileMetrics
-                            ? const [
-                                RepaintBoundary(
-                                  child: _CardMinHeight(
-                                    minHeight: 110,
-                                    child: MobileUsageCard(),
-                                  ),
-                                ),
-                                RepaintBoundary(child: BusinessAIStatusCard()),
-                              ]
-                            : [
-                                const RepaintBoundary(
-                                  child: TrafficSavingsCard(),
-                                ),
-                                RepaintBoundary(
-                                  child: ProfilesCard(
-                                    title: context
-                                        .appLocalizations
-                                        .subscriptionInfo,
-                                  ),
-                                ),
-                              ];
-                        if (constraints.maxWidth / scale < 350) {
-                          return Column(
+                    if (hasMobileMetrics)
+                      const RepaintBoundary(child: MobileUsageCard())
+                    else
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cards = [
+                            const RepaintBoundary(child: TrafficSavingsCard()),
+                            RepaintBoundary(
+                              child: ProfilesCard(
+                                title:
+                                    context.appLocalizations.subscriptionInfo,
+                              ),
+                            ),
+                          ];
+                          if (constraints.maxWidth / scale < 350) {
+                            return Column(
+                              spacing: gap,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: cards,
+                            );
+                          }
+                          return _EqualHeightRow(
                             spacing: gap,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            flexes: const [1, 1],
                             children: cards,
                           );
-                        }
-                        return _EqualHeightRow(
-                          spacing: gap,
-                          flexes: const [1, 1],
-                          children: cards,
-                        );
-                      },
-                    ),
+                        },
+                      ),
                   ],
                   if (!isDefaultLayout) ...[
                     if (density.isDesktop)
