@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.41 (2026-12-04)
+
+Internal improvements only.
+
 ## v0.9.40 (2026-12-04)
 
 Internal improvements only.
