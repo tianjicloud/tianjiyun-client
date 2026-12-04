@@ -344,7 +344,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                           margin: EdgeInsets.symmetric(
                             horizontal: MacOSStyle.of(context) ? 14 : 24,
                           ),
-                          color: const Color(0xFFE5E9EE),
+                          color: colorScheme.outlineVariant,
                         ),
                         _HeroSpeeds(active: active, vertical: true),
                       ],

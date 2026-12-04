@@ -75,7 +75,13 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: BusinessTheme(child: ToolsView())),
+        child: const TestApp(
+          child: BannerHost(
+            stacked: false,
+            topInset: 0,
+            child: BusinessTheme(child: ToolsView()),
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -83,16 +89,18 @@ void main() {
     await tester.pumpAndSettle();
     final bannerSlot = find.byKey(const ValueKey('tun-unauthorized-slot'));
     expect(bannerSlot, findsOneWidget);
-    final before = tester.getRect(bannerSlot).height;
+    expect(tester.getRect(bannerSlot).height, 0);
     container.read(patchClashConfigProvider.notifier).state =
         const PatchClashConfig(tun: Tun(enable: true));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 350));
     expect(bannerSlot, findsOneWidget);
-    final middle = tester.getRect(bannerSlot).height;
-    await tester.pumpAndSettle();
-    expect(middle, greaterThan(before));
-    expect(middle, lessThan(tester.getRect(bannerSlot).height));
+    expect(tester.getRect(bannerSlot).height, 0);
+    expect(
+      find.text(currentAppLocalizations.businessExitMismatch),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
   });
 

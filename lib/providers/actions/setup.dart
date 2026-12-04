@@ -265,7 +265,7 @@ class SetupAction extends _$SetupAction {
       var applied = false;
       try {
         applied = await applyProfile(
-          force: !request.resume,
+          force: !request.resume && globalState.lastConfigMd5 == null,
           preloadInvoke: () => _startCoreRunning(request),
         );
       } catch (_) {

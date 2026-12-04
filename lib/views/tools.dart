@@ -30,7 +30,6 @@ import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/tun.dart';
-import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/views/settings/app_proxy_view.dart';
@@ -1602,38 +1601,18 @@ class _TunSettingsView extends ConsumerWidget {
             ],
           ),
         ),
-        AnimatedSize(
+        _TunUnauthorizedToast(
           key: const ValueKey('tun-unauthorized-slot'),
-          alignment: Alignment.topCenter,
-          duration: context.motionDuration(commonDuration),
-          child: isUnauthorized
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: BusinessExitWarningBanner(
-                    kind: BusinessExitWarningKind.tunUnauthorized,
-                    onRetry: () {},
-                    onAuthorize: () async {
-                      try {
-                        await ref
-                            .read(setupActionProvider.notifier)
-                            .applyProfile(force: true);
-                      } catch (error) {
-                        dialogs.showBanner(
-                          error.toString(),
-                          level: BannerLevel.error,
-                        );
-                      }
-                    },
-                    onDiagnostics: () => Navigator.of(context).push(
-                      MacOSPagedSheetRoute(
-                        macOS: MacOSStyle.of(context),
-                        reducedMotion: context.disableAnimations,
-                        builder: (_) => const DiagnosticsView(),
-                      ),
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(),
+          active: isUnauthorized,
+          onAuthorize: () async {
+            try {
+              await ref
+                  .read(setupActionProvider.notifier)
+                  .applyProfile(force: true);
+            } catch (error) {
+              dialogs.showBanner(error.toString(), level: BannerLevel.error);
+            }
+          },
         ),
         TjSection(
           first: true,
@@ -2017,4 +1996,62 @@ class _DeveloperItem extends StatelessWidget {
       widget: const DeveloperView(),
     );
   }
+}
+
+class _TunUnauthorizedToast extends StatefulWidget {
+  const _TunUnauthorizedToast({
+    super.key,
+    required this.active,
+    required this.onAuthorize,
+  });
+
+  final bool active;
+  final VoidCallback onAuthorize;
+
+  @override
+  State<_TunUnauthorizedToast> createState() => _TunUnauthorizedToastState();
+}
+
+class _TunUnauthorizedToastState extends State<_TunUnauthorizedToast> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeShow(widget.active);
+  }
+
+  @override
+  void didUpdateWidget(_TunUnauthorizedToast oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) {
+      _maybeShow(widget.active);
+    }
+  }
+
+  void _maybeShow(bool active) {
+    if (!active) {
+      _shown = false;
+      return;
+    }
+    if (_shown) return;
+    _shown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.active) return;
+      final text = context.appLocalizations.businessExitMismatch;
+      final host = BannerHost.maybeOf(context);
+      if (host != null) {
+        host.show(text, level: BannerLevel.warning, onTap: widget.onAuthorize);
+      } else {
+        dialogs.showBanner(
+          text,
+          level: BannerLevel.warning,
+          onTap: widget.onAuthorize,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

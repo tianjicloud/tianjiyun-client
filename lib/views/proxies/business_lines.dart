@@ -225,7 +225,6 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
   }) {
     final l10n = context.appLocalizations;
     final residential = selected.name == tianjiResidentialRootName;
-    final showNotice = ref.watch(isStartProvider);
     final maxColumns = desktop ? 3 : 2;
     final autoColumns = MediaQuery.sizeOf(context).width >= 1100 ? 2 : 1;
     final savedColumns = ref.watch(
@@ -274,7 +273,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
               SliverToBoxAdapter(
                 child: TjSectionHeader(
                   title: _cleanGroupName(selected.name),
-                  top: showNotice ? TjSpace.sm : TjSpace.xl,
+                  top: TjSpace.md,
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -680,69 +679,52 @@ class _GroupPanel extends StatelessWidget {
   }
 }
 
-class _NoticeBar extends ConsumerWidget {
+class _NoticeBar extends ConsumerStatefulWidget {
   const _NoticeBar({required this.groupName});
 
   final String groupName;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final running = ref.watch(isStartProvider);
-    if (!running) return const SizedBox.shrink();
-    final verdict = ref.watch(selectionCheckProvider);
-    final l10n = context.appLocalizations;
-    final child = switch (verdict) {
-      SelectionVerdict.consistent => TjNotice(
-        key: const ValueKey('notice-consistent'),
-        compact: true,
-        level: TjNoticeLevel.info,
-        title: _verifiedTitle(context, ref),
-      ),
-      SelectionVerdict.confirming ||
-      SelectionVerdict.egressPending ||
-      SelectionVerdict.unknownPending => TjNotice(
-        key: const ValueKey('notice-pending'),
-        compact: true,
-        level: TjNoticeLevel.info,
-        title: l10n.selectionConfirming,
-      ),
-      _ => TjNotice(
-        key: const ValueKey('notice-warn'),
-        compact: true,
-        level: TjNoticeLevel.warn,
-        title: _verdictSummary(verdict, context),
-        actionLabel: l10n.businessRecheck,
-        onAction: () =>
-            ref.read(outboundIpProbeProvider.notifier).recheck(routedOutbound),
-      ),
-    };
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        TjSpace.pageGutter(context),
-        TjSpace.xs,
-        TjSpace.pageGutter(context),
-        0,
-      ),
-      child: TjNoticeSlot(
-        height: context.isMobileView ? 52 : 44,
-        alignment: Alignment.topLeft,
-        child: child,
-      ),
-    );
-  }
+  ConsumerState<_NoticeBar> createState() => _NoticeBarState();
 }
 
-String _verifiedTitle(BuildContext context, WidgetRef ref) {
-  final l10n = context.appLocalizations;
-  final completedAt = ref.watch(
-    outboundIpProbeProvider.select(
-      (state) => state.entryOf(routedOutbound).completedAt,
-    ),
-  );
-  if (completedAt == null) return l10n.businessExitVerifiedShort;
-  final time =
-      '${completedAt.hour.toString().padLeft(2, '0')}:${completedAt.minute.toString().padLeft(2, '0')}';
-  return '${l10n.businessExitVerifiedShort} · $time';
+class _NoticeBarState extends ConsumerState<_NoticeBar> {
+  SelectionVerdict? _lastShown;
+
+  void _maybeShow(bool running, SelectionVerdict verdict) {
+    final abnormal =
+        running &&
+        verdict != SelectionVerdict.consistent &&
+        verdict != SelectionVerdict.confirming &&
+        verdict != SelectionVerdict.egressPending &&
+        verdict != SelectionVerdict.unknownPending;
+    if (!abnormal) {
+      _lastShown = null;
+      return;
+    }
+    if (verdict == _lastShown) return;
+    _lastShown = verdict;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final text = _verdictSummary(verdict, context);
+      void onTap() =>
+          ref.read(outboundIpProbeProvider.notifier).recheck(routedOutbound);
+      final host = BannerHost.maybeOf(context);
+      if (host != null) {
+        host.show(text, level: BannerLevel.warning, onTap: onTap);
+      } else {
+        dialogs.showBanner(text, level: BannerLevel.warning, onTap: onTap);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final running = ref.watch(isStartProvider);
+    final verdict = ref.watch(selectionCheckProvider);
+    _maybeShow(running, verdict);
+    return const SizedBox.shrink();
+  }
 }
 
 class _ResidentialSection extends ConsumerWidget {

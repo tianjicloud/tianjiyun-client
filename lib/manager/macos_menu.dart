@@ -124,9 +124,7 @@ class MacOSMenuBar extends ConsumerWidget {
         label: strings.connection,
         menus: [
           _item(running ? strings.menuDisconnect : strings.menuConnect, () {
-            ref
-                .read(setupActionProvider.notifier)
-                .setRunning(!running, initialize: true);
+            ref.read(commonActionProvider.notifier).toggleRunning();
           }, key: LogicalKeyboardKey.keyK),
           _item(
             strings.menuRecheckExit,
