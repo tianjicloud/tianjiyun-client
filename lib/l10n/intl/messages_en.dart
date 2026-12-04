@@ -897,6 +897,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Could not finish switching lines. Retry.",
     ),
+    "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage(
+      "Reorder groups",
+    ),
+    "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
+      "Drag handles to customize the order of top group tabs.",
+    ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "Your chosen line is checked automatically.",
     ),

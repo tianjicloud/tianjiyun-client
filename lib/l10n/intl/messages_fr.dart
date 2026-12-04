@@ -955,6 +955,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Le changement de ligne a échoué. Réessayez.",
     ),
+    "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage(
+      "Réorganiser les groupes",
+    ),
+    "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
+      "Faites glisser les poignées pour personnaliser l\'ordre des onglets de groupe.",
+    ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "La ligne choisie est vérifiée automatiquement.",
     ),

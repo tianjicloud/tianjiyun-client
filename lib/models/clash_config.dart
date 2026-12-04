@@ -2174,7 +2174,7 @@ abstract class PatchClashConfig with _$PatchClashConfig {
     @Default(15) @JsonKey(name: 'keep-alive-idle') int keepAliveIdle,
     @Default(false) @JsonKey(name: 'disable-keep-alive') bool disableKeepAlive,
     @Default(0) @JsonKey(name: 'routing-mark') int routingMark,
-    @Default(true) @JsonKey(name: 'unified-delay') bool unifiedDelay,
+    @Default(false) @JsonKey(name: 'unified-delay') bool unifiedDelay,
     @Default(true) @JsonKey(name: 'tcp-concurrent') bool tcpConcurrent,
     @Default(defaultTun) @JsonKey(fromJson: Tun.safeFormJson) Tun tun,
     @Default(defaultDns) @JsonKey(fromJson: Dns.safeDnsFromJson) Dns dns,

@@ -16024,6 +16024,26 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Reorder groups`
+  String get businessLineGroupOrder {
+    return Intl.message(
+      'Reorder groups',
+      name: 'businessLineGroupOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drag handles to customize the order of top group tabs.`
+  String get businessLineGroupOrderHint {
+    return Intl.message(
+      'Drag handles to customize the order of top group tabs.',
+      name: 'businessLineGroupOrderHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

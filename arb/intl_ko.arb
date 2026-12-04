@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "설치됨",
   "appProxySourceRunning": "실행 중",
   "appProxyPatternLabel": "프로세스 또는 경로 패턴",
-  "appProxyAppsSection": "앱 목록"
+  "appProxyAppsSection": "앱 목록",
+  "businessLineGroupOrder": "그룹 순서 변경",
+  "businessLineGroupOrderHint": "손잡이를 드래그하여 상단 그룹 탭 순서를 변경할 수 있습니다."
 }

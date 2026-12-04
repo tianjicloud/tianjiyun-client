@@ -79,7 +79,7 @@ class TjSheet extends StatelessWidget {
           mainAxisSize: expandDesktop ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (mobile) const SheetDragHandle(),
+            if (mobile) const Center(child: SheetDragHandle()),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 TjSpace.lg,

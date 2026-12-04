@@ -106,8 +106,12 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final query = ref.watch(queryProvider(QueryTag.proxies));
+    final groupOrder = ref.watch(
+      appSettingProvider.select((state) => state.businessLineGroupOrder),
+    );
     final allGroups = _businessGroups(
       ref.watch(visibleGroupsStateProvider).value,
+      groupOrder,
     );
     final filtered = ref.watch(filterGroupsStateProvider(query)).value;
     final currentName = ref.watch(
@@ -254,7 +258,11 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             key: ValueKey('business-lines:${selected.name}'),
             slivers: [
               if (residential)
-                const SliverToBoxAdapter(child: _ResidentialSection()),
+                SliverToBoxAdapter(
+                  child: _ResidentialSection(
+                    defaultExit: proxies.firstOrNull?.name,
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: TjSectionHeader(
                   title: _cleanGroupName(selected.name),
@@ -267,7 +275,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                         child: const _SortButton(),
                       ),
                       const SizedBox(width: TjSpace.xxs),
-                      const _MoreButton(),
+                      _MoreButton(groups: groups),
                     ],
                   ),
                 ),
@@ -300,7 +308,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
   }
 }
 
-List<Group> _businessGroups(List<Group> groups) {
+List<Group> _businessGroups(List<Group> groups, List<String> customOrder) {
   final lineGroups = [
     for (final group in groups)
       if ((group.type == GroupType.Selector ||
@@ -311,15 +319,24 @@ List<Group> _businessGroups(List<Group> groups) {
   final index = lineGroups.indexWhere(
     (group) => group.name == tianjiResidentialRootName,
   );
-  if (index < 0) return lineGroups;
-  final residential = lineGroups.removeAt(index);
-  var after = lineGroups.length - 1;
-  for (var i = 0; i < lineGroups.length; i++) {
-    final name = lineGroups[i].name.toLowerCase();
-    if (name.contains('ai')) after = i;
+  if (index >= 0) {
+    final residential = lineGroups.removeAt(index);
+    var after = lineGroups.length - 1;
+    for (var i = 0; i < lineGroups.length; i++) {
+      final name = lineGroups[i].name.toLowerCase();
+      if (name.contains('ai')) after = i;
+    }
+    lineGroups.insert((after + 1).clamp(0, lineGroups.length), residential);
   }
-  lineGroups.insert((after + 1).clamp(0, lineGroups.length), residential);
-  return lineGroups;
+  if (customOrder.isEmpty) return lineGroups;
+  final byName = {for (final group in lineGroups) group.name: group};
+  final ordered = <Group>[];
+  for (final name in customOrder) {
+    final group = byName.remove(name);
+    if (group != null) ordered.add(group);
+  }
+  ordered.addAll(byName.values);
+  return ordered;
 }
 
 class _DelayTestButton extends ConsumerWidget {
@@ -373,26 +390,167 @@ class _SortButton extends ConsumerWidget {
 }
 
 class _MoreButton extends StatelessWidget {
-  const _MoreButton();
+  const _MoreButton({required this.groups});
+
+  final List<Group> groups;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
     return PopupAnchor(
       targetBuilder: (open) => IconButton(
-        tooltip: context.appLocalizations.more,
+        tooltip: l10n.more,
         onPressed: open,
         icon: const GlyphIcon(AppGlyphs.more),
       ),
       popupBuilder: (_) => PopupMenu(
         items: [
+          if (groups.length > 1)
+            PopupMenuItem(
+              glyph: AppGlyphs.sort,
+              label: l10n.businessLineGroupOrder,
+              onPressed: () => unawaited(_showGroupOrderSheet(context)),
+            ),
           PopupMenuItem(
             glyph: AppGlyphs.resources,
-            label: context.appLocalizations.businessProvidersTitle,
+            label: l10n.businessProvidersTitle,
             onPressed: () =>
                 BaseNavigator.push<void>(context, const ClashProvidersView()),
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _showGroupOrderSheet(BuildContext context) {
+  final l10n = context.appLocalizations;
+  return showTjSheet<void>(
+    context,
+    title: l10n.businessLineGroupOrder,
+    secondary: Consumer(
+      builder: (_, ref, _) {
+        final hasCustom = ref.watch(
+          appSettingProvider.select(
+            (state) => state.businessLineGroupOrder.isNotEmpty,
+          ),
+        );
+        return TjButton.secondary(
+          label: l10n.reset,
+          onPressed: hasCustom
+              ? () => ref
+                    .read(appSettingProvider.notifier)
+                    .update(
+                      (state) => state.copyWith(businessLineGroupOrder: []),
+                    )
+              : null,
+        );
+      },
+    ),
+    primary: Builder(
+      builder: (sheetContext) => TjButton.primary(
+        label: l10n.done,
+        onPressed: () => Navigator.of(sheetContext).pop(),
+      ),
+    ),
+    child: const _GroupOrderSheetBody(),
+  );
+}
+
+class _GroupOrderSheetBody extends ConsumerWidget {
+  const _GroupOrderSheetBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final order = ref.watch(
+      appSettingProvider.select((state) => state.businessLineGroupOrder),
+    );
+    final groups = _businessGroups(
+      ref.watch(visibleGroupsStateProvider).value,
+      order,
+    );
+    void reorder(int oldIndex, int newIndex) {
+      final names = [for (final group in groups) group.name];
+      final moved = names.removeAt(oldIndex);
+      names.insert(newIndex, moved);
+      ref
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(businessLineGroupOrder: names));
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: TjSpace.sm),
+          child: Text(
+            l10n.businessLineGroupOrderHint,
+            style: TjText.footnote(context),
+          ),
+        ),
+        CustomScrollView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          slivers: [
+            SliverPrismReorderableList(
+              itemCount: groups.length,
+              onReorderItem: reorder,
+              proxyDecorator: (child, index, animation) =>
+                  commonProxyDecorator(child, index, animation),
+              itemBuilder: (context, index) {
+                final group = groups[index];
+                return Padding(
+                  key: ValueKey('group-order:${group.name}'),
+                  padding: const EdgeInsets.only(bottom: TjSpace.xs),
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: SurfaceLevel.card.colorOf(colorScheme),
+                      shape: TjRadius.cardShape,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        12,
+                        12,
+                        12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _cleanGroupName(group.name),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TjText.bodyStrong(context),
+                            ),
+                          ),
+                          const SizedBox(width: TjSpace.xs),
+                          Text(
+                            '${group.all.length}',
+                            style: TjText.footnote(context),
+                          ),
+                          const SizedBox(width: TjSpace.sm),
+                          ReorderableDragStartListener(
+                            index: index,
+                            child: GlyphIcon(
+                              AppGlyphs.dragHandle,
+                              size: 16,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -501,12 +659,14 @@ String _verifiedTitle(BuildContext context, WidgetRef ref) {
 }
 
 class _ResidentialSection extends ConsumerWidget {
-  const _ResidentialSection();
+  const _ResidentialSection({this.defaultExit});
+
+  final String? defaultExit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final policy = ref.watch(residentialPolicyProvider);
-    final followExit = policy.configurationExit;
+    final followExit = policy.configurationExit ?? defaultExit;
     return TjSection(
       first: true,
       title: context.appLocalizations.businessResidentialModeTitle,

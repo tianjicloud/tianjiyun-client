@@ -38,7 +38,7 @@ class AutoSwitchTracker {
 
   void prime(List<Group> groups) {
     for (final group in groups) {
-      if (!group.type.isComputedSelected) continue;
+      if (!group.type.isComputedSelected || group.hidden == true) continue;
       final name = group.realNow;
       if (name.isNotEmpty) _previousPicks[group.name] = name;
     }
@@ -56,7 +56,7 @@ class AutoSwitchTracker {
     final picks = profile!.overrides.manualSelections;
     final events = <AutoSwitchEvent>[];
     for (final group in groups) {
-      if (!group.type.isComputedSelected) continue;
+      if (!group.type.isComputedSelected || group.hidden == true) continue;
       final current = group.realNow;
       if (current.isEmpty) continue;
       final previous = _previousPicks[group.name];

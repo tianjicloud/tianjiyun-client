@@ -325,6 +325,58 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets(
+    'follow-selected residential row picks the first line when unset',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const exit = 'Tokyo home';
+      const residential = Group(
+        name: tianjiResidentialRootName,
+        type: GroupType.Selector,
+        hidden: false,
+        all: [Proxy(name: exit, type: 'ss')],
+      );
+      final profile = _profile(group: tianjiResidentialRootName);
+      _RecordingResidentialAction.selects = 0;
+      final container = _container(
+        profile,
+        const [residential],
+        extra: [
+          residentialPolicyProvider.overrideWithValue(
+            const ResidentialPolicy(
+              profileId: 1,
+              fingerprint: 'fingerprint',
+              configuredExit: null,
+              selectedExit: null,
+              active: false,
+              rootAvailable: true,
+              choices: [exit],
+              catalogReady: true,
+            ),
+          ),
+          residentialActionProvider.overrideWith(
+            _RecordingResidentialAction.new,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await _pumpPage(tester, container);
+      final l10n = tester
+          .element(find.byType(BusinessLinesPage))
+          .appLocalizations;
+      await tester.tap(find.text(l10n.residentialFollowSelected));
+      await tester.pump();
+      expect(_RecordingResidentialAction.selects, 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
+
   testWidgets('a testing line keeps its row height', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

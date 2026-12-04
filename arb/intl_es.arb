@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "Instalada",
   "appProxySourceRunning": "En ejecución",
   "appProxyPatternLabel": "Patrón de proceso o ruta",
-  "appProxyAppsSection": "Aplicaciones"
+  "appProxyAppsSection": "Aplicaciones",
+  "businessLineGroupOrder": "Ordenar grupos",
+  "businessLineGroupOrderHint": "Arrastra los controles para personalizar el orden de las pestañas de grupo."
 }

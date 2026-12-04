@@ -925,7 +925,7 @@ _PatchClashConfig _$PatchClashConfigFromJson(Map<String, dynamic> json) =>
       keepAliveIdle: (json['keep-alive-idle'] as num?)?.toInt() ?? 15,
       disableKeepAlive: json['disable-keep-alive'] as bool? ?? false,
       routingMark: (json['routing-mark'] as num?)?.toInt() ?? 0,
-      unifiedDelay: json['unified-delay'] as bool? ?? true,
+      unifiedDelay: json['unified-delay'] as bool? ?? false,
       tcpConcurrent: json['tcp-concurrent'] as bool? ?? true,
       tun: json['tun'] == null
           ? defaultTun

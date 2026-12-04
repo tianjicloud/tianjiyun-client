@@ -19,7 +19,6 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
-import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
@@ -46,23 +45,13 @@ import 'package:intl/intl.dart';
 
 const _businessMaxWidth = 1284.0;
 
-class BusinessDashboardView extends ConsumerStatefulWidget {
+class BusinessDashboardView extends ConsumerWidget {
   const BusinessDashboardView({super.key, required this.platform});
 
   final SupportPlatform platform;
 
   @override
-  ConsumerState<BusinessDashboardView> createState() =>
-      _BusinessDashboardViewState();
-}
-
-class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
-  var _editing = false;
-
-  void _setEditing(bool value) => setState(() => _editing = value);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final mobile = MediaQuery.sizeOf(context).width < 640;
     final dashboardCards = ref.watch(
@@ -72,126 +61,42 @@ class _BusinessDashboardViewState extends ConsumerState<BusinessDashboardView> {
       child: Builder(
         builder: (context) => Scaffold(
           businessTitleInset: !mobile,
-          backAction: _editing && MacOSStyle.of(context)
-              ? () => _setEditing(false)
-              : null,
           backgroundColor: DashboardColors.of(context).page,
           opaqueAppBar: context.colorScheme.brightness == Brightness.light,
-          title: _editing ? appLocalizations.editDashboard : null,
-          titleWidget: _editing
-              ? Text(
-                  appLocalizations.editDashboard,
-                  style: BusinessText.pageTitle(context),
-                )
-              : mobile
+          titleWidget: mobile
               ? const _MobileBrandTitle()
-              : MacOSStyle.of(context)
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      appLocalizations.dashboard,
-                      style: BusinessText.pageTitle(context),
-                    ),
-                    const SizedBox(width: 10),
-                    _HeaderIconButton(
-                      glyph: AppGlyphs.edit,
-                      tooltip: appLocalizations.editDashboard,
-                      size: 28,
-                      glyphSize: 16,
-                      onPressed: () => _setEditing(true),
-                    ),
-                  ],
-                )
               : Text(
                   appLocalizations.dashboard,
                   style: BusinessText.pageTitle(context),
                 ),
-          confirmationAction: _editing && mobile
-              ? IconButtonData(
-                  glyph: AppGlyphs.check,
-                  tooltip: appLocalizations.done,
-                  onPressed: () => _setEditing(false),
-                )
-              : null,
-          iconActions: !_editing && mobile
-              ? [
-                  IconButtonData(
-                    glyph: AppGlyphs.edit,
-                    tooltip: appLocalizations.editDashboard,
-                    onPressed: () => _setEditing(true),
-                  ),
-                ]
-              : const [],
           actions: [
-            if (_editing && MacOSStyle.of(context))
-              TjButton.secondary(
-                label: appLocalizations.reset,
-                size: TjButtonSize.small,
-                onPressed: () => ref
-                    .read(appSettingProvider.notifier)
-                    .update(
-                      (state) => state.copyWith(
-                        businessDashboardCards: defaultBusinessDashboardCards,
-                      ),
-                    ),
-              )
-            else if (_editing && !mobile)
-              _HeaderIconButton(
-                glyph: AppGlyphs.check,
-                tooltip: appLocalizations.done,
-                onPressed: () => _setEditing(false),
-              )
-            else if (!_editing && mobile) ...[
+            if (mobile) ...[
               const _MobileNotice(),
               const UpdateStatusButton(),
-            ] else if (!_editing) ...[
-              if (!MacOSStyle.of(context))
-                _HeaderIconButton(
-                  glyph: AppGlyphs.edit,
-                  tooltip: appLocalizations.editDashboard,
-                  onPressed: () => _setEditing(true),
-                ),
+            ] else ...[
               const DesktopBarStatus(),
               const UpdateStatusButton(),
             ],
           ],
-          body: _editing
-              ? SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    mobile ? 18 : 29,
-                    mobile
-                        ? context.contentTopPadding
-                        : MacOSMetrics.dashboardTopPadding(
-                            context,
-                            appBarInset: context.appBarInset,
-                            fallback: context.appBarInset - 2,
-                          ),
-                    mobile ? 18 : 29,
-                    24 + context.bottomInset,
-                  ),
-                  child: BusinessDashboardEditor(cards: dashboardCards),
-                )
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    final scale = math.max(
-                      1.0,
-                      MediaQuery.textScalerOf(context).scale(1),
-                    );
-                    final room = constraints.biggest / scale;
-                    final density = _businessDensityOf(room);
-                    return DashboardDensityScope(
-                      density: density,
-                      scale: scale,
-                      child: _BusinessBody(
-                        density: density,
-                        platform: widget.platform,
-                        cards: dashboardCards,
-                      ),
-                    );
-                  },
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = math.max(
+                1.0,
+                MediaQuery.textScalerOf(context).scale(1),
+              );
+              final room = constraints.biggest / scale;
+              final density = _businessDensityOf(room);
+              return DashboardDensityScope(
+                density: density,
+                scale: scale,
+                child: _BusinessBody(
+                  density: density,
+                  platform: platform,
+                  cards: dashboardCards,
                 ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -392,15 +297,8 @@ class _BusinessBody extends ConsumerWidget {
                             child: const SceneBar(),
                           )
                         : const SceneBar()
-                  else ...[
-                    if (ref
-                            .watch(currentProfileProvider)
-                            ?.overrides
-                            .sceneNoticeDismissed !=
-                        true)
-                      const SceneUnavailableCard(),
-                    if (density.isDesktop) const _OutboundModeFallback(),
-                  ],
+                  else if (density.isDesktop)
+                    const _OutboundModeFallback(),
                   if (mobile && platform == SupportPlatform.Android)
                     const BusinessOutboundModeWarning(),
                   if (isDefaultLayout && !density.isDesktop) const QuickLines(),
@@ -1928,44 +1826,5 @@ class _RenderEqualHeightRow extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) {
     defaultPaint(context, offset);
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
-    required this.glyph,
-    required this.tooltip,
-    required this.onPressed,
-    this.size = 32,
-    this.glyphSize = 18,
-  });
-
-  final Glyph glyph;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final double size;
-  final double glyphSize;
-
-  @override
-  Widget build(BuildContext context) {
-    // Isolate from Scaffold's TonalButtonTheme so ElasticHover does not bounce desktop hover.
-    return ButtonTheme(
-      data: const ButtonThemeData(),
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: onPressed,
-        iconSize: glyphSize,
-        padding: EdgeInsets.zero,
-        style: ButtonStyle.from(
-          fixedSize: Size.square(size),
-          minimumSize: Size.square(size),
-          maximumSize: Size.square(size),
-          padding: EdgeInsets.zero,
-          tapTargetSize: TapTargetSize.shrinkWrap,
-          foregroundColor: context.colorScheme.onSurfaceVariant,
-        ),
-        icon: GlyphIcon(glyph, size: glyphSize),
-      ),
-    );
   }
 }

@@ -934,6 +934,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось завершить переключение. Повторите попытку.",
     ),
+    "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage(
+      "Порядок групп",
+    ),
+    "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
+      "Перетащите маркеры, чтобы настроить порядок вкладок групп сверху.",
+    ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "Выбранная линия проверяется автоматически.",
     ),

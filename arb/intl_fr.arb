@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "Installée",
   "appProxySourceRunning": "En cours",
   "appProxyPatternLabel": "Nom de processus ou motif de chemin",
-  "appProxyAppsSection": "Applications"
+  "appProxyAppsSection": "Applications",
+  "businessLineGroupOrder": "Réorganiser les groupes",
+  "businessLineGroupOrderHint": "Faites glisser les poignées pour personnaliser l'ordre des onglets de groupe."
 }

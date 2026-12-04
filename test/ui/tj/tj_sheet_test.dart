@@ -5,6 +5,7 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import '../../helpers/test_app.dart';
 
@@ -37,6 +38,10 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.byType(TjSheet), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(SheetDragHandle)),
+      const Size(28, SheetDragHandle.height),
+    );
     expect(find.text('Sheet title'), findsOneWidget);
     expect(find.text('Body'), findsOneWidget);
     expect(find.text('OK'), findsOneWidget);

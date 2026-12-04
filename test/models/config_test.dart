@@ -758,7 +758,7 @@ void main() {
       });
       expect(config.tcpConcurrent, false);
       expect(config.ipv6, false);
-      expect(config.unifiedDelay, true);
+      expect(config.unifiedDelay, false);
     });
 
     test('saved keys are taken as they are', () {
@@ -815,7 +815,7 @@ void main() {
         tcpConcurrent: false,
         externalController: ExternalControllerStatus.open,
         secret: 'secret',
-        unifiedDelay: false,
+        unifiedDelay: true,
         geoAutoUpdate: true,
         geoUpdateInterval: 6,
         geoXUrl: {...defaultGeoXUrl, GeoResource.MMDB: 'https://mmdb.test'},

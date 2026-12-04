@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "Installed",
   "appProxySourceRunning": "Running",
   "appProxyPatternLabel": "Process or path pattern",
-  "appProxyAppsSection": "Apps"
+  "appProxyAppsSection": "Apps",
+  "businessLineGroupOrder": "Reorder groups",
+  "businessLineGroupOrderHint": "Drag handles to customize the order of top group tabs."
 }

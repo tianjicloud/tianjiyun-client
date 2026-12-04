@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "Установлено",
   "appProxySourceRunning": "Запущено",
   "appProxyPatternLabel": "Имя процесса или шаблон пути",
-  "appProxyAppsSection": "Приложения"
+  "appProxyAppsSection": "Приложения",
+  "businessLineGroupOrder": "Порядок групп",
+  "businessLineGroupOrderHint": "Перетащите маркеры, чтобы настроить порядок вкладок групп сверху."
 }

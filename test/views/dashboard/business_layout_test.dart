@@ -36,7 +36,6 @@ import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/scene_bar.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -739,14 +738,22 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(
-          locale: Locale('zh', 'CN'),
-          child: BusinessDashboardView(platform: SupportPlatform.Windows),
+        child: TestApp(
+          locale: const Locale('zh', 'CN'),
+          child: Consumer(
+            builder: (context, ref, _) => SingleChildScrollView(
+              child: BusinessDashboardEditor(
+                cards: ref.watch(
+                  appSettingProvider.select(
+                    (state) => state.businessDashboardCards,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
-    await tester.pump();
-    await tester.tap(find.byTooltip('编辑仪表盘'));
     await tester.pump();
     expect(find.byType(BusinessDashboardEditor), findsOneWidget);
     await tester.tap(find.byTooltip('移除').first);
@@ -781,14 +788,22 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(
-          locale: Locale('zh', 'CN'),
-          child: BusinessDashboardView(platform: SupportPlatform.Windows),
+        child: TestApp(
+          locale: const Locale('zh', 'CN'),
+          child: Consumer(
+            builder: (context, ref, _) => SingleChildScrollView(
+              child: BusinessDashboardEditor(
+                cards: ref.watch(
+                  appSettingProvider.select(
+                    (state) => state.businessDashboardCards,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
-    await tester.pump();
-    await tester.tap(find.byTooltip('编辑仪表盘'));
     await tester.pump();
     final handle = find.byType(ReorderableDragStartListener).first;
     await tester.timedDragFrom(
@@ -1115,92 +1130,38 @@ void main() {
     }
   }
 
-  for (final (platform, targetPlatform) in [
-    (SupportPlatform.Windows, TargetPlatform.windows),
-    (SupportPlatform.MacOS, TargetPlatform.macOS),
+  for (final (platform, targetPlatform, size) in const [
+    (SupportPlatform.Windows, TargetPlatform.windows, Size(1280, 900)),
+    (SupportPlatform.MacOS, TargetPlatform.macOS, Size(1280, 900)),
+    (SupportPlatform.Android, TargetPlatform.android, Size(390, 844)),
   ]) {
-    testWidgets('desktop $platform edit dashboard icon stays still on hover', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      container.read(viewSizeProvider.notifier).value = const Size(1280, 900);
+    testWidgets(
+      '$platform home hides header edit icon and unavailable scene banner',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        container.read(viewSizeProvider.notifier).value = size;
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            theme: ThemeData(platform: targetPlatform),
-            locale: const Locale('zh', 'CN'),
-            child: BusinessDashboardView(platform: platform),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: TestApp(
+              theme: ThemeData(platform: targetPlatform),
+              locale: const Locale('zh', 'CN'),
+              child: BusinessDashboardView(platform: platform),
+            ),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      final editFinder = find.byTooltip('编辑仪表盘');
-      expect(editFinder, findsOneWidget);
-      final editButton = find.ancestor(
-        of: editFinder,
-        matching: find.byType(IconButton),
-      );
-      expect(
-        find.descendant(of: editButton, matching: find.byType(ElasticHover)),
-        findsNothing,
-      );
-
-      final restingRect = tester.getRect(editButton);
-      final box = tester.renderObject<RenderBox>(editButton);
-      final restBounds = Offset.zero & box.size;
-      expect(ElasticPress.paintBoundsOf(box), restBounds);
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(restingRect.center);
-
-      for (final step in const [16, 50, 150, 300, 500]) {
-        await tester.pump(Duration(milliseconds: step));
-        expect(tester.getRect(editButton), restingRect);
-        expect(ElasticPress.paintBoundsOf(box), restBounds);
-      }
-
-      if (platform == SupportPlatform.Windows) {
-        await tester.tap(editFinder);
-        for (var i = 0; i < 30; i++) {
-          await tester.pump(const Duration(milliseconds: 50));
-        }
-        final doneFinder = find.byTooltip('完成');
-        expect(doneFinder, findsOneWidget);
-        final doneButton = find.ancestor(
-          of: doneFinder,
-          matching: find.byType(IconButton),
         );
-        expect(
-          find.descendant(of: doneButton, matching: find.byType(ElasticHover)),
-          findsNothing,
-        );
-        final doneBox = tester.renderObject<RenderBox>(doneButton);
-        final doneRest = Offset.zero & doneBox.size;
-        expect(
-          ElasticPress.paintBoundsOf(doneBox),
-          rectMoreOrLessEquals(doneRest),
-        );
-        await mouse.moveTo(tester.getCenter(doneButton));
-        for (final step in const [16, 50, 150, 300]) {
-          await tester.pump(Duration(milliseconds: step));
-          expect(
-            ElasticPress.paintBoundsOf(doneBox),
-            rectMoreOrLessEquals(doneRest),
-          );
-        }
-      }
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
 
-      await mouse.moveTo(Offset.zero);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 5));
-    });
+        expect(find.byTooltip('编辑仪表盘'), findsNothing);
+        expect(find.text('场景暂不可用'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
   }
 }

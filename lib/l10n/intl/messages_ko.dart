@@ -772,6 +772,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "회선 전환을 완료하지 못했습니다. 다시 시도하세요.",
     ),
+    "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage("그룹 순서 변경"),
+    "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
+      "손잡이를 드래그하여 상단 그룹 탭 순서를 변경할 수 있습니다.",
+    ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "선택한 회선을 자동으로 확인합니다.",
     ),

@@ -47,7 +47,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
   backgroundResidentialCheck:
       json['backgroundResidentialCheck'] as bool? ?? false,
-  autoSwitchNotice: json['autoSwitchNotice'] as bool? ?? true,
+  autoSwitchNotice: json['autoSwitchNotice'] as bool? ?? false,
   sidebarExpanded:
       _readSidebarExpanded(json, 'sidebarExpanded') as bool? ?? true,
   acceptedDisclaimerVersion:
@@ -78,6 +78,11 @@ _AppSettingProps _$AppSettingPropsFromJson(
       EditorFontSize.standard,
   serviceOrder:
       (json['serviceOrder'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  businessLineGroupOrder:
+      (json['businessLineGroupOrder'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList() ??
       const [],
@@ -141,6 +146,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'editorLineWrap': instance.editorLineWrap,
       'editorFontSize': _$EditorFontSizeEnumMap[instance.editorFontSize]!,
       'serviceOrder': instance.serviceOrder,
+      'businessLineGroupOrder': instance.businessLineGroupOrder,
       'disabledServices': instance.disabledServices,
       'tableColumnWidths': instance.tableColumnWidths,
       'recordGroupings': instance.recordGroupings,

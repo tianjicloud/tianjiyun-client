@@ -309,7 +309,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
     @Default(false) bool backgroundResidentialCheck,
-    @Default(true) bool autoSwitchNotice,
+    @Default(false) bool autoSwitchNotice,
     @Default(true)
     @JsonKey(readValue: _readSidebarExpanded)
     bool sidebarExpanded,
@@ -329,6 +329,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool editorLineWrap,
     @Default(EditorFontSize.standard) EditorFontSize editorFontSize,
     @Default([]) List<String> serviceOrder,
+    @Default([]) List<String> businessLineGroupOrder,
     @Default([]) List<String> disabledServices,
     @Default({}) Map<String, Map<String, double>> tableColumnWidths,
     @Default({}) Map<String, String> recordGroupings,

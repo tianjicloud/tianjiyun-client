@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "インストール済み",
   "appProxySourceRunning": "実行中",
   "appProxyPatternLabel": "プロセス名またはパスパターン",
-  "appProxyAppsSection": "アプリ一覧"
+  "appProxyAppsSection": "アプリ一覧",
+  "businessLineGroupOrder": "グループの並び替え",
+  "businessLineGroupOrderHint": "ハンドルをドラッグして上部グループタブの順序を変更できます。"
 }

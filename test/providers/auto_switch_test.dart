@@ -44,6 +44,7 @@ void main() {
   void build({
     Map<String, ManualSelection> manual = const {},
     RemoteConfig? config,
+    bool enabled = true,
   }) {
     container = ProviderContainer(
       overrides: [
@@ -60,6 +61,11 @@ void main() {
       ],
     );
     container.listen(appSettingProvider, (_, _) {});
+    if (enabled) {
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(autoSwitchNotice: true));
+    }
     container.read(autoSwitchNoticeProvider);
   }
 
@@ -110,13 +116,23 @@ void main() {
     expect(banners, isEmpty);
   });
 
-  test('the setting turns the notice off', () async {
-    build();
-    container
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(autoSwitchNotice: false));
+  test('the setting defaults to off and turns the notice off', () async {
+    build(enabled: false);
     await select('A');
     await select('B');
+    expect(banners, isEmpty);
+  });
+
+  test('hidden auto groups do not emit notices', () async {
+    build();
+    container.read(groupsProvider.notifier).value = [
+      _group('A').copyWith(hidden: true),
+    ];
+    await Future<void>.delayed(Duration.zero);
+    container.read(groupsProvider.notifier).value = [
+      _group('B').copyWith(hidden: true),
+    ];
+    await Future<void>.delayed(Duration.zero);
     expect(banners, isEmpty);
   });
 

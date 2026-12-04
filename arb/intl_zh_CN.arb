@@ -1971,5 +1971,7 @@
   "appProxySourceInstalled": "已安装",
   "appProxySourceRunning": "运行中",
   "appProxyPatternLabel": "进程名或路径规则",
-  "appProxyAppsSection": "应用列表"
+  "appProxyAppsSection": "应用列表",
+  "businessLineGroupOrder": "调整分组顺序",
+  "businessLineGroupOrderHint": "拖动右侧把手调整顶部分组标签顺序。"
 }

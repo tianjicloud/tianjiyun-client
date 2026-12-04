@@ -776,6 +776,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLineFailed": MessageLookupByLibrary.simpleMessage(
       "回線の切り替えを完了できませんでした。再試行してください。",
     ),
+    "businessLineGroupOrder": MessageLookupByLibrary.simpleMessage("グループの並び替え"),
+    "businessLineGroupOrderHint": MessageLookupByLibrary.simpleMessage(
+      "ハンドルをドラッグして上部グループタブの順序を変更できます。",
+    ),
     "businessLineSelectionHint": MessageLookupByLibrary.simpleMessage(
       "選んだ回線を自動で確認します。",
     ),
