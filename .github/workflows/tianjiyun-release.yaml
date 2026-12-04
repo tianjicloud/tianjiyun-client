@@ -35,6 +35,12 @@ jobs:
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
     steps:
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+          df -h
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
