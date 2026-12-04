@@ -32,7 +32,7 @@ env:
 
 jobs:
   android:
-    if: github.repository == 'tianjicloud/tianjiyun-flclash'
+    if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -156,7 +156,7 @@ jobs:
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
-    if: github.repository == 'tianjicloud/tianjiyun-flclash'
+    if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
