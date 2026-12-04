@@ -1,12 +1,12 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/prism_ui.dart';
 
-/// Shows at most one remote notice, chosen when this widget mounts. A notice
-/// that arrives while the dashboard is on screen waits for the next visit.
+/// Surfaces at most one remote notice as a floating banner on mount so dynamic
+/// notices never shift the dashboard layout.
 class RemoteNoticeBanner extends ConsumerStatefulWidget {
   const RemoteNoticeBanner({super.key});
 
@@ -15,45 +15,42 @@ class RemoteNoticeBanner extends ConsumerStatefulWidget {
 }
 
 class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
-  RemoteNotice? _notice;
-
   @override
   void initState() {
     super.initState();
-    _notice = ref.read(remoteNoticeBannerProvider);
-  }
-
-  Future<void> _dismiss() async {
-    final id = _notice?.id;
-    setState(() => _notice = null);
-    if (id != null) {
-      await ref.read(remoteNoticeStateProvider.notifier).dismiss(id);
-    }
+    final notice = ref.read(remoteNoticeBannerProvider);
+    if (notice == null) return;
+    final title = notice.title?.trim();
+    final body = notice.body?.trim();
+    final text = switch ((title, body)) {
+      (final t?, final b?) when t.isNotEmpty && b.isNotEmpty => '$t · $b',
+      (final t?, _) when t.isNotEmpty => t,
+      (_, final b?) when b.isNotEmpty => b,
+      _ => null,
+    };
+    if (text == null) return;
+    final level = switch (notice.levelValue) {
+      RemoteNoticeLevel.critical => BannerLevel.error,
+      RemoteNoticeLevel.warning => BannerLevel.warning,
+      RemoteNoticeLevel.info => BannerLevel.info,
+    };
+    final url = notice.url;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final onTap = url == null ? null : () => dialogs.openUrl(url);
+      final host = BannerHost.maybeOf(context);
+      if (host != null) {
+        host.show(text, level: level, onTap: onTap);
+      } else {
+        dialogs.showBanner(text, level: level, onTap: onTap);
+      }
+      final id = notice.id;
+      if (notice.dismissible == true && id != null) {
+        ref.read(remoteNoticeStateProvider.notifier).dismiss(id);
+      }
+    });
   }
 
   @override
-  Widget build(BuildContext context) {
-    final notice = _notice;
-    if (notice == null) return const SizedBox.shrink();
-    final title = notice.title;
-    final body = notice.body;
-    if (title == null && body == null) return const SizedBox.shrink();
-    final level = switch (notice.levelValue) {
-      RemoteNoticeLevel.critical => TjNoticeLevel.danger,
-      RemoteNoticeLevel.warning => TjNoticeLevel.warn,
-      RemoteNoticeLevel.info => TjNoticeLevel.info,
-    };
-    final url = notice.url;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 13),
-      child: TjNotice(
-        level: level,
-        title: title ?? body!,
-        message: title == null ? null : body,
-        actionLabel: url == null ? null : context.appLocalizations.view,
-        onAction: url == null ? null : () => dialogs.openUrl(url),
-        onClose: notice.dismissible == true ? _dismiss : null,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

@@ -829,16 +829,22 @@ void main() {
         container: container,
         child: const TestApp(
           locale: Locale('en'),
-          child: BusinessOutboundModeWarning(),
+          child: BannerHost(
+            stacked: false,
+            topInset: 0,
+            child: BusinessOutboundModeWarning(),
+          ),
         ),
       ),
     );
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tester.getSize(find.byType(BusinessOutboundModeWarning)).height, 0);
     expect(find.text('Global mode is active'), findsOneWidget);
-    await tester.tap(find.text('Restore Rule'));
+    await tester.tap(find.text('Global mode is active'));
     await tester.pump();
     expect(container.read(patchClashConfigProvider).mode, Mode.rule);
-    expect(find.text('Global mode is active'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('Android advanced settings can change outbound mode', (

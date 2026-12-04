@@ -216,7 +216,31 @@ class _BusinessBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!MacOSStyle.of(context))
+                _ExitWarningToast(
+                  kind: warningKind,
+                  onRetry: () => ref
+                      .read(outboundIpProbeProvider.notifier)
+                      .refresh(const [routedOutbound]),
+                  onAuthorize: () async {
+                    try {
+                      await ref
+                          .read(setupActionProvider.notifier)
+                          .applyProfile(force: true);
+                    } catch (error) {
+                      dialogs.showBanner(
+                        error.toString(),
+                        level: BannerLevel.error,
+                      );
+                    }
+                  },
+                ),
               const RemoteNoticeBanner(),
+              if (mobile && platform == SupportPlatform.Android)
+                const BusinessOutboundModeWarning(),
+              if (mobile) const _MobileExpiryNotice(),
+              if (isDefaultLayout && density.isDesktop)
+                _TakeoverWarningToast(active: needsTakeover),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
@@ -250,32 +274,6 @@ class _BusinessBody extends ConsumerWidget {
                           )
                   else
                     const RepaintBoundary(child: CurrentOutboundCard()),
-                  if (warningKind != null && !MacOSStyle.of(context))
-                    BusinessExitWarningBanner(
-                      kind: warningKind,
-                      onRetry: () => ref
-                          .read(outboundIpProbeProvider.notifier)
-                          .refresh(const [routedOutbound]),
-                      onAuthorize: () async {
-                        try {
-                          await ref
-                              .read(setupActionProvider.notifier)
-                              .applyProfile(force: true);
-                        } catch (error) {
-                          dialogs.showBanner(
-                            error.toString(),
-                            level: BannerLevel.error,
-                          );
-                        }
-                      },
-                      onDiagnostics: () => Navigator.of(context).push(
-                        MacOSPagedSheetRoute(
-                          macOS: MacOSStyle.of(context),
-                          reducedMotion: context.disableAnimations,
-                          builder: (_) => const DiagnosticsView(),
-                        ),
-                      ),
-                    ),
                   if (ref.watch(scenePolicyProvider).available)
                     density.isDesktop
                         ? SizedBox(
@@ -288,21 +286,11 @@ class _BusinessBody extends ConsumerWidget {
                         : const SceneBar()
                   else if (density.isDesktop)
                     const _OutboundModeFallback(),
-                  if (mobile && platform == SupportPlatform.Android)
-                    const BusinessOutboundModeWarning(),
                   if (isDefaultLayout && !density.isDesktop) const QuickLines(),
                   if (MacOSStyle.of(context) &&
                       cards.contains(BusinessDashboardCard.residentialLines))
                     const QuickLines(),
-                  if (mobile) const _MobileExpiryNotice(),
                   if (isDefaultLayout && density.isDesktop) ...[
-                    if (needsTakeover)
-                      Text(
-                        context.appLocalizations.residentialCaptureOff,
-                        style: DashboardText.label(
-                          context,
-                        ).copyWith(color: DashboardColors.of(context).warn),
-                      ),
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final trafficCard = _CardMinHeight(
@@ -748,33 +736,49 @@ class _MobileNotice extends ConsumerWidget {
   }
 }
 
-class _MobileExpiryNotice extends ConsumerWidget {
+class _MobileExpiryNotice extends ConsumerStatefulWidget {
   const _MobileExpiryNotice();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MobileExpiryNotice> createState() =>
+      _MobileExpiryNoticeState();
+}
+
+class _MobileExpiryNoticeState extends ConsumerState<_MobileExpiryNotice> {
+  DateTime? _lastShown;
+
+  void _maybeShow(DateTime? expiry) {
+    if (expiry == null || expiry.difference(DateTime.now()).inDays > 7) {
+      _lastShown = null;
+      return;
+    }
+    if (expiry == _lastShown) return;
+    _lastShown = expiry;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final locale = Localizations.localeOf(context);
+      final date = locale.languageCode == 'zh'
+          ? context.appLocalizations.businessExpiryDateShort(
+              expiry.month,
+              expiry.day,
+            )
+          : DateFormat.MMMd(locale.toString()).format(expiry);
+      _showFloatingBanner(
+        context,
+        context.appLocalizations.businessExpiryNotice(date),
+        onTap: () => showProfilesSheet(context),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final expiry = ref
         .watch(currentProfileProvider)
         ?.subscriptionInfo
         ?.expireDate;
-    if (expiry == null || expiry.difference(DateTime.now()).inDays > 7) {
-      return const SizedBox.shrink();
-    }
-    final locale = Localizations.localeOf(context);
-    final date = locale.languageCode == 'zh'
-        ? context.appLocalizations.businessExpiryDateShort(
-            expiry.month,
-            expiry.day,
-          )
-        : DateFormat.MMMd(locale.toString()).format(expiry);
-    final strings = context.appLocalizations;
-    return TjNotice(
-      level: TjNoticeLevel.warn,
-      title: strings.businessExpiryNotice(date),
-      actionLabel: strings.renew,
-      onAction: () => showProfilesSheet(context),
-      compact: true,
-    );
+    _maybeShow(expiry);
+    return const SizedBox.shrink();
   }
 }
 
@@ -819,26 +823,47 @@ class _TakeoverRow extends StatelessWidget {
   }
 }
 
-class BusinessOutboundModeWarning extends ConsumerWidget {
+class BusinessOutboundModeWarning extends ConsumerStatefulWidget {
   const BusinessOutboundModeWarning({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BusinessOutboundModeWarning> createState() =>
+      _BusinessOutboundModeWarningState();
+}
+
+class _BusinessOutboundModeWarningState
+    extends ConsumerState<BusinessOutboundModeWarning> {
+  Mode? _lastShown;
+
+  void _maybeShow(Mode mode) {
+    if (mode == Mode.rule) {
+      _lastShown = null;
+      return;
+    }
+    if (mode == _lastShown) return;
+    _lastShown = mode;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final strings = context.appLocalizations;
+      final title = mode == Mode.global
+          ? strings.outboundModeGlobalWarning
+          : strings.outboundModeDirectWarning;
+      _showFloatingBanner(
+        context,
+        title,
+        onTap: () =>
+            ref.read(setupActionProvider.notifier).changeMode(Mode.rule),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final mode = ref.watch(
       patchClashConfigProvider.select((state) => state.mode),
     );
-    if (mode == Mode.rule) return const SizedBox.shrink();
-    final strings = context.appLocalizations;
-    return TjNotice(
-      level: TjNoticeLevel.warn,
-      title: mode == Mode.global
-          ? strings.outboundModeGlobalWarning
-          : strings.outboundModeDirectWarning,
-      actionLabel: strings.outboundModeRestoreRule,
-      onAction: () =>
-          ref.read(setupActionProvider.notifier).changeMode(Mode.rule),
-      compact: true,
-    );
+    _maybeShow(mode);
+    return const SizedBox.shrink();
   }
 }
 
@@ -1806,4 +1831,124 @@ class _RenderEqualHeightRow extends RenderBox
   void paint(PaintingContext context, Offset offset) {
     defaultPaint(context, offset);
   }
+}
+
+void _showFloatingBanner(
+  BuildContext context,
+  String text, {
+  BannerLevel level = BannerLevel.warning,
+  VoidCallback? onTap,
+}) {
+  final host = BannerHost.maybeOf(context);
+  if (host != null) {
+    host.show(text, level: level, onTap: onTap);
+    return;
+  }
+  dialogs.showBanner(text, level: level, onTap: onTap);
+}
+
+class _TakeoverWarningToast extends StatefulWidget {
+  const _TakeoverWarningToast({required this.active});
+
+  final bool active;
+
+  @override
+  State<_TakeoverWarningToast> createState() => _TakeoverWarningToastState();
+}
+
+class _TakeoverWarningToastState extends State<_TakeoverWarningToast> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeShow(widget.active);
+  }
+
+  @override
+  void didUpdateWidget(_TakeoverWarningToast oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active != widget.active) {
+      _maybeShow(widget.active);
+    }
+  }
+
+  void _maybeShow(bool active) {
+    if (!active) {
+      _shown = false;
+      return;
+    }
+    if (_shown) return;
+    _shown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.active) return;
+      _showFloatingBanner(
+        context,
+        context.appLocalizations.residentialCaptureOff,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class _ExitWarningToast extends StatefulWidget {
+  const _ExitWarningToast({
+    required this.kind,
+    required this.onRetry,
+    required this.onAuthorize,
+  });
+
+  final BusinessExitWarningKind? kind;
+  final VoidCallback onRetry;
+  final VoidCallback onAuthorize;
+
+  @override
+  State<_ExitWarningToast> createState() => _ExitWarningToastState();
+}
+
+class _ExitWarningToastState extends State<_ExitWarningToast> {
+  BusinessExitWarningKind? _lastShown;
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeShow(widget.kind);
+  }
+
+  @override
+  void didUpdateWidget(_ExitWarningToast oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind) {
+      _maybeShow(widget.kind);
+    }
+  }
+
+  void _maybeShow(BusinessExitWarningKind? kind) {
+    if (kind == null) {
+      _lastShown = null;
+      return;
+    }
+    if (kind == _lastShown) return;
+    _lastShown = kind;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.kind != kind) return;
+      final strings = context.appLocalizations;
+      final (title, action) = switch (kind) {
+        BusinessExitWarningKind.probeFailed => (
+          strings.businessExitProbeUnavailable,
+          widget.onRetry,
+        ),
+        BusinessExitWarningKind.tunUnauthorized => (
+          strings.businessExitMismatch,
+          widget.onAuthorize,
+        ),
+      };
+      _showFloatingBanner(context, title, onTap: action);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
