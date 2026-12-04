@@ -232,6 +232,13 @@ jobs:
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
 
+      - name: Use AppIcon.appiconset on macOS 15 arm64
+        if: matrix.platform == 'macos' && matrix.arch == 'arm64'
+        run: |
+          if [[ "$(sw_vers -productVersion)" == 15.* ]]; then
+            sed -i '' '/AppIcon\.icon/d' macos/Runner.xcodeproj/project.pbxproj
+          fi
+
       - name: Fetch CA certificates
         shell: bash
         env:
