@@ -325,37 +325,42 @@ const _$AppProxyMatchTypeEnumMap = {
   AppProxyMatchType.processPathWildcard: 'processPathWildcard',
 };
 
-_NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
-    _NetworkProps(
-      systemProxy: json['systemProxy'] as bool? ?? true,
-      bypassDomain:
-          (json['bypassDomain'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          defaultBypassDomain,
-      bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
-      autoSetSystemDns: json['autoSetSystemDns'] as bool? ?? true,
-      appendSystemDns: json['appendSystemDns'] as bool? ?? false,
-      antiLeakMode: json['antiLeakMode'] as bool? ?? false,
-      appProxyEnabled: json['appProxyEnabled'] as bool? ?? false,
-      appProxyPresetIds:
-          (json['appProxyPresetIds'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          defaultAppProxyPresetIds,
-      appProxyCustomEntries:
-          (json['appProxyCustomEntries'] as List<dynamic>?)
-              ?.map(
-                (e) => AppProxyCustomEntry.fromJson(e as Map<String, dynamic>),
-              )
-              .toList() ??
-          const [],
-      authentication: json['authentication'] == null
-          ? defaultAuthenticationProps
-          : AuthenticationProps.fromJson(
-              json['authentication'] as Map<String, dynamic>?,
-            ),
-    );
+_NetworkProps _$NetworkPropsFromJson(
+  Map<String, dynamic> json,
+) => _NetworkProps(
+  systemProxy: json['systemProxy'] as bool? ?? true,
+  bypassDomain:
+      (json['bypassDomain'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      defaultBypassDomain,
+  bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
+  autoSetSystemDns: json['autoSetSystemDns'] as bool? ?? true,
+  appendSystemDns: json['appendSystemDns'] as bool? ?? false,
+  antiLeakMode: json['antiLeakMode'] as bool? ?? false,
+  appProxyEnabled: json['appProxyEnabled'] as bool? ?? false,
+  appProxyPresetIds:
+      (json['appProxyPresetIds'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      defaultAppProxyPresetIds,
+  appProxyCustomEntries:
+      (json['appProxyCustomEntries'] as List<dynamic>?)
+          ?.map((e) => AppProxyCustomEntry.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  appProxyTargets:
+      (json['appProxyTargets'] as Map<String, dynamic>?)?.map(
+        (k, e) =>
+            MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
+      ) ??
+      const {},
+  authentication: json['authentication'] == null
+      ? defaultAuthenticationProps
+      : AuthenticationProps.fromJson(
+          json['authentication'] as Map<String, dynamic>?,
+        ),
+);
 
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
     <String, dynamic>{
@@ -370,6 +375,7 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
       'appProxyCustomEntries': instance.appProxyCustomEntries
           .map((e) => e.toJson())
           .toList(),
+      'appProxyTargets': instance.appProxyTargets,
       'authentication': instance.authentication.toJson(),
     };
 

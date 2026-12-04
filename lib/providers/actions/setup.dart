@@ -608,6 +608,12 @@ class SetupAction extends _$SetupAction {
     final forcedAppMatchSpecs = networkSetting.forcedAppMatchSpecsFor(
       currentAppProxyPlatform,
     );
+    final forcedAppRoutes = networkSetting.forcedAppRoutesFor(
+      currentAppProxyPlatform,
+    );
+    final hasExtraAppGroups = forcedAppRoutes.any(
+      (route) => route.targets.length >= 2,
+    );
     final isCustom = setupState.profileType == ProfileType.custom;
     final scriptContent =
         !isCustom && setupState.extendType == ExtendType.script
@@ -618,6 +624,7 @@ class SetupAction extends _$SetupAction {
         !isCustom &&
             !hasScript &&
             !residentialEnabled &&
+            !hasExtraAppGroups &&
             sceneKindOfSelection(setupState.scene) == null &&
             !setupState.manualSelections.values.any(
               (pick) => pick.node.isNotEmpty,
@@ -669,6 +676,7 @@ class SetupAction extends _$SetupAction {
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: ref.read(safeModeProvider),
         forcedAppMatchSpecs: forcedAppMatchSpecs,
+        forcedAppRoutes: forcedAppRoutes,
         mitmModules: setupState.mitmModules,
         residentialExit: selectedResidentialExit,
         scene: setupState.scene,

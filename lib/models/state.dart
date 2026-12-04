@@ -1,3 +1,4 @@
+import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:prism_ui/color.dart';
@@ -222,6 +223,7 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     String? matchTarget,
     @Default(false) bool safeMode,
     @Default([]) List<String> forcedAppMatchSpecs,
+    @Default([]) List<AppProxyRouteSpec> forcedAppRoutes,
     @Default([]) List<MitmModuleSource> mitmModules,
     String? residentialExit,
     String? scene,

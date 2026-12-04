@@ -16044,6 +16044,56 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Default proxy`
+  String get appProxyRouteDefault {
+    return Intl.message(
+      'Default proxy',
+      name: 'appProxyRouteDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Direct`
+  String get appProxyRouteDirect {
+    return Intl.message(
+      'Direct',
+      name: 'appProxyRouteDirect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} exits`
+  String appProxyRouteMultiCount(int count) {
+    return Intl.message(
+      '$count exits',
+      name: 'appProxyRouteMultiCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Exit for {app}`
+  String appProxyRoutePickerTitle(String app) {
+    return Intl.message(
+      'Exit for $app',
+      name: 'appProxyRoutePickerTitle',
+      desc: '',
+      args: [app],
+    );
+  }
+
+  /// `Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover.`
+  String get appProxyRoutePickerHint {
+    return Intl.message(
+      'Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover.',
+      name: 'appProxyRoutePickerHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

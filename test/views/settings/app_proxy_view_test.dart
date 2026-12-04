@@ -154,6 +154,60 @@ void main() {
     );
   });
 
+  testWidgets('per-app route picker binds multiple exits and persists them', (
+    tester,
+  ) async {
+    final container = await _pumpAppProxyView(
+      tester,
+      platform: AppProxyPlatform.macos,
+      tunEnabled: true,
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+      discoverDesktopCandidates: (_) async => const [
+        AppProxyCandidate(
+          label: 'ChatGPT',
+          subtitle: 'ChatGPT.app',
+          pattern: '*/ChatGPT.app/*',
+          matchType: AppProxyMatchType.processPathWildcard,
+          source: AppProxyCandidateSource.installed,
+        ),
+      ],
+    );
+    container.read(groupsProvider.notifier).value = const [
+      Group(
+        name: '🏠 家宽',
+        type: GroupType.Selector,
+        hidden: false,
+        all: [
+          Proxy(name: '🇯🇵 东京家宽 · 01', type: 'hysteria2'),
+          Proxy(name: '🇺🇸 美国家宽 · 01', type: 'hysteria2'),
+        ],
+      ),
+    ];
+    await tester.pumpAndSettle();
+
+    final l = currentAppLocalizations;
+    await tester.tap(find.text(l.appProxyRouteDefault));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('🇯🇵 东京家宽 · 01'));
+    await tester.pump();
+    await tester.tap(find.text('🇺🇸 美国家宽 · 01'));
+    await tester.pump();
+    await tester.tap(find.text(l.save));
+    await tester.pumpAndSettle();
+
+    expect(
+      container
+          .read(networkSettingProvider)
+          .appProxyTargets[appProxyPresetRouteKey('chatgpt')],
+      ['🇯🇵 东京家宽 · 01', '🇺🇸 美国家宽 · 01'],
+    );
+    expect(find.text(l.appProxyRouteMultiCount(2)), findsOneWidget);
+  });
+
   testWidgets(
     'android enables directly and warns on per-app VPN exclusion conflict',
     (tester) async {

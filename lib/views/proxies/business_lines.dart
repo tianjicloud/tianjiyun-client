@@ -701,7 +701,7 @@ extension on ResidentialPolicy {
   String? get configurationExit => selectedExit ?? configuredExit;
 }
 
-class _LineSliver extends StatelessWidget {
+class _LineSliver extends ConsumerWidget {
   const _LineSliver({
     required this.group,
     required this.proxies,
@@ -715,13 +715,22 @@ class _LineSliver extends StatelessWidget {
   final int columns;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cardType = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.cardType),
+    );
+    final rowHeight = switch (cardType) {
+      ProxyCardType.loose => 72.0,
+      ProxyCardType.standard => 64.0,
+      ProxyCardType.compact => 46.0,
+    };
+    final compact = cardType == ProxyCardType.compact;
     final rows = (proxies.length + columns - 1) ~/ columns;
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context)),
       sliver: SliverPrismList(
         itemCount: rows,
-        estimatedItemExtent: 64,
+        estimatedItemExtent: rowHeight,
         itemBuilder: (context, index) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -732,6 +741,8 @@ class _LineSliver extends StatelessWidget {
                   group: group,
                   proxy: _proxyAt(index, column),
                   residential: residential,
+                  rowHeight: rowHeight,
+                  compact: compact,
                   first: index == 0,
                   last: index == _lastRowOf(column),
                 ),
@@ -756,6 +767,8 @@ class _LineCell extends StatelessWidget {
     required this.group,
     required this.proxy,
     required this.residential,
+    required this.rowHeight,
+    required this.compact,
     required this.first,
     required this.last,
   });
@@ -763,6 +776,8 @@ class _LineCell extends StatelessWidget {
   final Group group;
   final Proxy? proxy;
   final bool residential;
+  final double rowHeight;
+  final bool compact;
   final bool first;
   final bool last;
 
@@ -794,7 +809,13 @@ class _LineCell extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _LineRow(group: group, proxy: proxy, residential: residential),
+              _LineRow(
+                group: group,
+                proxy: proxy,
+                residential: residential,
+                rowHeight: rowHeight,
+                compact: compact,
+              ),
               if (!last)
                 const TjSectionDivider(
                   startInset: TjSpace.sm + 34 + TjSpace.sm,
@@ -812,11 +833,15 @@ class _LineRow extends ConsumerWidget {
     required this.group,
     required this.proxy,
     required this.residential,
+    required this.rowHeight,
+    required this.compact,
   });
 
   final Group group;
   final Proxy proxy;
   final bool residential;
+  final double rowHeight;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -843,6 +868,8 @@ class _LineRow extends ConsumerWidget {
     ];
     return TjLineRow(
       key: ValueKey('${group.name}:${proxy.name}'),
+      height: rowHeight,
+      compact: compact,
       regionCode: region.code ?? '--',
       name: region.name,
       tags: tags,

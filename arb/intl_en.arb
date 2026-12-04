@@ -1973,5 +1973,24 @@
   "appProxyPatternLabel": "Process or path pattern",
   "appProxyAppsSection": "Apps",
   "businessLineGroupOrder": "Reorder groups",
-  "businessLineGroupOrderHint": "Drag handles to customize the order of top group tabs."
+  "businessLineGroupOrderHint": "Drag handles to customize the order of top group tabs.",
+  "appProxyRouteDefault": "Default proxy",
+  "appProxyRouteDirect": "Direct",
+  "appProxyRouteMultiCount": "{count} exits",
+  "@appProxyRouteMultiCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appProxyRoutePickerTitle": "Exit for {app}",
+  "@appProxyRoutePickerTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appProxyRoutePickerHint": "Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover."
 }

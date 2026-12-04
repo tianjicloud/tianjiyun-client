@@ -5,7 +5,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/app_proxy_discovery.dart';
+import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -75,6 +77,10 @@ class _AppListEntry {
   final String? customEntryId;
   final String? iconPath;
   final String? packageName;
+
+  String get routeKey => presetId != null
+      ? appProxyPresetRouteKey(presetId!)
+      : appProxyCustomRouteKey(matchType, pattern);
 }
 
 class AppProxyView extends ConsumerStatefulWidget {
@@ -546,6 +552,58 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     return entries;
   }
 
+  String _routeSummary(AppLocalizations l10n, List<String> targets) {
+    if (targets.isEmpty) return l10n.appProxyRouteDefault;
+    if (targets.length == 1) {
+      if (targets.first.toUpperCase() == appProxyDirectTarget) {
+        return l10n.appProxyRouteDirect;
+      }
+      return targets.first;
+    }
+    return l10n.appProxyRouteMultiCount(targets.length);
+  }
+
+  Future<void> _openRouteSheet(BuildContext context, _AppListEntry item) async {
+    final l10n = context.appLocalizations;
+    final initial = List<String>.from(
+      ref.read(networkSettingProvider).appProxyTargets[item.routeKey] ??
+          const <String>[],
+    );
+    final draft = ValueNotifier<List<String>>(initial);
+    try {
+      final saved = await showTjSheet<bool>(
+        context,
+        title: l10n.appProxyRoutePickerTitle(item.label),
+        secondary: Builder(
+          builder: (sheetContext) => TjButton.secondary(
+            label: l10n.cancel,
+            onPressed: () => Navigator.of(sheetContext).pop(false),
+          ),
+        ),
+        primary: Builder(
+          builder: (sheetContext) => TjButton.primary(
+            label: l10n.save,
+            onPressed: () => Navigator.of(sheetContext).pop(true),
+          ),
+        ),
+        child: _AppRoutePickerBody(draft: draft),
+      );
+      if (saved != true || !mounted) return;
+      final selected = draft.value;
+      ref.read(networkSettingProvider.notifier).update((state) {
+        final next = Map<String, List<String>>.from(state.appProxyTargets);
+        if (selected.isEmpty) {
+          next.remove(item.routeKey);
+        } else {
+          next[item.routeKey] = List<String>.unmodifiable(selected);
+        }
+        return state.copyWith(appProxyTargets: next);
+      });
+    } finally {
+      draft.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
@@ -679,16 +737,41 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
                   title: l10n.appProxyAppsSection,
                   children: [
                     for (final item in filtered)
-                      TjRow.check(
-                        leading: _AppProxyIcon(
-                          label: item.label,
-                          seed: item.packageName ?? item.pattern,
-                          iconPath: item.iconPath,
-                          packageName: item.packageName,
-                        ),
-                        title: item.label,
-                        selected: item.selected,
-                        onTap: () => _toggleEntry(item),
+                      Builder(
+                        builder: (rowContext) {
+                          final targets =
+                              network.appProxyTargets[item.routeKey] ??
+                              const <String>[];
+                          return TjRow(
+                            leading: _AppProxyIcon(
+                              label: item.label,
+                              seed: item.packageName ?? item.pattern,
+                              iconPath: item.iconPath,
+                              packageName: item.packageName,
+                            ),
+                            title: item.label,
+                            highlighted: item.selected,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: TjSpace.xs,
+                              children: [
+                                if (item.selected)
+                                  _AppRouteChip(
+                                    label: _routeSummary(l10n, targets),
+                                    customized: targets.isNotEmpty,
+                                    onTap: () => unawaited(
+                                      _openRouteSheet(rowContext, item),
+                                    ),
+                                  ),
+                                if (item.selected)
+                                  const SelectionCheck()
+                                else
+                                  const SizedBox(width: SelectionCheck.size),
+                              ],
+                            ),
+                            onTap: () => _toggleEntry(item),
+                          );
+                        },
                       ),
                   ],
                 ),
@@ -771,4 +854,195 @@ int _iconSeedHash(String value) {
     hash = ((hash ^ rune) * 0x01000193) & 0xffffffff;
   }
   return hash;
+}
+
+class _AppRouteChip extends StatelessWidget {
+  const _AppRouteChip({
+    required this.label,
+    required this.customized,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool customized;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final fill = customized
+        ? colorScheme.primary.withValues(alpha: 0.14)
+        : SurfaceLevel.inset.colorOf(colorScheme);
+    final fg = customized ? colorScheme.primary : colorScheme.onSurfaceVariant;
+    return PressRegion(
+      onTap: onTap,
+      shape: AppShape.full,
+      fill: fill,
+      overlay: PressRegion.pressOverlay,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 150),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.caption1
+                      .of(context, emphasized: customized)
+                      .copyWith(color: fg),
+                ),
+              ),
+              GlyphIcon(AppGlyphs.chevronForward, size: 12, color: fg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppRoutePickerBody extends ConsumerWidget {
+  const _AppRoutePickerBody({required this.draft});
+
+  final ValueNotifier<List<String>> draft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final groups = ref.watch(groupsProvider);
+    final residentialNames = <String>[];
+    final groupOptions = <String>[];
+    final proxyOptions = <String>[];
+    final seen = <String>{};
+    const skipNames = {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE'};
+
+    bool isInternal(String name) =>
+        name.startsWith('__tj_app_route_') ||
+        name == tianjiResidentialLockedGroupName ||
+        skipNames.contains(name.toUpperCase());
+
+    for (final group in groups) {
+      if (group.name == tianjiResidentialRootName) {
+        for (final proxy in group.all) {
+          if (!isInternal(proxy.name) && seen.add(proxy.name)) {
+            residentialNames.add(proxy.name);
+          }
+        }
+      }
+    }
+    for (final group in groups) {
+      if (group.hidden == true || isInternal(group.name)) continue;
+      if ((group.type == GroupType.Selector ||
+              group.type == GroupType.URLTest ||
+              group.type == GroupType.Fallback) &&
+          seen.add(group.name)) {
+        groupOptions.add(group.name);
+      }
+    }
+    for (final group in groups) {
+      if (group.hidden == true) continue;
+      for (final proxy in group.all) {
+        if (!isInternal(proxy.name) && seen.add(proxy.name)) {
+          proxyOptions.add(proxy.name);
+        }
+      }
+    }
+
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: draft,
+      builder: (context, selected, _) {
+        final isDefault = selected.isEmpty;
+        final isDirect =
+            selected.length == 1 &&
+            selected.first.toUpperCase() == appProxyDirectTarget;
+        final selectedSet = isDirect ? const <String>{} : selected.toSet();
+
+        void toggleTarget(String name) {
+          final next = List<String>.from(
+            isDirect ? const <String>[] : selected,
+          );
+          if (next.contains(name)) {
+            next.remove(name);
+          } else {
+            next.add(name);
+          }
+          draft.value = next;
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: TjSpace.sm),
+              child: Text(
+                l10n.appProxyRoutePickerHint,
+                style: TjText.footnote(context),
+              ),
+            ),
+            TjSection(
+              first: true,
+              gutter: 0,
+              children: [
+                TjRow.check(
+                  title: l10n.appProxyRouteDefault,
+                  selected: isDefault,
+                  onTap: () => draft.value = const [],
+                ),
+                TjRow.check(
+                  title: l10n.appProxyRouteDirect,
+                  selected: isDirect,
+                  onTap: () => draft.value = const [appProxyDirectTarget],
+                ),
+              ],
+            ),
+            if (residentialNames.isNotEmpty)
+              TjSection(
+                gutter: 0,
+                title: l10n.residentialTitle,
+                children: [
+                  for (final name in residentialNames)
+                    TjRow.check(
+                      title: name,
+                      selected: selectedSet.contains(name),
+                      onTap: () => toggleTarget(name),
+                    ),
+                ],
+              ),
+            if (groupOptions.isNotEmpty)
+              TjSection(
+                gutter: 0,
+                title: l10n.businessGroupHeader,
+                children: [
+                  for (final name in groupOptions)
+                    TjRow.check(
+                      title: name,
+                      selected: selectedSet.contains(name),
+                      onTap: () => toggleTarget(name),
+                    ),
+                ],
+              ),
+            if (proxyOptions.isNotEmpty)
+              TjSection(
+                gutter: 0,
+                title: l10n.businessLines,
+                children: [
+                  for (final name in proxyOptions)
+                    TjRow.check(
+                      title: name,
+                      selected: selectedSet.contains(name),
+                      onTap: () => toggleTarget(name),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

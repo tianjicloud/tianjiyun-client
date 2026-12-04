@@ -61,6 +61,7 @@ CoreOptions coreOptions(Ref ref) {
   bool bypassPrivateRoute,
   bool antiLeakMode,
   List<String> forcedAppMatchSpecs,
+  List<AppProxyRouteSpec> forcedAppRoutes,
   ({String? identity, String? exit}) residential,
 })
 setupPatch(Ref ref) {
@@ -92,6 +93,11 @@ setupPatch(Ref ref) {
     forcedAppMatchSpecs: ref.watch(
       networkSettingProvider.select(
         (state) => state.forcedAppMatchSpecsFor(currentAppProxyPlatform),
+      ),
+    ),
+    forcedAppRoutes: ref.watch(
+      networkSettingProvider.select(
+        (state) => state.forcedAppRoutesFor(currentAppProxyPlatform),
       ),
     ),
     residential: residential,

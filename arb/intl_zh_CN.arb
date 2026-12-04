@@ -1973,5 +1973,10 @@
   "appProxyPatternLabel": "进程名或路径规则",
   "appProxyAppsSection": "应用列表",
   "businessLineGroupOrder": "调整分组顺序",
-  "businessLineGroupOrderHint": "拖动右侧把手调整顶部分组标签顺序。"
+  "businessLineGroupOrderHint": "拖动右侧把手调整顶部分组标签顺序。",
+  "appProxyRouteDefault": "默认代理",
+  "appProxyRouteDirect": "直连",
+  "appProxyRouteMultiCount": "{count} 条线路",
+  "appProxyRoutePickerTitle": "{app} 出口线路",
+  "appProxyRoutePickerHint": "选 1 条线路将固定走该出口；选多条将自动测速择优并故障切换。"
 }

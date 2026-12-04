@@ -463,6 +463,7 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(false) bool appProxyEnabled,
     @Default(defaultAppProxyPresetIds) List<String> appProxyPresetIds,
     @Default([]) List<AppProxyCustomEntry> appProxyCustomEntries,
+    @Default({}) Map<String, List<String>> appProxyTargets,
     @Default(defaultAuthenticationProps) AuthenticationProps authentication,
   }) = _NetworkProps;
 
@@ -479,6 +480,19 @@ extension NetworkPropsAppProxyExt on NetworkProps {
         for (final entry in appProxyCustomEntries)
           (matchType: entry.matchType, pattern: entry.pattern),
       ],
+      platform: platform,
+    );
+  }
+
+  List<AppProxyRouteSpec> forcedAppRoutesFor(AppProxyPlatform? platform) {
+    return resolveForcedAppRoutes(
+      enabled: appProxyEnabled,
+      presetIds: appProxyPresetIds,
+      customEntries: [
+        for (final entry in appProxyCustomEntries)
+          (matchType: entry.matchType, pattern: entry.pattern),
+      ],
+      targetsByKey: appProxyTargets,
       platform: platform,
     );
   }

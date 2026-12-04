@@ -102,6 +102,7 @@ final class SetupPatchProvider
             bool appendSystemDns,
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
+            List<AppProxyRouteSpec> forcedAppRoutes,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -110,6 +111,7 @@ final class SetupPatchProvider
             bool appendSystemDns,
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
+            List<AppProxyRouteSpec> forcedAppRoutes,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -118,6 +120,7 @@ final class SetupPatchProvider
             bool appendSystemDns,
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
+            List<AppProxyRouteSpec> forcedAppRoutes,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -129,6 +132,7 @@ final class SetupPatchProvider
             bool appendSystemDns,
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
+            List<AppProxyRouteSpec> forcedAppRoutes,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -155,6 +159,7 @@ final class SetupPatchProvider
       bool appendSystemDns,
       bool bypassPrivateRoute,
       List<String> forcedAppMatchSpecs,
+      List<AppProxyRouteSpec> forcedAppRoutes,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -167,6 +172,7 @@ final class SetupPatchProvider
     bool appendSystemDns,
     bool bypassPrivateRoute,
     List<String> forcedAppMatchSpecs,
+    List<AppProxyRouteSpec> forcedAppRoutes,
     PatchClashConfig patchConfig,
     ({String? exit, String? identity}) residential,
   })
@@ -181,6 +187,7 @@ final class SetupPatchProvider
       bool appendSystemDns,
       bool bypassPrivateRoute,
       List<String> forcedAppMatchSpecs,
+      List<AppProxyRouteSpec> forcedAppRoutes,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -195,6 +202,7 @@ final class SetupPatchProvider
               bool appendSystemDns,
               bool bypassPrivateRoute,
               List<String> forcedAppMatchSpecs,
+              List<AppProxyRouteSpec> forcedAppRoutes,
               PatchClashConfig patchConfig,
               ({String? exit, String? identity}) residential,
             })
@@ -203,7 +211,7 @@ final class SetupPatchProvider
   }
 }
 
-String _$setupPatchHash() => r'2ad15f297c95a3801f17cdb00ccbcff31af5590d';
+String _$setupPatchHash() => r'6c7926f17e3f52586960ae77c911aab2ddf0c277';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();

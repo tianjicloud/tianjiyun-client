@@ -425,6 +425,220 @@ const _loopbackBypassRules = [
   'IP-CIDR6,::1/128,DIRECT,no-resolve',
 ];
 
+const appProxyDirectTarget = 'DIRECT';
+
+String appProxyPresetRouteKey(String presetId) => 'preset:$presetId';
+
+String appProxyCustomRouteKey(AppProxyMatchType matchType, String pattern) =>
+    '${matchType.action},${pattern.trim().toLowerCase()}';
+
+@immutable
+class AppProxyRouteSpec {
+  const AppProxyRouteSpec({
+    required this.key,
+    required this.matchSpecs,
+    this.targets = const [],
+  });
+
+  final String key;
+  final List<String> matchSpecs;
+  final List<String> targets;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is AppProxyRouteSpec &&
+        other.key == key &&
+        listEquals(other.matchSpecs, matchSpecs) &&
+        listEquals(other.targets, targets);
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(key, Object.hashAll(matchSpecs), Object.hashAll(targets));
+}
+
+List<AppProxyRouteSpec> resolveForcedAppRoutes({
+  required bool enabled,
+  required List<String> presetIds,
+  required List<({AppProxyMatchType matchType, String pattern})> customEntries,
+  required Map<String, List<String>> targetsByKey,
+  required AppProxyPlatform? platform,
+}) {
+  if (!enabled || platform == null) {
+    return const [];
+  }
+  final seenSpecs = <String>{};
+  final routes = <AppProxyRouteSpec>[];
+
+  List<String> normalizedTargets(String key) {
+    final raw = targetsByKey[key];
+    if (raw == null || raw.isEmpty) {
+      return const [];
+    }
+    final seen = <String>{};
+    final result = <String>[];
+    for (final item in raw) {
+      final trimmed = item.trim();
+      if (trimmed.isEmpty) continue;
+      if (trimmed.toUpperCase() == appProxyDirectTarget) {
+        return const [appProxyDirectTarget];
+      }
+      if (seen.add(trimmed)) {
+        result.add(trimmed);
+      }
+    }
+    return result;
+  }
+
+  for (final id in presetIds) {
+    final preset = _presetById[id];
+    if (preset == null) continue;
+    final specs = <String>[];
+    for (final matcher in preset.matchersFor(platform)) {
+      final pattern = sanitizeAppProxyPattern(matcher.pattern);
+      if (pattern == null) continue;
+      final spec = '${matcher.type.action},$pattern';
+      if (seenSpecs.add(spec.toLowerCase())) {
+        specs.add(spec);
+      }
+    }
+    if (specs.isEmpty) continue;
+    final key = appProxyPresetRouteKey(id);
+    routes.add(
+      AppProxyRouteSpec(
+        key: key,
+        matchSpecs: specs,
+        targets: normalizedTargets(key),
+      ),
+    );
+  }
+
+  for (final entry in customEntries) {
+    final pattern = sanitizeAppProxyPattern(entry.pattern);
+    if (pattern == null) continue;
+    final spec = '${entry.matchType.action},$pattern';
+    if (!seenSpecs.add(spec.toLowerCase())) continue;
+    final key = appProxyCustomRouteKey(entry.matchType, pattern);
+    routes.add(
+      AppProxyRouteSpec(
+        key: key,
+        matchSpecs: [spec],
+        targets: normalizedTargets(key),
+      ),
+    );
+  }
+  return routes;
+}
+
+({List<String> topRules, List<Map<String, dynamic>> extraGroups})
+buildAppProxyRouting({
+  required List<AppProxyRouteSpec> routes,
+  required Map<String, dynamic> rawConfig,
+  required String? defaultTarget,
+  List<String> existingRules = const [],
+  String testUrl = 'http://www.gstatic.com/generate_204',
+}) {
+  if (routes.isEmpty) {
+    return (topRules: const [], extraGroups: const []);
+  }
+  final validTargets = <String>{};
+  final existingGroupNames = <String>{};
+  final rawProxies = rawConfig['proxies'];
+  if (rawProxies is List) {
+    for (final item in rawProxies) {
+      if (item is Map && item['name'] is String) {
+        final name = (item['name'] as String).trim();
+        if (name.isNotEmpty) validTargets.add(name);
+      }
+    }
+  }
+  final rawGroups = rawConfig['proxy-groups'];
+  if (rawGroups is List) {
+    for (final item in rawGroups) {
+      if (item is! Map || item['name'] is! String) continue;
+      final name = (item['name'] as String).trim();
+      if (name.isEmpty) continue;
+      existingGroupNames.add(name);
+      final type = item['type']?.toString().toLowerCase() ?? '';
+      if (!_nonProxyGroupTypes.contains(type)) {
+        validTargets.add(name);
+      }
+    }
+  }
+
+  final existingLower = {for (final rule in existingRules) rule.toLowerCase()};
+  final extraGroups = <Map<String, dynamic>>[];
+  final appRules = <String>[];
+  final syntheticByTargetsKey = <String, String>{};
+  var syntheticCounter = 0;
+
+  for (final route in routes) {
+    if (route.matchSpecs.isEmpty) continue;
+    String? resolvedTarget;
+    if (route.targets.length == 1 &&
+        route.targets.first.toUpperCase() == appProxyDirectTarget) {
+      resolvedTarget = appProxyDirectTarget;
+    } else if (route.targets.isNotEmpty) {
+      final usable = [
+        for (final target in route.targets)
+          if (validTargets.contains(target)) target,
+      ];
+      if (usable.length == 1) {
+        resolvedTarget = usable.first;
+      } else if (usable.length >= 2) {
+        final cacheKey = usable.join('\u0000');
+        resolvedTarget = syntheticByTargetsKey.putIfAbsent(cacheKey, () {
+          String name;
+          do {
+            syntheticCounter++;
+            name = '__tj_app_route_$syntheticCounter';
+          } while (existingGroupNames.contains(name));
+          existingGroupNames.add(name);
+          extraGroups.add({
+            'name': name,
+            'type': 'url-test',
+            'proxies': usable,
+            'url': testUrl,
+            'interval': 300,
+            'tolerance': 50,
+            'hidden': true,
+          });
+          return name;
+        });
+      } else {
+        resolvedTarget = defaultTarget;
+      }
+    } else {
+      resolvedTarget = defaultTarget;
+    }
+
+    if (resolvedTarget == null || resolvedTarget.isEmpty) continue;
+    for (final spec in route.matchSpecs) {
+      final rule = '$spec,$resolvedTarget';
+      if (existingLower.add(rule.toLowerCase())) {
+        appRules.add(rule);
+      }
+    }
+  }
+
+  if (appRules.isEmpty) {
+    return (topRules: const [], extraGroups: const []);
+  }
+  final hasIpv4Loopback = existingRules.any(
+    (rule) => rule.contains('127.0.0.0/8'),
+  );
+  final hasIpv6Loopback = existingRules.any((rule) => rule.contains('::1/128'));
+  return (
+    topRules: [
+      if (!hasIpv4Loopback) _loopbackBypassRules[0],
+      if (!hasIpv6Loopback) _loopbackBypassRules[1],
+      ...appRules,
+    ],
+    extraGroups: extraGroups,
+  );
+}
+
 List<String> buildAppProxyTopRules({
   required List<String> matchSpecs,
   required String target,

@@ -1973,5 +1973,10 @@
   "appProxyPatternLabel": "Patrón de proceso o ruta",
   "appProxyAppsSection": "Aplicaciones",
   "businessLineGroupOrder": "Ordenar grupos",
-  "businessLineGroupOrderHint": "Arrastra los controles para personalizar el orden de las pestañas de grupo."
+  "businessLineGroupOrderHint": "Arrastra los controles para personalizar el orden de las pestañas de grupo.",
+  "appProxyRouteDefault": "Proxy predeterminado",
+  "appProxyRouteDirect": "Directo",
+  "appProxyRouteMultiCount": "{count} rutas",
+  "appProxyRoutePickerTitle": "Salida para {app}",
+  "appProxyRoutePickerHint": "Elige 1 ruta para fijarla o varias para seleccionar automáticamente la más rápida."
 }

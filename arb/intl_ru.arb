@@ -1973,5 +1973,10 @@
   "appProxyPatternLabel": "Имя процесса или шаблон пути",
   "appProxyAppsSection": "Приложения",
   "businessLineGroupOrder": "Порядок групп",
-  "businessLineGroupOrderHint": "Перетащите маркеры, чтобы настроить порядок вкладок групп сверху."
+  "businessLineGroupOrderHint": "Перетащите маркеры, чтобы настроить порядок вкладок групп сверху.",
+  "appProxyRouteDefault": "Прокси по умолчанию",
+  "appProxyRouteDirect": "Напрямую",
+  "appProxyRouteMultiCount": "{count} маршрутов",
+  "appProxyRoutePickerTitle": "Выход для {app}",
+  "appProxyRoutePickerHint": "Выберите 1 выход для фиксации или несколько для автовыбора самого быстрого."
 }

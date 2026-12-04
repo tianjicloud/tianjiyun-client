@@ -17,6 +17,8 @@ class TjLineRow extends StatelessWidget {
     this.timeout = false,
     this.testing = false,
     this.selected = false,
+    this.height = 64,
+    this.compact = false,
     this.onTap,
   });
 
@@ -27,6 +29,8 @@ class TjLineRow extends StatelessWidget {
   final bool timeout;
   final bool testing;
   final bool selected;
+  final double height;
+  final bool compact;
   final VoidCallback? onTap;
 
   Color _delayColor(ColorScheme scheme) {
@@ -103,7 +107,7 @@ class TjLineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final body = SizedBox(
-      height: 64,
+      height: height,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
         child: Row(
@@ -126,7 +130,7 @@ class TjLineRow extends StatelessWidget {
                         ? TjText.bodyStrong(context)
                         : TjText.body(context),
                   ),
-                  if (tags.isNotEmpty)
+                  if (!compact && tags.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: TjSpace.xxs),
                       child: SizedBox(

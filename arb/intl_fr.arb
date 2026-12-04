@@ -1973,5 +1973,10 @@
   "appProxyPatternLabel": "Nom de processus ou motif de chemin",
   "appProxyAppsSection": "Applications",
   "businessLineGroupOrder": "Réorganiser les groupes",
-  "businessLineGroupOrderHint": "Faites glisser les poignées pour personnaliser l'ordre des onglets de groupe."
+  "businessLineGroupOrderHint": "Faites glisser les poignées pour personnaliser l'ordre des onglets de groupe.",
+  "appProxyRouteDefault": "Proxy par défaut",
+  "appProxyRouteDirect": "Direct",
+  "appProxyRouteMultiCount": "{count} sorties",
+  "appProxyRoutePickerTitle": "Sortie pour {app}",
+  "appProxyRoutePickerHint": "Sélectionnez 1 sortie pour la fixer, ou plusieurs pour choisir automatiquement la plus rapide."
 }

@@ -261,7 +261,8 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['socks-port'] = realPatchConfig.socksPort;
   rawConfig['redir-port'] = realPatchConfig.redirPort;
   rawConfig['tproxy-port'] = realPatchConfig.tproxyPort;
-  rawConfig['find-process-mode'] = data.forcedAppMatchSpecs.isNotEmpty
+  rawConfig['find-process-mode'] =
+      data.forcedAppMatchSpecs.isNotEmpty || data.forcedAppRoutes.isNotEmpty
       ? FindProcessMode.always.name
       : realPatchConfig.findProcessMode.name;
   rawConfig['allow-lan'] = realPatchConfig.allowLan;
@@ -456,21 +457,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         ]
       : const <String>[];
   final existingTopRules = [...mitm.rules, ...leakRules];
-  final appProxyTarget = data.forcedAppMatchSpecs.isNotEmpty
-      ? resolveAppProxyTarget(
-          rawConfig,
-          matchTarget: data.matchTarget,
-          fallbackRuleTarget: lastMatchTarget(rules),
-        )
-      : null;
-  final forcedAppRules = appProxyTarget != null
-      ? buildAppProxyTopRules(
-          matchSpecs: data.forcedAppMatchSpecs,
-          target: appProxyTarget,
-          existingRules: [...existingTopRules, ...rules],
-        )
-      : const <String>[];
-  rawConfig['rules'] = [...existingTopRules, ...forcedAppRules, ...rules];
+  rawConfig['rules'] = [...existingTopRules, ...rules];
   if (data.residentialExit == null) {
     final sceneName = data.scene;
     final sceneKind = sceneName == null
@@ -492,6 +479,48 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       original: rawConfig,
       residential: transformed,
     );
+  }
+  final effectiveRoutes = data.forcedAppRoutes.isNotEmpty
+      ? data.forcedAppRoutes
+      : data.forcedAppMatchSpecs.isNotEmpty
+      ? [AppProxyRouteSpec(key: 'legacy', matchSpecs: data.forcedAppMatchSpecs)]
+      : const <AppProxyRouteSpec>[];
+  if (effectiveRoutes.isNotEmpty) {
+    final currentRules = [
+      for (final rule in (rawConfig['rules'] as List? ?? const []))
+        rule.toString(),
+    ];
+    final appProxyTarget = data.residentialExit?.isNotEmpty == true
+        ? tianjiResidentialLockedGroupName
+        : resolveAppProxyTarget(
+            rawConfig,
+            matchTarget: data.matchTarget,
+            fallbackRuleTarget: lastMatchTarget(currentRules),
+          );
+    final routing = buildAppProxyRouting(
+      routes: effectiveRoutes,
+      rawConfig: rawConfig,
+      defaultTarget: appProxyTarget,
+      existingRules: currentRules,
+      testUrl: data.realPatchConfig.testUrl.isNotEmpty
+          ? data.realPatchConfig.testUrl
+          : defaultTestUrl,
+    );
+    if (routing.extraGroups.isNotEmpty) {
+      final groups = rawConfig['proxy-groups'] is List
+          ? List<dynamic>.from(rawConfig['proxy-groups'] as List)
+          : <dynamic>[];
+      groups.addAll(routing.extraGroups);
+      rawConfig['proxy-groups'] = groups;
+    }
+    if (routing.topRules.isNotEmpty) {
+      final topCount = existingTopRules.length.clamp(0, currentRules.length);
+      rawConfig['rules'] = [
+        ...currentRules.take(topCount),
+        ...routing.topRules,
+        ...currentRules.skip(topCount),
+      ];
+    }
   }
   final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
   return (

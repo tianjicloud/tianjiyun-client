@@ -171,6 +171,91 @@ void main() {
         expect(roundTrip, custom);
       },
     );
+
+    test(
+      'buildAppProxyRouting pins single exit, synthesizes hidden url-test for multi-exit, supports DIRECT, and falls back on stale exits',
+      () {
+        final rawConfig = <String, dynamic>{
+          'proxies': [
+            {'name': '🇯🇵 东京家宽 · 01', 'type': 'hysteria2'},
+            {'name': '🇺🇸 美国家宽 · 01', 'type': 'hysteria2'},
+            {'name': '🇸🇬 新加坡 · 01', 'type': 'vless'},
+          ],
+          'proxy-groups': [
+            {
+              'name': '天机 TIANJI',
+              'type': 'select',
+              'proxies': ['🇸🇬 新加坡 · 01'],
+            },
+          ],
+        };
+        final routes = resolveForcedAppRoutes(
+          enabled: true,
+          presetIds: const ['chatgpt'],
+          customEntries: const [
+            (
+              matchType: AppProxyMatchType.processName,
+              pattern: 'com.google.android.youtube',
+            ),
+            (
+              matchType: AppProxyMatchType.processName,
+              pattern: 'com.tencent.mm',
+            ),
+            (
+              matchType: AppProxyMatchType.processName,
+              pattern: 'com.stale.app',
+            ),
+          ],
+          targetsByKey: {
+            appProxyPresetRouteKey('chatgpt'): const [
+              '🇯🇵 东京家宽 · 01',
+              '🇺🇸 美国家宽 · 01',
+            ],
+            appProxyCustomRouteKey(
+              AppProxyMatchType.processName,
+              'com.google.android.youtube',
+            ): const [
+              '🇸🇬 新加坡 · 01',
+            ],
+            appProxyCustomRouteKey(
+              AppProxyMatchType.processName,
+              'com.tencent.mm',
+            ): const [
+              appProxyDirectTarget,
+            ],
+            appProxyCustomRouteKey(
+              AppProxyMatchType.processName,
+              'com.stale.app',
+            ): const [
+              '已下线节点',
+            ],
+          },
+          platform: AppProxyPlatform.android,
+        );
+        final routing = buildAppProxyRouting(
+          routes: routes,
+          rawConfig: rawConfig,
+          defaultTarget: '天机 TIANJI',
+        );
+
+        expect(routing.extraGroups, hasLength(1));
+        final synth = routing.extraGroups.single;
+        expect(synth['type'], 'url-test');
+        expect(synth['hidden'], true);
+        expect(synth['proxies'], ['🇯🇵 东京家宽 · 01', '🇺🇸 美国家宽 · 01']);
+        final synthName = synth['name'] as String;
+
+        expect(
+          routing.topRules,
+          containsAll([
+            'PROCESS-NAME,com.openai.chatgpt,$synthName',
+            'PROCESS-NAME,com.google.android.youtube,🇸🇬 新加坡 · 01',
+            'PROCESS-NAME,com.tencent.mm,DIRECT',
+            'PROCESS-NAME,com.stale.app,天机 TIANJI',
+          ]),
+        );
+      },
+    );
   });
 
   group('app proxy discovery parsers', () {
