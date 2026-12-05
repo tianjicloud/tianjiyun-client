@@ -148,28 +148,34 @@ class Request {
     return hasUpdate ? release : null;
   }
 
-  /// Null without a stable release; prefers the release mirror and falls back
-  /// to GitHub API and page redirect.
+  /// Null without a stable release; tries release mirrors in order before
+  /// falling back to GitHub API and page redirect.
   Future<Map<String, dynamic>?> latestRelease() async {
-    try {
-      final response = await dio.get<Map<String, dynamic>>(
-        'https://$releaseMirrorHost/latest.json',
-        options: Options(responseType: ResponseType.json),
-      );
-      final data = response.data;
-      final tag = (data?['tag'] ?? data?['tag_name']) as String?;
-      if (tag != null && tag.isNotEmpty) {
-        return {
-          'tag_name': tag,
-          if (data?['body'] case final String body when body.isNotEmpty)
-            'body': body,
-        };
+    for (final host in releaseMirrorHosts) {
+      try {
+        final response = await dio.get<Map<String, dynamic>>(
+          'https://$host/latest.json',
+          options: Options(
+            responseType: ResponseType.json,
+            sendTimeout: const Duration(seconds: 4),
+            receiveTimeout: const Duration(seconds: 6),
+          ),
+        );
+        final data = response.data;
+        final tag = (data?['tag'] ?? data?['tag_name']) as String?;
+        if (tag != null && tag.isNotEmpty) {
+          return {
+            'tag_name': tag,
+            if (data?['body'] case final String body when body.isNotEmpty)
+              'body': body,
+          };
+        }
+      } catch (error) {
+        commonPrint.log(
+          'latest release mirror ($host) failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
       }
-    } catch (error) {
-      commonPrint.log(
-        'latest release mirror failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
     }
     try {
       final response = await dio.get<Map<String, dynamic>>(
@@ -211,9 +217,48 @@ class Request {
     ProgressCallback? onReceiveProgress,
     CancelToken? cancelToken,
   }) async {
+    Object? lastError;
+    StackTrace? lastStack;
+    for (final host in releaseMirrorHosts) {
+      try {
+        return await _downloadVerifiedReleaseFrom(
+          host: host,
+          tag: tag,
+          name: name,
+          directory: directory,
+          onReceiveProgress: onReceiveProgress,
+          cancelToken: cancelToken,
+        );
+      } catch (error, stackTrace) {
+        if (error is DioException && CancelToken.isCancel(error)) {
+          rethrow;
+        }
+        lastError = error;
+        lastStack = stackTrace;
+        commonPrint.log(
+          'release mirror ($host) download failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+      }
+    }
+    Error.throwWithStackTrace(lastError!, lastStack!);
+  }
+
+  Future<String> _downloadVerifiedReleaseFrom({
+    required String host,
+    required String tag,
+    required String name,
+    required String directory,
+    ProgressCallback? onReceiveProgress,
+    CancelToken? cancelToken,
+  }) async {
     final sums = await releaseDio.getUri<String>(
-      releaseAssetUri(tag, releaseChecksumsName),
-      options: Options(responseType: ResponseType.plain),
+      releaseAssetUri(tag, releaseChecksumsName, host: host),
+      options: Options(
+        responseType: ResponseType.plain,
+        sendTimeout: const Duration(seconds: 6),
+        receiveTimeout: const Duration(seconds: 10),
+      ),
       cancelToken: cancelToken,
     );
     final expected = releaseChecksum(sums.data ?? '', name);
@@ -221,7 +266,7 @@ class Request {
       throw ReleaseNotVerifiedException(name);
     }
     final path = join(directory, name);
-    final uri = releaseAssetUri(tag, name);
+    final uri = releaseAssetUri(tag, name, host: host);
     if (app case final android?) {
       await android.downloadFile(
         uri,

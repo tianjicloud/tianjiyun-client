@@ -127,17 +127,32 @@ void main() {
       return Request()..dio.httpClientAdapter = _HostAdapter(byHost);
     }
 
-    test('prefers the release mirror when available', () async {
+    test('prefers the primary release mirror when available', () async {
       final request = requestAnswering({
-        releaseMirrorHost: () => ResponseBody.fromString(
+        releaseMirrorHosts.first: () => ResponseBody.fromString(
+          '{"version":"1.2.6","tag":"v1.2.6"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+        releaseMirrorHosts.last: () => ResponseBody.fromString(
           '{"version":"1.2.5","tag":"v1.2.5"}',
           200,
           headers: {
             Headers.contentTypeHeader: [Headers.jsonContentType],
           },
         ),
-        'api.github.com': () => ResponseBody.fromString(
-          '{"tag_name":"v1.2.3","body":"notes"}',
+      });
+
+      expect(await request.latestRelease(), {'tag_name': 'v1.2.6'});
+    });
+
+    test('falls back to the secondary mirror when primary fails', () async {
+      final request = requestAnswering({
+        releaseMirrorHosts.first: () => ResponseBody.fromString('', 503),
+        releaseMirrorHosts.last: () => ResponseBody.fromString(
+          '{"version":"1.2.5","tag":"v1.2.5"}',
           200,
           headers: {
             Headers.contentTypeHeader: [Headers.jsonContentType],

@@ -59,8 +59,12 @@ String releaseAssetName(String tag, String suffix) {
   return '$appSlug-$version-$suffix';
 }
 
-Uri releaseAssetUri(String tag, String name) {
-  return Uri.https(releaseMirrorHost, '/v/$tag/$name');
+Uri releaseAssetUri(
+  String tag,
+  String name, {
+  String host = releaseMirrorHost,
+}) {
+  return Uri.https(host, '/v/$tag/$name');
 }
 
 final _checksumLine = RegExp(r'^([0-9a-fA-F]{64}) [ *](?:\./)?(.+)$');
