@@ -265,7 +265,7 @@ class SetupAction extends _$SetupAction {
       var applied = false;
       try {
         applied = await applyProfile(
-          force: !request.resume && globalState.lastConfigMd5 == null,
+          force: false,
           preloadInvoke: () => _startCoreRunning(request),
         );
       } catch (_) {
@@ -889,6 +889,13 @@ class SetupAction extends _$SetupAction {
       preloadInvoke: preloadInvoke,
       onUpdated: onUpdated,
     );
+    if (!force &&
+        preloadInvoke != null &&
+        globalState.lastConfigCounts != null &&
+        await inputsApplied()) {
+      await preloadInvoke();
+      return _SetupTaskResult.completed;
+    }
     var profile = ref.read(currentProfileProvider) ?? recoverMissingProfile();
     final refreshKey = _profileBuildKey(profile);
     // A refresh failure is surfaced by safeRun; setup keeps the old profile.
