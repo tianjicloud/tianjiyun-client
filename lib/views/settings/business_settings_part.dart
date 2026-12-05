@@ -714,8 +714,9 @@ List<Widget> _advancedSections(
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.lockOpen),
             title: l10n.mitm,
-            onTap: () => BaseNavigator.push(
+            onTap: () => _openBody(
               context,
+              l10n.mitm,
               MitmView(isAndroid: system.isAndroid, business: true),
             ),
           ),

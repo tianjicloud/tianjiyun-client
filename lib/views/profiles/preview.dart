@@ -139,11 +139,11 @@ class _BusinessPreviewProfileViewState
     return Scaffold(
       title: l.profilePreviewTitle,
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + context.bottomInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 56),
+            SizedBox(height: context.contentTopPadding),
             Text(
               '${l.previewReadOnly} · ${widget.profile.realLabel}',
               style: BusinessText.metaLabel(

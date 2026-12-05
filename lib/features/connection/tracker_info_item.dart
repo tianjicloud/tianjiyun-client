@@ -783,7 +783,12 @@ class _BusinessTrackerInfoDetailView extends ConsumerWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                context.contentTopPadding + 10,
+                24,
+                8,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

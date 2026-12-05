@@ -2284,7 +2284,7 @@ class _ReorderableProfilesSheetState
             Padding(
               padding: EdgeInsets.fromLTRB(
                 MacOSMetrics.pageMargin(context, fallback: 24),
-                56,
+                context.contentTopPadding,
                 MacOSMetrics.pageMargin(context, fallback: 24),
                 12,
               ),

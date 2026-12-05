@@ -108,7 +108,12 @@ class _MitmViewState extends ConsumerState<MitmView> {
     final modules =
         ref.watch(mitmModulesProvider).value ?? const <MitmModule>[];
     return ListView(
-      padding: EdgeInsets.only(left: 40, bottom: context.bottomInset + 20),
+      padding: EdgeInsets.only(
+        left: context.isMobileView ? 16 : 40,
+        right: context.isMobileView ? 16 : 0,
+        top: context.sectionsTopPadding,
+        bottom: context.bottomInset + 20,
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
