@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -10,6 +11,7 @@ import 'core.dart';
 import 'route_state.dart';
 import 'state.dart';
 import 'routed_probe.dart';
+import 'tianji_nodes.dart';
 
 part 'generated/outbound_ip.g.dart';
 
@@ -18,6 +20,7 @@ part 'generated/outbound_ip.g.dart';
 @Riverpod(keepAlive: true)
 class OutboundIpProbe extends _$OutboundIpProbe
     with RoutedProbe<String, IpInfo> {
+  DateTime? _tianjiCooldownUntil;
   bool _allowConnectRetry = false;
 
   @override
@@ -55,8 +58,28 @@ class OutboundIpProbe extends _$OutboundIpProbe
         ? directOutbound
         : target;
     final core = ref.read(coreHandlerProvider);
-    final result = await lookupOutboundIp(core, proxyName);
-    final value = parseOutboundIp(result);
+    final business = ref.read(tianjiApiEnabledProvider);
+    OutboundIpResult? result;
+    IpInfo? value;
+    if (business &&
+        (_tianjiCooldownUntil == null ||
+            DateTime.now().isAfter(_tianjiCooldownUntil!))) {
+      result = await lookupOutboundIp(
+        core,
+        proxyName,
+        urls: [tianjiEgressUrl],
+        timeout: const Duration(milliseconds: 2500),
+      );
+      value = parseTianjiEgress(result.body);
+      if (value == null || result.error != null) {
+        _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+        result = null;
+      } else {
+        _tianjiCooldownUntil = null;
+      }
+    }
+    result ??= await lookupOutboundIp(core, proxyName);
+    value ??= parseOutboundIp(result);
     final exit = result.chains.firstOrNull;
     var timedOut = result.error == probeErrorTimeout;
     if (target == routedOutbound) {
