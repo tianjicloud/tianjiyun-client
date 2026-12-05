@@ -127,6 +127,27 @@ void main() {
       return Request()..dio.httpClientAdapter = _HostAdapter(byHost);
     }
 
+    test('prefers the release mirror when available', () async {
+      final request = requestAnswering({
+        releaseMirrorHost: () => ResponseBody.fromString(
+          '{"version":"1.2.5","tag":"v1.2.5"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+        'api.github.com': () => ResponseBody.fromString(
+          '{"tag_name":"v1.2.3","body":"notes"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+
+      expect(await request.latestRelease(), {'tag_name': 'v1.2.5'});
+    });
+
     test('reads the release from the API', () async {
       final request = requestAnswering({
         'api.github.com': () => ResponseBody.fromString(
@@ -234,10 +255,8 @@ void main() {
     Request requestServing(String sums, List<int> asset) {
       return Request()
         ..releaseDio.httpClientAdapter = _PathAdapter({
-          '/$repository/releases/download/v1.2.3/SHA256SUMS': () =>
-              ResponseBody.fromString(sums, 200),
-          '/$repository/releases/download/v1.2.3/$name': () =>
-              ResponseBody.fromBytes(asset, 200),
+          '/v/v1.2.3/SHA256SUMS': () => ResponseBody.fromString(sums, 200),
+          '/v/v1.2.3/$name': () => ResponseBody.fromBytes(asset, 200),
         });
     }
 

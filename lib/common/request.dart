@@ -148,8 +148,29 @@ class Request {
     return hasUpdate ? release : null;
   }
 
-  /// Null without a stable release; the page redirect handles exhausted API quotas.
+  /// Null without a stable release; prefers the release mirror and falls back
+  /// to GitHub API and page redirect.
   Future<Map<String, dynamic>?> latestRelease() async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        'https://$releaseMirrorHost/latest.json',
+        options: Options(responseType: ResponseType.json),
+      );
+      final data = response.data;
+      final tag = (data?['tag'] ?? data?['tag_name']) as String?;
+      if (tag != null && tag.isNotEmpty) {
+        return {
+          'tag_name': tag,
+          if (data?['body'] case final String body when body.isNotEmpty)
+            'body': body,
+        };
+      }
+    } catch (error) {
+      commonPrint.log(
+        'latest release mirror failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
     try {
       final response = await dio.get<Map<String, dynamic>>(
         'https://api.github.com/repos/$repository/releases/latest',
