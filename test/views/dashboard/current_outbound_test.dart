@@ -826,9 +826,12 @@ void main() {
     ).read(outboundIpProbeProvider).entryOf(routedOutbound).phase;
 
     Future<void> startProxy(WidgetTester tester) async {
+      final settle = containerOf(
+        tester,
+      ).read(outboundIpProbeProvider.notifier).moveSettleDuration;
       start(tester);
       await tester.pump();
-      await tester.pump(probeMoveSettleDuration);
+      await tester.pump(settle);
       await tester.pump();
     }
 
@@ -903,9 +906,11 @@ void main() {
       tester,
     ) async {
       final core = _MockCore();
+      final asked = <String>[];
       when(() => core.outboundIp(any())).thenAnswer((invocation) async {
         final params =
             invocation.positionalArguments.single as OutboundIpParams;
+        asked.add(params.proxyName);
         return params.proxyName == directOutbound
             ? _address()
             : const OutboundIpResult(
@@ -919,7 +924,16 @@ void main() {
       await tester.pump(commonDuration);
 
       await startProxy(tester);
+      await tester.pump(probeConfirmDelay);
       await tester.pump(commonDuration);
+      expect(find.text('Check failed'), findsOneWidget);
+      final beforeRetry = asked.length;
+
+      await tester.tap(find.byTooltip('Retry'));
+      await tester.pump();
+      await tester.pump(probeConfirmDelay);
+      await tester.pump(commonDuration);
+      expect(asked, hasLength(beforeRetry + 1));
       expect(find.text('Check failed'), findsOneWidget);
     });
   });
@@ -1109,6 +1123,9 @@ void main() {
       addTearDown(tester.view.reset);
     });
 
+    Finder startButton() =>
+        find.byWidgetPredicate((widget) => widget is PressRegion).last;
+
     Finder orbitPaint() => find.byWidgetPredicate(
       (widget) => widget is CustomPaint && widget.painter is OrbitPainter,
     );
@@ -1122,14 +1139,14 @@ void main() {
       container = containerWith();
       await pumpCard(tester, business: true);
 
-      final idleButton = tester.getRect(orbitPaint());
+      final idleButton = tester.getRect(startButton());
       final idleHero = tester.getRect(find.byType(CurrentOutboundCard));
 
       container.read(runTimeProvider.notifier).value = 1;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(tester.getRect(orbitPaint()), idleButton);
+      expect(tester.getRect(startButton()), idleButton);
       expect(tester.getRect(find.byType(CurrentOutboundCard)), idleHero);
     });
 
@@ -1155,36 +1172,26 @@ void main() {
 
       double heroHeight() =>
           tester.getRect(find.byType(CurrentOutboundCard)).height;
-      double noticeOpacity() => tester
-          .widget<AnimatedOpacity>(
-            find
-                .ancestor(
-                  of: find.byType(SelectionNotice),
-                  matching: find.byType(AnimatedOpacity),
-                )
-                .first,
-          )
-          .opacity;
 
       final idleHeight = heroHeight();
-      expect(noticeOpacity(), 0);
+      expect(find.byType(SelectionNotice), findsNothing);
 
       verdict = SelectionVerdict.notCaptured;
       container.invalidate(selectionCheckProvider);
       await tester.pump(const Duration(milliseconds: 250));
-      expect(noticeOpacity(), 0);
+      expect(find.byType(SelectionNotice), findsNothing);
 
       verdict = SelectionVerdict.untouched;
       container.read(runTimeProvider.notifier).value = 1;
       container.invalidate(selectionCheckProvider);
       await tester.pump(const Duration(milliseconds: 250));
       final hiddenHeight = heroHeight();
-      expect(noticeOpacity(), 0);
+      expect(find.byType(SelectionNotice), findsNothing);
 
       verdict = SelectionVerdict.notCaptured;
       container.invalidate(selectionCheckProvider);
       await tester.pump(const Duration(milliseconds: 250));
-      expect(noticeOpacity(), 1);
+      expect(find.byType(SelectionNotice), findsOneWidget);
 
       expect(hiddenHeight, idleHeight);
       expect(heroHeight(), idleHeight);
@@ -1213,9 +1220,6 @@ void main() {
       expect(tester.getRect(orbitPaint()), idleButton);
     });
 
-    Finder startButton() =>
-        find.byWidgetPredicate((widget) => widget is PressRegion).last;
-
     testWidgets('dispatches each toggle through the shared running state', (
       tester,
     ) async {
@@ -1242,7 +1246,7 @@ void main() {
     testWidgets('the orbit preserves stop/start and reflects running state', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(390, 900);
+      tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.view.resetPhysicalSize);
@@ -1251,7 +1255,12 @@ void main() {
       container = containerWith();
       container.read(runTimeProvider.notifier).value = 1;
       container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-      await pumpCard(tester, business: true);
+      await pumpCard(
+        tester,
+        business: true,
+        density: DashboardDensity.standard,
+        targetPlatform: TargetPlatform.windows,
+      );
       OrbitPainter painter() => tester
           .widgetList<CustomPaint>(find.byType(CustomPaint))
           .map((widget) => widget.painter)
@@ -1259,7 +1268,13 @@ void main() {
           .single;
       expect(painter().color, const Color(0xFF98A2AD));
       expect(tester.widget<Text>(find.text(_ip)).maxLines, 1);
-      expect(find.text('Residential'), findsOneWidget);
+      final strings = tester
+          .element(find.byType(CurrentOutboundCard))
+          .appLocalizations;
+      expect(
+        find.text(businessResidentialLabel(strings, desktop: true)),
+        findsOneWidget,
+      );
       final action =
           container.read(setupActionProvider.notifier) as _RecordingSetupAction;
       await tester.tap(find.byTooltip('Connected · Click to disconnect'));
@@ -1270,11 +1285,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(action.requests, [false]);
       expect(painter().color, const Color(0xFF98A2AD));
-      expect(painter().pulse, isNull);
+      expect(painter().pulse, isNotNull);
       await tester.tap(find.byTooltip('Start'));
       await tester.pumpAndSettle();
       expect(action.requests, [false, true]);
       expect(painter().color, const Color(0xFF98A2AD));
+      expect(painter().pulse, isNull);
       expect(tester.takeException(), isNull);
     });
 
