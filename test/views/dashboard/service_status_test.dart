@@ -1123,9 +1123,12 @@ void main() {
   ).read(serviceStatusProvider).entryOf(ServiceTarget.google).phase;
 
   Future<void> start(WidgetTester tester) async {
+    final settle = containerOf(
+      tester,
+    ).read(serviceStatusProvider.notifier).moveSettleDuration;
     setStarted(tester, true);
     await tester.pump();
-    await tester.pump(probeMoveSettleDuration);
+    await tester.pump(settle);
     await tester.pump();
   }
 
@@ -1272,4 +1275,59 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'BusinessAIStatusCard opens the sheet from the card without an inner PressRegion',
+    (tester) async {
+      answer(
+        (params) => [
+          for (final name in params.names)
+            _item(name, ServiceProbeStatus.available, delay: 95),
+        ],
+      );
+      await tester.pumpWidget(app(body: const BusinessAIStatusCard()));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(BusinessAIStatusStrip),
+          matching: find.byType(PressRegion),
+        ),
+        findsNothing,
+      );
+      expect(find.text('ChatGPT · Claude · Available'), findsOneWidget);
+
+      await tester.tap(find.byType(BusinessAIStatusCard));
+      await tester.pumpAndSettle();
+      expect(find.byType(ServiceStatusSheet), findsOneWidget);
+
+      Navigator.of(tester.element(find.byType(ServiceStatusSheet))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ServiceStatusSheet), findsNothing);
+      expect(find.text('ChatGPT · Claude · Available'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'BusinessAIStatusStrip falls back when ChatGPT and Claude are disabled',
+    (tester) async {
+      answer(
+        (params) => [
+          for (final name in params.names)
+            _item(name, ServiceProbeStatus.available, delay: 80),
+        ],
+      );
+      await tester.pumpWidget(
+        app(
+          body: const BusinessAIStatusStrip(),
+          settings: const AppSettingProps(
+            disabledServices: ['chatgpt', 'claude'],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gemini'), findsOneWidget);
+    },
+  );
 }

@@ -18,9 +18,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import 'card.dart';
+
+String _formatHourMinute(DateTime time) {
+  final h = time.hour.toString().padLeft(2, '0');
+  final m = time.minute.toString().padLeft(2, '0');
+  return '$h:$m';
+}
 
 String _statusLabel(BuildContext context, ServiceProbeStatus status) {
   final localizations = context.appLocalizations;
@@ -145,6 +150,7 @@ class BusinessAIStatusCard extends StatelessWidget {
     return DashboardCard(
       semanticLabel: strings.serviceStatus,
       radius: TjRadius.card,
+      onTap: () => showServiceStatusSheet(context),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -205,8 +211,10 @@ class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = ref.watch(enabledServiceTargetsProvider).toSet();
-    final shown = _targets.take(2).where(enabled.contains).toList();
+    final enabled = ref.watch(enabledServiceTargetsProvider);
+    final enabledSet = enabled.toSet();
+    final preferred = _targets.where(enabledSet.contains).take(2).toList();
+    final shown = preferred.isNotEmpty ? preferred : enabled.take(2).toList();
     _syncShown(shown.toSet());
     final state = ref.watch(serviceStatusProvider);
     final route = ref.watch(routeTrackerProvider);
@@ -258,44 +266,39 @@ class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip> {
             (latest, value) =>
                 latest == null || value.isAfter(latest) ? value : latest,
           );
-      return PressRegion(
-        onTap: () => showServiceStatusSheet(context),
-        shape: AppShape.sm,
-        overlay: PressRegion.focusOverlay,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: [
-              Text(
-                status,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: BusinessText.mobileCardValue(context).copyWith(
-                  color: allAvailable
-                      ? DashboardColors.of(context).ok
-                      : context.colorScheme.onSurfaceVariant,
-                ),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 1),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Text(
+              status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: BusinessText.mobileCardValue(context).copyWith(
+                color: allAvailable
+                    ? DashboardColors.of(context).ok
+                    : context.colorScheme.onSurfaceVariant,
               ),
-              SizedBox(
-                height: 16,
-                child: checkedAt == null
-                    ? const SizedBox.expand()
-                    : Text(
-                        context.appLocalizations.businessCheckedAt(
-                          DateFormat('HH:mm').format(checkedAt),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: BusinessText.mobileCardHeading(
-                          context,
-                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
+            SizedBox(
+              height: 16,
+              child: checkedAt == null
+                  ? const SizedBox.expand()
+                  : Text(
+                      context.appLocalizations.businessCheckedAt(
+                        _formatHourMinute(checkedAt),
                       ),
-              ),
-            ],
-          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BusinessText.mobileCardHeading(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                    ),
+            ),
+          ],
         ),
       );
     }

@@ -167,11 +167,7 @@ class Bootstrap {
   Future<void> _initApp() async {
     final health = _container.read(healthServiceProvider.notifier);
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
-    unawaited(
-      _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
-    );
     unawaited(clearUpdateDownloads());
-    unawaited(_container.read(commonActionProvider.notifier).autoCheckUpdate());
     unawaited(
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );
@@ -191,10 +187,20 @@ class Bootstrap {
       await _container.read(setupActionProvider.notifier).initStatus();
     }
     _container.read(initProvider.notifier).value = true;
-    unawaited(_container.read(resourcesActionProvider.notifier).autoUpdate());
-    unawaited(_container.read(mitmModulesActionProvider.notifier).autoUpdate());
     await bootGuard.markRunning();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
+    Timer(const Duration(seconds: 6), () {
+      unawaited(
+        _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
+      );
+      unawaited(
+        _container.read(commonActionProvider.notifier).autoCheckUpdate(),
+      );
+      unawaited(_container.read(resourcesActionProvider.notifier).autoUpdate());
+      unawaited(
+        _container.read(mitmModulesActionProvider.notifier).autoUpdate(),
+      );
+    });
   }
 
   Future<void> _showCrashRecoveryTip() async {

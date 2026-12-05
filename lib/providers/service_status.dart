@@ -15,6 +15,12 @@ part 'generated/service_status.g.dart';
 class ServiceStatus extends _$ServiceStatus
     with RoutedProbe<ServiceTarget, ServiceCheck> {
   @override
+  Duration get settleDuration => const Duration(seconds: 3);
+
+  @override
+  Duration get moveSettleDuration => const Duration(seconds: 3);
+
+  @override
   RoutedProbeState<ServiceTarget, ServiceCheck> build() => buildProbe();
 
   @override

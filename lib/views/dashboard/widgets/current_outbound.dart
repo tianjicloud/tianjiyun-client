@@ -202,9 +202,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                 )]?[exitName]);
       final macConnecting =
           coreStatus == CoreStatus.connecting ||
-          (isStart &&
-              (coreStatus != CoreStatus.connected ||
-                  entry.phase == ProbePhase.probing));
+          (isStart && coreStatus != CoreStatus.connected);
       final ringColor = switch ((checking, failed, verdict)) {
         _ when connectingStatus || (MacOSStyle.of(context) && macConnecting) =>
           colorScheme.primary,
