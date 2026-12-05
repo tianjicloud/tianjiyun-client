@@ -1462,11 +1462,15 @@ class _TunSettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final tunEnabled = ref.watch(
-      patchClashConfigProvider.select((state) => state.tun.enable),
+      system.isDesktop
+          ? patchClashConfigProvider.select((state) => state.tun.enable)
+          : vpnSettingProvider.select((state) => state.enable),
     );
     final authorization = ref.watch(authorizedTunEnableProvider);
     final isUnauthorized =
-        tunEnabled && authorization != TunAuthorizationState.authorized;
+        system.isDesktop &&
+        tunEnabled &&
+        authorization != TunAuthorizationState.authorized;
     final isMipsStack = ref.watch(
       patchClashConfigProvider.select(
         (state) => state.tun.stack == TunStack.mips,
@@ -1588,15 +1592,27 @@ class _TunSettingsView extends ConsumerWidget {
               Expanded(child: Text(l10n.tun, style: TjText.title1(context))),
               SizedBox(
                 width: 190,
-                child: ConfigToggleItem(
-                  title: (l) => tunEnabled ? l.enabled : l.disabled,
-                  selector: patchClashConfigProvider.select(
-                    (state) => state.tun.enable,
-                  ),
-                  onChanged: (ref, value) => ref
-                      .read(patchClashConfigProvider.notifier)
-                      .update((state) => state.copyWith.tun(enable: value)),
-                ),
+                child: system.isDesktop
+                    ? ConfigToggleItem(
+                        title: (l) => tunEnabled ? l.enabled : l.disabled,
+                        selector: patchClashConfigProvider.select(
+                          (state) => state.tun.enable,
+                        ),
+                        onChanged: (ref, value) => ref
+                            .read(patchClashConfigProvider.notifier)
+                            .update(
+                              (state) => state.copyWith.tun(enable: value),
+                            ),
+                      )
+                    : ConfigToggleItem(
+                        title: (l) => tunEnabled ? l.enabled : l.disabled,
+                        selector: vpnSettingProvider.select(
+                          (state) => state.enable,
+                        ),
+                        onChanged: (ref, value) => ref
+                            .read(vpnSettingProvider.notifier)
+                            .update((state) => state.copyWith(enable: value)),
+                      ),
               ),
             ],
           ),
