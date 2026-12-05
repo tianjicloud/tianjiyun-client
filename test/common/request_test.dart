@@ -33,7 +33,7 @@ class _HostAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    return byHost[options.uri.host]!();
+    return (byHost[options.uri.authority] ?? byHost[options.uri.host])!();
   }
 
   @override

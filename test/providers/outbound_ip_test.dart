@@ -1,5 +1,4 @@
 import 'package:fl_clash/common/service_probe.dart';
-import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -167,90 +166,8 @@ void main() {
     verify(() => core.outboundIp(any())).called(1);
   });
 
-  test(
-    'business probes Tianji first and falls back to third parties',
-    () async {
-      when(() => core.outboundIp(any())).thenAnswer((invocation) async {
-        final params =
-            invocation.positionalArguments.single as OutboundIpParams;
-        if (params.urls.length == 1 && params.urls.single == tianjiEgressUrl) {
-          return const OutboundIpResult(
-            url: tianjiEgressUrl,
-            body: '{invalid',
-            chains: ['JP-01'],
-            coreEpoch: 1,
-            routeVersion: 1,
-          );
-        }
-        return _answer;
-      });
-      final container = build(
-        profile: const Profile(
-          id: 1,
-          type: ProfileType.url,
-          url: 'https://sub1.tianjiyun.org/s/abcdefgh',
-          autoUpdateDuration: Duration.zero,
-        ),
-      );
-
-      container.read(outboundIpProbeProvider.notifier).watch('JP-01');
-      await pumpEventQueue();
-
-      final calls = verify(
-        () => core.outboundIp(captureAny()),
-      ).captured.cast<OutboundIpParams>();
-      expect(calls.map((call) => call.urls), [
-        [tianjiEgressUrl],
-        outboundIpSourceUrls(),
-      ]);
-      expect(
-        container.read(outboundIpProbeProvider).valueOf('JP-01')?.fromTianji,
-        isFalse,
-      );
-    },
-  );
-
-  test('business Tianji failures cool down for one minute', () async {
-    when(() => core.outboundIp(any())).thenAnswer((invocation) async {
-      final params = invocation.positionalArguments.single as OutboundIpParams;
-      return params.urls.length == 1 && params.urls.single == tianjiEgressUrl
-          ? const OutboundIpResult(error: 'unavailable')
-          : _answer;
-    });
-    final container = build(
-      profile: const Profile(
-        id: 1,
-        type: ProfileType.url,
-        url: 'https://sub1.tianjiyun.org/s/abcdefgh',
-        autoUpdateDuration: Duration.zero,
-      ),
-    );
-    final probe = container.read(outboundIpProbeProvider.notifier);
-    probe.watch('JP-01');
-    await pumpEventQueue();
-    probe.refresh(['JP-01']);
-    await pumpEventQueue();
-
-    final calls = verify(
-      () => core.outboundIp(captureAny()),
-    ).captured.cast<OutboundIpParams>();
-    expect(calls.map((call) => call.urls), [
-      [tianjiEgressUrl],
-      outboundIpSourceUrls(),
-      outboundIpSourceUrls(),
-    ]);
-  });
-
-  test('business routed probe keeps the routed target', () async {
-    when(() => core.outboundIp(any())).thenAnswer(
-      (_) async => const OutboundIpResult(
-        url: tianjiEgressUrl,
-        body: '{"ip":"203.0.113.42","exit":null}',
-        chains: ['JP-01', 'Root'],
-        coreEpoch: 1,
-        routeVersion: 1,
-      ),
-    );
+  test('business routed probe goes straight to outbound IP sources', () async {
+    when(() => core.outboundIp(any())).thenAnswer((_) async => _answer);
     final container = build(
       profile: const Profile(
         id: 1,
@@ -280,6 +197,6 @@ void main() {
         verify(() => core.outboundIp(captureAny())).captured.single
             as OutboundIpParams;
     expect(params.proxyName, '');
-    expect(params.urls, [tianjiEgressUrl]);
+    expect(params.urls, outboundIpSourceUrls());
   });
 }
