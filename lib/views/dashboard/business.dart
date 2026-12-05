@@ -356,10 +356,12 @@ class _BusinessBody extends ConsumerWidget {
                       },
                     ),
                     if (!MacOSStyle.of(context))
-                      SizedBox(
-                        height: MacOSMetrics.dashboardControlHeight(
-                          context,
-                          fallback: 72 * scale,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: MacOSMetrics.dashboardControlHeight(
+                            context,
+                            fallback: 72 * scale,
+                          ),
                         ),
                         child: controlBar,
                       ),
@@ -451,10 +453,11 @@ class _BusinessBody extends ConsumerWidget {
                       )
                     else
                       for (final card in cards)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: gap),
-                          child: configuredCard(card),
-                        ),
+                        if (card != BusinessDashboardCard.aiAvailability)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: gap),
+                            child: configuredCard(card),
+                          ),
                     if (density.isDesktop &&
                         (cards.contains(
                               BusinessDashboardCard.networkTakeover,
@@ -462,10 +465,12 @@ class _BusinessBody extends ConsumerWidget {
                             cards.contains(
                               BusinessDashboardCard.aiAvailability,
                             )))
-                      SizedBox(
-                        height: MacOSMetrics.dashboardControlHeight(
-                          context,
-                          fallback: 72 * scale,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: MacOSMetrics.dashboardControlHeight(
+                            context,
+                            fallback: 72 * scale,
+                          ),
                         ),
                         child: controlBar,
                       ),
@@ -901,7 +906,7 @@ class _ControlBar extends StatelessWidget {
       radius: TjRadius.card,
       padding: EdgeInsets.symmetric(
         horizontal: density.isCompact ? 14 : 18,
-        vertical: MacOSStyle.of(context) ? 4 : 0,
+        vertical: MacOSStyle.of(context) ? 4 : 12,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
