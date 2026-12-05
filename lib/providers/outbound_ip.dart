@@ -21,8 +21,22 @@ part 'generated/outbound_ip.g.dart';
 class OutboundIpProbe extends _$OutboundIpProbe
     with RoutedProbe<String, IpInfo> {
   DateTime? _tianjiCooldownUntil;
+  bool _allowConnectRetry = false;
+
   @override
-  RoutedProbeState<String, IpInfo> build() => buildProbe();
+  Duration get moveSettleDuration => const Duration(milliseconds: 1200);
+
+  @override
+  RoutedProbeState<String, IpInfo> build() {
+    ref.listen(routeTrackerProvider, (previous, next) {
+      if (previous != null && !previous.proxied && next.proxied) {
+        _allowConnectRetry = true;
+      } else if (!next.proxied) {
+        _allowConnectRetry = false;
+      }
+    });
+    return buildProbe();
+  }
 
   @override
   bool get allowBackgroundProbe =>
@@ -50,10 +64,15 @@ class OutboundIpProbe extends _$OutboundIpProbe
     if (business &&
         (_tianjiCooldownUntil == null ||
             DateTime.now().isAfter(_tianjiCooldownUntil!))) {
-      result = await lookupOutboundIp(core, proxyName, urls: [tianjiEgressUrl]);
+      result = await lookupOutboundIp(
+        core,
+        proxyName,
+        urls: [tianjiEgressUrl],
+        timeout: const Duration(milliseconds: 1500),
+      );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {
-        _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+        _tianjiCooldownUntil = DateTime.now().add(const Duration(minutes: 10));
         result = null;
       } else {
         _tianjiCooldownUntil = null;
@@ -62,6 +81,17 @@ class OutboundIpProbe extends _$OutboundIpProbe
     result ??= await lookupOutboundIp(core, proxyName);
     value ??= parseOutboundIp(result);
     final exit = result.chains.firstOrNull;
+    var timedOut = result.error == probeErrorTimeout;
+    if (target == routedOutbound) {
+      if (value != null) {
+        _allowConnectRetry = false;
+      } else if (timedOut && route.proxied && _allowConnectRetry) {
+        // First probe right after connect can race tunnel/DNS warmup; let
+        // RoutedProbe confirm once after confirmDelay instead of failing cold.
+        _allowConnectRetry = false;
+        timedOut = false;
+      }
+    }
     return {
       target: ProbeAnswer(
         value: value,
@@ -69,7 +99,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         routeVersion: result.routeVersion,
         hits: result.hits,
         chains: result.chains,
-        timedOut: result.error == probeErrorTimeout,
+        timedOut: timedOut,
       ),
       // A node leaves through the same address whatever it is asked for.
       if (value != null && exit != null && exit != target)
