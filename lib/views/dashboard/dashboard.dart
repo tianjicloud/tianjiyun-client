@@ -664,7 +664,7 @@ class _DashboardTitleDialogState extends State<_DashboardTitleDialog> {
             showCursor: tv.showCursor,
             controller: _controller,
             decoration: InputDecoration(
-              hintText: 'Have fun with Bettbox',
+              hintText: '天机云 · TianjiCloud',
               errorText: _errorText,
               border: const OutlineInputBorder(),
             ),
