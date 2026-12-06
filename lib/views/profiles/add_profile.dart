@@ -125,14 +125,60 @@ class _AddProfileViewState extends State<AddProfileView> {
                   decoration: InputDecoration(
                     hintText: '粘贴天机云订阅链接 (https://...)',
                     errorText: _errorText,
+                    filled: true,
+                    fillColor: isLight
+                        ? const Color(0xFFF6F7FA)
+                        : const Color(0xFF0E141D),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: isLight
+                            ? const Color(0x260E1726)
+                            : const Color(0x33FFFFFF),
+                      ),
                     ),
-                    suffixIcon: TextButton(
-                      onPressed: _handlePaste,
-                      child: const Text(
-                        '粘贴',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: isLight
+                            ? const Color(0x260E1726)
+                            : const Color(0x33FFFFFF),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: _tianjiBlue,
+                        width: 1.5,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: colorScheme.error),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: colorScheme.error,
+                        width: 1.5,
+                      ),
+                    ),
+                    suffixIcon: Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(52, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                        ),
+                        onPressed: _handlePaste,
+                        child: const Text(
+                          '粘贴',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ),
                   ),
