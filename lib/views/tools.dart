@@ -6,7 +6,6 @@ import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/l10n/l10n.dart';
 import 'package:bett_box/models/models.dart';
 import 'package:bett_box/providers/providers.dart';
-import 'package:bett_box/state.dart';
 import 'package:bett_box/views/about.dart';
 import 'package:bett_box/views/access.dart';
 import 'package:bett_box/views/application_setting.dart';
@@ -193,6 +192,31 @@ class _GeneralListView extends StatelessWidget {
   }
 }
 
+Widget _buildNavigationPage(
+  BuildContext context,
+  NavigationItem navigationItem,
+) {
+  if (navigationItem.label == PageLabel.connections) {
+    return const ConnectionsView(respectCurrentPage: false);
+  }
+  return navigationItem.builder(context);
+}
+
+Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
+  return ListItem.next(
+    leading: navigationItem.icon,
+    title: Text(Intl.message(navigationItem.label.name)),
+    subtitle: navigationItem.description != null
+        ? Text(Intl.message(navigationItem.description!))
+        : null,
+    delegate: NextDelegate(
+      title: Intl.message(navigationItem.label.name),
+      builder: (context) => _buildNavigationPage(context, navigationItem),
+      wrap: false,
+    ),
+  );
+}
+
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
 
@@ -201,27 +225,6 @@ class ToolsView extends ConsumerStatefulWidget {
 }
 
 class _ToolViewState extends ConsumerState<ToolsView> {
-  Widget _buildNavigationPage(NavigationItem navigationItem) {
-    if (navigationItem.label == PageLabel.connections) {
-      return const ConnectionsView(respectCurrentPage: false);
-    }
-    return navigationItem.builder(context);
-  }
-
-  Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
-    return ListItem.next(
-      leading: navigationItem.icon,
-      title: Text(Intl.message(navigationItem.label.name)),
-      subtitle: navigationItem.description != null
-          ? Text(Intl.message(navigationItem.description!))
-          : null,
-      delegate: NextDelegate(
-        title: Intl.message(navigationItem.label.name),
-        builder: (_) => _buildNavigationPage(navigationItem),
-        wrap: false,
-      ),
-    );
-  }
 
   Widget _buildModernSection(
     BuildContext context, {
@@ -313,7 +316,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           onTap: (context, _) => _pushPage(
             context,
             Intl.message(item.label.name),
-            _buildNavigationPage(item),
+            _buildNavigationPage(context, item),
           ),
         ),
       );
@@ -1334,69 +1337,40 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final moreItems = ref.watch(
       moreToolsSelectorStateProvider.select((state) => state.navigationItems),
     );
-    final logsItem = isMobileView && !globalState.isAndroidTV
-        ? moreItems.where((item) => item.label == PageLabel.logs).firstOrNull
-        : null;
     final searchItems = _getSearchItems(moreItems);
     final searchResults = _query.isEmpty
         ? const <Widget>[]
         : _buildSearchResults(searchItems);
 
     final items = [
-      Consumer(
-        builder: (_, ref, _) {
-          final state = ref.watch(moreToolsSelectorStateProvider);
-          final navigationItems = state.navigationItems
-              .where((item) => logsItem == null || item.label != logsItem.label)
-              .toList();
-          if (navigationItems.isEmpty) {
-            return Container();
-          }
-          return _buildModernSection(
-            context,
-            items: navigationItems
-                .map((item) => _buildNavigationMenuItem(item))
-                .toList(),
-          );
-        },
-      ),
       _buildModernSection(
         context,
         title: appLocalizations.settings,
         items: [
-          _LocaleItem(),
-          _ThemeItem(),
-          _BackupItem(),
-          if (system.isDesktop) _HotkeyItem(),
-          if (system.isWindows) _LoopbackItem(),
-          if (system.isAndroid) _AccessItem(),
-          _ConfigItem(),
-          _OtherSettingItem(),
-          _SettingItem(),
+          const _ThemeItem(),
+          const _LocaleItem(),
+          const _SettingItem(),
+          if (system.isAndroid) const _AccessItem(),
+          if (system.isWindows) const _LoopbackItem(),
+          if (system.isDesktop) const _HotkeyItem(),
         ],
       ),
       _buildModernSection(
         context,
         title: appLocalizations.other,
-        items: [if (vm2.b) _DeveloperItem(), _InfoItem()],
+        items: [
+          const _InfoItem(),
+          _AdvancedToolsItem(
+            navigationItems: moreItems,
+            developerMode: vm2.b,
+          ),
+        ],
       ),
     ];
 
     return CommonScaffold(
       title: isMobileView ? appLocalizations.tools : appLocalizations.settings,
       searchState: AppBarSearchState(onSearch: _onSearchChanged),
-      actions: [
-        if (logsItem != null)
-          IconButton(
-            onPressed: () => showExtend(
-              context,
-              props: const ExtendProps(forceFull: true),
-              builder: (_, _) => _buildNavigationPage(logsItem),
-            ),
-            icon: logsItem.icon,
-            tooltip: Intl.message(logsItem.label.name),
-          ),
-      ],
       body: ScrollEdgeRise(
         builder: (context, rise) => ListView.builder(
           key: _query.isEmpty ? toolsStoreKey : null,
@@ -1658,6 +1632,63 @@ class _DeveloperItem extends _ToolsItem {
         title: appLocalizations.developerMode,
         builder: (_) => const DeveloperView(),
       ),
+    );
+  }
+}
+
+class _AdvancedToolsItem extends _ToolsItem {
+  final List<NavigationItem> navigationItems;
+  final bool developerMode;
+
+  const _AdvancedToolsItem({
+    required this.navigationItems,
+    required this.developerMode,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const title = '高级工具与诊断';
+    return ListItem(
+      leading: const AppIcon(Icons.tune_rounded),
+      title: const Text(title),
+      subtitle: const Text('连接、测速工具箱、日志、规则资源与内核配置'),
+      trailing: AppIcon(
+        Icons.chevron_right_rounded,
+        size: 20,
+        color: context.colorScheme.onSurfaceVariant.opacity60,
+      ),
+      onTap: () {
+        showExtend(
+          context,
+          builder: (_, type) => AdaptiveSheetScaffold(
+            type: type,
+            title: title,
+            body: ListView(
+              padding: EdgeInsets.only(
+                top: 8,
+                bottom: 20 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                if (navigationItems.isNotEmpty)
+                  SectionContainer(
+                    items: navigationItems
+                        .map(_buildNavigationMenuItem)
+                        .toList(),
+                  ),
+                SectionContainer(
+                  title: appLocalizations.settings,
+                  items: [
+                    const _ConfigItem(),
+                    const _OtherSettingItem(),
+                    const _BackupItem(),
+                    if (developerMode) const _DeveloperItem(),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

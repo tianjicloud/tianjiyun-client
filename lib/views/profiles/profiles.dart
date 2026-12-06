@@ -71,9 +71,12 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
     ),
   ]);
   String? _expandingId;
-  bool get _showNodes => ref.read(profilesSlideProvider).showNodes;
+  bool get _showNodes =>
+      ref.read(appSettingProvider.select((s) => s.developerMode)) &&
+      ref.read(profilesSlideProvider).showNodes;
 
   void _handleSlideChanged(int index) {
+    if (!ref.read(appSettingProvider.select((s) => s.developerMode))) return;
     final showNodes = index == 1;
     if (_showNodes == showNodes) return;
     ref.read(profilesSlideProvider.notifier).show(showNodes);
@@ -314,35 +317,40 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
   }
 
   List<Widget> _buildActions() {
+    final isDev = ref.watch(
+      appSettingProvider.select((s) => s.developerMode),
+    );
     return [
-      IconButton(
-        onPressed: () {
-          showExtend(
-            context,
-            builder: (_, type) {
-              return const ScriptsView();
-            },
-          );
-        },
-        tooltip: appLocalizations.script,
-        icon: Consumer(
-          builder: (_, ref, _) {
-            final isScriptMode =
-                ref.watch(currentProfileScriptProvider) != null ||
-                ref.watch(
-                  currentProfileProvider.select(
-                    (profile) => profile?.isManaged ?? false,
-                  ),
-                );
-            return AppIcon(
-              Icons.terminal_outlined,
-              color: isScriptMode ? context.colorScheme.primary : null,
+      if (isDev) ...[
+        IconButton(
+          onPressed: () {
+            showExtend(
+              context,
+              builder: (_, type) {
+                return const ScriptsView();
+              },
             );
           },
+          tooltip: appLocalizations.script,
+          icon: Consumer(
+            builder: (_, ref, _) {
+              final isScriptMode =
+                  ref.watch(currentProfileScriptProvider) != null ||
+                  ref.watch(
+                    currentProfileProvider.select(
+                      (profile) => profile?.isManaged ?? false,
+                    ),
+                  );
+              return AppIcon(
+                Icons.terminal_outlined,
+                color: isScriptMode ? context.colorScheme.primary : null,
+              );
+            },
+          ),
         ),
-      ),
-      _buildSwitchAction(),
-      if (_showNodes)
+        _buildSwitchAction(),
+      ],
+      if (isDev && _showNodes)
         IconButton(
           onPressed: _handleSortNodes,
           tooltip: appLocalizations.sort,
@@ -394,8 +402,12 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
 
   @override
   Widget build(BuildContext context) {
+    final isDev = ref.watch(
+      appSettingProvider.select((state) => state.developerMode),
+    );
     ref.watch(appSettingProvider.select((state) => state.locale));
     final (:showNodes, :animate) = ref.watch(profilesSlideProvider);
+    final effectiveShowNodes = isDev && showNodes;
     final nodesEmpty = ref.watch(
       nodesProvider.select((nodes) => nodes.isEmpty),
     );
@@ -404,13 +416,15 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
       _flashController.forward(from: 0);
     });
     return CommonScaffold(
-      title: showNodes ? appLocalizations.node : appLocalizations.profiles,
+      title: effectiveShowNodes
+          ? appLocalizations.node
+          : appLocalizations.profiles,
       floatingActionButton: _buildFAB(),
       actions: _buildActions(),
       body: SlidePages(
-        index: showNodes ? 1 : 0,
+        index: effectiveShowNodes ? 1 : 0,
         animate: animate,
-        scrollable: !(system.isAndroid && nodesEmpty && !showNodes),
+        scrollable: isDev && !(system.isAndroid && nodesEmpty && !effectiveShowNodes),
         onChanged: _handleSlideChanged,
         children: [_buildProfiles(), const NodesBody()],
       ),
@@ -517,7 +531,7 @@ class _ProfileFold extends StatelessWidget {
   }
 }
 
-class ProfileItem extends StatelessWidget {
+class ProfileItem extends ConsumerWidget {
   final Profile profile;
   final String? groupValue;
   final String? mergedInto;
@@ -1243,15 +1257,19 @@ class ProfileItem extends StatelessWidget {
     BaseNavigator.push(context, overrideProfileView);
   }
 
-  List<PopupMenuItemData> _buildMenuItems(BuildContext context) {
+  List<PopupMenuItemData> _buildMenuItems(
+    BuildContext context, {
+    required bool isDev,
+  }) {
     return [
-      PopupMenuItemData(
-        icon: Icons.edit_outlined,
-        label: appLocalizations.edit,
-        onPressed: () {
-          _handleShowEditExtendPage(context);
-        },
-      ),
+      if (isDev)
+        PopupMenuItemData(
+          icon: Icons.edit_outlined,
+          label: appLocalizations.edit,
+          onPressed: () {
+            _handleShowEditExtendPage(context);
+          },
+        ),
       if (profile.type != ProfileType.file) ...[
         PopupMenuItemData(
           icon: Icons.sync_alt_sharp,
@@ -1261,13 +1279,14 @@ class ProfileItem extends StatelessWidget {
           },
         ),
       ],
-      PopupMenuItemData(
-        icon: Icons.extension_outlined,
-        label: appLocalizations.override,
-        onPressed: () {
-          _handlePushGenProfilePage(context, profile.id);
-        },
-      ),
+      if (isDev)
+        PopupMenuItemData(
+          icon: Icons.extension_outlined,
+          label: appLocalizations.override,
+          onPressed: () {
+            _handlePushGenProfilePage(context, profile.id);
+          },
+        ),
       if (profile.subscriptionUsages.length > 1)
         PopupMenuItemData(
           icon: Icons.donut_large_outlined,
@@ -1284,8 +1303,8 @@ class ProfileItem extends StatelessWidget {
     ];
   }
 
-  void _showTVMenu(BuildContext context) {
-    final items = _buildMenuItems(context);
+  void _showTVMenu(BuildContext context, {required bool isDev}) {
+    final items = _buildMenuItems(context, isDev: isDev);
     showModalBottomSheet(
       context: context,
       builder: (context) => SafeArea(
@@ -1310,7 +1329,7 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
-  Widget _buildNormalLayout(BuildContext context) {
+  Widget _buildNormalLayout(BuildContext context, {required bool isDev}) {
     final trailingWidget = SizedBox(
       height: 36,
       width: 36,
@@ -1327,7 +1346,9 @@ class ProfileItem extends StatelessWidget {
                 ),
               )
             : CommonPopupBox(
-                popup: CommonPopupMenu(items: _buildMenuItems(context)),
+                popup: CommonPopupMenu(
+                  items: _buildMenuItems(context, isDev: isDev),
+                ),
                 targetBuilder: (open) {
                   return IconButton(
                     padding: EdgeInsets.zero,
@@ -1371,7 +1392,7 @@ class ProfileItem extends StatelessWidget {
     );
   }
 
-  Widget _buildTVLayout(BuildContext context) {
+  Widget _buildTVLayout(BuildContext context, {required bool isDev}) {
     return Row(
       children: [
         Expanded(
@@ -1389,7 +1410,7 @@ class ProfileItem extends StatelessWidget {
         ),
         if (onToggleExpanded != null) _buildExpandButton(context, size: 24),
         IconButton(
-          onPressed: () => _showTVMenu(context),
+          onPressed: () => _showTVMenu(context, isDev: isDev),
           icon: const AppIcon(Icons.more_vert),
         ),
       ],
@@ -1397,13 +1418,18 @@ class ProfileItem extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDev = ref.watch(
+      appSettingProvider.select((s) => s.developerMode),
+    );
     final isTV = globalState.isAndroidTV;
     final card = CommonCard(
       isSelected: profile.id == groupValue,
       onPressed: isTV ? null : () => onChanged(profile.id),
       onLongPress: isTV ? null : () => _handlePreviewRuntimeConfig(context),
-      child: isTV ? _buildTVLayout(context) : _buildNormalLayout(context),
+      child: isTV
+          ? _buildTVLayout(context, isDev: isDev)
+          : _buildNormalLayout(context, isDev: isDev),
     );
     if (isTV) return card;
     return GestureDetector(
@@ -1412,7 +1438,7 @@ class ProfileItem extends StatelessWidget {
           : (details) => showContextMenu(
               context,
               position: details.globalPosition,
-              items: _buildMenuItems(context),
+              items: _buildMenuItems(context, isDev: isDev),
             ),
       child: card,
     );
