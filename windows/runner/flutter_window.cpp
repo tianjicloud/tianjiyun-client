@@ -167,7 +167,7 @@ void CleanupLegacyIconSettings() {
 
 constexpr const char kClipboardChannel[] = "clipboard_ext";
 constexpr const char kPasteMethod[] = "paste";
-constexpr const wchar_t kFlutterWindowProp[] = L"BettboxFlutterWindow";
+constexpr const wchar_t kFlutterWindowProp[] = L"TianjiCloudFlutterWindow";
 
 }  // namespace
 
