@@ -1,20 +1,20 @@
-display_name: Bettbox
+display_name: TianjiCloud
 
 icon: ./assets/images/icon.png
 
 keywords:
-  - Bettbox
+  - TianjiCloud
   - Clash
   - ClashMeta
   - Proxy
 
-generic_name: Bettbox
+generic_name: TianjiCloud
 
 categories:
   - Network
 
 startup_notify: true
-startup_wm_class: com.appshub.bettbox
+startup_wm_class: org.tianjiyun.app
 
 include: []
 extra_files:

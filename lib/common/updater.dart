@@ -12,8 +12,8 @@ import 'package:path/path.dart' hide windows;
 
 class AppUpdater {
   static const _assetSuffix = String.fromEnvironment('APP_ASSET_SUFFIX');
-  static const _checksumsName = 'sha256sums.txt';
-  static const _linuxInstallDir = '/usr/share/Bettbox';
+  static const _checksumsName = 'SHA256SUMS';
+  static const _linuxInstallDir = '/usr/share/TianjiCloud';
   static const _macInstallScript = '''
 while kill -0 "\$1" 2>/dev/null; do sleep 0.2; done
 rm -rf "\$3.old"
@@ -54,16 +54,25 @@ open "\$3"
 
   bool get isSupported => _assetSuffix.isNotEmpty && !appPath.isPortable;
 
-  String releaseTagUrl(String tagName) =>
-      'https://github.com/$repository/releases/tag/$tagName';
+  String releaseTagUrl(String tagName) => downloadPageUrl;
 
   String assetName(String tagName) {
     final version = tagName.startsWith('v') ? tagName.substring(1) : tagName;
-    return 'Bettbox-$version-$_assetSuffix';
+    return 'TianjiCloud-$version-$_assetSuffix';
   }
 
-  String _url(String tagName, String name) =>
-      'https://github.com/$repository/releases/download/$tagName/$name';
+  String _mirrorUrl(String host, String tagName, String name) =>
+      'https://$host/v/$tagName/$name';
+
+  String? _preferredMirrorHost;
+
+  List<String> _orderedMirrorHosts() {
+    final preferred = _preferredMirrorHost;
+    if (preferred == null || !releaseMirrorHosts.contains(preferred)) {
+      return releaseMirrorHosts;
+    }
+    return [preferred, ...releaseMirrorHosts.where((h) => h != preferred)];
+  }
 
   Future<Directory> get _dir async {
     final tempDir = await appPath.tempDir.future;
@@ -114,16 +123,30 @@ open "\$3"
     final expected = await _fetchChecksum(tagName, name);
     final part = File('${target.path}.part');
     final offset = part.existsSync() ? part.lengthSync() : 0;
-    final response = await _dio.get<ResponseBody>(
-      _url(tagName, name),
-      cancelToken: cancelToken,
-      options: Options(
-        responseType: ResponseType.stream,
-        headers: {if (offset > 0) 'Range': 'bytes=$offset-'},
-        validateStatus: (status) =>
-            status == 200 || status == 206 || status == 416,
-      ),
-    );
+    Response<ResponseBody>? response;
+    Object? lastError;
+    for (final host in _orderedMirrorHosts()) {
+      try {
+        response = await _dio.get<ResponseBody>(
+          _mirrorUrl(host, tagName, name),
+          cancelToken: cancelToken,
+          options: Options(
+            responseType: ResponseType.stream,
+            headers: {if (offset > 0) 'Range': 'bytes=$offset-'},
+            validateStatus: (status) =>
+                status == 200 || status == 206 || status == 416,
+          ),
+        );
+        _preferredMirrorHost = host;
+        break;
+      } catch (e) {
+        if (cancelToken.isCancelled) rethrow;
+        lastError = e;
+      }
+    }
+    if (response == null) {
+      throw lastError ?? 'Update download failed: $name';
+    }
     final body = response.data;
     if (response.statusCode != 416 && body != null) {
       final append = response.statusCode == 206;
@@ -157,13 +180,22 @@ open "\$3"
   }
 
   Future<String> _fetchChecksum(String tagName, String name) async {
-    final response = await _dio.get<String>(
-      _url(tagName, _checksumsName),
-      options: Options(responseType: ResponseType.plain),
-    );
-    final checksum = parseChecksum(response.data ?? '', name);
-    if (checksum == null) throw 'Update checksum not found: $name';
-    return checksum;
+    Object? lastError;
+    for (final host in _orderedMirrorHosts()) {
+      try {
+        final response = await _dio.get<String>(
+          _mirrorUrl(host, tagName, _checksumsName),
+          options: Options(responseType: ResponseType.plain),
+        );
+        final checksum = parseChecksum(response.data ?? '', name);
+        if (checksum == null) throw 'Update checksum not found: $name';
+        _preferredMirrorHost = host;
+        return checksum;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError ?? 'Update checksum not found: $name';
   }
 
   static String? parseChecksum(String content, String name) {
@@ -214,7 +246,7 @@ open "\$3"
         await _isWritable(dirname(bundle));
     if (!replaceable) return _open('open', file.path);
 
-    final mount = await Directory.systemTemp.createTemp('bettbox_update');
+    final mount = await Directory.systemTemp.createTemp('tianjicloud_update');
     final attach = await Process.run('hdiutil', [
       'attach',
       file.path,

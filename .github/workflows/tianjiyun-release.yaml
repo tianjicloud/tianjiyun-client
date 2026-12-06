@@ -1,0 +1,330 @@
+name: tianjiyun-release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: Publish preview packages to GitHub Releases
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APPLICATION_ID: org.tianjiyun.app
+  RELEASE_CERT_SHA256: 5686539cc5d636a9312f8391b94e4fb3cd38801f1c30831aa2d995f421d8fe1c
+  GRADLE_OPTS: -Dorg.gradle.vfs.watch=false
+  SENTRY_BACKEND: none
+
+jobs:
+  android:
+    if: github.repository == 'tianjicloud/tianjiyun-client'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, arm, amd64]
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Check tag matches pubspec.yaml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match pubspec.yaml version $version"
+            exit 1
+          fi
+
+      - name: Setup Android signing
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE KEY_ALIAS STORE_PASSWORD KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::secret $name is not set"
+              exit 1
+            fi
+          done
+          echo "$KEYSTORE" | base64 --decode > android/app/keystore.jks
+          {
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+          } >> android/local.properties
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: core/go.sum
+
+      - name: Setup Android NDK
+        run: |
+          NDK_VERSION="28.2.13676358"
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" >/dev/null 2>&1 || true
+          echo "ANDROID_NDK=${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: '.fvmrc'
+          cache: true
+
+      - name: Build Android (${{ matrix.arch }})
+        run: |
+          flutter pub get
+          dart run build_runner build
+          dart setup.dart android --arch ${{ matrix.arch }} ${{ github.ref_type == 'tag' && '--env stable' || '' }}
+
+      - name: Verify package ID and release signature
+        run: |
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "::error::no APK in dist/"
+            exit 1
+          fi
+          for apk in "${apks[@]}"; do
+            package=$("$build_tools/aapt2" dump packagename "$apk")
+            if [ "$package" != "$APPLICATION_ID" ]; then
+              echo "::error::$apk is $package, expected $APPLICATION_ID"
+              exit 1
+            fi
+            signers=$("$build_tools/apksigner" verify --print-certs "$apk")
+            cert=$(grep -m1 'certificate SHA-256 digest:' <<<"$signers" | sed 's/.*digest: *//')
+            if [ "$cert" != "$RELEASE_CERT_SHA256" ]; then
+              echo "$signers"
+              echo "::error::$apk is signed by '$cert', not the release key"
+              exit 1
+            fi
+            echo "$apk: $package, release key"
+          done
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd dist
+          sha256sum *.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.arch }}
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  desktop:
+    name: Package ${{ matrix.platform }} ${{ matrix.arch }}
+    if: github.repository == 'tianjicloud/tianjiyun-client'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+          - platform: macos
+            os: macos-26
+            arch: arm64
+          - platform: macos
+            os: macos-26
+            arch: amd64
+    steps:
+      - name: Enable Git long paths (Windows)
+        if: matrix.platform == 'windows'
+        run: git config --global core.longpaths true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup Rust (Windows)
+        if: matrix.platform == 'windows'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Setup Rust (Linux)
+        if: matrix.platform == 'linux'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Rust (macOS)
+        if: matrix.platform == 'macos'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch == 'amd64' && 'x86_64-apple-darwin' || 'aarch64-apple-darwin' }}
+
+      - name: Install Dependencies (Linux)
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev ninja-build libgtk-3-dev rpm
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: core/go.sum
+
+      - name: Select Xcode (macOS)
+        if: matrix.platform == 'macos'
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: '.fvmrc'
+          cache: true
+
+      - name: Disable Swift Package Manager (macOS)
+        if: matrix.platform == 'macos'
+        run: flutter config --no-enable-swift-package-manager
+
+      - name: Patch sing-tun for Windows
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          cd core
+          SING_TUN_VERSION=$(grep -E 'github\.com/metacubex/sing-tun\s+v[^[:space:]]+' go.mod | awk '{print $2}')
+          go mod download github.com/metacubex/sing-tun@${SING_TUN_VERSION}
+          MOD_CACHE=$(go env GOMODCACHE | tr '\\' '/')
+          FILE="${MOD_CACHE}/github.com/metacubex/sing-tun@${SING_TUN_VERSION}/tun_windows.go"
+          chmod +w "${FILE}"
+          perl -pi -e 's/inetIf\.ForwardingEnabled = true/inetIf.ForwardingEnabled = false/g' "${FILE}"
+
+      - name: Build (Non-Windows)
+        if: matrix.platform != 'windows'
+        shell: bash
+        run: |
+          flutter pub get
+          dart run build_runner build
+          dart setup.dart ${{ matrix.platform }} --arch ${{ matrix.arch }} ${{ github.ref_type == 'tag' && '--env stable' || '' }}
+
+      - name: Build (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          flutter pub get
+          dart run build_runner build
+          dart setup.dart windows --arch ${{ matrix.arch }} --out core-only
+          $coreHash = (Get-FileHash libclash/windows/TianjiCloudCore.exe -Algorithm SHA256).Hash.ToLower()
+          dart setup.dart windows --arch ${{ matrix.arch }} --out helper --core-hash $coreHash
+          $appEnv = if ('${{ github.ref_type }}' -eq 'tag') { "stable" } else { "pre" }
+          flutter build windows --release `
+            --dart-define=CORE_SHA256=$coreHash `
+            --dart-define=APP_ENV=$appEnv `
+            --dart-define=APP_ASSET_SUFFIX=windows-${{ matrix.arch }}-setup.exe
+          dart windows/packaging/exe/package_windows.dart --arch ${{ matrix.arch }} --env $appEnv
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          cd dist
+          if command -v sha256sum > /dev/null; then
+            sha256sum ./* > SHA256SUMS
+          else
+            shasum -a 256 ./* > SHA256SUMS
+          fi
+          cat SHA256SUMS
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [android, desktop]
+    if: >-
+      !cancelled() && needs.android.result == 'success' &&
+      ((github.ref_type == 'tag' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.publish_preview))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download
+        uses: actions/download-artifact@v4
+        with:
+          path: packages
+
+      - name: Collect packages and checksums
+        run: |
+          mkdir dist
+          for directory in packages/*; do
+            (cd "$directory" && sha256sum -c SHA256SUMS)
+            for package in "$directory"/*; do
+              test "$(basename "$package")" != SHA256SUMS || continue
+              test ! -e "dist/$(basename "$package")"
+              cp "$package" dist/
+            done
+          done
+          compgen -G 'dist/*windows-amd64-setup.exe' > /dev/null || { echo "::error::Missing the Windows installer"; exit 1; }
+          compgen -G 'dist/*.apk' > /dev/null || { echo "::error::Missing the Android packages"; exit 1; }
+          cd dist
+          sha256sum ./* > SHA256SUMS
+
+      - name: Check public release token
+        env:
+          PUBLIC_RELEASE_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$PUBLIC_RELEASE_TOKEN" ]; then
+            echo "::error::secret PUBLIC_RELEASE_TOKEN is not set"
+            exit 1
+          fi
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: tianjicloud/tianjiyun-releases
+          token: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('preview-{0}', github.run_id) || github.ref_name }}
+          target_commitish: main
+          name: ${{ github.event_name == 'workflow_dispatch' && format('天机云预览版 {0}', github.run_number) || github.ref_name }}
+          prerelease: ${{ github.event_name == 'workflow_dispatch' }}
+          make_latest: ${{ github.event_name == 'workflow_dispatch' && 'false' || 'legacy' }}
+          files: dist/*
+          fail_on_unmatched_files: true

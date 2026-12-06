@@ -373,36 +373,40 @@ class Request {
   }
 
   Future<Map<String, dynamic>?> checkForUpdate() async {
-    try {
-      final t = DateTime.now().millisecondsSinceEpoch;
-      final response = await _dio.get(
-        'https://github.com/$repository/releases/latest?t=$t',
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) =>
-              status != null && status >= 300 && status < 400,
-        ),
-      );
-      final location = response.headers['location']?.firstOrNull;
-      if (location != null && location.contains('/releases/tag/')) {
-        final remoteVersion = location.split('/').last.trim();
-        if (remoteVersion.isNotEmpty) {
-          final version = globalState.packageInfo.version;
-          final compared = utils.compareVersions(
-            remoteVersion.replaceAll('v', ''),
-            version,
-          );
-          final hasUpdate =
-              compared > 0 || (compared == 0 && globalState.isPreRelease);
-          if (!hasUpdate) return null;
-          return {
-            'tag_name': remoteVersion,
-            'html_url': 'https://github.com/$repository/releases/latest',
-          };
-        }
+    final t = DateTime.now().millisecondsSinceEpoch;
+    for (final host in releaseMirrorHosts) {
+      try {
+        final response = await _dio.get<dynamic>(
+          'https://$host/latest.json?t=$t',
+          options: Options(
+            sendTimeout: const Duration(seconds: 8),
+            receiveTimeout: const Duration(seconds: 8),
+          ),
+        );
+        final data = response.data is String
+            ? jsonDecode(response.data as String)
+            : response.data;
+        if (data is! Map) continue;
+        final remoteVersion = (data['tag_name'] ?? '').toString().trim();
+        if (remoteVersion.isEmpty) continue;
+        final version = globalState.packageInfo.version;
+        final compared = utils.compareVersions(
+          remoteVersion.replaceAll('v', ''),
+          version,
+        );
+        final hasUpdate =
+            compared > 0 || (compared == 0 && globalState.isPreRelease);
+        if (!hasUpdate) return null;
+        return {
+          'tag_name': remoteVersion,
+          'html_url': downloadPageUrl,
+        };
+      } catch (e) {
+        commonPrint.warn(
+          'Check failed on $host: ${e.formatErrorLog}',
+          module: 'Update',
+        );
       }
-    } catch (e) {
-      commonPrint.warn('Check failed: ${e.formatErrorLog}', module: 'Update');
     }
     return null;
   }

@@ -13,6 +13,7 @@ class Window {
   Future<void> init() async {
     final props = globalState.config.windowProps;
     if (system.isWindows && !appPath.isPortable) {
+      protocol.register('tianji');
       protocol.register('clash');
       protocol.register('clashmeta');
       protocol.register('flclash');

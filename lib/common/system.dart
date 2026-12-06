@@ -235,7 +235,7 @@ class System {
       if (result.exitCode != 0) {
         globalState.showNotifier(
           !quarantineCleared
-              ? 'Failed to authorize BettboxCore. Try: xattr -dr com.apple.quarantine /Applications/Bettbox.app'
+              ? 'Failed to authorize TianjiCloudCore. Try: xattr -dr com.apple.quarantine /Applications/TianjiCloud.app'
               : appLocalizations.tunEnableRequireAdmin,
         );
         return AuthorizeCode.error;

@@ -1,8 +1,8 @@
-display_name: Bettbox
-package_name: Bettbox
+display_name: TianjiCloud
+package_name: TianjiCloud
 maintainer:
-  name: appshub
-  email: appshubcc@gmail.com
+  name: Tianji Cloud
+  email: support@tianjiyun.org
 
 priority: optional
 section: x11
@@ -16,26 +16,26 @@ dependencies:
   - libcap2-bin
 
 keywords:
-  - Bettbox
+  - TianjiCloud
   - Clash
   - ClashMeta
   - Mihomo
   - Proxy
 
-generic_name: Bettbox
+generic_name: TianjiCloud
 
 categories:
   - Network
 
 startup_notify: true
-startup_wm_class: com.appshub.bettbox
+startup_wm_class: org.tianjiyun.app
 
 extra_files:
   linux/packaging/polkit/90-bettbox.rules: usr/share/polkit-1/rules.d/90-bettbox.rules
 
 postinstall_scripts:
   - |
-    CORE_PATH="/usr/share/Bettbox/BettboxCore"
+    CORE_PATH="/usr/share/TianjiCloud/TianjiCloudCore"
     if [ -f "$CORE_PATH" ]; then
       setcap 'cap_net_admin,cap_net_bind_service,cap_net_raw=+ep' "$CORE_PATH" && sync
     fi

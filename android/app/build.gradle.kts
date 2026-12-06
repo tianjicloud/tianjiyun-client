@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.appshub.bettbox"
+        applicationId = "org.tianjiyun.app"
         minSdk = 24
         targetSdk = 36
         versionCode = flutter.versionCode
