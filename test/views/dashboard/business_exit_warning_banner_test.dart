@@ -90,22 +90,22 @@ void main() {
     expect(tester.getSize(find.byType(BusinessExitWarningBanner)).height, 0);
   });
 
-  test('probe failure takes priority over TUN authorization', () {
+  test('probe failure does not warn; TUN authorization still warns', () {
     expect(
       businessExitWarningKind(
         active: true,
         coreConnected: true,
         probeFailed: true,
-        tunEnabled: true,
-        tunAuthorized: false,
+        tunEnabled: false,
+        tunAuthorized: true,
       ),
-      BusinessExitWarningKind.probeFailed,
+      isNull,
     );
     expect(
       businessExitWarningKind(
         active: true,
         coreConnected: true,
-        probeFailed: false,
+        probeFailed: true,
         tunEnabled: true,
         tunAuthorized: false,
       ),

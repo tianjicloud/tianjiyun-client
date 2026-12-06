@@ -212,21 +212,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           colorScheme.brightness,
         ),
         _ when suspended => colors.warn,
-        (
-          _,
-          _,
-          SelectionVerdict.failed ||
-              SelectionVerdict.notCaptured ||
-              SelectionVerdict.residentialLocked ||
-              SelectionVerdict.groupOverridden ||
-              SelectionVerdict.trafficNotOnTianji ||
-              SelectionVerdict.egressMismatch ||
-              SelectionVerdict.egressAnomaly,
-        ) =>
-          colors.warn,
-        _ when verifiedExit => colors.ok,
-        _ when phase == ProbePhase.probing => colorScheme.primary,
-        _ => const Color(0xFF98A2AD),
+        _ when verifiedExit || coreStatus == CoreStatus.connected => colors.ok,
+        _ => colorScheme.primary,
       };
       final statusText = MacOSStyle.of(context) && macConnecting
           ? appLocalizations.businessStartingService
@@ -255,9 +242,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
           : connectingStatus || suspended
           ? colors.warn
-          : failed
-          ? colorScheme.error
-          : verifiedExit
+          : verifiedExit || (isStart && coreStatus == CoreStatus.connected)
           ? colors.ok
           : colorScheme.onSurfaceVariant;
       final toggleSize = density.isDesktop
@@ -285,7 +270,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         statusTone: statusTone,
         checking: checking && connectingStatus,
         info: isStart ? ipInfo : null,
-        failed: isStart && failed,
+        failed: false,
         loading: isStart && loading,
         quality: isStart ? quality : null,
         active: active,

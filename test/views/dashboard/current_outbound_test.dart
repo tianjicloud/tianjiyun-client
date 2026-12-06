@@ -350,7 +350,7 @@ void main() {
         route: freshRoute.copyWith(routeVersion: 3),
         verdict: SelectionVerdict.untouched,
       ),
-      const Color(0xFF98A2AD),
+      scheme.primary,
     );
     expect(
       await ringColor(
@@ -359,7 +359,7 @@ void main() {
         route: freshRoute,
         verdict: SelectionVerdict.untouched,
       ),
-      BusinessPalette.warning,
+      BusinessPalette.connected,
     );
     expect(
       await ringColor(
@@ -377,7 +377,7 @@ void main() {
         route: freshRoute,
         verdict: SelectionVerdict.notCaptured,
       ),
-      BusinessPalette.warning,
+      scheme.primary,
     );
   });
 
@@ -519,18 +519,14 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 6));
     expect(tester.takeException(), isNull);
-    expect(find.text('Connected · Exit check failed'), findsOneWidget);
-    expect(find.text('Check failed'), findsOneWidget);
-    expect(find.text('Check again'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Check again'), findsOneWidget);
+    expect(find.text('Connected · Exit check failed'), findsNothing);
+    expect(find.text('Check failed'), findsNothing);
     final orbit = tester.widget<CustomPaint>(
       find.byWidgetPredicate(
         (widget) => widget is CustomPaint && widget.painter is OrbitPainter,
       ),
     );
-    expect((orbit.painter! as OrbitPainter).color, BusinessPalette.warning);
-    await tester.tap(find.widgetWithText(TextButton, 'Check again'));
-    expect(probe.refreshed, [routedOutbound]);
+    expect((orbit.painter! as OrbitPainter).color, BusinessPalette.connected);
   });
 
   testWidgets(
@@ -1263,7 +1259,7 @@ void main() {
           .map((widget) => widget.painter)
           .whereType<OrbitPainter>()
           .single;
-      expect(painter().color, const Color(0xFF98A2AD));
+      expect(painter().color, BusinessPalette.connected);
       expect(tester.widget<Text>(find.text(_ip)).maxLines, 1);
       final strings = tester
           .element(find.byType(CurrentOutboundCard))
@@ -1286,7 +1282,7 @@ void main() {
       await tester.tap(find.byTooltip('Start'));
       await tester.pumpAndSettle();
       expect(action.requests, [false, true]);
-      expect(painter().color, const Color(0xFF98A2AD));
+      expect(painter().color, BusinessPalette.connected);
       expect(painter().pulse, isNull);
       expect(tester.takeException(), isNull);
     });

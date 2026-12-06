@@ -604,13 +604,13 @@ void main() {
       subtitle: '203.0.113.42',
     ),
     (
-      name: 'abnormal',
+      name: 'connected with failed probe',
       started: true,
       status: CoreStatus.connected,
       probe: _FailedIpProbe.new,
-      title: '暂时无法确认出口',
-      action: '重新检测',
-      subtitle: '出口检测没有返回结果，代理可能仍在工作。可以重新检测，或运行诊断查看原因。',
+      title: '已连接',
+      action: '断开连接',
+      subtitle: '下载',
     ),
   ]) {
     testWidgets('macOS ${scenario.name} home shows its state and action', (
@@ -662,11 +662,11 @@ void main() {
         expect(find.text('上传'), findsOneWidget);
         expect(find.text('本月流量'), findsWidgets);
         expect(find.text('运行时长'), findsOneWidget);
+      } else if (scenario.name == 'connected with failed probe') {
+        expect(find.text('暂时无法确认出口'), findsNothing);
+        expect(find.text('下载'), findsOneWidget);
       } else {
         expect(find.text('下载'), findsNothing);
-      }
-      if (scenario.name == 'abnormal') {
-        expect(find.text('暂时无法确认出口'), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

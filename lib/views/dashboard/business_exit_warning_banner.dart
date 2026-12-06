@@ -15,7 +15,6 @@ BusinessExitWarningKind? businessExitWarningKind({
   required bool tunAuthorized,
 }) {
   if (!active || !coreConnected) return null;
-  if (probeFailed) return BusinessExitWarningKind.probeFailed;
   if (tunEnabled && !tunAuthorized) {
     return BusinessExitWarningKind.tunUnauthorized;
   }
