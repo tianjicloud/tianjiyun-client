@@ -2,224 +2,193 @@ import 'dart:async';
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
-import 'package:bett_box/models/models.dart';
 import 'package:bett_box/pages/scan.dart';
-import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/widgets/widgets.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'edit_profile.dart';
-import 'merge_profile.dart';
 import 'tv_qr_import_dialog.dart';
 
-class AddProfileView extends StatelessWidget {
+class AddProfileView extends StatefulWidget {
   final BuildContext context;
 
   const AddProfileView({super.key, required this.context});
 
-  Future<void> _handleAddProfileFormFile() async {
-    unawaited(globalState.appController.addProfileFormFile());
+  @override
+  State<AddProfileView> createState() => _AddProfileViewState();
+}
+
+class _AddProfileViewState extends State<AddProfileView> {
+  static const _panelUrl = 'https://panel.tianjiyun.org';
+  static const _tianjiBlue = Color(0xFF0A55F5);
+
+  final TextEditingController _urlController = TextEditingController();
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    super.dispose();
   }
 
-  Future<void> _handleAddProfileFormURL(
-    String url, {
-    String? ageSecretKey,
-  }) async {
-    final editKey = GlobalKey<EditProfileViewState>();
-    final profile = Profile.normal(url: url, ageSecretKey: ageSecretKey);
-    unawaited(
-      showExtend(
-        context,
-        builder: (_, type) {
-          return AdaptiveSheetScaffold(
-            type: type,
-            actions: [EditProfileMenu(editKey: editKey)],
-            body: EditProfileView(
-              key: editKey,
-              profile: profile,
-              context: context,
-              isNew: true,
-            ),
-            title: appLocalizations.importFromURL,
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _handleAddProfileFromClipboard() async {
+  Future<void> _handlePaste() async {
     try {
       final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
-      final text = clipboardData?.text?.trim();
-
-      if (text == null || text.isEmpty) {
-        if (context.mounted) {
-          context.showSnackBar(
-            appLocalizations.emptyTip(appLocalizations.clipboard),
-          );
-        }
+      final text = clipboardData?.text?.trim() ?? '';
+      if (text.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _errorText = appLocalizations.emptyTip(appLocalizations.clipboard);
+        });
         return;
       }
-
-      if (!text.isUrl) {
-        if (context.mounted) {
-          context.showSnackBar(
-            appLocalizations.urlTip(appLocalizations.clipboard),
-          );
-        }
-        return;
+      _urlController
+        ..text = text
+        ..selection = TextSelection.collapsed(offset: text.length);
+      if (_errorText != null && mounted) {
+        setState(() {
+          _errorText = null;
+        });
       }
-
-      unawaited(_handleAddProfileFormURL(text));
     } catch (e) {
-      if (context.mounted) {
-        context.showSnackBar(e.toString());
-      }
+      if (!mounted) return;
+      setState(() {
+        _errorText = e.toString();
+      });
     }
+  }
+
+  void _handleImport() {
+    final url = _urlController.text.trim();
+    if (!url.isUrl) {
+      setState(() {
+        _errorText = appLocalizations.urlTip(appLocalizations.url);
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+    unawaited(globalState.appController.addProfileFormURL(url));
   }
 
   Future<void> _toScan() async {
     if (system.isDesktop) {
+      if (mounted) Navigator.of(context).pop();
       unawaited(globalState.appController.addProfileFormQrCode());
       return;
     }
     if (globalState.isAndroidTV) {
-      await showDialog(
+      await showDialog<void>(
         context: context,
         builder: (_) => const TvQrImportDialog(),
       );
       return;
     }
     final url = await BaseNavigator.push<String>(context, const ScanPage());
-    if (url != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _handleAddProfileFormURL(url);
-      });
+    final trimmed = url?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      if (mounted) Navigator.of(context).pop();
+      unawaited(globalState.appController.addProfileFormURL(trimmed));
     }
   }
 
-  Future<void> _toAdd() async {
-    unawaited(_handleAddProfileFormURL(''));
-  }
-
-  void _toMerge() {
-    showExtend(
-      context,
-      builder: (_, type) {
-        return AdaptiveSheetScaffold(
-          type: type,
-          body: MergeProfileView(context: context),
-          title: appLocalizations.mergeProfile,
-        );
-      },
-    );
-  }
-
-  Widget _buildMerge() {
-    return Consumer(
-      builder: (context, ref, _) {
-        final available = ref.watch(
-          profilesProvider.select(
-            (profiles) =>
-                profiles.where((profile) => profile.bundle == null).length >= 2,
-          ),
-        );
-        final muted = context.colorScheme.onSurface.withValues(alpha: 0.38);
-        final style = available ? null : TextStyle(color: muted);
-        return CommonCard(
-          type: CommonCardType.filled,
-          child: ListItem(
-            leading: AppIcon(Icons.merge_type, color: available ? null : muted),
-            title: Text(appLocalizations.mergeProfile, style: style),
-            subtitle: Text(
-              available
-                  ? appLocalizations.mergeProfileDesc
-                  : appLocalizations.mergeProfileUnavailable,
-              style: style,
-            ),
-            onTap: available ? _toMerge : null,
-          ),
-        );
-      },
-    );
-  }
-
   @override
-  Widget build(context) {
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final isLight = colorScheme.brightness == Brightness.light;
+    final dividerColor = colorScheme.outlineVariant.withValues(
+      alpha: isLight ? 0.6 : 0.45,
+    );
+
     return ScrollEdgeRise(
       builder: (_, rise) => ListView(
-        padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 12),
+        padding: EdgeInsets.fromLTRB(16, 12 + rise, 16, 16),
         children: [
+          CommonCard(
+            type: CommonCardType.filled,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _urlController,
+                  keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _handleImport(),
+                  onChanged: (_) {
+                    if (_errorText != null) {
+                      setState(() {
+                        _errorText = null;
+                      });
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: '粘贴天机云订阅链接 (https://...)',
+                    errorText: _errorText,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    suffixIcon: TextButton(
+                      onPressed: _handlePaste,
+                      child: const Text(
+                        '粘贴',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  height: 46,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _tianjiBlue,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _handleImport,
+                    child: const Text(
+                      '立即导入',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           CommonCard(
             type: CommonCardType.filled,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListItem(
-                  leading: const AppIcon(Icons.qr_code_sharp),
-                  title: Text(appLocalizations.qrcode),
+                  leading: const AppIcon(Icons.qr_code_scanner_rounded),
+                  title: const Text('扫码导入'),
                   subtitle: Text(appLocalizations.qrcodeDesc),
                   onTap: _toScan,
                 ),
                 Divider(
                   height: 1,
                   thickness: 1,
-                  color: context.colorScheme.outlineVariant.withValues(
-                    alpha: context.colorScheme.brightness == Brightness.light
-                        ? 0.6
-                        : 0.45,
-                  ),
+                  color: dividerColor,
                   indent: 16,
                   endIndent: 16,
                 ),
                 ListItem(
-                  leading: const AppIcon(Icons.content_paste),
-                  title: Text(appLocalizations.clipboard),
-                  subtitle: Text(appLocalizations.clipboardDesc),
-                  onTap: _handleAddProfileFromClipboard,
-                ),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: context.colorScheme.outlineVariant.withValues(
-                    alpha: context.colorScheme.brightness == Brightness.light
-                        ? 0.6
-                        : 0.45,
-                  ),
-                  indent: 16,
-                  endIndent: 16,
-                ),
-                ListItem(
-                  leading: const AppIcon(Icons.upload_file_sharp),
-                  title: Text(appLocalizations.file),
-                  subtitle: Text(appLocalizations.fileDesc),
-                  onTap: _handleAddProfileFormFile,
-                ),
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: context.colorScheme.outlineVariant.withValues(
-                    alpha: context.colorScheme.brightness == Brightness.light
-                        ? 0.6
-                        : 0.45,
-                  ),
-                  indent: 16,
-                  endIndent: 16,
-                ),
-                ListItem(
-                  leading: const AppIcon(Icons.cloud_download_sharp),
-                  title: Text(appLocalizations.url),
-                  subtitle: Text(appLocalizations.urlDesc),
-                  onTap: _toAdd,
+                  leading: const AppIcon(Icons.open_in_new_rounded),
+                  title: const Text('前往用户面板获取订阅'),
+                  subtitle: const Text('panel.tianjiyun.org'),
+                  onTap: () => globalState.openUrl(_panelUrl),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          _buildMerge(),
         ],
       ),
     );

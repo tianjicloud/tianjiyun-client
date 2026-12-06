@@ -560,7 +560,7 @@ class AppSidebarContainer extends ConsumerWidget {
     if (system.isMacOS) return itemsWidth;
     final brandPainter = TextPainter(
       text: TextSpan(
-        text: AppIdentity.productName,
+        text: '天机云',
         style: _brandTextStyle(context),
       ),
       textDirection: direction,
@@ -569,6 +569,8 @@ class AppSidebarContainer extends ConsumerWidget {
     )..layout();
     final headerWidth =
         14.0 +
+        22.0 +
+        8.0 +
         brandPainter.width +
         8.0 +
         28.0 +
@@ -674,11 +676,25 @@ class AppSidebarContainer extends ConsumerWidget {
                       ? const SizedBox.shrink()
                       : Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Text(
-                            AppIdentity.productName,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: _brandTextStyle(context),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: Image.asset(
+                                  'assets/images/icon.png',
+                                  width: 22,
+                                  height: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '天机云',
+                                maxLines: 1,
+                                softWrap: false,
+                                style: _brandTextStyle(context),
+                              ),
+                            ],
                           ),
                         ),
                 ),
