@@ -1658,33 +1658,34 @@ class _AdvancedToolsItem extends _ToolsItem {
         color: context.colorScheme.onSurfaceVariant.opacity60,
       ),
       onTap: () {
-        showExtend(
+        BaseNavigator.push(
           context,
-          builder: (_, type) => AdaptiveSheetScaffold(
-            type: type,
+          CommonScaffold(
             title: title,
-            body: ListView(
-              padding: EdgeInsets.only(
-                top: 8,
-                bottom: 20 + MediaQuery.paddingOf(context).bottom,
-              ),
-              children: [
-                if (navigationItems.isNotEmpty)
-                  SectionContainer(
-                    items: navigationItems
-                        .map(_buildNavigationMenuItem)
-                        .toList(),
-                  ),
-                SectionContainer(
-                  title: appLocalizations.settings,
-                  items: [
-                    const _ConfigItem(),
-                    const _OtherSettingItem(),
-                    const _BackupItem(),
-                    if (developerMode) const _DeveloperItem(),
-                  ],
+            body: ScrollEdgeRise(
+              builder: (_, rise) => ListView(
+                padding: EdgeInsets.only(
+                  top: 8 + rise,
+                  bottom: 20 + MediaQuery.paddingOf(context).bottom,
                 ),
-              ],
+                children: [
+                  if (navigationItems.isNotEmpty)
+                    SectionContainer(
+                      items: navigationItems
+                          .map(_buildNavigationMenuItem)
+                          .toList(),
+                    ),
+                  SectionContainer(
+                    title: appLocalizations.settings,
+                    items: [
+                      const _ConfigItem(),
+                      const _OtherSettingItem(),
+                      const _BackupItem(),
+                      if (developerMode) const _DeveloperItem(),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
