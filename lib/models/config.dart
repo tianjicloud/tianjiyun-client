@@ -56,13 +56,13 @@ final defaultThemeProps = ThemeProps(
 );
 
 const List<DashboardWidget> defaultDashboardWidgets = [
+  DashboardWidget.profileInfo,
   DashboardWidget.networkSpeed,
   DashboardWidget.systemProxyButton,
   DashboardWidget.tunButton,
   DashboardWidget.outboundMode,
   DashboardWidget.networkDetection,
   DashboardWidget.intranetIp,
-  DashboardWidget.trafficUsage,
   DashboardWidget.memoryInfo,
   DashboardWidget.connectionsCount,
   DashboardWidget.startButton,
@@ -73,7 +73,6 @@ const List<DashboardWidget> defaultAndroidDashboardWidgets = [
   DashboardWidget.networkDetection,
   DashboardWidget.connectionsCount,
   DashboardWidget.memoryInfo,
-  DashboardWidget.trafficUsage,
   DashboardWidget.startButton,
 ];
 
@@ -81,7 +80,6 @@ const Map<String, String> defaultAndroidDashboardSizes = {
   'networkDetection': 'wide',
   'connectionsCount': 'tall',
   'memoryInfo': 'tall',
-  'trafficUsage': 'wide',
   'startButton': 'wide',
 };
 

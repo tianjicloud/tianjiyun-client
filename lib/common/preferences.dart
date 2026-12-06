@@ -11,6 +11,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'constant.dart';
+import 'flclash_migration.dart';
 import 'path.dart';
 import 'print.dart';
 
@@ -151,17 +152,49 @@ class Preferences {
       selected = _parseConfig(await _readText('$path.bak'), 'backup');
     }
 
+    final legacyConfigRaw = preferences?.getString(configKey);
     if (selected == null || selected.profiles.isEmpty) {
-      final legacy = _parseConfig(
-        preferences?.getString(configKey),
-        'preferences',
-      );
+      final legacy = _parseConfig(legacyConfigRaw, 'preferences');
       if (legacy != null && (selected == null || legacy.profiles.isNotEmpty)) {
         selected = legacy;
       }
     }
 
-    if (selected != null && !identical(selected, fileConfig)) {
+    var mutated = false;
+    if (selected == null || selected.profiles.isEmpty) {
+      final migrated = await readLegacyFlClashProfiles(
+        homeDirPath: await appPath.homeDirPath,
+        legacyConfigJson: legacyConfigRaw,
+      );
+      if (migrated != null && migrated.profiles.isNotEmpty) {
+        selected = (selected ?? Config(themeProps: defaultThemeProps)).copyWith(
+          profiles: migrated.profiles,
+          currentProfileId: migrated.currentProfileId,
+        );
+        mutated = true;
+        commonPrint.log(
+          'Migrated ${migrated.profiles.length} profile(s) from FlClash database.sqlite',
+          module: 'Migration',
+        );
+      }
+    }
+
+    const themeMigratedKey = 'tianji_theme_migrated_v1';
+    if (selected != null && preferences?.getBool(themeMigratedKey) != true) {
+      final currentPrimary = selected.themeProps.primaryColor;
+      if (currentPrimary == null || currentPrimary == 0xFF00897B) {
+        selected = selected.copyWith(
+          themeProps: selected.themeProps.copyWith(
+            primaryColor: defaultPrimaryColor,
+            primaryColors: defaultPrimaryColors,
+          ),
+        );
+        mutated = true;
+      }
+      await preferences?.setBool(themeMigratedKey, true);
+    }
+
+    if (selected != null && (mutated || !identical(selected, fileConfig))) {
       await saveConfig(selected);
     } else if (preferences?.containsKey(configKey) == true) {
       await preferences?.remove(configKey);

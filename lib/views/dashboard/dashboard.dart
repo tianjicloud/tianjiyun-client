@@ -235,6 +235,11 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
                 },
               ),
               PopupMenuItemData(
+                icon: Icons.system_update_alt,
+                label: appLocalizations.checkUpdate,
+                onPressed: _handleCheckUpdate,
+              ),
+              PopupMenuItemData(
                 icon: Icons.restart_alt,
                 label: appLocalizations.restartCoreTitle,
                 onPressed: _handleRestartCore,
@@ -345,7 +350,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           (widget: item, size: resolveDashboardSize(item, sizes)),
     ];
 
-    final title = customTitle ?? appLocalizations.dashboard;
+    final title = customTitle ?? '天机云';
     return LayoutBuilder(
       builder: (context, page) => _buildScaffold(
         title: title,
@@ -356,6 +361,20 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         watermark: watermark,
         spacing: spacing,
         children: children,
+      ),
+    );
+  }
+
+  Future<void> _handleCheckUpdate() async {
+    final data = await globalState.appController.safeRun<Map<String, dynamic>?>(
+      request.checkForUpdate,
+      title: appLocalizations.checkUpdate,
+      needLoading: true,
+    );
+    unawaited(
+      globalState.appController.checkUpdateResultHandle(
+        data: data,
+        handleError: true,
       ),
     );
   }
@@ -376,8 +395,17 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
         padding: EdgeInsets.only(left: inset),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.asset(
+                'assets/images/icon.png',
+                width: 24,
+                height: 24,
+              ),
+            ),
+            const SizedBox(width: 8),
             Flexible(
               child: EmojiText(
                 title,

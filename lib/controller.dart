@@ -2552,6 +2552,10 @@ class AppController {
       }
       toProfiles();
       await addProfile(profile);
+      _ref.read(currentProfileIdProvider.notifier).value = profile.id;
+      globalState.showNotifier(
+        '${profile.label ?? appName} · ${appLocalizations.confirm}',
+      );
     } on Object catch (e) {
       await globalState.showMessage(
         title: appLocalizations.add,

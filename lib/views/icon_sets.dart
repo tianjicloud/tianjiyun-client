@@ -193,12 +193,7 @@ class _IconSetsSheetState extends ConsumerState<_IconSetsSheet> {
               builtIn,
               subtitle:
                   '${appLocalizations.builtIn} · '
-                  '${appLocalizations.iconCount(builtIn.icons.length)} · '
-                  '@aaANDkk',
-              actions: const [AppIcon(Icons.open_in_new, size: 18)],
-              onTap: () => globalState.openUrl(
-                'https://github.com/appshubcc/Qure_Style_SVG',
-              ),
+                  '${appLocalizations.iconCount(builtIn.icons.length)}',
             ),
           for (final iconSet in imported) _buildImported(iconSet),
         ],
