@@ -1129,6 +1129,21 @@ class _SidebarFlyoutState extends ConsumerState<_SidebarFlyout>
     _portalController.hide();
     if (shortcut.builder != null) {
       globalState.appController.toPage(PageLabel.tools);
+      final toolsContext = const GlobalObjectKey(PageLabel.tools).currentContext;
+      if (toolsContext != null) {
+        shortcut.open(toolsContext);
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final targetContext =
+            const GlobalObjectKey(PageLabel.tools).currentContext ??
+            globalState.navigatorKey.currentContext;
+        if (targetContext == null) {
+          return;
+        }
+        shortcut.open(targetContext);
+      });
+      return;
     }
     final navigatorContext = globalState.navigatorKey.currentContext;
     if (navigatorContext == null) {

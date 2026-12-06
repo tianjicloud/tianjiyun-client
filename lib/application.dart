@@ -355,13 +355,6 @@ class ApplicationState extends ConsumerState<Application>
     );
   }
 
-  Widget _buildPlatformApp(Widget child) {
-    if (system.isDesktop) {
-      return WindowHeaderContainer(child: child);
-    }
-    return VpnManager(child: child);
-  }
-
   Widget _buildApp(Widget child) {
     return MessageManager(child: ThemeManager(child: child));
   }
@@ -405,9 +398,9 @@ class ApplicationState extends ConsumerState<Application>
                         return TickerMode(
                           enabled: enabled,
                           child: _buildApp(
-                            AppSidebarContainer(
-                              child: _buildPlatformApp(child!),
-                            ),
+                            system.isDesktop
+                                ? child!
+                                : VpnManager(child: child!),
                           ),
                         );
                       },
@@ -426,7 +419,13 @@ class ApplicationState extends ConsumerState<Application>
               ),
             );
           },
-          child: const RouteSnapshot(child: HomePage()),
+          child: RouteSnapshot(
+            child: AppSidebarContainer(
+              child: system.isDesktop
+                  ? WindowHeaderContainer(child: const HomePage())
+                  : const HomePage(),
+            ),
+          ),
         ),
       ),
     );

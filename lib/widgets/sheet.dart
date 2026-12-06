@@ -114,14 +114,13 @@ Future<T?> showSheet<T>({
     true => _showBottomSheet<T>(context, builder: builder, props: props),
     false => showModalSideSheet<T>(
       useSafeArea: props.useSafeArea,
+      useRootNavigator: true,
       isScrollControlled: props.isScrollControlled,
       barrierColor: props.barrierColor,
       context: context,
       constraints: BoxConstraints(maxWidth: props.maxWidth ?? 360),
       filter: props.blur ? commonFilter : null,
-      builder: (_) {
-        return builder(context, SheetType.sideSheet);
-      },
+      builder: (sheetContext) => builder(sheetContext, SheetType.sideSheet),
     ),
   };
 }
@@ -131,7 +130,7 @@ Future<T?> _showBottomSheet<T>(
   required SheetBuilder builder,
   required SheetProps props,
 }) {
-  final navigator = Navigator.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
   final localizations = MaterialLocalizations.of(context);
   return navigator.push(
     _SheetRoute<T>(
@@ -200,6 +199,7 @@ Future<T?> showExtend<T>(
     true => BaseNavigator.push(context, builder(context, SheetType.page)),
     false => showModalSideSheet<T>(
       useSafeArea: props.useSafeArea,
+      useRootNavigator: true,
       context: context,
       constraints: BoxConstraints(maxWidth: props.maxWidth ?? 360),
       filter: props.blur ? commonFilter : null,

@@ -548,7 +548,7 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
       },
       offsetNotifier: _targetOffsetValueNotifier,
     );
-    return Navigator.of(context).push(route).then((_) {
+    return Navigator.of(context, rootNavigator: true).push(route).then((_) {
       _isOpen = false;
     });
   }
