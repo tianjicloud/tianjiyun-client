@@ -15,6 +15,7 @@ import 'package:path/path.dart' show join;
 class Request {
   late final Dio dio;
   late final Dio _clashDio;
+  late final Dio _directDio;
 
   @visibleForTesting
   Dio get clashDioForTesting => _clashDio;
@@ -39,13 +40,28 @@ class Request {
         receiveTimeout: const Duration(seconds: 8),
       ),
     );
-    _clashDio = Dio();
+    _clashDio = Dio(
+      BaseOptions(connectTimeout: const Duration(seconds: 8)),
+    );
     _clashDio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         final client = HttpClient();
         client.findProxy = (Uri uri) {
           client.userAgent = globalState.ua;
           return _findProxy(uri);
+        };
+        return client;
+      },
+    );
+    _directDio = Dio(
+      BaseOptions(connectTimeout: const Duration(seconds: 8)),
+    );
+    _directDio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient();
+        client.findProxy = (_) {
+          client.userAgent = globalState.ua;
+          return 'DIRECT';
         };
         return client;
       },
@@ -74,6 +90,7 @@ class Request {
     String? userAgent,
     Map<String, String>? headers,
     bool allowNotModified = false,
+    bool forceDirect = false,
   }) {
     final target = downloadTarget(url);
     final cancelToken = CancelToken();
@@ -81,7 +98,8 @@ class Request {
       final value? => {'User-Agent': value},
       null => <String, String>{},
     };
-    return _clashDio
+    final client = forceDirect ? _directDio : _clashDio;
+    return client
         .getUri<T>(
           target.uri,
           options: Options(
@@ -108,11 +126,34 @@ class Request {
         );
   }
 
+  bool _isRetryableDownloadError(Object error) {
+    if (error is TimeoutException ||
+        error is SocketException ||
+        error is HandshakeException ||
+        error is TlsException) {
+      return true;
+    }
+    if (error is! DioException) return false;
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError => true,
+      DioExceptionType.unknown =>
+        error.error is TimeoutException ||
+            error.error is SocketException ||
+            error.error is HandshakeException ||
+            error.error is TlsException,
+      _ => false,
+    };
+  }
+
   Future<Response<Uint8List>> getFileResponseForUrl(
     String url, {
     String? userAgent,
     Map<String, String>? headers,
     bool allowNotModified = false,
+    bool retryDirect = false,
   }) async {
     try {
       return await _download<Uint8List>(
@@ -123,6 +164,31 @@ class Request {
         allowNotModified: allowNotModified,
       );
     } catch (e) {
+      if (_isRetryableDownloadError(e)) {
+        final target = downloadTarget(url);
+        final usedProxy = _findProxy(target.uri) != 'DIRECT';
+        if (usedProxy || retryDirect) {
+          if (!usedProxy) {
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+          }
+          try {
+            return await _download<Uint8List>(
+              url,
+              ResponseType.bytes,
+              userAgent: userAgent,
+              headers: headers,
+              allowNotModified: allowNotModified,
+              forceDirect: usedProxy,
+            );
+          } catch (retryError) {
+            commonPrint.log(
+              'getFileResponseForUrl retry error ${compactError(retryError)}',
+              logLevel: LogLevel.warning,
+            );
+            rethrow;
+          }
+        }
+      }
       commonPrint.log(
         'getFileResponseForUrl error ${compactError(e)}',
         logLevel: LogLevel.warning,

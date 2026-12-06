@@ -355,6 +355,59 @@ class Windows {
           runas(appPath.helperPath, installArguments(pid), showWindow: false),
     );
   }
+
+  void setBackgroundMemoryPriority(bool background) {
+    try {
+      final kernel32 = DynamicLibrary.open('kernel32.dll');
+      final getCurrentProcess = kernel32
+          .lookupFunction<IntPtr Function(), int Function()>(
+            'GetCurrentProcess',
+          );
+      final setProcessInformation = kernel32
+          .lookupFunction<
+            Int32 Function(
+              IntPtr hProcess,
+              Int32 processInformationClass,
+              Pointer<Void> processInformation,
+              Uint32 processInformationSize,
+            ),
+            int Function(
+              int hProcess,
+              int processInformationClass,
+              Pointer<Void> processInformation,
+              int processInformationSize,
+            )
+          >('SetProcessInformation');
+      final memoryPriorityInfo = calloc<Uint32>();
+      try {
+        memoryPriorityInfo.value = background ? 1 : 5;
+        setProcessInformation(
+          getCurrentProcess(),
+          0,
+          memoryPriorityInfo.cast<Void>(),
+          sizeOf<Uint32>(),
+        );
+      } finally {
+        calloc.free(memoryPriorityInfo);
+      }
+    } catch (_) {}
+  }
+
+  void emptyWorkingSet() {
+    try {
+      final kernel32 = DynamicLibrary.open('kernel32.dll');
+      final getCurrentProcess = kernel32
+          .lookupFunction<IntPtr Function(), int Function()>(
+            'GetCurrentProcess',
+          );
+      final trimWorkingSet = kernel32
+          .lookupFunction<
+            Int32 Function(IntPtr hProcess),
+            int Function(int hProcess)
+          >('K32EmptyWorkingSet');
+      trimWorkingSet(getCurrentProcess());
+    } catch (_) {}
+  }
 }
 
 typedef ElevatedHelperInstaller = Future<bool> Function();

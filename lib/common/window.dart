@@ -204,12 +204,19 @@ class Window implements WindowPort {
   Future<void> toggle() => _visibility.toggle();
 
   Future<void> _showWindow() async {
+    if (system.isWindows) {
+      windows?.setBackgroundMemoryPriority(false);
+    }
     await desktopWindow.show();
     await desktopWindow.focus();
   }
 
   Future<void> _hideWindow() async {
     await desktopWindow.hide();
+    if (system.isWindows) {
+      windows?.setBackgroundMemoryPriority(true);
+      windows?.emptyWorkingSet();
+    }
   }
 
   Future<bool> _isWindowVisible() async {

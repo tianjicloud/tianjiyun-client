@@ -23,6 +23,24 @@ class _DelayTestJob {
   bool cancelled = false;
 }
 
+String? findParentSelectorGroupToSync({
+  required List<Group> groups,
+  required String groupName,
+  required String? Function(String groupName) currentSelection,
+}) {
+  final root = groups
+      .where(
+        (group) =>
+            group.type == GroupType.Selector &&
+            group.name != GroupName.GLOBAL.name,
+      )
+      .firstOrNull;
+  if (root == null || root.name == groupName) return null;
+  if (!root.all.any((proxy) => proxy.name == groupName)) return null;
+  if (currentSelection(root.name) == groupName) return null;
+  return root.name;
+}
+
 @Riverpod(keepAlive: true)
 class ProxiesAction extends _$ProxiesAction {
   CoreController get _core => ref.read(coreHandlerProvider);
@@ -220,6 +238,16 @@ class ProxiesAction extends _$ProxiesAction {
   Future<bool> changeProxy({
     required String groupName,
     required String proxyName,
+  }) => _changeProxy(
+    groupName: groupName,
+    proxyName: proxyName,
+    syncParent: true,
+  );
+
+  Future<bool> _changeProxy({
+    required String groupName,
+    required String proxyName,
+    required bool syncParent,
   }) async {
     debouncer.cancel((FunctionTag.changeProxy, groupName));
     if (_rejectResidentialGroupChange(groupName)) {
@@ -253,6 +281,7 @@ class ProxiesAction extends _$ProxiesAction {
     try {
       final group = ref.read(groupsProvider).getGroup(groupName);
       if (selection != null &&
+          selection.automaticGroup &&
           group != null &&
           !isResidentialPolicyActive(profile)) {
         final applied = await ref
@@ -312,6 +341,25 @@ class ProxiesAction extends _$ProxiesAction {
     }
     // After the reset, which closes the probes out through the tunnel too.
     ref.read(routeTrackerProvider.notifier).markPicked();
+    if (syncParent && isCurrent()) {
+      final groups = ref.read(groupsProvider);
+      final selectedMap = ref.read(
+        currentProfileProvider.select((state) => state?.selectedMap ?? {}),
+      );
+      final parentGroup = findParentSelectorGroupToSync(
+        groups: groups,
+        groupName: groupName,
+        currentSelection: (name) =>
+            selectedMap[name] ?? groups.getGroup(name)?.now,
+      );
+      if (parentGroup != null && !_rejectResidentialGroupChange(parentGroup)) {
+        await _changeProxy(
+          groupName: parentGroup,
+          proxyName: groupName,
+          syncParent: false,
+        );
+      }
+    }
     return isCurrent();
   }
 

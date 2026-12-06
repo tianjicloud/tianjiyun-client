@@ -98,7 +98,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
         await _interface.decryptConfig(path, ageSecretKey),
       );
     }
-    final issue = await _interface.validateConfig(path);
+    final issue = await _validateConfigWithRetry(path);
     if (issue == null) {
       return null;
     }
@@ -112,7 +112,20 @@ extension type CoreController._(CoreHandlerInterface _interface)
       return issue;
     }
     await file.safeWriteAsString(await encodeYamlTask({'proxies': proxies}));
-    return _interface.validateConfig(path);
+    return _validateConfigWithRetry(path);
+  }
+
+  Future<String?> _validateConfigWithRetry(String path) async {
+    try {
+      return await _interface.validateConfig(path);
+    } catch (error) {
+      final transient =
+          error is TimeoutException ||
+          (error is CoreMethodException && error.isCoreUnavailable);
+      if (!transient) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      return _interface.validateConfig(path);
+    }
   }
 
   Future<Map<int, String>> validateProxies(List<Map<String, dynamic>> proxies) {

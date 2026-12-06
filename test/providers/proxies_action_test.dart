@@ -442,6 +442,94 @@ void main() {
         debouncer.cancel((FunctionTag.changeProxy, 'Proxy'));
       },
     );
+
+    test(
+      'auto-switches primary Selector group when picking a node in a child group',
+      () async {
+        when(() => core.changeProxy(any())).thenAnswer(
+          (_) async => const ChangeProxyResult(changed: true),
+        );
+        final groups = [
+          const Group(
+            name: '🚀 节点选择',
+            type: GroupType.Selector,
+            now: '⚡ 自动选择',
+            all: [
+              Proxy(name: '⚡ 自动选择', type: 'URLTest'),
+              Proxy(name: '🇭🇰 香港节点', type: 'Selector'),
+            ],
+          ),
+          const Group(
+            name: '🇭🇰 香港节点',
+            type: GroupType.Selector,
+            now: 'HK-01',
+            all: [
+              Proxy(name: 'HK-01', type: 'ss'),
+              Proxy(name: 'HK-02', type: 'ss'),
+            ],
+          ),
+        ];
+        final container = buildContainer(
+          profile: const Profile(
+            id: 1,
+            autoUpdateDuration: Duration.zero,
+            selectedMap: {'🚀 节点选择': '⚡ 自动选择', '🇭🇰 香港节点': 'HK-01'},
+          ),
+        );
+        container.read(groupsProvider.notifier).value = groups;
+
+        await actionOf(
+          container,
+        ).changeProxy(groupName: '🇭🇰 香港节点', proxyName: 'HK-02');
+
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(groupName: '🇭🇰 香港节点', proxyName: 'HK-02'),
+          ),
+        ).called(1);
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(
+              groupName: '🚀 节点选择',
+              proxyName: '🇭🇰 香港节点',
+            ),
+          ),
+        ).called(1);
+        expect(container.read(currentProfileProvider)?.selectedMap, {
+          '🚀 节点选择': '🇭🇰 香港节点',
+          '🇭🇰 香港节点': 'HK-02',
+        });
+      },
+    );
+
+    test('does not switch primary Selector for independent rule groups', () {
+      final groups = [
+        const Group(
+          name: '🚀 节点选择',
+          type: GroupType.Selector,
+          now: '⚡ 自动选择',
+          all: [
+            Proxy(name: '⚡ 自动选择', type: 'URLTest'),
+            Proxy(name: '🇭🇰 香港节点', type: 'Selector'),
+          ],
+        ),
+        const Group(
+          name: '🎬 流媒体',
+          type: GroupType.Selector,
+          now: 'US-01',
+          all: [Proxy(name: 'US-01', type: 'ss')],
+        ),
+      ];
+
+      expect(
+        findParentSelectorGroupToSync(
+          groups: groups,
+          groupName: '🎬 流媒体',
+          currentSelection: (_) => '⚡ 自动选择',
+        ),
+        isNull,
+      );
+    });
   });
 
   group('proxyDelayTest', () {

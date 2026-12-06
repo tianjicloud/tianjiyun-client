@@ -209,6 +209,7 @@ extension ProfileExtension on Profile {
       final response = await request.getFileResponseForUrl(
         url,
         userAgent: userAgent,
+        retryDirect: true,
       );
       return _saveResponse(response, validate: validate);
     }
