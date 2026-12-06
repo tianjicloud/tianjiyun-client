@@ -45,6 +45,21 @@ class _RecoveryApplyException implements Exception {
   final Object error;
 }
 
+String? findParentSelectorGroupToSync({
+  required List<Group> groups,
+  required String groupName,
+  required String? Function(String groupName) currentSelection,
+}) {
+  final root = groups.firstWhereOrNull(
+    (group) =>
+        group.type == GroupType.Selector && group.name != GroupName.GLOBAL.name,
+  );
+  if (root == null || root.name == groupName) return null;
+  if (!root.all.any((proxy) => proxy.name == groupName)) return null;
+  if (currentSelection(root.name) == groupName) return null;
+  return root.name;
+}
+
 class AppController {
   int? lastProfileModified;
 
@@ -1718,12 +1733,28 @@ class AppController {
   Future<void> changeProxy({
     required String groupName,
     required String proxyName,
+    bool syncParent = true,
   }) async {
     await clashCore.changeProxy(
       ChangeProxyParams(groupName: groupName, proxyName: proxyName),
     );
     if (_closeConnectionsOnSwitch) {
       await clashCore.closeGroupConnections(groupName);
+    }
+    if (syncParent) {
+      final parentGroup = findParentSelectorGroupToSync(
+        groups: getCurrentGroups(),
+        groupName: groupName,
+        currentSelection: getSelectedProxyName,
+      );
+      if (parentGroup != null) {
+        updateCurrentSelectedMap(parentGroup, groupName);
+        await changeProxy(
+          groupName: parentGroup,
+          proxyName: groupName,
+          syncParent: false,
+        );
+      }
     }
     addCheckIp();
     unawaited(_retestDialerDependents(groupName));

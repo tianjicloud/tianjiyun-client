@@ -3096,27 +3096,29 @@ class _HistorySheetState extends State<_HistorySheet> {
           ),
       ],
       body: records.isEmpty
-          ? Padding(
-              padding: EdgeInsets.only(
-                top: 48,
-                bottom: 48 + MediaQuery.paddingOf(context).bottom,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    context.resolveIcon(Icons.history_toggle_off_rounded),
-                    size: 36,
-                    color: context.colorScheme.outlineVariant,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    appLocalizations.speedTestHistoryEmpty,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: context.colorScheme.outline,
+          ? Center(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: 48,
+                  bottom: 48 + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      context.resolveIcon(Icons.history_toggle_off_rounded),
+                      size: 36,
+                      color: context.colorScheme.outlineVariant,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      appLocalizations.speedTestHistoryEmpty,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: context.colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           : ListView.builder(

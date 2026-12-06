@@ -815,13 +815,16 @@ class _DashboardStartSwitchState extends ConsumerState<_DashboardStartSwitch> {
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
     final labelMediumStyle = context.textTheme.labelMedium;
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final resolvedOffLabel = (offLabel != null && offLabel.isNotEmpty)
+        ? offLabel
+        : (isZh ? '未连接' : 'Disconnected');
+    final resolvedOnLabel = (onLabel != null && onLabel.isNotEmpty)
+        ? onLabel
+        : (isZh ? '已连接' : 'Connected');
     final labels = [
-      (
-        offLabel ?? appLocalizations.disabled,
-        !displayStart,
-        colorScheme.onSurfaceVariant,
-      ),
-      (onLabel ?? appLocalizations.enabled, displayStart, colorScheme.primary),
+      (resolvedOffLabel, !displayStart, colorScheme.onSurfaceVariant),
+      (resolvedOnLabel, displayStart, colorScheme.primary),
     ];
 
     return Padding(

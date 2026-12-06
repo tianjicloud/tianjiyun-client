@@ -1025,6 +1025,54 @@ OverrideData? getProfileOverrideData(Ref ref, String profileId) {
   return (a: checkIpNum, b: containsMediaUnlock);
 }
 
+ColorScheme _buildColorScheme({
+  required Color seedColor,
+  required Brightness brightness,
+  required DynamicSchemeVariant dynamicSchemeVariant,
+}) {
+  if (seedColor == const Color(defaultPrimaryColor)) {
+    final base = ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    ).toNeutralSurfaces();
+    return switch (brightness) {
+      Brightness.light => base.copyWith(
+        primary: const Color(0xFF0A55F5),
+        onPrimary: Colors.white,
+        primaryContainer: const Color(0xFFE6EEFE),
+        onPrimaryContainer: const Color(0xFF0842C2),
+        secondaryContainer: const Color(0xFFE6EEFE),
+        onSecondaryContainer: const Color(0xFF0842C2),
+        surface: const Color(0xFFFFFFFF),
+        surfaceContainer: const Color(0xFFF2F2F7),
+        surfaceContainerLowest: const Color(0xFFFFFFFF),
+        surfaceContainerLow: const Color(0xFFFFFFFF),
+        surfaceContainerHigh: const Color(0xFFEBEEF5),
+        surfaceContainerHighest: const Color(0xFFE3E7F0),
+      ),
+      Brightness.dark => base.copyWith(
+        primary: const Color(0xFF4C8DFF),
+        onPrimary: const Color(0xFF061633),
+        primaryContainer: const Color(0xFF163264),
+        onPrimaryContainer: const Color(0xFFDCE8FF),
+        secondaryContainer: const Color(0xFF1A2A44),
+        onSecondaryContainer: const Color(0xFFDCE8FF),
+        surface: const Color(0xFF0E141D),
+        surfaceContainer: const Color(0xFF161E2B),
+        surfaceContainerLow: const Color(0xFF131A26),
+        surfaceContainerHigh: const Color(0xFF1D2736),
+        surfaceContainerHighest: const Color(0xFF253142),
+      ),
+    };
+  }
+  return ColorScheme.fromSeed(
+    seedColor: seedColor,
+    brightness: brightness,
+    dynamicSchemeVariant: dynamicSchemeVariant,
+  ).toNeutralSurfaces();
+}
+
 @Riverpod(keepAlive: true)
 ColorScheme genColorScheme(
   Ref ref,
@@ -1050,17 +1098,17 @@ ColorScheme genColorScheme(
         neutralVariantPalette: palette.neutralVariant,
       ).toColorScheme().toNeutralSurfaces();
     }
-    return ColorScheme.fromSeed(
+    return _buildColorScheme(
       seedColor: globalState.accentColor,
       brightness: brightness,
       dynamicSchemeVariant: vm2.b,
-    ).toNeutralSurfaces();
+    );
   }
-  return ColorScheme.fromSeed(
+  return _buildColorScheme(
     seedColor: color ?? Color(vm2.a!),
     brightness: brightness,
     dynamicSchemeVariant: vm2.b,
-  ).toNeutralSurfaces();
+  );
 }
 
 @riverpod
