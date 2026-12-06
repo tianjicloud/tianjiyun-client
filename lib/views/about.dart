@@ -50,11 +50,9 @@ class AboutView extends StatelessWidget {
         onTap: () => globalState.openUrl('https://panel.tianjiyun.org'),
       ),
       _LinkTile(
-        prefix: 'Based on',
-        title: 'Bettbox',
-        icon: Icons.code,
-        onTap: () =>
-            globalState.openUrl('https://github.com/appshubcc/Bettbox'),
+        title: '使用帮助',
+        icon: Icons.help_outline,
+        onTap: () => globalState.openUrl('https://tianjiyun.org/help'),
       ),
       _LinkTile(
         prefix: 'Powered by',
