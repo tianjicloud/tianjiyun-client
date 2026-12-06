@@ -293,13 +293,6 @@ class _BusinessBody extends ConsumerWidget {
                   if (isDefaultLayout && density.isDesktop) ...[
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final trafficCard = _CardMinHeight(
-                          minHeight: MacOSMetrics.dashboardSummaryCardHeight(
-                            context,
-                            fallback: 214 * scale,
-                          ),
-                          child: const TrafficSavingsCard(),
-                        );
                         final profileCard = _CardMinHeight(
                           minHeight: MacOSMetrics.dashboardSummaryCardHeight(
                             context,
@@ -312,10 +305,9 @@ class _BusinessBody extends ConsumerWidget {
                         if (MacOSStyle.of(context)) {
                           return _EqualHeightRow(
                             spacing: gap,
-                            flexes: const [1, 1, 1],
+                            flexes: const [1, 1],
                             children: [
                               profileCard,
-                              trafficCard,
                               _CardMinHeight(
                                 minHeight:
                                     MacOSMetrics.dashboardSummaryCardHeight(
@@ -334,24 +326,17 @@ class _BusinessBody extends ConsumerWidget {
                           ),
                           child: const BusinessLineCard(),
                         );
-                        if (constraints.maxWidth / scale < 820) {
+                        if (constraints.maxWidth / scale < 600) {
                           return Column(
                             spacing: gap,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _EqualHeightRow(
-                                spacing: gap,
-                                flexes: const [1, 1],
-                                children: [lineCard, trafficCard],
-                              ),
-                              profileCard,
-                            ],
+                            children: [lineCard, profileCard],
                           );
                         }
                         return _EqualHeightRow(
                           spacing: gap,
-                          flexes: const [1, 1, 1],
-                          children: [lineCard, trafficCard, profileCard],
+                          flexes: const [1, 1],
+                          children: [lineCard, profileCard],
                         );
                       },
                     ),
@@ -376,30 +361,10 @@ class _BusinessBody extends ConsumerWidget {
                     if (hasMobileMetrics)
                       const RepaintBoundary(child: MobileUsageCard())
                     else
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final cards = [
-                            const RepaintBoundary(child: TrafficSavingsCard()),
-                            RepaintBoundary(
-                              child: ProfilesCard(
-                                title:
-                                    context.appLocalizations.subscriptionInfo,
-                              ),
-                            ),
-                          ];
-                          if (constraints.maxWidth / scale < 350) {
-                            return Column(
-                              spacing: gap,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: cards,
-                            );
-                          }
-                          return _EqualHeightRow(
-                            spacing: gap,
-                            flexes: const [1, 1],
-                            children: cards,
-                          );
-                        },
+                      RepaintBoundary(
+                        child: ProfilesCard(
+                          title: context.appLocalizations.subscriptionInfo,
+                        ),
                       ),
                   ],
                   if (!isDefaultLayout) ...[

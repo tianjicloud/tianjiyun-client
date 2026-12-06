@@ -576,7 +576,7 @@ void main() {
     expect(find.byType(QuickLines), findsOneWidget);
     expect(find.text('URLTEST'), findsNothing);
     expect(find.byType(BusinessExitWarningBanner), findsNothing);
-    expect(find.byType(TrafficSavingsCard), findsOneWidget);
+    expect(find.byType(TrafficSavingsCard), findsNothing);
     expect(find.byType(ProfilesCard), findsOneWidget);
     expect(find.byType(NetworkTakeoverBlock), findsWidgets);
     expect(find.text('下载'), findsNothing);
@@ -660,7 +660,7 @@ void main() {
         expect(find.text('203.0.113.42'), findsOneWidget);
         expect(find.text('下载'), findsOneWidget);
         expect(find.text('上传'), findsOneWidget);
-        expect(find.text('本月流量'), findsWidgets);
+        expect(find.text('本月流量'), findsNothing);
         expect(find.text('运行时长'), findsOneWidget);
       } else if (scenario.name == 'connected with failed probe') {
         expect(find.text('暂时无法确认出口'), findsNothing);
@@ -694,7 +694,7 @@ void main() {
       defaultBusinessDashboardCards,
     );
     expect(find.byType(BusinessLineCard), findsOneWidget);
-    expect(find.byType(TrafficSavingsCard), findsOneWidget);
+    expect(find.byType(TrafficSavingsCard), findsNothing);
     expect(find.byType(ProfilesCard), findsOneWidget);
 
     container
@@ -929,7 +929,7 @@ void main() {
             expect(find.byType(BusinessAIStatusCard), findsNothing);
           } else {
             expect(find.byType(OutboundModeInline), findsOneWidget);
-            expect(find.byType(TrafficSavingsCard), findsOneWidget);
+            expect(find.byType(TrafficSavingsCard), findsNothing);
           }
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
@@ -1112,7 +1112,10 @@ void main() {
           if (width == 1024 && scale == 1.25 && residential) {
             expect(
               tester.getSize(find.byType(BusinessLineCard)).width,
-              lessThan(tester.getSize(find.byType(ProfilesCard)).width),
+              moreOrLessEquals(
+                tester.getSize(find.byType(ProfilesCard)).width,
+                epsilon: 1,
+              ),
             );
             expect(find.text('🇯🇵 东京家宽 · 01'), findsOneWidget);
           }
