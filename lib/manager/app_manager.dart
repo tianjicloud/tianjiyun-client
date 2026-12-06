@@ -888,7 +888,18 @@ class AppSidebarContainer extends ConsumerWidget {
                                       navigationItems.length - 1,
                                     ),
                                   ),
-                                const SizedBox(height: 8),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    8,
+                                    8,
+                                    8,
+                                    12,
+                                  ),
+                                  child: _SidebarAccountCard(
+                                    isCollapsed: isCollapsed,
+                                    expandedWidth: expandedWidth,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -946,6 +957,207 @@ class AppSidebarContainer extends ConsumerWidget {
 
 String _sidebarLabelOf(PageLabel label) =>
     label == PageLabel.tools ? appLocalizations.settings : label.localizedName;
+
+class _SidebarAccountCard extends ConsumerWidget {
+  final bool isCollapsed;
+  final double expandedWidth;
+
+  static const _panelUrl = 'https://panel.tianjiyun.org';
+
+  const _SidebarAccountCard({
+    required this.isCollapsed,
+    required this.expandedWidth,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(currentProfileProvider);
+    final usage = profile != null ? ProfileUsage.of(profile) : null;
+    final colorScheme = context.colorScheme;
+    final isLight = colorScheme.brightness == Brightness.light;
+    final tianjiBlue = isLight
+        ? const Color(0xFF0A55F5)
+        : const Color(0xFF4C8DFF);
+    final avatarBg = isLight
+        ? const Color(0xFFE6EEFE)
+        : const Color(0xFF163264);
+    final surfaceColor = isLight
+        ? Colors.white.withValues(alpha: 0.72)
+        : Colors.white.withValues(alpha: 0.05);
+    final borderColor = isLight
+        ? const Color(0x140E1726)
+        : const Color(0x1FFFFFFF);
+
+    void handleTap() {
+      if (profile != null) {
+        unawaited(globalState.openUrl(_panelUrl));
+      } else {
+        globalState.appController.toProfiles();
+      }
+    }
+
+    if (isCollapsed) {
+      return Center(
+        child: Tooltip(
+          message: '天机云用户面板',
+          waitDuration: const Duration(milliseconds: 150),
+          positionDelegate: (context) {
+            final x = context.target.dx + context.targetSize.width / 2 + 12;
+            final y = (context.target.dy - context.tooltipSize.height / 2)
+                .clamp(
+                  8.0,
+                  context.overlaySize.height - context.tooltipSize.height - 8.0,
+                );
+            return Offset(x, y);
+          },
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Material(
+                color: avatarBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: borderColor, width: 0.8),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: handleTap,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Center(
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 20,
+                      color: tianjiBlue,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final rawLabel = profile?.label?.trim();
+    final title = (rawLabel != null && rawLabel.isNotEmpty)
+        ? rawLabel
+        : '天机云账号';
+    final String? subtitle;
+    if (profile == null) {
+      subtitle = '点击导入订阅';
+    } else if (usage != null) {
+      subtitle = usage.isExpired
+          ? '已过期'
+          : usage.daysLeft != null
+          ? '剩余 ${usage.daysLeft} 天'
+          : usage.usageText;
+    } else {
+      subtitle = null;
+    }
+
+    final card = Material(
+      color: surfaceColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: borderColor, width: 0.8),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: handleTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: avatarBg,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.person_rounded,
+                      size: 14,
+                      color: tianjiBlue,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.open_in_new_rounded,
+                    size: 13,
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
+                  ),
+                ],
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 5),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: usage?.isExpired == true
+                        ? colorScheme.error
+                        : colorScheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+              if (usage?.ratio case final ratio?) ...[
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 4,
+                    backgroundColor: avatarBg,
+                    valueColor: AlwaysStoppedAnimation<Color>(tianjiBlue),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final targetWidth = math.max(
+          constraints.maxWidth,
+          math.max(0.0, expandedWidth - 16.0),
+        );
+        return ClipRect(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            child: SizedBox(width: targetWidth, child: card),
+          ),
+        );
+      },
+    );
+  }
+}
 
 class _SidebarItem extends StatefulWidget {
   final Widget icon;
