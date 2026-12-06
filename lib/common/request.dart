@@ -387,7 +387,8 @@ class Request {
             ? jsonDecode(response.data as String)
             : response.data;
         if (data is! Map) continue;
-        final remoteVersion = (data['tag_name'] ?? '').toString().trim();
+        final remoteVersion =
+            (data['tag'] ?? data['tag_name'] ?? '').toString().trim();
         if (remoteVersion.isEmpty) continue;
         final version = globalState.packageInfo.version;
         final compared = utils.compareVersions(
