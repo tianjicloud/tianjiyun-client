@@ -24,7 +24,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
   bool _allowConnectRetry = false;
 
   @override
-  Duration get moveSettleDuration => const Duration(milliseconds: 1200);
+  Duration get settleDuration => const Duration(milliseconds: 500);
 
   @override
   RoutedProbeState<String, IpInfo> build() {
@@ -58,7 +58,8 @@ class OutboundIpProbe extends _$OutboundIpProbe
         ? directOutbound
         : target;
     final core = ref.read(coreHandlerProvider);
-    final business = ref.read(tianjiApiEnabledProvider);
+    final business =
+        proxyName != directOutbound && ref.read(tianjiApiEnabledProvider);
     OutboundIpResult? result;
     IpInfo? value;
     if (business &&
@@ -68,7 +69,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         core,
         proxyName,
         urls: [tianjiEgressUrl],
-        timeout: const Duration(milliseconds: 2500),
+        timeout: const Duration(milliseconds: 1200),
       );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {
@@ -78,7 +79,11 @@ class OutboundIpProbe extends _$OutboundIpProbe
         _tianjiCooldownUntil = null;
       }
     }
-    result ??= await lookupOutboundIp(core, proxyName);
+    result ??= await lookupOutboundIp(
+      core,
+      proxyName,
+      timeout: const Duration(milliseconds: 3500),
+    );
     value ??= parseOutboundIp(result);
     final exit = result.chains.firstOrNull;
     var timedOut = result.error == probeErrorTimeout;

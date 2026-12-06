@@ -154,7 +154,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         !failed &&
         (isStart || !BusinessTheme.of(context)) &&
         verdict != SelectionVerdict.untouched &&
-        verdict != SelectionVerdict.consistent;
+        verdict != SelectionVerdict.consistent &&
+        !(connectingStatus && verdict == SelectionVerdict.confirming);
     if (BusinessTheme.of(context)) {
       final active = isStart && !suspended;
       final exitName = isStart && phase == ProbePhase.fresh
@@ -228,9 +229,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         _ => const Color(0xFF98A2AD),
       };
       final statusText = MacOSStyle.of(context) && macConnecting
-          ? coreStatus == CoreStatus.connected
-                ? appLocalizations.checkingExit
-                : appLocalizations.businessStartingService
+          ? appLocalizations.businessStartingService
           : density.isDesktop
           ? switch (exitWarning) {
               BusinessExitWarningKind.probeFailed =>

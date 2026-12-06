@@ -281,5 +281,26 @@ void main() {
             as OutboundIpParams;
     expect(params.proxyName, '');
     expect(params.urls, [tianjiEgressUrl]);
+    expect(params.timeout, 1200);
+  });
+
+  test('business direct check skips Tianji egress API', () async {
+    when(() => core.outboundIp(any())).thenAnswer((_) async => _answer);
+    final container = build(
+      proxied: false,
+      profile: const Profile(
+        id: 1,
+        type: ProfileType.url,
+        url: 'https://sub1.tianjiyun.org/s/abcdefgh',
+        autoUpdateDuration: Duration.zero,
+      ),
+    );
+
+    container.read(outboundIpProbeProvider.notifier).watch(routedOutbound);
+
+    final params = await asked();
+    expect(params.proxyName, directOutbound);
+    expect(params.urls, outboundIpSourceUrls());
+    expect(params.timeout, 3500);
   });
 }

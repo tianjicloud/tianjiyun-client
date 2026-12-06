@@ -189,7 +189,7 @@ class Bootstrap {
     _container.read(initProvider.notifier).value = true;
     await bootGuard.markRunning();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
-    Timer(const Duration(seconds: 6), () {
+    Timer(const Duration(seconds: 15), () {
       unawaited(
         _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
       );

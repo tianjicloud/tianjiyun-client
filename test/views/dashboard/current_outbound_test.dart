@@ -826,12 +826,9 @@ void main() {
     ).read(outboundIpProbeProvider).entryOf(routedOutbound).phase;
 
     Future<void> startProxy(WidgetTester tester) async {
-      final settle = containerOf(
-        tester,
-      ).read(outboundIpProbeProvider.notifier).moveSettleDuration;
       start(tester);
       await tester.pump();
-      await tester.pump(settle);
+      await tester.pump(probeMoveSettleDuration);
       await tester.pump();
     }
 
@@ -1476,4 +1473,42 @@ void main() {
     );
     expect((paint.painter! as OrbitPainter).primary, scheme.primary);
   });
+
+  testWidgets(
+    'hides confirming selection notice while Core is still connecting',
+    (tester) async {
+      await tester.pumpWidget(
+        TestApp(
+          locale: const Locale('en'),
+          overrides: [
+            profilesProvider.overrideWithValue(const [_profile]),
+            isStartProvider.overrideWithValue(true),
+            runTimeProvider.overrideWithValue(1),
+            coreStatusProvider.overrideWithValue(CoreStatus.connecting),
+            suspendProvider.overrideWithValue(false),
+            selectionCheckProvider.overrideWithBuild(
+              (_, _) => SelectionVerdict.confirming,
+            ),
+            outboundIpProbeProvider.overrideWithBuild(
+              (_, _) => const RoutedProbeState({
+                routedOutbound: ProbeEntry(phase: ProbePhase.probing),
+              }),
+            ),
+          ],
+          child: const BusinessAppearance(
+            child: HostScaffold(
+              body: DashboardDensityScope(
+                density: DashboardDensity.mobile,
+                scale: 1,
+                child: CurrentOutboundCard(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(SelectionNotice), findsNothing);
+    },
+  );
 }
