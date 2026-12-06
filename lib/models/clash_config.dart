@@ -9,9 +9,9 @@ part 'generated/clash_config.g.dart';
 
 typedef HostsMap = Map<String, String>;
 
-const defaultClashConfig = ClashConfig();
+const defaultClashConfig = ClashConfig(tun: defaultTun);
 
-const defaultTun = Tun();
+const defaultTun = Tun(enable: true);
 const defaultNtp = Ntp();
 const defaultSniffer = Sniffer();
 const defaultTunnel = <TunnelEntry>[];

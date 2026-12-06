@@ -194,6 +194,16 @@ class Preferences {
       await preferences?.setBool(themeMigratedKey, true);
     }
 
+    const tunDefaultMigratedKey = 'tianji_tun_default_v1';
+    if (selected != null &&
+        preferences?.getBool(tunDefaultMigratedKey) != true) {
+      selected = selected.copyWith(
+        patchClashConfig: selected.patchClashConfig.copyWith.tun(enable: true),
+      );
+      mutated = true;
+      await preferences?.setBool(tunDefaultMigratedKey, true);
+    }
+
     if (selected != null && (mutated || !identical(selected, fileConfig))) {
       await saveConfig(selected);
     } else if (preferences?.containsKey(configKey) == true) {

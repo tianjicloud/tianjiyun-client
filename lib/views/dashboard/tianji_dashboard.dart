@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:bett_box/common/common.dart';
 import 'package:bett_box/enum/enum.dart';
 import 'package:bett_box/models/models.dart';
+import 'package:bett_box/pages/scan.dart';
 import 'package:bett_box/providers/providers.dart';
 import 'package:bett_box/state.dart';
 import 'package:bett_box/views/config/network.dart' show showVpnRestartTip;
 import 'package:bett_box/views/dashboard/widgets/profile_info.dart'
     show refreshProfileSubscription;
+import 'package:bett_box/views/profiles/tv_qr_import_dialog.dart';
 import 'package:bett_box/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -178,6 +182,7 @@ class _TianjiDashboardViewState extends ConsumerState<TianjiDashboardView> {
     final isConnected = !isSmartStopped && (_optimisticStart ?? isStart);
     final isTransitioning = _isToggling || isRestarting || !isInit;
 
+    final profiles = ref.watch(profilesProvider);
     final profile = ref.watch(currentProfileProvider);
     final groups = ref.watch(groupsProvider);
     final primaryGroup = _resolvePrimaryGroup(groups);
@@ -222,73 +227,96 @@ class _TianjiDashboardViewState extends ConsumerState<TianjiDashboardView> {
           icon: AppIcon(Icons.restart_alt, color: palette.textSecondary),
         ),
       ],
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomReserve),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 680;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _HeroConnectionCard(
-                      palette: palette,
-                      isWide: isWide,
-                      hasProfile: hasProfile,
-                      isConnected: isConnected,
-                      isTransitioning: isTransitioning,
-                      isSmartStopped: isSmartStopped,
-                      primaryGroup: primaryGroup,
-                      mode: mode,
-                      tunEnable: tunEnable,
-                      desktopSystemProxy: desktopSystemProxy,
-                      vpnEnable: vpnEnable,
-                      androidSystemProxy: androidSystemProxy,
-                      onTogglePower: _handleTogglePower,
+      body: profiles.isEmpty
+          ? LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(16, 20, 16, 20 + bottomReserve),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(
+                      0,
+                      constraints.maxHeight - 40 - bottomReserve,
                     ),
-                    const SizedBox(height: 14),
-                    if (isWide)
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _QuickProxyCard(
-                                palette: palette,
-                                hasProfile: hasProfile,
-                                mode: mode,
-                                primaryGroup: primaryGroup,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: _TianjiEmptyOnboarding(palette: palette),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomReserve),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 680;
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _HeroConnectionCard(
+                            palette: palette,
+                            isWide: isWide,
+                            hasProfile: hasProfile,
+                            isConnected: isConnected,
+                            isTransitioning: isTransitioning,
+                            isSmartStopped: isSmartStopped,
+                            primaryGroup: primaryGroup,
+                            mode: mode,
+                            tunEnable: tunEnable,
+                            desktopSystemProxy: desktopSystemProxy,
+                            vpnEnable: vpnEnable,
+                            androidSystemProxy: androidSystemProxy,
+                            onTogglePower: _handleTogglePower,
+                          ),
+                          const SizedBox(height: 14),
+                          if (isWide)
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(
+                                    child: _QuickProxyCard(
+                                      palette: palette,
+                                      hasProfile: hasProfile,
+                                      mode: mode,
+                                      primaryGroup: primaryGroup,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: _SubscriptionCard(
+                                      palette: palette,
+                                      profile: profile,
+                                    ),
+                                  ),
+                                ],
                               ),
+                            )
+                          else ...[
+                            _QuickProxyCard(
+                              palette: palette,
+                              hasProfile: hasProfile,
+                              mode: mode,
+                              primaryGroup: primaryGroup,
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: _SubscriptionCard(
-                                palette: palette,
-                                profile: profile,
-                              ),
+                            const SizedBox(height: 14),
+                            _SubscriptionCard(
+                              palette: palette,
+                              profile: profile,
                             ),
                           ],
-                        ),
-                      )
-                    else ...[
-                      _QuickProxyCard(
-                        palette: palette,
-                        hasProfile: hasProfile,
-                        mode: mode,
-                        primaryGroup: primaryGroup,
-                      ),
-                      const SizedBox(height: 14),
-                      _SubscriptionCard(palette: palette, profile: profile),
-                    ],
-                  ],
-                );
-              },
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -616,10 +644,7 @@ class _HeroConnectionCard extends ConsumerWidget {
                       const SizedBox(height: 12),
                       _buildNodeTitle(context, nodeLabel),
                       const SizedBox(height: 14),
-                      _LiveSpeedRow(
-                        palette: palette,
-                        isConnected: isConnected,
-                      ),
+                      _LiveSpeedRow(palette: palette, isConnected: isConnected),
                       const SizedBox(height: 18),
                       _buildControlPills(ref),
                     ],
@@ -919,11 +944,7 @@ class _ModeSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (Mode.rule, '规则'),
-      (Mode.global, '全局'),
-      (Mode.direct, '直连'),
-    ];
+    const items = [(Mode.rule, '规则'), (Mode.global, '全局'), (Mode.direct, '直连')];
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -1069,9 +1090,8 @@ class _QuickProxyCard extends ConsumerWidget {
     final resolvedName = group == null
         ? null
         : ref.watch(
-            getProxyCardStateProvider(
-              group.name,
-            ).select((state) => state.proxyName),
+            getProxyCardStateProvider(group.name)
+                .select((state) => state.proxyName),
           );
     final delay = group == null
         ? null
@@ -1519,6 +1539,381 @@ class _SubscriptionDetails extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TianjiEmptyOnboarding extends StatefulWidget {
+  final _TianjiPalette palette;
+
+  const _TianjiEmptyOnboarding({required this.palette});
+
+  @override
+  State<_TianjiEmptyOnboarding> createState() => _TianjiEmptyOnboardingState();
+}
+
+class _TianjiEmptyOnboardingState extends State<_TianjiEmptyOnboarding> {
+  static const _panelUrl = 'https://panel.tianjiyun.org';
+  static const _tianjiBlue = Color(0xFF0A55F5);
+
+  final TextEditingController _urlController = TextEditingController();
+  String? _errorText;
+  bool _isImporting = false;
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handlePaste() async {
+    if (_isImporting) return;
+    try {
+      final clipboardData = await Clipboard.getData(Clipboard.kTextPlain);
+      final text = clipboardData?.text?.trim() ?? '';
+      if (text.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _errorText = appLocalizations.emptyTip(appLocalizations.clipboard);
+        });
+        return;
+      }
+      _urlController
+        ..text = text
+        ..selection = TextSelection.collapsed(offset: text.length);
+      if (_errorText != null && mounted) {
+        setState(() {
+          _errorText = null;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = e.toString();
+      });
+    }
+  }
+
+  Future<void> _importUrl(String url) async {
+    setState(() {
+      _errorText = null;
+      _isImporting = true;
+    });
+    try {
+      await globalState.appController.addProfileFormURL(url);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isImporting = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handleImport() async {
+    if (_isImporting) return;
+    final url = _urlController.text.trim();
+    if (!url.isUrl) {
+      setState(() {
+        _errorText = appLocalizations.urlTip(appLocalizations.url);
+      });
+      return;
+    }
+    await _importUrl(url);
+  }
+
+  Future<void> _handleScan() async {
+    if (_isImporting) return;
+    if (system.isDesktop) {
+      unawaited(globalState.appController.addProfileFormQrCode());
+      return;
+    }
+    if (globalState.isAndroidTV) {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => const TvQrImportDialog(),
+      );
+      return;
+    }
+    final url = await BaseNavigator.push<String>(context, const ScanPage());
+    final trimmed = url?.trim();
+    if (trimmed == null || trimmed.isEmpty) return;
+    if (!trimmed.isUrl) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = appLocalizations.urlTip(appLocalizations.url);
+      });
+      return;
+    }
+    await _importUrl(trimmed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+    final fieldBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: palette.border),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.primary.withValues(
+                    alpha: palette.isDark ? 0.34 : 0.22,
+                  ),
+                  blurRadius: 24,
+                  spreadRadius: 4,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                'assets/images/icon.png',
+                width: 56,
+                height: 56,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          '欢迎使用天机云',
+          textAlign: TextAlign.center,
+          style: context.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: palette.textPrimary,
+            letterSpacing: -0.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '粘贴订阅链接或扫码导入，即可一键连接高速网络',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.45,
+            color: palette.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 24),
+        Container(
+          decoration: BoxDecoration(
+            color: palette.card,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: palette.isDark ? 0.24 : 0.05,
+                ),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _urlController,
+                enabled: !_isImporting,
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                style: TextStyle(fontSize: 14, color: palette.textPrimary),
+                onSubmitted: (_) => _handleImport(),
+                onChanged: (_) {
+                  if (_errorText != null) {
+                    setState(() {
+                      _errorText = null;
+                    });
+                  }
+                },
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: palette.subtleSurface,
+                  hintText: 'https://... 粘贴天机云订阅链接',
+                  hintStyle: TextStyle(
+                    fontSize: 13.5,
+                    color: palette.textSecondary.withValues(alpha: 0.78),
+                  ),
+                  errorText: _errorText,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 14,
+                  ),
+                  border: fieldBorder,
+                  enabledBorder: fieldBorder,
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.primary, width: 1.4),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.error),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: palette.error, width: 1.4),
+                  ),
+                  suffixIcon: Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: TextButton(
+                      onPressed: _isImporting ? null : _handlePaste,
+                      child: Text(
+                        '粘贴',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: palette.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 48,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _tianjiBlue,
+                    disabledBackgroundColor: _tianjiBlue.withValues(alpha: 0.6),
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: _isImporting ? null : _handleImport,
+                  child: _isImporting
+                      ? const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Text(
+                              '正在导入...',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : const Text(
+                          '立即导入并开始',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(child: Divider(height: 1, color: palette.border)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      '或',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: Divider(height: 1, color: palette.border)),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: palette.textPrimary,
+                        backgroundColor: palette.subtleSurface,
+                        side: BorderSide(color: palette.border),
+                        minimumSize: const Size.fromHeight(44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _isImporting ? null : _handleScan,
+                      icon: const AppIcon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        '扫码导入',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: palette.textPrimary,
+                        backgroundColor: palette.subtleSurface,
+                        side: BorderSide(color: palette.border),
+                        minimumSize: const Size.fromHeight(44),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _isImporting
+                          ? null
+                          : () => globalState.openUrl(_panelUrl),
+                      icon: const AppIcon(Icons.open_in_new_rounded, size: 18),
+                      label: const Text(
+                        '前往用户面板',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          '① 复制订阅链接  →  ② 一键导入  →  ③ 开启连接',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w500,
+            color: palette.textSecondary,
+          ),
         ),
       ],
     );

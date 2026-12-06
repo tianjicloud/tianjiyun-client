@@ -419,17 +419,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         ),
       ),
       _SearchItem(
-        title: appLocalizations.disclaimer,
-        category: otherCategory,
-        leading: const AppIcon(Icons.gavel_outlined),
-        onTap: (context, _) async {
-          final accepted = await globalState.appController.showDisclaimer();
-          if (!accepted) {
-            unawaited(globalState.appController.handleExit());
-          }
-        },
-      ),
-      _SearchItem(
         title: appLocalizations.about,
         category: otherCategory,
         leading: const AppIcon(Icons.info_outline),
@@ -1389,7 +1378,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       _buildModernSection(
         context,
         title: appLocalizations.other,
-        items: [_DisclaimerItem(), if (vm2.b) _DeveloperItem(), _InfoItem()],
+        items: [if (vm2.b) _DeveloperItem(), _InfoItem()],
       ),
     ];
 
@@ -1637,25 +1626,6 @@ class _SettingItem extends _ToolsItem {
         title: appLocalizations.application,
         builder: (_) => const ApplicationSettingView(),
       ),
-    );
-  }
-}
-
-class _DisclaimerItem extends _ToolsItem {
-  const _DisclaimerItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem(
-      leading: const AppIcon(Icons.gavel_outlined),
-      title: Text(appLocalizations.disclaimer),
-      onTap: () async {
-        final isDisclaimerAccepted = await globalState.appController
-            .showDisclaimer();
-        if (!isDisclaimerAccepted) {
-          unawaited(globalState.appController.handleExit());
-        }
-      },
     );
   }
 }
