@@ -271,7 +271,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         checking: checking && connectingStatus,
         info: isStart ? ipInfo : null,
         failed: false,
-        loading: isStart && loading,
+        loading: isStart && ipInfo == null && !failed,
         quality: isStart ? quality : null,
         active: active,
         onRefresh: () => _refresh(ipInfo?.ip),
@@ -1080,12 +1080,14 @@ class _BusinessHeroDetails extends ConsumerWidget {
       size: 46,
       active: active,
       onRefresh: onRefresh,
+      fallbackLabel: exitName ?? line?.displayName,
     );
     final chips = _BusinessChips(
       info: info,
       quality: quality,
       loading: loading,
       large: !compact,
+      fallbackCountryCode: line?.countryCode,
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1244,6 +1246,7 @@ class _BusinessIp extends StatelessWidget {
     required this.size,
     required this.active,
     required this.onRefresh,
+    this.fallbackLabel,
     this.centered = false,
   });
 
@@ -1253,6 +1256,7 @@ class _BusinessIp extends StatelessWidget {
   final double size;
   final bool active;
   final VoidCallback onRefresh;
+  final String? fallbackLabel;
   final bool centered;
 
   @override
@@ -1264,6 +1268,18 @@ class _BusinessIp extends StatelessWidget {
     final info = this.info;
     if (info == null && !failed && !loading) {
       return const _Placeholder();
+    }
+    if (info == null && active && (fallbackLabel?.isNotEmpty ?? false)) {
+      return Align(
+        alignment: centered
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
+        child: MarqueeText(
+          fallbackLabel!,
+          scrollWhen: true,
+          style: style.copyWith(fontSize: size * 0.62),
+        ),
+      );
     }
     if (info != null) {
       return Align(
@@ -1326,24 +1342,30 @@ class _BusinessChips extends StatelessWidget {
     required this.quality,
     required this.loading,
     required this.large,
+    this.fallbackCountryCode,
   });
 
   final IpInfo? info;
   final IpQuality? quality;
   final bool loading;
   final bool large;
+  final String? fallbackCountryCode;
 
   @override
   Widget build(BuildContext context) {
     final quality = this.quality;
     final business = BusinessTheme.of(context);
-    if (info == null && quality == null && !loading) {
+    final fallbackCode = fallbackCountryCode;
+    if (info == null &&
+        quality == null &&
+        !loading &&
+        (fallbackCode == null || fallbackCode.isEmpty)) {
       return SizedBox(height: large ? 28 : 24);
     }
-    final code = info?.countryCode;
+    final code = info?.countryCode ?? fallbackCode;
     final city = info?.fromTianji == true ? null : info?.city;
     final desktop = DashboardDensityScope.of(context).isDesktop;
-    final location = info?.fromTianji == true
+    final location = info?.fromTianji == true || info == null
         ? code == null
               ? null
               : '$code · ${localizedRegion(context.appLocalizations, code)}'

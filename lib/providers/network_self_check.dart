@@ -95,8 +95,14 @@ class NetworkSelfCheck {
   DateTime? _lastCheckAt;
   DateTime? _pausedAt;
 
+  bool get _inConnectGrace {
+    final runTime = _ref.read(runTimeProvider);
+    return runTime != null && runTime < 15000;
+  }
+
   void onNetworkChanged(List<ConnectivityResult> results) {
     if (!results.any((result) => result != ConnectivityResult.none)) return;
+    if (_inConnectGrace) return;
     _schedule();
   }
 

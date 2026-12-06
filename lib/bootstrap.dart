@@ -49,24 +49,31 @@ class Bootstrap {
   }
 
   Future<DynamicColorSeeds> _initDynamicColor() async {
-    ({Color light, Color dark})? systemSeeds;
-    Color? accentColor;
-    try {
-      systemSeeds = await system_colors.DynamicColorPlugin.getSystemSeeds();
-    } catch (error) {
-      commonPrint.log(
-        'Failed to get core palette: $error',
-        logLevel: LogLevel.warning,
-      );
+    Future<({Color light, Color dark})?> loadSeeds() async {
+      try {
+        return await system_colors.DynamicColorPlugin.getSystemSeeds();
+      } catch (error) {
+        commonPrint.log(
+          'Failed to get core palette: $error',
+          logLevel: LogLevel.warning,
+        );
+        return null;
+      }
     }
-    try {
-      accentColor = await system_colors.DynamicColorPlugin.getAccentColor();
-    } catch (error) {
-      commonPrint.log(
-        'Failed to get accent color: $error',
-        logLevel: LogLevel.warning,
-      );
+
+    Future<Color?> loadAccent() async {
+      try {
+        return await system_colors.DynamicColorPlugin.getAccentColor();
+      } catch (error) {
+        commonPrint.log(
+          'Failed to get accent color: $error',
+          logLevel: LogLevel.warning,
+        );
+        return null;
+      }
     }
+
+    final (systemSeeds, accentColor) = await (loadSeeds(), loadAccent()).wait;
     return (
       lightSeed: systemSeeds?.light,
       darkSeed: systemSeeds?.dark,
@@ -89,8 +96,12 @@ class Bootstrap {
     DynamicColorSeeds dynamicColor,
   ) async {
     await _claimDataDirectory();
-    globalState.packageInfo = await PackageInfo.fromPlatform();
-    var config = await migration.run();
+    final (packageInfo, migratedConfig) = await (
+      PackageInfo.fromPlatform(),
+      migration.run(),
+    ).wait;
+    globalState.packageInfo = packageInfo;
+    var config = migratedConfig;
     _bootDecision = await bootGuard.evaluate(
       profileId: config.currentProfileId,
     );
@@ -141,13 +152,15 @@ class Bootstrap {
                 );
           });
     }
-    final profiles = await database.profilesDao.query().get();
+    final (profiles, _, _) = await (
+      database.profilesDao.query().get(),
+      AppLocalizations.load(
+        getLocaleForString(config.appSettingProps.locale) ??
+            WidgetsBinding.instance.platformDispatcher.locale,
+      ),
+      window?.init(version, config.windowProps) ?? Future<void>.value(),
+    ).wait;
     container.read(profilesProvider.notifier).reorder(profiles);
-    await AppLocalizations.load(
-      getLocaleForString(config.appSettingProps.locale) ??
-          WidgetsBinding.instance.platformDispatcher.locale,
-    );
-    await window?.init(version, config.windowProps);
     if (system.isAndroid) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
@@ -176,13 +189,14 @@ class Bootstrap {
     } else {
       unawaited(window?.hide());
     }
+    final coreStart = _container.read(coreActionProvider.notifier).startCore();
     await _handleFailedPreference();
     await _showCrashRecoveryTip();
     _container.read(trafficStatsProvider);
     if (_bootDecision.isDegraded) {
       await health.recordBootFailure(_bootDecision.toString());
     }
-    await _container.read(coreActionProvider.notifier).startCore();
+    await coreStart;
     if (!_bootDecision.isDegraded) {
       await _container.read(setupActionProvider.notifier).initStatus();
     }

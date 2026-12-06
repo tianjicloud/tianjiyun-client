@@ -50,23 +50,24 @@ extension type CoreController._(CoreHandlerInterface _interface)
     final homePath = await appPath.homeDirPath;
     const geoFileNameList = [MMDB, GEOIP, GEOSITE, ASN];
     try {
-      for (final geoFileName in geoFileNameList) {
-        final geoFile = File(join(homePath, geoFileName));
-        final isExists = await geoFile.exists();
-        if (isExists) {
-          continue;
-        }
-        final asset = 'assets/data/$geoFileName';
-        // rootBundle inflates the asset on the platform thread, which Android
-        // shares with the UI: the four files stall frames for over 100 ms.
-        if (app case final app?) {
-          await app.extractAsset(asset, geoFile.path);
-          continue;
-        }
-        final data = await rootBundle.load(asset);
-        final List<int> bytes = data.buffer.asUint8List();
-        await geoFile.writeAsBytes(bytes, flush: true);
-      }
+      await Future.wait(
+        geoFileNameList.map((geoFileName) async {
+          final geoFile = File(join(homePath, geoFileName));
+          if (await geoFile.exists()) {
+            return;
+          }
+          final asset = 'assets/data/$geoFileName';
+          // rootBundle inflates the asset on the platform thread, which Android
+          // shares with the UI: the four files stall frames for over 100 ms.
+          if (app case final app?) {
+            await app.extractAsset(asset, geoFile.path);
+            return;
+          }
+          final data = await rootBundle.load(asset);
+          final List<int> bytes = data.buffer.asUint8List();
+          await geoFile.writeAsBytes(bytes, flush: true);
+        }),
+      );
     } catch (e) {
       commonPrint.log(
         'Failed to initialize geo data: $e',

@@ -40,10 +40,13 @@ void main(List<String> args) {
         });
       };
       try {
-        await RustLib.init();
-        final version = await system.init();
+        PaintingBinding.instance.imageCache.maximumSizeBytes = 50 * 1024 * 1024;
+        final (_, version, _) = await (
+          RustLib.init(),
+          system.init(),
+          FlClashHttpOverrides.trustCoreRoots(),
+        ).wait;
         final container = await bootstrap.init(version);
-        await FlClashHttpOverrides.trustCoreRoots();
         HttpOverrides.global = FlClashHttpOverrides(container);
         request.attach(container.read);
         runApp(

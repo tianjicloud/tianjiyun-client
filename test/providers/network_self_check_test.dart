@@ -181,4 +181,16 @@ void main() {
     await tester.pump();
     expect(lineTests, 0);
   });
+
+  testWidgets('ignores network change during post-connect grace window', (
+    tester,
+  ) async {
+    container.read(groupsProvider.notifier).value = _automaticGroups();
+    container.read(runTimeProvider.notifier).value = 2000;
+    check().onNetworkChanged([ConnectivityResult.wifi]);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(lineTests, 0);
+    expect(exitChecks, 0);
+  });
 }
