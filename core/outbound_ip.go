@@ -13,7 +13,7 @@ import (
 const (
 	// Racing every source at once would take every probe slot.
 	outboundIpConcurrency = 3
-	outboundIpStagger     = 800 * time.Millisecond
+	outboundIpStagger     = 250 * time.Millisecond
 
 	outboundIpMaxBody = 4096
 
@@ -72,6 +72,7 @@ func handleOutboundIp(params *OutboundIpParams) *OutboundIpResult {
 		}()
 	}
 
+	start()
 	start()
 
 	stagger := time.NewTicker(outboundIpStagger)

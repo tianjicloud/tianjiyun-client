@@ -281,7 +281,7 @@ void main() {
             as OutboundIpParams;
     expect(params.proxyName, '');
     expect(params.urls, [tianjiEgressUrl]);
-    expect(params.timeout, 1200);
+    expect(params.timeout, 700);
   });
 
   test('business direct check skips Tianji egress API', () async {

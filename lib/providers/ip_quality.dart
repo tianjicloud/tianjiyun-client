@@ -36,7 +36,7 @@ Future<IpQuality> ipQuality(Ref ref, String ip) async {
   ref.onDispose(cancelToken.cancel);
   try {
     final quality = await lookupIpQuality(
-      request.dio,
+      request.clashDio,
       ip,
       cancelToken: cancelToken,
     );

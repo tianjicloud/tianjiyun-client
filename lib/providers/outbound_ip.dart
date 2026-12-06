@@ -69,7 +69,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         core,
         proxyName,
         urls: [tianjiEgressUrl],
-        timeout: const Duration(milliseconds: 1200),
+        timeout: const Duration(milliseconds: 700),
       );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {

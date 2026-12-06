@@ -17,6 +17,8 @@ class Request {
   late final Dio _clashDio;
   late final Dio _directDio;
 
+  Dio get clashDio => _clashDio;
+
   @visibleForTesting
   Dio get clashDioForTesting => _clashDio;
 

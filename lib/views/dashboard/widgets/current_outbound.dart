@@ -162,7 +162,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           ? entry.stamp?.hits.firstOrNull?.exit
           : null;
       final line = currentDashboardLine(ref);
-      final checking = phase == ProbePhase.probing || qualityLoading;
+      final checking = phase == ProbePhase.probing;
       final tunEnabled = ref.watch(
         patchClashConfigProvider.select((value) => value.tun.enable),
       );
