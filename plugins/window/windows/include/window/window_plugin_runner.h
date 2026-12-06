@@ -10,7 +10,10 @@
 inline void WindowPluginForwardVisibility(
     flutter::FlutterViewController& controller, UINT message, WPARAM wparam,
     LPARAM lparam) {
-  if (message == WM_SHOWWINDOW || message == WM_SIZE) {
+  if (message == WM_SHOWWINDOW ||
+      (message == WM_SIZE &&
+       (wparam == SIZE_MINIMIZED ||
+        (LOWORD(lparam) > 0 && HIWORD(lparam) > 0)))) {
     controller.engine()->ProcessExternalWindowMessage(
         controller.view()->GetNativeWindow(), message, wparam, lparam);
   }

@@ -23,6 +23,7 @@ import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -324,6 +325,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       }
     }
     if (state == AppLifecycleState.resumed) {
+      SchedulerBinding.instance.scheduleForcedFrame();
       ref.read(networkSelfCheckProvider).onResumed();
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
       // A certificate removed meanwhile stops decryption before the next start.

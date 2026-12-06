@@ -55,11 +55,32 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
+    if ((message == WM_SIZE && wparam == SIZE_MINIMIZED) ||
+        (message == WM_SHOWWINDOW && wparam == FALSE)) {
+      needs_redraw_on_restore_ = true;
+    }
     WindowPluginForwardVisibility(*flutter_controller_, message, wparam,
                                   lparam);
     std::optional<LRESULT> result =
         flutter_controller_->HandleTopLevelWindowProc(hwnd, message, wparam,
                                                       lparam);
+    // Unchanged view bounds across minimize -> restore skip child WM_SIZE, so
+    // force a fresh frame once the window is visible again.
+    const bool restored =
+        (message == WM_SIZE && wparam != SIZE_MINIMIZED &&
+         LOWORD(lparam) > 0 && HIWORD(lparam) > 0) ||
+        (message == WM_SHOWWINDOW && wparam == TRUE && !::IsIconic(hwnd)) ||
+        (message == WM_ACTIVATE && LOWORD(wparam) != WA_INACTIVE &&
+         !::IsIconic(hwnd) && ::IsWindowVisible(hwnd));
+    if (needs_redraw_on_restore_ && restored) {
+      needs_redraw_on_restore_ = false;
+      flutter_controller_->ForceRedraw();
+      if (flutter_controller_->view() != nullptr) {
+        if (HWND view = flutter_controller_->view()->GetNativeWindow()) {
+          ::InvalidateRect(view, nullptr, FALSE);
+        }
+      }
+    }
     if (result) {
       return *result;
     }

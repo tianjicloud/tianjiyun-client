@@ -73,7 +73,11 @@ void WindowController::Show(bool inactive) {
   if (hwnd_ == nullptr) {
     return;
   }
-  ::ShowWindow(hwnd_, inactive ? SW_SHOWNOACTIVATE : SW_SHOW);
+  if (!inactive && ::IsIconic(hwnd_)) {
+    ::ShowWindow(hwnd_, SW_RESTORE);
+  } else {
+    ::ShowWindow(hwnd_, inactive ? SW_SHOWNOACTIVATE : SW_SHOW);
+  }
   if (!inactive) {
     ::SetForegroundWindow(hwnd_);
   }
@@ -93,8 +97,8 @@ void WindowController::Focus() {
   if (hwnd_ == nullptr) {
     return;
   }
-  if (IsMinimized()) {
-    Restore();
+  if (::IsIconic(hwnd_)) {
+    ::ShowWindow(hwnd_, SW_RESTORE);
   }
   ::SetWindowPos(hwnd_, HWND_TOP, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
   ::SetForegroundWindow(hwnd_);
@@ -293,6 +297,9 @@ void WindowController::StartDragging() {
 std::optional<LRESULT> WindowController::HandleWindowMessage(
     HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
   if (wparam && message == WM_NCCALCSIZE) {
+    if (::IsIconic(hwnd)) {
+      return std::nullopt;
+    }
     const bool title_bar_hidden =
         style_ != nullptr && style_->title_bar_style == TitleBarStyle::kHidden;
     if (!title_bar_hidden) {
