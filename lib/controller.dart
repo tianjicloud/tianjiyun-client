@@ -2531,14 +2531,11 @@ class AppController {
   }
 
   Future<void> _handlerDisclaimer() async {
-    if (_ref.read(appSettingProvider).disclaimerAccepted) {
-      return;
+    if (!_ref.read(appSettingProvider).disclaimerAccepted) {
+      _ref
+          .read(appSettingProvider.notifier)
+          .updateState((state) => state.copyWith(disclaimerAccepted: true));
     }
-    final isDisclaimerAccepted = await showDisclaimer();
-    if (!isDisclaimerAccepted) {
-      await handleExit();
-    }
-    return;
   }
 
   Future<void> addProfileFormURL(String url, {String? ageSecretKey}) async {
