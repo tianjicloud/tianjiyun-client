@@ -162,7 +162,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
     if (BusinessTheme.of(context)) {
       final active = isStart && !suspended;
       final exitName = isStart && phase == ProbePhase.fresh
-          ? entry.stamp?.hits.firstOrNull?.exit
+          ? entry.stamp?.chains.firstOrNull
           : null;
       final line = currentDashboardLine(ref);
       final savedLineName = line == null

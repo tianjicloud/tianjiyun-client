@@ -199,6 +199,9 @@ func handleChangeProxy(params *ChangeProxyParams) *ChangeProxyResult {
 	}
 	changed := selector.Now() != before
 	refreshRouteLocked(routeUnchanged)
+	if changed {
+		warmURLTestGroup(params.ProxyName)
+	}
 	return &ChangeProxyResult{Changed: changed}
 }
 

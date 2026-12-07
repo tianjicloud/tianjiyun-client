@@ -146,6 +146,7 @@ func handleNetworkChanged() {
 	handleClearDnsCache()
 	resetProxyNetworks()
 	bumpRouteEpoch()
+	warmActiveURLTestGroups()
 }
 
 // A connection that went out over a network the device has left hangs until
