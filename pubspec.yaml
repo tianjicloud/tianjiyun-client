@@ -1,7 +1,7 @@
 name: fl_clash
 description: A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free.
 publish_to: 'none'
-version: 0.9.70+2026120705
+version: 0.9.71+2026120706
 environment:
   sdk: '>=3.10.0 <4.0.0'
 
