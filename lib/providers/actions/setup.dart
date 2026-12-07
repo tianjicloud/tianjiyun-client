@@ -627,7 +627,7 @@ class SetupAction extends _$SetupAction {
             !hasExtraAppGroups &&
             sceneKindOfSelection(setupState.scene) == null &&
             !setupState.manualSelections.values.any(
-              (pick) => pick.node.isNotEmpty,
+              (pick) => pick.automaticGroup && pick.node.isNotEmpty,
             )
         ? await _core.getProfileBase(profileId)
         : null;

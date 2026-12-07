@@ -434,11 +434,10 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text(_ip), findsNothing);
-    expect(find.text('Example Broadband'), findsNothing);
-    expect(find.text('GB'), findsNothing);
-    expect(find.text('Residential'), findsNothing);
+    expect(find.text(_ip), findsOneWidget);
     expect(find.text('Tokyo'), findsOneWidget);
+    final dimmed = tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
+    expect(dimmed.opacity, lessThan(1.0));
     expect(find.textContaining('Confirming'), findsNothing);
     expect(tester.takeException(), isNull);
   });

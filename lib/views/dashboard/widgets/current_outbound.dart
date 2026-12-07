@@ -165,6 +165,22 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           ? entry.stamp?.hits.firstOrNull?.exit
           : null;
       final line = currentDashboardLine(ref);
+      final savedLineName = line == null
+          ? ref.watch(
+              currentProfileProvider.select((profile) {
+                final map = profile?.selectedMap;
+                if (map == null || map.isEmpty) return null;
+                final currentGroup = profile?.currentGroupName;
+                final picked = currentGroup == null ? null : map[currentGroup];
+                if (picked != null && picked.isNotEmpty) return picked;
+                for (final value in map.values) {
+                  if (value.isNotEmpty) return value;
+                }
+                return null;
+              }),
+            )
+          : null;
+      final optimisticExit = exitName ?? savedLineName;
       final checking = phase == ProbePhase.probing;
       final tunEnabled = ref.watch(
         patchClashConfigProvider.select((value) => value.tun.enable),
@@ -272,14 +288,14 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         statusText: statusText,
         statusTone: statusTone,
         checking: checking && connectingStatus,
-        info: isStart ? ipInfo : null,
+        info: ipInfo,
         failed: false,
         loading: isStart && ipInfo == null && !failed,
-        quality: isStart ? quality : null,
+        quality: quality,
         active: active,
         onRefresh: () => _refresh(ipInfo?.ip),
         line: line,
-        exitName: exitName,
+        exitName: optimisticExit,
         showSelection: showBusinessSelection,
       );
       final content = density.isDesktop && MacOSStyle.of(context)
@@ -292,7 +308,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
               info: ipInfo,
               quality: quality,
               line: line,
-              exitName: exitName,
+              exitName: optimisticExit,
               delay: delay,
               runTime: ref.watch(runTimeProvider),
               onRetry: widget.onRetry,
@@ -1104,8 +1120,18 @@ class _BusinessHeroDetails extends ConsumerWidget {
       children: [
         SizedBox(height: 24, child: status!),
         const SizedBox(height: 6),
-        SizedBox(height: 70, child: ip),
-        SizedBox(height: 24, child: ClipRect(child: chips)),
+        AnimatedOpacity(
+          opacity: active ? 1.0 : 0.48,
+          duration: context.motionDuration(commonDuration),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 70, child: ip),
+              SizedBox(height: 24, child: ClipRect(child: chips)),
+            ],
+          ),
+        ),
         const SizedBox(height: 6),
         if (showSelection) ...[
           const SizedBox(height: 8),
@@ -1280,10 +1306,7 @@ class _BusinessIp extends StatelessWidget {
       color: active ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
     );
     final info = this.info;
-    if (info == null && !failed && !loading) {
-      return const _Placeholder();
-    }
-    if (info == null && active && (fallbackLabel?.isNotEmpty ?? false)) {
+    if (info == null && (fallbackLabel?.isNotEmpty ?? false)) {
       return Align(
         alignment: centered
             ? Alignment.center
@@ -1294,6 +1317,9 @@ class _BusinessIp extends StatelessWidget {
           style: style.copyWith(fontSize: size * 0.62),
         ),
       );
+    }
+    if (info == null && !failed && !loading) {
+      return const _Placeholder();
     }
     if (info != null) {
       return Align(
@@ -2285,18 +2311,44 @@ class _StartToggleState extends ConsumerState<_StartToggle>
               ? (paintSize / 2 - 2) / 1.3
               : size / 2;
           final orbitSize = orbitRadius * 2;
+          final scale = !enabled
+              ? 1.0
+              : _pressed
+              ? 0.93
+              : _hovered
+              ? 1.03
+              : 1.0;
           final button = Tooltip(
             message: label,
             child: Semantics(
               button: true,
               enabled: enabled,
               label: label,
-              child: PressRegion(
-                onTap: enabled ? _toggle : null,
-                shape: AppShape.circle,
-                overlay: PressRegion.hoverOverlay,
-                onFocusChange: (value) => setState(() => _focused = value),
-                child: RepaintBoundary(
+              child: MouseRegion(
+                onEnter: (_) => setState(() => _hovered = true),
+                onExit: (_) => setState(() {
+                  _hovered = false;
+                  _pressed = false;
+                }),
+                child: Listener(
+                  onPointerDown: enabled
+                      ? (_) => setState(() => _pressed = true)
+                      : null,
+                  onPointerUp: (_) => setState(() => _pressed = false),
+                  onPointerCancel: (_) => setState(() => _pressed = false),
+                  child: AnimatedScale(
+                    scale: scale,
+                    duration: context.motionDuration(
+                      Duration(milliseconds: _pressed ? 90 : 160),
+                    ),
+                    curve: Curves.easeOutCubic,
+                    child: PressRegion(
+                      onTap: enabled ? _toggle : null,
+                      shape: AppShape.circle,
+                      overlay: PressRegion.pressOverlay,
+                      onFocusChange: (value) =>
+                          setState(() => _focused = value),
+                      child: RepaintBoundary(
                   child: TweenAnimationBuilder<Color?>(
                     tween: ColorTween(end: color),
                     duration: context.motionDuration(_morphDuration),
@@ -2368,12 +2420,24 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                 ),
               ),
             ),
+          ),
+        ),
+      ),
           );
-          final labelWidget = Text(
-            label,
-            style: BusinessText.startLabel(
-              context,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          final labelColor = widget.running && !widget.abnormal
+              ? (widget.ringColor ?? colorScheme.primary)
+              : widget.abnormal
+              ? BusinessPalette.exitWarningForegroundFor(
+                  colorScheme.brightness,
+                )
+              : context.colorScheme.onSurfaceVariant;
+          final labelWidget = AnimatedDefaultTextStyle(
+            duration: context.motionDuration(_morphDuration),
+            style: BusinessText.startLabel(context).copyWith(
+              color: labelColor,
+              fontWeight: widget.running ? FontWeight.w600 : FontWeight.w500,
+            ),
+            child: Text(label),
           );
           final buttonColumn = Column(
             mainAxisSize: MainAxisSize.min,
