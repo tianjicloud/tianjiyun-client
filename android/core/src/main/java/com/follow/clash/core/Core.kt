@@ -38,24 +38,27 @@ object Core {
         dns: String,
         options: String,
     ): Boolean {
+        val protectFd = protect
+        val resolveOwnerUid = resolveUid
+        val resolveOwnerPackage = resolvePackage
         return Mobile.startTun(
             fd,
             object : TunHandler {
-                override fun protect(fd: Int): Boolean = protect(fd)
+                override fun protect(fd: Int): Boolean = protectFd(fd)
 
                 override fun resolveUid(
                     protocol: Int,
                     source: String,
                     target: String,
                 ): Int {
-                    return resolveUid(
+                    return resolveOwnerUid(
                         protocol,
                         parseInetSocketAddress(source),
                         parseInetSocketAddress(target),
                     )
                 }
 
-                override fun resolvePackage(uid: Int): String = resolvePackage(uid)
+                override fun resolvePackage(uid: Int): String = resolveOwnerPackage(uid)
             },
             stack,
             address,

@@ -26,7 +26,11 @@ type tunCallbacks struct {
 
 func (c tunCallbacks) Protect(fd int) bool {
 	protected, err := c.handler.Protect(int32(fd))
-	return err == nil && protected
+	if err != nil {
+		core.LogProtectError(fd, err)
+		return false
+	}
+	return protected
 }
 
 func (c tunCallbacks) ResolveUid(protocol int, source, target string) int {

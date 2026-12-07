@@ -39,7 +39,7 @@ func Start(fd int, stack, address, dns, rawOptions string) *sing_tun.Listener {
 	var prefix6 []netip.Prefix
 	tunStack, ok := constant.StackTypeMapping[strings.ToLower(stack)]
 	if !ok {
-		tunStack = constant.TunMips
+		tunStack = constant.TunGvisor
 	}
 	for _, a := range strings.Split(address, ",") {
 		a = strings.TrimSpace(a)

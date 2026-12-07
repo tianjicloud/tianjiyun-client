@@ -13,6 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/component/process"
@@ -80,6 +81,19 @@ func (th *TunHandler) clear() {
 	}
 	th.callbacks = nil
 	th.listener = nil
+}
+
+var lastProtectErrAt atomic.Int64
+
+func LogProtectError(fd int, err error) {
+	now := time.Now().UnixNano()
+	last := lastProtectErrAt.Load()
+	if last != 0 && now-last < int64(5*time.Second) {
+		return
+	}
+	if lastProtectErrAt.CompareAndSwap(last, now) {
+		logError("TUN protect(%d) failed: %v", fd, err)
+	}
 }
 
 // A refused protect never fails the dial: mihomo's tunnel retries a failed

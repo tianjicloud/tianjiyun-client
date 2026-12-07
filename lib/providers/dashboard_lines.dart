@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -126,7 +127,13 @@ List<DashboardLine> dashboardLinesFrom(
   if (groups.isEmpty) return const [];
   final policy = read(residentialPolicyProvider);
   final byName = {for (final group in groups) group.name: group};
-  final delays = read(delaysAtLastTestBatchProvider);
+  final delays = read(delayDataSourceProvider);
+  final selectedMap = {
+    for (final group in groups)
+      if (read(selectedProxyNameProvider(group.name)) case final pick?
+          when pick.isNotEmpty)
+        group.name: pick,
+  };
   final testUrl = read(realTestUrlProvider());
   final host = policy.active
       ? groups.getGroup(tianjiResidentialRootName) ?? _hostOf(read, groups)
@@ -163,7 +170,13 @@ List<DashboardLine> dashboardLinesFrom(
         displayName: _displayNameOf(name),
         countryCode: countryCode,
         type: type,
-        delay: delays[testUrl]?[resolved],
+        delay: lookupDashboardDelay(
+          delays: delays,
+          defaultTestUrl: testUrl,
+          groups: groups,
+          selectedMap: selectedMap,
+          proxyName: resolved,
+        ),
         residential: residential,
         current: residential
             ? policy.active &&
@@ -191,7 +204,13 @@ DashboardLine? currentDashboardLineFrom(
   if (groups.isEmpty) return null;
   final policy = watch(residentialPolicyProvider);
   final byName = {for (final group in groups) group.name: group};
-  final delays = watch(delaysAtLastTestBatchProvider);
+  final delays = watch(delayDataSourceProvider);
+  final selectedMap = {
+    for (final group in groups)
+      if (watch(selectedProxyNameProvider(group.name)) case final pick?
+          when pick.isNotEmpty)
+        group.name: pick,
+  };
   final testUrl = watch(realTestUrlProvider());
   final host = _hostOf(watch, groups);
   if (!policy.active && host == null) return null;
@@ -225,7 +244,13 @@ DashboardLine? currentDashboardLineFrom(
           displayName: _displayNameOf(name),
           countryCode: _countryCodeOf(name),
           type: type,
-          delay: delays[testUrl]?[resolved],
+          delay: lookupDashboardDelay(
+            delays: delays,
+            defaultTestUrl: testUrl,
+            groups: groups,
+            selectedMap: selectedMap,
+            proxyName: resolved,
+          ),
           current: true,
           rate: rate,
         );
@@ -254,13 +279,52 @@ DashboardLine? currentDashboardLineFrom(
         displayName: _displayNameOf(name),
         countryCode: _countryCodeOf(name),
         type: type,
-        delay: delays[testUrl]?[resolved],
+        delay: lookupDashboardDelay(
+          delays: delays,
+          defaultTestUrl: testUrl,
+          groups: groups,
+          selectedMap: selectedMap,
+          proxyName: resolved,
+        ),
         current: true,
         rate: rate,
       );
     }
   }
   return null;
+}
+
+int? lookupDashboardDelay({
+  required DelayMap delays,
+  required String defaultTestUrl,
+  required List<Group> groups,
+  required Map<String, String> selectedMap,
+  required String proxyName,
+}) {
+  if (proxyName.isEmpty || delays.isEmpty) return null;
+  final resolved = computeRealSelectedProxyState(
+    proxyName,
+    groups: groups,
+    selectedMap: selectedMap,
+  );
+  final leafName = resolved.proxyName.isNotEmpty
+      ? resolved.proxyName
+      : proxyName;
+  final effectiveUrl = resolved.testUrl.takeFirstValid([defaultTestUrl]);
+  int? readFrom(String name) {
+    final primary = delays[effectiveUrl]?[name];
+    if (primary != null && primary > 0) return primary;
+    final fallback = delays[defaultTestUrl]?[name];
+    if (fallback != null && fallback > 0) return fallback;
+    for (final bucket in delays.values) {
+      final value = bucket[name];
+      if (value != null && value > 0) return value;
+    }
+    return primary ?? fallback;
+  }
+
+  return readFrom(leafName) ??
+      (leafName != proxyName ? readFrom(proxyName) : null);
 }
 
 String? _countryCodeOf(String name) =>

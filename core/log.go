@@ -42,9 +42,43 @@ func (pump *logPump) stop() {
 }
 
 var (
-	logMu     sync.Mutex
-	activeLog *logPump
+	logMu       sync.Mutex
+	activeLog   *logPump
+	alertLog    *logPump
 )
+
+func ensureAlertLogPump() {
+	logMu.Lock()
+	defer logMu.Unlock()
+	if alertLog != nil {
+		return
+	}
+	pump := &logPump{subscription: log.Subscribe()}
+	alertLog = pump
+	go func() {
+		for event := range pump.subscription {
+			if pump.stopped.Load() || event.LogLevel < log.WARNING {
+				continue
+			}
+			logMu.Lock()
+			hasFullLog := activeLog != nil
+			logMu.Unlock()
+			if hasFullLog {
+				continue
+			}
+			sendMessage(LogMessage, event)
+		}
+	}()
+}
+
+func stopAlertLogPump() {
+	logMu.Lock()
+	defer logMu.Unlock()
+	if alertLog != nil {
+		alertLog.stop()
+		alertLog = nil
+	}
+}
 
 func handleStartLog() {
 	logMu.Lock()

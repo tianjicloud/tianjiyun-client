@@ -32,6 +32,7 @@ func handleInit(params *InitParams) error {
 	constant.SetHomeDir(params.HomeDir)
 	initOwnership(params.HomeDir)
 	clearSpilledResponses()
+	ensureAlertLogPump()
 	isInit.Store(true)
 	return nil
 }
@@ -94,6 +95,7 @@ func updateListeners(cfg *config.Config) {
 
 func handleShutdown() {
 	handleStopLog()
+	stopAlertLogPump()
 	stopRouteWatch()
 
 	configMu.Lock()

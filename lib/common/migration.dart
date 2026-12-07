@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -91,7 +92,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 5;
+  static const upgradeVersion = 6;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -99,6 +100,7 @@ class Migration {
     3: _followSystemColors,
     4: _turnOffSidebarBlur,
     5: _replaceOldBrandDefaults,
+    6: _switchDefaultTunStack,
   };
 
   Future<Config> run() async {
@@ -260,6 +262,14 @@ Config _replaceOldBrandDefaults(Config config) {
     primaryColors: matchesOldColors ? defaultPrimaryColors : oldColors,
     background: theme.background == 'orbit' ? 'solid' : theme.background,
   );
+}
+
+Config _switchDefaultTunStack(Config config) {
+  if (config.patchClashConfig.tun.stack != TunStack.mips) {
+    return config;
+  }
+  final nextStack = system.isAndroid ? TunStack.gvisor : TunStack.mixed;
+  return config.copyWith.patchClashConfig.tun(stack: nextStack);
 }
 
 bool _isV0(Map<String, Object?>? configMap) =>

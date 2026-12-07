@@ -50,6 +50,16 @@ class CommonPrint {
     _diagnosticHistory.addLast(entry);
   }
 
+  void recordCoreLog(Log entry) {
+    _recordDiagnostic(
+      Log(
+        payload: '[CORE] ${entry.payload}',
+        logLevel: entry.logLevel,
+        dateTime: _diagnosticTimestamp(),
+      ),
+    );
+  }
+
   void flushPendingLogs() {
     if (!globalState.isAttach || _pendingLogs.isEmpty) {
       return;

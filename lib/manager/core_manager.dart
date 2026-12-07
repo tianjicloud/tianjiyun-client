@@ -310,6 +310,9 @@ class _CoreContainerState extends ConsumerState<CoreManager>
 
   @override
   void onLog(Log log) {
+    if (log.logLevel == LogLevel.warning || log.logLevel == LogLevel.error) {
+      commonPrint.recordCoreLog(log);
+    }
     ref.read(logsProvider.notifier).add(log);
     if (log.logLevel == LogLevel.error) {
       throttler.call(

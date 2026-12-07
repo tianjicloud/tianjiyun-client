@@ -213,13 +213,20 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         route: route,
         verdict: verdict,
       );
+      final exitNodeName = isStart && phase == ProbePhase.fresh
+          ? entry.stamp?.chains.firstOrNull
+          : null;
       final delay =
           line?.delay ??
-          (exitName == null
+          (exitNodeName == null
               ? null
-              : ref.watch(delaysAtLastTestBatchProvider)[ref.watch(
-                  realTestUrlProvider(),
-                )]?[exitName]);
+              : lookupDashboardDelay(
+                  delays: ref.watch(delayDataSourceProvider),
+                  defaultTestUrl: ref.watch(realTestUrlProvider()),
+                  groups: ref.watch(groupsProvider),
+                  selectedMap: ref.watch(selectedMapProvider),
+                  proxyName: exitNodeName,
+                ));
       final macConnecting =
           coreStatus == CoreStatus.connecting ||
           (isStart && coreStatus != CoreStatus.connected);
@@ -1087,9 +1094,13 @@ class _BusinessHeroDetails extends ConsumerWidget {
         line?.delay ??
         (exitName == null
             ? null
-            : ref.watch(delaysAtLastTestBatchProvider)[ref.watch(
-                realTestUrlProvider(),
-              )]?[exitName]);
+            : lookupDashboardDelay(
+                delays: ref.watch(delayDataSourceProvider),
+                defaultTestUrl: ref.watch(realTestUrlProvider()),
+                groups: ref.watch(groupsProvider),
+                selectedMap: ref.watch(selectedMapProvider),
+                proxyName: exitName!,
+              ));
     final status = showStatus
         ? _BusinessStatusLine(
             text: statusText,
@@ -1305,39 +1316,54 @@ class _BusinessIp extends StatelessWidget {
     final style = BusinessText.heroIp(context, size: size).copyWith(
       color: active ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
     );
+    final slotHeight = (style.fontSize ?? size) * (style.height ?? 1.2);
     final info = this.info;
     if (info == null && (fallbackLabel?.isNotEmpty ?? false)) {
-      return Align(
-        alignment: centered
-            ? Alignment.center
-            : AlignmentDirectional.centerStart,
-        child: MarqueeText(
-          fallbackLabel!,
-          scrollWhen: true,
-          style: style.copyWith(fontSize: size * 0.62),
+      return SizedBox(
+        height: slotHeight,
+        child: Align(
+          alignment: centered
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
+          child: MarqueeText(
+            fallbackLabel!,
+            scrollWhen: true,
+            style: style.copyWith(fontSize: size * 0.62),
+          ),
         ),
       );
     }
     if (info == null && !failed && !loading) {
-      return const _Placeholder();
+      return SizedBox(
+        height: slotHeight,
+        child: Align(
+          alignment: centered
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
+          child: const _Placeholder(),
+        ),
+      );
     }
     if (info != null) {
-      return Align(
-        alignment: centered
-            ? Alignment.center
-            : AlignmentDirectional.centerStart,
-        child: Tooltip(
-          message: context.appLocalizations.details(
-            context.appLocalizations.outboundIp,
-          ),
-          child: FocusRing(
-            shape: AppShape.xs,
-            standsOff: true,
-            child: PressRegion(
-              onTap: () => showIpQualitySheet(context, ip: info.ip),
+      return SizedBox(
+        height: slotHeight,
+        child: Align(
+          alignment: centered
+              ? Alignment.center
+              : AlignmentDirectional.centerStart,
+          child: Tooltip(
+            message: context.appLocalizations.details(
+              context.appLocalizations.outboundIp,
+            ),
+            child: FocusRing(
               shape: AppShape.xs,
-              overlay: PressRegion.focusOverlay,
-              child: _IpText(ip: info.ip, style: style),
+              standsOff: true,
+              child: PressRegion(
+                onTap: () => showIpQualitySheet(context, ip: info.ip),
+                shape: AppShape.xs,
+                overlay: PressRegion.focusOverlay,
+                child: _IpText(ip: info.ip, style: style),
+              ),
             ),
           ),
         ),
@@ -1369,9 +1395,12 @@ class _BusinessIp extends StatelessWidget {
         ],
       );
     }
-    return Align(
-      alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
-      child: SkeletonText(width: size * 3.2, style: style),
+    return SizedBox(
+      height: slotHeight,
+      child: Align(
+        alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
+        child: SkeletonText(width: size * 3.2, style: style),
+      ),
     );
   }
 }
@@ -1460,10 +1489,10 @@ class _BusinessChips extends StatelessWidget {
           DashboardChip(label: organization, large: business ? false : large)
         else if (quality.asn case final asn?)
           DashboardChip(label: 'AS$asn', large: business ? false : large),
-      ] else if (loading)
+      ] else if (!business && loading)
         for (final width in _chipSkeletonWidths)
           SkeletonPill(width: width, height: _chipHeight(large))
-      else
+      else if (!business)
         DashboardChip(
           label: context.appLocalizations.ipTypeUnknown,
           large: large,
