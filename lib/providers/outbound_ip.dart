@@ -27,6 +27,9 @@ class OutboundIpProbe extends _$OutboundIpProbe
   Duration get settleDuration => const Duration(milliseconds: 150);
 
   @override
+  Duration get moveSettleDuration => const Duration(milliseconds: 100);
+
+  @override
   RoutedProbeState<String, IpInfo> build() {
     ref.listen(routeTrackerProvider, (previous, next) {
       if (previous != null && !previous.proxied && next.proxied) {
@@ -69,7 +72,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         core,
         proxyName,
         urls: [tianjiEgressUrl],
-        timeout: const Duration(milliseconds: 700),
+        timeout: const Duration(milliseconds: 500),
       );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {

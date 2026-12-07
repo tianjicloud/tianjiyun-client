@@ -243,6 +243,7 @@ class ProxiesAction extends _$ProxiesAction {
           .read(groupsSourceProfileProvider.notifier)
           .set(profileId: profileId, url: profileUrl);
       ref.read(groupsProvider.notifier).value = groups;
+      unawaited(_probeActiveNodeDelayIfMissing(groups));
     } catch (e) {
       // The Core failure path already runs inside the retry task above; a
       // throw here only means ref.read hit a disposed container or the
@@ -400,8 +401,49 @@ class ProxiesAction extends _$ProxiesAction {
           syncParent: false,
         );
       }
+      if (ref.mounted) {
+        unawaited(_probeActiveNodeDelayIfMissing(ref.read(groupsProvider)));
+      }
     }
     return isCurrent();
+  }
+
+  Future<void> _probeActiveNodeDelayIfMissing(List<Group> groups) async {
+    if (!ref.mounted ||
+        groups.isEmpty ||
+        ref.read(coreStatusProvider) != CoreStatus.connected) {
+      return;
+    }
+    final selectedMap = ref.read(
+      currentProfileProvider.select((state) => state?.selectedMap ?? {}),
+    );
+    final root = groups
+        .where(
+          (group) =>
+              group.type == GroupType.Selector &&
+              group.name != GroupName.GLOBAL.name,
+        )
+        .firstOrNull;
+    if (root == null) return;
+    final selected = root.getCurrentSelectedName(selectedMap[root.name] ?? '');
+    if (selected.isEmpty) return;
+    final state = computeRealSelectedProxyState(
+      selected,
+      groups: groups,
+      selectedMap: selectedMap,
+    );
+    if (state.proxyName.isEmpty) return;
+    final testUrl = state.testUrl.takeFirstValid([
+      ref.read(realTestUrlProvider(root.testUrl)),
+    ]);
+    final existing = ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
+    if (existing != null) return;
+    await _runDelayTests([
+      (
+        proxies: [Proxy(name: state.proxyName, type: '')],
+        testUrl: testUrl,
+      ),
+    ]);
   }
 
   Future<bool> changeDefaultLine(DefaultLineChoice choice) async {

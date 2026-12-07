@@ -1001,10 +1001,18 @@ class BusinessLineCard extends ConsumerWidget {
             title: strings.businessLineTitle,
           ),
           if (!policy.catalogReady)
-            Text(
-              strings.businessLinesLoading,
-              style: DashboardText.label(context),
-            )
+            switch (selections.values
+                .where((value) => value.isNotEmpty)
+                .firstOrNull) {
+              final saved? => EmojiText(
+                saved,
+                style: DashboardText.figure(context, AppTextStyle.title2),
+              ),
+              null => Text(
+                strings.businessLinesLoading,
+                style: DashboardText.label(context),
+              ),
+            }
           else if (groups.isEmpty) ...[
             Text(
               strings.businessLinesEmpty,
