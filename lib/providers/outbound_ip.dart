@@ -24,7 +24,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
   bool _allowConnectRetry = false;
 
   @override
-  Duration get settleDuration => const Duration(milliseconds: 500);
+  Duration get settleDuration => const Duration(milliseconds: 150);
 
   @override
   RoutedProbeState<String, IpInfo> build() {

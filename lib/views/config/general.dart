@@ -506,10 +506,20 @@ class GeneralView extends ConsumerWidget {
               TjRow(
                 title: '${l10n.businessClientVersion} ${_clientVersion()}',
                 subtitle: l10n.businessClientVersionDesc,
-                trailing: TjButton.secondary(
-                  label: l10n.checkUpdate,
-                  size: TjButtonSize.small,
-                  onPressed: () => _checkForUpdate(context, ref),
+                trailing: Consumer(
+                  builder: (context, ref, _) {
+                    final loading = ref.watch(
+                      loadingProvider(LoadingTag.checkUpdate),
+                    );
+                    return TjButton.secondary(
+                      label: l10n.checkUpdate,
+                      size: TjButtonSize.small,
+                      busy: loading,
+                      onPressed: loading
+                          ? null
+                          : () => _checkForUpdate(context, ref),
+                    );
+                  },
                 ),
               ),
               _toggle(

@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
@@ -13,18 +14,19 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
 
   final String? message;
 
-  Future<void> _update(WidgetRef ref) async {
-    try {
-      final release = await request.checkForUpdate();
-      await ref
-          .read(commonActionProvider.notifier)
-          .checkUpdateResultHandle(data: release, isUser: true);
-    } catch (error) {
-      commonPrint.log(
-        'remoteUpdateRequired checkForUpdate failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-    }
+  Future<void> _update(BuildContext context, WidgetRef ref) async {
+    if (ref.read(loadingProvider(LoadingTag.checkUpdate))) return;
+    final commonAction = ref.read(commonActionProvider.notifier);
+    final result = await globalState.loadingRun(
+      () async => (release: await request.checkForUpdate()),
+      title: context.appLocalizations.checkUpdate,
+      tag: LoadingTag.checkUpdate,
+    );
+    if (result == null) return;
+    await commonAction.checkUpdateResultHandle(
+      data: result.release,
+      isUser: true,
+    );
   }
 
   void _contactSupport(WidgetRef ref) {
@@ -37,6 +39,7 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
     final config = ref.watch(remoteConfigProvider);
+    final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
     final text =
         message ??
         config?.minVersionMessage ??
@@ -63,7 +66,8 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
                     ),
                     TjButton.primary(
                       label: strings.immediateUpdate,
-                      onPressed: () => _update(ref),
+                      busy: loading,
+                      onPressed: loading ? null : () => _update(context, ref),
                     ),
                     TjButton.secondary(
                       label: strings.businessContactSupport,

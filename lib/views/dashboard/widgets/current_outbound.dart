@@ -398,6 +398,9 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                                   size: 20,
                                                   centered: false,
                                                   active: active,
+                                                  fallbackLabel:
+                                                      exitName ??
+                                                      line?.displayName,
                                                   onRefresh: () =>
                                                       _refresh(ipInfo?.ip),
                                                 ),
@@ -408,6 +411,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                                       : null,
                                                   loading: active && loading,
                                                   large: false,
+                                                  fallbackCountryCode:
+                                                      line?.countryCode,
                                                 ),
                                               ],
                                             )

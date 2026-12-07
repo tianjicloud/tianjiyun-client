@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const autoSwitchNoticeCooldown = Duration(minutes: 10);
+const autoSwitchStartGrace = Duration(seconds: 15);
 
 enum AutoSwitchReason { timeout, failed }
 
@@ -133,10 +134,18 @@ final autoSwitchBannerProvider = Provider<AutoSwitchBanner>((ref) {
 class AutoSwitchNotice extends Notifier<int> {
   final Map<String, DateTime> _lastShown = {};
   StreamSubscription<AutoSwitchEvent>? _subscription;
+  DateTime? _startedAt;
 
   @override
   int build() {
     unawaited(_subscription?.cancel());
+    ref.listen(isStartProvider, (previous, next) {
+      if (next && previous != true) {
+        _startedAt = ref.read(autoSwitchClockProvider)();
+      } else if (!next) {
+        _startedAt = null;
+      }
+    });
     _subscription = ref.watch(autoSwitchEventsProvider).listen(_handle);
     ref.onDispose(() => unawaited(_subscription?.cancel()));
     return 0;
@@ -145,6 +154,10 @@ class AutoSwitchNotice extends Notifier<int> {
   void _handle(AutoSwitchEvent event) {
     if (!_enabled) return;
     final now = ref.read(autoSwitchClockProvider)();
+    final startedAt = _startedAt;
+    if (startedAt != null && now.difference(startedAt) < autoSwitchStartGrace) {
+      return;
+    }
     final last = _lastShown[event.group];
     if (last != null && now.difference(last) < autoSwitchNoticeCooldown) {
       return;

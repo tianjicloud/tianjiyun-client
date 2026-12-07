@@ -211,8 +211,23 @@ class Request {
     }
   }
 
+  Future<Map<String, dynamic>?>? _inFlightUpdateCheck;
+
   /// Null when no newer stable release exists; throws when GitHub cannot be asked.
-  Future<Map<String, dynamic>?> checkForUpdate() async {
+  Future<Map<String, dynamic>?> checkForUpdate() {
+    final active = _inFlightUpdateCheck;
+    if (active != null) return active;
+    final future = _checkForUpdateOnce();
+    _inFlightUpdateCheck = future;
+    future.whenComplete(() {
+      if (identical(_inFlightUpdateCheck, future)) {
+        _inFlightUpdateCheck = null;
+      }
+    });
+    return future;
+  }
+
+  Future<Map<String, dynamic>?> _checkForUpdateOnce() async {
     final release = await latestRelease();
     if (release == null) return null;
     final remoteVersion = release['tag_name'] as String;

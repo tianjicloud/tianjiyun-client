@@ -611,7 +611,7 @@ class _BusinessVersionRow extends ConsumerWidget {
               label: l10n.checkUpdate,
               size: TjButtonSize.small,
               busy: loading,
-              onPressed: () => _checkForUpdate(context, ref),
+              onPressed: loading ? null : () => _checkForUpdate(context, ref),
             ),
           ),
         ],

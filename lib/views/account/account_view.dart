@@ -481,7 +481,7 @@ class _AboutSection extends ConsumerWidget {
                   label: l10n.checkUpdate,
                   size: TjButtonSize.small,
                   busy: loading,
-                  onPressed: () => _checkUpdate(context, ref),
+                  onPressed: loading ? null : () => _checkUpdate(context, ref),
                 ),
               ),
             ],

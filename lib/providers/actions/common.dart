@@ -106,32 +106,38 @@ class CommonAction extends _$CommonAction {
     return res != null;
   }
 
+  bool _updateDialogOpen = false;
+
   Future<void> checkUpdateResultHandle({
     Map<String, dynamic>? data,
     bool isUser = false,
   }) async {
-    if (data != null) {
-      final tag = data['tag_name'] as String;
-      final suffix = selfUpdateSuffix;
-      final res = await dialogs.showUpdateReleaseModal(
-        tag: tag,
-        body: data['body'] as String?,
-        noLongerRemind: !isUser,
-      );
-      if (res == true && suffix == null) {
-        _openReleasePage();
-      } else if (!isUser && res == false) {
-        ref
-            .read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(autoCheckUpdate: false));
-      }
-    } else if (isUser) {
-      unawaited(
-        dialogs.showAlert(
+    if (_updateDialogOpen) return;
+    _updateDialogOpen = true;
+    try {
+      if (data != null) {
+        final tag = data['tag_name'] as String;
+        final suffix = selfUpdateSuffix;
+        final res = await dialogs.showUpdateReleaseModal(
+          tag: tag,
+          body: data['body'] as String?,
+          noLongerRemind: !isUser,
+        );
+        if (res == true && suffix == null) {
+          _openReleasePage();
+        } else if (!isUser && res == false) {
+          ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(autoCheckUpdate: false));
+        }
+      } else if (isUser) {
+        await dialogs.showAlert(
           title: currentAppLocalizations.checkUpdate,
           message: TextSpan(text: currentAppLocalizations.checkUpdateError),
-        ),
-      );
+        );
+      }
+    } finally {
+      _updateDialogOpen = false;
     }
   }
 
