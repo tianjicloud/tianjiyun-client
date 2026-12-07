@@ -867,7 +867,7 @@ class _MacOSBusinessHero extends StatelessWidget {
     final title = switch (warning) {
       BusinessExitWarningKind.probeFailed =>
         strings.businessExitProbeUnavailable,
-      BusinessExitWarningKind.tunUnauthorized => strings.businessExitMismatch,
+      BusinessExitWarningKind.tunUnauthorized => strings.businessAuthorizeTun,
       null when connecting => strings.connecting,
       null when running => strings.connected,
       null => strings.businessNotConnected,

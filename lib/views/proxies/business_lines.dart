@@ -695,10 +695,12 @@ class _NoticeBarState extends ConsumerState<_NoticeBar> {
   void _maybeShow(bool running, SelectionVerdict verdict) {
     final abnormal =
         running &&
+        verdict != SelectionVerdict.untouched &&
         verdict != SelectionVerdict.consistent &&
         verdict != SelectionVerdict.confirming &&
         verdict != SelectionVerdict.egressPending &&
-        verdict != SelectionVerdict.unknownPending;
+        verdict != SelectionVerdict.unknownPending &&
+        verdict != SelectionVerdict.unknown;
     if (!abnormal) {
       _lastShown = null;
       return;
@@ -1087,7 +1089,7 @@ String _verdictSummary(
 ) => switch (verdict) {
   SelectionVerdict.consistent =>
     context.appLocalizations.businessExitVerifiedShort,
-  SelectionVerdict.untouched => context.appLocalizations.selectionUnknown,
+  SelectionVerdict.untouched => '',
   SelectionVerdict.confirming => context.appLocalizations.selectionConfirming,
   SelectionVerdict.failed => context.appLocalizations.serviceFailed,
   SelectionVerdict.notCaptured => context.appLocalizations.selectionNotCaptured,

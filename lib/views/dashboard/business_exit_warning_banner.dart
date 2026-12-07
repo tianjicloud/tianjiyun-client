@@ -49,7 +49,7 @@ class BusinessExitWarningBanner extends StatelessWidget {
                 BusinessExitWarningKind.probeFailed =>
                   strings.businessExitProbeUnavailable,
                 BusinessExitWarningKind.tunUnauthorized =>
-                  strings.businessExitMismatch,
+                  strings.businessAuthorizeTun,
               };
               final description = switch (kind!) {
                 BusinessExitWarningKind.probeFailed =>

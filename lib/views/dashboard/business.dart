@@ -1924,7 +1924,7 @@ class _ExitWarningToastState extends State<_ExitWarningToast> {
           widget.onRetry,
         ),
         BusinessExitWarningKind.tunUnauthorized => (
-          strings.businessExitMismatch,
+          strings.businessAuthorizeTun,
           widget.onAuthorize,
         ),
       };

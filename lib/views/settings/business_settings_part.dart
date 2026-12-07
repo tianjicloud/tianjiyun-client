@@ -325,17 +325,6 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
                       state.copyWith(subscriptionExpiryNotifications: value),
                 ),
           ),
-        TjRow.toggle(
-          leading: const GlyphIcon(AppGlyphs.sync),
-          title: l10n.autoSwitchNotice,
-          subtitle: l10n.autoSwitchNoticeDescription,
-          value: ref.watch(
-            appSettingProvider.select((state) => state.autoSwitchNotice),
-          ),
-          onChanged: (value) => ref
-              .read(appSettingProvider.notifier)
-              .update((state) => state.copyWith(autoSwitchNotice: value)),
-        ),
       ],
     ),
     TjSection(

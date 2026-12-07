@@ -70,9 +70,9 @@ void main() {
     await tester.pump();
     expect(
       find.text('Your selected line does not match the actual exit'),
-      findsOneWidget,
+      findsNothing,
     );
-    await tester.tap(find.text('Authorize virtual adapter'));
+    await tester.tap(find.text('Authorize virtual adapter').last);
     expect(authorizations, 1);
   });
 

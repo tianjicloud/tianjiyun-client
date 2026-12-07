@@ -83,30 +83,32 @@ void main() {
   tearDown(() => container.dispose());
 
   test(
-    'notifies an automatic switch once per group within ten minutes',
+    'does not emit UI banners on automatic group switches even when enabled',
     () async {
-      build();
+      build(enabled: true);
       await select('A');
       await select('B');
-      expect(banners, hasLength(1));
-      expect(banners.single, contains('Switched to B'));
-      expect(banners.single, contains('A is temporarily unavailable'));
-      await select('C');
-      expect(banners, hasLength(1));
       now = now.add(const Duration(minutes: 10));
       await select('D');
-      expect(banners, hasLength(2));
+      expect(banners, isEmpty);
     },
   );
 
-  test('reports a timeout reason when the last delay timed out', () async {
+  test('still records auto-switch events with timeout reason on the stream', () async {
     build();
+    final events = <AutoSwitchEvent>[];
+    final sub = container.read(autoSwitchEventsProvider).listen(events.add);
+    addTearDown(sub.cancel);
     container.read(delayDataSourceProvider.notifier).value = {
       _testUrl: {'A': delayTimedOutValue},
     };
     await select('A');
     await select('B');
-    expect(banners.single, contains('A timed out'));
+    expect(events, hasLength(1));
+    expect(events.single.from, 'A');
+    expect(events.single.to, 'B');
+    expect(events.single.reason, AutoSwitchReason.timeout);
+    expect(banners, isEmpty);
   });
 
   test('a manual selection is not an automatic switch', () async {

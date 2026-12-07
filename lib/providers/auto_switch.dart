@@ -5,8 +5,6 @@ import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
-import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/providers/remote_config.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
@@ -132,55 +130,8 @@ final autoSwitchBannerProvider = Provider<AutoSwitchBanner>((ref) {
 });
 
 class AutoSwitchNotice extends Notifier<int> {
-  final Map<String, DateTime> _lastShown = {};
-  StreamSubscription<AutoSwitchEvent>? _subscription;
-  DateTime? _startedAt;
-
   @override
-  int build() {
-    unawaited(_subscription?.cancel());
-    ref.listen(isStartProvider, (previous, next) {
-      if (next && previous != true) {
-        _startedAt = ref.read(autoSwitchClockProvider)();
-      } else if (!next) {
-        _startedAt = null;
-      }
-    });
-    _subscription = ref.watch(autoSwitchEventsProvider).listen(_handle);
-    ref.onDispose(() => unawaited(_subscription?.cancel()));
-    return 0;
-  }
-
-  void _handle(AutoSwitchEvent event) {
-    if (!_enabled) return;
-    final now = ref.read(autoSwitchClockProvider)();
-    final startedAt = _startedAt;
-    if (startedAt != null && now.difference(startedAt) < autoSwitchStartGrace) {
-      return;
-    }
-    final last = _lastShown[event.group];
-    if (last != null && now.difference(last) < autoSwitchNoticeCooldown) {
-      return;
-    }
-    _lastShown[event.group] = now;
-    ref.read(autoSwitchBannerProvider)(_message(event));
-  }
-
-  bool get _enabled {
-    if (!ref.read(appSettingProvider).autoSwitchNotice) return false;
-    return ref.read(remoteConfigProvider)?.features?['auto_switch_notice'] !=
-        false;
-  }
-
-  String _message(AutoSwitchEvent event) {
-    final l10n = currentAppLocalizations;
-    final body = switch (event.reason) {
-      AutoSwitchReason.timeout => l10n.autoSwitchNoticeTimeoutBody(event.from),
-      AutoSwitchReason.failed => l10n.autoSwitchNoticeFailedBody(event.from),
-      null => l10n.autoSwitchNoticeBody(event.from),
-    };
-    return '${l10n.autoSwitchNoticeTitle(event.to)}\n$body';
-  }
+  int build() => 0;
 }
 
 final autoSwitchNoticeProvider = NotifierProvider<AutoSwitchNotice, int>(
