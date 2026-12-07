@@ -972,7 +972,7 @@ void main() {
 
     expect(find.text(_ip), findsOneWidget);
     expect(find.text('GB'), findsOneWidget);
-    expect(find.text('Example Broadband'), findsOneWidget);
+    expect(find.text('Example Broadband'), findsNothing);
     expect(find.byType(SkeletonText), findsNothing);
     expect(find.byType(SkeletonPill), findsNothing);
   });
@@ -1261,13 +1261,6 @@ void main() {
           .single;
       expect(painter().color, BusinessPalette.connected);
       expect(tester.widget<Text>(find.text(_ip)).maxLines, 1);
-      final strings = tester
-          .element(find.byType(CurrentOutboundCard))
-          .appLocalizations;
-      expect(
-        find.text(businessResidentialLabel(strings, desktop: true)),
-        findsOneWidget,
-      );
       final action =
           container.read(setupActionProvider.notifier) as _RecordingSetupAction;
       await tester.tap(find.byTooltip('Connected · Click to disconnect'));

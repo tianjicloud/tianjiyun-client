@@ -68,7 +68,6 @@ class ApplicationState extends ConsumerState<Application>
   Timer? _autoUpdateProfilesTaskTimer;
   Timer? _remoteConfigTaskTimer;
   bool _preHasVpn = false;
-  bool _networkObserved = false;
   // Windows can only watch SIGINT and SIGHUP.
   final _terminateSignals = system.isDesktop && !system.isWindows
       ? ProcessSignal.sigterm.watch()
@@ -172,10 +171,6 @@ class ApplicationState extends ConsumerState<Application>
         );
       }
     }
-    if (_networkObserved && networkChanged) {
-      ref.read(networkSelfCheckProvider).onNetworkChanged(results);
-    }
-    _networkObserved = true;
     _preHasVpn = hasVpn;
   }
 

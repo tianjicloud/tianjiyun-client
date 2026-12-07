@@ -530,6 +530,81 @@ void main() {
         isNull,
       );
     });
+
+    test(
+      'auto-switches multi-level ancestor Selector groups to match picked node',
+      () async {
+        when(() => core.changeProxy(any())).thenAnswer(
+          (_) async => const ChangeProxyResult(changed: true),
+        );
+        final groups = [
+          const Group(
+            name: '天机云',
+            type: GroupType.Selector,
+            now: '⚡ 自动选择',
+            all: [
+              Proxy(name: '⚡ 自动选择', type: 'URLTest'),
+              Proxy(name: '住宅节点', type: 'Selector'),
+            ],
+          ),
+          const Group(
+            name: '住宅节点',
+            type: GroupType.Selector,
+            now: '美国住宅',
+            all: [
+              Proxy(name: '美国住宅', type: 'Selector'),
+              Proxy(name: '日本住宅', type: 'Selector'),
+            ],
+          ),
+          const Group(
+            name: '日本住宅',
+            type: GroupType.Selector,
+            now: 'JP-Res-01',
+            all: [
+              Proxy(name: 'JP-Res-01', type: 'ss'),
+              Proxy(name: 'JP-Res-02', type: 'ss'),
+            ],
+          ),
+        ];
+        final container = buildContainer(
+          profile: const Profile(
+            id: 1,
+            autoUpdateDuration: Duration.zero,
+            selectedMap: {
+              '天机云': '⚡ 自动选择',
+              '住宅节点': '美国住宅',
+              '日本住宅': 'JP-Res-01',
+            },
+          ),
+        );
+        container.read(groupsProvider.notifier).value = groups;
+
+        await actionOf(
+          container,
+        ).changeProxy(groupName: '日本住宅', proxyName: 'JP-Res-02');
+
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(groupName: '日本住宅', proxyName: 'JP-Res-02'),
+          ),
+        ).called(1);
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(groupName: '住宅节点', proxyName: '日本住宅'),
+          ),
+        ).called(1);
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(groupName: '天机云', proxyName: '住宅节点'),
+          ),
+        ).called(1);
+        expect(container.read(currentProfileProvider)?.selectedMap, {
+          '天机云': '住宅节点',
+          '住宅节点': '日本住宅',
+          '日本住宅': 'JP-Res-02',
+        });
+      },
+    );
   });
 
   group('proxyDelayTest', () {

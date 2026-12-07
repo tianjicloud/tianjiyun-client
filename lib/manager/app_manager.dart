@@ -48,9 +48,7 @@ class AppStateManager extends ConsumerStatefulWidget {
 class _AppStateManagerState extends ConsumerState<AppStateManager>
     with WidgetsBindingObserver {
   final _residentialFailures = ResidentialFailureTracker();
-  Timer? _residentialTimer;
   bool _brandMarksPrecached = false;
-  bool _residentialBackgroundWatching = false;
   String? _residentialExit;
   App? get _app => widget.appPlugin ?? app;
   DateTime get _now => widget.clock?.call() ?? DateTime.now();
@@ -68,7 +66,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ref.read(autoSwitchNoticeProvider);
-    ref.read(networkSelfCheckProvider);
     if (_app != null) {
       _app!.onRoute = _handleRoute;
       unawaited(
@@ -119,39 +116,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
         ref.read(storeActionProvider.notifier).savePreferencesDebounce();
       }
     });
-    void syncResidentialTimer() {
-      if (!_residentialCheckEligible()) {
-        _residentialTimer?.cancel();
-        _residentialTimer = null;
-        if (_residentialBackgroundWatching) {
-          ref.read(outboundIpProbeProvider.notifier).unwatch(routedOutbound);
-          _residentialBackgroundWatching = false;
-        }
-        return;
-      }
-      if (_residentialTimer != null) return;
-      ref.read(outboundIpProbeProvider.notifier).watch(routedOutbound);
-      _residentialBackgroundWatching = true;
-      _residentialTimer = Timer.periodic(const Duration(minutes: 10), (_) {
-        if (_residentialCheckEligible()) {
-          ref.read(outboundIpProbeProvider.notifier).recheck(routedOutbound);
-        } else {
-          syncResidentialTimer();
-        }
-      });
-    }
-
-    ref.listenManual(
-      appSettingProvider.select((state) => state.backgroundResidentialCheck),
-      (_, _) => syncResidentialTimer(),
-    );
-    ref.listenManual(coreStatusProvider, (_, _) => syncResidentialTimer());
-    ref.listenManual(
-      residentialPolicyProvider.select((state) => state.active),
-      (_, _) => syncResidentialTimer(),
-    );
-    ref.listenManual(appVisibleProvider, (_, _) => syncResidentialTimer());
-    syncResidentialTimer();
     ref.listenManual(groupsProvider, (prev, next) {
       if (prev != next) {
         unawaited(precacheTargetIcons(next.map((group) => group.icon)));
@@ -181,12 +145,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       }, fireImmediately: true);
     }
   }
-
-  bool _residentialCheckEligible() =>
-      ref.read(appSettingProvider).backgroundResidentialCheck &&
-      ref.read(coreStatusProvider) == CoreStatus.connected &&
-      ref.read(residentialPolicyProvider).active &&
-      !ref.read(appVisibleProvider);
 
   void _observeResidentialCheck({required bool failed}) {
     final profile = ref.read(currentProfileProvider);
@@ -295,10 +253,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
 
   @override
   void dispose() {
-    _residentialTimer?.cancel();
-    if (_residentialBackgroundWatching) {
-      ref.read(outboundIpProbeProvider.notifier).unwatch(routedOutbound);
-    }
     WidgetsBinding.instance.removeObserver(this);
     _app?.onRoute = null;
     super.dispose();
@@ -318,7 +272,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     _updateVisible(state);
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
-      ref.read(networkSelfCheckProvider).onPaused();
       if (_residentialFailures.shouldSendOnBackground &&
           _residentialExit != null) {
         unawaited(_sendResidentialFailure(_residentialExit!));
@@ -326,7 +279,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     }
     if (state == AppLifecycleState.resumed) {
       SchedulerBinding.instance.scheduleForcedFrame();
-      ref.read(networkSelfCheckProvider).onResumed();
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
       // A certificate removed meanwhile stops decryption before the next start.
       if (mitmFeature && ref.read(patchClashConfigProvider).mitm.enable) {

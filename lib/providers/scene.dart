@@ -1,9 +1,4 @@
-import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/scene.dart';
-import 'package:fl_clash/models/common.dart';
-import 'package:fl_clash/providers/app.dart';
-import 'package:fl_clash/providers/residential.dart';
-import 'package:fl_clash/providers/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SceneUnconfirmedState {
@@ -51,28 +46,9 @@ class ScenePolicy {
 /// groups only count once the loaded catalog is known to belong to the
 /// current profile, so a stale group list never lights the switch up.
 final scenePolicyProvider = Provider<ScenePolicy>((ref) {
-  final profile = ref.watch(currentProfileProvider);
-  final source = ref.watch(groupsSourceProfileProvider);
-  final ready = source.matches(profile?.id, profile?.url);
-  final groups = ready ? ref.watch(groupsProvider) : const <Group>[];
-  final pivot = groups.where((group) => group.name == sceneGroupName);
-  var available = false;
-  SceneKind? current;
-  if (pivot.isNotEmpty) {
-    final selected = ref.watch(selectedProxyNameProvider(sceneGroupName));
-    current = sceneKindOfSelection(selected);
-    available =
-        current != null ||
-        pivot.first.all.any(
-          (proxy) => sceneKindOfSelection(proxy.name) != null,
-        );
-  }
-  final stored = profile?.overrides.scene;
-  final application = ref.watch(sceneUnconfirmedProvider);
-  return ScenePolicy(
-    available: available,
-    current: current ?? sceneKindOfSelection(stored),
-    suspended: isResidentialPolicyActive(profile),
-    unconfirmed: application.profileId == profile?.id && application.value,
+  return const ScenePolicy(
+    available: false,
+    current: null,
+    suspended: false,
   );
 });

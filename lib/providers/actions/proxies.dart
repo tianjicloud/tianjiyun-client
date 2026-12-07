@@ -23,7 +23,7 @@ class _DelayTestJob {
   bool cancelled = false;
 }
 
-String? findParentSelectorGroupToSync({
+List<({String parent, String child})> findParentSelectorChainToSync({
   required List<Group> groups,
   required String groupName,
   required String? Function(String groupName) currentSelection,
@@ -35,10 +35,50 @@ String? findParentSelectorGroupToSync({
             group.name != GroupName.GLOBAL.name,
       )
       .firstOrNull;
-  if (root == null || root.name == groupName) return null;
-  if (!root.all.any((proxy) => proxy.name == groupName)) return null;
-  if (currentSelection(root.name) == groupName) return null;
-  return root.name;
+  if (root == null || root.name == groupName) return const [];
+  final byName = {for (final group in groups) group.name: group};
+  final queue = <List<String>>[
+    [root.name],
+  ];
+  final visited = <String>{root.name};
+  List<String>? path;
+  while (queue.isNotEmpty) {
+    final current = queue.removeAt(0);
+    final node = byName[current.last];
+    if (node == null || node.type != GroupType.Selector) continue;
+    for (final proxy in node.all) {
+      if (proxy.name == groupName) {
+        path = [...current, groupName];
+        break;
+      }
+      final childGroup = byName[proxy.name];
+      if (childGroup != null &&
+          childGroup.type == GroupType.Selector &&
+          visited.add(childGroup.name)) {
+        queue.add([...current, childGroup.name]);
+      }
+    }
+    if (path != null) break;
+  }
+  if (path == null) return const [];
+  return [
+    for (var i = path.length - 2; i >= 0; i--)
+      if (currentSelection(path[i]) != path[i + 1])
+        (parent: path[i], child: path[i + 1]),
+  ];
+}
+
+String? findParentSelectorGroupToSync({
+  required List<Group> groups,
+  required String groupName,
+  required String? Function(String groupName) currentSelection,
+}) {
+  final chain = findParentSelectorChainToSync(
+    groups: groups,
+    groupName: groupName,
+    currentSelection: currentSelection,
+  );
+  return chain.firstOrNull?.parent;
 }
 
 @Riverpod(keepAlive: true)
@@ -346,16 +386,17 @@ class ProxiesAction extends _$ProxiesAction {
       final selectedMap = ref.read(
         currentProfileProvider.select((state) => state?.selectedMap ?? {}),
       );
-      final parentGroup = findParentSelectorGroupToSync(
+      final chain = findParentSelectorChainToSync(
         groups: groups,
         groupName: groupName,
         currentSelection: (name) =>
             selectedMap[name] ?? groups.getGroup(name)?.now,
       );
-      if (parentGroup != null && !_rejectResidentialGroupChange(parentGroup)) {
+      for (final step in chain) {
+        if (_rejectResidentialGroupChange(step.parent)) break;
         await _changeProxy(
-          groupName: parentGroup,
-          proxyName: groupName,
+          groupName: step.parent,
+          proxyName: step.child,
           syncParent: false,
         );
       }

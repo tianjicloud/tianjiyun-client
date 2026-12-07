@@ -133,7 +133,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
     final ipInfo = entry.value;
     final phase = entry.phase;
     final failed = phase == ProbePhase.failed && ipInfo == null;
-    final qualityState = ipInfo == null
+    final businessTheme = BusinessTheme.of(context);
+    final qualityState = ipInfo == null || businessTheme
         ? null
         : ref.watch(ipQualityProvider(ipInfo.ip));
     final quality = qualityState?.value;

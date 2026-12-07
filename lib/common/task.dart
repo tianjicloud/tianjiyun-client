@@ -8,7 +8,6 @@ import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/core/residential_bulk.dart';
-import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
@@ -183,7 +182,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final addedRules = data.addedRules;
   final appendSystemDns = data.appendSystemDns;
   final defaultUA = data.defaultUA;
-  var sceneUnconfirmed = false;
+  const sceneUnconfirmed = false;
   String getProvidersFilePathInner(String type, String key) {
     return join(
       profilesPath,
@@ -459,15 +458,6 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final existingTopRules = [...mitm.rules, ...leakRules];
   rawConfig['rules'] = [...existingTopRules, ...rules];
   if (data.residentialExit == null) {
-    final sceneName = data.scene;
-    final sceneKind = sceneName == null
-        ? null
-        : sceneKindOfSelection(sceneName);
-    if (sceneKind != null) {
-      final application = applyScene(config: rawConfig, scene: sceneKind);
-      rawConfig = application.config;
-      sceneUnconfirmed = application.unconfirmed;
-    }
     rawConfig = applyManualSelections(rawConfig, data.manualSelections);
   }
   if (data.residentialExit case final exit? when exit.isNotEmpty) {
