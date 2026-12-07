@@ -267,7 +267,7 @@ class _BusinessBody extends ConsumerWidget {
                             ),
                           )
                         : SizedBox(
-                            height: 236 * scale,
+                            height: 206 * scale,
                             child: const RepaintBoundary(
                               child: CurrentOutboundCard(),
                             ),
@@ -693,11 +693,14 @@ class _MobileNotice extends ConsumerWidget {
                   : SurfaceLevel.block.colorOf(scheme),
               shape: AppShape.full,
             ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.caption(context).copyWith(color: foreground),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TjText.caption(context).copyWith(color: foreground),
+              ),
             ),
           ),
         ),

@@ -69,9 +69,24 @@
   "add": "Ajouter",
   "customAddProxy": "Ajouter un proxy",
   "customGroupMemberSummary": "{members} et {count} autres",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "Utilisé par {count} règles",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "Mes règles",
   "customRulePresets": "Ajouter depuis les préréglages",
   "customGroupsLabel": "Groupes",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "Fournisseurs et chaînage",
   "customImportFromLink": "Importer depuis un lien",
   "customProxyGroupUsage": "Utilisé dans {count} groupes",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "Non référencé",
   "customProxySubscriptionNote": "Les proxys de l’abonnement s’affichent avec ceux-ci.",
   "save": "Enregistrer",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "Connecté · Anomalie détectée",
   "businessConnectedProbeFailed": "Connecté · Vérification de la sortie échouée",
   "businessExitVerified": "Connecté · Sortie vérifiée",
-  "businessMonthTraffic": "Trafic du mois",
+  "businessMonthTraffic": "Trafic de cet appareil",
   "businessProxyTraffic": "Proxy",
   "businessMainlandDirect": "Connexion directe à la Chine continentale",
   "businessSubscriptionUpdatedAt": "Abonnement mis à jour {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "Trafic du mois sur cet appareil uniquement",
+  "businessTrafficScope": "Statistiques locales · Non comptabilisé dans le forfait",
   "businessResidentialBroadband": "Haut débit résidentiel",
   "businessTunTitle": "Interface réseau virtuelle (TUN)",
   "businessAiServiceLabel": "Services IA",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "{count} requêtes",
   "businessToolsPassedCount": "{count} réussis",
   "businessToolsApplicationCount": "{count} applications",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "Proxy uniquement pour les apps cochées",
   "businessProxySelectedBypass": "Contourner le proxy pour les apps cochées",
   "businessProxySelectedCount": "{count} applications sélectionnées",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "Renouveler",
   "businessImportAgain": "Importer à nouveau",
   "businessScanPrompt": "Placez le QR code de l’abonnement dans le cadre",
   "businessAppProxyTitle": "Proxy par application",
   "businessProxyCheckedGroup": "Cochées · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "Non cochées",
   "businessProxySearchHint": "Rechercher des applications",
   "businessProxyNextConnection": "Les changements prennent effet à la prochaine connexion",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "Résolution par proxy",
   "businessDnsResourcePreview": "Aperçu des ressources de routage",
   "businessWifiRulesCount": "Règles Wi-Fi : {count}",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "Choisir la pile réseau utilisée par le VPN.",
   "businessSystemProxyDescription": "Acheminer HTTP via le proxy système.",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "Ouvrir les autres options d’interface VPN.",
   "businessOnboardingFailedExpiredTitle": "Cet abonnement a expiré",
   "businessOnboardingFailedExpiredDescription": "Cette offre a expiré le {date}. Renouvelez-la, puis validez à nouveau le même lien.",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "Étape {step} sur {total} · Vérifier l’abonnement",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "Renouveler",
   "businessOnboardingFailedRetry": "Revérifier",
   "businessOnboardingFailedChangeLink": "Utiliser un autre lien d’abonnement",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "Offre",
   "businessOnboardingFailedStatus": "État",
   "businessOnboardingFailedDays": "Expiré depuis {days} jours",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "Votre configuration précédente est conservée et le client peut continuer à fonctionner.",
   "dnsUpstream": "DNS amont",
   "dnsResourcesDesktop": "DNS et ressources",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "Requêtes DNS récentes",
   "dnsProxyRoute": "Via proxy",
   "desktopResourceUpdateNote": "Les ressources recherchent les mises à jour toutes les {hours} heures ; en cas d’échec, la version précédente reste utilisée.",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "Bloqué",
   "routingResourcesSubtitle": "Choisit les sites qui passent par le proxy ou se connectent directement.",
   "desktopGeoIpDescription": "Base de données de localisation IP",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "Aucune donnée de sortie",
   "businessTrafficNotOnTianji": "Le trafic ne passe pas par Tianji",
   "businessExitCountryMismatch": "La sortie se trouve en {actual}, tandis que la ligne choisie se trouve en {expected}",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "Le type de sortie ne correspond pas à la ligne choisie",
   "businessExitAnomaly": "Anomalie de ligne, contactez le support",
   "businessRegionLocalDns": "Les domaines de Chine continentale sont résolus localement",
   "businessProxyDnsRemote": "Les domaines du trafic proxy sont résolus par la ligne",
   "businessSubstitutedCategories": "Sortie directe du centre de données pour : {categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "Alertes d’événement",
   "businessSwitchMode": "Changer de mode",
   "businessChangeLine": "Changer de ligne",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "Réessayer",
   "subscriptionExpiryNoticeTitle": "Votre forfait expire dans {days} jours",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "Alertes de changement de ligne",
   "autoSwitchNoticeDescription": "Afficher une info discrète lorsqu’un groupe automatique change de ligne.",
   "autoSwitchNoticeTitle": "Basculé automatiquement vers {node}",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "La connexion à {node} a échoué",
   "lineUnavailableNotice": "La ligne actuelle {node} est indisponible",
   "lineUnavailableAction": "Changer de ligne",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "détecté",
   "logRedactionNotice": "Les rapports exportés masquent les jetons d’abonnement, mots de passe, UUID, clés privées et en-têtes Authorization ou Cookie.",
   "profileShowPlanInfo": "Afficher les informations du forfait sur l’accueil",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "Date d'expiration",
   "businessTrafficTotal": "Total {quota}",
   "businessActivityConnectionsEmpty": "Les connexions en temps réel apparaîtront ici après la connexion.",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "Mode de sortie résidentielle",
   "businessSwitchConfirmTitle": "Passer à {name} ?",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "Les connexions via le proxy seront brièvement rétablies.",
   "healthTelemetryTitle": "Statistiques d'usage anonymes",
   "healthTelemetryDescription": "Aidez Tianji Cloud à repérer les lignes instables. Seuls le taux de réussite et la latence sont envoyés, sans historique de navigation ni IP.",
@@ -1984,5 +2145,8 @@
   "businessLineColumnsAuto": "Auto",
   "businessLineColumnsOne": "1 colonne",
   "businessLineColumnsTwo": "2 colonnes",
-  "businessLineColumnsThree": "3 colonnes"
+  "businessLineColumnsThree": "3 colonnes",
+  "proxyConnectionTitle": "Connexion proxy",
+  "proxyConnectionEnabledDesc": "Activée · Le trafic passe par les nœuds Tianji Cloud",
+  "proxyConnectionDisabledDesc": "Désactivée · Activez pour acheminer le trafic via Tianji Cloud"
 }

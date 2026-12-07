@@ -104,27 +104,27 @@ class QuickLines extends ConsumerWidget {
           builder: (context, constraints) {
             if (density.isDesktop) {
               return SizedBox(
-                height: (density.isCompact ? 72 : 92) * textScale,
+                height: (density.isCompact ? 62 : 76) * textScale,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 14,
+                  spacing: 12,
                   children: [for (final card in cards) Expanded(child: card)],
                 ),
               );
             }
             final scale = MediaQuery.textScalerOf(context).scale(1);
             if (constraints.maxWidth / scale < 340) {
-              return Column(spacing: 10, children: cards);
+              return Column(spacing: 8, children: cards);
             }
             return Column(
-              spacing: 10,
+              spacing: 8,
               children: [
                 for (var index = 0; index < cards.length; index += 2)
                   SizedBox(
-                    height: 96 * textScale,
+                    height: 84 * textScale,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
+                      spacing: 8,
                       children: [
                         Expanded(child: cards[index]),
                         if (index + 1 < cards.length)
@@ -183,10 +183,10 @@ class _QuickLineCard extends StatelessWidget {
     final compact = density.isCompact;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final cardHeight = mobile
-        ? 96.0 * textScale
+        ? 84.0 * textScale
         : compact
-        ? 72.0 * textScale
-        : 92.0 * textScale;
+        ? 62.0 * textScale
+        : 76.0 * textScale;
     final card = DashboardCard(
       onTap: onTap,
       semanticLabel: line.name,
@@ -198,13 +198,13 @@ class _QuickLineCard extends StatelessWidget {
             )
           : null,
       padding: EdgeInsetsDirectional.fromSTEB(
-        mobile ? 12 : 18,
-        mobile ? 11 : 16,
-        mobile ? 12 : 18,
-        mobile ? 10 : 15,
+        mobile ? 12 : 16,
+        mobile ? 7 : 11,
+        mobile ? 12 : 16,
+        mobile ? 7 : 10,
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: cardHeight - (mobile ? 23 : 31)),
+        constraints: BoxConstraints(minHeight: cardHeight - (mobile ? 14 : 21)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -212,10 +212,10 @@ class _QuickLineCard extends StatelessWidget {
               ? MainAxisAlignment.center
               : MainAxisAlignment.start,
           spacing: mobile
-              ? 4
+              ? 2
               : compact
-              ? 6
-              : 8,
+              ? 4
+              : 5,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,

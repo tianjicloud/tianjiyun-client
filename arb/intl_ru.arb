@@ -69,9 +69,24 @@
   "add": "Добавить",
   "customAddProxy": "Добавить прокси",
   "customGroupMemberSummary": "{members} и ещё {count}",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "Используется в правилах: {count}",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "Мои правила",
   "customRulePresets": "Добавить из набора",
   "customGroupsLabel": "Группы",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "Провайдеры и цепочки",
   "customImportFromLink": "Импортировать по ссылке",
   "customProxyGroupUsage": "Используется в группах: {count}",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "Не используется",
   "customProxySubscriptionNote": "Прокси подписки будут показаны вместе с этими прокси.",
   "save": "Сохранить",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "Подключено · Есть проблема",
   "businessConnectedProbeFailed": "Подключено · Не удалось проверить выход",
   "businessExitVerified": "Подключено · Выход проверен",
-  "businessMonthTraffic": "Трафик за месяц",
+  "businessMonthTraffic": "Трафик этого устройства",
   "businessProxyTraffic": "Прокси",
   "businessMainlandDirect": "Прямое подключение к материковому Китаю",
   "businessSubscriptionUpdatedAt": "Подписка обновлена {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "Трафик за месяц только на этом устройстве",
+  "businessTrafficScope": "Только это устройство · Не входит в лимит подписки",
   "businessResidentialBroadband": "Домашний широкополосный доступ",
   "businessTunTitle": "Виртуальный сетевой интерфейс (TUN)",
   "businessAiServiceLabel": "Сервисы ИИ",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "Запросов: {count}",
   "businessToolsPassedCount": "Пройдено: {count}",
   "businessToolsApplicationCount": "Приложений: {count}",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "Проксировать отмеченные приложения",
   "businessProxySelectedBypass": "Обходить прокси для отмеченных приложений",
   "businessProxySelectedCount": "Выбрано приложений: {count}",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "Продлить",
   "businessImportAgain": "Импортировать снова",
   "businessScanPrompt": "Поместите QR-код подписки в рамку",
   "businessAppProxyTitle": "Прокси для приложений",
   "businessProxyCheckedGroup": "Отмечено · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "Не отмечено",
   "businessProxySearchHint": "Поиск приложений",
   "businessProxyNextConnection": "Изменения вступят в силу при следующем подключении",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "Разрешено через прокси",
   "businessDnsResourcePreview": "Предпросмотр ресурсов маршрутизации",
   "businessWifiRulesCount": "Правила Wi-Fi: {count}",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "Выберите сетевой стек VPN.",
   "businessSystemProxyDescription": "Направлять HTTP через системный прокси.",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "Открыть остальные параметры интерфейса VPN.",
   "businessOnboardingFailedExpiredTitle": "Срок действия подписки истёк",
   "businessOnboardingFailedExpiredDescription": "Срок действия плана истёк {date}. Продлите его и повторно проверьте ту же ссылку.",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "Шаг {step} из {total} · Проверка подписки",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "Продлить",
   "businessOnboardingFailedRetry": "Проверить снова",
   "businessOnboardingFailedChangeLink": "Использовать другую ссылку подписки",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "План",
   "businessOnboardingFailedStatus": "Статус",
   "businessOnboardingFailedDays": "Истёк {days} дн. назад",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "Предыдущая конфигурация сохранена, клиент продолжает работать.",
   "dnsUpstream": "Вышестоящий DNS",
   "dnsResourcesDesktop": "DNS и ресурсы",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "Последние DNS-запросы",
   "dnsProxyRoute": "Через прокси",
   "desktopResourceUpdateNote": "Ресурсы проверяются каждые {hours} ч.; при ошибке загрузки продолжает использоваться предыдущая версия.",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "Заблокировано",
   "routingResourcesSubtitle": "Определяет, какие сайты идут через прокси, а какие подключаются напрямую.",
   "desktopGeoIpDescription": "База данных местоположений IP",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "Нет данных о выходе",
   "businessTrafficNotOnTianji": "Трафик не проходит через линию Tianji",
   "businessExitCountryMismatch": "Выход находится в регионе «{actual}», а выбранная линия — в регионе «{expected}»",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "Тип выхода не совпадает с выбранной линией",
   "businessExitAnomaly": "Сбой линии. Обратитесь в поддержку",
   "businessRegionLocalDns": "Домены материкового Китая разрешаются локально",
   "businessProxyDnsRemote": "Домены прокси-трафика разрешаются на стороне линии",
   "businessSubstitutedCategories": "Категории с прямым выходом через дата-центр: {categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "Уведомления о событиях",
   "businessSwitchMode": "Сменить режим",
   "businessChangeLine": "Сменить линию",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "Повторить",
   "subscriptionExpiryNoticeTitle": "До окончания плана осталось {days} дн.",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "Уведомления о смене линии",
   "autoSwitchNoticeDescription": "Показывать подсказку, когда автоматическая группа меняет линию.",
   "autoSwitchNoticeTitle": "Автоматически переключено на {node}",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "Не удалось подключиться к {node}",
   "lineUnavailableNotice": "Текущая линия {node} недоступна",
   "lineUnavailableAction": "Сменить линию",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "проверено",
   "logRedactionNotice": "В экспортированных отчетах скрываются токены подписки, пароли, UUID, закрытые ключи, а также заголовки Authorization и Cookie.",
   "profileShowPlanInfo": "Показывать сведения о тарифе на главной",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "Дата истечения",
   "businessTrafficTotal": "Всего {quota}",
   "businessActivityConnectionsEmpty": "После подключения здесь появятся подключения в реальном времени.",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "Режим резидентного выхода",
   "businessSwitchConfirmTitle": "Переключиться на {name}?",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "Подключения через прокси ненадолго переподключатся.",
   "healthTelemetryTitle": "Анонимная статистика",
   "healthTelemetryDescription": "Помогите Tianji Cloud находить нестабильные линии. Отправляются только успешность и задержка линий, без истории посещений и IP.",
@@ -1984,5 +2145,8 @@
   "businessLineColumnsAuto": "Авто",
   "businessLineColumnsOne": "1 колонка",
   "businessLineColumnsTwo": "2 колонки",
-  "businessLineColumnsThree": "3 колонки"
+  "businessLineColumnsThree": "3 колонки",
+  "proxyConnectionTitle": "Прокси-подключение",
+  "proxyConnectionEnabledDesc": "Вкл. · Трафик устройства идёт через узлы Tianji Cloud",
+  "proxyConnectionDisabledDesc": "Выкл. · Включите для маршрутизации через Tianji Cloud"
 }

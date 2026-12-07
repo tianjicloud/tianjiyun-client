@@ -204,7 +204,7 @@ class SpeedCard extends ConsumerWidget {
   }
 }
 
-/// The phone's single card: both directions side by side.
+/// Compact horizontal speed strip: upload, download, bidirectional total, and flattened wave.
 class NetworkSpeedCard extends ConsumerWidget {
   const NetworkSpeedCard({super.key});
 
@@ -215,34 +215,26 @@ class NetworkSpeedCard extends ConsumerWidget {
     final latest = traffics.list.safeLast(const Traffic());
     return DashboardCard(
       semanticLabel: context.appLocalizations.networkSpeed,
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        spacing: 10,
         children: [
-          DashboardCardHeader(
-            glyph: AppGlyphs.speed,
-            title: context.appLocalizations.networkSpeed,
-          ),
-          const SizedBox(height: 12),
-          Row(
-            spacing: 10,
-            children: [
-              for (final direction in TrafficDirection.values)
-                Expanded(
-                  child: _SpeedTile(
-                    direction: direction,
-                    speed: direction.of(latest),
-                    total: direction.of(total),
-                    traffics: traffics,
-                  ),
-                ),
-            ],
-          ),
+          for (final direction in TrafficDirection.values)
+            Expanded(
+              child: _SpeedTile(
+                direction: direction,
+                speed: direction.of(latest),
+                total: direction.of(total),
+                traffics: traffics,
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-/// The chart fills the tile under the title row, behind the figure and total.
+/// Compact strip tile with a flattened background wave behind the rate and total.
 class _SpeedTile extends StatelessWidget {
   const _SpeedTile({
     required this.direction,
@@ -256,9 +248,7 @@ class _SpeedTile extends StatelessWidget {
   final num total;
   final FixedList<Traffic> traffics;
 
-  static const _aspectRatio = 1.45;
-  static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 12);
-  static const _titleGap = 4.0;
+  static const _padding = EdgeInsets.symmetric(horizontal: 10, vertical: 8);
   static const _bleed = 2.0;
 
   @override
@@ -266,81 +256,67 @@ class _SpeedTile extends StatelessWidget {
     final color = direction.glyphColorOf(context);
     final show = speed.traffic;
     final scale = DashboardDensityScope.scaleOf(context);
-    final chartTop =
-        _padding.top + _titleGap + AppTextStyle.footnote.leading * scale;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Container(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxWidth / _aspectRatio,
+    return Container(
+      constraints: BoxConstraints(minHeight: 54 * scale),
+      clipBehavior: Clip.antiAlias,
+      decoration: ShapeDecoration(
+        color: DashboardColors.of(context).tone,
+        shape: AppShape.all(DashboardCorner.mobileBlock),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            left: -_bleed,
+            right: -_bleed,
+            bottom: -_bleed,
+            height: 24 * scale,
+            child: RepaintBoundary(
+              child: _SpeedChart(direction: direction, traffics: traffics),
+            ),
           ),
-          clipBehavior: Clip.antiAlias,
-          decoration: ShapeDecoration(
-            color: DashboardColors.of(context).tone,
-            shape: AppShape.all(DashboardCorner.mobileBlock),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                left: -_bleed,
-                right: -_bleed,
-                top: chartTop,
-                bottom: -_bleed,
-                child: RepaintBoundary(
-                  child: _SpeedChart(direction: direction, traffics: traffics),
-                ),
-              ),
-              Padding(
-                padding: _padding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: _padding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                Row(
+                  spacing: 4,
                   children: [
-                    Row(
-                      spacing: 4,
-                      children: [
-                        GlyphIcon(direction.glyph, size: 16, color: color),
-                        Flexible(
-                          child: Text(
-                            direction.labelOf(context),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.footnote
-                                .of(context, emphasized: true)
-                                .copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: _titleGap),
-                    _Figure(
-                      show: show,
-                      unit: _speedUnit(show),
-                      style: AppTextStyle.title1,
-                      unitStyle: AppTextStyle.footnote,
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      height:
-                          AppTextStyle.footnote.leading *
-                          DashboardDensityScope.scaleOf(context),
+                    GlyphIcon(direction.glyph, size: 14, color: color),
+                    Flexible(
                       child: Text(
-                        context.appLocalizations.trafficTotal(
-                          dashboardTraffic(total),
-                        ),
+                        direction.labelOf(context),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: DashboardText.label(context),
+                        style: AppTextStyle.caption1
+                            .of(context, emphasized: true)
+                            .copyWith(
+                              color: context.colorScheme.onSurfaceVariant,
+                            ),
                       ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      dashboardTraffic(total),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DashboardText.label(context),
                     ),
                   ],
                 ),
-              ),
-            ],
+                _Figure(
+                  show: show,
+                  unit: _speedUnit(show),
+                  style: AppTextStyle.title3,
+                  unitStyle: AppTextStyle.caption1,
+                ),
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

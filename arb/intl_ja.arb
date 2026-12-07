@@ -69,9 +69,24 @@
   "add": "追加",
   "customAddProxy": "プロキシを追加",
   "customGroupMemberSummary": "{members}、ほか {count} 件",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "{count} 件のルールで使用",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "マイルール",
   "customRulePresets": "プリセットから追加",
   "customGroupsLabel": "グループ",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "プロバイダーとダイヤル",
   "customImportFromLink": "リンクから読み込む",
   "customProxyGroupUsage": "{count} 個のグループで使用",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "未参照",
   "customProxySubscriptionNote": "サブスクリプションのプロキシは、ここにあるプロキシと一緒に表示されます。",
   "save": "保存",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "接続済み · 異常があります",
   "businessConnectedProbeFailed": "接続済み · 出口の確認に失敗",
   "businessExitVerified": "接続済み · 出口検証済み",
-  "businessMonthTraffic": "今月の通信量",
+  "businessMonthTraffic": "この端末の通信統計",
   "businessProxyTraffic": "プロキシ",
   "businessMainlandDirect": "中国本土直通",
   "businessSubscriptionUpdatedAt": "サブスクリプション更新 {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "今月の通信量（このデバイスのみ）",
+  "businessTrafficScope": "この端末の統計 · サブスクリプション使用量には含まれません",
   "businessResidentialBroadband": "住宅用ブロードバンド",
   "businessTunTitle": "仮想ネットワークインターフェイス（TUN）",
   "businessAiServiceLabel": "AI サービス",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "{count} 件",
   "businessToolsPassedCount": "{count} 項目合格",
   "businessToolsApplicationCount": "{count} 個のアプリ",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "チェックしたアプリのみプロキシ",
   "businessProxySelectedBypass": "チェックしたアプリはプロキシを迂回",
   "businessProxySelectedCount": "{count} 個のアプリを選択中",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "更新",
   "businessImportAgain": "再インポート",
   "businessScanPrompt": "サブスクリプションの QR コードを枠内に入れてください",
   "businessAppProxyTitle": "アプリ別プロキシ",
   "businessProxyCheckedGroup": "選択済み · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "未選択",
   "businessProxySearchHint": "アプリを検索",
   "businessProxyNextConnection": "変更は次回の接続時に反映されます",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "プロキシで解決",
   "businessDnsResourcePreview": "ルーティングリソースのプレビュー",
   "businessWifiRulesCount": "Wi-Fi ルール {count} 件",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "VPN が使用するネットワークスタックを選択します。",
   "businessSystemProxyDescription": "HTTP 通信をシステムプロキシ経由にします。",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "その他の VPN インターフェイス設定を開きます。",
   "businessOnboardingFailedExpiredTitle": "このサブスクリプションは有効期限切れです",
   "businessOnboardingFailedExpiredDescription": "このプランは {date} に期限切れになりました。更新後、同じリンクを再確認してください。",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "ステップ {step}/{total} · サブスクリプションを確認",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "更新する",
   "businessOnboardingFailedRetry": "再確認",
   "businessOnboardingFailedChangeLink": "別のサブスクリプションリンクを使う",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "プラン",
   "businessOnboardingFailedStatus": "状態",
   "businessOnboardingFailedDays": "期限切れから {days} 日",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "以前の設定は保持されており、クライアントは引き続き利用できます。",
   "dnsUpstream": "上流 DNS",
   "dnsResourcesDesktop": "DNS とリソース",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "最近の DNS クエリ",
   "dnsProxyRoute": "プロキシ経由",
   "desktopResourceUpdateNote": "リソースは {hours} 時間ごとに更新を確認します。ダウンロードに失敗した場合は以前のバージョンを使用します。",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "ブロック済み",
   "routingResourcesSubtitle": "プロキシ経由と直接接続するサイトを決めます。",
   "desktopGeoIpDescription": "IP ロケーションデータベース",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "出口情報なし",
   "businessTrafficNotOnTianji": "通信が天机回線を経由していません",
   "businessExitCountryMismatch": "出口は{actual}にあり、選択した回線は{expected}です",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "出口の種類が選択した回線と一致しません",
   "businessExitAnomaly": "回線に異常があります。サポートにお問い合わせください",
   "businessRegionLocalDns": "中国本土のドメインはローカル DNS で解決されます",
   "businessProxyDnsRemote": "プロキシ通信のドメインは回線側で解決されます",
   "businessSubstitutedCategories": "次のカテゴリはデータセンターから直接接続：{categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "イベント通知",
   "businessSwitchMode": "モードを切り替え",
   "businessChangeLine": "回線を変更",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "再試行",
   "subscriptionExpiryNoticeTitle": "プランの有効期限まであと {days} 日",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "回線切替のお知らせ",
   "autoSwitchNoticeDescription": "自動グループが回線を切り替えたときに軽いヒントを表示します。",
   "autoSwitchNoticeTitle": "{node} に自動で切り替えました",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "{node} への接続に失敗しました",
   "lineUnavailableNotice": "現在の回線 {node} を利用できません",
   "lineUnavailableAction": "回線を変更",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "検出",
   "logRedactionNotice": "エクスポートしたレポートでは、購読トークン、パスワード、UUID、秘密鍵、Authorization と Cookie ヘッダーを伏せます。",
   "profileShowPlanInfo": "ホームにプラン情報を表示",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "有効期限",
   "businessTrafficTotal": "合計 {quota}",
   "businessActivityConnectionsEmpty": "接続するとここにリアルタイムの接続が表示されます",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "住宅回線の出口方式",
   "businessSwitchConfirmTitle": "{name} に切り替えますか？",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "切り替えると、プロキシを使う接続は一時的に再接続します。",
   "healthTelemetryTitle": "匿名利用統計",
   "healthTelemetryDescription": "天机云が不安定な回線を見つけられるよう、回線の成功率と遅延のみを送信します。閲覧履歴や IP は送信しません。",
@@ -1984,5 +2145,8 @@
   "businessLineColumnsAuto": "自動",
   "businessLineColumnsOne": "1列",
   "businessLineColumnsTwo": "2列",
-  "businessLineColumnsThree": "3列"
+  "businessLineColumnsThree": "3列",
+  "proxyConnectionTitle": "プロキシ接続",
+  "proxyConnectionEnabledDesc": "オン · 端末の通信は天機雲ノード経由で転送されます",
+  "proxyConnectionDisabledDesc": "オフ · オンにすると天機雲ノード経由で転送されます"
 }

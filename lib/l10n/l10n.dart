@@ -7918,8 +7918,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -10983,10 +10982,10 @@ class AppLocalizations {
     );
   }
 
-  /// `This month`
+  /// `This device traffic`
   String get businessMonthTraffic {
     return Intl.message(
-      'This month',
+      'This device traffic',
       name: 'businessMonthTraffic',
       desc: '',
       args: [],
@@ -11023,10 +11022,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Traffic this month on this device only`
+  /// `This device only · Not counted toward subscription quota`
   String get businessTrafficScope {
     return Intl.message(
-      'Traffic this month on this device only',
+      'This device only · Not counted toward subscription quota',
       name: 'businessTrafficScope',
       desc: '',
       args: [],
@@ -16150,6 +16149,36 @@ class AppLocalizations {
     return Intl.message(
       '3 columns',
       name: 'businessLineColumnsThree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy connection`
+  String get proxyConnectionTitle {
+    return Intl.message(
+      'Proxy connection',
+      name: 'proxyConnectionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On · Device traffic routes through Tianji Cloud`
+  String get proxyConnectionEnabledDesc {
+    return Intl.message(
+      'On · Device traffic routes through Tianji Cloud',
+      name: 'proxyConnectionEnabledDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off · Turn on to route device traffic through Tianji Cloud`
+  String get proxyConnectionDisabledDesc {
+    return Intl.message(
+      'Off · Turn on to route device traffic through Tianji Cloud',
+      name: 'proxyConnectionDisabledDesc',
       desc: '',
       args: [],
     );

@@ -69,9 +69,24 @@
   "add": "Add",
   "customAddProxy": "Add proxy",
   "customGroupMemberSummary": "{members} and {count} more",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "Used by {count} rules",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "My rules",
   "customRulePresets": "Add from presets",
   "customGroupsLabel": "Groups",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "Providers and dialing",
   "customImportFromLink": "Import from link",
   "customProxyGroupUsage": "Used by {count} groups",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "Not referenced",
   "customProxySubscriptionNote": "Proxies from the subscription appear alongside these proxies.",
   "save": "Save",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "Connected · Issue detected",
   "businessConnectedProbeFailed": "Connected · Exit check failed",
   "businessExitVerified": "Connected · Exit verified",
-  "businessMonthTraffic": "This month",
+  "businessMonthTraffic": "This device traffic",
   "businessProxyTraffic": "Proxy",
   "businessMainlandDirect": "Mainland direct",
   "businessSubscriptionUpdatedAt": "Subscription updated {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "Traffic this month on this device only",
+  "businessTrafficScope": "This device only · Not counted toward subscription quota",
   "businessResidentialBroadband": "Residential broadband",
   "businessTunTitle": "Virtual network interface (TUN)",
   "businessAiServiceLabel": "AI services",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "{count} requests",
   "businessToolsPassedCount": "{count} passed",
   "businessToolsApplicationCount": "{count} apps",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "Only proxy checked apps",
   "businessProxySelectedBypass": "Bypass proxy for checked apps",
   "businessProxySelectedCount": "{count} apps selected",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "Renew",
   "businessImportAgain": "Import again",
   "businessScanPrompt": "Place the subscription QR code inside the frame",
   "businessAppProxyTitle": "Per-app proxy",
   "businessProxyCheckedGroup": "Checked · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "Not checked",
   "businessProxySearchHint": "Search apps",
   "businessProxyNextConnection": "Changes take effect on the next connection",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "Proxy resolved",
   "businessDnsResourcePreview": "Routing resource preview",
   "businessWifiRulesCount": "Wi-Fi rules {count} items",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "Choose the network stack used by the VPN.",
   "businessSystemProxyDescription": "Route HTTP traffic through the system proxy.",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "Open remaining VPN interface options.",
   "businessOnboardingFailedExpiredTitle": "This subscription has expired",
   "businessOnboardingFailedExpiredDescription": "This plan expired on {date}. Renew it, then validate the same link again.",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "Step {step} of {total} · Validate subscription",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "Renew now",
   "businessOnboardingFailedRetry": "Revalidate",
   "businessOnboardingFailedChangeLink": "Use a different subscription link",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "Plan",
   "businessOnboardingFailedStatus": "Status",
   "businessOnboardingFailedDays": "Expired {days} days ago",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "Your previous configuration is saved, and the client can continue to work.",
   "dnsUpstream": "Upstream",
   "dnsResourcesDesktop": "DNS & Resources",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "Recent DNS queries",
   "dnsProxyRoute": "Proxy",
   "desktopResourceUpdateNote": "Resources check for updates every {hours} hours; if a download fails, the previous version remains in use.",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "Blocked",
   "routingResourcesSubtitle": "Chooses which sites use the proxy and which connect directly.",
   "desktopGeoIpDescription": "IP location database",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "No exit data",
   "businessTrafficNotOnTianji": "Traffic is not using a Tianji route",
   "businessExitCountryMismatch": "Exit is in {actual}, while the selected line is in {expected}",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "The exit type does not match the selected line",
   "businessExitAnomaly": "Line anomaly. Contact support.",
   "businessRegionLocalDns": "Mainland domains are resolved locally",
   "businessProxyDnsRemote": "Proxy traffic domains are resolved by the route",
   "businessSubstitutedCategories": "Direct datacenter exit for: {categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "Event alerts",
   "businessSwitchMode": "Switch mode",
   "businessChangeLine": "Change line",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "Retry",
   "subscriptionExpiryNoticeTitle": "Your plan expires in {days} days",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "Line switch alerts",
   "autoSwitchNoticeDescription": "Show a light tip when an automatic group switches lines.",
   "autoSwitchNoticeTitle": "Switched to {node}",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "{node} connection failed",
   "lineUnavailableNotice": "Current line {node} is unavailable",
   "lineUnavailableAction": "Switch line",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "checked",
   "logRedactionNotice": "Exported reports redact subscription tokens, passwords, UUIDs, private keys and authorization or cookie headers.",
   "profileShowPlanInfo": "Show plan information on home",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "Expiry date",
   "businessTrafficTotal": "Total {quota}",
   "businessActivityConnectionsEmpty": "Live connections will appear here after you connect.",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "Residential exit mode",
   "businessSwitchConfirmTitle": "Switch to {name}?",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "Connections that use the proxy briefly reconnect after switching.",
   "healthTelemetryTitle": "Anonymous usage statistics",
   "healthTelemetryDescription": "Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.",
@@ -1998,5 +2159,8 @@
   "businessLineColumnsAuto": "Auto",
   "businessLineColumnsOne": "1 column",
   "businessLineColumnsTwo": "2 columns",
-  "businessLineColumnsThree": "3 columns"
+  "businessLineColumnsThree": "3 columns",
+  "proxyConnectionTitle": "Proxy connection",
+  "proxyConnectionEnabledDesc": "On · Device traffic routes through Tianji Cloud",
+  "proxyConnectionDisabledDesc": "Off · Turn on to route device traffic through Tianji Cloud"
 }

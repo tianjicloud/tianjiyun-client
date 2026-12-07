@@ -775,7 +775,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMitmWarning": MessageLookupByLibrary.simpleMessage(
       "MITM 会解密匹配域名的 HTTPS 流量。只在你信任的模块里启用。",
     ),
-    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("本月流量"),
+    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("本设备流量统计"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("本月已用"),
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage("更多外观选项"),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
@@ -1090,7 +1090,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTrafficNotOnTianji": MessageLookupByLibrary.simpleMessage(
       "流量未经天机线路",
     ),
-    "businessTrafficScope": MessageLookupByLibrary.simpleMessage("仅本设备本月统计"),
+    "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
+      "本设备流量统计 · 不计入订阅用量",
+    ),
     "businessTrafficTotal": m32,
     "businessTunBypassPrivateDescription": MessageLookupByLibrary.simpleMessage(
       "打印机、NAS 等局域网设备直接访问",
@@ -2374,6 +2376,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxiesReplacedTip": m129,
     "proxyAvailability": m130,
     "proxyChains": MessageLookupByLibrary.simpleMessage("代理链"),
+    "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
+      "已关闭 · 开启后本机流量经天机云节点转发",
+    ),
+    "proxyConnectionEnabledDesc": MessageLookupByLibrary.simpleMessage(
+      "已开启 · 本机流量经天机云节点转发",
+    ),
+    "proxyConnectionTitle": MessageLookupByLibrary.simpleMessage("代理连接"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("策略组"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("策略组为空"),
     "proxyGroupInUse": m131,

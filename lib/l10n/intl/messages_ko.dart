@@ -827,7 +827,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMitmWarning": MessageLookupByLibrary.simpleMessage(
       "MITM은 일치하는 도메인의 HTTPS 트래픽을 복호화합니다. 신뢰하는 모듈에서만 사용하세요.",
     ),
-    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("이번 달 트래픽"),
+    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("이 기기 트래픽 통계"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("이번 달 사용량"),
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage("추가 화면 옵션"),
     "businessMoreVpnDescription": MessageLookupByLibrary.simpleMessage(
@@ -1191,7 +1191,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "트래픽이 Tianji 회선을 통과하지 않습니다",
     ),
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
-      "이번 달 이 기기에서만 집계",
+      "이 기기 통계 · 구독 사용량에 포함되지 않음",
     ),
     "businessTrafficTotal": m32,
     "businessTunBypassPrivateDescription": MessageLookupByLibrary.simpleMessage(
@@ -2624,6 +2624,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxiesReplacedTip": m129,
     "proxyAvailability": m130,
     "proxyChains": MessageLookupByLibrary.simpleMessage("프록시 체인"),
+    "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
+      "꺼짐 · 켜면 기기 트래픽이 천기운 노드를 통해 전달됩니다",
+    ),
+    "proxyConnectionEnabledDesc": MessageLookupByLibrary.simpleMessage(
+      "켜짐 · 기기 트래픽이 천기운 노드를 통해 전달됩니다",
+    ),
+    "proxyConnectionTitle": MessageLookupByLibrary.simpleMessage("프록시 연결"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("프록시 그룹"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("프록시 그룹이 비어 있습니다"),
     "proxyGroupInUse": m131,

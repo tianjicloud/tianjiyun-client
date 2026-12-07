@@ -301,7 +301,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
               constraints: BoxConstraints(
                 minHeight: MacOSMetrics.dashboardHeroMinHeight(
                   context,
-                  fallback: 210 + (showBusinessSelection ? 84 : 0),
+                  fallback: 184 + (showBusinessSelection ? 84 : 0),
                 ),
               ),
               child: Row(
@@ -337,7 +337,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
               ),
             )
           : SizedBox(
-              height: 156 * DashboardDensityScope.scaleOf(context),
+              height: 134 * DashboardDensityScope.scaleOf(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -427,7 +427,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                     ],
                   ),
                   SizedBox(
-                    height: 56 * DashboardDensityScope.scaleOf(context),
+                    height: 44 * DashboardDensityScope.scaleOf(context),
                     child: AnimatedSwitcher(
                       duration: context.motionDuration(
                         const Duration(milliseconds: 200),
@@ -455,12 +455,12 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final mobile = !density.isDesktop;
       final cardPadding = density.isDesktop
           ? EdgeInsetsDirectional.fromSTEB(
-              MacOSStyle.of(context) ? 16 : 26,
-              MacOSStyle.of(context) ? 8 : 13,
-              MacOSStyle.of(context) ? 16 : 26,
-              MacOSStyle.of(context) ? 8 : 13,
+              MacOSStyle.of(context) ? 16 : 24,
+              MacOSStyle.of(context) ? 8 : 10,
+              MacOSStyle.of(context) ? 16 : 24,
+              MacOSStyle.of(context) ? 8 : 10,
             )
-          : const EdgeInsetsDirectional.fromSTEB(20, 22, 20, 18);
+          : const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 12);
       if (mobile && !_heroHasBackdrop(context)) {
         return Semantics(
           container: true,
@@ -1222,7 +1222,12 @@ class _MobileMetric extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(label, style: BusinessText.mobileMetricLabel(context)),
+      Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: BusinessText.mobileMetricLabel(context),
+      ),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(

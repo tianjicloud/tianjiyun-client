@@ -69,9 +69,24 @@
   "add": "添加",
   "customAddProxy": "添加代理",
   "customGroupMemberSummary": "{members} 等 {count} 个",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "被 {count} 条规则引用",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "我的规则",
   "customRulePresets": "从预设添加",
   "customGroupsLabel": "分组",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "提供者与拨号",
   "customImportFromLink": "从链接导入",
   "customProxyGroupUsage": "被 {count} 个分组使用",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "未被引用",
   "customProxySubscriptionNote": "订阅里的代理会与这里的代理一起显示。",
   "save": "保存",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "已连接 · 有异常",
   "businessConnectedProbeFailed": "已连接 · 出口检测失败",
   "businessExitVerified": "已连接 · 出口已校验",
-  "businessMonthTraffic": "本月流量",
+  "businessMonthTraffic": "本设备流量统计",
   "businessProxyTraffic": "代理",
   "businessMainlandDirect": "大陆直连",
   "businessSubscriptionUpdatedAt": "订阅更新于 {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "仅本设备本月统计",
+  "businessTrafficScope": "本设备流量统计 · 不计入订阅用量",
   "businessResidentialBroadband": "住宅宽带",
   "businessTunTitle": "虚拟网卡（TUN）",
   "businessAiServiceLabel": "AI 服务",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "{count} 条",
   "businessToolsPassedCount": "{count} 项通过",
   "businessToolsApplicationCount": "{count} 个应用",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "只代理勾选的应用",
   "businessProxySelectedBypass": "勾选的应用不走代理",
   "businessProxySelectedCount": "已选 {count} 个应用",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "续费",
   "businessImportAgain": "重新导入",
   "businessScanPrompt": "把订阅二维码放进框里",
   "businessAppProxyTitle": "分应用代理",
   "businessProxyCheckedGroup": "已勾选 · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "未勾选",
   "businessProxySearchHint": "搜索应用",
   "businessProxyNextConnection": "改动会在下次连接时生效",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "代理解析",
   "businessDnsResourcePreview": "分流资源预览",
   "businessWifiRulesCount": "Wi-Fi 规则 {count} 条",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "选择 VPN 使用的网络栈模式。",
   "businessSystemProxyDescription": "通过系统代理转发 HTTP 流量。",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "打开其余虚拟网卡接口选项。",
   "businessOnboardingFailedExpiredTitle": "这个订阅已经过期",
   "businessOnboardingFailedExpiredDescription": "这个套餐已于 {date} 到期。续费后可以重新校验同一订阅链接。",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "第 {step} 步，共 {total} 步 · 校验订阅",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "去续费",
   "businessOnboardingFailedRetry": "重新校验",
   "businessOnboardingFailedChangeLink": "换一个订阅链接",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "套餐",
   "businessOnboardingFailedStatus": "状态",
   "businessOnboardingFailedDays": "已过期 {days} 天",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "之前的配置已保留，客户端仍可正常使用。",
   "dnsUpstream": "上游",
   "dnsResourcesDesktop": "DNS 与资源",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "最近 DNS 查询",
   "dnsProxyRoute": "走代理",
   "desktopResourceUpdateNote": "资源每 {hours} 小时自动检查更新；下载失败时继续使用旧版本",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "已拦截",
   "routingResourcesSubtitle": "决定哪些网站走代理、哪些直连。",
   "desktopGeoIpDescription": "IP 归属地库",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "无出口资料",
   "businessTrafficNotOnTianji": "流量未经天机线路",
   "businessExitCountryMismatch": "出口在{actual}，所选线路在{expected}",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "出口类型与所选线路不一致",
   "businessExitAnomaly": "线路异常，请联系客服",
   "businessRegionLocalDns": "大陆域名由本地 DNS 解析",
   "businessProxyDnsRemote": "代理流量的域名由线路端解析",
   "businessSubstitutedCategories": "以下类别走机房直出：{categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "事件提醒",
   "businessSwitchMode": "切换模式",
   "businessChangeLine": "换线路",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "重试",
   "subscriptionExpiryNoticeTitle": "套餐还剩 {days} 天到期",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "换线提醒",
   "autoSwitchNoticeDescription": "自动分组切换线路时给出轻提示。",
   "autoSwitchNoticeTitle": "已自动切换到 {node}",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "{node} 连接失败",
   "lineUnavailableNotice": "当前线路 {node} 不可用",
   "lineUnavailableAction": "换一条",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "检测",
   "logRedactionNotice": "导出的报告已去除订阅令牌、密码、UUID、私钥及 Authorization、Cookie 头。",
   "profileShowPlanInfo": "在首页显示套餐信息",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "到期日期",
   "businessTrafficTotal": "共 {quota}",
   "businessActivityConnectionsEmpty": "连接后这里会显示实时连接",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "家宽出口方式",
   "businessSwitchConfirmTitle": "切换到 {name}？",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "切换后需要代理的连接会短暂重建。",
   "healthTelemetryTitle": "匿名使用统计",
   "healthTelemetryDescription": "帮助天机云发现不稳定的线路，只上报线路成功率与延迟，不含访问记录和 IP",
@@ -1984,5 +2145,8 @@
   "businessLineColumnsAuto": "自动",
   "businessLineColumnsOne": "单列",
   "businessLineColumnsTwo": "双列",
-  "businessLineColumnsThree": "三列"
+  "businessLineColumnsThree": "三列",
+  "proxyConnectionTitle": "代理连接",
+  "proxyConnectionEnabledDesc": "已开启 · 本机流量经天机云节点转发",
+  "proxyConnectionDisabledDesc": "已关闭 · 开启后本机流量经天机云节点转发"
 }

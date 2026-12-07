@@ -248,8 +248,10 @@ class VpnToggle extends ConsumerWidget {
     );
     return TjRow.toggle(
       leading: const GlyphIcon(AppGlyphs.vpn),
-      title: 'VPN',
-      subtitle: enabled ? appLocalizations.enabled : appLocalizations.disabled,
+      title: appLocalizations.proxyConnectionTitle,
+      subtitle: enabled
+          ? appLocalizations.proxyConnectionEnabledDesc
+          : appLocalizations.proxyConnectionDisabledDesc,
       value: enabled,
       onChanged: (value) => _setVpn(ref, value),
     );
@@ -275,11 +277,11 @@ class VpnTile extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: DashboardSwitchRow(
         glyph: AppGlyphs.vpn,
-        title: 'VPN',
+        title: appLocalizations.proxyConnectionTitle,
         subtitle: metrics.subtitle
             ? enabled
-                  ? appLocalizations.enabled
-                  : appLocalizations.disabled
+                  ? appLocalizations.proxyConnectionEnabledDesc
+                  : appLocalizations.proxyConnectionDisabledDesc
             : null,
         value: enabled,
         iconSize: metrics.icon,
@@ -355,8 +357,10 @@ class VpnBlock extends ConsumerWidget {
     );
     return _TakeoverBlockBody(
       glyph: AppGlyphs.vpn,
-      title: 'VPN',
-      subtitle: enabled ? appLocalizations.enabled : appLocalizations.disabled,
+      title: appLocalizations.proxyConnectionTitle,
+      subtitle: enabled
+          ? appLocalizations.proxyConnectionEnabledDesc
+          : appLocalizations.proxyConnectionDisabledDesc,
       value: enabled,
       onTap: () => _setVpn(ref, !enabled),
       onChanged: (value) => _setVpn(ref, value),
@@ -473,7 +477,7 @@ class VpnCard extends ConsumerWidget {
     );
     void change(bool value) => _setVpn(ref, value);
     return DashboardCard(
-      semanticLabel: 'VPN',
+      semanticLabel: appLocalizations.proxyConnectionTitle,
       padding:
           dashboardCardPadding(
             DashboardDensityScope.of(context),
@@ -505,14 +509,14 @@ class VpnCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'VPN',
+                  appLocalizations.proxyConnectionTitle,
                   style: AppTextStyle.callout.of(context, emphasized: true),
                 ),
                 Text(
                   enabled
-                      ? appLocalizations.enabled
-                      : appLocalizations.disabled,
-                  maxLines: 1,
+                      ? appLocalizations.proxyConnectionEnabledDesc
+                      : appLocalizations.proxyConnectionDisabledDesc,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.footnote
                       .of(context)
@@ -523,7 +527,7 @@ class VpnCard extends ConsumerWidget {
           ),
           DashboardSwitch(
             value: enabled,
-            semanticLabel: 'VPN',
+            semanticLabel: appLocalizations.proxyConnectionTitle,
             onChanged: change,
           ),
         ],

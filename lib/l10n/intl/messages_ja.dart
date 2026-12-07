@@ -833,7 +833,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMitmWarning": MessageLookupByLibrary.simpleMessage(
       "MITM は一致するドメインの HTTPS トラフィックを復号します。信頼できるモジュールでのみ有効にしてください。",
     ),
-    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("今月の通信量"),
+    "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("この端末の通信統計"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("今月の使用量"),
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
       "その他の外観オプション",
@@ -1207,7 +1207,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "通信が天机回線を経由していません",
     ),
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
-      "今月の通信量（このデバイスのみ）",
+      "この端末の統計 · サブスクリプション使用量には含まれません",
     ),
     "businessTrafficTotal": m32,
     "businessTunBypassPrivateDescription": MessageLookupByLibrary.simpleMessage(
@@ -2656,6 +2656,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxiesReplacedTip": m129,
     "proxyAvailability": m130,
     "proxyChains": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
+    "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
+      "オフ · オンにすると天機雲ノード経由で転送されます",
+    ),
+    "proxyConnectionEnabledDesc": MessageLookupByLibrary.simpleMessage(
+      "オン · 端末の通信は天機雲ノード経由で転送されます",
+    ),
+    "proxyConnectionTitle": MessageLookupByLibrary.simpleMessage("プロキシ接続"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("プロキシグループが空です"),
     "proxyGroupInUse": m131,

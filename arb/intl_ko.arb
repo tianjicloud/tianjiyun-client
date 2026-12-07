@@ -69,9 +69,24 @@
   "add": "추가",
   "customAddProxy": "프록시 추가",
   "customGroupMemberSummary": "{members} 외 {count}개",
-  "@customGroupMemberSummary": {"placeholders": {"members": {"type": "String"}, "count": {"type": "int"}}},
+  "@customGroupMemberSummary": {
+    "placeholders": {
+      "members": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customGroupRuleUsage": "{count}개 규칙에서 사용",
-  "@customGroupRuleUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customGroupRuleUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customRuleCardTitle": "내 규칙",
   "customRulePresets": "프리셋에서 추가",
   "customGroupsLabel": "그룹",
@@ -80,7 +95,13 @@
   "customProvidersAndDialers": "제공자 및 다이얼링",
   "customImportFromLink": "링크에서 가져오기",
   "customProxyGroupUsage": "{count}개 그룹에서 사용",
-  "@customProxyGroupUsage": {"placeholders": {"count": {"type": "int"}}},
+  "@customProxyGroupUsage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "customProxyUnreferenced": "참조되지 않음",
   "customProxySubscriptionNote": "구독 프록시는 여기에 있는 프록시와 함께 표시됩니다.",
   "save": "저장",
@@ -1290,7 +1311,7 @@
   "businessConnectedAbnormal": "연결됨 · 문제가 있습니다",
   "businessConnectedProbeFailed": "연결됨 · 출구 확인 실패",
   "businessExitVerified": "연결됨 · 출구 검증됨",
-  "businessMonthTraffic": "이번 달 트래픽",
+  "businessMonthTraffic": "이 기기 트래픽 통계",
   "businessProxyTraffic": "프록시",
   "businessMainlandDirect": "중국 본토 직접 연결",
   "businessSubscriptionUpdatedAt": "구독 업데이트 {time}",
@@ -1301,7 +1322,7 @@
       }
     }
   },
-  "businessTrafficScope": "이번 달 이 기기에서만 집계",
+  "businessTrafficScope": "이 기기 통계 · 구독 사용량에 포함되지 않음",
   "businessResidentialBroadband": "가정용 광대역",
   "businessTunTitle": "가상 네트워크 인터페이스(TUN)",
   "businessAiServiceLabel": "AI 서비스",
@@ -1636,19 +1657,49 @@
   "businessToolsRequestCount": "요청 {count}개",
   "businessToolsPassedCount": "{count}개 통과",
   "businessToolsApplicationCount": "앱 {count}개",
-  "@businessToolsRequestCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsPassedCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessToolsApplicationCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessToolsRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsPassedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessToolsApplicationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxySelectedOnly": "선택한 앱만 프록시",
   "businessProxySelectedBypass": "선택한 앱은 프록시 우회",
   "businessProxySelectedCount": "앱 {count}개 선택됨",
-  "@businessProxySelectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessImportRenew": "갱신",
   "businessImportAgain": "다시 가져오기",
   "businessScanPrompt": "구독 QR 코드를 프레임 안에 넣으세요",
   "businessAppProxyTitle": "앱별 프록시",
   "businessProxyCheckedGroup": "선택됨 · {count}",
-  "@businessProxyCheckedGroup": {"placeholders": {"count": {"type": "int"}}},
+  "@businessProxyCheckedGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessProxyUncheckedGroup": "선택 안 됨",
   "businessProxySearchHint": "앱 검색",
   "businessProxyNextConnection": "변경 사항은 다음 연결부터 적용됩니다",
@@ -1660,7 +1711,13 @@
   "businessDnsProxyResolved": "프록시에서 확인됨",
   "businessDnsResourcePreview": "라우팅 리소스 미리보기",
   "businessWifiRulesCount": "Wi-Fi 규칙 {count}개",
-  "@businessWifiRulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@businessWifiRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "businessVpn": "VPN",
   "businessStackModeDescription": "VPN에서 사용할 네트워크 스택을 선택합니다.",
   "businessSystemProxyDescription": "HTTP 트래픽을 시스템 프록시로 전달합니다.",
@@ -1677,9 +1734,24 @@
   "businessMoreVpnDescription": "추가 VPN 인터페이스 설정을 엽니다.",
   "businessOnboardingFailedExpiredTitle": "이 구독은 만료되었습니다",
   "businessOnboardingFailedExpiredDescription": "이 요금제는 {date}에 만료되었습니다. 갱신한 뒤 같은 링크를 다시 확인하세요.",
-  "@businessOnboardingFailedExpiredDescription": {"placeholders":{"date":{"type":"String"}}},
+  "@businessOnboardingFailedExpiredDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "businessOnboardingFailedStep": "{total}단계 중 {step}단계 · 구독 확인",
-  "@businessOnboardingFailedStep": {"placeholders":{"step":{"type":"int"},"total":{"type":"int"}}},
+  "@businessOnboardingFailedStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRenew": "지금 갱신",
   "businessOnboardingFailedRetry": "다시 확인",
   "businessOnboardingFailedChangeLink": "다른 구독 링크 사용",
@@ -1687,7 +1759,13 @@
   "businessOnboardingFailedPackage": "요금제",
   "businessOnboardingFailedStatus": "상태",
   "businessOnboardingFailedDays": "만료 후 {days}일",
-  "@businessOnboardingFailedDays": {"placeholders":{"days":{"type":"int"}}},
+  "@businessOnboardingFailedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "businessOnboardingFailedRetainedConfig": "이전 설정이 보존되어 클라이언트를 계속 사용할 수 있습니다.",
   "dnsUpstream": "업스트림 DNS",
   "dnsResourcesDesktop": "DNS 및 리소스",
@@ -1697,7 +1775,13 @@
   "recentDnsQueries": "최근 DNS 쿼리",
   "dnsProxyRoute": "프록시 경유",
   "desktopResourceUpdateNote": "리소스는 {hours}시간마다 업데이트를 확인하며, 다운로드에 실패하면 이전 버전을 계속 사용합니다.",
-  "@desktopResourceUpdateNote": {"placeholders":{"hours":{"type":"int"}}},
+  "@desktopResourceUpdateNote": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "dnsBlocked": "차단됨",
   "routingResourcesSubtitle": "프록시를 사용할 사이트와 직접 연결할 사이트를 정합니다.",
   "desktopGeoIpDescription": "IP 위치 데이터베이스",
@@ -1759,14 +1843,22 @@
   "businessNoExitInfo": "출구 정보 없음",
   "businessTrafficNotOnTianji": "트래픽이 Tianji 회선을 통과하지 않습니다",
   "businessExitCountryMismatch": "실제 출구는 {actual}에 있고 선택한 회선은 {expected}입니다",
-  "@businessExitCountryMismatch": {"placeholders": {"actual": {}, "expected": {}}},
+  "@businessExitCountryMismatch": {
+    "placeholders": {
+      "actual": {},
+      "expected": {}
+    }
+  },
   "businessExitKindMismatch": "출구 유형이 선택한 회선과 일치하지 않습니다",
   "businessExitAnomaly": "회선 이상입니다. 고객 지원에 문의하세요",
   "businessRegionLocalDns": "중국 본토 도메인은 로컬 DNS로 확인됩니다",
   "businessProxyDnsRemote": "프록시 트래픽 도메인은 회선 측에서 확인됩니다",
   "businessSubstitutedCategories": "다음 범주는 데이터센터에서 직접 나갑니다: {categories}",
-  "@businessSubstitutedCategories": {"placeholders": {"categories": {}}}
-,
+  "@businessSubstitutedCategories": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
   "eventAlerts": "이벤트 알림",
   "businessSwitchMode": "모드 전환",
   "businessChangeLine": "회선 변경",
@@ -1776,9 +1868,30 @@
   "residentialNoticeRetry": "다시 시도",
   "subscriptionExpiryNoticeTitle": "요금제가 {days}일 후 만료됩니다",
   "subscriptionExpiryNoticeBody": "{name} · {date}",
-  "@residentialNoticeBody": {"placeholders": {"line": {"type": "String"}}},
-  "@subscriptionExpiryNoticeTitle": {"placeholders": {"days": {"type": "int"}}},
-  "@subscriptionExpiryNoticeBody": {"placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "@residentialNoticeBody": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionExpiryNoticeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "autoSwitchNotice": "회선 전환 알림",
   "autoSwitchNoticeDescription": "자동 그룹이 회선을 전환할 때 가벼운 알림을 표시합니다.",
   "autoSwitchNoticeTitle": "{node}(으)로 자동 전환되었습니다",
@@ -1787,11 +1900,41 @@
   "autoSwitchNoticeFailedBody": "{node} 연결 실패",
   "lineUnavailableNotice": "현재 회선 {node}을(를) 사용할 수 없습니다",
   "lineUnavailableAction": "회선 변경",
-  "@autoSwitchNoticeTitle": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeTimeoutBody": {"placeholders": {"node": {"type": "String"}}},
-  "@autoSwitchNoticeFailedBody": {"placeholders": {"node": {"type": "String"}}},
-  "@lineUnavailableNotice": {"placeholders": {"node": {"type": "String"}}},
+  "@autoSwitchNoticeTitle": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeTimeoutBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@autoSwitchNoticeFailedBody": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "@lineUnavailableNotice": {
+    "placeholders": {
+      "node": {
+        "type": "String"
+      }
+    }
+  },
   "businessDetectedAt": "확인",
   "logRedactionNotice": "내보낸 보고서에서 구독 토큰, 비밀번호, UUID, 개인 키, Authorization 및 Cookie 헤더를 숨깁니다.",
   "profileShowPlanInfo": "홈에 요금제 정보 표시",
@@ -1903,11 +2046,29 @@
   "businessExpiryDateLabel": "만료일",
   "businessTrafficTotal": "총 {quota}",
   "businessActivityConnectionsEmpty": "연결하면 실시간 연결이 여기에 표시됩니다",
-  "@businessConfigCount": {"placeholders": {"count": {"type": "int"}}},
-  "@businessTrafficTotal": {"placeholders": {"quota": {"type": "String"}}},
+  "@businessConfigCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@businessTrafficTotal": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
   "businessResidentialModeTitle": "주거용 회선 출구 방식",
   "businessSwitchConfirmTitle": "{name}(으)로 전환할까요?",
-  "@businessSwitchConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@businessSwitchConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "businessSwitchConfirmBody": "전환하면 프록시를 사용하는 연결이 잠시 다시 연결됩니다.",
   "healthTelemetryTitle": "익명 사용 통계",
   "healthTelemetryDescription": "천지 클라우드가 불안정한 회선을 찾도록 돕습니다. 회선 성공률과 지연만 전송하며 방문 기록과 IP는 포함하지 않습니다.",
@@ -1984,5 +2145,8 @@
   "businessLineColumnsAuto": "자동",
   "businessLineColumnsOne": "1열",
   "businessLineColumnsTwo": "2열",
-  "businessLineColumnsThree": "3열"
+  "businessLineColumnsThree": "3열",
+  "proxyConnectionTitle": "프록시 연결",
+  "proxyConnectionEnabledDesc": "켜짐 · 기기 트래픽이 천기운 노드를 통해 전달됩니다",
+  "proxyConnectionDisabledDesc": "꺼짐 · 켜면 기기 트래픽이 천기운 노드를 통해 전달됩니다"
 }
