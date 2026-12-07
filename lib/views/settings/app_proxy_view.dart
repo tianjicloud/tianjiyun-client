@@ -256,6 +256,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
       ref
           .read(networkSettingProvider.notifier)
           .update((state) => state.copyWith(appProxyEnabled: false));
+      _syncAndroidAccessControl();
       return;
     }
     final tunEnabled = ref.read(
@@ -268,20 +269,98 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     ref
         .read(networkSettingProvider.notifier)
         .update((state) => state.copyWith(appProxyEnabled: true));
+    _syncAndroidAccessControl();
+  }
+
+  void _setAndroidMode(AccessControlMode mode) {
+    _syncAndroidAccessControl(modeOverride: mode);
+  }
+
+  void _syncAndroidAccessControl({AccessControlMode? modeOverride}) {
+    if (_platform != AppProxyPlatform.android) {
+      return;
+    }
+    final network = ref.read(networkSettingProvider);
+    final current = ref.read(vpnSettingProvider).accessControlProps;
+    final mode = modeOverride ?? current.mode;
+    if (!network.appProxyEnabled) {
+      if (current.enable) {
+        ref.read(vpnSettingProvider.notifier).update(
+              (state) => state.copyWith(
+                accessControlProps: state.accessControlProps.copyWith(
+                  enable: false,
+                ),
+              ),
+            );
+      }
+      return;
+    }
+    final routes = network.forcedAppRoutesFor(AppProxyPlatform.android);
+    final allPackages = <String>{};
+    final directPackages = <String>{};
+    for (final route in routes) {
+      final isDirect =
+          route.targets.length == 1 &&
+          route.targets.first.toUpperCase() == appProxyDirectTarget;
+      for (final spec in route.matchSpecs) {
+        if (!spec.startsWith('${AppProxyMatchType.processName.action},')) {
+          continue;
+        }
+        final pkg = spec.substring(
+          AppProxyMatchType.processName.action.length + 1,
+        );
+        if (pkg.isEmpty) continue;
+        allPackages.add(pkg);
+        if (isDirect) {
+          directPackages.add(pkg);
+        }
+      }
+    }
+    ref.read(vpnSettingProvider.notifier).update((state) {
+      final props = state.accessControlProps;
+      return state.copyWith(
+        accessControlProps: switch (mode) {
+          AccessControlMode.acceptSelected => props.copyWith(
+            enable: true,
+            mode: AccessControlMode.acceptSelected,
+            acceptList: allPackages.toList()..sort(),
+          ),
+          AccessControlMode.rejectSelected => props.copyWith(
+            enable: directPackages.isNotEmpty,
+            mode: AccessControlMode.rejectSelected,
+            rejectList: directPackages.toList()..sort(),
+          ),
+        },
+      );
+    });
   }
 
   void _toggleEntry(_AppListEntry item) {
+    final isBlacklistAndroid =
+        _platform == AppProxyPlatform.android &&
+        ref.read(vpnSettingProvider).accessControlProps.mode ==
+            AccessControlMode.rejectSelected;
     if (item.presetId != null) {
       final presetId = item.presetId!;
       ref.read(networkSettingProvider.notifier).update((state) {
         final next = [...state.appProxyPresetIds];
+        final nextTargets = Map<String, List<String>>.from(
+          state.appProxyTargets,
+        );
         if (next.contains(presetId)) {
           next.remove(presetId);
         } else {
           next.add(presetId);
+          if (isBlacklistAndroid && !nextTargets.containsKey(item.routeKey)) {
+            nextTargets[item.routeKey] = const [appProxyDirectTarget];
+          }
         }
-        return state.copyWith(appProxyPresetIds: next);
+        return state.copyWith(
+          appProxyPresetIds: next,
+          appProxyTargets: nextTargets,
+        );
       });
+      _syncAndroidAccessControl();
       return;
     }
     final pattern = sanitizeAppProxyPattern(item.pattern);
@@ -305,10 +384,16 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         pattern: pattern,
         matchType: item.matchType,
       );
+      final nextTargets = Map<String, List<String>>.from(state.appProxyTargets);
+      if (isBlacklistAndroid && !nextTargets.containsKey(item.routeKey)) {
+        nextTargets[item.routeKey] = const [appProxyDirectTarget];
+      }
       return state.copyWith(
         appProxyCustomEntries: [...state.appProxyCustomEntries, nextEntry],
+        appProxyTargets: nextTargets,
       );
     });
+    _syncAndroidAccessControl();
   }
 
   void _addCandidate(AppProxyCandidate candidate) {
@@ -599,6 +684,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         }
         return state.copyWith(appProxyTargets: next);
       });
+      _syncAndroidAccessControl();
     } finally {
       draft.dispose();
     }
@@ -640,7 +726,7 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
         _discovered.isEmpty;
 
     return Scaffold(
-      title: l10n.appProxyTitle,
+      title: l10n.businessToolsPerAppProxy,
       isLoading: _loading && _discovered.isEmpty,
       searchState: AppBarSearchState(
         onSearch: (query) => setState(() => _query = query),
@@ -698,13 +784,34 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
                 first: !showDesktopTunWarning && !showAndroidConflict,
                 children: [
                   TjRow.toggle(
-                    leading: const GlyphIcon(AppGlyphs.sparkle),
+                    leading: const GlyphIcon(AppGlyphs.appsList),
                     title: l10n.appProxyEnableLabel,
                     subtitle: l10n.appProxyEnableDesc,
                     subtitleMaxLines: 4,
                     value: network.appProxyEnabled,
                     onChanged: _handleMasterToggle,
                   ),
+                  if (platform == AppProxyPlatform.android &&
+                      network.appProxyEnabled) ...[
+                    TjRow.check(
+                      title: l10n.whitelistMode,
+                      subtitle: l10n.accessControlAllowDesc,
+                      selected:
+                          accessControl.mode ==
+                          AccessControlMode.acceptSelected,
+                      onTap: () =>
+                          _setAndroidMode(AccessControlMode.acceptSelected),
+                    ),
+                    TjRow.check(
+                      title: l10n.blacklistMode,
+                      subtitle: l10n.accessControlNotAllowDesc,
+                      selected:
+                          accessControl.mode ==
+                          AccessControlMode.rejectSelected,
+                      onTap: () =>
+                          _setAndroidMode(AccessControlMode.rejectSelected),
+                    ),
+                  ],
                 ],
               ),
               if (needsAndroidPermission)

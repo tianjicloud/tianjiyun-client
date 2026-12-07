@@ -445,9 +445,6 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
   final l10n = context.appLocalizations;
   final isDesktop = system.isDesktop;
   final isAndroid = system.isAndroid;
-  final accessList = ref.watch(
-    accessControlStateProvider.select((state) => state.currentList),
-  );
   return [
     if (isDesktop) const _BusinessTakeoverSection(),
     if (isAndroid)
@@ -466,14 +463,6 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
               }
             },
           ),
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.appsList),
-            title: l10n.businessToolsPerAppProxy,
-            value: accessList.isEmpty
-                ? null
-                : l10n.businessToolsApplicationCount(accessList.length),
-            onTap: () => BaseNavigator.push(context, const AccessView()),
-          ),
         ],
       ),
     TjSection(
@@ -481,8 +470,8 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
       first: !isDesktop && !isAndroid,
       children: [
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.sparkle),
-          title: l10n.appProxyTitle,
+          leading: const GlyphIcon(AppGlyphs.appsList),
+          title: l10n.businessToolsPerAppProxy,
           subtitle: l10n.appProxyDesc,
           value: _appProxySummaryValue(l10n, ref),
           onTap: () => BaseNavigator.push(context, const AppProxyView()),

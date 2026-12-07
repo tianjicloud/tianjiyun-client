@@ -283,9 +283,6 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final accessList = ref.watch(
-      accessControlStateProvider.select((state) => state.currentList),
-    );
     final themeMode = ref.watch(
       themeSettingProvider.select((state) => state.themeMode),
     );
@@ -326,14 +323,6 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
             TjRow.nav(
               leading: const GlyphIcon(AppGlyphs.appsList),
               title: l10n.businessToolsPerAppProxy,
-              value: accessList.isNotEmpty
-                  ? l10n.businessToolsApplicationCount(accessList.length)
-                  : null,
-              onTap: () => openPage(const AccessView()),
-            ),
-            TjRow.nav(
-              leading: const GlyphIcon(AppGlyphs.sparkle),
-              title: l10n.appProxyTitle,
               subtitle: l10n.appProxyDesc,
               value: _appProxySummaryValue(l10n, ref),
               onTap: () => openPage(const AppProxyView()),
