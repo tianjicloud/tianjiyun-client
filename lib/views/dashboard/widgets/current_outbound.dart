@@ -880,7 +880,8 @@ class _MacOSBusinessHero extends StatelessWidget {
               size: 20,
             ).copyWith(color: context.colorScheme.onSurface),
           ),
-        if (info?.countryCode case final code? when code.isNotEmpty)
+        if ((info?.countryCode ?? line?.countryCode) case final code?
+            when code.isNotEmpty)
           RegionCodeBadge(code: code),
         if (info?.fromTianji == true)
           DashboardChip(label: strings.businessOrdinaryWebExit, large: false),

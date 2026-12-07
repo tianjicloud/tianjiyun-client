@@ -21,9 +21,12 @@ class TjPageHeader extends StatelessWidget {
     final canPop = navigator?.canPop() ?? false;
     final gutter = TjSpace.pageGutter(context);
     // Lines the title up with the title a page's own bar would draw.
-    final top = math.max(0.0, context.appBarInset - 51);
+    final macOS = MacOSStyle.of(context);
+    final top = macOS
+        ? MacOSMetrics.pageHeaderTopInset(context, fallback: 14) + 8
+        : math.max(0.0, context.appBarInset - 51);
     return MacOSWindowDragArea(
-      enabled: MacOSStyle.of(context),
+      enabled: macOS,
       child: Padding(
         padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
         child: ConstrainedBox(
