@@ -199,6 +199,7 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   Future<void> updateGroups() async {
+    final watch = Stopwatch()..start();
     final profileId = ref.read(currentProfileIdProvider);
     final profileUrl = ref.read(currentProfileProvider)?.url;
     try {
@@ -243,6 +244,10 @@ class ProxiesAction extends _$ProxiesAction {
           .read(groupsSourceProfileProvider.notifier)
           .set(profileId: profileId, url: profileUrl);
       ref.read(groupsProvider.notifier).value = groups;
+      commonPrint.log(
+        '[GROUPS] updateGroups done (${watch.elapsedMilliseconds}ms, '
+        'count=${groups.length})',
+      );
       unawaited(_probeActiveNodeDelayIfMissing(groups));
     } catch (e) {
       // The Core failure path already runs inside the retry task above; a
@@ -436,14 +441,21 @@ class ProxiesAction extends _$ProxiesAction {
     final testUrl = state.testUrl.takeFirstValid([
       ref.read(realTestUrlProvider(root.testUrl)),
     ]);
-    final existing = ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
+    final existing =
+        ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
     if (existing != null) return;
+    final watch = Stopwatch()..start();
     await _runDelayTests([
       (
         proxies: [Proxy(name: state.proxyName, type: '')],
         testUrl: testUrl,
       ),
     ]);
+    final result = ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
+    commonPrint.log(
+      '[DELAY] activeProbe target=${state.proxyName} '
+      'result=$result (${watch.elapsedMilliseconds}ms)',
+    );
   }
 
   Future<bool> changeDefaultLine(DefaultLineChoice choice) async {

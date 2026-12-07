@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -60,17 +61,24 @@ class OutboundIpProbe extends _$OutboundIpProbe
     String target,
     RouteState route,
   ) async {
+    final totalWatch = Stopwatch()..start();
     final proxyName = target == routedOutbound && !route.proxied
         ? directOutbound
         : target;
     final core = ref.read(coreHandlerProvider);
     final business =
         proxyName != directOutbound && ref.read(tianjiApiEnabledProvider);
+    commonPrint.log(
+      '[PROBE] outboundIp start target=$target proxy=$proxyName '
+      'business=$business proxied=${route.proxied} ver=${route.routeVersion}',
+    );
     OutboundIpResult? result;
     IpInfo? value;
+    var source = 'public';
     if (business &&
         (_tianjiCooldownUntil == null ||
             DateTime.now().isAfter(_tianjiCooldownUntil!))) {
+      final tianjiWatch = Stopwatch()..start();
       result = await lookupOutboundIp(
         core,
         proxyName,
@@ -79,9 +87,14 @@ class OutboundIpProbe extends _$OutboundIpProbe
       );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {
+        commonPrint.log(
+          '[PROBE] tianjiEgress miss (${tianjiWatch.elapsedMilliseconds}ms, '
+          'err=${result.error ?? 'parse'})',
+        );
         _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
         result = null;
       } else {
+        source = 'tianji';
         _tianjiCooldownUntil = null;
       }
     }
@@ -93,6 +106,13 @@ class OutboundIpProbe extends _$OutboundIpProbe
     value ??= parseOutboundIp(result);
     final exit = result.chains.firstOrNull;
     var timedOut = result.error == probeErrorTimeout;
+    commonPrint.log(
+      '[PROBE] outboundIp done (${totalWatch.elapsedMilliseconds}ms, '
+      'source=$source, ok=${value != null}, '
+      'country=${value?.countryCode ?? ''}, '
+      'err=${result.error ?? 'none'}, '
+      'chains=${result.chains.join('>')})',
+    );
     if (target == routedOutbound) {
       if (value != null) {
         _allowConnectRetry = false;

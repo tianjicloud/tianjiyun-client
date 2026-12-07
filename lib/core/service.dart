@@ -21,6 +21,7 @@ class CoreService extends CoreHandlerInterface {
   final DesktopCoreLifecycleController _lifecycle;
   final CoreRpcChannel _rpcClient;
   late final StreamSubscription<DesktopCoreFailure> _crashSubscription;
+  late final StreamSubscription<DesktopCoreState> _stateSubscription;
   Future<CoreLifecycleResult>? _closeOperation;
 
   factory CoreService() {
@@ -63,6 +64,19 @@ class CoreService extends CoreHandlerInterface {
     required CoreRpcChannel rpcClient,
   }) : _lifecycle = lifecycle,
        _rpcClient = rpcClient {
+    _stateSubscription = _lifecycle.states.listen((state) {
+      final summary = switch (state) {
+        DesktopCoreStarting(:final revision) => 'starting rev=$revision',
+        DesktopCoreRecovering(:final attempt) => 'recovering attempt=$attempt',
+        DesktopCoreRunning(:final session) =>
+          'running owner=${session.lease.owner.name} pid=${session.lease.pid}',
+        DesktopCoreStopping(:final revision) => 'stopping rev=$revision',
+        DesktopCoreFailed(:final failure) => 'failed code=${failure.code}',
+        DesktopCoreClosed() => 'closed',
+        DesktopCoreIdle() => 'idle',
+      };
+      commonPrint.log('[CORE] desktop lifecycle $summary');
+    });
     _crashSubscription = _lifecycle.crashEvents.listen((failure) {
       commonPrint.log(
         'Core session lost: $failure',
@@ -76,6 +90,11 @@ class CoreService extends CoreHandlerInterface {
       );
     });
   }
+
+  String? get processOwnerName => switch (_lifecycle.state) {
+    DesktopCoreRunning(:final session) => session.lease.owner.name,
+    _ => null,
+  };
 
   @override
   Stream<DesktopCoreRecoveryEvent> get recoveryEvents =>
@@ -100,6 +119,7 @@ class CoreService extends CoreHandlerInterface {
       return await _lifecycle.close();
     } finally {
       await _rpcClient.close();
+      await _stateSubscription.cancel();
       await _crashSubscription.cancel();
     }
   }

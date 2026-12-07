@@ -111,4 +111,37 @@ void main() {
     final decoded = gzip.decode(base64Decode(encoded));
     expect(utf8.decode(decoded), 'hello');
   });
+
+  test('renders runtime snapshot diagnostics and redacts IPs', () {
+    final text = buildLogBundle(
+      logs: const [],
+      appLogs: [
+        _log('[APP] [BOOT] initData done (120ms)', level: LogLevel.info),
+        _log('[APP] [SETUP] _setupConfig done (mode=profileBase)', level: LogLevel.info),
+        _log('[APP] [GROUPS] updateGroups done (15ms, count=4)', level: LogLevel.info),
+        _log('[APP] [PROBE] outboundIp done (320ms, ok=true)', level: LogLevel.info),
+      ],
+      header: const LogBundleHeader(
+        version: '0.9.77',
+        platform: 'windows',
+        architecture: 'x86_64',
+        osVersion: 'Windows 10.0.26200',
+        coreStatus: 'connected',
+        diagnostics: {
+          'Core owner': 'helper',
+          'TUN': 'enabled=true tunPerm=authorized',
+          'Leak check': '192.168.1.99',
+        },
+      ),
+    );
+    expect(text, contains('Runtime snapshot:'));
+    expect(text, contains('Core owner: helper'));
+    expect(text, contains('TUN: enabled=true tunPerm=authorized'));
+    expect(text, isNot(contains('192.168.1.99')));
+    expect(text, contains('Diagnostic timeline:'));
+    expect(text, contains('[BOOT] initData done'));
+    expect(text, contains('[SETUP] _setupConfig done'));
+    expect(text, contains('[GROUPS] updateGroups done'));
+    expect(text, contains('[PROBE] outboundIp done'));
+  });
 }

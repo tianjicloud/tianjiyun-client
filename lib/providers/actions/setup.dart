@@ -78,6 +78,8 @@ class SetupAction extends _$SetupAction {
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
 
+  Duration get lastPushDuration => _lastPushDuration;
+
   bool get _isRunning => _startTime != null && _startTime!.isBeforeNow;
 
   @override
@@ -206,10 +208,14 @@ class SetupAction extends _$SetupAction {
       return;
     }
     _startTime = await serviceStartTime();
+    final autoRun = ref.read(appSettingProvider).autoRun;
+    commonPrint.log(
+      '[SETUP] initStatus begin (serviceRunning=$_isRunning, autoRun=$autoRun)',
+    );
     if (_isRunning) {
       globalState.lastConfigMd5 = await preferences.getAppliedConfigMd5();
       await _run(true, initialize: true, resume: true);
-    } else if (ref.read(appSettingProvider).autoRun) {
+    } else if (autoRun) {
       await setRunning(true, initialize: true);
     } else {
       await globalState.safeRun(() => applyProfile(force: true));
@@ -336,15 +342,24 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<void> _setListening(bool running) async {
+    final watch = Stopwatch()..start();
     final vpnOptions = await ref.read(vpnOptionsProvider.future);
     try {
       await setCoreRunning(running);
     } catch (error) {
+      commonPrint.log(
+        '[SETUP] setCoreRunning($running) failed '
+        '(${watch.elapsedMilliseconds}ms): ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
       if (_isUnanswered(error)) {
         ref.read(runningVpnOptionsProvider.notifier).value = null;
       }
       rethrow;
     }
+    commonPrint.log(
+      '[SETUP] setCoreRunning($running) done (${watch.elapsedMilliseconds}ms)',
+    );
     ref.read(runningVpnOptionsProvider.notifier).value = running
         ? vpnOptions
         : null;
@@ -920,10 +935,15 @@ class SetupAction extends _$SetupAction {
       ref.read(profilesProvider.notifier).put(profile);
     }
     final buildKey = _profileBuildKey(profile);
-    commonPrint.log('setup ===> ${profile?.realLabel}');
     final patchConfig = ref.read(patchClashConfigProvider);
+    commonPrint.log(
+      '[SETUP] _setupConfig start (force=$force, profile=${profile?.realLabel}, '
+      'tun=${patchConfig.tun.enable}, '
+      'tunPerm=${ref.read(authorizedTunEnableProvider).name})',
+    );
     final shouldContinueSetup = await requestAdmin(patchConfig.tun.enable);
     if (!shouldContinueSetup) {
+      commonPrint.log('[SETUP] _setupConfig handoffToCoreRestart (tun auth)');
       return _SetupTaskResult.handoffToCoreRestart;
     }
     final pushWatch = Stopwatch()..start();
@@ -934,11 +954,13 @@ class SetupAction extends _$SetupAction {
     );
     final networkSetting = ref.read(networkSettingProvider);
     SetupState? setupState;
+    final buildWatch = Stopwatch()..start();
     final realProfile = await globalState.safeRun(() async {
       final state = await ref.read(setupStateProvider(profile?.id).future);
       setupState = state;
       return getProfile(setupState: state, patchConfig: realPatchConfig);
     }, title: 'build profile');
+    final buildMs = buildWatch.elapsedMilliseconds;
     if (!ref.mounted) return _SetupTaskResult.failed;
     if (_profileBuildKey(ref.read(currentProfileProvider)) != buildKey) {
       return rebuildLatest();
@@ -987,6 +1009,7 @@ class SetupAction extends _$SetupAction {
     var setupFailed = false;
     await globalState.loadingRun(
       () async {
+        late int corePushMs;
         try {
           if (setupParams.base == null) {
             final configFilePath = await appPath.configFilePath;
@@ -1005,6 +1028,7 @@ class SetupAction extends _$SetupAction {
               );
             }
           }
+          final corePushWatch = Stopwatch()..start();
           try {
             await _core.setupConfig(
               params: setupParams,
@@ -1018,6 +1042,7 @@ class SetupAction extends _$SetupAction {
             await globalState.safeRun(() => onUpdated?.call());
             throw MessageException(error.message);
           }
+          corePushMs = corePushWatch.elapsedMilliseconds;
         } catch (e, s) {
           setupFailed = true;
           if (preloadInvoke != null) {
@@ -1032,7 +1057,14 @@ class SetupAction extends _$SetupAction {
         if (system.isAndroid) {
           await preferences.saveAppliedConfigMd5(yamlMd5);
         }
+        final onUpdatedWatch = Stopwatch()..start();
         await onUpdated?.call();
+        commonPrint.log(
+          '[SETUP] _setupConfig done (mode=${setupParams.base != null ? 'profileBase' : 'fullYaml'}, '
+          'build=${buildMs}ms, corePush=${corePushMs}ms, '
+          'onUpdated=${onUpdatedWatch.elapsedMilliseconds}ms, '
+          'total=${pushWatch.elapsedMilliseconds}ms)',
+        );
       },
       silence: true,
       tag: !silence ? LoadingTag.proxies : null,

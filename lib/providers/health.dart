@@ -6,19 +6,27 @@ import 'dart:isolate';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/health/health_models.dart';
 import 'package:fl_clash/core/health/health_reporter.dart';
 import 'package:fl_clash/core/health/log_bundle.dart';
 import 'package:fl_clash/core/health/log_uploader.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
+import 'package:fl_clash/core/service.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/auto_switch.dart';
+import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/core_startup_error.dart';
+import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/remote_config.dart';
+import 'package:fl_clash/providers/residential.dart';
+import 'package:fl_clash/providers/route_state.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -351,6 +359,95 @@ class HealthService extends Notifier<HealthServiceState> {
     return null;
   }
 
+  Map<String, String> _runtimeDiagnostics() {
+    final snapshot = <String, String>{};
+    void capture(String key, String Function() read) {
+      try {
+        final value = read();
+        if (value.isNotEmpty) {
+          snapshot[key] = value;
+        }
+      } catch (_) {}
+    }
+
+    capture('Running', () => '${ref.read(isStartProvider)}');
+    capture('Initialized', () => '${ref.read(initProvider)}');
+    capture('Safe mode', () => '${ref.read(safeModeProvider)}');
+    capture('Core owner', () {
+      if (system.isDesktop) {
+        return coreService?.processOwnerName ?? 'none';
+      }
+      return system.isAndroid ? 'android-service' : 'embedded';
+    });
+    capture('Mode', () => ref.read(patchClashConfigProvider).mode.name);
+    capture(
+      'TUN',
+      () =>
+          'enabled=${ref.read(patchClashConfigProvider).tun.enable} '
+          'tunPerm=${ref.read(authorizedTunEnableProvider).name} '
+          'stack=${ref.read(patchClashConfigProvider).tun.stack.name}',
+    );
+    capture(
+      'System proxy',
+      () => '${ref.read(networkSettingProvider).systemProxy}',
+    );
+    capture(
+      'App settings',
+      () =>
+          'autoRun=${ref.read(appSettingProvider).autoRun} '
+          'openLogs=${ref.read(appSettingProvider).openLogs}',
+    );
+    capture('Profiles', () {
+      final profiles = ref.read(profilesProvider);
+      final current = ref.read(currentProfileProvider);
+      return 'count=${profiles.length} '
+          'hasCurrent=${current != null} '
+          'selected=${current?.selectedMap.length ?? 0} '
+          'manual=${current?.overrides.manualSelections.length ?? 0}';
+    });
+    capture('Groups', () {
+      final groups = ref.read(groupsProvider);
+      final source = ref.read(groupsSourceProfileProvider);
+      final current = ref.read(currentProfileProvider);
+      final sourceMatch = source.matches(current?.id, current?.url);
+      final counts = globalState.lastConfigCounts;
+      return 'count=${groups.length} '
+          'sourceMatch=$sourceMatch '
+          'configProxies=${counts?.proxies ?? -1} '
+          'configGroups=${counts?.groups ?? -1}';
+    });
+    capture('Delays', () {
+      final delayMap = ref.read(delayDataSourceProvider);
+      final total = delayMap.values.fold<int>(
+        0,
+        (sum, entries) => sum + entries.length,
+      );
+      final pending = ref.read(pendingDelayTestsProvider).length;
+      return 'cached=$total pending=$pending';
+    });
+    capture('Route', () {
+      final route = ref.read(routeTrackerProvider);
+      return 'synced=${route.synced} live=${route.live} '
+          'proxied=${route.proxied} epoch=${route.coreEpoch} '
+          'ver=${route.routeVersion} host=${route.hostEpoch}';
+    });
+    capture('Exit IP probe', () {
+      final entry = ref.read(outboundIpProbeProvider).entryOf(routedOutbound);
+      final chains = entry.stamp?.chains.join('>') ?? '';
+      return 'phase=${entry.phase.name} '
+          'hasValue=${entry.value != null} '
+          'country=${entry.value?.countryCode ?? ''} '
+          'chains=$chains';
+    });
+    capture('Selection verdict', () => ref.read(selectionCheckProvider).name);
+    capture(
+      'Last setup push',
+      () =>
+          '${ref.read(setupActionProvider.notifier).lastPushDuration.inMilliseconds}ms',
+    );
+    return snapshot;
+  }
+
   Future<LogBundleHeader> _logHeader() async {
     return LogBundleHeader(
       version: _appVersion(),
@@ -360,6 +457,7 @@ class HealthService extends Notifier<HealthServiceState> {
       lineName: _currentLineName(),
       coreStatus: ref.read(coreStatusProvider).name,
       lastError: ref.read(coreStartupErrorProvider),
+      diagnostics: _runtimeDiagnostics(),
     );
   }
 
@@ -387,8 +485,11 @@ class HealthService extends Notifier<HealthServiceState> {
       );
     } else {
       final logs = ref.read(logsProvider).list;
+      final appLogs = commonPrint.diagnosticLogs;
       content = await Isolate.run(
-        () => gzipBase64(buildLogBundle(logs: logs, header: header)),
+        () => gzipBase64(
+          buildLogBundle(logs: logs, appLogs: appLogs, header: header),
+        ),
       );
     }
     final request = LogUploadRequest(

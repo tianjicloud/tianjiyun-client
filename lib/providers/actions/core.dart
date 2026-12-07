@@ -11,6 +11,7 @@ class CoreAction extends _$CoreAction {
   void build() {}
 
   Future<void> initCore() async {
+    final watch = Stopwatch()..start();
     final isInit = await _core.isInit;
 
     final version = ref.read(versionProvider);
@@ -20,19 +21,37 @@ class CoreAction extends _$CoreAction {
       await ref.read(proxiesActionProvider.notifier).updateGroups();
       await ref.read(providersProvider.notifier).syncProviders();
     }
+    commonPrint.log(
+      '[CORE] initCore done (${watch.elapsedMilliseconds}ms, isInit=$isInit)',
+    );
   }
 
   Future<void> startCore() async {
+    final watch = Stopwatch()..start();
+    commonPrint.log('[CORE] startCore begin');
     ref.read(coreStartupErrorProvider.notifier).clear();
     ref.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
     healthTelemetry.connectAttempt();
     try {
       final result = await startLifecycle();
+      commonPrint.log(
+        '[CORE] startLifecycle done (${watch.elapsedMilliseconds}ms, '
+        'outcome=${result.outcome.name})',
+      );
       final applied = await _applyLifecycleResult(result);
       if (applied) {
         healthTelemetry.connectSuccess();
       }
+      commonPrint.log(
+        '[CORE] startCore ready (${watch.elapsedMilliseconds}ms, '
+        'applied=$applied)',
+      );
     } catch (error, stackTrace) {
+      commonPrint.log(
+        '[CORE] startCore failed (${watch.elapsedMilliseconds}ms): '
+        '${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
       healthTelemetry.connectFailure(classifyConnectFailure(error));
       healthTelemetry.crashReport(
         error: error.toString(),
@@ -120,6 +139,8 @@ class CoreAction extends _$CoreAction {
   }
 
   Future<bool> _runRestartWorker() async {
+    final watch = Stopwatch()..start();
+    commonPrint.log('[CORE] restartCore begin');
     ref.read(coreStartupErrorProvider.notifier).clear();
     healthTelemetry.connectAttempt();
     final setup = ref.read(setupActionProvider.notifier);
@@ -129,6 +150,9 @@ class CoreAction extends _$CoreAction {
       authorizedNow = await setup._authorizeTunBeforeRestart();
       final result = await restartLifecycle();
       if (!await _applyLifecycleResult(result, statusFirst: true)) {
+        commonPrint.log(
+          '[CORE] restartCore superseded (${watch.elapsedMilliseconds}ms)',
+        );
         return false;
       }
       healthTelemetry.connectSuccess();
@@ -148,8 +172,17 @@ class CoreAction extends _$CoreAction {
         }
         appliedRevision = revision;
       }
+      commonPrint.log(
+        '[CORE] restartCore done (${watch.elapsedMilliseconds}ms, '
+        'applied=$applied)',
+      );
       return applied;
     } catch (error, stackTrace) {
+      commonPrint.log(
+        '[CORE] restartCore failed (${watch.elapsedMilliseconds}ms): '
+        '${compactError(error)}',
+        logLevel: LogLevel.error,
+      );
       if (authorizedNow) {
         setup._forgetTunAuthorization();
       }

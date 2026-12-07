@@ -219,6 +219,8 @@ class RouteTracker extends _$RouteTracker {
   void resync() => _subscribe();
 
   void applySnapshot(RouteSnapshot snapshot) {
+    final firstSync = !state.synced;
+    final runningChanged = state.proxied != snapshot.running;
     state = state.copyWith(
       coreEpoch: snapshot.coreEpoch,
       routeVersion: snapshot.routeVersion,
@@ -227,6 +229,13 @@ class RouteTracker extends _$RouteTracker {
       synced: true,
       live: true,
     );
+    if (firstSync || runningChanged) {
+      commonPrint.log(
+        '[ROUTE] snapshot epoch=${snapshot.coreEpoch} '
+        'ver=${snapshot.routeVersion} running=${snapshot.running} '
+        'firstSync=$firstSync',
+      );
+    }
   }
 
   void bumpHostEpoch() {
@@ -270,12 +279,13 @@ class RouteTracker extends _$RouteTracker {
     _syncing = true;
     _resubscribe = false;
     final generation = ++_generation;
+    final watch = Stopwatch()..start();
     RouteSnapshot? snapshot;
     try {
       snapshot = await ref.read(coreHandlerProvider).watchRoute(true);
     } catch (error) {
       commonPrint.log(
-        'watchRoute failed: $error',
+        '[ROUTE] watchRoute failed (${watch.elapsedMilliseconds}ms): $error',
         logLevel: coreFailureLogLevel(error),
       );
     } finally {

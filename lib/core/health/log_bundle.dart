@@ -23,7 +23,8 @@ const _eventMarkers = [
   'changeproxy',
   'switch',
   'line',
-  'delay test',
+  'delay',
+  'latency',
   'subscription',
   'profile',
   'update',
@@ -32,6 +33,24 @@ const _eventMarkers = [
   'verdict',
   'egress',
   'route',
+  'setup',
+  'helper',
+  'probe',
+  'group',
+  'core',
+  'network',
+  'dns',
+  'proxy',
+  'config',
+  'status',
+  'watchdog',
+  'restart',
+  'error',
+  'fail',
+  'timeout',
+  'health',
+  'traffic',
+  'remote',
 ];
 
 final _connectionMarker = RegExp(r'-->|\bmatch\b', caseSensitive: false);
@@ -47,6 +66,7 @@ class LogBundleHeader {
     this.lineName,
     this.coreStatus,
     this.lastError,
+    this.diagnostics = const {},
   });
 
   final String version;
@@ -56,6 +76,7 @@ class LogBundleHeader {
   final String? lineName;
   final String? coreStatus;
   final String? lastError;
+  final Map<String, String> diagnostics;
 
   String render() => redactLogLine(
     [
@@ -67,6 +88,12 @@ class LogBundleHeader {
       if (coreStatus != null && coreStatus!.isNotEmpty)
         'Core status: $coreStatus',
       if (lastError != null && lastError!.isNotEmpty) 'Last error: $lastError',
+      if (diagnostics.isNotEmpty) ...[
+        '',
+        'Runtime snapshot:',
+        for (final entry in diagnostics.entries)
+          if (entry.value.isNotEmpty) '${entry.key}: ${entry.value}',
+      ],
     ].join('\n'),
   );
 }
@@ -104,24 +131,44 @@ List<String> filterLogLines(Iterable<Log> logs) {
 String buildLogBundle({
   required Iterable<Log> logs,
   required LogBundleHeader header,
+  Iterable<Log> appLogs = const [],
   int maxBytes = maxLogBundleBytes,
 }) {
   final headerText = header.render();
-  final lines = filterLogLines(logs).map(redactLogLine).toList();
+  final timelineLines = filterLogLines(appLogs).map(redactLogLine).toList();
+  final coreLines = filterLogLines(logs).map(redactLogLine).toList();
   final buffer = StringBuffer(headerText);
-  if (lines.isNotEmpty) {
-    buffer.write('\n\nApplication log tail:\n');
+  var used = utf8.encode(headerText).length;
+
+  void writeSection(String title, List<String> lines, int budgetBytes) {
+    if (lines.isEmpty || budgetBytes <= 0) return;
+    final heading = '\n\n$title:\n';
+    final headingBytes = utf8.encode(heading).length;
+    if (headingBytes >= budgetBytes) return;
+    final kept = <String>[];
+    var sectionUsed = headingBytes;
+    for (final line in lines.reversed) {
+      final size = utf8.encode('$line\n').length;
+      if (sectionUsed + size > budgetBytes) break;
+      kept.add(line);
+      sectionUsed += size;
+    }
+    if (kept.isEmpty) return;
+    buffer.write(heading);
+    buffer.write(kept.reversed.join('\n'));
+    used += sectionUsed;
   }
-  final headBytes = utf8.encode(buffer.toString()).length;
-  final kept = <String>[];
-  var used = headBytes;
-  for (final line in lines.reversed) {
-    final size = utf8.encode('$line\n').length;
-    if (used + size > maxBytes) break;
-    kept.add(line);
-    used += size;
+
+  final remaining = maxBytes - used;
+  if (timelineLines.isNotEmpty && coreLines.isNotEmpty) {
+    final timelineBudget = remaining ~/ 2;
+    writeSection('Diagnostic timeline', timelineLines, timelineBudget);
+    writeSection('Application log tail', coreLines, maxBytes - used);
+  } else if (timelineLines.isNotEmpty) {
+    writeSection('Diagnostic timeline', timelineLines, remaining);
+  } else {
+    writeSection('Application log tail', coreLines, remaining);
   }
-  buffer.write(kept.reversed.join('\n'));
   return buffer.toString();
 }
 

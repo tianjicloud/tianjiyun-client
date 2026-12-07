@@ -96,8 +96,11 @@ class Bootstrap {
     int version,
     DynamicColorSeeds dynamicColor,
   ) async {
+    final watch = Stopwatch()..start();
+    commonPrint.log('[BOOT] initData start');
     await _claimDataDirectory();
     if (system.isDesktop) {
+      commonPrint.log('[BOOT] preloading desktop core');
       unawaited(
         coreService?.start().then<void>((_) {}, onError: (Object _) {}),
       );
@@ -170,6 +173,13 @@ class Bootstrap {
     if (system.isAndroid) {
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
+    commonPrint.log(
+      '[BOOT] initData done (${watch.elapsedMilliseconds}ms, '
+      'profiles=${profiles.length}, '
+      'hasCurrent=${config.currentProfileId != null}, '
+      'autoRun=${config.appSettingProps.autoRun}, '
+      'tun=${config.patchClashConfig.tun.enable})',
+    );
     return container;
   }
 
@@ -179,11 +189,14 @@ class Bootstrap {
     }
     await _initApp();
     globalState.isAttach = true;
+    commonPrint.flushPendingLogs();
   }
 
   ProviderContainer get _container => globalState.container;
 
   Future<void> _initApp() async {
+    final totalWatch = Stopwatch()..start();
+    commonPrint.log('[BOOT] initApp start');
     final health = _container.read(healthServiceProvider.notifier);
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
     unawaited(clearUpdateDownloads());
@@ -203,11 +216,22 @@ class Bootstrap {
       await health.recordBootFailure(_bootDecision.toString());
     }
     await coreStart;
+    commonPrint.log(
+      '[BOOT] coreStart awaited (${totalWatch.elapsedMilliseconds}ms)',
+    );
     if (!_bootDecision.isDegraded) {
+      final statusWatch = Stopwatch()..start();
       await _container.read(setupActionProvider.notifier).initStatus();
+      commonPrint.log(
+        '[BOOT] initStatus done (${statusWatch.elapsedMilliseconds}ms)',
+      );
     }
     _container.read(initProvider.notifier).value = true;
     await bootGuard.markRunning();
+    commonPrint.log(
+      '[BOOT] initApp ready (${totalWatch.elapsedMilliseconds}ms, '
+      'degraded=${_bootDecision.isDegraded})',
+    );
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());
     Timer(const Duration(seconds: 15), () {
       unawaited(
