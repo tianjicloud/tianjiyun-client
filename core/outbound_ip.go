@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"net/netip"
 	"strings"
 	"sync"
@@ -45,8 +46,27 @@ type OutboundIpResult struct {
 func handleOutboundIp(params *OutboundIpParams) *OutboundIpResult {
 	epoch, version := routeStamp()
 	hits := &hitRecorder{}
+	var diagMu sync.Mutex
+	var lastDiag string
+	recordDiag := func(note string) {
+		if note == "" {
+			return
+		}
+		diagMu.Lock()
+		lastDiag = note
+		diagMu.Unlock()
+	}
 	failure := func(kind string) *OutboundIpResult {
-		return &OutboundIpResult{Error: kind, CoreEpoch: epoch, RouteVersion: version, Hits: hits.list()}
+		diagMu.Lock()
+		detail := lastDiag
+		diagMu.Unlock()
+		return &OutboundIpResult{
+			Error:        kind,
+			Body:         detail,
+			CoreEpoch:    epoch,
+			RouteVersion: version,
+			Hits:         hits.list(),
+		}
 	}
 	if len(params.Urls) == 0 {
 		return failure(probeErrorFailed)
@@ -68,7 +88,7 @@ func handleOutboundIp(params *OutboundIpParams) *OutboundIpResult {
 		next++
 		inFlight++
 		go func() {
-			answers <- probeOutboundIpSource(ctx, url, params.ProxyName, timeout, hits)
+			answers <- probeOutboundIpSource(ctx, url, params.ProxyName, timeout, hits, recordDiag)
 		}()
 	}
 
@@ -118,7 +138,7 @@ func claimOutboundIp(epoch uint64, cancel context.CancelFunc) func() {
 	}
 }
 
-func probeOutboundIpSource(ctx context.Context, url string, proxyName string, timeout time.Duration, hits *hitRecorder) *OutboundIpResult {
+func probeOutboundIpSource(ctx context.Context, url string, proxyName string, timeout time.Duration, hits *hitRecorder, recordDiag func(string)) *OutboundIpResult {
 	result := runProbe(ctx, probeRequest{
 		method:    http.MethodGet,
 		url:       url,
@@ -128,7 +148,19 @@ func probeOutboundIpSource(ctx context.Context, url string, proxyName string, ti
 		maxBody:   outboundIpMaxBody,
 		recorder:  hits,
 	})
-	if result == nil || result.Error != "" || result.StatusCode != http.StatusOK || !mentionsIp(result.Body) {
+	if result == nil {
+		recordDiag(fmt.Sprintf("%s: no-slot", url))
+		return nil
+	}
+	if result.Error != "" || result.StatusCode != http.StatusOK || !mentionsIp(result.Body) {
+		recordDiag(fmt.Sprintf(
+			"%s: status=%d err=%s msg=%s chains=%s",
+			url,
+			result.StatusCode,
+			result.Error,
+			result.Message,
+			strings.Join(result.Chains, ">"),
+		))
 		return nil
 	}
 	return &OutboundIpResult{

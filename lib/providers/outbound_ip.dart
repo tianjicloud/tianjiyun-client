@@ -1,4 +1,4 @@
-import 'package:fl_clash/common/print.dart';
+import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -87,9 +87,14 @@ class OutboundIpProbe extends _$OutboundIpProbe
       );
       value = parseTianjiEgress(result.body);
       if (value == null || result.error != null) {
+        final tianjiHits = result.hits
+            .map((hit) => '${hit.host}->${hit.exit}')
+            .join(',');
         commonPrint.log(
           '[PROBE] tianjiEgress miss (${tianjiWatch.elapsedMilliseconds}ms, '
-          'err=${result.error ?? 'parse'})',
+          'err=${result.error ?? 'parse'}, '
+          'hits=$tianjiHits, '
+          'detail=${result.error != null ? result.body : ''})',
         );
         _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
         result = null;
@@ -104,15 +109,46 @@ class OutboundIpProbe extends _$OutboundIpProbe
       timeout: const Duration(milliseconds: 3500),
     );
     value ??= parseOutboundIp(result);
-    final exit = result.chains.firstOrNull;
     var timedOut = result.error == probeErrorTimeout;
+    final hitSummary = result.hits
+        .map((hit) => '${hit.host}->${hit.exit}')
+        .join(',');
+    final failureDetail = result.error != null ? result.body : '';
     commonPrint.log(
       '[PROBE] outboundIp done (${totalWatch.elapsedMilliseconds}ms, '
       'source=$source, ok=${value != null}, '
       'country=${value?.countryCode ?? ''}, '
       'err=${result.error ?? 'none'}, '
-      'chains=${result.chains.join('>')})',
+      'chains=${result.chains.join('>')}, '
+      'hits=$hitSummary'
+      '${failureDetail.isNotEmpty ? ', detail=$failureDetail' : ''})',
     );
+    if (value == null && target == routedOutbound && route.proxied) {
+      final fallbackNode = _activeProxyName();
+      if (fallbackNode != null) {
+        final fallbackWatch = Stopwatch()..start();
+        final fallbackResult = await lookupOutboundIp(
+          core,
+          fallbackNode,
+          timeout: const Duration(milliseconds: 2500),
+        );
+        final fallbackValue = parseOutboundIp(fallbackResult);
+        commonPrint.log(
+          '[PROBE] outboundIp fallbackNode=$fallbackNode '
+          '(${fallbackWatch.elapsedMilliseconds}ms, '
+          'ok=${fallbackValue != null}, '
+          'country=${fallbackValue?.countryCode ?? ''}, '
+          'err=${fallbackResult.error ?? 'none'}'
+          '${fallbackResult.error != null && fallbackResult.body.isNotEmpty ? ', detail=${fallbackResult.body}' : ''})',
+        );
+        if (fallbackValue != null) {
+          result = fallbackResult;
+          value = fallbackValue;
+          timedOut = false;
+        }
+      }
+    }
+    final resolvedExit = result.chains.firstOrNull;
     if (target == routedOutbound) {
       if (value != null) {
         _allowConnectRetry = false;
@@ -133,13 +169,38 @@ class OutboundIpProbe extends _$OutboundIpProbe
         timedOut: timedOut,
       ),
       // A node leaves through the same address whatever it is asked for.
-      if (value != null && exit != null && exit != target)
-        exit: ProbeAnswer(
+      if (value != null && resolvedExit != null && resolvedExit != target)
+        resolvedExit: ProbeAnswer(
           value: value,
           coreEpoch: result.coreEpoch,
           routeVersion: result.routeVersion,
           hits: result.nodeHits,
         ),
     };
+  }
+
+  String? _activeProxyName() {
+    final groups = ref.read(groupsProvider);
+    if (groups.isEmpty) return null;
+    final selectedMap = ref.read(currentProfileProvider)?.selectedMap ?? const {};
+    final root = groups
+        .where(
+          (group) =>
+              group.type == GroupType.Selector &&
+              group.name != GroupName.GLOBAL.name,
+        )
+        .firstOrNull;
+    if (root == null) return null;
+    final selected = root.getCurrentSelectedName(selectedMap[root.name] ?? '');
+    if (selected.isEmpty) return null;
+    final resolved = computeRealSelectedProxyState(
+      selected,
+      groups: groups,
+      selectedMap: selectedMap,
+    );
+    if (resolved.proxyName.isEmpty || resolved.proxyName == directOutbound) {
+      return null;
+    }
+    return resolved.proxyName;
   }
 }

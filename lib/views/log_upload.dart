@@ -17,7 +17,7 @@ Future<void> showLogUploadSheet({
   String? requestId,
 }) {
   return dialogs.showCommonDialog<void>(
-    context: context,
+    context: rootNavigatorKey.currentContext ?? context,
     child: _LogUploadDialog(ref: ref, kind: kind, requestId: requestId),
   );
 }
