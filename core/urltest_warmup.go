@@ -9,6 +9,7 @@ import (
 
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
 	"github.com/metacubex/mihomo/common/utils"
+	"github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/tunnel"
 )
 
@@ -26,9 +27,13 @@ func warmActiveURLTestGroups() {
 	if !isRunning.Load() {
 		return
 	}
-	for name, proxy := range tunnel.AllProxies() {
-		if ut, ok := adapterAs[*outboundgroup.URLTest](proxy); ok {
-			warmURLTest(name, ut)
+	proxies := tunnel.AllProxies()
+	visited := make(map[string]struct{})
+	for name, proxy := range proxies {
+		if sel, ok := adapterAs[*outboundgroup.Selector](proxy); ok {
+			walkActiveURLTests(sel.Now(), proxies, visited)
+		} else if _, ok := adapterAs[*outboundgroup.URLTest](proxy); ok && len(proxies) == 1 {
+			walkActiveURLTests(name, proxies, visited)
 		}
 	}
 }
@@ -37,8 +42,29 @@ func warmURLTestGroup(name string) {
 	if !isRunning.Load() || name == "" {
 		return
 	}
-	if ut, ok := adapterAs[*outboundgroup.URLTest](tunnel.AllProxies()[name]); ok {
+	proxies := tunnel.AllProxies()
+	walkActiveURLTests(name, proxies, make(map[string]struct{}))
+}
+
+func walkActiveURLTests(name string, proxies map[string]constant.Proxy, visited map[string]struct{}) {
+	if name == "" {
+		return
+	}
+	if _, seen := visited[name]; seen {
+		return
+	}
+	visited[name] = struct{}{}
+	proxy := proxies[name]
+	if proxy == nil {
+		return
+	}
+	if ut, ok := adapterAs[*outboundgroup.URLTest](proxy); ok {
 		warmURLTest(name, ut)
+		walkActiveURLTests(ut.Now(), proxies, visited)
+		return
+	}
+	if sel, ok := adapterAs[*outboundgroup.Selector](proxy); ok {
+		walkActiveURLTests(sel.Now(), proxies, visited)
 	}
 }
 
