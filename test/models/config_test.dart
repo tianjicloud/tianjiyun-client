@@ -433,7 +433,7 @@ void main() {
     test('default values', () {
       const props = VpnProps();
       expect(props.enable, true);
-      expect(props.systemProxy, true);
+      expect(props.systemProxy, false);
       expect(props.ipv6, false);
       expect(props.allowBypass, true);
       expect(props.dnsHijacking, false);
@@ -452,13 +452,13 @@ void main() {
       );
       const props = VpnProps(
         enable: false,
-        systemProxy: false,
+        systemProxy: true,
         ipv6: true,
         accessControlProps: accessControl,
       );
       final restored = roundTrip(() => props.toJson(), VpnProps.fromJson);
       expect(restored.enable, false);
-      expect(restored.systemProxy, false);
+      expect(restored.systemProxy, true);
       expect(restored.ipv6, true);
     });
   });
