@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
@@ -76,23 +75,11 @@ class QuickLines extends ConsumerWidget {
         _QuickLineCard(
           line: line,
           connected: connected,
-          onTap: line.residential
-              ? () {
-                  ref
-                      .read(proxiesActionProvider.notifier)
-                      .updateCurrentGroupName(tianjiResidentialRootName);
-                  ref
-                      .read(currentPageLabelProvider.notifier)
-                      .toPage(PageLabel.proxies);
-                }
-              : () => unawaited(
-                  ref
-                      .read(proxiesActionProvider.notifier)
-                      .changeProxy(
-                        groupName: line.groupName,
-                        proxyName: line.name,
-                      ),
-                ),
+          onTap: () => unawaited(
+            ref
+                .read(proxiesActionProvider.notifier)
+                .changeProxy(groupName: line.groupName, proxyName: line.name),
+          ),
         ),
     ];
     return Column(

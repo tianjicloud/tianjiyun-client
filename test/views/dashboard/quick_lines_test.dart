@@ -23,6 +23,19 @@ const _names = [
   '🇺🇸 美国 · 洛杉矶',
 ];
 
+class _RecordingProxiesAction extends ProxiesAction {
+  final List<(String, String)> changes = [];
+
+  @override
+  Future<bool> changeProxy({
+    required String groupName,
+    required String proxyName,
+  }) async {
+    changes.add((groupName, proxyName));
+    return true;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -87,10 +100,12 @@ void main() {
       tester,
     ) async {
       late List<DashboardLine> lines;
+      final proxiesAction = _RecordingProxiesAction();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             tianjiApiEnabledProvider.overrideWithValue(false),
+            proxiesActionProvider.overrideWith(() => proxiesAction),
             currentGroupsStateProvider.overrideWithValue(
               const GroupsState(
                 value: [
@@ -153,7 +168,10 @@ void main() {
       final scope = ProviderScope.containerOf(
         tester.element(find.byType(QuickLines)),
       );
-      expect(scope.read(currentPageLabelProvider), PageLabel.proxies);
+      expect(scope.read(currentPageLabelProvider), PageLabel.dashboard);
+      expect(proxiesAction.changes, [
+        (lines.first.groupName, lines.first.name),
+      ]);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));

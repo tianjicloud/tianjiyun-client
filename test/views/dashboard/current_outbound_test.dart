@@ -434,8 +434,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text(_ip), findsOneWidget);
-    expect(find.text('Tokyo'), findsOneWidget);
+    expect(find.text(_ip), findsNothing);
+    expect(find.text('Tokyo'), findsWidgets);
     final dimmed = tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
     expect(dimmed.opacity, lessThan(1.0));
     expect(find.textContaining('Confirming'), findsNothing);
@@ -969,7 +969,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.text(_ip), findsOneWidget);
+    expect(find.text(_ip), findsNothing);
     expect(find.text('GB'), findsOneWidget);
     expect(find.text('Example Broadband'), findsNothing);
     expect(find.byType(SkeletonText), findsNothing);
@@ -1259,7 +1259,7 @@ void main() {
           .whereType<OrbitPainter>()
           .single;
       expect(painter().color, BusinessPalette.connected);
-      expect(tester.widget<Text>(find.text(_ip)).maxLines, 1);
+      expect(find.text(_ip), findsNothing);
       final action =
           container.read(setupActionProvider.notifier) as _RecordingSetupAction;
       await tester.tap(find.byTooltip('Connected · Click to disconnect'));
@@ -1330,34 +1330,16 @@ void main() {
       final strings = tester
           .element(find.byType(CurrentOutboundCard))
           .appLocalizations;
-      expect(find.text(_ip), findsOneWidget);
+      expect(find.text(_ip), findsNothing);
       expect(find.text(strings.delay), findsOneWidget);
       expect(find.text(strings.download), findsOneWidget);
       expect(find.text(strings.upload), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('mobile business respects the hidden IP setting', (
+    testWidgets('mobile business hides outbound IP even when connected', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(390, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      container = containerWith();
-      container.read(runTimeProvider.notifier).value = 1;
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(hideIp: true));
-      await pumpCard(tester, business: true);
-
-      expect(find.text(_ip), findsNothing);
-      expect(find.text('*****'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('mobile business IP opens quality details', (tester) async {
       tester.view.physicalSize = const Size(390, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -1366,12 +1348,10 @@ void main() {
       container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
       await pumpCard(tester, business: true);
 
-      await tester.tap(find.text(_ip));
-      await tester.pumpAndSettle();
-      expect(find.text('Residential'), findsWidgets);
-      Navigator.of(tester.element(find.text('Residential').last)).pop();
-      await tester.pumpAndSettle();
+      expect(find.text(_ip), findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a suspended tunnel swaps in the Wi-Fi off glyph and says so', (

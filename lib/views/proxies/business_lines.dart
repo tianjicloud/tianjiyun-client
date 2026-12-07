@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -85,9 +84,16 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     _toggleSearch();
   }
 
-  void _selectGroup(String name) {
+  void _selectGroup(String name, {bool userInitiated = true}) {
     _pendingGroup = null;
     ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
+    if (!userInitiated) return;
+    final group = ref.read(groupsProvider).getGroup(name);
+    if (group != null && group.type.isComputedSelected) {
+      unawaited(
+        ref.read(proxiesActionProvider.notifier).activateGroupInParent(name),
+      );
+    }
   }
 
   void _synchronizeGroup(String name) {
@@ -99,7 +105,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
       final groups = ref.read(visibleGroupsStateProvider).value;
       if (!groups.any((group) => group.name == name)) return;
       if (ref.read(proxiesTabStateProvider).currentGroupName == name) return;
-      _selectGroup(name);
+      _selectGroup(name, userInitiated: false);
     });
   }
 
@@ -265,12 +271,6 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           child: CustomScrollView(
             key: ValueKey('business-lines:${selected.name}'),
             slivers: [
-              if (residential)
-                SliverToBoxAdapter(
-                  child: _ResidentialSection(
-                    defaultExit: proxies.firstOrNull?.name,
-                  ),
-                ),
               SliverToBoxAdapter(
                 child: TjSectionHeader(
                   title: _cleanGroupName(selected.name),
@@ -730,49 +730,6 @@ class _NoticeBarState extends ConsumerState<_NoticeBar> {
   }
 }
 
-class _ResidentialSection extends ConsumerWidget {
-  const _ResidentialSection({this.defaultExit});
-
-  final String? defaultExit;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final policy = ref.watch(residentialPolicyProvider);
-    final followExit = policy.configurationExit ?? defaultExit;
-    return TjSection(
-      first: true,
-      title: context.appLocalizations.businessResidentialModeTitle,
-      footer: context.appLocalizations.residentialExitSheetSubtitle,
-      children: [
-        TjRow.check(
-          title: context.appLocalizations.residentialFollowSelected,
-          selected: policy.active,
-          onTap: policy.active || followExit == null
-              ? null
-              : () => unawaited(
-                  ref
-                      .read(residentialActionProvider.notifier)
-                      .select(followExit),
-                ),
-        ),
-        TjRow.check(
-          title: context.appLocalizations.residentialSubscriptionPolicy,
-          selected: !policy.active,
-          onTap: policy.active
-              ? () => unawaited(
-                  ref.read(residentialActionProvider.notifier).clear(),
-                )
-              : null,
-        ),
-      ],
-    );
-  }
-}
-
-extension on ResidentialPolicy {
-  String? get configurationExit => selectedExit ?? configuredExit;
-}
-
 class _LineSliver extends ConsumerWidget {
   const _LineSliver({
     required this.group,
@@ -935,10 +892,11 @@ class _LineRow extends ConsumerWidget {
     final phase = ref.watch(
       delayTestPhaseProvider(proxyName: proxy.name, testUrl: group.testUrl),
     );
-    final policy = residential ? ref.watch(residentialPolicyProvider) : null;
-    final selected = policy != null
-        ? policy.active && policy.selectedExit == proxy.name
-        : ref.watch(selectedProxyNameProvider(group.name)) == proxy.name;
+    final selectedName = ref.watch(selectedProxyNameProvider(group.name));
+    final currentPick = group.type.isComputedSelected
+        ? (group.realNow.isNotEmpty ? group.realNow : selectedName)
+        : selectedName;
+    final selected = currentPick == proxy.name;
     final region = _regionOf(proxy.name, node?.countryCode);
     final multiplier =
         node?.multiplier ?? businessMultiplierFromName(proxy.name);
@@ -983,52 +941,13 @@ class _LineRow extends ConsumerWidget {
               ),
             )
           : null,
-      onTap: selected && residential
-          ? null
-          : () => _select(context, ref, policy),
-    );
-  }
-
-  void _select(BuildContext context, WidgetRef ref, ResidentialPolicy? policy) {
-    if (policy == null) {
-      selectGroupProxy(
+      onTap: () => selectGroupProxy(
         ref,
         groupName: group.name,
         groupType: group.type,
         proxyName: proxy.name,
-      );
-      return;
-    }
-    unawaited(_confirmResidential(context, ref, proxy));
-  }
-}
-
-Future<void> _confirmResidential(
-  BuildContext context,
-  WidgetRef ref,
-  Proxy proxy,
-) async {
-  final l10n = context.appLocalizations;
-  final name = _regionOf(proxy.name, null).name;
-  final confirmed = await showTjSheet<bool>(
-    context,
-    title: l10n.businessSwitchConfirmTitle(name),
-    child: Text(l10n.businessSwitchConfirmBody, style: TjText.body(context)),
-    secondary: Builder(
-      builder: (sheetContext) => TjButton.secondary(
-        label: l10n.cancel,
-        onPressed: () => Navigator.of(sheetContext).pop(false),
       ),
-    ),
-    primary: Builder(
-      builder: (sheetContext) => TjButton.primary(
-        label: l10n.switchProfileShort,
-        onPressed: () => Navigator.of(sheetContext).pop(true),
-      ),
-    ),
-  );
-  if (confirmed == true && context.mounted) {
-    unawaited(ref.read(residentialActionProvider.notifier).select(proxy.name));
+    );
   }
 }
 

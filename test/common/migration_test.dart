@@ -554,4 +554,11 @@ class _FakeMigrationStore implements MigrationStore {
     events.add('setUpgradeVersion');
     upgradeVersion = version;
   }
+
+  bool clearedLegacyResidentialPolicy = false;
+
+  @override
+  Future<void> clearLegacyResidentialPolicy() async {
+    clearedLegacyResidentialPolicy = true;
+  }
 }

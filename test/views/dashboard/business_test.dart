@@ -331,7 +331,9 @@ void main() {
   testWidgets('unknown subscription capability uses neutral loading copy', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(_policy(catalogReady: false), adaptive: true));
+    await tester.pumpWidget(
+      _app(_policy(catalogReady: false), adaptive: true, selections: const {}),
+    );
     expect(find.text('Loading available lines…'), findsOneWidget);
     expect(find.text('Loading residential lines…'), findsNothing);
   });
@@ -357,7 +359,6 @@ void main() {
       await tester.pumpWidget(
         _app(
           _policy(active: true, rootAvailable: false, choices: const []),
-          adaptive: true,
         ),
       );
       expect(find.textContaining('Proxy traffic is blocked'), findsOneWidget);

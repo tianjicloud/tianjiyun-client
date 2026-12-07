@@ -601,7 +601,7 @@ void main() {
       probe: _VerifiedIpProbe.new,
       title: '已连接',
       action: '断开连接',
-      subtitle: '203.0.113.42',
+      subtitle: '下载',
     ),
     (
       name: 'connected with failed probe',
@@ -657,7 +657,7 @@ void main() {
       expect(find.byType(BusinessExitWarningBanner), findsNothing);
       expect(find.text('URLTEST'), findsNothing);
       if (scenario.name == 'connected') {
-        expect(find.text('203.0.113.42'), findsOneWidget);
+        expect(find.text('203.0.113.42'), findsNothing);
         expect(find.text('下载'), findsOneWidget);
         expect(find.text('上传'), findsOneWidget);
         expect(find.text('本月流量'), findsNothing);
@@ -1105,10 +1105,7 @@ void main() {
           );
           await tester.pump();
 
-          expect(
-            find.byType(ResidentialExitCard),
-            residential && width / scale >= 640 ? findsOneWidget : findsNothing,
-          );
+          expect(find.byType(ResidentialExitCard), findsNothing);
           if (width == 1024 && scale == 1.25 && residential) {
             expect(
               tester.getSize(find.byType(BusinessLineCard)).width,
@@ -1117,7 +1114,6 @@ void main() {
                 epsilon: 1,
               ),
             );
-            expect(find.text('🇯🇵 东京家宽 · 01'), findsOneWidget);
           }
           if (width >= 1200 && scale == 1 && !captureOff) {
             await tester.scrollUntilVisible(

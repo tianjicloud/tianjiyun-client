@@ -74,8 +74,6 @@ bool isInternalLineGroup(Group group) {
     sceneAiDomainGroupName,
     sceneWatchDomainGroupName,
     tianjiResidentialLockedGroupName,
-    '⚡ 自动选择',
-    '自动选择',
   };
   return internalNames.contains(group.name) ||
       (group.type == GroupType.URLTest && group.all.length == 1);

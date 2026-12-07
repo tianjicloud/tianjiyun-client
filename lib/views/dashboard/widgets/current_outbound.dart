@@ -902,9 +902,10 @@ class _MacOSBusinessHero extends StatelessWidget {
         strings.businessExitTunDescription,
       null when connecting => statusText,
       null when running => [
-        if (info?.ip case final ip?)
+        if ((exitName ?? line?.displayName) case final label?
+            when label.isNotEmpty)
           Text(
-            ip,
+            label,
             style: BusinessText.heroIp(
               context,
               size: 20,
@@ -1317,8 +1318,8 @@ class _BusinessIp extends StatelessWidget {
       color: active ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
     );
     final slotHeight = (style.fontSize ?? size) * (style.height ?? 1.2);
-    final info = this.info;
-    if (info == null && (fallbackLabel?.isNotEmpty ?? false)) {
+    final label = fallbackLabel?.trim();
+    if (label != null && label.isNotEmpty) {
       return SizedBox(
         height: slotHeight,
         child: Align(
@@ -1326,80 +1327,18 @@ class _BusinessIp extends StatelessWidget {
               ? Alignment.center
               : AlignmentDirectional.centerStart,
           child: MarqueeText(
-            fallbackLabel!,
+            label,
             scrollWhen: true,
             style: style.copyWith(fontSize: size * 0.62),
           ),
         ),
       );
     }
-    if (info == null && !failed && !loading) {
-      return SizedBox(
-        height: slotHeight,
-        child: Align(
-          alignment: centered
-              ? Alignment.center
-              : AlignmentDirectional.centerStart,
-          child: const _Placeholder(),
-        ),
-      );
-    }
-    if (info != null) {
-      return SizedBox(
-        height: slotHeight,
-        child: Align(
-          alignment: centered
-              ? Alignment.center
-              : AlignmentDirectional.centerStart,
-          child: Tooltip(
-            message: context.appLocalizations.details(
-              context.appLocalizations.outboundIp,
-            ),
-            child: FocusRing(
-              shape: AppShape.xs,
-              standsOff: true,
-              child: PressRegion(
-                onTap: () => showIpQualitySheet(context, ip: info.ip),
-                shape: AppShape.xs,
-                overlay: PressRegion.focusOverlay,
-                child: _IpText(ip: info.ip, style: style),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    if (failed) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: centered
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.appLocalizations.serviceFailed,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.body
-                .of(context)
-                .copyWith(
-                  color: BusinessPalette.exitWarningForegroundFor(
-                    colorScheme.brightness,
-                  ),
-                ),
-          ),
-          TextButton(
-            onPressed: onRefresh,
-            child: Text(context.appLocalizations.selectionRecheck),
-          ),
-        ],
-      );
-    }
     return SizedBox(
       height: slotHeight,
       child: Align(
         alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
-        child: SkeletonText(width: size * 3.2, style: style),
+        child: const _Placeholder(),
       ),
     );
   }

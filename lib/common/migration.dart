@@ -33,6 +33,8 @@ abstract interface class MigrationStore {
   Future<int> getUpgradeVersion();
 
   Future<void> setUpgradeVersion(int version);
+
+  Future<void> clearLegacyResidentialPolicy();
 }
 
 class _AppMigrationStore implements MigrationStore {
@@ -78,6 +80,25 @@ class _AppMigrationStore implements MigrationStore {
   @override
   Future<void> setUpgradeVersion(int version) =>
       preferences.setUpgradeVersion(version);
+
+  @override
+  Future<void> clearLegacyResidentialPolicy() async {
+    final rows = await database.profilesDao.query().get();
+    final updated = [
+      for (final profile in rows)
+        if (profile.overrides.residentialExit != null ||
+            profile.overrides.residentialSubscriptionFingerprint != null)
+          profile.copyWith(
+            overrides: profile.overrides.copyWith(
+              residentialExit: null,
+              residentialSubscriptionFingerprint: null,
+            ),
+          ),
+    ];
+    if (updated.isNotEmpty) {
+      await database.profilesDao.setAll(updated);
+    }
+  }
 }
 
 class Migration {
@@ -92,7 +113,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 6;
+  static const upgradeVersion = 7;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -101,6 +122,7 @@ class Migration {
     4: _turnOffSidebarBlur,
     5: _replaceOldBrandDefaults,
     6: _switchDefaultTunStack,
+    7: _keepConfig,
   };
 
   Future<Config> run() async {
@@ -122,6 +144,9 @@ class Migration {
             primaryColor: config.themeProps.primaryColor,
             primaryColors: config.themeProps.primaryColors,
           );
+        }
+        if (version == 7) {
+          await _store.clearLegacyResidentialPolicy();
         }
         upgraded = _upgrades[version]!(upgraded);
       }
@@ -271,6 +296,8 @@ Config _switchDefaultTunStack(Config config) {
   final nextStack = system.isAndroid ? TunStack.gvisor : TunStack.mixed;
   return config.copyWith.patchClashConfig.tun(stack: nextStack);
 }
+
+Config _keepConfig(Config config) => config;
 
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;

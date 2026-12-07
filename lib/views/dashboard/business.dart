@@ -975,9 +975,6 @@ class BusinessLineCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final policy = ref.watch(residentialPolicyProvider);
-    if (policy.active || (policy.catalogReady && policy.hasPlan)) {
-      return const ResidentialExitCard();
-    }
     final strings = context.appLocalizations;
     final groups = policy.catalogReady
         ? ref.watch(groupsProvider)

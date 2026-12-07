@@ -20,7 +20,6 @@ import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
-import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';

@@ -554,18 +554,30 @@ class ProxiesAction extends _$ProxiesAction {
     }
   }
 
-  bool _rejectResidentialGroupChange(String groupName) {
-    if (isResidentialPolicyActive(ref.read(currentProfileProvider)) &&
-        (groupName == tianjiResidentialRootName ||
-            groupName == tianjiResidentialLockedGroupName)) {
-      dialogs.showBanner(
-        currentAppLocalizations.residentialExitLocked,
-        level: BannerLevel.warning,
+  Future<void> activateGroupInParent(String groupName) async {
+    final groups = ref.read(groupsProvider);
+    final selectedMap = ref.read(
+      currentProfileProvider.select((state) => state?.selectedMap ?? {}),
+    );
+    final chain = findParentSelectorChainToSync(
+      groups: groups,
+      groupName: groupName,
+      currentSelection: (name) =>
+          selectedMap[name] ?? groups.getGroup(name)?.now,
+    );
+    for (final step in chain) {
+      await _changeProxy(
+        groupName: step.parent,
+        proxyName: step.child,
+        syncParent: false,
       );
-      return true;
     }
-    return false;
+    if (ref.mounted) {
+      unawaited(_probeActiveNodeDelayIfMissing(ref.read(groupsProvider)));
+    }
   }
+
+  bool _rejectResidentialGroupChange(String groupName) => false;
 
   Future<void> updateProvider(
     ExternalProvider provider, {

@@ -22,19 +22,6 @@ import '../../helpers/test_profiles.dart';
 
 const _url = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 
-class _RecordingResidentialAction extends ResidentialAction {
-  static int selects = 0;
-
-  @override
-  ResidentialApplyState build() => const ResidentialApplyState();
-
-  @override
-  Future<bool> select(String exit) async {
-    selects++;
-    return true;
-  }
-}
-
 Profile _profile({String? group, Map<String, String> selectedMap = const {}}) =>
     Profile.normal(
       url: _url,
@@ -215,7 +202,7 @@ void main() {
     await _pumpPage(tester, container);
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(TjSection), findsWidgets);
+    expect(find.byType(TjLineRow), findsOneWidget);
     expect(find.text('US'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -266,12 +253,15 @@ void main() {
       container.read(selectedProxyNameProvider(_japan.name)),
       '🇯🇵 Osaka',
     );
+    debouncer.cancel((FunctionTag.changeProxy, _japan.name));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('a residential line asks before switching', (tester) async {
+  testWidgets('tapping a residential line selects it immediately', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -284,98 +274,54 @@ void main() {
       all: [Proxy(name: exit, type: 'ss')],
     );
     final profile = _profile(group: tianjiResidentialRootName);
-    _RecordingResidentialAction.selects = 0;
-    final container = _container(
-      profile,
-      const [residential],
-      extra: [
-        residentialPolicyProvider.overrideWithValue(
-          const ResidentialPolicy(
-            profileId: 1,
-            fingerprint: 'fingerprint',
-            configuredExit: null,
-            selectedExit: null,
-            active: false,
-            rootAvailable: true,
-            choices: [exit],
-            catalogReady: true,
-          ),
-        ),
-        residentialActionProvider.overrideWith(_RecordingResidentialAction.new),
-      ],
-    );
+    final container = _container(profile, const [residential]);
     addTearDown(container.dispose);
 
     await _pumpPage(tester, container);
     await tester.tap(find.text(exit));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    final l10n = tester
-        .element(find.byType(BusinessLinesPage))
-        .appLocalizations;
-    expect(_RecordingResidentialAction.selects, 0);
-    expect(find.text(l10n.businessSwitchConfirmTitle(exit)), findsOneWidget);
-    expect(find.byType(TjSheet), findsOneWidget);
-
-    await tester.tap(find.text(l10n.switchProfileShort));
-    await tester.pumpAndSettle();
-    expect(_RecordingResidentialAction.selects, 1);
+    expect(
+      container.read(selectedProxyNameProvider(tianjiResidentialRootName)),
+      exit,
+    );
+    expect(find.byType(TjSheet), findsNothing);
+    debouncer.cancel((FunctionTag.changeProxy, tianjiResidentialRootName));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets(
-    'follow-selected residential row picks the first line when unset',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      const exit = 'Tokyo home';
-      const residential = Group(
-        name: tianjiResidentialRootName,
-        type: GroupType.Selector,
-        hidden: false,
-        all: [Proxy(name: exit, type: 'ss')],
-      );
-      final profile = _profile(group: tianjiResidentialRootName);
-      _RecordingResidentialAction.selects = 0;
-      final container = _container(
-        profile,
-        const [residential],
-        extra: [
-          residentialPolicyProvider.overrideWithValue(
-            const ResidentialPolicy(
-              profileId: 1,
-              fingerprint: 'fingerprint',
-              configuredExit: null,
-              selectedExit: null,
-              active: false,
-              rootAvailable: true,
-              choices: [exit],
-              catalogReady: true,
-            ),
-          ),
-          residentialActionProvider.overrideWith(
-            _RecordingResidentialAction.new,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+  testWidgets('auto-select group highlights its active realNow node', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const autoGroup = Group(
+      name: '⚡ 自动选择',
+      type: GroupType.URLTest,
+      hidden: false,
+      now: '🇯🇵 Osaka',
+      all: [
+        Proxy(name: '🇯🇵 Tokyo', type: 'ss'),
+        Proxy(name: '🇯🇵 Osaka', type: 'ss'),
+      ],
+    );
+    final profile = _profile(group: autoGroup.name);
+    final container = _container(profile, const [autoGroup]);
+    addTearDown(container.dispose);
 
-      await _pumpPage(tester, container);
-      final l10n = tester
-          .element(find.byType(BusinessLinesPage))
-          .appLocalizations;
-      await tester.tap(find.text(l10n.residentialFollowSelected));
-      await tester.pump();
-      expect(_RecordingResidentialAction.selects, 1);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 1));
-    },
-  );
+    await _pumpPage(tester, container);
+    final rows = tester.widgetList<TjLineRow>(find.byType(TjLineRow)).toList();
+    expect(rows, hasLength(2));
+    expect(rows[0].selected, isFalse);
+    expect(rows[1].selected, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('a testing line keeps its row height', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
