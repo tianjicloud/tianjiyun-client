@@ -156,6 +156,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         (isStart || !BusinessTheme.of(context)) &&
         verdict != SelectionVerdict.untouched &&
         verdict != SelectionVerdict.consistent &&
+        verdict != SelectionVerdict.unknown &&
+        verdict != SelectionVerdict.unknownPending &&
         !(connectingStatus && verdict == SelectionVerdict.confirming);
     if (BusinessTheme.of(context)) {
       final active = isStart && !suspended;

@@ -49,7 +49,9 @@ void main() {
       expect(tester.takeException(), isNull);
       final hidden =
           verdict == SelectionVerdict.untouched ||
-          verdict == SelectionVerdict.consistent;
+          verdict == SelectionVerdict.consistent ||
+          verdict == SelectionVerdict.unknownPending ||
+          verdict == SelectionVerdict.unknown;
       expect(find.byType(Text), hidden ? findsNothing : findsWidgets);
       expect(
         find.text('重新检测'),
