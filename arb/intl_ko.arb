@@ -2148,5 +2148,16 @@
   "businessLineColumnsThree": "3열",
   "proxyConnectionTitle": "프록시 연결",
   "proxyConnectionEnabledDesc": "켜짐 · 기기 트래픽이 천기운 노드를 통해 전달됩니다",
-  "proxyConnectionDisabledDesc": "꺼짐 · 켜면 기기 트래픽이 천기운 노드를 통해 전달됩니다"
+  "proxyConnectionDisabledDesc": "꺼짐 · 켜면 기기 트래픽이 천기운 노드를 통해 전달됩니다",
+  "customizeDashboardCards": "카드 사용자 지정",
+  "ipPureCheck": "IPPure 검사",
+  "ipPureTitle": "IPPure 순수도",
+  "ipPureFraudScore": "위험 점수",
+  "ipPureRiskLow": "낮은 위험",
+  "ipPureRiskMedium": "중간 위험",
+  "ipPureRiskHigh": "높은 위험",
+  "ipPureBroadcast": "브로드캐스트 IP",
+  "ipPureNative": "네이티브 IP",
+  "ipPureOpenWeb": "IPPure에서 열기",
+  "ipPureFailed": "이 노드를 통해 IPPure 정보를 가져올 수 없습니다"
 }

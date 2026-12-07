@@ -17,6 +17,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/dashboard/business_widget_registry.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -442,6 +443,15 @@ class _BusinessBody extends ConsumerWidget {
                   ],
                   if (isDefaultLayout && !density.isDesktop)
                     _TakeoverRow(platform: platform, density: density),
+                  Align(
+                    alignment: Alignment.center,
+                    child: TjButton.plain(
+                      icon: const GlyphIcon(AppGlyphs.edit, size: 14),
+                      label: context.appLocalizations.customizeDashboardCards,
+                      size: TjButtonSize.small,
+                      onPressed: () => _showCustomizeCardsSheet(context),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -1924,4 +1934,63 @@ class _ExitWarningToastState extends State<_ExitWarningToast> {
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+Future<void> _showCustomizeCardsSheet(BuildContext context) {
+  return showTjSheet<void>(
+    context,
+    title: context.appLocalizations.customizeDashboardCards,
+    child: const _CustomizeCardsBody(),
+    secondary: Consumer(
+      builder: (sheetContext, ref, _) => TjButton.secondary(
+        label: sheetContext.appLocalizations.reset,
+        onPressed: () => ref
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) => state.copyWith(
+                businessDashboardCards: defaultBusinessDashboardCards,
+              ),
+            ),
+      ),
+    ),
+    primary: Builder(
+      builder: (sheetContext) => TjButton.primary(
+        label: sheetContext.appLocalizations.done,
+        onPressed: () => Navigator.of(sheetContext).pop(),
+      ),
+    ),
+  );
+}
+
+class _CustomizeCardsBody extends ConsumerWidget {
+  const _CustomizeCardsBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cards = ref.watch(
+      appSettingProvider.select((state) => state.businessDashboardCards),
+    );
+    void toggle(BusinessDashboardCard card, bool enabled) {
+      final next = enabled
+          ? [...cards.where((item) => item != card), card]
+          : cards.where((item) => item != card).toList();
+      ref
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(businessDashboardCards: next));
+    }
+
+    return TjSection(
+      first: true,
+      gutter: 0,
+      children: [
+        for (final card in BusinessDashboardCard.values)
+          TjRow.toggle(
+            leading: GlyphIcon(card.glyph),
+            title: card.label(context),
+            value: cards.contains(card),
+            onChanged: (value) => toggle(card, value),
+          ),
+      ],
+    );
+  }
 }

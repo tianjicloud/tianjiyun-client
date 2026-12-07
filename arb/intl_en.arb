@@ -2162,5 +2162,16 @@
   "businessLineColumnsThree": "3 columns",
   "proxyConnectionTitle": "Proxy connection",
   "proxyConnectionEnabledDesc": "On · Device traffic routes through Tianji Cloud",
-  "proxyConnectionDisabledDesc": "Off · Turn on to route device traffic through Tianji Cloud"
+  "proxyConnectionDisabledDesc": "Off · Turn on to route device traffic through Tianji Cloud",
+  "customizeDashboardCards": "Customize cards",
+  "ipPureCheck": "IPPure check",
+  "ipPureTitle": "IPPure Purity",
+  "ipPureFraudScore": "Risk score",
+  "ipPureRiskLow": "Low risk",
+  "ipPureRiskMedium": "Medium risk",
+  "ipPureRiskHigh": "High risk",
+  "ipPureBroadcast": "Broadcast IP",
+  "ipPureNative": "Native IP",
+  "ipPureOpenWeb": "Open IPPure",
+  "ipPureFailed": "Could not reach IPPure through this node"
 }

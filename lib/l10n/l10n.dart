@@ -16183,6 +16183,106 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Customize cards`
+  String get customizeDashboardCards {
+    return Intl.message(
+      'Customize cards',
+      name: 'customizeDashboardCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IPPure check`
+  String get ipPureCheck {
+    return Intl.message(
+      'IPPure check',
+      name: 'ipPureCheck',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IPPure Purity`
+  String get ipPureTitle {
+    return Intl.message(
+      'IPPure Purity',
+      name: 'ipPureTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Risk score`
+  String get ipPureFraudScore {
+    return Intl.message(
+      'Risk score',
+      name: 'ipPureFraudScore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Low risk`
+  String get ipPureRiskLow {
+    return Intl.message('Low risk', name: 'ipPureRiskLow', desc: '', args: []);
+  }
+
+  /// `Medium risk`
+  String get ipPureRiskMedium {
+    return Intl.message(
+      'Medium risk',
+      name: 'ipPureRiskMedium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `High risk`
+  String get ipPureRiskHigh {
+    return Intl.message(
+      'High risk',
+      name: 'ipPureRiskHigh',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Broadcast IP`
+  String get ipPureBroadcast {
+    return Intl.message(
+      'Broadcast IP',
+      name: 'ipPureBroadcast',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Native IP`
+  String get ipPureNative {
+    return Intl.message('Native IP', name: 'ipPureNative', desc: '', args: []);
+  }
+
+  /// `Open IPPure`
+  String get ipPureOpenWeb {
+    return Intl.message(
+      'Open IPPure',
+      name: 'ipPureOpenWeb',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not reach IPPure through this node`
+  String get ipPureFailed {
+    return Intl.message(
+      'Could not reach IPPure through this node',
+      name: 'ipPureFailed',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

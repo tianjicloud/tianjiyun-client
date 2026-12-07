@@ -1446,6 +1446,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customRuleCardTitle": MessageLookupByLibrary.simpleMessage("내 규칙"),
     "customRulePresets": MessageLookupByLibrary.simpleMessage("프리셋에서 추가"),
+    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "카드 사용자 지정",
+    ),
     "cut": MessageLookupByLibrary.simpleMessage("잘라내기"),
     "dark": MessageLookupByLibrary.simpleMessage("다크"),
     "dashboard": MessageLookupByLibrary.simpleMessage("대시보드"),
@@ -2018,6 +2021,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("플래그"),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("조직"),
+    "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("브로드캐스트 IP"),
+    "ipPureCheck": MessageLookupByLibrary.simpleMessage("IPPure 검사"),
+    "ipPureFailed": MessageLookupByLibrary.simpleMessage(
+      "이 노드를 통해 IPPure 정보를 가져올 수 없습니다",
+    ),
+    "ipPureFraudScore": MessageLookupByLibrary.simpleMessage("위험 점수"),
+    "ipPureNative": MessageLookupByLibrary.simpleMessage("네이티브 IP"),
+    "ipPureOpenWeb": MessageLookupByLibrary.simpleMessage("IPPure에서 열기"),
+    "ipPureRiskHigh": MessageLookupByLibrary.simpleMessage("높은 위험"),
+    "ipPureRiskLow": MessageLookupByLibrary.simpleMessage("낮은 위험"),
+    "ipPureRiskMedium": MessageLookupByLibrary.simpleMessage("중간 위험"),
+    "ipPureTitle": MessageLookupByLibrary.simpleMessage("IPPure 순수도"),
     "ipQualityFailed": MessageLookupByLibrary.simpleMessage(
       "IP 유형을 확인할 수 없습니다",
     ),

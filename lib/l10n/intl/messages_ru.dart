@@ -1805,6 +1805,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Добавить из набора",
     ),
+    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Настроить карточки",
+    ),
     "cut": MessageLookupByLibrary.simpleMessage("Вырезать"),
     "dark": MessageLookupByLibrary.simpleMessage("Тёмная"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Панель"),
@@ -2513,6 +2516,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("Метки"),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("Организация"),
+    "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("Broadcast IP"),
+    "ipPureCheck": MessageLookupByLibrary.simpleMessage("Проверка IPPure"),
+    "ipPureFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось запросить IPPure через этот узел",
+    ),
+    "ipPureFraudScore": MessageLookupByLibrary.simpleMessage("Оценка риска"),
+    "ipPureNative": MessageLookupByLibrary.simpleMessage("Нативный IP"),
+    "ipPureOpenWeb": MessageLookupByLibrary.simpleMessage("Открыть IPPure"),
+    "ipPureRiskHigh": MessageLookupByLibrary.simpleMessage("Высокий риск"),
+    "ipPureRiskLow": MessageLookupByLibrary.simpleMessage("Низкий риск"),
+    "ipPureRiskMedium": MessageLookupByLibrary.simpleMessage("Средний риск"),
+    "ipPureTitle": MessageLookupByLibrary.simpleMessage("Чистота IPPure"),
     "ipQualityFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось определить тип IP",
     ),

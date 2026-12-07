@@ -2148,5 +2148,16 @@
   "businessLineColumnsThree": "三列",
   "proxyConnectionTitle": "代理连接",
   "proxyConnectionEnabledDesc": "已开启 · 本机流量经天机云节点转发",
-  "proxyConnectionDisabledDesc": "已关闭 · 开启后本机流量经天机云节点转发"
+  "proxyConnectionDisabledDesc": "已关闭 · 开启后本机流量经天机云节点转发",
+  "customizeDashboardCards": "自定义首页卡片",
+  "ipPureCheck": "IPPure 检测",
+  "ipPureTitle": "IPPure 纯净度",
+  "ipPureFraudScore": "风险评分",
+  "ipPureRiskLow": "低风险",
+  "ipPureRiskMedium": "中风险",
+  "ipPureRiskHigh": "高风险",
+  "ipPureBroadcast": "广播 IP",
+  "ipPureNative": "原生 IP",
+  "ipPureOpenWeb": "在 IPPure 查看",
+  "ipPureFailed": "无法通过该节点获取 IPPure 信息"
 }

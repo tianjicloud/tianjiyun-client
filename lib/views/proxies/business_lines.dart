@@ -4,6 +4,7 @@ import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/ip_quality/ippure_sheet.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/dashboard_lines.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
@@ -945,6 +946,7 @@ class _LineRow extends ConsumerWidget {
       if (kind == 'residential') l10n.businessResidential,
       if (kind == 'datacenter') l10n.businessDatacenter,
     ];
+    final running = ref.watch(isStartProvider);
     return TjLineRow(
       key: ValueKey('${group.name}:${proxy.name}'),
       height: rowHeight,
@@ -957,6 +959,28 @@ class _LineRow extends ConsumerWidget {
       timeout: delay != null && delay < 0,
       testing: phase != null,
       selected: selected,
+      action: running && !narrow
+          ? Tooltip(
+              message: l10n.ipPureCheck,
+              child: PressRegion(
+                shape: AppShape.full,
+                overlay: PressRegion.hoverOverlay,
+                onTap: () => showNodeIpPureSheet(
+                  context,
+                  proxyName: proxy.name,
+                  displayName: region.name,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: GlyphIcon(
+                    AppGlyphs.verified,
+                    size: 16,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            )
+          : null,
       onTap: selected && residential
           ? null
           : () => _select(context, ref, policy),

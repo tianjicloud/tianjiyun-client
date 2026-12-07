@@ -1736,6 +1736,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Add from presets",
     ),
+    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Customize cards",
+    ),
     "cut": MessageLookupByLibrary.simpleMessage("Cut"),
     "dark": MessageLookupByLibrary.simpleMessage("Dark"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Dashboard"),
@@ -2414,6 +2417,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("Flags"),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("Organization"),
+    "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("Broadcast IP"),
+    "ipPureCheck": MessageLookupByLibrary.simpleMessage("IPPure check"),
+    "ipPureFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not reach IPPure through this node",
+    ),
+    "ipPureFraudScore": MessageLookupByLibrary.simpleMessage("Risk score"),
+    "ipPureNative": MessageLookupByLibrary.simpleMessage("Native IP"),
+    "ipPureOpenWeb": MessageLookupByLibrary.simpleMessage("Open IPPure"),
+    "ipPureRiskHigh": MessageLookupByLibrary.simpleMessage("High risk"),
+    "ipPureRiskLow": MessageLookupByLibrary.simpleMessage("Low risk"),
+    "ipPureRiskMedium": MessageLookupByLibrary.simpleMessage("Medium risk"),
+    "ipPureTitle": MessageLookupByLibrary.simpleMessage("IPPure Purity"),
     "ipQualityFailed": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t determine the IP type",
     ),

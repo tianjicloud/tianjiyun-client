@@ -2148,5 +2148,16 @@
   "businessLineColumnsThree": "3 columnas",
   "proxyConnectionTitle": "Conexión proxy",
   "proxyConnectionEnabledDesc": "Activada · El tráfico pasa por nodos de Tianji Cloud",
-  "proxyConnectionDisabledDesc": "Desactivada · Actívala para enrutar el tráfico por Tianji Cloud"
+  "proxyConnectionDisabledDesc": "Desactivada · Actívala para enrutar el tráfico por Tianji Cloud",
+  "customizeDashboardCards": "Personalizar tarjetas",
+  "ipPureCheck": "Comprobar IPPure",
+  "ipPureTitle": "Pureza IPPure",
+  "ipPureFraudScore": "Puntuación de riesgo",
+  "ipPureRiskLow": "Riesgo bajo",
+  "ipPureRiskMedium": "Riesgo medio",
+  "ipPureRiskHigh": "Riesgo alto",
+  "ipPureBroadcast": "IP difundida",
+  "ipPureNative": "IP nativa",
+  "ipPureOpenWeb": "Abrir IPPure",
+  "ipPureFailed": "No se pudo consultar IPPure a través de este nodo"
 }

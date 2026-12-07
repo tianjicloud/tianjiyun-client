@@ -1840,6 +1840,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Ajouter depuis les préréglages",
     ),
+    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Personnaliser les cartes",
+    ),
     "cut": MessageLookupByLibrary.simpleMessage("Couper"),
     "dark": MessageLookupByLibrary.simpleMessage("Sombre"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Tableau de bord"),
@@ -2560,6 +2563,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("Indicateurs"),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("Organisation"),
+    "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("IP diffusée"),
+    "ipPureCheck": MessageLookupByLibrary.simpleMessage("Vérification IPPure"),
+    "ipPureFailed": MessageLookupByLibrary.simpleMessage(
+      "Impossible de joindre IPPure via ce nœud",
+    ),
+    "ipPureFraudScore": MessageLookupByLibrary.simpleMessage("Score de risque"),
+    "ipPureNative": MessageLookupByLibrary.simpleMessage("IP native"),
+    "ipPureOpenWeb": MessageLookupByLibrary.simpleMessage("Ouvrir IPPure"),
+    "ipPureRiskHigh": MessageLookupByLibrary.simpleMessage("Risque élevé"),
+    "ipPureRiskLow": MessageLookupByLibrary.simpleMessage("Risque faible"),
+    "ipPureRiskMedium": MessageLookupByLibrary.simpleMessage("Risque moyen"),
+    "ipPureTitle": MessageLookupByLibrary.simpleMessage("Pureté IPPure"),
     "ipQualityFailed": MessageLookupByLibrary.simpleMessage(
       "Impossible de déterminer le type de l’IP",
     ),

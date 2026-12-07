@@ -2148,5 +2148,16 @@
   "businessLineColumnsThree": "3 колонки",
   "proxyConnectionTitle": "Прокси-подключение",
   "proxyConnectionEnabledDesc": "Вкл. · Трафик устройства идёт через узлы Tianji Cloud",
-  "proxyConnectionDisabledDesc": "Выкл. · Включите для маршрутизации через Tianji Cloud"
+  "proxyConnectionDisabledDesc": "Выкл. · Включите для маршрутизации через Tianji Cloud",
+  "customizeDashboardCards": "Настроить карточки",
+  "ipPureCheck": "Проверка IPPure",
+  "ipPureTitle": "Чистота IPPure",
+  "ipPureFraudScore": "Оценка риска",
+  "ipPureRiskLow": "Низкий риск",
+  "ipPureRiskMedium": "Средний риск",
+  "ipPureRiskHigh": "Высокий риск",
+  "ipPureBroadcast": "Broadcast IP",
+  "ipPureNative": "Нативный IP",
+  "ipPureOpenWeb": "Открыть IPPure",
+  "ipPureFailed": "Не удалось запросить IPPure через этот узел"
 }

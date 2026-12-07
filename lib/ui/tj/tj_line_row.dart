@@ -20,6 +20,7 @@ class TjLineRow extends StatelessWidget {
     this.height = 64,
     this.compact = false,
     this.narrow = false,
+    this.action,
     this.onTap,
   });
 
@@ -33,6 +34,7 @@ class TjLineRow extends StatelessWidget {
   final double height;
   final bool compact;
   final bool narrow;
+  final Widget? action;
   final VoidCallback? onTap;
 
   Color _delayColor(ColorScheme scheme) {
@@ -190,6 +192,10 @@ class TjLineRow extends StatelessWidget {
                     )
                   : null,
             ),
+            if (action != null) ...[
+              const SizedBox(width: TjSpace.xxs),
+              action!,
+            ],
           ],
         ),
       ),

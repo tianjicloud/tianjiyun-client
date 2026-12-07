@@ -1470,6 +1470,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customRuleCardTitle": MessageLookupByLibrary.simpleMessage("マイルール"),
     "customRulePresets": MessageLookupByLibrary.simpleMessage("プリセットから追加"),
+    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "カードをカスタマイズ",
+    ),
     "cut": MessageLookupByLibrary.simpleMessage("切り取り"),
     "dark": MessageLookupByLibrary.simpleMessage("ダーク"),
     "dashboard": MessageLookupByLibrary.simpleMessage("ダッシュボード"),
@@ -2040,6 +2043,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("検出"),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("組織"),
+    "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("ブロードキャスト IP"),
+    "ipPureCheck": MessageLookupByLibrary.simpleMessage("IPPure チェック"),
+    "ipPureFailed": MessageLookupByLibrary.simpleMessage(
+      "このノード経由で IPPure を取得できませんでした",
+    ),
+    "ipPureFraudScore": MessageLookupByLibrary.simpleMessage("リスクスコア"),
+    "ipPureNative": MessageLookupByLibrary.simpleMessage("ネイティブ IP"),
+    "ipPureOpenWeb": MessageLookupByLibrary.simpleMessage("IPPure で開く"),
+    "ipPureRiskHigh": MessageLookupByLibrary.simpleMessage("高リスク"),
+    "ipPureRiskLow": MessageLookupByLibrary.simpleMessage("低リスク"),
+    "ipPureRiskMedium": MessageLookupByLibrary.simpleMessage("中リスク"),
+    "ipPureTitle": MessageLookupByLibrary.simpleMessage("IPPure 純度"),
     "ipQualityFailed": MessageLookupByLibrary.simpleMessage(
       "IP タイプを判定できませんでした",
     ),

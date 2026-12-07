@@ -2148,5 +2148,16 @@
   "businessLineColumnsThree": "3列",
   "proxyConnectionTitle": "プロキシ接続",
   "proxyConnectionEnabledDesc": "オン · 端末の通信は天機雲ノード経由で転送されます",
-  "proxyConnectionDisabledDesc": "オフ · オンにすると天機雲ノード経由で転送されます"
+  "proxyConnectionDisabledDesc": "オフ · オンにすると天機雲ノード経由で転送されます",
+  "customizeDashboardCards": "カードをカスタマイズ",
+  "ipPureCheck": "IPPure チェック",
+  "ipPureTitle": "IPPure 純度",
+  "ipPureFraudScore": "リスクスコア",
+  "ipPureRiskLow": "低リスク",
+  "ipPureRiskMedium": "中リスク",
+  "ipPureRiskHigh": "高リスク",
+  "ipPureBroadcast": "ブロードキャスト IP",
+  "ipPureNative": "ネイティブ IP",
+  "ipPureOpenWeb": "IPPure で開く",
+  "ipPureFailed": "このノード経由で IPPure を取得できませんでした"
 }
