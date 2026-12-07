@@ -90,8 +90,46 @@ func handleCloseConnections() {
 	})
 }
 
+type proxyNetworkResetter interface {
+	ResetNetwork()
+}
+
+func resetProxyNetwork(proxy C.Proxy, seen map[any]struct{}) {
+	if proxy == nil {
+		return
+	}
+	if r, ok := proxy.(proxyNetworkResetter); ok {
+		if _, exists := seen[r]; !exists {
+			seen[r] = struct{}{}
+			r.ResetNetwork()
+		}
+		return
+	}
+	if adapter := proxy.Adapter(); adapter != nil {
+		if r, ok := adapter.(proxyNetworkResetter); ok {
+			if _, exists := seen[r]; !exists {
+				seen[r] = struct{}{}
+				r.ResetNetwork()
+			}
+		}
+	}
+}
+
+func resetProxyNetworks() {
+	seen := map[any]struct{}{}
+	for _, proxy := range tunnel.Proxies() {
+		resetProxyNetwork(proxy, seen)
+	}
+	for _, provider := range tunnel.ProvidersSnapshot() {
+		for _, proxy := range provider.Proxies() {
+			resetProxyNetwork(proxy, seen)
+		}
+	}
+}
+
 func handleResetConnections() {
 	resolver.ResetConnection()
+	resetProxyNetworks()
 }
 
 // A network change clears rather than waits out the TTLs: mihomo serves an
@@ -106,6 +144,7 @@ func handleClearDnsCache() {
 // Android's NetworkObserver reports through handleResetNetwork.
 func handleNetworkChanged() {
 	handleClearDnsCache()
+	resetProxyNetworks()
 	bumpRouteEpoch()
 }
 

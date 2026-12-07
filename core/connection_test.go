@@ -55,3 +55,42 @@ func TestProxyOnlyTrafficLeavesOutADirectProxyOfAnyName(t *testing.T) {
 	}
 	statistic.DefaultManager.ResetStatistic()
 }
+
+type fakeResettableAdapter struct {
+	*outbound.Direct
+	resets int
+}
+
+func (f *fakeResettableAdapter) ResetNetwork() {
+	f.resets++
+}
+
+func TestResetProxyNetworksCalledOnLifecycleAndNetworkChanges(t *testing.T) {
+	resettable := &fakeResettableAdapter{
+		Direct: outbound.NewDirectWithOption(outbound.DirectOption{Name: "hy2-test"}),
+	}
+	tunnel.UpdateProxies(map[string]constant.Proxy{
+		"hy2-test": adapter.NewProxy(resettable),
+	}, nil)
+	t.Cleanup(func() {
+		tunnel.UpdateProxies(nil, nil)
+		isRunning.Store(false)
+	})
+
+	handleStartListener()
+	if resettable.resets != 1 {
+		t.Fatalf("after handleStartListener: resets = %d, want 1", resettable.resets)
+	}
+	handleResetConnections()
+	if resettable.resets != 2 {
+		t.Fatalf("after handleResetConnections: resets = %d, want 2", resettable.resets)
+	}
+	handleNetworkChanged()
+	if resettable.resets != 3 {
+		t.Fatalf("after handleNetworkChanged: resets = %d, want 3", resettable.resets)
+	}
+	handleStopListener()
+	if resettable.resets != 4 {
+		t.Fatalf("after handleStopListener: resets = %d, want 4", resettable.resets)
+	}
+}

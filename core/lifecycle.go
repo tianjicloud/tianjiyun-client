@@ -50,6 +50,7 @@ func handleStartListener() {
 	setRunning(true)
 	updateListeners(currentConfig)
 	resolver.ResetConnection()
+	resetProxyNetworks()
 	// A probe already out left before the TUN routes and over the DNS
 	// connections just dropped, so its answer must not stand for this route.
 	bumpRouteEpoch()
@@ -61,6 +62,7 @@ func handleStopListener() {
 	setRunning(false)
 	listener.StopListener()
 	resolver.ResetConnection()
+	resetProxyNetworks()
 	bumpRouteEpoch()
 }
 
