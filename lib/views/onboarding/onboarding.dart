@@ -3,19 +3,15 @@ import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
-import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/scan.dart';
-import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1066,26 +1062,17 @@ class _ConnectView extends ConsumerStatefulWidget {
   ConsumerState<_ConnectView> createState() => _ConnectViewState();
 }
 
-class _ConnectViewState extends ConsumerState<_ConnectView>
-    with ProbeStartHold<_ConnectView> {
-  late final OutboundIpProbe _probe;
+class _ConnectViewState extends ConsumerState<_ConnectView> {
   var _started = false;
 
   @override
   void initState() {
     super.initState();
-    _probe = ref.read(outboundIpProbeProvider.notifier)..watch(routedOutbound);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && ref.read(onboardingProvider) is OnboardingConnecting) {
         _start();
       }
     });
-  }
-
-  @override
-  void dispose() {
-    _probe.unwatch(routedOutbound);
-    super.dispose();
   }
 
   Future<void> _start() async {
@@ -1098,7 +1085,7 @@ class _ConnectViewState extends ConsumerState<_ConnectView>
           .setRunning(true);
       if (!mounted) return;
       if (applied) {
-        onboarding.connected();
+        _finishTo(ref, PageLabel.dashboard);
       } else {
         onboarding.connectFailed();
         dialogs.showBanner(
@@ -1118,103 +1105,6 @@ class _ConnectViewState extends ConsumerState<_ConnectView>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(onboardingProvider);
-    final entry = ref.watch(
-      outboundIpProbeProvider.select(
-        (probes) => probes.entryOf(routedOutbound),
-      ),
-    );
-    if (state is OnboardingConnecting) {
-      return const _ProgressView(titleKey: _ProgressTitle.connecting);
-    }
-    final ipInfo = entry.value;
-    final phase = shownPhase(entry);
-    if (phase == ProbePhase.failed && ipInfo == null) {
-      return const _ConnectFailedView();
-    }
-    if (phase == ProbePhase.fresh && ipInfo != null) {
-      return _ConnectSuccessView(ipInfo: ipInfo);
-    }
-    return const _ProgressView(titleKey: _ProgressTitle.checking);
-  }
-}
-
-class _ConnectSuccessView extends ConsumerWidget {
-  const _ConnectSuccessView({required this.ipInfo});
-
-  final IpInfo ipInfo;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final countryCode = ipInfo.countryCode?.toUpperCase() ?? '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: GlyphIcon(
-            AppGlyphs.checkCircle,
-            size: 60,
-            color: context.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: TjSpace.sm),
-        Text(
-          appLocalizations.onboardingConnected,
-          textAlign: TextAlign.center,
-          style: TjText.title2(context),
-        ),
-        if (countryCode.isNotEmpty) ...[
-          const SizedBox(height: TjSpace.xl),
-          TjSection(
-            first: true,
-            gutter: 0,
-            children: [
-              TjRow.value(
-                title: appLocalizations.onboardingExit,
-                value: '${countryCode.countryFlagEmoji} $countryCode',
-              ),
-            ],
-          ),
-        ],
-        const SizedBox(height: TjSpace.md),
-        Center(
-          child: TjChip(
-            label: appLocalizations.onboardingInternetVerified,
-            tone: TjChipTone.ok,
-            dot: true,
-          ),
-        ),
-        const SizedBox(height: TjSpace.xxl),
-        TjButton.primary(
-          label: appLocalizations.done,
-          onPressed: () => _finishTo(ref, PageLabel.dashboard),
-        ),
-      ],
-    );
-  }
-}
-
-class _ConnectFailedView extends ConsumerWidget {
-  const _ConnectFailedView();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TjNotice(
-          level: TjNoticeLevel.danger,
-          title: appLocalizations.onboardingConnectedNoInternet,
-          message: appLocalizations.onboardingNodeUnavailable,
-        ),
-        const SizedBox(height: TjSpace.xxl),
-        TjButton.primary(
-          label: appLocalizations.onboardingSwitchNode,
-          onPressed: () => _finishTo(ref, PageLabel.proxies),
-        ),
-      ],
-    );
+    return const _ProgressView(titleKey: _ProgressTitle.connecting);
   }
 }
