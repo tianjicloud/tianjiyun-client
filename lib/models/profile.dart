@@ -201,17 +201,37 @@ extension ProfileExtension on Profile {
     required ValidateConfig validate,
     String? userAgent,
   }) async {
+    final watch = Stopwatch()..start();
+    final host = Uri.tryParse(url)?.host ?? '';
     final resolved = TianjiTrafficProfile.resolve(
       profileId: id.toString(),
       url: url,
     );
+    commonPrint.log(
+      '[SUB] update start host=$host tianji=${resolved != null}',
+    );
     if (resolved == null) {
-      final response = await request.getFileResponseForUrl(
-        url,
-        userAgent: userAgent,
-        retryDirect: true,
-      );
-      return _saveResponse(response, validate: validate);
+      try {
+        final response = await request.getFileResponseForUrl(
+          url,
+          userAgent: userAgent,
+          retryDirect: true,
+        );
+        final saved = await _saveResponse(response, validate: validate);
+        commonPrint.log(
+          '[SUB] update done (${watch.elapsedMilliseconds}ms, '
+          'host=$host, status=${response.statusCode}, '
+          'bytes=${response.data?.length ?? 0})',
+        );
+        return saved;
+      } catch (error) {
+        commonPrint.log(
+          '[SUB] update failed (${watch.elapsedMilliseconds}ms, host=$host): '
+          '${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+        rethrow;
+      }
     }
     final profileId = id.toString();
     final etag = await preferences.getSubscriptionEtag(profileId);
@@ -225,6 +245,11 @@ extension ProfileExtension on Profile {
         userAgent: userAgent,
       );
     } catch (error) {
+      commonPrint.log(
+        '[SUB] update failed (${watch.elapsedMilliseconds}ms, host=$host): '
+        '${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
       healthTelemetry.subscriptionFailure(classifySubscriptionFailure(error));
       rethrow;
     }
@@ -235,6 +260,10 @@ extension ProfileExtension on Profile {
       response.headers.value('profile-update-interval'),
     );
     if (response.statusCode == HttpStatus.notModified) {
+      commonPrint.log(
+        '[SUB] update notModified (${watch.elapsedMilliseconds}ms, '
+        'host=$host, switched=${result.switched})',
+      );
       healthTelemetry.subscriptionNotModified();
       if (interval != null) {
         await preferences.saveSubscriptionUpdateIntervalHours(
@@ -254,9 +283,19 @@ extension ProfileExtension on Profile {
     try {
       saved = await _saveResponse(response, validate: validate);
     } catch (error) {
+      commonPrint.log(
+        '[SUB] validate/save failed (${watch.elapsedMilliseconds}ms, '
+        'host=$host): ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
       healthTelemetry.subscriptionFailure(classifySubscriptionFailure(error));
       rethrow;
     }
+    commonPrint.log(
+      '[SUB] update done (${watch.elapsedMilliseconds}ms, host=$host, '
+      'status=${response.statusCode}, switched=${result.switched}, '
+      'bytes=${response.data?.length ?? 0})',
+    );
     healthTelemetry.subscriptionSuccess();
     if (interval != null) {
       await preferences.saveSubscriptionUpdateIntervalHours(

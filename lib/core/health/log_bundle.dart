@@ -25,6 +25,7 @@ const _eventMarkers = [
   'line',
   'delay',
   'latency',
+  'sub',
   'subscription',
   'profile',
   'update',

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/netip"
+	neturl "net/url"
 	"strings"
 	"sync"
 	"time"
@@ -138,6 +139,14 @@ func claimOutboundIp(epoch uint64, cancel context.CancelFunc) func() {
 	}
 }
 
+func probeSourceHost(raw string) string {
+	parsed, err := neturl.Parse(raw)
+	if err != nil || parsed.Host == "" {
+		return raw
+	}
+	return parsed.Host
+}
+
 func probeOutboundIpSource(ctx context.Context, url string, proxyName string, timeout time.Duration, hits *hitRecorder, recordDiag func(string)) *OutboundIpResult {
 	result := runProbe(ctx, probeRequest{
 		method:    http.MethodGet,
@@ -148,17 +157,19 @@ func probeOutboundIpSource(ctx context.Context, url string, proxyName string, ti
 		maxBody:   outboundIpMaxBody,
 		recorder:  hits,
 	})
+	host := probeSourceHost(url)
 	if result == nil {
-		recordDiag(fmt.Sprintf("%s: no-slot", url))
+		recordDiag(fmt.Sprintf("%s: no-slot", host))
 		return nil
 	}
 	if result.Error != "" || result.StatusCode != http.StatusOK || !mentionsIp(result.Body) {
+		msg := strings.ReplaceAll(result.Message, url, host)
 		recordDiag(fmt.Sprintf(
 			"%s: status=%d err=%s msg=%s chains=%s",
-			url,
+			host,
 			result.StatusCode,
 			result.Error,
-			result.Message,
+			msg,
 			strings.Join(result.Chains, ">"),
 		))
 		return nil

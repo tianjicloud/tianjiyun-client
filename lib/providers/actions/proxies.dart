@@ -323,6 +323,8 @@ class ProxiesAction extends _$ProxiesAction {
         _pendingSelectedRollback.remove(groupName) ??
         _currentSelectedName(groupName);
     profilesAction.updateCurrentSelectedMap(groupName, proxyName);
+    final watch = Stopwatch()..start();
+    var usedReload = false;
     final ChangeProxyResult result;
     try {
       final group = ref.read(groupsProvider).getGroup(groupName);
@@ -330,6 +332,7 @@ class ProxiesAction extends _$ProxiesAction {
           selection.automaticGroup &&
           group != null &&
           !isResidentialPolicyActive(profile)) {
+        usedReload = true;
         final applied = await ref
             .read(setupActionProvider.notifier)
             .applyProfile(force: true, silence: true);
@@ -352,7 +355,8 @@ class ProxiesAction extends _$ProxiesAction {
           .read(manualSelectionPendingProvider.notifier)
           .finish(selection?.sequence);
       commonPrint.log(
-        'changeProxy($groupName -> $proxyName) failed: $error',
+        '[PROXY] changeProxy($groupName -> $proxyName) failed '
+        '(${watch.elapsedMilliseconds}ms): $error',
         logLevel: coreFailureLogLevel(error),
       );
       profilesAction.updateCurrentSelectedMap(groupName, rollbackName);
@@ -362,6 +366,11 @@ class ProxiesAction extends _$ProxiesAction {
       );
       return false;
     }
+    commonPrint.log(
+      '[PROXY] changeProxy($groupName -> $proxyName) done '
+      '(${watch.elapsedMilliseconds}ms, reload=$usedReload, '
+      'changed=${result.changed})',
+    );
     if (!isCurrent()) return false;
     if (!result.changed) {
       ref
