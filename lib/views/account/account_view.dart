@@ -325,6 +325,7 @@ class _SubscriptionSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final count = ref.watch(profilesProvider).length;
+    if (count == 0) return const SizedBox.shrink();
     final updated = profile?.lastUpdateDate;
     final summary = updated == null
         ? l10n.businessConfigCount(count)
@@ -339,11 +340,6 @@ class _SubscriptionSection extends ConsumerWidget {
           title: l10n.residentialManageSubscription,
           subtitle: summary,
           onTap: () => BaseNavigator.push(context, const ProfilesView()),
-        ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.addCircle),
-          title: l10n.importSubscription,
-          onTap: () => _openImport(context, ref),
         ),
       ],
     );

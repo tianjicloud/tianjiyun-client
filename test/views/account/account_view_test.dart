@@ -175,7 +175,8 @@ void main() {
     await _pumpAccount(tester, profile: null);
     final l10n = currentAppLocalizations;
     expect(find.text(l10n.businessNoSubscription), findsOneWidget);
-    expect(find.text(l10n.importSubscription), findsNWidgets(2));
+    expect(find.text(l10n.importSubscription), findsOneWidget);
+    expect(find.text(l10n.residentialManageSubscription), findsNothing);
     expect(find.byType(TjChip), findsNothing);
   });
 

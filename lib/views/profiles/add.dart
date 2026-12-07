@@ -9,6 +9,7 @@ import 'package:fl_clash/pages/scan.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -27,10 +28,10 @@ class AddProfileMenu extends ConsumerWidget {
   }
 
   Future<void> _toAdd(BuildContext context, WidgetRef ref) async {
-    final business = isTianjiSubscriptionProfile(
-      ref.read(currentProfileProvider),
-    );
-    if (business && !context.isMobileView) {
+    final business =
+        BusinessTheme.of(context) ||
+        isTianjiSubscriptionProfile(ref.read(currentProfileProvider));
+    if (business) {
       await showBusinessProfileAddDialog(context, ref);
       return;
     }
@@ -135,8 +136,8 @@ class AddProfileMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    if (isTianjiSubscriptionProfile(ref.watch(currentProfileProvider)) &&
-        !context.isMobileView) {
+    if (BusinessTheme.of(context) ||
+        isTianjiSubscriptionProfile(ref.watch(currentProfileProvider))) {
       return builder(() => unawaited(_toAdd(context, ref)));
     }
     return PopupAnchor(
@@ -410,6 +411,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
         l10n.businessProfileAddCustomDescription,
       ),
     ];
+    final compact = MediaQuery.sizeOf(context).width < 480;
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -431,7 +433,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(TjSpace.xl),
+              padding: EdgeInsets.all(compact ? TjSpace.md : TjSpace.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,10 +493,12 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
                                   shape: TjRadius.fieldShape,
                                 ),
                                 child: SizedBox(
-                                  height: 60,
+                                  height: compact ? 64 : 60,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: TjSpace.sm,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: compact
+                                          ? TjSpace.xs
+                                          : TjSpace.sm,
                                       vertical: TjSpace.xs,
                                     ),
                                     child: Column(
