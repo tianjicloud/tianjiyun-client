@@ -30,6 +30,9 @@ class OutboundIpProbe extends _$OutboundIpProbe
   Duration get moveSettleDuration => const Duration(milliseconds: 100);
 
   @override
+  bool get showUnverifiedFresh => true;
+
+  @override
   RoutedProbeState<String, IpInfo> build() {
     ref.listen(routeTrackerProvider, (previous, next) {
       if (previous != null && !previous.proxied && next.proxied) {

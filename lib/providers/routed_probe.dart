@@ -136,6 +136,9 @@ mixin RoutedProbe<K, V>
   Duration get confirmDelay => probeConfirmDelay;
 
   @protected
+  bool get showUnverifiedFresh => false;
+
+  @protected
   Future<RouteCheck> checkRoutes(List<List<RouteHit>> routes) => ref
       .read(coreHandlerProvider)
       .checkRoutes(CheckRoutesParams(routes: routes));
@@ -381,6 +384,9 @@ mixin RoutedProbe<K, V>
       if (stamp.routeVersion == current.routeVersion) {
         _show(target, settled, entries, timedOut: answer.timedOut);
       } else {
+        if (showUnverifiedFresh && settled.phase == ProbePhase.fresh) {
+          _show(target, settled, entries, timedOut: answer.timedOut);
+        }
         _landed[target] = (entry: settled, timedOut: answer.timedOut);
         _unverified.add(target);
       }

@@ -8,6 +8,7 @@ import 'package:fl_clash/common/launch.dart';
 import 'package:fl_clash/common/migration.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
+import 'package:fl_clash/core/service.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -96,6 +97,11 @@ class Bootstrap {
     DynamicColorSeeds dynamicColor,
   ) async {
     await _claimDataDirectory();
+    if (system.isDesktop) {
+      unawaited(
+        coreService?.start().then<void>((_) {}, onError: (Object _) {}),
+      );
+    }
     final (packageInfo, migratedConfig) = await (
       PackageInfo.fromPlatform(),
       migration.run(),
