@@ -48,6 +48,7 @@ class AppStateManager extends ConsumerStatefulWidget {
 class _AppStateManagerState extends ConsumerState<AppStateManager>
     with WidgetsBindingObserver {
   final _residentialFailures = ResidentialFailureTracker();
+  Timer? _idleGcTimer;
   bool _brandMarksPrecached = false;
   String? _residentialExit;
   App? get _app => widget.appPlugin ?? app;
@@ -253,6 +254,8 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
 
   @override
   void dispose() {
+    _idleGcTimer?.cancel();
+    _idleGcTimer = null;
     WidgetsBinding.instance.removeObserver(this);
     _app?.onRoute = null;
     super.dispose();
@@ -272,12 +275,28 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     _updateVisible(state);
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
+      _idleGcTimer?.cancel();
+      _idleGcTimer = Timer(const Duration(seconds: 20), () {
+        _idleGcTimer = null;
+        if (!mounted ||
+            ref.read(coreStatusProvider) != CoreStatus.connected) {
+          return;
+        }
+        unawaited(
+          ref
+              .read(coreActionProvider.notifier)
+              .forceGc()
+              .catchError((Object _) {}),
+        );
+      });
       if (_residentialFailures.shouldSendOnBackground &&
           _residentialExit != null) {
         unawaited(_sendResidentialFailure(_residentialExit!));
       }
     }
     if (state == AppLifecycleState.resumed) {
+      _idleGcTimer?.cancel();
+      _idleGcTimer = null;
       SchedulerBinding.instance.scheduleForcedFrame();
       unawaited(ref.read(locationPermissionsProvider.notifier).refresh());
       // A certificate removed meanwhile stops decryption before the next start.

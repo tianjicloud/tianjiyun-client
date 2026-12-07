@@ -179,9 +179,7 @@ void main() {
     probe.emit(result);
   }
 
-  testWidgets('background residential checks follow their eligibility', (
-    tester,
-  ) async {
+  testWidgets('background residential polling stays disabled', (tester) async {
     final fakeApp = _RecordingApp();
     await setUpManager(
       tester: tester,
@@ -194,28 +192,11 @@ void main() {
             as _RecordingOutboundIpProbe;
     container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
     container.read(appVisibleProvider.notifier).value = false;
-    await tester.pump(const Duration(minutes: 10));
-    expect(probe.rechecks, isEmpty);
-
     container
         .read(appSettingProvider.notifier)
         .update((state) => state.copyWith(backgroundResidentialCheck: true));
     await tester.pump(const Duration(minutes: 10));
-    expect(probe.rechecks, [routedOutbound]);
-
-    container.read(appVisibleProvider.notifier).value = true;
-    await tester.pump(const Duration(minutes: 10));
-    expect(probe.rechecks, [routedOutbound]);
-
-    container.read(appVisibleProvider.notifier).value = false;
-    await tester.pump(const Duration(minutes: 10));
-    expect(probe.rechecks, [routedOutbound, routedOutbound]);
-
-    container
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(backgroundResidentialCheck: false));
-    await tester.pump(const Duration(minutes: 10));
-    expect(probe.rechecks, [routedOutbound, routedOutbound]);
+    expect(probe.rechecks, isEmpty);
   });
 
   testWidgets('three failed routed residential checks notify once', (

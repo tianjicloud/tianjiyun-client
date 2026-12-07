@@ -108,13 +108,18 @@ func handleShutdown() {
 
 func handleForceGC() {
 	tunnel.InvalidateAllProxies()
+	runtime.GC()
 	debug.FreeOSMemory()
+	purgeNativeMemory()
 }
 
 // mihomo loads providers without waiting for them, so its own GC misses their decode buffers.
 var (
 	loadReleaseDelay  = 2 * time.Second
-	releaseLoadMemory = debug.FreeOSMemory
+	releaseLoadMemory = func() {
+		debug.FreeOSMemory()
+		purgeNativeMemory()
+	}
 
 	loadReleaseMu    sync.Mutex
 	loadReleaseTimer *time.Timer
