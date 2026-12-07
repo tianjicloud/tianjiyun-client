@@ -24,7 +24,7 @@ class TjPageHeader extends StatelessWidget {
     final macOS = MacOSStyle.of(context);
     final top = macOS
         ? MacOSMetrics.pageHeaderTopInset(context, fallback: 14) + 8
-        : math.max(0.0, context.appBarInset - 51);
+        : math.max(context.isMobileView ? 0.0 : 12.0, context.appBarInset - 51);
     return MacOSWindowDragArea(
       enabled: macOS,
       child: Padding(
