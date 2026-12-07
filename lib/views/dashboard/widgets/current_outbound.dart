@@ -2080,7 +2080,8 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: _morphDuration,
+    duration: const Duration(milliseconds: 520),
+    reverseDuration: const Duration(milliseconds: 380),
     value: widget.running ? 1 : 0,
   );
   late final CurvedAnimation _progress = CurvedAnimation(
@@ -2091,6 +2092,10 @@ class _StartToggleState extends ConsumerState<_StartToggle>
   late final AnimationController _pulseController = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2400),
+  );
+  late final AnimationController _ignitionController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 680),
   );
   var _hovered = false;
   var _pressed = false;
@@ -2119,12 +2124,11 @@ class _StartToggleState extends ConsumerState<_StartToggle>
 
   void _syncPulse() {
     final connecting =
-        MacOSStyle.of(context) &&
-        (widget.connecting ??
-            ref.read(coreStatusProvider) == CoreStatus.connecting);
+        widget.connecting ??
+        ref.read(coreStatusProvider) == CoreStatus.connecting;
     if (connecting && !context.disableAnimations) {
       if (!_pulseController.isAnimating) {
-        _pulseController.repeat(period: const Duration(milliseconds: 1400));
+        _pulseController.repeat(period: const Duration(milliseconds: 1200));
       }
       return;
     }
@@ -2153,8 +2157,16 @@ class _StartToggleState extends ConsumerState<_StartToggle>
       _clearPending();
       if (context.disableAnimations) {
         _controller.value = widget.running ? 1 : 0;
+        _ignitionController.value = 0;
       } else {
-        widget.running ? _controller.forward() : _controller.reverse();
+        if (widget.running) {
+          _controller.forward();
+          _ignitionController.forward(from: 0);
+        } else {
+          _controller.reverse();
+          _ignitionController.stop();
+          _ignitionController.value = 0;
+        }
       }
       if (_settled) {
         _syncPulse();
@@ -2186,6 +2198,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
     _progress.dispose();
     _controller.dispose();
     _pulseController.dispose();
+    _ignitionController.dispose();
     super.dispose();
   }
 
@@ -2355,7 +2368,10 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                     builder: (context, animatedColor, _) => AnimatedBuilder(
                       animation: _pulseController,
                       builder: (context, _) => AnimatedBuilder(
-                        animation: _progress,
+                        animation: Listenable.merge([
+                          _progress,
+                          _ignitionController,
+                        ]),
                         builder: (context, _) => CustomPaint(
                           painter: OrbitPainter(
                             color: widget.ringColor ?? animatedColor ?? color,
@@ -2383,6 +2399,12 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                                     widget.pulseEnabled &&
                                     _pulseController.isAnimating
                                 ? _pulseController.value
+                                : null,
+                            progress: widget.abnormal
+                                ? 0.0
+                                : _progress.value,
+                            ignitionWave: _ignitionController.isAnimating
+                                ? _ignitionController.value
                                 : null,
                           ),
                           child: SizedBox.square(
