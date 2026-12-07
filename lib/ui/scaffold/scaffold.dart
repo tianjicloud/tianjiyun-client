@@ -888,8 +888,7 @@ class ScaffoldState extends State<Scaffold>
                   child: appBar,
                 ),
               );
-        final pageHeader =
-            MacOSStyle.of(context) && widget.businessTitleInset && !isCompact
+        final pageHeader = MacOSStyle.of(context) && !isCompact
             ? Padding(
                 padding: EdgeInsets.only(
                   top: MacOSMetrics.pageHeaderTopInset(context, fallback: 0),
@@ -901,7 +900,7 @@ class ScaffoldState extends State<Scaffold>
       },
     );
     final preferredSize = Size.fromHeight(
-      MacOSStyle.of(context) && widget.businessTitleInset
+      MacOSStyle.of(context) && !isCompact
           ? MacOSMetrics.pageHeaderTopInset(context, fallback: 0) +
                 MacOSMetrics.pageHeaderHeight(
                   context,

@@ -185,11 +185,11 @@ abstract final class MacOSMetrics {
   static double pageHeaderHeight(
     BuildContext context, {
     required double fallback,
-  }) => MacOSStyle.of(context) ? 44 : fallback;
+  }) => MacOSStyle.of(context) ? 48 : fallback;
   static double pageHeaderTopInset(
     BuildContext context, {
     required double fallback,
-  }) => MacOSStyle.of(context) ? 13 : fallback;
+  }) => MacOSStyle.of(context) ? 14 : fallback;
   static double pageHeaderContentGap(
     BuildContext context, {
     required double fallback,
