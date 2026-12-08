@@ -170,10 +170,6 @@ class ProxiesAction extends _$ProxiesAction {
   }
 
   void changeProxyDebounce(String groupName, String proxyName) {
-    if (_rejectResidentialGroupChange(groupName)) {
-      ref.read(residentialSelectionRejectionProvider.notifier).reject();
-      return;
-    }
     final selection = ref
         .read(profilesActionProvider.notifier)
         .recordManualSelection(groupName, proxyName);
@@ -296,15 +292,6 @@ class ProxiesAction extends _$ProxiesAction {
     required bool syncParent,
   }) async {
     debouncer.cancel((FunctionTag.changeProxy, groupName));
-    if (_rejectResidentialGroupChange(groupName)) {
-      final pending = _pendingManualSelections.remove(groupName);
-      _pendingSelectedRollback.remove(groupName);
-      ref
-          .read(manualSelectionPendingProvider.notifier)
-          .finish(pending?.sequence);
-      ref.read(residentialSelectionRejectionProvider.notifier).reject();
-      return false;
-    }
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final profile = ref.read(currentProfileProvider);
     final pending = _pendingManualSelections.remove(groupName);
@@ -408,7 +395,6 @@ class ProxiesAction extends _$ProxiesAction {
             selectedMap[name] ?? groups.getGroup(name)?.now,
       );
       for (final step in chain) {
-        if (_rejectResidentialGroupChange(step.parent)) break;
         await _changeProxy(
           groupName: step.parent,
           proxyName: step.child,
@@ -450,15 +436,13 @@ class ProxiesAction extends _$ProxiesAction {
     final testUrl = state.testUrl.takeFirstValid([
       ref.read(realTestUrlProvider(root.testUrl)),
     ]);
-    final existing =
-        ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
+    final existing = ref.read(
+      delayDataSourceProvider,
+    )[testUrl]?[state.proxyName];
     if (existing != null) return;
     final watch = Stopwatch()..start();
     await _runDelayTests([
-      (
-        proxies: [Proxy(name: state.proxyName, type: '')],
-        testUrl: testUrl,
-      ),
+      (proxies: [Proxy(name: state.proxyName, type: '')], testUrl: testUrl),
     ]);
     final result = ref.read(delayDataSourceProvider)[testUrl]?[state.proxyName];
     commonPrint.log(
@@ -576,8 +560,6 @@ class ProxiesAction extends _$ProxiesAction {
       unawaited(_probeActiveNodeDelayIfMissing(ref.read(groupsProvider)));
     }
   }
-
-  bool _rejectResidentialGroupChange(String groupName) => false;
 
   Future<void> updateProvider(
     ExternalProvider provider, {

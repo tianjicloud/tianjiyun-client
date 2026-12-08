@@ -26,26 +26,6 @@ final manualSelectionPendingProvider =
       ManualSelectionPending.new,
     );
 
-class ResidentialSelectionRejection extends Notifier<bool> {
-  @override
-  bool build() {
-    ref.watch(
-      currentProfileProvider.select(
-        (profile) =>
-            (profile?.id, profile?.url, profile?.overrides.residentialExit),
-      ),
-    );
-    return false;
-  }
-
-  void reject() => state = true;
-}
-
-final residentialSelectionRejectionProvider =
-    NotifierProvider<ResidentialSelectionRejection, bool>(
-      ResidentialSelectionRejection.new,
-    );
-
 class SelectionCheck extends Notifier<SelectionVerdict> {
   ({String actual, String expected})? egressMismatchCountries;
 
