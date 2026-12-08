@@ -213,6 +213,7 @@ class BackupAction extends _$BackupAction {
     Duration debounce = cloudBackupAutoDebounce,
     Duration minInterval = cloudBackupAutoMinInterval,
   }) {
+    if (!kTianjiCloudBackupEnabled) return;
     final current = ref.read(currentProfileProvider);
     if (!isTianjiSubscriptionProfile(current)) return;
     _autoBackupTimer?.cancel();
@@ -222,7 +223,7 @@ class BackupAction extends _$BackupAction {
   }
 
   Future<void> _runAutoBackup({required Duration minInterval}) async {
-    if (_inFlight || !ref.mounted) return;
+    if (!kTianjiCloudBackupEnabled || _inFlight || !ref.mounted) return;
     final current = ref.read(currentProfileProvider);
     if (!isTianjiSubscriptionProfile(current)) return;
     final lastAutoMs = await preferences.getLastAutoCloudBackupAt();

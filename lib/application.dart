@@ -95,7 +95,7 @@ class ApplicationState extends ConsumerState<Application>
       _autoUpdateProfilesTask();
       _remoteConfigTask();
       _initLink();
-      _initCloudAutoBackup();
+      if (kTianjiCloudBackupEnabled) _initCloudAutoBackup();
       if (!safeModeBuild) {
         unawaited(app?.initShortcuts());
       }

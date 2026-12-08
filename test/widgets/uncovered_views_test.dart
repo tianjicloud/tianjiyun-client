@@ -15,6 +15,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/profiles/extend/standard.dart';
@@ -353,6 +354,30 @@ void main() {
       },
     );
   }
+
+  testWidgets('business about hides cloud backup entries while disabled', (
+    tester,
+  ) async {
+    final container = _containerFor(
+      tester,
+      size: const Size(390, 844),
+      overrides: [viewModeProvider.overrideWithValue(ViewMode.mobile)],
+    );
+    final l10n = await AppLocalizations.load(const Locale('zh', 'CN'));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('zh', 'CN'),
+          child: AboutView(business: true),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(l10n.backupAndRestore), findsNothing);
+    expect(find.byType(BackupAndRestore), findsNothing);
+  });
 
   testWidgets('scripts view lists scripts and offers the add menu', (
     tester,

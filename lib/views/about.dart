@@ -212,7 +212,7 @@ class AboutView extends ConsumerWidget {
                       ),
                   ],
                 ),
-                const _LastBackupItem(),
+                if (kTianjiCloudBackupEnabled) const _LastBackupItem(),
                 TjSection(title: appLocalizations.more, children: links),
                 TjSection(
                   title: appLocalizations.disclaimer,
@@ -460,24 +460,25 @@ class AboutView extends ConsumerWidget {
               ),
             ],
           ),
-          TjSection(
-            title: l10n.backupAndRestore,
-            children: [
-              TjRow.nav(
-                title: l10n.businessWebDavBackup,
-                value: l10n.businessBackupNow,
-                onTap: () => BaseNavigator.push(context, backupPage),
-              ),
-              TjRow.nav(
-                title: l10n.businessLocalExport,
-                onTap: () => BaseNavigator.push(context, backupPage),
-              ),
-              TjRow.nav(
-                title: l10n.businessRestoreFromFileWebDav,
-                onTap: () => BaseNavigator.push(context, backupPage),
-              ),
-            ],
-          ),
+          if (kTianjiCloudBackupEnabled)
+            TjSection(
+              title: l10n.backupAndRestore,
+              children: [
+                TjRow.nav(
+                  title: l10n.businessWebDavBackup,
+                  value: l10n.businessBackupNow,
+                  onTap: () => BaseNavigator.push(context, backupPage),
+                ),
+                TjRow.nav(
+                  title: l10n.businessLocalExport,
+                  onTap: () => BaseNavigator.push(context, backupPage),
+                ),
+                TjRow.nav(
+                  title: l10n.businessRestoreFromFileWebDav,
+                  onTap: () => BaseNavigator.push(context, backupPage),
+                ),
+              ],
+            ),
           TjSection(
             title: l10n.businessHelp,
             children: [

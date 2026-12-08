@@ -422,15 +422,16 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
             const OnDemandView(business: true),
           ),
         ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.cloudSync),
-          title: l10n.backupAndRestore,
-          onTap: () => _openBody(
-            context,
-            l10n.backupAndRestore,
-            const BackupAndRestore(business: true),
+        if (kTianjiCloudBackupEnabled)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.cloudSync),
+            title: l10n.backupAndRestore,
+            onTap: () => _openBody(
+              context,
+              l10n.backupAndRestore,
+              const BackupAndRestore(business: true),
+            ),
           ),
-        ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.info),
           title: l10n.about,

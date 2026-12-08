@@ -88,7 +88,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
         const _AppProxyItem(),
-        const _BackupItem(),
+        if (kTianjiCloudBackupEnabled) const _BackupItem(),
         const _AdvancedConfigItem(),
         const _GeneralItem(),
       ],
@@ -367,11 +367,12 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
               value: localeLabel,
               onTap: () => openPage(const ThemeView(business: true)),
             ),
-            TjRow.nav(
-              leading: const GlyphIcon(AppGlyphs.cloudSync),
-              title: l10n.backupAndRestore,
-              onTap: () => openPage(const BackupAndRestore()),
-            ),
+            if (kTianjiCloudBackupEnabled)
+              TjRow.nav(
+                leading: const GlyphIcon(AppGlyphs.cloudSync),
+                title: l10n.backupAndRestore,
+                onTap: () => openPage(const BackupAndRestore()),
+              ),
             TjRow.nav(
               leading: const GlyphIcon(AppGlyphs.wrench),
               title: l10n.businessAdvancedNetworkSettings,
