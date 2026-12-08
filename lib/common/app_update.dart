@@ -38,18 +38,25 @@ final class UpdateReady extends UpdateDownload {
 String? Function() resolveSelfUpdateSuffix = () => selfUpdateAssetSuffix(
   Abi.current(),
   windowsInstalled: system.isWindows && isInstalledWindowsBuild,
+  macosInstalled: system.isMacOS && isInstalledMacosBuild,
 );
 
 String? get selfUpdateSuffix => resolveSelfUpdateSuffix();
 
-// The names follow the APKs .github/workflows/tianjiyun-release.yaml publishes.
-String? selfUpdateAssetSuffix(Abi abi, {required bool windowsInstalled}) {
+// The names follow the packages .github/workflows/tianjiyun-release.yaml publishes.
+String? selfUpdateAssetSuffix(
+  Abi abi, {
+  required bool windowsInstalled,
+  bool macosInstalled = false,
+}) {
   return switch (abi) {
     Abi.androidArm64 => 'android-arm64-v8a.apk',
     Abi.androidArm => 'android-armeabi-v7a.apk',
     Abi.androidX64 => 'android-x86_64.apk',
     Abi.windowsX64 when windowsInstalled => 'windows-amd64-setup.exe',
     Abi.windowsArm64 when windowsInstalled => 'windows-arm64-setup.exe',
+    Abi.macosArm64 when macosInstalled => 'macos-arm64.dmg',
+    Abi.macosX64 when macosInstalled => 'macos-amd64.dmg',
     _ => null,
   };
 }
@@ -113,3 +120,94 @@ bool get isInstalledWindowsBuild {
 String windowsUpdateArguments(int pid) {
   return '/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=$pid';
 }
+
+String? macosAppBundlePath([String? executablePath]) {
+  final path = executablePath ?? Platform.resolvedExecutable;
+  const marker = '.app/Contents/MacOS/';
+  final index = path.indexOf(marker);
+  if (index <= 0) return null;
+  final bundle = path.substring(0, index + 4);
+  if (bundle.startsWith('/Volumes/')) return null;
+  return bundle;
+}
+
+bool get isInstalledMacosBuild => macosAppBundlePath() != null;
+
+Future<bool> launchMacosUpdateInstaller({
+  required String dmgPath,
+  required String targetAppPath,
+  required int hostPid,
+}) async {
+  try {
+    final script = File(
+      join(Directory.systemTemp.path, 'tianji_update_$hostPid.sh'),
+    );
+    await script.writeAsString(_macosUpdateScript);
+    await Process.start(
+      '/bin/sh',
+      [script.path, '$hostPid', dmgPath, targetAppPath],
+      mode: ProcessStartMode.detached,
+    );
+    return true;
+  } catch (error) {
+    commonPrint.log(
+      'macOS update launch failed: ${compactError(error)}',
+      logLevel: LogLevel.warning,
+    );
+    return false;
+  }
+}
+
+const _macosUpdateScript = r'''
+#!/bin/sh
+set -eu
+HOST_PID="$1"
+DMG="$2"
+TARGET="$3"
+MNT="$(mktemp -d /tmp/tianji_update_mnt.XXXXXX)"
+BACKUP="${TARGET}.bak"
+
+cleanup() {
+  hdiutil detach "$MNT" -force >/dev/null 2>&1 || true
+  rmdir "$MNT" >/dev/null 2>&1 || true
+  rm -f "$0" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+i=0
+while kill -0 "$HOST_PID" 2>/dev/null && [ "$i" -lt 60 ]; do
+  sleep 0.5
+  i=$((i + 1))
+done
+
+hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null
+SRC="$(find "$MNT" -maxdepth 1 -name '*.app' -print -quit)"
+[ -n "$SRC" ] || exit 1
+
+PARENT="$(dirname "$TARGET")"
+if [ -w "$PARENT" ] && [ -w "$TARGET" ]; then
+  rm -rf "$BACKUP"
+  mv "$TARGET" "$BACKUP"
+  if ditto "$SRC" "$TARGET"; then
+    rm -rf "$BACKUP"
+    xattr -dr com.apple.quarantine "$TARGET" >/dev/null 2>&1 || true
+  else
+    rm -rf "$TARGET"
+    mv "$BACKUP" "$TARGET"
+    exit 1
+  fi
+else
+  osascript - "$SRC" "$TARGET" "$BACKUP" <<'APPLESCRIPT'
+on run argv
+  set srcApp to quoted form of (item 1 of argv)
+  set dstApp to quoted form of (item 2 of argv)
+  set bakApp to quoted form of (item 3 of argv)
+  set cmd to "rm -rf " & bakApp & " && mv " & dstApp & " " & bakApp & " && (ditto " & srcApp & " " & dstApp & " && rm -rf " & bakApp & " && (xattr -dr com.apple.quarantine " & dstApp & " || true) || (rm -rf " & dstApp & " && mv " & bakApp & " " & dstApp & " && exit 1))"
+  do shell script cmd with administrator privileges
+end run
+APPLESCRIPT
+fi
+
+rm -f "$DMG" >/dev/null 2>&1 || true
+open -n "$TARGET"
+''';

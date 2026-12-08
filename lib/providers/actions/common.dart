@@ -246,6 +246,24 @@ class CommonAction extends _$CommonAction {
       }
       return;
     }
+    if (system.isMacOS) {
+      final targetApp = macosAppBundlePath();
+      if (targetApp == null) {
+        await _showUpdateFailure(currentAppLocalizations.updateInstallFailed);
+        return;
+      }
+      final started = await launchMacosUpdateInstaller(
+        dmgPath: download.path,
+        targetAppPath: targetApp,
+        hostPid: pid,
+      );
+      if (started) {
+        await ref.read(systemActionProvider.notifier).handleExit();
+      } else {
+        await _showUpdateFailure(currentAppLocalizations.updateInstallFailed);
+      }
+      return;
+    }
     final started = windows?.runas(download.path, windowsUpdateArguments(pid));
     if (started == true) {
       await ref.read(systemActionProvider.notifier).handleExit();

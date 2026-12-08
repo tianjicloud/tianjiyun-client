@@ -38,13 +38,47 @@ void main() {
       );
     });
 
-    test('leaves macOS and Linux to the release page', () {
-      for (final abi in [
-        Abi.macosArm64,
-        Abi.macosX64,
-        Abi.linuxX64,
-        Abi.linuxArm64,
-      ]) {
+    test('names the macOS DMG only for an installed .app build', () {
+      expect(
+        selfUpdateAssetSuffix(
+          Abi.macosArm64,
+          windowsInstalled: false,
+          macosInstalled: true,
+        ),
+        'macos-arm64.dmg',
+      );
+      expect(
+        selfUpdateAssetSuffix(
+          Abi.macosX64,
+          windowsInstalled: false,
+          macosInstalled: true,
+        ),
+        'macos-amd64.dmg',
+      );
+      expect(
+        selfUpdateAssetSuffix(
+          Abi.macosArm64,
+          windowsInstalled: false,
+          macosInstalled: false,
+        ),
+        isNull,
+      );
+      expect(
+        macosAppBundlePath(
+          '/Applications/TianjiCloud.app/Contents/MacOS/TianjiCloud',
+        ),
+        '/Applications/TianjiCloud.app',
+      );
+      expect(
+        macosAppBundlePath(
+          '/Volumes/TianjiCloud/TianjiCloud.app/Contents/MacOS/TianjiCloud',
+        ),
+        isNull,
+      );
+    });
+
+    test('leaves Linux to the release page', () {
+      for (final abi in [Abi.linuxX64, Abi.linuxArm64]) {
         expect(selfUpdateAssetSuffix(abi, windowsInstalled: true), isNull);
       }
     });
