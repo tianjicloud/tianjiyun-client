@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:fl_clash/common/preferences.dart';
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/preferences.dart';
 
 class _FakeSiteRulesClient extends SiteRulesClient {
   _FakeSiteRulesClient({this.failPut = false, this.getError})
@@ -75,8 +75,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('not bound does not call the client', () async {
-    SharedPreferences.setMockInitialValues({});
-    await preferences.rebind();
+    await mockPreferences();
     final client = _FakeSiteRulesClient();
     final container = ProviderContainer(
       overrides: [
@@ -93,8 +92,7 @@ void main() {
   });
 
   test('missing local key does not call the client', () async {
-    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device'});
-    await preferences.rebind();
+    await mockPreferences({'boundDeviceId': 'device'});
     final client = _FakeSiteRulesClient();
     final container = ProviderContainer(
       overrides: [
@@ -114,8 +112,7 @@ void main() {
   });
 
   test('409 reloads current rules and does not send another PUT', () async {
-    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device'});
-    await preferences.rebind();
+    await mockPreferences({'boundDeviceId': 'device'});
     final client = _FakeSiteRulesClient(failPut: true);
     final container = ProviderContainer(
       overrides: [
@@ -145,8 +142,7 @@ void main() {
   test(
     '401 becomes not bound and retains its server message separately',
     () async {
-      SharedPreferences.setMockInitialValues({'boundDeviceId': 'device'});
-      await preferences.rebind();
+      await mockPreferences({'boundDeviceId': 'device'});
       final client = _FakeSiteRulesClient(
         getError: const SiteRulesException(401, 'device_revoked'),
       );
@@ -168,8 +164,7 @@ void main() {
   );
 
   test('a clock skew 401 surfaces as an error, not as unbound', () async {
-    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device'});
-    await preferences.rebind();
+    await mockPreferences({'boundDeviceId': 'device'});
     final client = _FakeSiteRulesClient(
       getError: const SiteRulesException(401, '设备时间不准', code: 'clock_skew'),
     );
@@ -191,8 +186,7 @@ void main() {
   });
 
   test('network errors become the offline unavailable reason', () async {
-    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device'});
-    await preferences.rebind();
+    await mockPreferences({'boundDeviceId': 'device'});
     final client = _FakeSiteRulesClient(
       getError: const SiteRulesException(null, 'offline'),
     );

@@ -31,6 +31,13 @@ class Preferences {
     await _store.value;
   }
 
+  /// Returns the store to the unopened state a new process starts in, so a
+  /// shared test isolate cannot carry one file's mock into the next.
+  @visibleForTesting
+  void resetForTest() {
+    _store = ResolveOnce(_open);
+  }
+
   factory Preferences() {
     _instance ??= Preferences._internal();
     return _instance!;

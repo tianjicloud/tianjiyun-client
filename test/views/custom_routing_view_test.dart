@@ -16,9 +16,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart' show ViewScope;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
+import '../helpers/preferences.dart';
 
 void main() {
   setUpAll(() => globalState.appEnv = 'dev');
@@ -143,8 +143,7 @@ void main() {
   });
 
   testWidgets('409 reloads the rules shown in the widget', (tester) async {
-    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device-id'});
-    await preferences.rebind();
+    await mockPreferences({'boundDeviceId': 'device-id'});
     final client = _ConflictingSiteRulesClient();
     const addedRule = SiteRoutingRule(
       id: 'local-new',
