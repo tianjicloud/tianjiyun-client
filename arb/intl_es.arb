@@ -2087,6 +2087,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "La línea normal no es accesible en esta red, así que la aplicación cambió a la línea IP.",
+  "tianjiLineTitle": "Línea",
+  "tianjiCurrentLine": "Línea actual",
+  "tianjiLineRegular": "Línea normal",
+  "tianjiLineIp": "Línea IP · {region}",
+  "tianjiSwitchToRegularLine": "Volver a la línea normal",
+  "subscriptionAllEntriesFailed": "Error al actualizar la suscripción: ahora mismo no se puede acceder a ninguna entrada de línea",
+  "logUploadFeedbackTitle": "Informar de un problema",
+  "logUploadFeedbackSubmit": "Subir registros y contactar con soporte",
+  "logUploadRecords": "Historial de envíos de registros",
+  "logUploadCodeGuidance": "Envía el código del registro a soporte. También podrás encontrarlo más tarde en «Ajustes → Historial de envíos de registros» o en el panel web, en «Mis dispositivos».",
+  "logUploadContactSupport": "Contactar con soporte",
+  "logRecordsEmpty": "Todavía no se ha enviado ningún registro",
+  "logRecordsUnavailable": "No disponible temporalmente",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "Exportar a archivo",
   "logUploadNoSubscription": "Selecciona primero una suscripción de Tianji Cloud.",
   "logRequestTitle": "El soporte solicita tus registros",

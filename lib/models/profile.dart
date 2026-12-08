@@ -234,7 +234,9 @@ extension ProfileExtension on Profile {
       }
     }
     final profileId = id.toString();
-    final etag = await preferences.getSubscriptionEtag(profileId);
+    final etag = fetchUrlOverride == null
+        ? await preferences.getSubscriptionEtag(profileId)
+        : null;
     healthTelemetry.subscriptionAttempt();
     final preferredOrigin = fetchUrlOverride == null
         ? await preferences.getPreferredSubscriptionOrigin(profileId)

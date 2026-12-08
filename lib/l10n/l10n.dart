@@ -15614,6 +15614,141 @@ class AppLocalizations {
     );
   }
 
+  /// `The regular line is unreachable on this network, so the app switched to the IP line.`
+  String get ipNodesSwitchedNotice {
+    return Intl.message(
+      'The regular line is unreachable on this network, so the app switched to the IP line.',
+      name: 'ipNodesSwitchedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Line`
+  String get tianjiLineTitle {
+    return Intl.message('Line', name: 'tianjiLineTitle', desc: '', args: []);
+  }
+
+  /// `Current line`
+  String get tianjiCurrentLine {
+    return Intl.message(
+      'Current line',
+      name: 'tianjiCurrentLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Regular line`
+  String get tianjiLineRegular {
+    return Intl.message(
+      'Regular line',
+      name: 'tianjiLineRegular',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IP line · {region}`
+  String tianjiLineIp(Object region) {
+    return Intl.message(
+      'IP line · $region',
+      name: 'tianjiLineIp',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `Switch to regular line`
+  String get tianjiSwitchToRegularLine {
+    return Intl.message(
+      'Switch to regular line',
+      name: 'tianjiSwitchToRegularLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription update failed: none of the line entries can be reached right now`
+  String get subscriptionAllEntriesFailed {
+    return Intl.message(
+      'Subscription update failed: none of the line entries can be reached right now',
+      name: 'subscriptionAllEntriesFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Report a problem`
+  String get logUploadFeedbackTitle {
+    return Intl.message(
+      'Report a problem',
+      name: 'logUploadFeedbackTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs and contact support`
+  String get logUploadFeedbackSubmit {
+    return Intl.message(
+      'Upload logs and contact support',
+      name: 'logUploadFeedbackSubmit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Log upload history`
+  String get logUploadRecords {
+    return Intl.message(
+      'Log upload history',
+      name: 'logUploadRecords',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.`
+  String get logUploadCodeGuidance {
+    return Intl.message(
+      'Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.',
+      name: 'logUploadCodeGuidance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contact support`
+  String get logUploadContactSupport {
+    return Intl.message(
+      'Contact support',
+      name: 'logUploadContactSupport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No logs uploaded yet`
+  String get logRecordsEmpty {
+    return Intl.message(
+      'No logs uploaded yet',
+      name: 'logRecordsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Temporarily unavailable`
+  String get logRecordsUnavailable {
+    return Intl.message(
+      'Temporarily unavailable',
+      name: 'logRecordsUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Export to file`
   String get logUploadExportFallback {
     return Intl.message(

@@ -2087,6 +2087,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "Обычная линия недоступна в этой сети, поэтому приложение переключилось на IP-линию.",
+  "tianjiLineTitle": "Линия",
+  "tianjiCurrentLine": "Текущая линия",
+  "tianjiLineRegular": "Обычная линия",
+  "tianjiLineIp": "IP-линия · {region}",
+  "tianjiSwitchToRegularLine": "Вернуться на обычную линию",
+  "subscriptionAllEntriesFailed": "Не удалось обновить подписку: сейчас недоступен ни один из входов линии",
+  "logUploadFeedbackTitle": "Сообщить о проблеме",
+  "logUploadFeedbackSubmit": "Загрузить логи и связаться с поддержкой",
+  "logUploadRecords": "История загрузок логов",
+  "logUploadCodeGuidance": "Отправьте код логов в поддержку. Позже его можно найти в разделе «Настройки → История загрузок логов» или в веб-панели в разделе «Мои устройства».",
+  "logUploadContactSupport": "Связаться с поддержкой",
+  "logRecordsEmpty": "Логи ещё не загружались",
+  "logRecordsUnavailable": "Временно недоступно",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "Экспортировать в файл",
   "logUploadNoSubscription": "Сначала выберите подписку Tianji Cloud.",
   "logRequestTitle": "Поддержка запросила журналы",
