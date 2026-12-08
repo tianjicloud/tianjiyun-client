@@ -2376,7 +2376,7 @@ return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_t
 
 @JsonSerializable(explicitToJson: true)
 class _NetworkProps implements NetworkProps {
-  const _NetworkProps({this.systemProxy = true,  List<String> bypassDomain = defaultBypassDomain, this.bypassPrivateRoute = true, this.autoSetSystemDns = true, this.appendSystemDns = false, this.antiLeakMode = false, this.appProxyEnabled = false,  List<String> appProxyPresetIds = defaultAppProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries = const [],  Map<String, List<String>> appProxyTargets = const {}, this.authentication = defaultAuthenticationProps}): _bypassDomain = bypassDomain,_appProxyPresetIds = appProxyPresetIds,_appProxyCustomEntries = appProxyCustomEntries,_appProxyTargets = appProxyTargets;
+  const _NetworkProps({this.systemProxy = true,  List<String> bypassDomain = defaultBypassDomain, this.bypassPrivateRoute = true, this.autoSetSystemDns = true, this.appendSystemDns = false, this.antiLeakMode = true, this.appProxyEnabled = false,  List<String> appProxyPresetIds = defaultAppProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries = const [],  Map<String, List<String>> appProxyTargets = const {}, this.authentication = defaultAuthenticationProps}): _bypassDomain = bypassDomain,_appProxyPresetIds = appProxyPresetIds,_appProxyCustomEntries = appProxyCustomEntries,_appProxyTargets = appProxyTargets;
   factory _NetworkProps.fromJson(Map<String, dynamic> json) => _$NetworkPropsFromJson(json);
 
 @override@JsonKey() final  bool systemProxy;

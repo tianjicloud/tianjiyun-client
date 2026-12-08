@@ -1103,23 +1103,23 @@ void main() {
           .update((state) => state.copyWith(ipv6: true, dnsHijacking: false));
 
       await container.read(vpnOptionsProvider.future);
-      expect(container.read(setupPatchProvider).antiLeakMode, isFalse);
-      expect(container.read(sharedStateProvider).vpnOptions?.ipv6, isTrue);
-      expect(
-        container.read(sharedStateProvider).vpnOptions?.dnsHijacking,
-        isFalse,
-      );
-
-      container
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(antiLeakMode: true));
-      await container.read(vpnOptionsProvider.future);
-
       expect(container.read(setupPatchProvider).antiLeakMode, isTrue);
       expect(container.read(sharedStateProvider).vpnOptions?.ipv6, isFalse);
       expect(
         container.read(sharedStateProvider).vpnOptions?.dnsHijacking,
         isTrue,
+      );
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(antiLeakMode: false));
+      await container.read(vpnOptionsProvider.future);
+
+      expect(container.read(setupPatchProvider).antiLeakMode, isFalse);
+      expect(container.read(sharedStateProvider).vpnOptions?.ipv6, isTrue);
+      expect(
+        container.read(sharedStateProvider).vpnOptions?.dnsHijacking,
+        isFalse,
       );
     },
   );

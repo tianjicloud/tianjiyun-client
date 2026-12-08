@@ -337,7 +337,7 @@ _NetworkProps _$NetworkPropsFromJson(
   bypassPrivateRoute: json['bypassPrivateRoute'] as bool? ?? true,
   autoSetSystemDns: json['autoSetSystemDns'] as bool? ?? true,
   appendSystemDns: json['appendSystemDns'] as bool? ?? false,
-  antiLeakMode: json['antiLeakMode'] as bool? ?? false,
+  antiLeakMode: json['antiLeakMode'] as bool? ?? true,
   appProxyEnabled: json['appProxyEnabled'] as bool? ?? false,
   appProxyPresetIds:
       (json['appProxyPresetIds'] as List<dynamic>?)

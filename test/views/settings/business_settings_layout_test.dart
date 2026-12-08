@@ -145,11 +145,12 @@ void main() {
       final l10n = currentAppLocalizations;
       final label = find.text(l10n.antiLeakMode);
       expect(label, findsOneWidget);
+      expect(container.read(networkSettingProvider).antiLeakMode, isTrue);
       await tester.ensureVisible(label);
       await tester.tap(label);
       await tester.pumpAndSettle();
 
-      expect(container.read(networkSettingProvider).antiLeakMode, isTrue);
+      expect(container.read(networkSettingProvider).antiLeakMode, isFalse);
     },
   );
 }

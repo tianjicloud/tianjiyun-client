@@ -459,7 +459,7 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(true) bool bypassPrivateRoute,
     @Default(true) bool autoSetSystemDns,
     @Default(false) bool appendSystemDns,
-    @Default(false) bool antiLeakMode,
+    @Default(true) bool antiLeakMode,
     @Default(false) bool appProxyEnabled,
     @Default(defaultAppProxyPresetIds) List<String> appProxyPresetIds,
     @Default([]) List<AppProxyCustomEntry> appProxyCustomEntries,
