@@ -56,6 +56,33 @@ void main() {
     expect(await service.$2.read(), isNotNull);
   });
 
+  test('a base64url certificate body becomes standard-base64 PEM', () async {
+    final der = Uint8List.fromList([0x3e, 0x3f, 0xfe]);
+    final urlBody = base64Url.encode(der).replaceAll('=', '');
+    expect(urlBody, allOf(contains('_'), contains('-')));
+    final service = _service(
+      (method, endpoint, headers, body) async => DeviceHttpResponse(
+        statusCode: 200,
+        body: json.encode({
+          'certificate': urlBody,
+          'not_after': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 24))
+              .toIso8601String(),
+          'ca': [],
+        }),
+      ),
+    );
+    final result = await service.$1.obtain(deviceId: 'device-xyz');
+    expect(result.outcome, GatewayCertificateOutcome.issued);
+    final pemBody = result.certificate!.pem
+        .split('\n')
+        .where((line) => line.isNotEmpty && !line.startsWith('-----'))
+        .join();
+    expect(pemBody, isNot(anyOf(contains('-'), contains('_'))));
+    expect(base64.decode(pemBody), der);
+  });
+
   test('a 403 key_protection_required does not store a certificate', () async {
     final service = _service(
       (method, endpoint, headers, body) async => DeviceHttpResponse(
