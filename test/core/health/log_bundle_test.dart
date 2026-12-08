@@ -117,9 +117,18 @@ void main() {
       logs: const [],
       appLogs: [
         _log('[APP] [BOOT] initData done (120ms)', level: LogLevel.info),
-        _log('[APP] [SETUP] _setupConfig done (mode=profileBase)', level: LogLevel.info),
-        _log('[APP] [GROUPS] updateGroups done (15ms, count=4)', level: LogLevel.info),
-        _log('[APP] [PROBE] outboundIp done (320ms, ok=true)', level: LogLevel.info),
+        _log(
+          '[APP] [SETUP] _setupConfig done (mode=profileBase)',
+          level: LogLevel.info,
+        ),
+        _log(
+          '[APP] [GROUPS] updateGroups done (15ms, count=4)',
+          level: LogLevel.info,
+        ),
+        _log(
+          '[APP] [PROBE] outboundIp done (320ms, ok=true)',
+          level: LogLevel.info,
+        ),
       ],
       header: const LogBundleHeader(
         version: '0.9.77',

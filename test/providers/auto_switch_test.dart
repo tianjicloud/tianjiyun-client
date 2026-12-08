@@ -94,22 +94,25 @@ void main() {
     },
   );
 
-  test('still records auto-switch events with timeout reason on the stream', () async {
-    build();
-    final events = <AutoSwitchEvent>[];
-    final sub = container.read(autoSwitchEventsProvider).listen(events.add);
-    addTearDown(sub.cancel);
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'A': delayTimedOutValue},
-    };
-    await select('A');
-    await select('B');
-    expect(events, hasLength(1));
-    expect(events.single.from, 'A');
-    expect(events.single.to, 'B');
-    expect(events.single.reason, AutoSwitchReason.timeout);
-    expect(banners, isEmpty);
-  });
+  test(
+    'still records auto-switch events with timeout reason on the stream',
+    () async {
+      build();
+      final events = <AutoSwitchEvent>[];
+      final sub = container.read(autoSwitchEventsProvider).listen(events.add);
+      addTearDown(sub.cancel);
+      container.read(delayDataSourceProvider.notifier).value = {
+        _testUrl: {'A': delayTimedOutValue},
+      };
+      await select('A');
+      await select('B');
+      expect(events, hasLength(1));
+      expect(events.single.from, 'A');
+      expect(events.single.to, 'B');
+      expect(events.single.reason, AutoSwitchReason.timeout);
+      expect(banners, isEmpty);
+    },
+  );
 
   test('a manual selection is not an automatic switch', () async {
     build(manual: {'Auto': const ManualSelection(node: 'B', sequence: 1)});

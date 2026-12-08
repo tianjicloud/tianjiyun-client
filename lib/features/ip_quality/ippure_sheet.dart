@@ -268,11 +268,7 @@ class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
                   style: TjText.bodyStrong(context).copyWith(color: risk.$2),
                 ),
               ),
-            if (org.isNotEmpty)
-              TjRow(
-                title: 'ASN',
-                subtitle: org,
-              ),
+            if (org.isNotEmpty) TjRow(title: 'ASN', subtitle: org),
           ],
         ),
         Align(

@@ -22,7 +22,10 @@ void main() {
     expect(source.resultBatches, 2);
     // The map itself does not change, which is why the monitor cannot rely
     // on its identity to tell two tests apart.
-    expect(identical(container.read(delayDataSourceProvider), firstMap), isTrue);
+    expect(
+      identical(container.read(delayDataSourceProvider), firstMap),
+      isTrue,
+    );
     source.setDelays(const []);
     expect(source.resultBatches, 2);
   });
