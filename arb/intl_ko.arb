@@ -2160,5 +2160,16 @@
   "ipPureNative": "네이티브 IP",
   "ipPureOpenWeb": "IPPure에서 열기",
   "ipPureFailed": "이 노드를 통해 IPPure 정보를 가져올 수 없습니다",
-  "tianjiSubscriptionOnly": "TianjiCloud 구독만 지원됩니다"
+  "tianjiSubscriptionOnly": "TianjiCloud 구독만 지원됩니다",
+  "cloudBackupTitle": "Tianji 클라우드 백업",
+  "cloudBackupNow": "지금 백업",
+  "cloudRestoreNow": "클라우드에서 복원",
+  "cloudBackupAutoDesc": "설정이 Tianji 클라우드에 자동 백업됩니다. 구독 링크와 키는 업로드되지 않습니다.",
+  "cloudBackupNotFound": "클라우드 백업이 없습니다",
+  "cloudBackupConflictTitle": "클라우드에 더 최신 백업이 있습니다",
+  "cloudBackupConflictDesc": "다른 기기에서 더 최신 백업을 업로드했습니다. 덮어쓰거나 먼저 복원하세요.",
+  "cloudBackupOverwrite": "클라우드 덮어쓰기",
+  "cloudBackupRestoreFirst": "먼저 복원",
+  "cloudBackupRestorePreview": "백업 시간: {time}\n원본 기기: {platform} ({version})\n\n이 백업에서 설정을 복원하시겠습니까?",
+  "cloudBackupTooLarge": "백업 데이터가 256 KiB 제한을 초과했습니다"
 }

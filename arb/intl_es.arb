@@ -2160,5 +2160,16 @@
   "ipPureNative": "IP nativa",
   "ipPureOpenWeb": "Abrir IPPure",
   "ipPureFailed": "No se pudo consultar IPPure a través de este nodo",
-  "tianjiSubscriptionOnly": "Solo se admiten suscripciones de TianjiCloud"
+  "tianjiSubscriptionOnly": "Solo se admiten suscripciones de TianjiCloud",
+  "cloudBackupTitle": "Copia de seguridad en la nube Tianji",
+  "cloudBackupNow": "Hacer copia ahora",
+  "cloudRestoreNow": "Restaurar desde la nube",
+  "cloudBackupAutoDesc": "La configuración se respalda automáticamente en Tianji Cloud. Los enlaces y claves nunca se suben.",
+  "cloudBackupNotFound": "No se encontró copia en la nube",
+  "cloudBackupConflictTitle": "Existe una copia más reciente en la nube",
+  "cloudBackupConflictDesc": "Otro dispositivo subió una copia más reciente. ¿Sobrescribir la nube o restaurar primero?",
+  "cloudBackupOverwrite": "Sobrescribir nube",
+  "cloudBackupRestoreFirst": "Restaurar primero",
+  "cloudBackupRestorePreview": "Fecha: {time}\nDispositivo: {platform} ({version})\n\n¿Restaurar esta configuración?",
+  "cloudBackupTooLarge": "La copia supera el límite de 256 KiB"
 }

@@ -2174,5 +2174,16 @@
   "ipPureNative": "Native IP",
   "ipPureOpenWeb": "Open IPPure",
   "ipPureFailed": "Could not reach IPPure through this node",
-  "tianjiSubscriptionOnly": "Only TianjiCloud subscriptions are supported"
+  "tianjiSubscriptionOnly": "Only TianjiCloud subscriptions are supported",
+  "cloudBackupTitle": "Tianji Cloud Backup",
+  "cloudBackupNow": "Back up now",
+  "cloudRestoreNow": "Restore from cloud",
+  "cloudBackupAutoDesc": "Settings and preferences sync automatically to Tianji Cloud. Subscription links and keys are never uploaded.",
+  "cloudBackupNotFound": "No cloud backup found",
+  "cloudBackupConflictTitle": "Newer backup exists in cloud",
+  "cloudBackupConflictDesc": "Another device uploaded a newer backup. Choose to overwrite the cloud backup or restore from cloud first.",
+  "cloudBackupOverwrite": "Overwrite cloud",
+  "cloudBackupRestoreFirst": "Restore first",
+  "cloudBackupRestorePreview": "Backup time: {time}\nSource device: {platform} ({version})\n\nRestore these settings and preferences?",
+  "cloudBackupTooLarge": "Backup data exceeds the 256 KiB limit"
 }

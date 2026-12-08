@@ -16293,6 +16293,120 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Tianji Cloud Backup`
+  String get cloudBackupTitle {
+    return Intl.message(
+      'Tianji Cloud Backup',
+      name: 'cloudBackupTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Back up now`
+  String get cloudBackupNow {
+    return Intl.message(
+      'Back up now',
+      name: 'cloudBackupNow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restore from cloud`
+  String get cloudRestoreNow {
+    return Intl.message(
+      'Restore from cloud',
+      name: 'cloudRestoreNow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Settings and preferences sync automatically to Tianji Cloud. Subscription links and keys are never uploaded.`
+  String get cloudBackupAutoDesc {
+    return Intl.message(
+      'Settings and preferences sync automatically to Tianji Cloud. Subscription links and keys are never uploaded.',
+      name: 'cloudBackupAutoDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No cloud backup found`
+  String get cloudBackupNotFound {
+    return Intl.message(
+      'No cloud backup found',
+      name: 'cloudBackupNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Newer backup exists in cloud`
+  String get cloudBackupConflictTitle {
+    return Intl.message(
+      'Newer backup exists in cloud',
+      name: 'cloudBackupConflictTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Another device uploaded a newer backup. Choose to overwrite the cloud backup or restore from cloud first.`
+  String get cloudBackupConflictDesc {
+    return Intl.message(
+      'Another device uploaded a newer backup. Choose to overwrite the cloud backup or restore from cloud first.',
+      name: 'cloudBackupConflictDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Overwrite cloud`
+  String get cloudBackupOverwrite {
+    return Intl.message(
+      'Overwrite cloud',
+      name: 'cloudBackupOverwrite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restore first`
+  String get cloudBackupRestoreFirst {
+    return Intl.message(
+      'Restore first',
+      name: 'cloudBackupRestoreFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup time: {time}\nSource device: {platform} ({version})\n\nRestore these settings and preferences?`
+  String cloudBackupRestorePreview(
+    Object time,
+    Object platform,
+    Object version,
+  ) {
+    return Intl.message(
+      'Backup time: $time\nSource device: $platform ($version)\n\nRestore these settings and preferences?',
+      name: 'cloudBackupRestorePreview',
+      desc: '',
+      args: [time, platform, version],
+    );
+  }
+
+  /// `Backup data exceeds the 256 KiB limit`
+  String get cloudBackupTooLarge {
+    return Intl.message(
+      'Backup data exceeds the 256 KiB limit',
+      name: 'cloudBackupTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

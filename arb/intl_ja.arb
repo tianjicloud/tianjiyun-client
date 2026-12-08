@@ -2160,5 +2160,16 @@
   "ipPureNative": "ネイティブ IP",
   "ipPureOpenWeb": "IPPure で開く",
   "ipPureFailed": "このノード経由で IPPure を取得できませんでした",
-  "tianjiSubscriptionOnly": "TianjiCloud サブスクリプションのみ対応しています"
+  "tianjiSubscriptionOnly": "TianjiCloud サブスクリプションのみ対応しています",
+  "cloudBackupTitle": "Tianji クラウドバックアップ",
+  "cloudBackupNow": "今すぐバックアップ",
+  "cloudRestoreNow": "クラウドから復元",
+  "cloudBackupAutoDesc": "設定とプリファレンスは自動的に Tianji クラウドへバックアップされます。サブスクリプション URL や鍵は送信されません。",
+  "cloudBackupNotFound": "クラウドバックアップがありません",
+  "cloudBackupConflictTitle": "クラウドに新しいバックアップがあります",
+  "cloudBackupConflictDesc": "別の端末が新しいバックアップをアップロードしています。上書きするか、先にクラウドから復元してください。",
+  "cloudBackupOverwrite": "クラウドを上書き",
+  "cloudBackupRestoreFirst": "先に復元",
+  "cloudBackupRestorePreview": "バックアップ日時: {time}\n送信元端末: {platform} ({version})\n\nこのバックアップから復元しますか？",
+  "cloudBackupTooLarge": "バックアップデータが 256 KiB の上限を超えています"
 }

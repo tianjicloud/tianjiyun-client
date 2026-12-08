@@ -88,6 +88,7 @@ class ApplicationState extends ConsumerState<Application>
       _autoUpdateProfilesTask();
       _remoteConfigTask();
       _initLink();
+      _initCloudAutoBackup();
       if (!safeModeBuild) {
         unawaited(app?.initShortcuts());
       }
@@ -130,6 +131,18 @@ class ApplicationState extends ConsumerState<Application>
       if (res != true) return;
       await ref.read(profilesActionProvider.notifier).addProfileFromLink(url);
     });
+  }
+
+  void _initCloudAutoBackup() {
+    void schedule<T>(T? _, T _) {
+      ref.read(backupActionProvider.notifier).scheduleAutoBackup();
+    }
+
+    ref.listenManual(appSettingProvider, schedule);
+    ref.listenManual(patchClashConfigProvider, schedule);
+    ref.listenManual(networkSettingProvider, schedule);
+    ref.listenManual(vpnSettingProvider, schedule);
+    ref.listenManual(themeSettingProvider, schedule);
   }
 
   void _autoUpdateProfilesTask() {

@@ -63,6 +63,23 @@ class Preferences {
     );
   }
 
+  Future<int> getCloudBackupRevision() async =>
+      (await _store.value)?.getInt('cloudBackupRevision') ?? 0;
+
+  Future<void> setCloudBackupRevision(int revision) async {
+    await (await _store.value)?.setInt('cloudBackupRevision', revision);
+  }
+
+  Future<int?> getLastAutoCloudBackupAt() async =>
+      (await _store.value)?.getInt('lastAutoCloudBackupAt');
+
+  Future<void> setLastAutoCloudBackupAt(DateTime value) async {
+    await (await _store.value)?.setInt(
+      'lastAutoCloudBackupAt',
+      value.millisecondsSinceEpoch,
+    );
+  }
+
   Future<int> getUpgradeVersion() async {
     final preferences = await _store.value;
     return preferences?.getInt('upgradeVersion') ?? 0;

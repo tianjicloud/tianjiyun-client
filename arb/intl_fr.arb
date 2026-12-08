@@ -2160,5 +2160,16 @@
   "ipPureNative": "IP native",
   "ipPureOpenWeb": "Ouvrir IPPure",
   "ipPureFailed": "Impossible de joindre IPPure via ce nœud",
-  "tianjiSubscriptionOnly": "Seuls les abonnements TianjiCloud sont pris en charge"
+  "tianjiSubscriptionOnly": "Seuls les abonnements TianjiCloud sont pris en charge",
+  "cloudBackupTitle": "Sauvegarde cloud Tianji",
+  "cloudBackupNow": "Sauvegarder maintenant",
+  "cloudRestoreNow": "Restaurer depuis le cloud",
+  "cloudBackupAutoDesc": "Les paramètres sont sauvegardés automatiquement sur Tianji Cloud. Les liens et clés ne sont jamais envoyés.",
+  "cloudBackupNotFound": "Aucune sauvegarde cloud trouvée",
+  "cloudBackupConflictTitle": "Une sauvegarde plus récente existe dans le cloud",
+  "cloudBackupConflictDesc": "Un autre appareil a envoyé une sauvegarde plus récente. Écraser le cloud ou restaurer d’abord ?",
+  "cloudBackupOverwrite": "Écraser le cloud",
+  "cloudBackupRestoreFirst": "Restaurer d’abord",
+  "cloudBackupRestorePreview": "Date : {time}\nAppareil source : {platform} ({version})\n\nRestaurer ces paramètres ?",
+  "cloudBackupTooLarge": "La sauvegarde dépasse la limite de 256 Kio"
 }

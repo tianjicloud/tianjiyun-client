@@ -2160,5 +2160,16 @@
   "ipPureNative": "Нативный IP",
   "ipPureOpenWeb": "Открыть IPPure",
   "ipPureFailed": "Не удалось запросить IPPure через этот узел",
-  "tianjiSubscriptionOnly": "Поддерживаются только подписки TianjiCloud"
+  "tianjiSubscriptionOnly": "Поддерживаются только подписки TianjiCloud",
+  "cloudBackupTitle": "Облачное резервное копирование Tianji",
+  "cloudBackupNow": "Создать копию сейчас",
+  "cloudRestoreNow": "Восстановить из облака",
+  "cloudBackupAutoDesc": "Настройки автоматически сохраняются на сервер Tianji. Ссылки подписки и ключи не отправляются.",
+  "cloudBackupNotFound": "Резервная копия в облаке не найдена",
+  "cloudBackupConflictTitle": "В облаке есть более новая копия",
+  "cloudBackupConflictDesc": "Другое устройство загрузило более новую копию. Перезаписать облако или сначала восстановить?",
+  "cloudBackupOverwrite": "Перезаписать облако",
+  "cloudBackupRestoreFirst": "Сначала восстановить",
+  "cloudBackupRestorePreview": "Время копии: {time}\nУстройство: {platform} ({version})\n\nВосстановить настройки из этой копии?",
+  "cloudBackupTooLarge": "Размер резервной копии превышает 256 КиБ"
 }

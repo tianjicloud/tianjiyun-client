@@ -1,223 +1,248 @@
 part of '../action.dart';
 
-typedef BackupDelivery = Future<bool> Function(String archivePath);
+const cloudBackupAutoDebounce = Duration(minutes: 5);
+const cloudBackupAutoMinInterval = Duration(hours: 24);
 
-/// Returns the archive to restore, or null when the user backed out. A source
-/// that downloads writes to [downloadPath], which is removed afterwards.
-typedef BackupFetch = Future<String?> Function(String downloadPath);
+final cloudBackupClientProvider = Provider<CloudBackupClient>(
+  (ref) => CloudBackupClient(),
+);
 
 @Riverpod(keepAlive: true)
 class BackupAction extends _$BackupAction {
+  Timer? _autoBackupTimer;
+  var _inFlight = false;
+
   @override
-  void build() {}
-
-  Future<bool> backup(BackupDelivery deliver) {
-    return _withWorkDir((workDir) async {
-      final succeeded = await deliver(await _createArchive(workDir));
-      if (succeeded) await preferences.setLastBackupAt(DateTime.now());
-      return succeeded;
+  void build() {
+    ref.onDispose(() {
+      _autoBackupTimer?.cancel();
+      _autoBackupTimer = null;
     });
   }
 
-  Future<bool> restore(RestoreOption option, BackupFetch fetch) {
-    return _withWorkDir((workDir) async {
-      final archivePath = await fetch(join(workDir, 'download.zip'));
-      if (archivePath == null) {
-        return false;
-      }
-      final stagingDirPath = join(workDir, 'staging');
-      final MigrationData data;
-      try {
-        data = await restoreTask((
-          archivePath: archivePath,
-          stagingDirPath: stagingDirPath,
-        ));
-      } on BackupException catch (e) {
-        throw MessageException(switch (e.failure) {
-          BackupFailure.invalid => currentAppLocalizations.invalidBackupFile,
-          BackupFailure.newerVersion =>
-            currentAppLocalizations.backupFromNewerVersion,
-        });
-      }
-      await applyRestore(data, option, stagingDirPath: stagingDirPath);
-      return true;
-    });
-  }
-
-  Future<bool> _withWorkDir(Future<bool> Function(String workDir) run) async {
-    final workDir = Directory(join(await appPath.tempPath, 'backup$uniqueId'));
-    await workDir.create(recursive: true);
-    try {
-      return await run(workDir.path);
-    } finally {
-      await workDir.safeDelete(recursive: true);
-      await _discardLegacyStaging();
+  Future<
+    ({
+      TianjiTrafficProfile traffic,
+      Profile profile,
+      String installationId,
+      String scopeKey,
+      TianjiTrafficAuthenticator authenticator,
+    })?
+  >
+  _resolveAuthContext() async {
+    final current = ref.read(currentProfileProvider);
+    final trafficProfile = resolveTianjiProfile(current);
+    if (current == null || trafficProfile == null) return null;
+    final traffic = ref.read(trafficStatsProvider);
+    await traffic.start();
+    final installationId = traffic.installationId;
+    final scopeKey = traffic.scopeKey;
+    if (installationId == null ||
+        installationId.isEmpty ||
+        scopeKey == null ||
+        scopeKey.isEmpty) {
+      return null;
     }
-  }
-
-  /// Earlier versions staged restores in the home directory and never removed
-  /// the downloaded archive.
-  Future<void> _discardLegacyStaging() async {
-    final homeDirPath = await appPath.homeDirPath;
-    await File(join(homeDirPath, 'backup.zip')).safeDelete();
-    await Directory(join(homeDirPath, 'restore')).safeDelete(recursive: true);
-  }
-
-  Future<String> _createArchive(String workDir) async {
-    final databaseSnapshotPath = join(workDir, backupDatabaseName);
-    await database.customStatement('VACUUM INTO ?', [databaseSnapshotPath]);
-    final (profileIds, scriptIds, providers, mitmModules) = await (
-      database.profilesDao.query().map((item) => item.id).get(),
-      database.scriptsDao.query().map((item) => item.id).get(),
-      database.clashProvidersDao.query().get(),
-      database.mitmModulesDao.query().get(),
-    ).wait;
-    final configMap = ref.read(configProvider).toJson();
-    configMap['version'] = await preferences.getVersion();
-    final archivePath = join(workDir, 'backup.zip');
-    await backupTask((
-      archivePath: archivePath,
-      configMap: configMap,
-      databaseSnapshotPath: databaseSnapshotPath,
-      homeDirPath: await appPath.homeDirPath,
-      entries: BackupEntries.of(
-        profileIds: profileIds,
-        scriptIds: scriptIds,
-        providers: providers,
-        mitmModules: mitmModules,
-      ),
-    ));
-    return archivePath;
-  }
-
-  @visibleForTesting
-  Future<void> applyRestore(
-    MigrationData data,
-    RestoreOption option, {
-    String? stagingDirPath,
-  }) async {
-    final configMap = data.configMap;
-    final config = option == RestoreOption.onlyProfiles || configMap == null
-        ? null
-        : Config.fromJson(configMap);
-    final isOverride =
-        ref.read(appSettingProvider).restoreStrategy ==
-        RestoreStrategy.override;
-    final previousProviders = await database.clashProvidersDao.query().get();
-    final putBack = stagingDirPath == null
-        ? null
-        : await _copyStagedFiles(data, stagingDirPath);
-    try {
-      await database.restore(
-        data.profiles,
-        data.scripts,
-        data.rules,
-        data.disabledRules,
-        data.proxyGroups,
-        clashProviders: data.clashProviders,
-        customProxies: data.customProxies,
-        proxyDialers: data.proxyDialers,
-        mitmModules: data.mitmModules,
-        isOverride: isOverride,
-      );
-    } catch (_) {
-      await putBack?.call();
-      rethrow;
-    }
-    await _clearReplacedProviderCaches(previousProviders);
-    await _clearOutdatedCompiledRuleSets(data.clashProviders);
-    if (config == null) {
-      await _restoreMitmModules();
-      return;
-    }
-    // A desktop backup carries no package lists; the apps picked here stay.
-    final accessControlProps = config.vpnProps.accessControlProps.hasPackages
-        ? config.vpnProps.accessControlProps
-        : ref.read(vpnSettingProvider).accessControlProps;
-    writeConfig(
-      ref,
-      config.copyWith(
-        davProps: config.davProps ?? ref.read(davSettingProvider),
-        vpnProps: config.vpnProps.copyWith(
-          accessControlProps: accessControlProps,
-        ),
-      ),
+    final authenticator = ref.read(trafficAuthenticatorFactoryProvider)(
+      trafficProfile,
     );
-    await _restoreMitmModules();
+    if (authenticator is! TianjiTrafficAuthenticator) return null;
+    return (
+      traffic: trafficProfile,
+      profile: current,
+      installationId: installationId,
+      scopeKey: scopeKey,
+      authenticator: authenticator,
+    );
   }
 
-  Future<void> _restoreMitmModules() async {
-    final action = ref.read(mitmModulesActionProvider.notifier);
-    await action.clean();
-    if (ref.mounted) {
-      unawaited(action.autoUpdate());
-    }
+  Future<Map<String, Object?>> _collectBackupData(Profile profile) async {
+    final rules = await database.rulesDao.queryProfileRules(profile.id).get();
+    return buildCloudBackupData(
+      appSetting: ref.read(appSettingProvider),
+      clashConfig: ref.read(patchClashConfigProvider),
+      networkSetting: ref.read(networkSettingProvider),
+      vpnSetting: ref.read(vpnSettingProvider),
+      themeSetting: ref.read(themeSettingProvider),
+      tianjiProfile: profile,
+      customRules: [for (final rule in rules) rule.rawValue],
+    );
   }
 
-  /// The files go in before the rows that name them, so the returned callback
-  /// is how a restore whose rows fail takes them back out.
-  Future<Future<void> Function()> _copyStagedFiles(
-    MigrationData data,
-    String stagingDirPath,
-  ) async {
-    final homeDirPath = await appPath.homeDirPath;
-    final replacedDirPath = join(stagingDirPath, 'replaced');
-    final copied = <String, bool>{};
-    Future<void> putBack() async {
-      for (final MapEntry(key: entry, value: replaced) in copied.entries) {
-        final target = BackupEntries.resolve(homeDirPath, entry);
-        if (replaced) {
-          await File(
-            BackupEntries.resolve(replacedDirPath, entry),
-          ).safeCopy(target);
-        } else {
-          await File(target).safeDelete();
-        }
-      }
+  Future<CloudBackupSnapshot?> fetchCloudPreview() async {
+    final ctx = await _resolveAuthContext();
+    if (ctx == null) {
+      throw MessageException(currentAppLocalizations.tianjiSubscriptionOnly);
     }
+    final authEndpoint = ctx.traffic.origin.replace(path: cloudBackupPath);
+    return ref
+        .read(cloudBackupClientProvider)
+        .fetch(
+          primaryOrigin: ctx.traffic.origin,
+          authorization: (_) => ctx.authenticator.authorizationForEndpoint(
+            authEndpoint,
+            installationId: ctx.installationId,
+            scopeKey: ctx.scopeKey,
+          ),
+          invalidate: (_) => ctx.authenticator.invalidateEndpoint(
+            endpoint: authEndpoint,
+            installationId: ctx.installationId,
+            scopeKey: ctx.scopeKey,
+          ),
+        );
+  }
 
+  Future<CloudBackupPutResult> backupNow({int? baseRevisionOverride}) async {
+    final ctx = await _resolveAuthContext();
+    if (ctx == null) {
+      throw MessageException(currentAppLocalizations.tianjiSubscriptionOnly);
+    }
+    final baseRevision =
+        baseRevisionOverride ?? await preferences.getCloudBackupRevision();
+    final data = await _collectBackupData(ctx.profile);
+    final authEndpoint = ctx.traffic.origin.replace(path: cloudBackupPath);
+    String appVersion = 'unknown';
     try {
-      for (final entry in BackupEntries.ofData(data)) {
-        final staged = File(BackupEntries.resolve(stagingDirPath, entry));
-        if (!await staged.exists()) {
-          continue;
-        }
-        final target = File(BackupEntries.resolve(homeDirPath, entry));
-        final replaced = await target.exists();
-        if (replaced) {
-          await target.safeCopy(BackupEntries.resolve(replacedDirPath, entry));
-        }
-        copied[entry] = replaced;
-        await staged.safeCopy(target.path);
-      }
-    } catch (_) {
-      await putBack();
-      rethrow;
-    }
-    return putBack;
+      appVersion = globalState.packageInfo.version;
+    } catch (_) {}
+    final result = await ref
+        .read(cloudBackupClientProvider)
+        .upload(
+          primaryOrigin: ctx.traffic.origin,
+          authorization: (_) => ctx.authenticator.authorizationForEndpoint(
+            authEndpoint,
+            installationId: ctx.installationId,
+            scopeKey: ctx.scopeKey,
+          ),
+          invalidate: (_) => ctx.authenticator.invalidateEndpoint(
+            endpoint: authEndpoint,
+            installationId: ctx.installationId,
+            scopeKey: ctx.scopeKey,
+          ),
+          baseRevision: baseRevision,
+          platform: cloudBackupPlatformName(),
+          appVersion: appVersion,
+          data: data,
+        );
+    await preferences.setCloudBackupRevision(result.revision);
+    await preferences.setLastBackupAt(result.updatedAt.toLocal());
+    return result;
   }
 
-  Future<void> _clearReplacedProviderCaches(
-    List<ClashProvider> previousProviders,
-  ) async {
-    final kept = (await database.clashProvidersDao.fileNames().get()).toSet();
-    for (final provider in previousProviders) {
-      if (kept.contains(provider.fileName)) {
-        continue;
-      }
-      await File(await provider.path).safeDelete();
-      await File(await provider.compiledPath).safeDelete();
+  Future<void> restoreFromSnapshot(CloudBackupSnapshot snapshot) async {
+    final data = snapshot.data;
+    if (data['app_setting'] case final Map rawApp) {
+      ref.read(appSettingProvider.notifier).value = AppSettingProps.fromJson(
+        Map<String, dynamic>.from(rawApp),
+      );
     }
+    if (data['clash_config'] case final Map rawClash) {
+      final current = ref.read(patchClashConfigProvider);
+      final parsed = PatchClashConfig.fromJson(
+        Map<String, dynamic>.from(rawClash),
+      );
+      ref.read(patchClashConfigProvider.notifier).value = parsed.copyWith(
+        secret: current.secret,
+        externalController: current.externalController,
+      );
+    }
+    if (data['network_setting'] case final Map rawNetwork) {
+      final current = ref.read(networkSettingProvider);
+      final parsed = NetworkProps.fromJson(
+        Map<String, dynamic>.from(rawNetwork),
+      );
+      ref.read(networkSettingProvider.notifier).value = parsed.copyWith(
+        authentication: current.authentication,
+      );
+    }
+    if (data['vpn_setting'] case final Map rawVpn) {
+      final current = ref.read(vpnSettingProvider);
+      final parsed = VpnProps.fromJson(Map<String, dynamic>.from(rawVpn));
+      final accessControlProps = parsed.accessControlProps.hasPackages
+          ? parsed.accessControlProps
+          : current.accessControlProps;
+      ref.read(vpnSettingProvider.notifier).value = parsed.copyWith(
+        accessControlProps: accessControlProps,
+      );
+    }
+    if (data['theme_setting'] case final Map rawTheme) {
+      ref.read(themeSettingProvider.notifier).value = ThemeProps.fromJson(
+        Map<String, dynamic>.from(rawTheme),
+      );
+    }
+    final currentProfile = ref.read(currentProfileProvider);
+    if (currentProfile != null && isTianjiSubscriptionProfile(currentProfile)) {
+      if (data['tianji_preferences'] case final Map rawPrefs) {
+        final selectedMap = rawPrefs['selected_map'] is Map
+            ? Map<String, String>.from(rawPrefs['selected_map'] as Map)
+            : currentProfile.selectedMap;
+        final currentGroupName = rawPrefs['current_group_name'] is String
+            ? rawPrefs['current_group_name'] as String
+            : currentProfile.currentGroupName;
+        final overrides = rawPrefs['overrides'] is Map
+            ? ProfileOverrides.fromJson(
+                Map<String, dynamic>.from(rawPrefs['overrides'] as Map),
+              )
+            : currentProfile.overrides;
+        ref
+            .read(profilesProvider.notifier)
+            .put(
+              currentProfile.copyWith(
+                selectedMap: selectedMap,
+                currentGroupName: currentGroupName,
+                overrides: overrides,
+              ),
+            );
+      }
+      if (data['custom_rules'] case final List rawRules) {
+        final restoredRules = [
+          for (final item in rawRules)
+            if (item is String && item.trim().isNotEmpty)
+              Rule.parse(item.trim()),
+        ];
+        ref
+            .read(profileRulesProvider(currentProfile.id).notifier)
+            .setAll(restoredRules);
+      }
+    }
+    await preferences.setCloudBackupRevision(snapshot.revision);
+    await preferences.setLastBackupAt(snapshot.updatedAt.toLocal());
   }
 
-  /// A restored source outdates the mrs compiled from the one it replaced.
-  Future<void> _clearOutdatedCompiledRuleSets(
-    List<ClashProvider> restored,
-  ) async {
-    for (final provider in restored) {
-      if (!provider.isRemote) {
-        await File(await provider.compiledPath).safeDelete();
-      }
+  void scheduleAutoBackup({
+    Duration debounce = cloudBackupAutoDebounce,
+    Duration minInterval = cloudBackupAutoMinInterval,
+  }) {
+    final current = ref.read(currentProfileProvider);
+    if (!isTianjiSubscriptionProfile(current)) return;
+    _autoBackupTimer?.cancel();
+    _autoBackupTimer = Timer(debounce, () {
+      unawaited(_runAutoBackup(minInterval: minInterval));
+    });
+  }
+
+  Future<void> _runAutoBackup({required Duration minInterval}) async {
+    if (_inFlight || !ref.mounted) return;
+    final current = ref.read(currentProfileProvider);
+    if (!isTianjiSubscriptionProfile(current)) return;
+    final lastAutoMs = await preferences.getLastAutoCloudBackupAt();
+    if (lastAutoMs != null) {
+      final elapsed = DateTime.now().difference(
+        DateTime.fromMillisecondsSinceEpoch(lastAutoMs),
+      );
+      if (elapsed < minInterval) return;
+    }
+    _inFlight = true;
+    try {
+      await backupNow();
+      await preferences.setLastAutoCloudBackupAt(DateTime.now());
+    } catch (error) {
+      commonPrint.log(
+        '[BACKUP] auto backup skipped: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    } finally {
+      _inFlight = false;
     }
   }
 }
