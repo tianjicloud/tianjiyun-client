@@ -59,6 +59,14 @@ jobs:
             exit 1
           fi
 
+      # Customer notes in RELEASE_NOTES.md are what the update dialog shows; a tag
+      # without them would ship a release the customer cannot read about.
+      - name: Check the release notes match the tag
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --force --no-tags origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          bash tool/release_notes.sh verify-tag "$GITHUB_REF_NAME"
+
       - name: Setup Android signing
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
@@ -325,9 +333,28 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout release notes
+        uses: actions/checkout@v4
+        with:
+          path: source
+          sparse-checkout: |
+            RELEASE_NOTES.md
+            tool/release_notes.sh
+
+      - name: Render release notes
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            bash source/tool/release_notes.sh check "$GITHUB_REF_NAME"
+            bash source/tool/release_notes.sh extract "$GITHUB_REF_NAME" > release-notes.md
+          else
+            echo '内部预览版，仅供测试。' > release-notes.md
+          fi
+          cat release-notes.md
+
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           repository: tianjicloud/tianjiyun-releases
           token: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('preview-{0}', github.run_id) || github.ref_name }}
