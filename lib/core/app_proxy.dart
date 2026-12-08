@@ -282,20 +282,7 @@ const List<AppProxyPreset> appProxyPresets = [
   ),
 ];
 
-const List<String> defaultAppProxyPresetIds = [
-  'chatgpt',
-  'claude',
-  'cursor',
-  'windsurf',
-  'antigravity',
-  'gemini',
-  'perplexity',
-  'grok',
-  'poe',
-  'cherry_studio',
-  'chatbox',
-  'ai_cli',
-];
+const List<String> defaultAppProxyPresetIds = [];
 
 final Map<String, AppProxyPreset> _presetById = {
   for (final preset in appProxyPresets) preset.id: preset,

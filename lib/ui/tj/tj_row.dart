@@ -28,6 +28,7 @@ class TjRow extends StatelessWidget {
     String? value,
     VoidCallback? onTap,
     bool destructive = false,
+    int subtitleMaxLines = 2,
   }) => TjRow(
     key: key,
     leading: leading,
@@ -36,6 +37,7 @@ class TjRow extends StatelessWidget {
     trailing: _NavTrailing(value),
     onTap: onTap,
     destructive: destructive,
+    subtitleMaxLines: subtitleMaxLines,
   );
 
   factory TjRow.toggle({

@@ -129,6 +129,7 @@ void main() {
               'PROCESS-NAME,Cursor.exe',
               'PROCESS-NAME,ChatGPT.exe',
             ],
+            hasAppProxyRules: true,
           ),
         );
 
@@ -153,7 +154,7 @@ void main() {
       () {
         final legacy = NetworkProps.fromJson(const {'systemProxy': true});
         expect(legacy.appProxyEnabled, isFalse);
-        expect(legacy.appProxyPresetIds, defaultAppProxyPresetIds);
+        expect(legacy.appProxyPresetIds, isEmpty);
         expect(legacy.appProxyCustomEntries, isEmpty);
 
         const custom = NetworkProps(

@@ -692,6 +692,7 @@ class SetupAction extends _$SetupAction {
         safeMode: ref.read(safeModeProvider),
         forcedAppMatchSpecs: forcedAppMatchSpecs,
         forcedAppRoutes: forcedAppRoutes,
+        hasAppProxyRules: networkSetting.hasAppProxyRules,
         mitmModules: setupState.mitmModules,
         residentialExit: selectedResidentialExit,
         scene: setupState.scene,

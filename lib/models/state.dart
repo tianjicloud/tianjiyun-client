@@ -224,6 +224,7 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     @Default(false) bool safeMode,
     @Default([]) List<String> forcedAppMatchSpecs,
     @Default([]) List<AppProxyRouteSpec> forcedAppRoutes,
+    @Default(false) bool hasAppProxyRules,
     @Default([]) List<MitmModuleSource> mitmModules,
     String? residentialExit,
     String? scene,

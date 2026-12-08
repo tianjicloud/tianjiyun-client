@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
-import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -32,7 +31,7 @@ import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/resources.dart';
-import 'package:fl_clash/views/settings/app_proxy_view.dart';
+import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
@@ -322,10 +321,10 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
               ),
             TjRow.nav(
               leading: const GlyphIcon(AppGlyphs.appsList),
-              title: l10n.businessToolsPerAppProxy,
-              subtitle: l10n.appProxyDesc,
+              title: l10n.customRoutingTitle,
+              subtitle: l10n.customRoutingEntryEmpty,
               value: _appProxySummaryValue(l10n, ref),
-              onTap: () => openPage(const AppProxyView()),
+              onTap: () => openPage(const CustomRoutingView()),
             ),
             TjRow.toggle(
               leading: const GlyphIcon(AppGlyphs.vpn),
@@ -1917,19 +1916,17 @@ class _AppProxyItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.sparkle),
-      title: Text(context.appLocalizations.appProxyTitle),
-      subtitle: Text(context.appLocalizations.appProxyDesc),
-      widget: const AppProxyView(),
+      title: Text(context.appLocalizations.customRoutingTitle),
+      subtitle: Text(context.appLocalizations.customRoutingEntryEmpty),
+      widget: const CustomRoutingView(),
     );
   }
 }
 
 String? _appProxySummaryValue(AppLocalizations l10n, WidgetRef ref) {
   final network = ref.watch(networkSettingProvider);
-  if (!network.appProxyEnabled) {
-    return null;
-  }
-  final count = activeAppProxyCount(network, currentAppProxyPlatform);
+  final count =
+      network.appProxyPresetIds.length + network.appProxyCustomEntries.length;
   return count > 0 ? l10n.businessToolsApplicationCount(count) : null;
 }
 
