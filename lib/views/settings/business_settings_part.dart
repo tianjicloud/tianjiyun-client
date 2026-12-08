@@ -474,19 +474,7 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
       TjSection(
         first: !isDesktop,
         title: l10n.businessVpn,
-        children: [
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.vpn),
-            title: l10n.alwaysOnVpn,
-            subtitle: l10n.alwaysOnVpnDescription,
-            onTap: () {
-              final plugin = app;
-              if (plugin != null) {
-                unawaited(plugin.openVpnSettings().then<void>((_) {}));
-              }
-            },
-          ),
-        ],
+        children: [const AlwaysOnVpnRow()],
       ),
     TjSection(
       title: l10n.network,

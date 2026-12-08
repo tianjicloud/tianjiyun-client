@@ -547,8 +547,26 @@ class MessageLookup extends MessageLookupByLibrary {
       "Vous utilisez la dernière version",
     ),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN toujours activé"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "Le VPN permanent est activé. Pensez aussi à activer « Bloquer les connexions sans VPN »",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Activez Tianji Yun dans les réglages système",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
+      "Ouvrir les réglages système",
+    ),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "Une fois activé, le téléphone n\'aura plus accès à Internet tant que le VPN n\'est pas connecté (par exemple à l\'expiration de votre forfait). Vous pouvez le désactiver à tout moment dans les réglages système.",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google déduit aussi la position des Wi-Fi et antennes relais à proximité, ce qu\'un proxy ne peut pas masquer. Si cela vous préoccupe, désactivez « Précision de la localisation Google » dans les réglages système.",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
+      "La protection en cas de coupure est activée",
+    ),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommandé : évitez les fuites de trafic lorsque le VPN se déconnecte et réduisez le risque que Google considère votre compte comme situé en Chine",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Sur Android, le cœur partage le processus de l’application, donc la mémoire est combinée.",

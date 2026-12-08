@@ -14628,6 +14628,66 @@ class AppLocalizations {
     );
   }
 
+  /// `Breakdown protection is on`
+  String get alwaysOnVpnProtected {
+    return Intl.message(
+      'Breakdown protection is on',
+      name: 'alwaysOnVpnProtected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always-on is on. Also turn on “Block connections without VPN”.`
+  String get alwaysOnVpnAlwaysOnOnly {
+    return Intl.message(
+      'Always-on is on. Also turn on “Block connections without VPN”.',
+      name: 'alwaysOnVpnAlwaysOnOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.`
+  String get alwaysOnVpnRecommended {
+    return Intl.message(
+      'Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.',
+      name: 'alwaysOnVpnRecommended',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once enabled, the phone loses internet access whenever the VPN is not connected (for example, when your plan expires). You can turn it off in system settings at any time.`
+  String get alwaysOnVpnIntroConnected {
+    return Intl.message(
+      'Once enabled, the phone loses internet access whenever the VPN is not connected (for example, when your plan expires). You can turn it off in system settings at any time.',
+      name: 'alwaysOnVpnIntroConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Google also estimates location from nearby Wi-Fi and cell towers, which a proxy cannot hide. If that concerns you, turn off “Google location accuracy” in system settings.`
+  String get alwaysOnVpnIntroLocation {
+    return Intl.message(
+      'Google also estimates location from nearby Wi-Fi and cell towers, which a proxy cannot hide. If that concerns you, turn off “Google location accuracy” in system settings.',
+      name: 'alwaysOnVpnIntroLocation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open system settings`
+  String get alwaysOnVpnGoToSettings {
+    return Intl.message(
+      'Open system settings',
+      name: 'alwaysOnVpnGoToSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Already up to date`
   String get alreadyLatest {
     return Intl.message(

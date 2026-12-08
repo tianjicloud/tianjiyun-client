@@ -119,6 +119,11 @@ object ServiceController {
         release()
     }
 
+    suspend fun vpnLockdownStatus(): Map<String, Boolean>? = lock.withLock {
+        val service = binding?.currentService() as? VpnService ?: return@withLock null
+        service.vpnLockdownStatus()
+    }
+
     private suspend fun tearDownServices() {
         binding?.useService { service -> service.stop() }
             ?.onFailure { error ->
@@ -203,6 +208,8 @@ private class ManagedServiceBinding(
             service.stop()
         }
     }
+
+    fun currentService(): ManagedService? = serviceState.value?.getOrNull()
 
     fun unbind() {
         serviceState.value = null

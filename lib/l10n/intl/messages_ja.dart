@@ -463,8 +463,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyInLocalProxies": m2,
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("最新バージョンです"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN を常時接続"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "常時接続は有効です。『VPN なしの接続をブロック』も有効にしてください",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "システム設定で天機雲を有効にしてください",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("システム設定へ"),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "有効にすると、VPN が接続されていない間はスマートフォンがインターネットに接続できなくなります（プランの期限切れなど）。必要に応じてシステム設定からいつでもオフにできます。",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google は周囲の Wi-Fi や基地局からも位置を推定するため、プロキシでは防げません。気になる場合は、システム設定で「Google の位置情報の精度」をオフにしてください。",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage("切断保護が有効です"),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "有効にすることをおすすめします。VPN が切断されたときに通信が漏れず、Google に中国地域と判定される可能性を下げられます",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android ではコアと画面が同じプロセスで動くため、メモリを合算して表示します。",

@@ -122,6 +122,15 @@ class VpnService : SystemVpnService(), ManagedService {
         notifyVpnRevoked()
     }
 
+    /** Null below Android 10, where the system does not expose these settings. */
+    fun vpnLockdownStatus(): Map<String, Boolean>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        return mapOf(
+            "alwaysOn" to isAlwaysOn,
+            "lockdown" to isLockdownEnabled,
+        )
+    }
+
     private fun handleStart(options: VpnOptions) {
         val fd = with(Builder()) {
             addAddressAndRoutes(options)
