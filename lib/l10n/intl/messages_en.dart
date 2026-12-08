@@ -481,6 +481,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "addressTip": MessageLookupByLibrary.simpleMessage(
       "Please enter a valid WebDAV address",
     ),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Adjust dashboard cards",
+    ),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "Reorder, add, or hide cards",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Advanced configuration",
     ),
@@ -1791,14 +1797,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Add from presets",
     ),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "Customize cards",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("Cut"),
     "dark": MessageLookupByLibrary.simpleMessage("Dark"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Dashboard"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Available to add",
+    ),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage(
+      "Dashboard cards",
     ),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "Failed to save the change; it has been rolled back",

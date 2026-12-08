@@ -37,6 +37,7 @@ import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/scene_bar.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -805,12 +806,16 @@ void main() {
       ),
     );
     await tester.pump();
-    final handle = find.byType(ReorderableDragStartListener).first;
-    await tester.timedDragFrom(
-      tester.getCenter(handle),
-      const Offset(0, 130),
-      const Duration(milliseconds: 500),
-    );
+    final handle = find
+        .byWidgetPredicate((widget) => widget is ReorderableDragStartListener)
+        .first;
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    for (var step = 0; step < 10; step++) {
+      await gesture.moveBy(const Offset(0, 13));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await gesture.up();
     await tester.pumpAndSettle();
     expect(container.read(appSettingProvider).businessDashboardCards, const [
       BusinessDashboardCard.subscription,

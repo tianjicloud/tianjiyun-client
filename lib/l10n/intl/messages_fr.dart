@@ -505,6 +505,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "addressTip": MessageLookupByLibrary.simpleMessage(
       "Veuillez saisir une adresse WebDAV valide",
     ),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Ajuster les cartes du tableau de bord",
+    ),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "Réorganiser, ajouter ou masquer des cartes",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration avancée",
     ),
@@ -1896,14 +1902,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Ajouter depuis les préréglages",
     ),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "Personnaliser les cartes",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("Couper"),
     "dark": MessageLookupByLibrary.simpleMessage("Sombre"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Tableau de bord"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Disponibles à l’ajout",
+    ),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage(
+      "Cartes du tableau de bord",
     ),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "Échec de l’enregistrement de la modification ; elle a été annulée",

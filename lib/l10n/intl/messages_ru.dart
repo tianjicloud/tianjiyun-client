@@ -490,6 +490,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "addressTip": MessageLookupByLibrary.simpleMessage(
       "Введите корректный адрес WebDAV",
     ),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Настроить карточки главного экрана",
+    ),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "Менять порядок, добавлять или скрывать карточки",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Расширенная конфигурация",
     ),
@@ -1862,14 +1868,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Добавить из набора",
     ),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "Настроить карточки",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("Вырезать"),
     "dark": MessageLookupByLibrary.simpleMessage("Тёмная"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Панель"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Можно добавить",
+    ),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage(
+      "Карточки главного экрана",
     ),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "Не удалось сохранить изменение; оно отменено",
