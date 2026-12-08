@@ -13,9 +13,15 @@ import (
 	"github.com/metacubex/mihomo/tunnel"
 )
 
-const urlTestWarmupTimeout = 2500 * time.Millisecond
+const (
+	urlTestWarmupTimeout = 2500 * time.Millisecond
+	maxWarmConcurrency   = 24
+)
 
-var urlTestWarming sync.Map
+var (
+	urlTestWarming sync.Map
+	warmSem        = make(chan struct{}, maxWarmConcurrency)
+)
 
 type urlTestMeta struct {
 	TestURL        string `json:"testUrl"`
@@ -60,7 +66,6 @@ func walkActiveURLTests(name string, proxies map[string]constant.Proxy, visited 
 	}
 	if ut, ok := adapterAs[*outboundgroup.URLTest](proxy); ok {
 		warmURLTest(name, ut)
-		walkActiveURLTests(ut.Now(), proxies, visited)
 		return
 	}
 	if sel, ok := adapterAs[*outboundgroup.Selector](proxy); ok {
@@ -74,42 +79,64 @@ func warmURLTest(name string, ut *outboundgroup.URLTest) {
 	}
 	go func() {
 		defer urlTestWarming.Delete(name)
-		proxies := ut.Proxies()
-		if len(proxies) == 0 {
-			return
-		}
-		var meta urlTestMeta
-		if raw, err := ut.MarshalJSON(); err == nil {
-			_ = json.Unmarshal(raw, &meta)
-		}
-		if meta.Fixed != "" {
-			return
-		}
-		testURL := meta.TestURL
-		if testURL == "" {
-			testURL = "https://www.gstatic.com/generate_204"
-		}
-		expectedStatus, _ := utils.NewUnsignedRanges[uint16](meta.ExpectedStatus)
 		ctx, cancel := context.WithTimeout(context.Background(), urlTestWarmupTimeout)
 		defer cancel()
-
-		var firstWon atomic.Bool
-		var wg sync.WaitGroup
-		for _, proxy := range proxies {
-			p := proxy
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				if _, err := p.URLTest(ctx, testURL, expectedStatus); err == nil {
-					if firstWon.CompareAndSwap(false, true) {
-						ut.ForceSet("")
-					}
-				}
-			}()
-		}
-		wg.Wait()
-		if firstWon.Load() {
-			ut.ForceSet("")
-		}
+		warmURLTestSync(ctx, ut, 0)
 	}()
+}
+
+func probeWithLimit(ctx context.Context, p constant.Proxy, testURL string, expectedStatus utils.IntRanges[uint16]) bool {
+	select {
+	case warmSem <- struct{}{}:
+		defer func() { <-warmSem }()
+	case <-ctx.Done():
+		return false
+	}
+	_, err := p.URLTest(ctx, testURL, expectedStatus)
+	return err == nil
+}
+
+func warmURLTestSync(ctx context.Context, ut *outboundgroup.URLTest, depth int) bool {
+	if depth > 3 {
+		return false
+	}
+	proxies := ut.Proxies()
+	if len(proxies) == 0 {
+		return false
+	}
+	var meta urlTestMeta
+	if raw, err := ut.MarshalJSON(); err == nil {
+		_ = json.Unmarshal(raw, &meta)
+	}
+	if meta.Fixed != "" {
+		return false
+	}
+	testURL := meta.TestURL
+	if testURL == "" {
+		testURL = "https://www.gstatic.com/generate_204"
+	}
+	expectedStatus, _ := utils.NewUnsignedRanges[uint16](meta.ExpectedStatus)
+
+	var firstWon atomic.Bool
+	var wg sync.WaitGroup
+	for _, proxy := range proxies {
+		p := proxy
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if sub, ok := adapterAs[*outboundgroup.URLTest](p); ok {
+				if !warmURLTestSync(ctx, sub, depth+1) {
+					return
+				}
+			}
+			if probeWithLimit(ctx, p, testURL, expectedStatus) {
+				if firstWon.CompareAndSwap(false, true) {
+					ut.ForceSet("")
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	ut.ForceSet("")
+	return firstWon.Load()
 }

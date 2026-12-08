@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:collection';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -6,9 +8,13 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
 
 const _maxPendingLogs = 256;
 const _maxDiagnosticLogs = 1500;
+const _maxPreviousSessionLines = 300;
+const _maxDiagnosticFileBytes = 256 * 1024;
+const _flushInterval = Duration(milliseconds: 500);
 
 String compactError(Object error) {
   if (error is DioException) {
@@ -33,6 +39,10 @@ class CommonPrint {
 
   final Queue<Log> _pendingLogs = Queue<Log>();
   final Queue<Log> _diagnosticHistory = Queue<Log>();
+  final List<String> _diskBuffer = <String>[];
+  File? _diagnosticFile;
+  Timer? _flushTimer;
+  bool _flushing = false;
 
   CommonPrint._internal();
 
@@ -43,11 +53,114 @@ class CommonPrint {
 
   List<Log> get diagnosticLogs => List<Log>.unmodifiable(_diagnosticHistory);
 
+  Future<void> attachPersistence(String dirPath) async {
+    if (dirPath.isEmpty || _diagnosticFile != null) {
+      return;
+    }
+    try {
+      final file = File(p.join(dirPath, 'diagnostic_logs.txt'));
+      final previous = <Log>[];
+      if (await file.exists()) {
+        final raw = await file.readAsString();
+        final lines = raw
+            .split('\n')
+            .map((line) => line.trim())
+            .where((line) => line.isNotEmpty)
+            .toList();
+        final start = lines.length > _maxPreviousSessionLines
+            ? lines.length - _maxPreviousSessionLines
+            : 0;
+        if (lines.isNotEmpty) {
+          previous.add(
+            const Log(
+              payload: '--- Previous session ---',
+              logLevel: LogLevel.info,
+              dateTime: '',
+            ),
+          );
+          for (var i = start; i < lines.length; i++) {
+            previous.add(
+              Log(payload: lines[i], logLevel: LogLevel.info, dateTime: ''),
+            );
+          }
+          previous.add(
+            const Log(
+              payload: '--- Current session ---',
+              logLevel: LogLevel.info,
+              dateTime: '',
+            ),
+          );
+        }
+      }
+      if (previous.isNotEmpty) {
+        final current = _diagnosticHistory.toList();
+        _diagnosticHistory
+          ..clear()
+          ..addAll(previous)
+          ..addAll(current);
+        while (_diagnosticHistory.length > _maxDiagnosticLogs) {
+          _diagnosticHistory.removeFirst();
+        }
+      }
+      _diagnosticFile = file;
+      for (final entry in _diagnosticHistory) {
+        if (entry.dateTime.isNotEmpty) {
+          _diskBuffer.add(
+            '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+          );
+        }
+      }
+      _scheduleFlush();
+    } catch (_) {}
+  }
+
   void _recordDiagnostic(Log entry) {
     if (_diagnosticHistory.length >= _maxDiagnosticLogs) {
       _diagnosticHistory.removeFirst();
     }
     _diagnosticHistory.addLast(entry);
+    if (_diagnosticFile != null) {
+      _diskBuffer.add(
+        '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+      );
+      _scheduleFlush();
+    }
+  }
+
+  void _scheduleFlush() {
+    if (_flushTimer != null || _diskBuffer.isEmpty || _diagnosticFile == null) {
+      return;
+    }
+    _flushTimer = Timer(_flushInterval, () {
+      _flushTimer = null;
+      unawaited(_flushToDisk());
+    });
+  }
+
+  Future<void> _flushToDisk() async {
+    final file = _diagnosticFile;
+    if (_flushing || file == null || _diskBuffer.isEmpty) {
+      return;
+    }
+    _flushing = true;
+    try {
+      final batch = '${_diskBuffer.join('\n')}\n';
+      _diskBuffer.clear();
+      if (await file.exists() && await file.length() > _maxDiagnosticFileBytes) {
+        final prev = File('${file.path}.prev');
+        if (await prev.exists()) {
+          await prev.delete();
+        }
+        await file.rename(prev.path);
+      }
+      await file.writeAsString(batch, mode: FileMode.append, flush: true);
+    } catch (_) {
+    } finally {
+      _flushing = false;
+      if (_diskBuffer.isNotEmpty) {
+        _scheduleFlush();
+      }
+    }
   }
 
   void recordCoreLog(Log entry) {

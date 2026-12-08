@@ -99,6 +99,7 @@ class Bootstrap {
     final watch = Stopwatch()..start();
     commonPrint.log('[BOOT] initData start');
     await _claimDataDirectory();
+    await commonPrint.attachPersistence(await appPath.homeDirPath);
     if (system.isDesktop) {
       commonPrint.log('[BOOT] preloading desktop core');
       unawaited(
