@@ -5,9 +5,9 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto_hash;
 import 'package:fl_clash/common/subscription_hosts.dart';
-import 'package:fl_clash/core/device/p256.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:flutter/services.dart';
+import 'package:pointycastle/export.dart';
 
 const deviceBindPath = '/s/tianji-client/devices/bind';
 const deviceSelfPath = '/s/tianji-client/devices/self';
@@ -170,8 +170,92 @@ abstract interface class SoftwareKeyStore {
   Future<void> clear();
 }
 
-// TODO(device-key): wire Windows CNG/TPM, macOS Keychain (after Developer ID signing),
-// and Linux TPM2 into platform implementations; until then desktop uses software protection.
+final _p256Domain = ECDomainParameters('secp256r1');
+
+Uint8List _bigIntToBytes32(BigInt value) {
+  final out = Uint8List(32);
+  var v = value;
+  for (var i = 31; i >= 0; i--) {
+    out[i] = (v & BigInt.from(0xff)).toInt();
+    v >>= 8;
+  }
+  return out;
+}
+
+BigInt _bytesToBigInt(List<int> bytes) {
+  var out = BigInt.zero;
+  for (final b in bytes) {
+    out = (out << 8) | BigInt.from(b);
+  }
+  return out;
+}
+
+class P256SoftwareKey {
+  P256SoftwareKey._({required this.d, required this.x, required this.y});
+
+  factory P256SoftwareKey.generate() {
+    final random = FortunaRandom();
+    final seed = Random.secure();
+    random.seed(
+      KeyParameter(
+        Uint8List.fromList(List<int>.generate(32, (_) => seed.nextInt(256))),
+      ),
+    );
+    final generator = ECKeyGenerator()
+      ..init(
+        ParametersWithRandom(ECKeyGeneratorParameters(_p256Domain), random),
+      );
+    final pair = generator.generateKeyPair();
+    final publicKey = pair.publicKey as ECPublicKey;
+    return P256SoftwareKey._(
+      d: (pair.privateKey as ECPrivateKey).d!,
+      x: publicKey.Q!.x!.toBigInteger()!,
+      y: publicKey.Q!.y!.toBigInteger()!,
+    );
+  }
+
+  factory P256SoftwareKey.fromPrivate(BigInt d) {
+    final publicKey = _p256Domain.G * d;
+    return P256SoftwareKey._(
+      d: d,
+      x: publicKey!.x!.toBigInteger()!,
+      y: publicKey.y!.toBigInteger()!,
+    );
+  }
+
+  factory P256SoftwareKey.fromStored({
+    required BigInt d,
+    required BigInt x,
+    required BigInt y,
+  }) {
+    return P256SoftwareKey._(d: d, x: x, y: y);
+  }
+
+  final BigInt d;
+  final BigInt x;
+  final BigInt y;
+
+  Uint8List get spkiDer =>
+      encodeP256SpkiDer(_bigIntToBytes32(x), _bigIntToBytes32(y));
+
+  Uint8List signSha256Der(List<int> message) {
+    final signer = ECDSASigner(SHA256Digest(), HMac(SHA256Digest(), 64))
+      ..init(
+        true,
+        PrivateKeyParameter<ECPrivateKey>(ECPrivateKey(d, _p256Domain)),
+      );
+    final signature =
+        signer.generateSignature(Uint8List.fromList(message)) as ECSignature;
+    return encodeEcdsaDerSignature([
+      ..._bigIntToBytes32(signature.r),
+      ..._bigIntToBytes32(signature.s),
+    ]);
+  }
+}
+
+// TODO(device-key): wire Windows CNG/TPM, macOS Keychain (after Developer ID
+// signing), and Linux Secret Service into platform implementations. Until then
+// desktop keeps the key in a 0600 file and reports software protection.
 class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
   SoftwareDeviceKeyProvider({required this.store});
 
@@ -181,10 +265,9 @@ class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
   Future<DeviceKeyMaterial> ensureKey({
     required Uint8List attestationChallenge,
   }) async {
-    final pair = await _loadOrCreateKeyPair();
-    final spki = encodeP256SpkiDer(pair.x, pair.y);
+    final key = await _loadOrCreateKey();
     return DeviceKeyMaterial(
-      spkiDer: spki,
+      spkiDer: key.spkiDer,
       attestationChainDer: const [],
       protectionLevel: DeviceKeyProtectionLevel.software,
     );
@@ -192,28 +275,27 @@ class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
 
   @override
   Future<Uint8List> signMessageSha256(Uint8List message) async {
-    final pair = await _loadOrCreateKeyPair();
-    final rawRS = pair.signSha256RawRS(message);
-    return encodeEcdsaDerSignature(rawRS);
+    final key = await _loadOrCreateKey();
+    return key.signSha256Der(message);
   }
 
   @override
   Future<void> deleteKey() => store.clear();
 
-  Future<P256KeyPair> _loadOrCreateKeyPair() async {
+  Future<P256SoftwareKey> _loadOrCreateKey() async {
     final saved = await store.read();
     if (saved != null) {
-      return P256KeyPair(
-        d: base64Decode(saved['d']!),
-        x: base64Decode(saved['x']!),
-        y: base64Decode(saved['y']!),
+      return P256SoftwareKey.fromStored(
+        d: _bytesToBigInt(base64Decode(saved['d']!)),
+        x: _bytesToBigInt(base64Decode(saved['x']!)),
+        y: _bytesToBigInt(base64Decode(saved['y']!)),
       );
     }
-    final generated = P256KeyPair.generate();
+    final generated = P256SoftwareKey.generate();
     await store.write({
-      'd': base64Encode(generated.d),
-      'x': base64Encode(generated.x),
-      'y': base64Encode(generated.y),
+      'd': base64Encode(_bigIntToBytes32(generated.d)),
+      'x': base64Encode(_bigIntToBytes32(generated.x)),
+      'y': base64Encode(_bigIntToBytes32(generated.y)),
     });
     return generated;
   }
