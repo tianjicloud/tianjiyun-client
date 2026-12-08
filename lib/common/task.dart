@@ -260,8 +260,7 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   rawConfig['socks-port'] = realPatchConfig.socksPort;
   rawConfig['redir-port'] = realPatchConfig.redirPort;
   rawConfig['tproxy-port'] = realPatchConfig.tproxyPort;
-  rawConfig['find-process-mode'] =
-      data.forcedAppMatchSpecs.isNotEmpty || data.forcedAppRoutes.isNotEmpty
+  rawConfig['find-process-mode'] = data.hasAppProxyRules
       ? FindProcessMode.always.name
       : realPatchConfig.findProcessMode.name;
   rawConfig['allow-lan'] = realPatchConfig.allowLan;

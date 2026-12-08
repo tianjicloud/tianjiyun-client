@@ -472,6 +472,9 @@ abstract class NetworkProps with _$NetworkProps {
 }
 
 extension NetworkPropsAppProxyExt on NetworkProps {
+  bool get hasAppProxyRules =>
+      forcedAppMatchSpecsFor(currentAppProxyPlatform).isNotEmpty;
+
   List<String> forcedAppMatchSpecsFor(AppProxyPlatform? platform) {
     return resolveForcedAppMatchSpecs(
       enabled: appProxyEnabled,

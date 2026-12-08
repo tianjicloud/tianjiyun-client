@@ -15900,81 +15900,11 @@ class AppLocalizations {
     );
   }
 
-  /// `App forced proxy`
-  String get appProxyTitle {
-    return Intl.message(
-      'App forced proxy',
-      name: 'appProxyTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.`
   String get appProxyDesc {
     return Intl.message(
       'Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.',
       name: 'appProxyDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Force proxy for selected apps`
-  String get appProxyEnableLabel {
-    return Intl.message(
-      'Force proxy for selected apps',
-      name: 'appProxyEnableLabel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enables process lookup automatically and prioritizes selected apps ahead of normal rules. Other apps still follow normal rules.`
-  String get appProxyEnableDesc {
-    return Intl.message(
-      'Enables process lookup automatically and prioritizes selected apps ahead of normal rules. Other apps still follow normal rules.',
-      name: 'appProxyEnableDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `AI apps (presets)`
-  String get appProxyPresetsSection {
-    return Intl.message(
-      'AI apps (presets)',
-      name: 'appProxyPresetsSection',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Custom apps and processes`
-  String get appProxyCustomSection {
-    return Intl.message(
-      'Custom apps and processes',
-      name: 'appProxyCustomSection',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No custom apps added yet.`
-  String get appProxyCustomEmpty {
-    return Intl.message(
-      'No custom apps added yet.',
-      name: 'appProxyCustomEmpty',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Pick from running or recent apps`
-  String get appProxyAddRecentOrRunning {
-    return Intl.message(
-      'Pick from running or recent apps',
-      name: 'appProxyAddRecentOrRunning',
       desc: '',
       args: [],
     );
@@ -16000,51 +15930,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Pick from installed Android apps`
-  String get appProxyAddFromAndroid {
-    return Intl.message(
-      'Pick from installed Android apps',
-      name: 'appProxyAddFromAndroid',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `e.g. Cursor.exe, ChatGPT*, or */Cursor.app/*`
   String get appProxyManualHint {
     return Intl.message(
       'e.g. Cursor.exe, ChatGPT*, or */Cursor.app/*',
       name: 'appProxyManualHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Search app or process name`
-  String get appProxySearchHint {
-    return Intl.message(
-      'Search app or process name',
-      name: 'appProxySearchHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Scanning apps and processes...`
-  String get appProxyLoadingApps {
-    return Intl.message(
-      'Scanning apps and processes...',
-      name: 'appProxyLoadingApps',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No matching apps found. Launch the app once or choose its file directly.`
-  String get appProxyNoCandidates {
-    return Intl.message(
-      'No matching apps found. Launch the app once or choose its file directly.',
-      name: 'appProxyNoCandidates',
       desc: '',
       args: [],
     );
@@ -16090,81 +15980,11 @@ class AppLocalizations {
     );
   }
 
-  /// `TUN takeover is off. Desktop apps that bypass the system proxy will not route until TUN is enabled with administrator permission.`
-  String get appProxyTunInactiveBanner {
-    return Intl.message(
-      'TUN takeover is off. Desktop apps that bypass the system proxy will not route until TUN is enabled with administrator permission.',
-      name: 'appProxyTunInactiveBanner',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enable TUN`
-  String get appProxyTunEnableAction {
-    return Intl.message(
-      'Enable TUN',
-      name: 'appProxyTunEnableAction',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.`
-  String get appProxyAndroidAccessConflict {
-    return Intl.message(
-      'Per-app VPN filtering is active and excludes one or more selected apps from the VPN tunnel.',
-      name: 'appProxyAndroidAccessConflict',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Recent network`
-  String get appProxySourceRecent {
-    return Intl.message(
-      'Recent network',
-      name: 'appProxySourceRecent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Installed`
-  String get appProxySourceInstalled {
-    return Intl.message(
-      'Installed',
-      name: 'appProxySourceInstalled',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Running`
-  String get appProxySourceRunning {
-    return Intl.message(
-      'Running',
-      name: 'appProxySourceRunning',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Process or path pattern`
   String get appProxyPatternLabel {
     return Intl.message(
       'Process or path pattern',
       name: 'appProxyPatternLabel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Apps`
-  String get appProxyAppsSection {
-    return Intl.message(
-      'Apps',
-      name: 'appProxyAppsSection',
       desc: '',
       args: [],
     );
@@ -16190,26 +16010,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Default proxy`
-  String get appProxyRouteDefault {
-    return Intl.message(
-      'Default proxy',
-      name: 'appProxyRouteDefault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Direct`
-  String get appProxyRouteDirect {
-    return Intl.message(
-      'Direct',
-      name: 'appProxyRouteDirect',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `{count} exits`
   String appProxyRouteMultiCount(int count) {
     return Intl.message(
@@ -16217,26 +16017,6 @@ class AppLocalizations {
       name: 'appProxyRouteMultiCount',
       desc: '',
       args: [count],
-    );
-  }
-
-  /// `Exit for {app}`
-  String appProxyRoutePickerTitle(String app) {
-    return Intl.message(
-      'Exit for $app',
-      name: 'appProxyRoutePickerTitle',
-      desc: '',
-      args: [app],
-    );
-  }
-
-  /// `Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover.`
-  String get appProxyRoutePickerHint {
-    return Intl.message(
-      'Select 1 exit to pin directly, or multiple exits to auto-select the fastest with failover.',
-      name: 'appProxyRoutePickerHint',
-      desc: '',
-      args: [],
     );
   }
 
@@ -16709,6 +16489,241 @@ class AppLocalizations {
     return Intl.message(
       'Device unbound',
       name: 'unbindDeviceSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom routing`
+  String get customRoutingTitle {
+    return Intl.message(
+      'Custom routing',
+      name: 'customRoutingTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.`
+  String get customRoutingDescription {
+    return Intl.message(
+      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.',
+      name: 'customRoutingDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apps · This device`
+  String get customRoutingAppsLocal {
+    return Intl.message(
+      'Apps · This device',
+      name: 'customRoutingAppsLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Websites · Synced to account`
+  String get customRoutingSitesAccount {
+    return Intl.message(
+      'Websites · Synced to account',
+      name: 'customRoutingSitesAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Website rules will sync to your account, so they stay when you change devices.`
+  String get customRoutingSitesDescription {
+    return Intl.message(
+      'Website rules will sync to your account, so they stay when you change devices.',
+      name: 'customRoutingSitesDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Coming soon`
+  String get customRoutingComingSoon {
+    return Intl.message(
+      'Coming soon',
+      name: 'customRoutingComingSoon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `For example, route ChatGPT through the US and Telegram through Japan; other traffic stays unchanged.`
+  String get customRoutingEmptyDescription {
+    return Intl.message(
+      'For example, route ChatGPT through the US and Telegram through Japan; other traffic stays unchanged.',
+      name: 'customRoutingEmptyDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add rule`
+  String get customRoutingAdd {
+    return Intl.message(
+      'Add rule',
+      name: 'customRoutingAdd',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add a rule`
+  String get customRoutingAddTitle {
+    return Intl.message(
+      'Add a rule',
+      name: 'customRoutingAddTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `App`
+  String get customRoutingAppTab {
+    return Intl.message('App', name: 'customRoutingAppTab', desc: '', args: []);
+  }
+
+  /// `Website`
+  String get customRoutingWebsiteTab {
+    return Intl.message(
+      'Website',
+      name: 'customRoutingWebsiteTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Popular services`
+  String get customRoutingServiceTab {
+    return Intl.message(
+      'Popular services',
+      name: 'customRoutingServiceTab',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow global choice`
+  String get customRoutingFollowGlobal {
+    return Intl.message(
+      'Follow global choice',
+      name: 'customRoutingFollowGlobal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bypass proxy (direct)`
+  String get customRoutingDirect {
+    return Intl.message(
+      'Bypass proxy (direct)',
+      name: 'customRoutingDirect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By region (fastest)`
+  String get customRoutingByRegion {
+    return Intl.message(
+      'By region (fastest)',
+      name: 'customRoutingByRegion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fastest now: {delay} ms`
+  String customRoutingFastestDelay(Object delay) {
+    return Intl.message(
+      'Fastest now: $delay ms',
+      name: 'customRoutingFastestDelay',
+      desc: '',
+      args: [delay],
+    );
+  }
+
+  /// `More: choose lines / groups / auto-select multiple`
+  String get customRoutingMore {
+    return Intl.message(
+      'More: choose lines / groups / auto-select multiple',
+      name: 'customRoutingMore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Where should {object} go?`
+  String customRoutingChooseExit(Object object) {
+    return Intl.message(
+      'Where should $object go?',
+      name: 'customRoutingChooseExit',
+      desc: '',
+      args: [object],
+    );
+  }
+
+  /// `Save rule`
+  String get customRoutingSave {
+    return Intl.message(
+      'Save rule',
+      name: 'customRoutingSave',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Route an app or website through a chosen line`
+  String get customRoutingEntryEmpty {
+    return Intl.message(
+      'Route an app or website through a chosen line',
+      name: 'customRoutingEntryEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} active · {names} and others use chosen routes`
+  String customRoutingEntryCount(Object count, Object names) {
+    return Intl.message(
+      '$count active · $names and others use chosen routes',
+      name: 'customRoutingEntryCount',
+      desc: '',
+      args: [count, names],
+    );
+  }
+
+  /// `Applies immediately: {object} uses {route}; other traffic stays unchanged`
+  String customRoutingEffect(Object object, Object route) {
+    return Intl.message(
+      'Applies immediately: $object uses $route; other traffic stays unchanged',
+      name: 'customRoutingEffect',
+      desc: '',
+      args: [object, route],
+    );
+  }
+
+  /// `App rules need the virtual network interface to be enabled`
+  String get customRoutingTunNotice {
+    return Intl.message(
+      'App rules need the virtual network interface to be enabled',
+      name: 'customRoutingTunNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable`
+  String get customRoutingTunEnable {
+    return Intl.message(
+      'Enable',
+      name: 'customRoutingTunEnable',
       desc: '',
       args: [],
     );

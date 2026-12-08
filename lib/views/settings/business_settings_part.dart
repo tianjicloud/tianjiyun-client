@@ -494,10 +494,10 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
       children: [
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.appsList),
-          title: l10n.businessToolsPerAppProxy,
+          title: l10n.customRoutingTitle,
           subtitle: l10n.appProxyDesc,
           value: _appProxySummaryValue(l10n, ref),
-          onTap: () => BaseNavigator.push(context, const AppProxyView()),
+          onTap: () => BaseNavigator.push(context, const CustomRoutingView()),
         ),
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.vpn),

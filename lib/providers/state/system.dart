@@ -18,10 +18,7 @@ UpdateParams updateParams(Ref ref) {
     ),
   );
   final forceFindProcess = ref.watch(
-    networkSettingProvider.select(
-      (state) =>
-          state.forcedAppMatchSpecsFor(currentAppProxyPlatform).isNotEmpty,
-    ),
+    networkSettingProvider.select((state) => state.hasAppProxyRules),
   );
   final effective = residentialActive
       ? params.copyWith(mode: Mode.rule)
@@ -62,6 +59,7 @@ CoreOptions coreOptions(Ref ref) {
   bool antiLeakMode,
   List<String> forcedAppMatchSpecs,
   List<AppProxyRouteSpec> forcedAppRoutes,
+  bool hasAppProxyRules,
   ({String? identity, String? exit}) residential,
 })
 setupPatch(Ref ref) {
@@ -99,6 +97,9 @@ setupPatch(Ref ref) {
       networkSettingProvider.select(
         (state) => state.forcedAppRoutesFor(currentAppProxyPlatform),
       ),
+    ),
+    hasAppProxyRules: ref.watch(
+      networkSettingProvider.select((state) => state.hasAppProxyRules),
     ),
     residential: residential,
   );

@@ -14,6 +14,8 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/proxies/card.dart';
+import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
+import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -147,6 +149,15 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             ),
             _DelayTestButton(groupName: selected?.name, style: actionStyle),
           ],
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: TjSpace.pageGutter(context),
+          ),
+          child: CustomRoutingEntryCard(
+            network: ref.watch(networkSettingProvider),
+            onTap: () => BaseNavigator.push(context, const CustomRoutingView()),
+          ),
         ),
         AnimatedSize(
           duration: TjMotion.stateOf(context),

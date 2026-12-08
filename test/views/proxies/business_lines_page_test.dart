@@ -10,6 +10,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/proxies/business_lines.dart';
+import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,11 +156,20 @@ void main() {
     await _pumpPage(tester, container);
 
     expect(tester.takeException(), isNull);
-    final rows = find.byType(TjRow);
-    expect(rows, findsNWidgets(groups.length));
+    final entryRows = find
+        .descendant(
+          of: find.byType(CustomRoutingEntryCard),
+          matching: find.byType(TjRow),
+        )
+        .evaluate()
+        .toSet();
+    final rows = [
+      for (final row in find.byType(TjRow).evaluate())
+        if (!entryRows.contains(row)) row,
+    ];
+    expect(rows, hasLength(groups.length));
     final heights = {
-      for (var index = 0; index < groups.length; index++)
-        tester.getSize(rows.at(index)).height,
+      for (final row in rows) (row.renderObject! as RenderBox).size.height,
     };
     expect(heights, hasLength(1));
     expect(heights.single, greaterThanOrEqualTo(52));

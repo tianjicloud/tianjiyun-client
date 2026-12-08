@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/system.dart';
+import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -113,7 +114,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 8;
+  static const upgradeVersion = 9;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -124,6 +125,7 @@ class Migration {
     6: _switchDefaultTunStack,
     7: _keepConfig,
     8: _enableAntiLeakByDefault,
+    9: _migrateAppProxyRules,
   };
 
   Future<Config> run() async {
@@ -302,6 +304,70 @@ Config _keepConfig(Config config) => config;
 
 Config _enableAntiLeakByDefault(Config config) =>
     config.copyWith.networkProps(antiLeakMode: true);
+
+Config _migrateAppProxyRules(Config config) {
+  final network = config.networkProps;
+  final migratedNetwork = migrateAppProxySettings(network);
+  return config.copyWith(
+    networkProps: migratedNetwork,
+    vpnProps: config.vpnProps.copyWith(
+      accessControlProps: migrateLegacyAppProxyAccessControl(
+        network,
+        config.vpnProps.accessControlProps,
+      ),
+    ),
+  );
+}
+
+NetworkProps migrateAppProxySettings(NetworkProps network) {
+  if (!network.appProxyEnabled) {
+    return network.copyWith(
+      appProxyPresetIds: const [],
+      appProxyCustomEntries: const [],
+      appProxyTargets: const {},
+    );
+  }
+  return network;
+}
+
+AccessControlProps migrateLegacyAppProxyAccessControl(
+  NetworkProps network,
+  AccessControlProps accessControl,
+) {
+  if (!network.appProxyEnabled || !accessControl.enable) return accessControl;
+  final routes = network.forcedAppRoutesFor(AppProxyPlatform.android);
+  final allPackages = <String>{};
+  final directPackages = <String>{};
+  for (final route in routes) {
+    final direct =
+        route.targets.length == 1 &&
+        route.targets.single.toUpperCase() == appProxyDirectTarget;
+    for (final spec in route.matchSpecs) {
+      final prefix = '${AppProxyMatchType.processName.action},';
+      if (!spec.startsWith(prefix)) continue;
+      final package = spec.substring(prefix.length);
+      if (package.isEmpty) continue;
+      allPackages.add(package);
+      if (direct) directPackages.add(package);
+    }
+  }
+  final acceptMatches =
+      accessControl.mode == AccessControlMode.acceptSelected &&
+      _sameSorted(accessControl.acceptList, allPackages);
+  final rejectMatches =
+      accessControl.mode == AccessControlMode.rejectSelected &&
+      _sameSorted(accessControl.rejectList, directPackages);
+  return acceptMatches || rejectMatches
+      ? accessControl.copyWith(enable: false)
+      : accessControl;
+}
+
+bool _sameSorted(List<String> values, Set<String> expected) {
+  final sorted = [...values]..sort();
+  final expectedSorted = expected.toList()..sort();
+  return sorted.length == expectedSorted.length &&
+      sorted.indexed.every((item) => item.$2 == expectedSorted[item.$1]);
+}
 
 bool _isV0(Map<String, Object?>? configMap) =>
     configMap?['proxiesStyle'] != null;

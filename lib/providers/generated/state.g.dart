@@ -48,7 +48,7 @@ final class UpdateParamsProvider
   }
 }
 
-String _$updateParamsHash() => r'd7be16df087128aebfc5fdb2d73caf44ecb93281';
+String _$updateParamsHash() => r'829485e53c940972388f3060d4de892e45e3fa3f';
 
 @ProviderFor(coreOptions)
 final coreOptionsProvider = CoreOptionsProvider._();
@@ -103,6 +103,7 @@ final class SetupPatchProvider
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
             List<AppProxyRouteSpec> forcedAppRoutes,
+            bool hasAppProxyRules,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -112,6 +113,7 @@ final class SetupPatchProvider
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
             List<AppProxyRouteSpec> forcedAppRoutes,
+            bool hasAppProxyRules,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           }),
@@ -121,6 +123,7 @@ final class SetupPatchProvider
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
             List<AppProxyRouteSpec> forcedAppRoutes,
+            bool hasAppProxyRules,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -133,6 +136,7 @@ final class SetupPatchProvider
             bool bypassPrivateRoute,
             List<String> forcedAppMatchSpecs,
             List<AppProxyRouteSpec> forcedAppRoutes,
+            bool hasAppProxyRules,
             PatchClashConfig patchConfig,
             ({String? exit, String? identity}) residential,
           })
@@ -160,6 +164,7 @@ final class SetupPatchProvider
       bool bypassPrivateRoute,
       List<String> forcedAppMatchSpecs,
       List<AppProxyRouteSpec> forcedAppRoutes,
+      bool hasAppProxyRules,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -173,6 +178,7 @@ final class SetupPatchProvider
     bool bypassPrivateRoute,
     List<String> forcedAppMatchSpecs,
     List<AppProxyRouteSpec> forcedAppRoutes,
+    bool hasAppProxyRules,
     PatchClashConfig patchConfig,
     ({String? exit, String? identity}) residential,
   })
@@ -188,6 +194,7 @@ final class SetupPatchProvider
       bool bypassPrivateRoute,
       List<String> forcedAppMatchSpecs,
       List<AppProxyRouteSpec> forcedAppRoutes,
+      bool hasAppProxyRules,
       PatchClashConfig patchConfig,
       ({String? exit, String? identity}) residential,
     })
@@ -203,6 +210,7 @@ final class SetupPatchProvider
               bool bypassPrivateRoute,
               List<String> forcedAppMatchSpecs,
               List<AppProxyRouteSpec> forcedAppRoutes,
+              bool hasAppProxyRules,
               PatchClashConfig patchConfig,
               ({String? exit, String? identity}) residential,
             })
@@ -211,7 +219,7 @@ final class SetupPatchProvider
   }
 }
 
-String _$setupPatchHash() => r'6c7926f17e3f52586960ae77c911aab2ddf0c277';
+String _$setupPatchHash() => r'18a207fb23e94e4b24fdd1d184abbf5df8dc4a2b';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
@@ -1986,7 +1994,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'76a71ab5da07dca9aeb351282c5c03ab222d0760';
+String _$proxyStateHash() => r'485baa2cc9c4b15b4497434189c5017ce55c21af';
 
 /// Watching the delay map instead would drop nodes one probe at a time, and
 /// reading it on any other rebuild would drop them whenever something
