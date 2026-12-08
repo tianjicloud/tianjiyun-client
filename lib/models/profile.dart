@@ -200,6 +200,8 @@ extension ProfileExtension on Profile {
   Future<Profile> update({
     required ValidateConfig validate,
     String? userAgent,
+    Uri? fetchUrlOverride,
+    bool singleOrigin = false,
   }) async {
     final watch = Stopwatch()..start();
     final host = Uri.tryParse(url)?.host ?? '';
@@ -207,9 +209,7 @@ extension ProfileExtension on Profile {
       profileId: id.toString(),
       url: url,
     );
-    commonPrint.log(
-      '[SUB] update start host=$host tianji=${resolved != null}',
-    );
+    commonPrint.log('[SUB] update start host=$host tianji=${resolved != null}');
     if (resolved == null) {
       try {
         final response = await request.getFileResponseForUrl(
@@ -236,13 +236,18 @@ extension ProfileExtension on Profile {
     final profileId = id.toString();
     final etag = await preferences.getSubscriptionEtag(profileId);
     healthTelemetry.subscriptionAttempt();
-    final ({Response<Uint8List> response, bool switched}) result;
+    final preferredOrigin = fetchUrlOverride == null
+        ? await preferences.getPreferredSubscriptionOrigin(profileId)
+        : null;
+    final ({Response<Uint8List> response, bool switched, Uri origin}) result;
     try {
       result = await fetchSubscription(
         request: request,
-        url: Uri.parse(url),
+        url: fetchUrlOverride ?? Uri.parse(url),
         etag: etag,
         userAgent: userAgent,
+        preferredOrigin: preferredOrigin,
+        singleOrigin: singleOrigin || fetchUrlOverride != null,
       );
     } catch (error) {
       commonPrint.log(
@@ -256,6 +261,12 @@ extension ProfileExtension on Profile {
     final response = result.response;
     recordSubscriptionHostSwitch(profileId, result.switched);
     if (result.switched) healthTelemetry.subscriptionHostFallback();
+    if (fetchUrlOverride == null) {
+      await preferences.savePreferredSubscriptionOrigin(
+        profileId,
+        result.origin.toString(),
+      );
+    }
     final interval = parseProfileUpdateInterval(
       response.headers.value('profile-update-interval'),
     );

@@ -220,6 +220,8 @@ const healthTelemetryEnabledKey = 'healthTelemetryEnabled';
 const healthTelemetryBacklogKey = 'healthTelemetryBacklog';
 const healthHandledLogRequestsKey = 'healthHandledLogRequests';
 const healthPendingCrashKey = 'healthPendingCrash';
+const localLogRecordsKey = 'localLogRecords';
+const localLogRecordsLimit = 20;
 
 // iOS 27's system colors but the deeper blue of earlier iOS, in the order of the
 // macOS accent colors.

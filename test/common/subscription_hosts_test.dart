@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _ScriptedAdapter implements HttpClientAdapter {
@@ -26,7 +27,10 @@ class _ScriptedAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  tearDown(() => remoteSubscriptionHosts = null);
+  tearDown(() {
+    remoteSubscriptionHosts = null;
+    applyTianjiSubscriptionEntries(null);
+  });
 
   group('parseProfileUpdateInterval', () {
     test('accepts the 1 to 48 hour range', () {
@@ -127,6 +131,75 @@ void main() {
       );
 
       expect(adapter.requests.single.headers['If-None-Match'], '"v1"');
+    });
+  });
+
+  group('racing entries', () {
+    Request requestWith(_ScriptedAdapter adapter) {
+      return Request()..clashDioForTesting.httpClientAdapter = adapter;
+    }
+
+    test('the second entry wins and reports the origin', () async {
+      final adapter = _ScriptedAdapter((options) async {
+        if (options.uri.host == 'sub1.tianjiyun.org') {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.receiveTimeout,
+          );
+        }
+        return ResponseBody.fromString('ok', 200);
+      });
+
+      final result = await fetchSubscription(
+        request: requestWith(adapter),
+        url: Uri.parse('https://sub1.tianjiyun.org/s/abcdefgh?plan=pro'),
+      );
+
+      expect(result.switched, isTrue);
+      expect(result.origin.host, 'bslvn.divinations.top');
+    });
+
+    test('a stored preferred origin is raced second', () async {
+      final candidates = subscriptionFetchCandidates(
+        Uri.parse('https://sub1.tianjiyun.org/s/abcdefgh'),
+        preferredOrigin: 'https://s.divinations.top',
+      );
+
+      expect(candidates[1].host, 's.divinations.top');
+      expect(candidates[1].path, '/s/abcdefgh');
+    });
+
+    test('falling back from an IP origin uses port 443', () async {
+      final candidates = subscriptionFetchCandidates(
+        Uri.parse('https://216.195.196.25:2053/s/abcdefgh'),
+        preferredOrigin: 'https://216.195.196.25:2053',
+      );
+
+      final domain = candidates.firstWhere(
+        (uri) => uri.host != '216.195.196.25',
+      );
+      expect(domain.port, 443);
+      expect(domain.hasPort, isFalse);
+      expect(domain.path, '/s/abcdefgh');
+    });
+
+    test('every entry failing throws SubscriptionAllEntriesFailed', () async {
+      remoteSubscriptionHosts = () => ['only.example'];
+      final adapter = _ScriptedAdapter(
+        (options) async => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionTimeout,
+        ),
+      );
+
+      await expectLater(
+        fetchSubscription(
+          request: requestWith(adapter),
+          url: Uri.parse('https://sub1.tianjiyun.org/s/abcdefgh'),
+        ),
+        throwsA(isA<SubscriptionAllEntriesFailed>()),
+      );
+      expect(adapter.requests, hasLength(2));
     });
   });
 }

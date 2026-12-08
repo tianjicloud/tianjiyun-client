@@ -3,17 +3,66 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:fl_clash/core/remote_config/subscription_entry.dart';
 import 'package:fl_clash/core/traffic/report.dart';
 
-const tianjiTrafficHosts = {
+/// The built-in domain order: primary first, then the backup entries in the
+/// order the client should race them.
+const tianjiDefaultDomainHosts = <String>[
+  'sub1.tianjiyun.org',
   'bslvn.divinations.top',
   'vn3kq.divinations.top',
-  'sub.tianjiyun.org',
-  'sub1.tianjiyun.org',
-  'sub.nianyi.de5.net',
-  'sub.242.cc.cd',
+  's.divinations.top',
   'sub.262.cc.cd',
-};
+  'sub.242.cc.cd',
+  'sub.nianyi.de5.net',
+  'sub.tianjiyun.org',
+];
+
+const tianjiDefaultIpOrigins = <String>['https://216.195.196.25:2053'];
+
+final Set<String> tianjiTrafficHosts = Set.unmodifiable(
+  tianjiDefaultDomainHosts,
+);
+
+/// The built-in entry list, used when the server sends none. It is the single
+/// source the host set above and the IP fallback both derive from.
+final List<SubscriptionEntry> tianjiDefaultSubscriptionEntries =
+    List.unmodifiable([
+      for (final host in tianjiDefaultDomainHosts)
+        SubscriptionEntry(
+          origin: Uri(scheme: 'https', host: host),
+          kind: SubscriptionEntryKind.domain,
+        ),
+      for (final origin in tianjiDefaultIpOrigins)
+        SubscriptionEntry(
+          origin: Uri.parse(origin),
+          kind: SubscriptionEntryKind.ipNodes,
+          region: '新加坡',
+        ),
+    ]);
+
+List<SubscriptionEntry> _activeSubscriptionEntries =
+    tianjiDefaultSubscriptionEntries;
+
+List<SubscriptionEntry> get tianjiSubscriptionEntries =>
+    _activeSubscriptionEntries;
+
+void applyTianjiSubscriptionEntries(List<SubscriptionEntry>? entries) {
+  _activeSubscriptionEntries = entries == null || entries.isEmpty
+      ? tianjiDefaultSubscriptionEntries
+      : List.unmodifiable(entries);
+}
+
+List<SubscriptionEntry> get tianjiIpNodesEntries => [
+  for (final entry in _activeSubscriptionEntries)
+    if (entry.isIpNodes) entry,
+];
+
+List<SubscriptionEntry> get tianjiDomainEntries => [
+  for (final entry in _activeSubscriptionEntries)
+    if (!entry.isIpNodes) entry,
+];
 
 /// Optional predicate supplied by remote subscription host configuration.
 bool Function(String host)? additionalTianjiHostMatcher;
@@ -82,10 +131,13 @@ bool _validSubscriptionOrigin(Uri uri) {
   if (uri.host.isEmpty) return false;
   if (uri.userInfo.isNotEmpty) return false;
   if (uri.fragment.isNotEmpty) return false;
-  if (uri.hasPort && uri.port != 443) return false;
   final host = uri.host.toLowerCase();
-  return tianjiTrafficHosts.contains(host) ||
-      (additionalTianjiHostMatcher?.call(host) ?? false);
+  final port = uri.hasPort ? uri.port : 443;
+  for (final entry in _activeSubscriptionEntries) {
+    final entryPort = entry.origin.hasPort ? entry.origin.port : 443;
+    if (entry.origin.host == host && entryPort == port) return true;
+  }
+  return additionalTianjiHostMatcher?.call(host) ?? false;
 }
 
 String? _subscriptionToken(Uri uri) {
