@@ -55,13 +55,13 @@ void main() {
   late db.Database testDatabase;
 
   setUp(() {
-    originalAdapter = request.dio.httpClientAdapter;
+    originalAdapter = request.clashDioForTesting.httpClientAdapter;
     testDatabase = db.Database(NativeDatabase.memory());
     db.database = testDatabase;
   });
 
   tearDown(() async {
-    request.dio.httpClientAdapter = originalAdapter;
+    request.clashDioForTesting.httpClientAdapter = originalAdapter;
     await testDatabase.close();
   });
 
@@ -74,7 +74,7 @@ void main() {
   );
 
   ProviderContainer build(_Adapter adapter, {Duration? maxAge}) {
-    request.dio.httpClientAdapter = adapter;
+    request.clashDioForTesting.httpClientAdapter = adapter;
     final container = ProviderContainer(
       overrides: [
         ipQualityFailureCooldownProvider.overrideWithValue(_cooldown),
