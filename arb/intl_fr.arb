@@ -2181,6 +2181,7 @@
   "bindDeviceLimitError": "Limite d’appareils atteinte ({used} / {limit}). Déliez-en un dans « Mes appareils ».",
   "bindRateLimitedError": "Trop de tentatives. Veuillez réessayer plus tard.",
   "bindNetworkError": "Erreur réseau. Vérifiez votre connexion et réessayez.",
+  "bindExistingNeedsUnbindError": "Cet appareil est déjà lié. Déliez d’abord l’appareil actuel, vérifiez votre réseau et réessayez.",
   "unbindDevice": "Délier l’appareil",
   "unbindDeviceDesc": "Révoquer cet appareil et supprimer la clé locale et le cache",
   "unbindDeviceConfirm": "Délier cet appareil ? La clé locale et le cache d’abonnement seront supprimés.",

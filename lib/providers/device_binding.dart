@@ -74,6 +74,33 @@ class DeviceBindingController {
     }
   }
 
+  Future<void> _releaseExistingBinding(
+    DeviceBindingClient client,
+    DeviceKeyProvider keyProvider,
+    AppLocalizations l10n,
+  ) async {
+    final deviceId = await preferences.getBoundDeviceId();
+    if (deviceId == null || deviceId.isEmpty) return;
+    try {
+      final revoked = await client.unbindSelf(
+        deviceId: deviceId,
+        keyProvider: keyProvider,
+      );
+      if (!revoked) {
+        throw MessageException(l10n.bindExistingNeedsUnbindError);
+      }
+    } on DeviceBindingException catch (error) {
+      if (error.kind != DeviceBindingErrorKind.deviceRevoked) {
+        throw MessageException(l10n.bindExistingNeedsUnbindError);
+      }
+    } catch (_) {
+      throw MessageException(l10n.bindExistingNeedsUnbindError);
+    }
+    await keyProvider.deleteKey();
+    await preferences.setBoundDeviceId(null);
+    _ref.invalidate(boundDeviceIdProvider);
+  }
+
   Future<DeviceBindResult> bindWithCode(String rawInput) async {
     final l10n = currentAppLocalizations;
     final code = parseBindingCodeInput(rawInput);
@@ -82,6 +109,7 @@ class DeviceBindingController {
     }
     final client = _ref.read(deviceBindingClientProvider);
     final keyProvider = _ref.read(deviceKeyProvider);
+    await _releaseExistingBinding(client, keyProvider, l10n);
     final DeviceBindResult result;
     try {
       result = await client.bind(

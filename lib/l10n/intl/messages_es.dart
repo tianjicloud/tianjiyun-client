@@ -746,6 +746,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindDeviceSuccess": MessageLookupByLibrary.simpleMessage(
       "Dispositivo vinculado correctamente",
     ),
+    "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
+      "Este dispositivo ya está vinculado. Desvincula primero el dispositivo actual, comprueba tu red e inténtalo de nuevo.",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
     ),

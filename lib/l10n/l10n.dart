@@ -16498,6 +16498,16 @@ class AppLocalizations {
     );
   }
 
+  /// `This device is already bound. Unbind the current device first, check your network, and try again.`
+  String get bindExistingNeedsUnbindError {
+    return Intl.message(
+      'This device is already bound. Unbind the current device first, check your network, and try again.',
+      name: 'bindExistingNeedsUnbindError',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Unbind device`
   String get unbindDevice {
     return Intl.message(

@@ -2195,6 +2195,7 @@
   "bindDeviceLimitError": "Device limit reached ({used} / {limit} used). Please unbind one in panel \"My Devices\" first.",
   "bindRateLimitedError": "Too many attempts. Please try again later.",
   "bindNetworkError": "Network error. Please check your connection and try again.",
+  "bindExistingNeedsUnbindError": "This device is already bound. Unbind the current device first, check your network, and try again.",
   "unbindDevice": "Unbind device",
   "unbindDeviceDesc": "Revoke this device and remove local device key and Tianji profile cache",
   "unbindDeviceConfirm": "Unbind this device? Local device key and Tianji subscription cache will be removed.",

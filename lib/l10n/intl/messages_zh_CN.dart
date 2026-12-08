@@ -588,6 +588,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindDevice": MessageLookupByLibrary.simpleMessage("绑定此设备"),
     "bindDeviceLimitError": m10,
     "bindDeviceSuccess": MessageLookupByLibrary.simpleMessage("设备绑定成功"),
+    "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
+      "本机已绑定，需先解除当前绑定，请检查网络后重试",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage("网络连接失败，请检查网络后重试"),
     "bindRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "尝试过于频繁，请稍后再试",
