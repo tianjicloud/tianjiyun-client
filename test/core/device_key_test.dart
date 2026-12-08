@@ -131,6 +131,34 @@ void main() {
     );
   });
 
+  test('signDigestDer signs a pre-hashed digest without hashing again', () {
+    final d = BigInt.parse(_privateDHex, radix: 16);
+    final key = P256SoftwareKey.fromPrivate(d);
+    final message = Uint8List.fromList(utf8.encode('tls transcript'));
+    final digest = Uint8List.fromList(
+      crypto_hash.sha256.convert(message).bytes,
+    );
+
+    expect(key.signDigestDer(digest), key.signSha256Der(message));
+
+    final domain = ECDomainParameters('secp256r1');
+    final publicKey = ECPublicKey(domain.G * d, domain);
+    final verifier = ECDSASigner(null, HMac(SHA256Digest(), 64))
+      ..init(false, PublicKeyParameter<ECPublicKey>(publicKey));
+    expect(
+      verifier.verifySignature(
+        digest,
+        _decodeDerSignature(key.signDigestDer(digest)),
+      ),
+      isTrue,
+    );
+
+    final other = Uint8List.fromList(
+      crypto_hash.sha256.convert([1, 2, 3]).bytes,
+    );
+    expect(key.signDigestDer(other), isNot(key.signDigestDer(digest)));
+  });
+
   test('file store round-trips and enforces permissions', () async {
     final tempDir = await Directory.current.createTemp('oc_device_key_test_');
     addTearDown(() => tempDir.delete(recursive: true));
