@@ -2172,5 +2172,18 @@
   "cloudBackupOverwrite": "クラウドを上書き",
   "cloudBackupRestoreFirst": "先に復元",
   "cloudBackupRestorePreview": "バックアップ日時: {time}\n送信元端末: {platform} ({version})\n\nこのバックアップから復元しますか？",
-  "cloudBackupTooLarge": "バックアップデータが 256 KiB の上限を超えています"
+  "cloudBackupTooLarge": "バックアップデータが 256 KiB の上限を超えています",
+  "bindDevice": "この端末をバインド",
+  "scanBindQr": "QRコードでバインド",
+  "enterBindCode": "バインドコードを入力",
+  "bindCodeHint": "例: ABCD-EFGH",
+  "bindDeviceSuccess": "端末のバインドが完了しました",
+  "bindCodeInvalidError": "バインドコードが無効または期限切れです。パネルで再発行してください。",
+  "bindDeviceLimitError": "端末数の上限に達しました（{used} / {limit} 台使用中）。パネルの「マイデバイス」で1台解除してください。",
+  "bindRateLimitedError": "試行回数が多すぎます。しばらくしてから再試行してください。",
+  "bindNetworkError": "ネットワークエラーです。接続を確認して再試行してください。",
+  "unbindDevice": "バインドを解除",
+  "unbindDeviceDesc": "この端末のバインドを解除し、ローカル鍵とキャッシュを削除します",
+  "unbindDeviceConfirm": "この端末のバインドを解除しますか？ローカル鍵とサブスクリプションキャッシュが削除されます。",
+  "unbindDeviceSuccess": "端末のバインドを解除しました"
 }

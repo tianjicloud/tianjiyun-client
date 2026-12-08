@@ -2172,5 +2172,18 @@
   "cloudBackupOverwrite": "Перезаписать облако",
   "cloudBackupRestoreFirst": "Сначала восстановить",
   "cloudBackupRestorePreview": "Время копии: {time}\nУстройство: {platform} ({version})\n\nВосстановить настройки из этой копии?",
-  "cloudBackupTooLarge": "Размер резервной копии превышает 256 КиБ"
+  "cloudBackupTooLarge": "Размер резервной копии превышает 256 КиБ",
+  "bindDevice": "Привязать устройство",
+  "scanBindQr": "Привязать по QR-коду",
+  "enterBindCode": "Ввести код привязки",
+  "bindCodeHint": "Напр.: ABCD-EFGH",
+  "bindDeviceSuccess": "Устройство успешно привязано",
+  "bindCodeInvalidError": "Код недействителен или истёк. Получите новый в панели.",
+  "bindDeviceLimitError": "Достигнут лимит устройств ({used} / {limit}). Отвяжите одно в разделе «Мои устройства».",
+  "bindRateLimitedError": "Слишком много попыток. Повторите позже.",
+  "bindNetworkError": "Ошибка сети. Проверьте подключение и повторите попытку.",
+  "unbindDevice": "Отвязать устройство",
+  "unbindDeviceDesc": "Отвязать устройство и удалить локальный ключ и кэш подписки",
+  "unbindDeviceConfirm": "Отвязать это устройство? Локальный ключ и кэш подписки будут удалены.",
+  "unbindDeviceSuccess": "Устройство отвязано"
 }

@@ -2172,5 +2172,18 @@
   "cloudBackupOverwrite": "覆盖云端",
   "cloudBackupRestoreFirst": "先恢复",
   "cloudBackupRestorePreview": "备份时间：{time}\n来源设备：{platform}（{version}）\n\n确认从该云端备份恢复设置与偏好？",
-  "cloudBackupTooLarge": "备份数据超过 256 KiB 上限"
+  "cloudBackupTooLarge": "备份数据超过 256 KiB 上限",
+  "bindDevice": "绑定此设备",
+  "scanBindQr": "扫码绑定",
+  "enterBindCode": "输入绑定码",
+  "bindCodeHint": "例如 ABCD-EFGH",
+  "bindDeviceSuccess": "设备绑定成功",
+  "bindCodeInvalidError": "绑定码无效或已过期，请在面板重新获取",
+  "bindDeviceLimitError": "已达到套餐设备数上限（已用 {used} / 共 {limit} 台），请先在面板「我的设备」解绑一台",
+  "bindRateLimitedError": "尝试过于频繁，请稍后再试",
+  "bindNetworkError": "网络连接失败，请检查网络后重试",
+  "unbindDevice": "解除绑定",
+  "unbindDeviceDesc": "解绑本机并清除本地设备密钥与天机配置缓存",
+  "unbindDeviceConfirm": "确认解除此设备的绑定？解绑后将删除本机设备密钥和天机订阅缓存。",
+  "unbindDeviceSuccess": "已解除设备绑定"
 }

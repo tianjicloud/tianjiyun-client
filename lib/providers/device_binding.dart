@@ -1,0 +1,147 @@
+import 'dart:io';
+
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class _PreferencesSoftwareKeyStore implements SoftwareKeyStore {
+  @override
+  Future<void> clear() => preferences.setSoftwareDeviceKey(null);
+
+  @override
+  Future<Map<String, String>?> read() => preferences.getSoftwareDeviceKey();
+
+  @override
+  Future<void> write(Map<String, String> keyJson) =>
+      preferences.setSoftwareDeviceKey(keyJson);
+}
+
+final deviceBindingClientProvider = Provider<DeviceBindingClient>(
+  (ref) => DeviceBindingClient(),
+);
+
+final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
+  if (Platform.isAndroid) {
+    return AndroidKeystoreDeviceKeyProvider();
+  }
+  return SoftwareDeviceKeyProvider(store: _PreferencesSoftwareKeyStore());
+});
+
+final boundDeviceIdProvider = FutureProvider<String?>(
+  (ref) => preferences.getBoundDeviceId(),
+);
+
+final deviceBindingControllerProvider = Provider<DeviceBindingController>(
+  (ref) => DeviceBindingController(ref),
+);
+
+String deviceBindingErrorMessage(
+  DeviceBindingException error,
+  AppLocalizations l10n,
+) {
+  return switch (error.kind) {
+    DeviceBindingErrorKind.codeInvalid => l10n.bindCodeInvalidError,
+    DeviceBindingErrorKind.deviceLimit => l10n.bindDeviceLimitError(
+      error.used ?? 0,
+      error.limit ?? 0,
+    ),
+    DeviceBindingErrorKind.rateLimited => l10n.bindRateLimitedError,
+    DeviceBindingErrorKind.network => l10n.bindNetworkError,
+    _ => error.message,
+  };
+}
+
+class DeviceBindingController {
+  DeviceBindingController(this._ref);
+
+  final Ref _ref;
+
+  String _platformName() {
+    if (Platform.isAndroid) return 'android';
+    if (Platform.isWindows) return 'windows';
+    if (Platform.isMacOS) return 'macos';
+    if (Platform.isLinux) return 'linux';
+    return Platform.operatingSystem;
+  }
+
+  String _deviceName() {
+    try {
+      final host = Platform.localHostname.trim();
+      if (host.isNotEmpty) return host;
+    } catch (_) {}
+    return _platformName();
+  }
+
+  String _appVersion() {
+    try {
+      return globalState.packageInfo.version;
+    } catch (_) {
+      return 'unknown';
+    }
+  }
+
+  Future<DeviceBindResult> bindWithCode(String rawInput) async {
+    final l10n = currentAppLocalizations;
+    final code = parseBindingCodeInput(rawInput);
+    if (code == null) {
+      throw MessageException(l10n.bindCodeInvalidError);
+    }
+    final client = _ref.read(deviceBindingClientProvider);
+    final keyProvider = _ref.read(deviceKeyProvider);
+    final DeviceBindResult result;
+    try {
+      result = await client.bind(
+        rawCode: code,
+        platform: _platformName(),
+        deviceName: _deviceName(),
+        appVersion: _appVersion(),
+        keyProvider: keyProvider,
+      );
+    } on DeviceBindingException catch (error) {
+      throw MessageException(deviceBindingErrorMessage(error, l10n));
+    }
+    await preferences.setBoundDeviceId(result.deviceId);
+    _ref.invalidate(boundDeviceIdProvider);
+
+    final importError = await _ref
+        .read(profilesActionProvider.notifier)
+        .addProfileFromLink(result.subscriptionUrl, keepDialogOpen: true);
+    if (importError != null) {
+      throw MessageException(importError);
+    }
+    return result;
+  }
+
+  Future<void> unbindCurrentDevice() async {
+    final l10n = currentAppLocalizations;
+    final deviceId = await preferences.getBoundDeviceId();
+    final keyProvider = _ref.read(deviceKeyProvider);
+    if (deviceId != null && deviceId.isNotEmpty) {
+      final client = _ref.read(deviceBindingClientProvider);
+      try {
+        await client.unbindSelf(deviceId: deviceId, keyProvider: keyProvider);
+      } on DeviceBindingException catch (error) {
+        if (error.kind != DeviceBindingErrorKind.deviceRevoked) {
+          throw MessageException(deviceBindingErrorMessage(error, l10n));
+        }
+      }
+    }
+    await keyProvider.deleteKey();
+    await preferences.setBoundDeviceId(null);
+    _ref.invalidate(boundDeviceIdProvider);
+
+    final tianjiProfiles = [
+      for (final profile in _ref.read(profilesProvider))
+        if (isTianjiSubscriptionProfile(profile)) profile.id,
+    ];
+    final profilesAction = _ref.read(profilesActionProvider.notifier);
+    for (final id in tianjiProfiles) {
+      await profilesAction.deleteProfile(id);
+    }
+  }
+}

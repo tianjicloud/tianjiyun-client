@@ -16417,6 +16417,136 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Bind this device`
+  String get bindDevice {
+    return Intl.message(
+      'Bind this device',
+      name: 'bindDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scan QR to bind`
+  String get scanBindQr {
+    return Intl.message(
+      'Scan QR to bind',
+      name: 'scanBindQr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter binding code`
+  String get enterBindCode {
+    return Intl.message(
+      'Enter binding code',
+      name: 'enterBindCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `e.g. ABCD-EFGH`
+  String get bindCodeHint {
+    return Intl.message(
+      'e.g. ABCD-EFGH',
+      name: 'bindCodeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device bound successfully`
+  String get bindDeviceSuccess {
+    return Intl.message(
+      'Device bound successfully',
+      name: 'bindDeviceSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Invalid or expired binding code. Please get a new one in the panel.`
+  String get bindCodeInvalidError {
+    return Intl.message(
+      'Invalid or expired binding code. Please get a new one in the panel.',
+      name: 'bindCodeInvalidError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device limit reached ({used} / {limit} used). Please unbind one in panel "My Devices" first.`
+  String bindDeviceLimitError(Object used, Object limit) {
+    return Intl.message(
+      'Device limit reached ($used / $limit used). Please unbind one in panel "My Devices" first.',
+      name: 'bindDeviceLimitError',
+      desc: '',
+      args: [used, limit],
+    );
+  }
+
+  /// `Too many attempts. Please try again later.`
+  String get bindRateLimitedError {
+    return Intl.message(
+      'Too many attempts. Please try again later.',
+      name: 'bindRateLimitedError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network error. Please check your connection and try again.`
+  String get bindNetworkError {
+    return Intl.message(
+      'Network error. Please check your connection and try again.',
+      name: 'bindNetworkError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unbind device`
+  String get unbindDevice {
+    return Intl.message(
+      'Unbind device',
+      name: 'unbindDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke this device and remove local device key and Tianji profile cache`
+  String get unbindDeviceDesc {
+    return Intl.message(
+      'Revoke this device and remove local device key and Tianji profile cache',
+      name: 'unbindDeviceDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unbind this device? Local device key and Tianji subscription cache will be removed.`
+  String get unbindDeviceConfirm {
+    return Intl.message(
+      'Unbind this device? Local device key and Tianji subscription cache will be removed.',
+      name: 'unbindDeviceConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device unbound`
+  String get unbindDeviceSuccess {
+    return Intl.message(
+      'Device unbound',
+      name: 'unbindDeviceSuccess',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
