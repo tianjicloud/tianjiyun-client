@@ -31,7 +31,46 @@ env:
   RELEASE_CERT_SHA256: 5686539cc5d636a9312f8391b94e4fb3cd38801f1c30831aa2d995f421d8fe1c
 
 jobs:
+  # Nothing is packaged unless the full test suite passes on the tagged commit.
+  checks:
+    if: github.repository == 'tianjicloud/tianjiyun-client'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
+        with:
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test git hooks
+        run: bash tool/hooks/test.sh
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed lib test tool plugins setup.dart
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Skip the Go core build hook
+        run: yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
+
+      - name: Run tests
+        run: dart run tool/test.dart
+
   android:
+    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
     steps:
@@ -173,6 +212,7 @@ jobs:
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
+    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ${{ matrix.os }}
     strategy:

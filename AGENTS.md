@@ -96,6 +96,11 @@ Every release follows all of these; skipping one is how notes and privacy got lo
   tianjicloud repos may show the personal account.
 - **Visibility:** while organization Actions billing is blocked, make `tianjicloud/tianjiyun-client` public only for
   the build and set it private the moment the run (including the Release job) ends, in the same command that watches it.
+- **Tests gate every merge and every release.** Land on `tianjiyun-dev` only with `tool/merge_gate.sh <branch>`: it
+  merges in a scratch worktree, runs format, analyze and `dart run tool/test.dart`, and pushes only when all pass.
+  The pre-push hook (`tool/hooks/install.sh`) rejects any other push to the branch; never bypass it or skip, delete or
+  loosen a failing test to get through. The release workflow's `checks` job runs the same suite before any package
+  is built. (GitHub branch protection is unavailable on this private free-plan repo, so the gate lives here.)
 - **Test builds** go through `workflow_dispatch` with `publish_preview=false` (artifacts only, nothing reaches dl or
   customers). Merging to `tianjiyun-dev` means the next release ships it to everyone.
 
