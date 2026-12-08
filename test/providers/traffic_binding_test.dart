@@ -1,4 +1,3 @@
-import 'package:fl_clash/common/preferences.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/traffic/model.dart';
@@ -11,9 +10,9 @@ import 'package:fl_clash/providers/traffic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_profiles.dart';
+import '../helpers/preferences.dart';
 
 class _Core extends Mock implements CoreHandlerInterface {}
 
@@ -70,12 +69,7 @@ void main() {
   test(
     'same-profile credential replacement isolates pending customer data',
     () async {
-      SharedPreferences.setMockInitialValues({});
-      await preferences.rebind();
-      addTearDown(() async {
-        SharedPreferences.setMockInitialValues({});
-        await preferences.rebind();
-      });
+      await mockPreferences();
       final original = Profile.normal(
         label: 'Customer A',
         url: 'https://sub1.tianjiyun.org/s/customerA12345678',

@@ -11,7 +11,7 @@ import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/preferences.dart';
 
 class _Route extends RouteTracker {
   @override
@@ -55,8 +55,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    await preferences.rebind();
+    await mockPreferences();
   });
 
   test(

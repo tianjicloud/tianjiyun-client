@@ -43,34 +43,60 @@ class Request {
       ),
     );
     _clashDio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8)));
-    _clashDio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () {
-        final client = HttpClient();
-        client.findProxy = (Uri uri) {
-          client.userAgent = globalState.ua;
-          return _findProxy(uri);
-        };
-        return client;
-      },
-    );
+    _installClashAdapter();
     _directDio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8)));
-    _directDio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () {
-        final client = HttpClient();
-        client.findProxy = (_) {
-          client.userAgent = globalState.ua;
-          return 'DIRECT';
-        };
-        return client;
-      },
-    );
+    _installDirectAdapter();
     releaseDio = Dio(BaseOptions(headers: {'User-Agent': browserUa}));
     releaseDio.httpClientAdapter = IOHttpClientAdapter(
-      createHttpClient: () {
-        return HttpClient()
-          ..badCertificateCallback = ((_, _, _) => false)
-          ..findProxy = _findProxy;
-      },
+      createHttpClient: _createVerifiedReleaseClient,
+    );
+  }
+
+  void _installClashAdapter() {
+    _clashDio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: _createClashClient,
+    );
+  }
+
+  void _installDirectAdapter() {
+    _directDio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: _createDirectClient,
+    );
+  }
+
+  HttpClient _createClashClient() {
+    final client = HttpClient();
+    client.findProxy = (Uri uri) {
+      client.userAgent = globalState.ua;
+      return _findProxy(uri);
+    };
+    return client;
+  }
+
+  HttpClient _createDirectClient() {
+    final client = HttpClient();
+    client.findProxy = (_) {
+      client.userAgent = globalState.ua;
+      return 'DIRECT';
+    };
+    return client;
+  }
+
+  HttpClient _createVerifiedReleaseClient() {
+    return HttpClient()
+      ..badCertificateCallback = ((_, _, _) => false)
+      ..findProxy = _findProxy;
+  }
+
+  /// Rebuilds the adapters so a client cached under a test binding's HTTP
+  /// override cannot answer later requests in the same isolate.
+  @visibleForTesting
+  void resetHttpClientsForTest() {
+    dio.httpClientAdapter = IOHttpClientAdapter();
+    _installClashAdapter();
+    _installDirectAdapter();
+    releaseDio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: _createVerifiedReleaseClient,
     );
   }
 

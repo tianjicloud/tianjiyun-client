@@ -9,7 +9,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/preferences.dart';
 
 class _NodesAdapter implements HttpClientAdapter {
   int requests = 0;
@@ -58,8 +58,7 @@ void main() {
 
   setUp(() async {
     originalAdapter = request.dio.httpClientAdapter;
-    SharedPreferences.setMockInitialValues({});
-    await preferences.rebind();
+    await mockPreferences();
   });
 
   tearDown(() {

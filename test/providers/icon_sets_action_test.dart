@@ -58,6 +58,7 @@ void main() {
   setUp(() {
     final bindingOverrides = HttpOverrides.current;
     HttpOverrides.global = null;
+    request.resetHttpClientsForTest();
     addTearDown(() => HttpOverrides.global = bindingOverrides);
     held = null;
     testDatabase = db.Database(NativeDatabase.memory());

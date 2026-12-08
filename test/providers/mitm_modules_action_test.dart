@@ -58,6 +58,7 @@ void main() {
   setUp(() async {
     final bindingOverrides = HttpOverrides.current;
     HttpOverrides.global = null;
+    request.resetHttpClientsForTest();
     addTearDown(() => HttpOverrides.global = bindingOverrides);
     home = await Directory.systemTemp.createTemp('mitm_modules_action');
     addTearDown(() => home.delete(recursive: true));

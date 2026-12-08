@@ -146,10 +146,10 @@ void main() {
     SharedPreferences.resetStatic();
     SharedPreferencesStorePlatform.instance = openStore();
     await app_preferences.preferences.rebind();
-    addTearDown(() async {
+    addTearDown(() {
       SharedPreferences.resetStatic();
       SharedPreferencesStorePlatform.instance = previousPlatform;
-      await app_preferences.preferences.rebind();
+      app_preferences.preferences.resetForTest();
     });
     await app_preferences.preferences.saveTrafficAccounting('old');
     Directory('$path.$pid.tmp').createSync();
