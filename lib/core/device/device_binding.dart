@@ -287,14 +287,21 @@ class P256SoftwareKey {
   Uint8List get spkiDer =>
       encodeP256SpkiDer(_bigIntToBytes32(x), _bigIntToBytes32(y));
 
-  Uint8List signSha256Der(List<int> message) {
-    final signer = ECDSASigner(SHA256Digest(), HMac(SHA256Digest(), 64))
+  Uint8List signSha256Der(List<int> message) =>
+      _signDer(SHA256Digest(), message);
+
+  // Signs an already-hashed 32-byte digest without hashing again, for the
+  // TLS 1.3 CertificateVerify the device-auth layer delegates here.
+  Uint8List signDigestDer(List<int> digest) => _signDer(null, digest);
+
+  Uint8List _signDer(Digest? hash, List<int> input) {
+    final signer = ECDSASigner(hash, HMac(SHA256Digest(), 64))
       ..init(
         true,
         PrivateKeyParameter<ECPrivateKey>(ECPrivateKey(d, _p256Domain)),
       );
     final signature =
-        signer.generateSignature(Uint8List.fromList(message)) as ECSignature;
+        signer.generateSignature(Uint8List.fromList(input)) as ECSignature;
     return encodeEcdsaDerSignature([
       ..._bigIntToBytes32(signature.r),
       ..._bigIntToBytes32(signature.s),
