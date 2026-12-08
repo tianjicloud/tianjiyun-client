@@ -36,7 +36,7 @@ class LogRecordsView extends ConsumerWidget {
           }
           return ListView(
             padding: EdgeInsets.only(
-              top: TjSpace.xs,
+              top: context.sectionsTopPadding,
               bottom: context.bottomInset + TjSpace.xl,
             ),
             children: [
