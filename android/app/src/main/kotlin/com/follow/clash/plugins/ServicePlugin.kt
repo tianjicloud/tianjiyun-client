@@ -60,6 +60,7 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "init" -> initialize(result)
             "shutdown" -> shutdown(result)
             "getRunTime" -> getRunTime(result)
+            "getVpnLockdownStatus" -> getVpnLockdownStatus(result)
             "syncState" -> syncState(call, result)
             "start" -> start(call, result)
             "stop" -> stop(call, result)
@@ -102,6 +103,12 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private fun getRunTime(result: MethodChannel.Result) {
         scope.launch {
             result.success(ServiceState.awaitRunTime())
+        }
+    }
+
+    private fun getVpnLockdownStatus(result: MethodChannel.Result) {
+        scope.launch {
+            result.success(ServiceController.vpnLockdownStatus())
         }
     }
 

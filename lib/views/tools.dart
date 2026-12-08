@@ -9,7 +9,6 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/state.dart';
@@ -322,17 +321,7 @@ class _BusinessMobileSettingsSections extends ConsumerWidget {
           title: l10n.network,
           items: [
             if (defaultTargetPlatform == TargetPlatform.android)
-              TjRow.nav(
-                leading: const GlyphIcon(AppGlyphs.vpn),
-                title: l10n.alwaysOnVpn,
-                subtitle: l10n.alwaysOnVpnDescription,
-                onTap: () {
-                  final plugin = app;
-                  if (plugin != null) {
-                    unawaited(plugin.openVpnSettings().then<void>((_) {}));
-                  }
-                },
-              ),
+              const AlwaysOnVpnRow(),
             TjRow.nav(
               leading: const GlyphIcon(AppGlyphs.appsList),
               title: l10n.customRoutingTitle,

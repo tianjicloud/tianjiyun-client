@@ -543,8 +543,26 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ya tienes la última versión",
     ),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN siempre activa"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "La VPN siempre activa está activada. También conviene activar «Bloquear conexiones sin VPN»",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Activa Tianji Yun en los ajustes del sistema",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
+      "Abrir ajustes del sistema",
+    ),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "Al activarlo, el teléfono se queda sin internet mientras la VPN no esté conectada (por ejemplo, cuando caduque el plan). Puedes desactivarlo en los ajustes del sistema cuando quieras.",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google también estima la ubicación con las redes Wi-Fi y las antenas cercanas, y un proxy no puede evitarlo. Si te preocupa, desactiva «Precisión de ubicación de Google» en los ajustes del sistema.",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
+      "La protección ante cortes está activada",
+    ),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recomendado: evita que el tráfico se escape cuando la VPN se desconecta y reduce la probabilidad de que Google marque tu cuenta como de China",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "En Android, el núcleo comparte proceso con la aplicación, por eso la memoria aparece combinada.",

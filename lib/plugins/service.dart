@@ -157,6 +157,24 @@ class Service {
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
+  /// Null when no VPN service is bound, Android is below 10, or the service
+  /// could not answer; the running service is the only source for these.
+  Future<({bool alwaysOn, bool lockdown})?> getVpnLockdownStatus() async {
+    try {
+      final raw = await methodChannel.invokeMapMethod<String, Object?>(
+        'getVpnLockdownStatus',
+      );
+      final alwaysOn = raw?['alwaysOn'];
+      final lockdown = raw?['lockdown'];
+      if (alwaysOn is! bool || lockdown is! bool) {
+        return null;
+      }
+      return (alwaysOn: alwaysOn, lockdown: lockdown);
+    } on PlatformException {
+      return null;
+    }
+  }
+
   bool get hasListeners {
     return _listeners.isNotEmpty;
   }

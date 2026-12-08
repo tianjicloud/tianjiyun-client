@@ -466,8 +466,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyInLocalProxies": m2,
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("최신 버전입니다"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN 항상 켜기"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "항상 켜기가 켜져 있습니다. ‘VPN 없는 연결 차단’도 켜는 것이 좋습니다",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "시스템 설정에서 천기운을 사용 설정하세요",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("시스템 설정으로"),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "켜면 VPN이 연결되지 않은 동안 휴대폰이 인터넷에 연결되지 않습니다(예: 요금제 만료 시). 필요하면 시스템 설정에서 언제든지 끌 수 있습니다.",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google은 주변 Wi-Fi와 기지국으로도 위치를 추정하므로 프록시로는 막을 수 없습니다. 신경 쓰인다면 시스템 설정에서 ‘Google 위치 정확도’를 끄세요.",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
+      "연결 끊김 보호가 켜져 있습니다",
+    ),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "켜는 것을 권장합니다. VPN이 끊겨도 트래픽이 새지 않아 Google이 중국 지역으로 판단할 가능성을 낮춥니다",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android에서는 코어와 앱이 같은 프로세스를 사용하므로 메모리를 합산해 표시합니다.",

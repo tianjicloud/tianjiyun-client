@@ -453,8 +453,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyInLocalProxies": m2,
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("已是最新版本"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("始终开启 VPN"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "已始终开启，建议再打开「屏蔽未使用 VPN 的连接」",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "在系统设置中为天机云开启",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("去系统设置"),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "开启后，VPN 没连上时手机会断网（例如套餐到期时），需要时可以随时在系统里关掉。",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "谷歌还会根据周围的 Wi-Fi 和基站判断位置，这一点代理管不到；在意的话可以在系统设置里关掉「谷歌定位精确度」。",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage("已开启断线保护"),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "建议开启：VPN 断开时不让流量漏出，降低谷歌判定为中国地区的概率",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android 内核与界面运行在同一进程，因此显示合并内存。",

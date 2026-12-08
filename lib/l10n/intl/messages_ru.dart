@@ -534,8 +534,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage(
       "Всегда включённый VPN",
     ),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "Постоянный VPN включён. Рекомендуем также включить «Блокировать соединения без VPN»",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Включите Tianji Yun в системных настройках",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
+      "Открыть настройки",
+    ),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "После включения телефон останется без интернета, пока VPN не подключён (например, когда закончится тариф). При необходимости это можно в любой момент отключить в системных настройках.",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google также определяет местоположение по окружающим Wi-Fi и вышкам сотовой связи, и прокси на это не влияет. Если это важно, отключите «Точность геолокации Google» в системных настройках.",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
+      "Защита при обрыве включена",
+    ),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "Рекомендуем включить: трафик не будет утекать при обрыве VPN, и Google реже будет определять аккаунт как китайский",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "На Android ядро работает в процессе приложения, поэтому память объединена.",

@@ -521,8 +521,26 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyInLocalProxies": m2,
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("Already up to date"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("Always-on VPN"),
+    "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
+      "Always-on is on. Also turn on “Block connections without VPN”.",
+    ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
       "Enable Tianji Yun in system settings",
+    ),
+    "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
+      "Open system settings",
+    ),
+    "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
+      "Once enabled, the phone loses internet access whenever the VPN is not connected (for example, when your plan expires). You can turn it off in system settings at any time.",
+    ),
+    "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
+      "Google also estimates location from nearby Wi-Fi and cell towers, which a proxy cannot hide. If that concerns you, turn off “Google location accuracy” in system settings.",
+    ),
+    "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
+      "Breakdown protection is on",
+    ),
+    "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android runs the kernel in the same process, so this is combined memory.",
