@@ -336,40 +336,42 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m146(days) => "套餐还剩 ${days} 天到期";
 
-  static String m147(hours) => "每 ${hours} 小时（由天机云设置）";
+  static String m147(region) => "IP 线路 · ${region}";
 
-  static String m148(value) => "峰值 ${value}";
+  static String m148(hours) => "每 ${hours} 小时（由天机云设置）";
 
-  static String m149(value) => "累计 ${value}";
+  static String m149(value) => "峰值 ${value}";
 
-  static String m150(transport) => "${transport} 请求头";
+  static String m150(value) => "累计 ${value}";
 
-  static String m151(count) => "有 ${count} 个配置无法读取，已跳过。";
+  static String m151(transport) => "${transport} 请求头";
 
-  static String m152(label) => "${label}必须为URL";
+  static String m152(count) => "有 ${count} 个配置无法读取，已跳过。";
 
-  static String m153(date) => "有效期至 ${date}";
+  static String m153(label) => "${label}必须为URL";
 
-  static String m154(count) => "${count} 年前";
+  static String m154(date) => "有效期至 ${date}";
 
   static String m155(count) => "${count} 年前";
 
-  static String m156(hours) => "每 ${hours} 小时自动更新";
+  static String m156(count) => "${count} 年前";
 
-  static String m157(count, unit) => "每${count} ${unit}自动更新";
+  static String m157(hours) => "每 ${hours} 小时自动更新";
 
-  static String m158(date) => "${date} 到期";
+  static String m158(count, unit) => "每${count} ${unit}自动更新";
 
-  static String m159(count) => "基于当前订阅 · ${count} 条覆写规则";
+  static String m159(date) => "${date} 到期";
 
-  static String m160(count) => "订阅链接 · 已过期 ${count} 天";
+  static String m160(count) => "基于当前订阅 · ${count} 条覆写规则";
 
-  static String m161(scheme) =>
+  static String m161(count) => "订阅链接 · 已过期 ${count} 天";
+
+  static String m162(scheme) =>
       "还可以：从剪贴板粘贴链接、选择本地 YAML 文件，或在浏览器打开 ${scheme} 导入链接";
 
-  static String m162(date) => "本地文件 · ${date} 导入";
+  static String m163(date) => "本地文件 · ${date} 导入";
 
-  static String m163(quota) => "共 ${quota}";
+  static String m164(quota) => "共 ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1861,6 +1863,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagTor": MessageLookupByLibrary.simpleMessage("Tor"),
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("命中标记"),
+    "ipNodesSwitchedNotice": MessageLookupByLibrary.simpleMessage(
+      "检测到当前网络无法连接常规线路，已自动切换到 IP 线路",
+    ),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("组织"),
     "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("广播 IP"),
     "ipPureCheck": MessageLookupByLibrary.simpleMessage("IPPure 检测"),
@@ -1952,6 +1957,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("信息"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("警告"),
     "logLevel": MessageLookupByLibrary.simpleMessage("日志等级"),
+    "logRecordsEmpty": MessageLookupByLibrary.simpleMessage("还没有上传过日志"),
+    "logRecordsUnavailable": MessageLookupByLibrary.simpleMessage("暂时无法获取"),
     "logRedactionNotice": MessageLookupByLibrary.simpleMessage(
       "导出的报告已去除订阅令牌、密码、UUID、私钥及 Authorization、Cookie 头。",
     ),
@@ -1960,11 +1967,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestReason": m91,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage("客服请求查看日志"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("上传日志给客服"),
+    "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
+      "请把日志码发给客服。之后也可以在『设置 → 日志上传记录』或网页面板『我的设备』里找到它。",
+    ),
     "logUploadCodeHint": MessageLookupByLibrary.simpleMessage("把这个编号发给客服"),
+    "logUploadContactSupport": MessageLookupByLibrary.simpleMessage("联系客服"),
     "logUploadCopied": MessageLookupByLibrary.simpleMessage("已复制"),
     "logUploadCopyCode": MessageLookupByLibrary.simpleMessage("复制"),
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage("导出到文件"),
     "logUploadFailed": m92,
+    "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
+      "上传日志并联系客服",
+    ),
+    "logUploadFeedbackTitle": MessageLookupByLibrary.simpleMessage("反馈问题"),
     "logUploadNoSubscription": MessageLookupByLibrary.simpleMessage(
       "请先选择天机云订阅。",
     ),
@@ -1974,6 +1989,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logUploadPrivacyNote": MessageLookupByLibrary.simpleMessage(
       "上传前会去掉网址和 IP。",
     ),
+    "logUploadRecords": MessageLookupByLibrary.simpleMessage("日志上传记录"),
     "logUploadSheetTitle": MessageLookupByLibrary.simpleMessage("上传日志给客服"),
     "logUploadSubmit": MessageLookupByLibrary.simpleMessage("上传"),
     "logUploadSuccess": MessageLookupByLibrary.simpleMessage("日志已上传"),
@@ -2894,6 +2910,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "style": MessageLookupByLibrary.simpleMessage("风格"),
     "submit": MessageLookupByLibrary.simpleMessage("提交"),
+    "subscriptionAllEntriesFailed": MessageLookupByLibrary.simpleMessage(
+      "订阅更新失败：所有线路入口都暂时无法连接",
+    ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("详情"),
     "subscriptionExpiryNoticeBody": m145,
     "subscriptionExpiryNoticeTitle": m146,
@@ -2934,8 +2953,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("主题"),
     "themeColor": MessageLookupByLibrary.simpleMessage("主题色彩"),
     "themeMode": MessageLookupByLibrary.simpleMessage("主题模式"),
+    "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
+    "tianjiLineIp": m147,
+    "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("常规线路"),
+    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage("仅支持天机云订阅"),
-    "tianjiSubscriptionUpdateInterval": m147,
+    "tianjiSubscriptionUpdateInterval": m148,
+    "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage("切回常规线路"),
     "tight": MessageLookupByLibrary.simpleMessage("紧凑"),
     "time": MessageLookupByLibrary.simpleMessage("时间"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("首字节耗时"),
@@ -2954,7 +2978,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "traffic": MessageLookupByLibrary.simpleMessage("流量"),
     "trafficMainlandThisMonth": MessageLookupByLibrary.simpleMessage("本月大陆直连"),
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage("直连（地区未确认）"),
-    "trafficPeak": m148,
+    "trafficPeak": m149,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage("本月节省"),
     "trafficStats": MessageLookupByLibrary.simpleMessage("流量统计"),
     "trafficStatsDesc": MessageLookupByLibrary.simpleMessage(
@@ -2963,10 +2987,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "仅本设备本月统计，包含应用捕获的流量。",
     ),
-    "trafficTotal": m149,
+    "trafficTotal": m150,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
     "transport": MessageLookupByLibrary.simpleMessage("传输协议"),
-    "transportHeaders": m150,
+    "transportHeaders": m151,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage("复制终端代理命令"),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("未连接"),
@@ -3006,7 +3030,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("向下还原"),
     "unnamed": MessageLookupByLibrary.simpleMessage("未命名"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("取消置顶"),
-    "unreadableProfileRows": m151,
+    "unreadableProfileRows": m152,
     "update": MessageLookupByLibrary.simpleMessage("更新"),
     "updateAll": MessageLookupByLibrary.simpleMessage("更新全部"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage("无法下载更新。"),
@@ -3028,14 +3052,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("上行带宽"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 重写"),
-    "urlTip": m152,
+    "urlTip": m153,
     "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统Hosts"),
     "usedShort": MessageLookupByLibrary.simpleMessage("已用"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("已用流量"),
     "userAgent": MessageLookupByLibrary.simpleMessage("用户代理"),
     "username": MessageLookupByLibrary.simpleMessage("用户名"),
-    "validUntil": m153,
+    "validUntil": m154,
     "value": MessageLookupByLibrary.simpleMessage("值"),
     "view": MessageLookupByLibrary.simpleMessage("查看"),
     "viewAll": MessageLookupByLibrary.simpleMessage("查看全部"),
@@ -3057,23 +3081,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "写入系统会同时设置系统时钟，Android 上不生效。",
     ),
-    "yearsAgo": m154,
-    "yearsAgoShort": m155,
+    "yearsAgo": m155,
+    "yearsAgoShort": m156,
     "yes": MessageLookupByLibrary.simpleMessage("是"),
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
-    "zzAutoUpdateHours": m156,
-    "zzAutoUpdateIntervalLabel": m157,
-    "zzExpiryDate": m158,
-    "zzProfileBasedOnOverrides": m159,
-    "zzProfileExpiredDays": m160,
-    "zzProfileImportHint": m161,
-    "zzProfileImportedOn": m162,
+    "zzAutoUpdateHours": m157,
+    "zzAutoUpdateIntervalLabel": m158,
+    "zzExpiryDate": m159,
+    "zzProfileBasedOnOverrides": m160,
+    "zzProfileExpiredDays": m161,
+    "zzProfileImportHint": m162,
+    "zzProfileImportedOn": m163,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("剪贴板"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("本地文件"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("扫码"),
     "zzRemaining": MessageLookupByLibrary.simpleMessage("剩余"),
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("天"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("续费 / 升级"),
-    "zzTotalQuota": m163,
+    "zzTotalQuota": m164,
   };
 }

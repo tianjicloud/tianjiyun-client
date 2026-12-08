@@ -342,40 +342,42 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m146(days) => "プランの有効期限まであと ${days} 日";
 
-  static String m147(hours) => "${hours} 時間ごと（天機雲が設定）";
+  static String m147(region) => "IP 回線 · ${region}";
 
-  static String m148(value) => "ピーク ${value}";
+  static String m148(hours) => "${hours} 時間ごと（天機雲が設定）";
 
-  static String m149(value) => "累計 ${value}";
+  static String m149(value) => "ピーク ${value}";
 
-  static String m150(transport) => "${transport} リクエストヘッダー";
+  static String m150(value) => "累計 ${value}";
 
-  static String m151(count) => "${count} 件の設定を読み取れなかったため、スキップしました。";
+  static String m151(transport) => "${transport} リクエストヘッダー";
 
-  static String m152(label) => "${label}はURLである必要があります";
+  static String m152(count) => "${count} 件の設定を読み取れなかったため、スキップしました。";
 
-  static String m153(date) => "有効期限 ${date}";
+  static String m153(label) => "${label}はURLである必要があります";
 
-  static String m154(count) => "${count} 年前";
+  static String m154(date) => "有効期限 ${date}";
 
   static String m155(count) => "${count} 年前";
 
-  static String m156(hours) => "${hours} 時間ごとに自動更新";
+  static String m156(count) => "${count} 年前";
 
-  static String m157(count, unit) => "${count}${unit}ごとに自動更新";
+  static String m157(hours) => "${hours} 時間ごとに自動更新";
 
-  static String m158(date) => "${date} に期限切れ";
+  static String m158(count, unit) => "${count}${unit}ごとに自動更新";
 
-  static String m159(count) => "現在のサブスクリプションを基に · 上書きルール${count}件";
+  static String m159(date) => "${date} に期限切れ";
 
-  static String m160(count) => "サブスクリプションリンク · ${count}日前に期限切れ";
+  static String m160(count) => "現在のサブスクリプションを基に · 上書きルール${count}件";
 
-  static String m161(scheme) =>
+  static String m161(count) => "サブスクリプションリンク · ${count}日前に期限切れ";
+
+  static String m162(scheme) =>
       "クリップボードからリンクを貼り付けるか、ローカル YAML ファイルを選択するか、ブラウザーで ${scheme} を開いてリンクをインポートできます。";
 
-  static String m162(date) => "ローカルファイル · ${date}にインポート";
+  static String m163(date) => "ローカルファイル · ${date}にインポート";
 
-  static String m163(quota) => "合計 ${quota}";
+  static String m164(quota) => "合計 ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2091,6 +2093,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagTor": MessageLookupByLibrary.simpleMessage("Tor"),
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("検出"),
+    "ipNodesSwitchedNotice": MessageLookupByLibrary.simpleMessage(
+      "現在のネットワークでは通常回線に接続できないため、IP 回線に自動的に切り替えました。",
+    ),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("組織"),
     "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("ブロードキャスト IP"),
     "ipPureCheck": MessageLookupByLibrary.simpleMessage("IPPure チェック"),
@@ -2192,6 +2197,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("情報"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("警告"),
     "logLevel": MessageLookupByLibrary.simpleMessage("ログレベル"),
+    "logRecordsEmpty": MessageLookupByLibrary.simpleMessage(
+      "まだログをアップロードしていません",
+    ),
+    "logRecordsUnavailable": MessageLookupByLibrary.simpleMessage(
+      "一時的に取得できません",
+    ),
     "logRedactionNotice": MessageLookupByLibrary.simpleMessage(
       "エクスポートしたレポートでは、購読トークン、パスワード、UUID、秘密鍵、Authorization と Cookie ヘッダーを伏せます。",
     ),
@@ -2200,15 +2211,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestReason": m91,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage("サポートがログを要求しています"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("サポートにログを送信"),
+    "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
+      "ログコードをサポートにお送りください。後で「設定 → ログアップロード履歴」またはウェブパネルの「マイデバイス」でも確認できます。",
+    ),
     "logUploadCodeHint": MessageLookupByLibrary.simpleMessage(
       "この番号をサポートに送ってください",
     ),
+    "logUploadContactSupport": MessageLookupByLibrary.simpleMessage("サポートに連絡"),
     "logUploadCopied": MessageLookupByLibrary.simpleMessage("コピーしました"),
     "logUploadCopyCode": MessageLookupByLibrary.simpleMessage("コピー"),
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage(
       "ファイルに書き出す",
     ),
     "logUploadFailed": m92,
+    "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
+      "ログをアップロードしてサポートに連絡",
+    ),
+    "logUploadFeedbackTitle": MessageLookupByLibrary.simpleMessage("問題を報告"),
     "logUploadNoSubscription": MessageLookupByLibrary.simpleMessage(
       "先に天机云のサブスクリプションを選択してください。",
     ),
@@ -2218,6 +2237,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logUploadPrivacyNote": MessageLookupByLibrary.simpleMessage(
       "送信前に URL と IP を削除します。",
     ),
+    "logUploadRecords": MessageLookupByLibrary.simpleMessage("ログアップロード履歴"),
     "logUploadSheetTitle": MessageLookupByLibrary.simpleMessage("サポートにログを送信"),
     "logUploadSubmit": MessageLookupByLibrary.simpleMessage("送信"),
     "logUploadSuccess": MessageLookupByLibrary.simpleMessage("ログを送信しました"),
@@ -3248,6 +3268,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "style": MessageLookupByLibrary.simpleMessage("スタイル"),
     "submit": MessageLookupByLibrary.simpleMessage("送信"),
+    "subscriptionAllEntriesFailed": MessageLookupByLibrary.simpleMessage(
+      "サブスクリプションの更新に失敗しました：どの回線エントリにも現在接続できません",
+    ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("詳細"),
     "subscriptionExpiryNoticeBody": m145,
     "subscriptionExpiryNoticeTitle": m146,
@@ -3294,10 +3317,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("テーマ"),
     "themeColor": MessageLookupByLibrary.simpleMessage("テーマカラー"),
     "themeMode": MessageLookupByLibrary.simpleMessage("テーマモード"),
+    "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
+    "tianjiLineIp": m147,
+    "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("通常回線"),
+    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("回線"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
       "TianjiCloud サブスクリプションのみ対応しています",
     ),
-    "tianjiSubscriptionUpdateInterval": m147,
+    "tianjiSubscriptionUpdateInterval": m148,
+    "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
+      "通常回線に戻す",
+    ),
     "tight": MessageLookupByLibrary.simpleMessage("コンパクト"),
     "time": MessageLookupByLibrary.simpleMessage("時刻"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("最初のバイトまでの時間"),
@@ -3318,7 +3348,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "今月の中国本土への直接通信",
     ),
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage("直接通信（地域未確認）"),
-    "trafficPeak": m148,
+    "trafficPeak": m149,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage("今月の節約"),
     "trafficStats": MessageLookupByLibrary.simpleMessage("通信統計"),
     "trafficStatsDesc": MessageLookupByLibrary.simpleMessage(
@@ -3327,10 +3357,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "この端末の今月分のみを集計します。アプリが取得した通信が対象です。",
     ),
-    "trafficTotal": m149,
+    "trafficTotal": m150,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
-    "transportHeaders": m150,
+    "transportHeaders": m151,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "ターミナル用プロキシコマンドをコピー",
     ),
@@ -3374,7 +3404,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("元に戻す"),
     "unnamed": MessageLookupByLibrary.simpleMessage("名称未設定"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("固定を解除"),
-    "unreadableProfileRows": m151,
+    "unreadableProfileRows": m152,
     "update": MessageLookupByLibrary.simpleMessage("更新"),
     "updateAll": MessageLookupByLibrary.simpleMessage("すべて更新"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3404,14 +3434,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 書き換え"),
-    "urlTip": m152,
+    "urlTip": m153,
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムのHostsを使用"),
     "usedShort": MessageLookupByLibrary.simpleMessage("使用済み"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("ユーザー名"),
-    "validUntil": m153,
+    "validUntil": m154,
     "value": MessageLookupByLibrary.simpleMessage("値"),
     "view": MessageLookupByLibrary.simpleMessage("表示"),
     "viewAll": MessageLookupByLibrary.simpleMessage("すべて表示"),
@@ -3433,23 +3463,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",
     ),
-    "yearsAgo": m154,
-    "yearsAgoShort": m155,
+    "yearsAgo": m155,
+    "yearsAgoShort": m156,
     "yes": MessageLookupByLibrary.simpleMessage("はい"),
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
-    "zzAutoUpdateHours": m156,
-    "zzAutoUpdateIntervalLabel": m157,
-    "zzExpiryDate": m158,
-    "zzProfileBasedOnOverrides": m159,
-    "zzProfileExpiredDays": m160,
-    "zzProfileImportHint": m161,
-    "zzProfileImportedOn": m162,
+    "zzAutoUpdateHours": m157,
+    "zzAutoUpdateIntervalLabel": m158,
+    "zzExpiryDate": m159,
+    "zzProfileBasedOnOverrides": m160,
+    "zzProfileExpiredDays": m161,
+    "zzProfileImportHint": m162,
+    "zzProfileImportedOn": m163,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("クリップボード"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("ローカルファイル"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("スキャン"),
     "zzRemaining": MessageLookupByLibrary.simpleMessage("残り"),
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("日"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("更新 / アップグレード"),
-    "zzTotalQuota": m163,
+    "zzTotalQuota": m164,
   };
 }

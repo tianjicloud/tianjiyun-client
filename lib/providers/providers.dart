@@ -7,6 +7,7 @@ export 'config.dart';
 export 'core.dart';
 export 'database.dart';
 export 'health.dart';
+export 'line_switch.dart';
 export 'network_self_check.dart';
 export 'on_demand.dart';
 export 'onboarding.dart';

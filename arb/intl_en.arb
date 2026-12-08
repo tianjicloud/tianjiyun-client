@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "The regular line is unreachable on this network, so the app switched to the IP line.",
+  "tianjiLineTitle": "Line",
+  "tianjiCurrentLine": "Current line",
+  "tianjiLineRegular": "Regular line",
+  "tianjiLineIp": "IP line · {region}",
+  "tianjiSwitchToRegularLine": "Switch to regular line",
+  "subscriptionAllEntriesFailed": "Subscription update failed: none of the line entries can be reached right now",
+  "logUploadFeedbackTitle": "Report a problem",
+  "logUploadFeedbackSubmit": "Upload logs and contact support",
+  "logUploadRecords": "Log upload history",
+  "logUploadCodeGuidance": "Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.",
+  "logUploadContactSupport": "Contact support",
+  "logRecordsEmpty": "No logs uploaded yet",
+  "logRecordsUnavailable": "Temporarily unavailable",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "Export to file",
   "logUploadNoSubscription": "Select a Tianji Cloud subscription first.",
   "logRequestTitle": "Support requested your logs",

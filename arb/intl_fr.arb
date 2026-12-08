@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "La ligne standard est inaccessible sur ce réseau, l’application est passée à la ligne IP.",
+  "tianjiLineTitle": "Ligne",
+  "tianjiCurrentLine": "Ligne actuelle",
+  "tianjiLineRegular": "Ligne standard",
+  "tianjiLineIp": "Ligne IP · {region}",
+  "tianjiSwitchToRegularLine": "Revenir à la ligne standard",
+  "subscriptionAllEntriesFailed": "Échec de la mise à jour de l’abonnement : aucune entrée de ligne n’est joignable pour le moment",
+  "logUploadFeedbackTitle": "Signaler un problème",
+  "logUploadFeedbackSubmit": "Envoyer les journaux et contacter le support",
+  "logUploadRecords": "Historique des envois de journaux",
+  "logUploadCodeGuidance": "Envoyez le code du journal au support. Vous le retrouverez aussi dans « Réglages → Historique des envois de journaux » ou dans le panneau web sous « Mes appareils ».",
+  "logUploadContactSupport": "Contacter le support",
+  "logRecordsEmpty": "Aucun journal envoyé pour le moment",
+  "logRecordsUnavailable": "Temporairement indisponible",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "Exporter vers un fichier",
   "logUploadNoSubscription": "Sélectionnez d'abord un abonnement Tianji Cloud.",
   "logRequestTitle": "Le support demande vos journaux",

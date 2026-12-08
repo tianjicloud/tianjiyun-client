@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "检测到当前网络无法连接常规线路，已自动切换到 IP 线路",
+  "tianjiLineTitle": "线路",
+  "tianjiCurrentLine": "当前线路",
+  "tianjiLineRegular": "常规线路",
+  "tianjiLineIp": "IP 线路 · {region}",
+  "tianjiSwitchToRegularLine": "切回常规线路",
+  "subscriptionAllEntriesFailed": "订阅更新失败：所有线路入口都暂时无法连接",
+  "logUploadFeedbackTitle": "反馈问题",
+  "logUploadFeedbackSubmit": "上传日志并联系客服",
+  "logUploadRecords": "日志上传记录",
+  "logUploadCodeGuidance": "请把日志码发给客服。之后也可以在『设置 → 日志上传记录』或网页面板『我的设备』里找到它。",
+  "logUploadContactSupport": "联系客服",
+  "logRecordsEmpty": "还没有上传过日志",
+  "logRecordsUnavailable": "暂时无法获取",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "导出到文件",
   "logUploadNoSubscription": "请先选择天机云订阅。",
   "logRequestTitle": "客服请求查看日志",

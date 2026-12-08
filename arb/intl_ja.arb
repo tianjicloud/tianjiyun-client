@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "現在のネットワークでは通常回線に接続できないため、IP 回線に自動的に切り替えました。",
+  "tianjiLineTitle": "回線",
+  "tianjiCurrentLine": "現在の回線",
+  "tianjiLineRegular": "通常回線",
+  "tianjiLineIp": "IP 回線 · {region}",
+  "tianjiSwitchToRegularLine": "通常回線に戻す",
+  "subscriptionAllEntriesFailed": "サブスクリプションの更新に失敗しました：どの回線エントリにも現在接続できません",
+  "logUploadFeedbackTitle": "問題を報告",
+  "logUploadFeedbackSubmit": "ログをアップロードしてサポートに連絡",
+  "logUploadRecords": "ログアップロード履歴",
+  "logUploadCodeGuidance": "ログコードをサポートにお送りください。後で「設定 → ログアップロード履歴」またはウェブパネルの「マイデバイス」でも確認できます。",
+  "logUploadContactSupport": "サポートに連絡",
+  "logRecordsEmpty": "まだログをアップロードしていません",
+  "logRecordsUnavailable": "一時的に取得できません",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "ファイルに書き出す",
   "logUploadNoSubscription": "先に天机云のサブスクリプションを選択してください。",
   "logRequestTitle": "サポートがログを要求しています",
