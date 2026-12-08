@@ -147,7 +147,9 @@ Future<({Response<Uint8List> response, bool switched})> fetchSubscription({
 }) async {
   final hosts = subscriptionHostCandidates(url);
   for (var index = 0; index < hosts.length; index++) {
-    final uri = index == 0 ? url : url.replace(host: hosts[index]);
+    // Backup hosts all serve on 443; never carry a non-default port (such as
+    // the IP entry's 2053) over to them.
+    final uri = index == 0 ? url : url.replace(host: hosts[index], port: 443);
     try {
       final response = await request.getFileResponseForUrl(
         uri.toString(),

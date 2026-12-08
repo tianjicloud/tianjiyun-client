@@ -112,6 +112,28 @@ void main() {
       expect(adapter.requests[1].uri.query, url.query);
     });
 
+    test('drops the IP entry port when falling back to a domain', () async {
+      final adapter = _ScriptedAdapter((options) async {
+        if (options.uri.host == '216.195.196.25') {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionTimeout,
+          );
+        }
+        return ResponseBody.fromString('ok', 200);
+      });
+
+      final result = await fetchSubscription(
+        request: requestWith(adapter),
+        url: Uri.parse('https://216.195.196.25:2053/s/abcdefgh'),
+      );
+
+      expect(result.switched, isTrue);
+      expect(adapter.requests[0].uri.port, 2053);
+      expect(adapter.requests[1].uri.host, isNot('216.195.196.25'));
+      expect(adapter.requests[1].uri.port, 443);
+    });
+
     test('does not switch hosts on a 404', () async {
       final adapter = _ScriptedAdapter(
         (options) async => ResponseBody.fromString('missing', 404),
