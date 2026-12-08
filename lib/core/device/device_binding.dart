@@ -187,7 +187,7 @@ List<int> _derInteger(List<int> raw) {
   return [0x02, payload.length, ...payload];
 }
 
-enum DeviceKeyProtectionLevel { strongBox, tee, hardware, software }
+enum DeviceKeyProtectionLevel { strongBox, tee, hardware, osKeystore, software }
 
 class DeviceKeyMaterial {
   const DeviceKeyMaterial({
@@ -302,13 +302,17 @@ class P256SoftwareKey {
   }
 }
 
-// TODO(device-key): wire Windows CNG/TPM, macOS Keychain (after Developer ID
-// signing), and Linux Secret Service into platform implementations. Until then
-// desktop keeps the key in a 0600 file and reports software protection.
+// TODO(device-key): wire Windows CNG/TPM and macOS Keychain (after Developer ID
+// signing). Linux uses Secret Service (SecretServiceKeyStore); where no keyring
+// is reachable the key stays in a 0600 file and reports software protection.
 class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
-  SoftwareDeviceKeyProvider({required this.store});
+  SoftwareDeviceKeyProvider({
+    required this.store,
+    this.protectionLevel = DeviceKeyProtectionLevel.software,
+  });
 
   final SoftwareKeyStore store;
+  final DeviceKeyProtectionLevel protectionLevel;
 
   @override
   Future<bool> hasKey() async {
@@ -327,7 +331,7 @@ class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
     return DeviceKeyMaterial(
       spkiDer: key.spkiDer,
       attestationChainDer: const [],
-      protectionLevel: DeviceKeyProtectionLevel.software,
+      protectionLevel: protectionLevel,
     );
   }
 
@@ -544,10 +548,10 @@ class HttpDeviceBindingTransport implements DeviceBindingTransport {
 }
 
 String _keyProtectionFor(String platform, DeviceKeyMaterial material) {
-  if (platform.toLowerCase() != 'android') return 'software_file';
   return switch (material.protectionLevel) {
     DeviceKeyProtectionLevel.strongBox => 'strongbox',
     DeviceKeyProtectionLevel.tee || DeviceKeyProtectionLevel.hardware => 'tee',
+    DeviceKeyProtectionLevel.osKeystore => 'os_keystore',
     DeviceKeyProtectionLevel.software => 'software_file',
   };
 }
