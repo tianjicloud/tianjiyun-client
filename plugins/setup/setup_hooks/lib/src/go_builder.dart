@@ -56,7 +56,7 @@ class GoBuilder {
         try {
           await runCommandStream(
             'go',
-            _buildArguments(target, outFile: staged),
+            buildArguments(target, outFile: staged),
             workingDirectory: _corePath,
             environment: env,
           );
@@ -89,8 +89,9 @@ class GoBuilder {
       '-X $_versionSymbol=${config.coreVersion}',
   ].join(' ');
 
-  List<String> _buildArguments(Target target, {String? outFile}) => [
+  List<String> buildArguments(Target target, {String? outFile}) => [
     'build',
+    '-trimpath',
     '-ldflags=${_ldflags()}',
     '-tags=${config.tags}',
     if (outFile != null) ...['-o', outFile],
@@ -105,7 +106,7 @@ class GoBuilder {
       ..addValue('target', {'goos': target.goos, 'goarch': target.goarch})
       ..addValue('config', config.toFingerprintMap())
       ..addValue('environment', env)
-      ..addValue('arguments', _buildArguments(target));
+      ..addValue('arguments', buildArguments(target));
 
     final goEnvResult = runCommand(
       'go',
