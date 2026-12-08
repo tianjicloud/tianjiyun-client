@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
+import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/enum/enum.dart';
 
@@ -135,19 +136,6 @@ bool _isTransportFailure(Object? error) =>
     error is SocketException ||
     error is HandshakeException ||
     error is TlsException;
-
-class SubscriptionAllEntriesFailed implements Exception {
-  const SubscriptionAllEntriesFailed(this.failures);
-
-  /// Each tried origin mapped to the failure type only, for example
-  /// `timeout`, `tls` or `5xx`, so the caller can report without leaking
-  /// response bodies.
-  final Map<String, String> failures;
-
-  @override
-  String toString() =>
-      'SubscriptionAllEntriesFailed(${failures.length} origins)';
-}
 
 String subscriptionFailureReason(Object error) {
   if (error is DioException) {

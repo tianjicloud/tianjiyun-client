@@ -2,7 +2,10 @@ import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/core/remote_config/subscription_entry.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/common/preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/preferences.dart';
 
 void main() {
   group('subscription entry parsing', () {
@@ -87,6 +90,20 @@ void main() {
         isNotNull,
       );
       expect(isTianjiSubscriptionHost('203.0.113.9'), isTrue);
+    });
+
+    test('the winning origin is stored per profile', () async {
+      await mockPreferences();
+      await preferences.savePreferredSubscriptionOrigin(
+        '7',
+        'https://s.divinations.top',
+      );
+
+      expect(
+        await preferences.getPreferredSubscriptionOrigin('7'),
+        'https://s.divinations.top',
+      );
+      expect(await preferences.getPreferredSubscriptionOrigin('8'), isNull);
     });
   });
 }

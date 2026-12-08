@@ -110,7 +110,7 @@ class ProfilesAction extends _$ProfilesAction {
           await switchCurrentProfileToIpNodes(announce: false);
           continue;
         }
-        await updateProfile(profile);
+        await updateProfile(profile, showAllEntriesFailedDialog: false);
         if (ipSince != null) {
           await preferences.saveSubscriptionIpNodesActiveSince(
             id.toString(),
@@ -227,6 +227,7 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> updateProfile(
     Profile profile, {
     bool showLoading = false,
+    bool showAllEntriesFailedDialog = true,
   }) async {
     if (!isTianjiSubscriptionProfile(profile)) {
       dialogs.showBanner(
@@ -244,6 +245,13 @@ class ProfilesAction extends _$ProfilesAction {
       _autoUpdateBackoff.recordSuccess(profile.id);
       ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
       await _storeDownloaded(profile, updated);
+    } on SubscriptionAllEntriesFailed {
+      commonPrint.log(
+        'subscription all entries failed for profile ${profile.id}',
+        logLevel: LogLevel.warning,
+      );
+      if (!showAllEntriesFailedDialog) rethrow;
+      presentSubscriptionFailureFeedback();
     } finally {
       if (operation != null) {
         ref

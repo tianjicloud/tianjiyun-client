@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
+import 'package:fl_clash/common/exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _ScriptedAdapter implements HttpClientAdapter {

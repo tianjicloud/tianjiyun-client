@@ -439,6 +439,21 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
         ),
       ],
     ),
+    TjSection(
+      title: l10n.businessHelp,
+      children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.upload),
+          title: l10n.logUploadFeedbackTitle,
+          onTap: () => showLogUploadSheet(context: context, ref: ref),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.logs),
+          title: l10n.logUploadRecords,
+          onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+        ),
+      ],
+    ),
   ];
 }
 
