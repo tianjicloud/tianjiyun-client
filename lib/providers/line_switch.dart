@@ -16,10 +16,16 @@ class TianjiLineMonitor extends Notifier<int> {
   Timer? _timer;
   final _rounds = <DelayRound>[];
   bool _switching = false;
+  // A round is recorded only after new delay results have arrived; sampling
+  // the same results twice would count one stale test as two rounds.
+  int _lastBatch = -1;
 
   @override
   int build() {
     ref.onDispose(() => _timer?.cancel());
+    // Keep the auto-disposed delay source (and its batch counter) alive for
+    // as long as the monitor runs.
+    ref.listen(delayDataSourceProvider, (_, _) {});
     _timer = Timer.periodic(ipNodesRoundInterval, (_) => unawaited(_sample()));
     unawaited(_sample());
     return 0;
@@ -42,6 +48,9 @@ class TianjiLineMonitor extends Notifier<int> {
       _rounds.clear();
       return;
     }
+    final batch = ref.read(delayDataSourceProvider.notifier).resultBatches;
+    if (batch == _lastBatch) return;
+    _lastBatch = batch;
     _rounds.add(DelayRound(at: DateTime.now(), delays: _currentDelays()));
     while (_rounds.length > 4) {
       _rounds.removeAt(0);
