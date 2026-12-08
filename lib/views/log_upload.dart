@@ -15,11 +15,54 @@ Future<void> showLogUploadSheet({
   required WidgetRef ref,
   LogUploadKind kind = LogUploadKind.user,
   String? requestId,
+  String? note,
 }) {
   return dialogs.showCommonDialog<void>(
     context: rootNavigatorKey.currentContext ?? context,
-    child: _LogUploadDialog(ref: ref, kind: kind, requestId: requestId),
+    child: _LogUploadDialog(
+      ref: ref,
+      kind: kind,
+      requestId: requestId,
+      initialNote: note,
+    ),
   );
+}
+
+/// Shown when every subscription entry failed: the only actionable step left
+/// is uploading logs for support.
+void showSubscriptionAllEntriesFailedDialog() {
+  final context = rootNavigatorKey.currentContext;
+  if (context == null) return;
+  dialogs.showCommonDialog<void>(
+    context: context,
+    child: const _AllEntriesFailedDialog(),
+  );
+}
+
+class _AllEntriesFailedDialog extends ConsumerWidget {
+  const _AllEntriesFailedDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    return AlertDialog(
+      title: l10n.tip,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.close),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            unawaited(showLogUploadSheet(context: context, ref: ref));
+          },
+          child: Text(l10n.logUploadFeedbackSubmit),
+        ),
+      ],
+      child: Text(l10n.subscriptionAllEntriesFailed),
+    );
+  }
 }
 
 class _LogUploadDialog extends StatefulWidget {
@@ -27,18 +70,20 @@ class _LogUploadDialog extends StatefulWidget {
     required this.ref,
     required this.kind,
     required this.requestId,
+    this.initialNote,
   });
 
   final WidgetRef ref;
   final LogUploadKind kind;
   final String? requestId;
+  final String? initialNote;
 
   @override
   State<_LogUploadDialog> createState() => _LogUploadDialogState();
 }
 
 class _LogUploadDialogState extends State<_LogUploadDialog> {
-  final _noteController = TextEditingController();
+  late final _noteController = TextEditingController(text: widget.initialNote);
   bool _uploading = false;
   String? _code;
   String? _error;
@@ -63,14 +108,28 @@ class _LogUploadDialogState extends State<_LogUploadDialog> {
           )
         : await service.uploadUserLogs(note: _noteController.text.trim());
     if (!mounted) return;
+    if (result.isSuccess) {
+      final code = result.code!;
+      await Clipboard.setData(ClipboardData(text: code));
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _code = code;
+      });
+      dialogs.showBanner(context.appLocalizations.logUploadCopied);
+      return;
+    }
     setState(() {
       _uploading = false;
-      if (result.isSuccess) {
-        _code = result.code;
-      } else {
-        _error = result.error;
-      }
+      _error = result.error;
     });
+  }
+
+  Future<void> _copy(String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (mounted) {
+      dialogs.showBanner(context.appLocalizations.logUploadCopied);
+    }
   }
 
   Future<void> _export() async {
@@ -81,11 +140,19 @@ class _LogUploadDialogState extends State<_LogUploadDialog> {
     dialogs.showBanner(context.appLocalizations.exportSuccess);
   }
 
+  String? _ticketUrl(String code) {
+    final ticket = widget.ref.read(remoteSupportLinksProvider).ticketUrl;
+    if (ticket == null || ticket.isEmpty) return null;
+    final separator = ticket.contains('?') ? '&' : '?';
+    return '$ticket${separator}log_code=${Uri.encodeQueryComponent(code)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final code = _code;
     if (code != null) {
+      final ticketUrl = _ticketUrl(code);
       return AlertDialog(
         title: l10n.logUploadSuccess,
         actions: [
@@ -101,18 +168,20 @@ class _LogUploadDialogState extends State<_LogUploadDialog> {
             SelectableText(
               code,
               textAlign: TextAlign.center,
-              style: AppTextStyle.title2.of(context, emphasized: true),
+              style: AppTextStyle.largeTitle
+                  .of(context, emphasized: true)
+                  .copyWith(fontFamily: 'JetBrainsMono', letterSpacing: 2),
             ),
-            Text(l10n.logUploadCodeHint, textAlign: TextAlign.center),
+            Text(l10n.logUploadCodeGuidance, textAlign: TextAlign.center),
             TextButton(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: code));
-                if (mounted) {
-                  dialogs.showBanner(l10n.logUploadCopied);
-                }
-              },
+              onPressed: () => _copy(code),
               child: Text(l10n.logUploadCopyCode),
             ),
+            if (ticketUrl != null)
+              TextButton(
+                onPressed: () => dialogs.openUrl(ticketUrl),
+                child: Text(l10n.logUploadContactSupport),
+              ),
           ],
         ),
       );
@@ -151,6 +220,10 @@ class _LogUploadDialogState extends State<_LogUploadDialog> {
               style: AppTextStyle.footnote
                   .of(context)
                   .copyWith(color: context.colorScheme.error),
+            ),
+            TextButton(
+              onPressed: _uploading ? null : _upload,
+              child: Text(l10n.retry),
             ),
             TextButton(
               onPressed: _export,

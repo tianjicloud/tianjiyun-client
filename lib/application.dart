@@ -6,6 +6,7 @@ import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/providers/device_binding.dart';
+import 'package:fl_clash/common/feedback.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -17,6 +18,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -78,6 +80,8 @@ class ApplicationState extends ConsumerState<Application>
   @override
   void initState() {
     super.initState();
+    subscriptionFailureFeedbackPresenter =
+        showSubscriptionAllEntriesFailedDialog;
     SystemNavigator.setFrameworkHandlesBack(true);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {

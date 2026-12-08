@@ -29,3 +29,16 @@ final class ReleaseNotVerifiedException implements Exception {
   @override
   String toString() => 'ReleaseNotVerifiedException: $name';
 }
+
+class SubscriptionAllEntriesFailed implements Exception {
+  const SubscriptionAllEntriesFailed(this.failures);
+
+  /// Each tried origin mapped to the failure type only, for example
+  /// `timeout`, `tls` or `5xx`, so the caller can report without leaking
+  /// response bodies.
+  final Map<String, String> failures;
+
+  @override
+  String toString() =>
+      'SubscriptionAllEntriesFailed(${failures.length} origins)';
+}
