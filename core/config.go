@@ -46,12 +46,17 @@ func handleSetupConfig(params *SetupParams) error {
 }
 
 func handleReadConfig(params PathParams) (*config.RawConfig, error) {
+	// config.read answers the whole profile, which a protected one must never
+	// hand back to the host. Its metadata comes from profile.base/outbounds.
+	if isSealedProfilePath(params.Path) {
+		return nil, &MethodError{Code: "sealed_profile_read_denied", Message: "a protected profile cannot be read back"}
+	}
 	return readRawConfig(params.Path)
 }
 
 func readRawConfig(path string) (*config.RawConfig, error) {
 	defer scheduleLoadMemoryRelease()
-	buf, err := os.ReadFile(path)
+	buf, _, err := readProfileSource(path)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +112,7 @@ func handleDecryptConfig(params DecryptConfigParams) (string, error) {
 var systemTimeWritable = runtime.GOOS != "android"
 
 func loadConfig(path string) (*config.Config, error) {
-	buf, err := os.ReadFile(path)
+	buf, sealed, err := readProfileSource(path)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +121,9 @@ func loadConfig(path string) (*config.Config, error) {
 		return nil, err
 	}
 	if changed {
-		if bytes.HasPrefix(buf, []byte(ageEncryptedHeader)) {
+		// A sealed source is never written back: the expansion only ever
+		// exists in memory.
+		if sealed || bytes.HasPrefix(buf, []byte(ageEncryptedHeader)) {
 			return loadExpandedConfig(path, expanded, false)
 		}
 		return loadExpandedConfig(path, expanded, true)
@@ -189,6 +196,11 @@ func loadSetupConfig(params *SetupParams) (*config.Config, error) {
 	path := runningConfigPath()
 	if params.Base != nil {
 		return loadConfigWithBase(params.Base, path)
+	}
+	// A protected profile is read from its own .tjs path, so config.yaml never
+	// holds its plaintext.
+	if params.ProfilePath != "" {
+		path = params.ProfilePath
 	}
 	return loadConfig(path)
 }

@@ -198,6 +198,10 @@ var methodHandlers = map[CoreMethod]methodHandler{
 	profileBuildMethod:       withFallible(handleBuildProfile),
 	profileClearEffectMethod: command(handleClearEffect),
 
+	sealedSetCacheKeyMethod: command(handleSealedSetCacheKey),
+	sealedBeginMethod:       withoutArguments(handleSealedBegin),
+	sealedOpenMethod:        withFallible(handleSealedOpen),
+
 	proxyListMethod:       withoutArguments(handleGetProxies),
 	proxySelectMethod:     withArguments(handleChangeProxy),
 	proxyDefinitionMethod: withFallible(handleGetProxyDefinition),

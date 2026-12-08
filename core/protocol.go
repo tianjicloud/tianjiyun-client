@@ -33,6 +33,10 @@ const (
 	profileBuildMethod       CoreMethod = "profile.build"
 	profileClearEffectMethod CoreMethod = "profile.clearEffect"
 
+	sealedSetCacheKeyMethod CoreMethod = "sealed.setCacheKey"
+	sealedBeginMethod       CoreMethod = "sealed.begin"
+	sealedOpenMethod        CoreMethod = "sealed.open"
+
 	proxyListMethod       CoreMethod = "proxy.list"
 	proxySelectMethod     CoreMethod = "proxy.select"
 	proxyDefinitionMethod CoreMethod = "proxy.definition"
@@ -121,6 +125,9 @@ type SetupParams struct {
 	Base        *SetupBase        `json:"base,omitempty"`
 	SelectedMap map[string]string `json:"selected-map"`
 	Options     CoreOptions       `json:"options"`
+	// A protected profile is loaded from this path instead of config.yaml, so
+	// its plaintext never has to be written there.
+	ProfilePath string `json:"profile-path,omitempty"`
 }
 
 type CoreOptions struct {
