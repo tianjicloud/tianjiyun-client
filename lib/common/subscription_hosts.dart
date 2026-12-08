@@ -288,6 +288,8 @@ fetchSubscription({
           '${subscriptionFailureReason(error)}',
           logLevel: LogLevel.warning,
         );
+        // A fast failure (refused, reset) should not wait for the next tick.
+        if (active < 3) startCandidate();
         failIfExhausted();
       }
     }());
