@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:fl_clash/common/report_redaction.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -45,6 +46,16 @@ class CommonPrint {
   bool _flushing = false;
 
   CommonPrint._internal();
+
+  @visibleForTesting
+  CommonPrint.scoped();
+
+  @visibleForTesting
+  Future<void> flushDiskForTest() async {
+    _flushTimer?.cancel();
+    _flushTimer = null;
+    await _flushToDisk();
+  }
 
   factory CommonPrint() {
     _instance ??= CommonPrint._internal();
@@ -106,7 +117,9 @@ class CommonPrint {
       for (final entry in _diagnosticHistory) {
         if (entry.dateTime.isNotEmpty) {
           _diskBuffer.add(
-            '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+            redactReport(
+              '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+            ),
           );
         }
       }
@@ -121,7 +134,9 @@ class CommonPrint {
     _diagnosticHistory.addLast(entry);
     if (_diagnosticFile != null) {
       _diskBuffer.add(
-        '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+        redactReport(
+          '${entry.dateTime} ${entry.logLevel.name} ${entry.payload}',
+        ),
       );
       _scheduleFlush();
     }
@@ -146,7 +161,8 @@ class CommonPrint {
     try {
       final batch = '${_diskBuffer.join('\n')}\n';
       _diskBuffer.clear();
-      if (await file.exists() && await file.length() > _maxDiagnosticFileBytes) {
+      if (await file.exists() &&
+          await file.length() > _maxDiagnosticFileBytes) {
         final prev = File('${file.path}.prev');
         if (await prev.exists()) {
           await prev.delete();

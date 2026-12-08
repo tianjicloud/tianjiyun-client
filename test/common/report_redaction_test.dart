@@ -68,4 +68,38 @@ headers: {"Authorization": "Bearer inline-secret", "Cookie": "sid=inline"}
     expect(report, isNot(contains('trojan-pass')));
     expect(report, isNot(contains('hy-pass')));
   });
+
+  test('redacts TJ-App headers, subscription tokens, and session values', () {
+    final report = redactReport('''
+TJ-App-Device: dev_1234567890
+TJ-App-Nonce: nonce_abcdef123456
+TJ-App-Pub: pubkey_xyz987654321
+TJ-App-Sig: sig_MEQCIDeadBeef123456
+headers: {"TJ-App-Sig": "inline_sig_secret", "TJ-App-Nonce": "inline_nonce_123"}
+Authorization: Subscription sub_tok_secret_987654
+session_token: sess_secret_value_1
+subscription_token=sub_inline_secret_2 session=sess_inline_3
+Bearer eyJhbGciOiJFUzI1NiJ9.payload.sig
+https://bslvn.divinations.top/s/mySecretToken1234
+''');
+
+    expect(report, contains('TJ-App-Device: ***'));
+    expect(report, contains('TJ-App-Nonce: ***'));
+    expect(report, contains('TJ-App-Pub: ***'));
+    expect(report, contains('TJ-App-Sig: ***'));
+    expect(report, contains('Bearer ***'));
+    expect(report, contains('https://bslvn.divinations.top/s/***'));
+    expect(report, isNot(contains('dev_1234567890')));
+    expect(report, isNot(contains('nonce_abcdef123456')));
+    expect(report, isNot(contains('pubkey_xyz987654321')));
+    expect(report, isNot(contains('sig_MEQCIDeadBeef123456')));
+    expect(report, isNot(contains('inline_sig_secret')));
+    expect(report, isNot(contains('inline_nonce_123')));
+    expect(report, isNot(contains('sub_tok_secret_987654')));
+    expect(report, isNot(contains('sess_secret_value_1')));
+    expect(report, isNot(contains('sub_inline_secret_2')));
+    expect(report, isNot(contains('sess_inline_3')));
+    expect(report, isNot(contains('eyJhbGciOiJFUzI1NiJ9')));
+    expect(report, isNot(contains('mySecretToken1234')));
+  });
 }

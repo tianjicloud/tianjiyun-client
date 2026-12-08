@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/print.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 void main() {
   test('compactError compacts DioException to type and status code', () {
@@ -25,5 +28,27 @@ void main() {
 
   test('compactError keeps other exception messages', () {
     expect(compactError(StateError('boom')), contains('boom'));
+  });
+
+  test('diagnostic_logs.txt redacts secrets before writing to disk', () async {
+    final dir = await Directory.systemTemp.createTemp('flclash_print_test_');
+    addTearDown(() => dir.delete(recursive: true));
+
+    final printer = CommonPrint.scoped();
+    await printer.attachPersistence(dir.path);
+    printer.log(
+      'fetch https://bslvn.divinations.top/s/secretSubToken99 '
+      'TJ-App-Sig: superSecretSig99 Bearer secretSessionJwt99',
+    );
+    await printer.flushDiskForTest();
+
+    final content = await File(
+      p.join(dir.path, 'diagnostic_logs.txt'),
+    ).readAsString();
+    expect(content, contains('https://bslvn.divinations.top/s/***'));
+    expect(content, contains('Bearer ***'));
+    expect(content, isNot(contains('secretSubToken99')));
+    expect(content, isNot(contains('superSecretSig99')));
+    expect(content, isNot(contains('secretSessionJwt99')));
   });
 }

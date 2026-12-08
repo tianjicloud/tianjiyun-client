@@ -34,6 +34,30 @@ void recordSubscriptionHostSwitch(String profileId, bool switched) {
 bool subscriptionHostSwitched(String profileId) =>
     _hostSwitches[profileId] ?? false;
 
+bool isTianjiSubscriptionHost(String host) {
+  final normalized = _hostOf(host);
+  if (normalized == null) return false;
+  if (tianjiTrafficHosts.contains(normalized)) return true;
+  final remote = remoteSubscriptionHosts?.call();
+  if (remote == null || remote.isEmpty) return false;
+  for (final entry in remote) {
+    if (_hostOf(entry) == normalized) return true;
+  }
+  return false;
+}
+
+bool isTianjiSubscriptionUrl(String url) {
+  final trimmed = url.trim();
+  if (trimmed.isEmpty) return false;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null || !uri.isScheme('https')) return false;
+  if (uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.fragment.isNotEmpty) {
+    return false;
+  }
+  if (uri.hasPort && uri.port != 443) return false;
+  return isTianjiSubscriptionHost(uri.host);
+}
+
 /// The primary host first, then every backup host in order without repeats.
 List<String> subscriptionHostCandidates(Uri url) {
   final primary = url.host.toLowerCase();

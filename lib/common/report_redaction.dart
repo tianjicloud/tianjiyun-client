@@ -1,19 +1,23 @@
 final _secretField = RegExp(
-  r'''^([ \t]*(?:[-]?\s*)?["']?(?:password|passwd|token|uuid|private[-_]?key|secret|authorization|cookie|auth|credential)s?["']?\s*:\s*).+$''',
+  r'''^([ \t]*(?:[-]?\s*)?["']?(?:password|passwd|subscription[-_]?token|session[-_]?token|session|token|uuid|private[-_]?key|secret|authorization|cookie|auth|credential)s?["']?\s*:\s*).+$''',
   caseSensitive: false,
   multiLine: true,
 );
 final _header = RegExp(
-  r'^([ \t]*(?:authorization|cookie|set-cookie)\s*:\s*).+$',
+  r'^([ \t]*(?:authorization|cookie|set-cookie|tj-app-[a-z0-9-]+)\s*:\s*).+$',
   caseSensitive: false,
   multiLine: true,
 );
 final _inlineHeader = RegExp(
-  r'''(["']?(?:authorization|cookie|set-cookie)["']?\s*:\s*)(?:"[^"]*"|'[^']*'|[^,\r\n}\]]+)''',
+  r'''(["']?(?:authorization|cookie|set-cookie|tj-app-[a-z0-9-]+)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^,\r\n}\]\s]+)''',
   caseSensitive: false,
 );
 final _inlineSecret = RegExp(
-  r'''(\b(?:password|passwd|token|uuid|private[-_]?key|secret|auth(?:entication|[-_]?token)?|credential)s?\s*[:=]\s*)(?!\s*\*{3})(?:"[^"]*"|'[^']*'|[^,\r\n}\]]+)''',
+  r'''(\b(?:password|passwd|subscription[-_]?token|session[-_]?token|session|token|uuid|private[-_]?key|secret|auth(?:entication|[-_]?token)?|credential)s?\s*[:=]\s*)(?!\s*\*{3})(?:"[^"]*"|'[^']*'|[^,\r\n}\]\s]+)''',
+  caseSensitive: false,
+);
+final _authScheme = RegExp(
+  r'\b(Bearer|Subscription)\s+[A-Za-z0-9._~+/=-]{6,}',
   caseSensitive: false,
 );
 final _url = RegExp(r'''https?://[^\s"'<>]+''', caseSensitive: false);
@@ -36,6 +40,7 @@ String redactReport(String input) => input
     .replaceAllMapped(_url, (match) => _redactUrl(match[0]!))
     .replaceAllMapped(_header, (match) => '${match[1]}***')
     .replaceAllMapped(_inlineHeader, (match) => '${match[1]}***')
+    .replaceAllMapped(_authScheme, (match) => '${match[1]} ***')
     .replaceAllMapped(_secretField, (match) => '${match[1]}***')
     .replaceAllMapped(_inlineSecret, (match) => '${match[1]}***')
     .replaceAll(_uuid, '***');

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -74,6 +75,14 @@ class FlClashHttpOverrides extends HttpOverrides {
     String host,
     int port,
   ) {
+    if (isTianjiSubscriptionHost(host)) {
+      commonPrint.log(
+        'untrusted certificate for Tianji host $host:$port issued by '
+        '${certificate.issuer}, rejected strictly',
+        logLevel: LogLevel.warning,
+      );
+      return false;
+    }
     final checkCertificate = read(
       appSettingProvider.select((state) => state.checkCertificate),
     );

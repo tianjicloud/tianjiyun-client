@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/http.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -159,6 +160,32 @@ void main() {
         443,
       ),
       isTrue,
+    );
+  });
+
+  test('Tianji subscription hosts always reject untrusted certificates', () {
+    final container = buildContainer(checkCertificate: false);
+    addTearDown(() => applyRemoteSubscriptionHosts(null));
+
+    expect(
+      FlClashHttpOverrides.allowBadCertificate(
+        container,
+        _FakeCertificate(),
+        'bslvn.divinations.top',
+        443,
+      ),
+      isFalse,
+    );
+
+    applyRemoteSubscriptionHosts(['backup-sub.tianji.example']);
+    expect(
+      FlClashHttpOverrides.allowBadCertificate(
+        container,
+        _FakeCertificate(),
+        'backup-sub.tianji.example',
+        443,
+      ),
+      isFalse,
     );
   });
 }
