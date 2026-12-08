@@ -3800,6 +3800,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Theme"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Theme color"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Theme mode"),
+    "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
+      "Only TianjiCloud subscriptions are supported",
+    ),
     "tianjiSubscriptionUpdateInterval": m145,
     "tight": MessageLookupByLibrary.simpleMessage("Tight"),
     "time": MessageLookupByLibrary.simpleMessage("Time"),

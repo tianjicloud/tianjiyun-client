@@ -358,6 +358,12 @@ Future<void> _importUrl(WidgetRef ref, String url) async {
       return;
     }
     onboarding.imported(profileId: saved.id, proxyCount: proxyCount);
+  } on MessageException catch (error) {
+    if (saved != null) {
+      await profiles.deleteProfile(saved.id);
+    }
+    dialogs.showBanner(error.message, level: BannerLevel.error);
+    onboarding.failed(ImportFailure.notSubscription, url: url);
   } catch (error) {
     // A profile saved before the failure would surface as a stray entry once
     // the user leaves the flow.

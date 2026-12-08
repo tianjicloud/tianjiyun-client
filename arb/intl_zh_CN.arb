@@ -2159,5 +2159,6 @@
   "ipPureBroadcast": "广播 IP",
   "ipPureNative": "原生 IP",
   "ipPureOpenWeb": "在 IPPure 查看",
-  "ipPureFailed": "无法通过该节点获取 IPPure 信息"
+  "ipPureFailed": "无法通过该节点获取 IPPure 信息",
+  "tianjiSubscriptionOnly": "仅支持天机云订阅"
 }

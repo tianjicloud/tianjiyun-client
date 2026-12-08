@@ -463,11 +463,6 @@ class _BusinessProfilesList extends ConsumerWidget {
                 ? _MobileQuickImports(
                     onClipboard: () => _importClipboard(context, ref),
                     onScan: () => addProfileFromQrCode(context, ref),
-                    onFile: () => unawaited(
-                      ref
-                          .read(profilesActionProvider.notifier)
-                          .addProfileFormFile(),
-                    ),
                   )
                 : const _BusinessImportHintCard(),
           ),
@@ -486,6 +481,10 @@ bool _profileExpired(Profile profile) {
 
 String _businessProfileSubtitle(BuildContext context, Profile profile) {
   final l10n = context.appLocalizations;
+  if (profile.type != ProfileType.custom &&
+      !isTianjiSubscriptionProfile(profile)) {
+    return l10n.tianjiSubscriptionOnly;
+  }
   if (profile.type == ProfileType.url && _profileExpired(profile)) {
     return l10n.zzProfileExpiredDays(
       DateTime.now().difference(profile.subscriptionInfo!.expireDate!).inDays,
@@ -1181,15 +1180,10 @@ class _MobileImportButton extends StatelessWidget {
 }
 
 class _MobileQuickImports extends StatelessWidget {
-  const _MobileQuickImports({
-    required this.onClipboard,
-    required this.onScan,
-    required this.onFile,
-  });
+  const _MobileQuickImports({required this.onClipboard, required this.onScan});
 
   final VoidCallback onClipboard;
   final VoidCallback onScan;
-  final VoidCallback onFile;
 
   @override
   Widget build(BuildContext context) {
@@ -1197,7 +1191,6 @@ class _MobileQuickImports extends StatelessWidget {
     final items = <(Glyph, String, VoidCallback)>[
       (AppGlyphs.paste, l10n.zzQuickClipboard, onClipboard),
       if (!system.isTV) (AppGlyphs.qrCode, l10n.zzQuickScan, onScan),
-      (AppGlyphs.importFile, l10n.zzQuickLocalFile, onFile),
     ];
     return Row(
       spacing: TjSpace.xs,
@@ -1874,12 +1867,16 @@ class ProfileItem extends ConsumerWidget {
       profile.type == ProfileType.url ? profile.subscriptionInfo : null;
 
   String _subtitle(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    if (profile.type != ProfileType.custom &&
+        !isTianjiSubscriptionProfile(profile)) {
+      return appLocalizations.tianjiSubscriptionOnly;
+    }
     final info = _subscriptionInfo;
     if (info != null && info.usage != null) {
       final used = info.upload + info.download;
       return '${used.traffic.show} / ${info.total.traffic.show}';
     }
-    final appLocalizations = context.appLocalizations;
     return switch (profile.type) {
       ProfileType.url => appLocalizations.remote,
       ProfileType.file => appLocalizations.local,
@@ -1954,12 +1951,15 @@ class ProfileItem extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     final isUrl = profile.type == ProfileType.url;
     final isCustom = profile.type == ProfileType.custom;
+    final isLegacyUnsupported =
+        !isCustom && !isTianjiSubscriptionProfile(profile);
     return [
-      PopupMenuItem(
-        glyph: AppGlyphs.edit,
-        label: appLocalizations.edit,
-        onPressed: () => _handleEdit(context),
-      ),
+      if (!isLegacyUnsupported)
+        PopupMenuItem(
+          glyph: AppGlyphs.edit,
+          label: appLocalizations.edit,
+          onPressed: () => _handleEdit(context),
+        ),
       if (isCustom) ...[
         PopupMenuItem(
           glyph: AppGlyphs.textShort,
@@ -1975,7 +1975,7 @@ class ProfileItem extends ConsumerWidget {
             _handlePreview(context);
           },
         ),
-      ] else
+      ] else if (!isLegacyUnsupported)
         PopupMenuItem(
           glyph: AppGlyphs.puzzle,
           label: appLocalizations.extend,
@@ -1983,7 +1983,7 @@ class ProfileItem extends ConsumerWidget {
             _handlePushGenProfilePage(context, profile.id);
           },
         ),
-      if (isUrl)
+      if (isUrl && !isLegacyUnsupported)
         PopupMenuItem(
           glyph: AppGlyphs.sync,
           label: appLocalizations.sync,

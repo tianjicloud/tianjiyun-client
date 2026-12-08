@@ -3202,6 +3202,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("테마"),
     "themeColor": MessageLookupByLibrary.simpleMessage("테마 색상"),
     "themeMode": MessageLookupByLibrary.simpleMessage("테마 모드"),
+    "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
+      "TianjiCloud 구독만 지원됩니다",
+    ),
     "tianjiSubscriptionUpdateInterval": m145,
     "tight": MessageLookupByLibrary.simpleMessage("좁게"),
     "time": MessageLookupByLibrary.simpleMessage("시간"),

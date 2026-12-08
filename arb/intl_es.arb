@@ -2159,5 +2159,6 @@
   "ipPureBroadcast": "IP difundida",
   "ipPureNative": "IP nativa",
   "ipPureOpenWeb": "Abrir IPPure",
-  "ipPureFailed": "No se pudo consultar IPPure a través de este nodo"
+  "ipPureFailed": "No se pudo consultar IPPure a través de este nodo",
+  "tianjiSubscriptionOnly": "Solo se admiten suscripciones de TianjiCloud"
 }

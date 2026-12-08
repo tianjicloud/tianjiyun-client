@@ -15,6 +15,9 @@ const tianjiTrafficHosts = {
   'sub.262.cc.cd',
 };
 
+/// Optional predicate supplied by remote subscription host configuration.
+bool Function(String host)? additionalTianjiHostMatcher;
+
 const _sessionPath = '/s/tianji-traffic/session';
 const _reportPath = '/s/tianji-traffic/report';
 const _maxSessionResponseBytes = 16 * 1024;
@@ -80,7 +83,9 @@ bool _validSubscriptionOrigin(Uri uri) {
   if (uri.userInfo.isNotEmpty) return false;
   if (uri.fragment.isNotEmpty) return false;
   if (uri.hasPort && uri.port != 443) return false;
-  return tianjiTrafficHosts.contains(uri.host.toLowerCase());
+  final host = uri.host.toLowerCase();
+  return tianjiTrafficHosts.contains(host) ||
+      (additionalTianjiHostMatcher?.call(host) ?? false);
 }
 
 String? _subscriptionToken(Uri uri) {

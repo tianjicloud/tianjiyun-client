@@ -16283,6 +16283,16 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Only TianjiCloud subscriptions are supported`
+  String get tianjiSubscriptionOnly {
+    return Intl.message(
+      'Only TianjiCloud subscriptions are supported',
+      name: 'tianjiSubscriptionOnly',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

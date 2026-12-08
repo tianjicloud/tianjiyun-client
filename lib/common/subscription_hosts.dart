@@ -23,6 +23,9 @@ void applyRemoteSubscriptionHosts(List<String>? hosts) {
   remoteSubscriptionHosts = cleaned.isEmpty
       ? null
       : () => List<String>.unmodifiable(cleaned);
+  additionalTianjiHostMatcher = cleaned.isEmpty
+      ? null
+      : (host) => isTianjiSubscriptionHost(host);
 }
 
 final _hostSwitches = <String, bool>{};
@@ -49,13 +52,7 @@ bool isTianjiSubscriptionHost(String host) {
 bool isTianjiSubscriptionUrl(String url) {
   final trimmed = url.trim();
   if (trimmed.isEmpty) return false;
-  final uri = Uri.tryParse(trimmed);
-  if (uri == null || !uri.isScheme('https')) return false;
-  if (uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.fragment.isNotEmpty) {
-    return false;
-  }
-  if (uri.hasPort && uri.port != 443) return false;
-  return isTianjiSubscriptionHost(uri.host);
+  return TianjiTrafficProfile.resolve(profileId: 'check', url: trimmed) != null;
 }
 
 /// The primary host first, then every backup host in order without repeats.

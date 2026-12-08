@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -114,6 +115,12 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       return (
         field: _ProfileField.url,
         message: appLocalizations.profileUrlInvalidValidationDesc,
+      );
+    }
+    if (!isTianjiSubscriptionUrl(url)) {
+      return (
+        field: _ProfileField.url,
+        message: appLocalizations.tianjiSubscriptionOnly,
       );
     }
     if (!_autoUpdate) {

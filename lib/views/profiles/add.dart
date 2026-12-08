@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -48,8 +49,6 @@ class AddProfileMenu extends ConsumerWidget {
           label: request.label,
           ageSecretKey: request.ageSecretKey,
         );
-      case ProfileAddSource.file:
-        await profilesAction.addProfileFormFile();
       case ProfileAddSource.custom:
         _toAddCustom(context, ref);
     }
@@ -66,8 +65,8 @@ class AddProfileMenu extends ConsumerWidget {
         if (value == null || value.isEmpty) {
           return appLocalizations.emptyTip(appLocalizations.link);
         }
-        if (!value.isUrl && !value.isShareLink) {
-          return appLocalizations.invalidLinkTip;
+        if (!isTianjiSubscriptionUrl(value)) {
+          return appLocalizations.tianjiSubscriptionOnly;
         }
         return null;
       },
@@ -208,18 +207,6 @@ Future<void> showBusinessProfileAddDialog(
               cancelled: cancelled,
               showFeedback: true,
             );
-          case ProfileAddSource.file:
-            var cancelled = false;
-            final error = await action.addProfileFormFile(
-              keepDialogOpen: true,
-              onCancelled: () => cancelled = true,
-            );
-            return (
-              error: error,
-              updated: false,
-              cancelled: cancelled,
-              showFeedback: true,
-            );
           case ProfileAddSource.custom:
             final id = action.addCustomProfile(
               context.appLocalizations.unnamed,
@@ -285,7 +272,7 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
     if (_submitting) return;
     final value = _url.text.trim();
     if (_source == ProfileAddSource.link &&
-        (value.isEmpty || (!value.isUrl && !value.isShareLink))) {
+        (value.isEmpty || !isTianjiSubscriptionUrl(value))) {
       setState(() => _attempted = true);
       return;
     }
@@ -390,8 +377,8 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
     final issue = _attempted && _source == ProfileAddSource.link
         ? (_url.text.trim().isEmpty
               ? l10n.emptyTip(l10n.link)
-              : (!_url.text.trim().isUrl && !_url.text.trim().isShareLink
-                    ? l10n.invalidLinkTip
+              : (!isTianjiSubscriptionUrl(_url.text.trim())
+                    ? l10n.tianjiSubscriptionOnly
                     : null))
         : null;
     final sources = <(ProfileAddSource, String, String)>[
@@ -399,11 +386,6 @@ class _BusinessProfileAddFormState extends State<_BusinessProfileAddForm> {
         ProfileAddSource.link,
         l10n.businessProfileAddLinkTitle,
         l10n.businessProfileAddLinkDescription,
-      ),
-      (
-        ProfileAddSource.file,
-        l10n.businessProfileAddFileTitle,
-        l10n.businessProfileAddFileDescription,
       ),
       (
         ProfileAddSource.custom,
@@ -733,7 +715,7 @@ Future<void> addProfileFromQrCode(BuildContext context, WidgetRef ref) async {
   await profilesAction.addProfileFromLink(url);
 }
 
-enum ProfileAddSource { link, file, custom }
+enum ProfileAddSource { link, custom }
 
 class _ProfileAddRequest {
   const _ProfileAddRequest({
@@ -771,8 +753,8 @@ class _ProfileAddFormState extends State<_ProfileAddForm> {
     if (value.isEmpty) {
       return appLocalizations.emptyTip(appLocalizations.link);
     }
-    if (!value.isUrl && !value.isShareLink) {
-      return appLocalizations.invalidLinkTip;
+    if (!isTianjiSubscriptionUrl(value)) {
+      return appLocalizations.tianjiSubscriptionOnly;
     }
     return null;
   }
@@ -834,12 +816,6 @@ class _ProfileAddFormState extends State<_ProfileAddForm> {
                 source: ProfileAddSource.link,
                 title: appLocalizations.link,
                 description: appLocalizations.profileAddLinkSourceDesc,
-              ),
-              _sourceCard(
-                context,
-                source: ProfileAddSource.file,
-                title: appLocalizations.file,
-                description: appLocalizations.profileAddFileSourceDesc,
               ),
               _sourceCard(
                 context,

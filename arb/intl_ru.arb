@@ -2159,5 +2159,6 @@
   "ipPureBroadcast": "Broadcast IP",
   "ipPureNative": "Нативный IP",
   "ipPureOpenWeb": "Открыть IPPure",
-  "ipPureFailed": "Не удалось запросить IPPure через этот узел"
+  "ipPureFailed": "Не удалось запросить IPPure через этот узел",
+  "tianjiSubscriptionOnly": "Поддерживаются только подписки TianjiCloud"
 }

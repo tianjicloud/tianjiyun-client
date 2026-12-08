@@ -2159,5 +2159,6 @@
   "ipPureBroadcast": "ブロードキャスト IP",
   "ipPureNative": "ネイティブ IP",
   "ipPureOpenWeb": "IPPure で開く",
-  "ipPureFailed": "このノード経由で IPPure を取得できませんでした"
+  "ipPureFailed": "このノード経由で IPPure を取得できませんでした",
+  "tianjiSubscriptionOnly": "TianjiCloud サブスクリプションのみ対応しています"
 }

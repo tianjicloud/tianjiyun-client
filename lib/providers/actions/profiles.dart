@@ -1,7 +1,6 @@
 part of '../action.dart';
 
 typedef ProfileDownloader = Future<Profile> Function(Profile profile);
-typedef ProfileFilePicker = Future<PlatformFile?> Function();
 
 final profileDownloaderProvider = Provider<ProfileDownloader>((ref) {
   return (profile) => profile.update(
@@ -11,10 +10,6 @@ final profileDownloaderProvider = Provider<ProfileDownloader>((ref) {
     ),
   );
 });
-
-final profileFilePickerProvider = Provider<ProfileFilePicker>(
-  (ref) => picker.pickerFile,
-);
 
 @Riverpod(keepAlive: true)
 class ProfilesAction extends _$ProfilesAction {
@@ -96,7 +91,7 @@ class ProfilesAction extends _$ProfilesAction {
     ]) {
       final profile = ref.read(profilesProvider).getProfile(id);
       if (profile == null || !profile.autoUpdate) continue;
-      if (profile.type != ProfileType.url) continue;
+      if (!isTianjiSubscriptionProfile(profile)) continue;
       final interval = await _updateInterval(profile);
       final isDue = profile.lastUpdateDate?.add(interval).isBefore(now) ?? true;
       if (!isDue) continue;
@@ -206,7 +201,7 @@ class ProfilesAction extends _$ProfilesAction {
       for (final profile in ref.read(profilesProvider)) profile.id,
     ]) {
       final profile = ref.read(profilesProvider).getProfile(id);
-      if (profile == null || profile.type != ProfileType.url) continue;
+      if (profile == null || !isTianjiSubscriptionProfile(profile)) continue;
       await updateProfile(profile, showLoading: true);
     }
   }
@@ -215,6 +210,13 @@ class ProfilesAction extends _$ProfilesAction {
     Profile profile, {
     bool showLoading = false,
   }) async {
+    if (!isTianjiSubscriptionProfile(profile)) {
+      dialogs.showBanner(
+        currentAppLocalizations.tianjiSubscriptionOnly,
+        level: BannerLevel.error,
+      );
+      return;
+    }
     final operation = showLoading
         ? ref.read(updatingKeysProvider.notifier).start(profile.updatingKey)
         : null;
@@ -258,53 +260,6 @@ class ProfilesAction extends _$ProfilesAction {
             .read(updatingKeysProvider.notifier)
             .stop(profile.updatingKey, operation);
       }
-    }
-  }
-
-  Future<String?> addProfileFormFile({
-    bool keepDialogOpen = false,
-    FutureOr<void> Function()? onCancelled,
-  }) async {
-    try {
-      final platformFile = await ref.read(profileFilePickerProvider)();
-      if (platformFile == null) {
-        await onCancelled?.call();
-        return null;
-      }
-      final bytes = await platformFile.readBytes();
-      final loading = ref.read(loadingProvider(LoadingTag.profiles).notifier);
-      loading.start();
-      try {
-        final profile = await _withAgeSecretKey(
-          Profile.normal(label: platformFile.name),
-          (profile) => profile.saveFile(
-            bytes,
-            validate: (path, key) => _core.validateProfile(path, key),
-          ),
-        );
-        await _putImportedProfile(profile);
-        if (!keepDialogOpen) {
-          globalState.navigatorKey.currentState?.popUntil(
-            (route) => route.isFirst,
-          );
-          ref.read(currentPageLabelProvider.notifier).toProfiles();
-        }
-        if (!keepDialogOpen) {
-          dialogs.showBanner(currentAppLocalizations.profileImportSuccess);
-        }
-        return null;
-      } finally {
-        await loading.stop();
-      }
-    } on AgeSecretKeyRequiredException {
-      await onCancelled?.call();
-      return null;
-    } catch (error) {
-      final message = userFacingErrorMessage(error, currentAppLocalizations);
-      if (!keepDialogOpen) {
-        dialogs.showBanner(message, level: BannerLevel.error);
-      }
-      return message;
     }
   }
 
@@ -463,21 +418,26 @@ class ProfilesAction extends _$ProfilesAction {
     bool keepDialogOpen = false,
     FutureOr<void> Function()? onCancelled,
   }) async {
+    final normalizedLink = link.trim();
+    if (!isTianjiSubscriptionUrl(normalizedLink)) {
+      final message = currentAppLocalizations.tianjiSubscriptionOnly;
+      if (!keepDialogOpen) {
+        dialogs.showBanner(message, level: BannerLevel.error);
+      }
+      return message;
+    }
     if (!keepDialogOpen) _showProfiles();
     final loading = ref.read(loadingProvider(LoadingTag.profiles).notifier);
     loading.start();
     try {
-      final normalizedLink = link.trim();
-      final existing = normalizedLink.isShareLink
-          ? null
-          : ref
-                .read(profilesProvider)
-                .where(
-                  (profile) =>
-                      profile.type == ProfileType.url &&
-                      profile.url.trim() == normalizedLink,
-                )
-                .firstOrNull;
+      final existing = ref
+          .read(profilesProvider)
+          .where(
+            (profile) =>
+                profile.type == ProfileType.url &&
+                profile.url.trim() == normalizedLink,
+          )
+          .firstOrNull;
       if (existing != null) {
         await updateProfile(existing, showLoading: true);
         if (ref.read(profilesProvider).getProfile(existing.id)
@@ -495,14 +455,10 @@ class ProfilesAction extends _$ProfilesAction {
         return null;
       }
       final profile = Profile.normal(label: label, url: normalizedLink);
-      final updated = normalizedLink.isShareLink
-          ? await _fromShareLinks(Profile.normal(label: label), [
-              normalizedLink,
-            ])
-          : await _withAgeSecretKey(
-              profile.copyWith(ageSecretKey: ageSecretKey),
-              _download,
-            );
+      final updated = await _withAgeSecretKey(
+        profile.copyWith(ageSecretKey: ageSecretKey),
+        _download,
+      );
       final result = autoUpdateDuration == null
           ? updated
           : updated.copyWith(autoUpdateDuration: autoUpdateDuration);
@@ -529,33 +485,25 @@ class ProfilesAction extends _$ProfilesAction {
   /// links among them make up one profile, in the place of the first.
   Future<void> addProfilesFromLinks(List<String> links) async {
     _showProfiles();
-    final shareLinks = [
-      for (final link in links)
-        if (link.isShareLink) link,
-    ];
     var succeeded = 0;
     var updated = 0;
     var failed = 0;
     String? firstFailure;
-    final items = <({String link, List<String> shareLinks})>[
-      for (final link in links)
-        if (!link.isShareLink)
-          (link: link, shareLinks: const [])
-        else if (link == shareLinks.first)
-          (link: link, shareLinks: shareLinks),
-    ];
-    for (final item in items) {
-      final normalizedLink = item.link.trim();
-      final existing = item.shareLinks.isEmpty
-          ? ref
-                .read(profilesProvider)
-                .where(
-                  (profile) =>
-                      profile.type == ProfileType.url &&
-                      profile.url.trim() == normalizedLink,
-                )
-                .firstOrNull
-          : null;
+    for (final link in links) {
+      final normalizedLink = link.trim();
+      if (!isTianjiSubscriptionUrl(normalizedLink)) {
+        failed++;
+        firstFailure ??= currentAppLocalizations.tianjiSubscriptionOnly;
+        continue;
+      }
+      final existing = ref
+          .read(profilesProvider)
+          .where(
+            (profile) =>
+                profile.type == ProfileType.url &&
+                profile.url.trim() == normalizedLink,
+          )
+          .firstOrNull;
       final loading = ref.read(loadingProvider(LoadingTag.profiles).notifier);
       loading.start();
       try {
@@ -570,9 +518,7 @@ class ProfilesAction extends _$ProfilesAction {
           }
           updated++;
         } else {
-          final profile = item.shareLinks.isEmpty
-              ? await _download(Profile.normal(url: normalizedLink))
-              : await _fromShareLinks(Profile.normal(), item.shareLinks);
+          final profile = await _download(Profile.normal(url: normalizedLink));
           await _putImportedProfile(profile);
           succeeded++;
         }
@@ -597,7 +543,11 @@ class ProfilesAction extends _$ProfilesAction {
   /// Downloads and selects a subscription without showing progress, errors or
   /// the profile list, so the onboarding flow owns the whole interaction.
   Future<Profile> importForOnboarding(String url) async {
-    final profile = await _download(Profile.normal(url: url));
+    final normalized = url.trim();
+    if (!isTianjiSubscriptionUrl(normalized)) {
+      throw MessageException(currentAppLocalizations.tianjiSubscriptionOnly);
+    }
+    final profile = await _download(Profile.normal(url: normalized));
     await _putImportedProfile(profile);
     return profile;
   }
@@ -618,37 +568,6 @@ class ProfilesAction extends _$ProfilesAction {
       }
       return save(profile.copyWith(ageSecretKey: key));
     }
-  }
-
-  Future<Profile> _fromShareLinks(Profile profile, List<String> links) async {
-    final appLocalizations = currentAppLocalizations;
-    final decoded = await _core.decodeShareLinks(links);
-    final taken = {...reservedCustomProxyNames};
-    final proxies = <Map<String, dynamic>>[];
-    for (final (index, definitions) in decoded.indexed) {
-      if (definitions.isEmpty) {
-        throw MessageException(
-          links.length == 1
-              ? appLocalizations.shareLinksInvalid
-              : appLocalizations.shareLinkUnreadable(links[index]),
-        );
-      }
-      for (final definition in definitions) {
-        final name = freeProxyName(linkProxyName(definition), taken);
-        proxies.add({...definition, 'name': name});
-      }
-    }
-    final first = proxies.first['name'] as String;
-    final label = proxies.length == 1
-        ? first
-        : appLocalizations.proxiesProfileLabel(first, proxies.length);
-    final config = await encodeYamlTask({'proxies': proxies});
-    return profile
-        .copyWith(label: profile.label.takeFirstValid([label]))
-        .saveFile(
-          utf8.encode(config),
-          validate: (path, _) => _core.validateConfig(path),
-        );
   }
 
   Future<void> addProfileFormQrCode() async {

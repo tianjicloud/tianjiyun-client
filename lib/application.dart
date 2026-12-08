@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -96,6 +97,13 @@ class ApplicationState extends ConsumerState<Application>
   void _initLink() {
     linkManager.initAppLinksListen((url) async {
       unawaited(window?.show());
+      if (!isTianjiSubscriptionUrl(url)) {
+        dialogs.showBanner(
+          currentAppLocalizations.tianjiSubscriptionOnly,
+          level: BannerLevel.error,
+        );
+        return;
+      }
       if (ref.read(profilesProvider).isEmpty) {
         ref.read(onboardingProvider.notifier).confirm(url);
         return;

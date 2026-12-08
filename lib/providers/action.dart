@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart' show CancelToken, DioException;
-import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/app_data.dart';
 import 'package:fl_clash/common/auto_update_backoff.dart';
 import 'package:fl_clash/common/default_line.dart';
