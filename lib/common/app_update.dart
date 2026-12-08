@@ -203,7 +203,7 @@ on run argv
   set dstApp to quoted form of (item 2 of argv)
   set bakApp to quoted form of (item 3 of argv)
   set cmd to "rm -rf " & bakApp & " && mv " & dstApp & " " & bakApp & " && (ditto " & srcApp & " " & dstApp & " && rm -rf " & bakApp & " && (xattr -dr com.apple.quarantine " & dstApp & " || true) || (rm -rf " & dstApp & " && mv " & bakApp & " " & dstApp & " && exit 1))"
-  do shell script cmd with administrator privileges
+  do shell script cmd with prompt "天机云需要管理员权限以完成版本更新替换" with administrator privileges
 end run
 APPLESCRIPT
 fi

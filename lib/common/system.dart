@@ -247,9 +247,22 @@ class System {
         return AuthorizeCode.error;
       }
       final shell = macOSElevationShell(appPath.corePath);
+      const prompt = '天机云需要管理员权限以启用虚拟网卡（TUN）加速';
+      try {
+        final granted = await const MethodChannel('tianji_macos_auth')
+            .invokeMethod<bool>('authorizeShell', {
+              'shell': shell,
+              'prompt': prompt,
+            });
+        if (granted != null) {
+          return granted ? AuthorizeCode.success : AuthorizeCode.error;
+        }
+      } on MissingPluginException {
+        // Fallback for headless tests without the macOS runner channel.
+      }
       final arguments = [
         '-e',
-        'do shell script "$shell" with administrator privileges',
+        'do shell script "$shell" with prompt "$prompt" with administrator privileges',
       ];
       final result = await runProcess('osascript', arguments);
       if (result.exitCode != 0) {

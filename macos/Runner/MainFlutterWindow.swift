@@ -26,6 +26,34 @@ class MainFlutterWindow: NSWindow {
                 result(FlutterMethodNotImplemented)
             }
         }
+
+        FlutterMethodChannel(
+            name: "tianji_macos_auth", binaryMessenger: flutterViewController.engine.binaryMessenger
+        )
+        .setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
+            guard call.method == "authorizeShell",
+                  let args = call.arguments as? [String: Any],
+                  let shell = args["shell"] as? String,
+                  let prompt = args["prompt"] as? String else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let escapedShell = shell
+                    .replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "\"", with: "\\\"")
+                let escapedPrompt = prompt
+                    .replacingOccurrences(of: "\\", with: "\\\\")
+                    .replacingOccurrences(of: "\"", with: "\\\"")
+                let source = "do shell script \"\(escapedShell)\" with prompt \"\(escapedPrompt)\" with administrator privileges"
+                var errorInfo: NSDictionary?
+                let script = NSAppleScript(source: source)
+                _ = script?.executeAndReturnError(&errorInfo)
+                DispatchQueue.main.async {
+                    result(errorInfo == nil)
+                }
+            }
+        }
         
         RegisterGeneratedPlugins(registry: flutterViewController)
         super.awakeFromNib()
