@@ -1,6 +1,6 @@
 [submodule "core/Clash.Meta"]
 	path = core/Clash.Meta
-	url = https://github.com/tianjicloud/Clash.Meta.git
+	url = https://github.com/tianjicloud/mihomo.git
 	branch = tianji-traffic
 [submodule "plugins/prism_ui"]
 	path = plugins/prism_ui

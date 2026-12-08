@@ -43,8 +43,11 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       # The app compares the release tag with its own version to offer updates.
       - name: Check the tag matches pubspec.yaml
@@ -191,8 +194,11 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Go
         uses: actions/setup-go@v5

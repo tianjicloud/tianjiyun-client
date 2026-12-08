@@ -27,7 +27,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          submodules: true
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
+        with:
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Test git hooks
         run: bash tool/hooks/test.sh
@@ -76,8 +80,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: true
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -113,8 +120,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -171,8 +181,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -214,8 +227,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -361,8 +377,11 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
         with:
-          submodules: recursive
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Setup Android Signing
         if: startsWith(matrix.platform,'android')
@@ -465,7 +484,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          submodules: true
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
+        with:
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
 
       - name: Download
         uses: actions/download-artifact@v4

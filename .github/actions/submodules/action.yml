@@ -1,0 +1,20 @@
+name: Fetch submodules
+description: Fetches every submodule, the private mihomo engine through its read-only deploy key.
+inputs:
+  mihomo-deploy-key:
+    description: Private half of the read-only deploy key on tianjicloud/mihomo.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MIHOMO_DEPLOY_KEY: ${{ inputs.mihomo-deploy-key }}
+      run: |
+        key="$HOME/.mihomo_deploy_key"
+        printf '%s\n' "$MIHOMO_DEPLOY_KEY" > "$key"
+        chmod 600 "$key"
+        trap 'rm -f "$key"' EXIT
+        git -c url."git@github.com:tianjicloud/mihomo.git".insteadOf=https://github.com/tianjicloud/mihomo.git \
+          -c core.sshCommand="ssh -i \"$key\" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+          submodule update --init --recursive
