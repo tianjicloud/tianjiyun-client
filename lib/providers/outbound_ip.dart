@@ -72,43 +72,41 @@ class OutboundIpProbe extends _$OutboundIpProbe
       '[PROBE] outboundIp start target=$target proxy=$proxyName '
       'business=$business proxied=${route.proxied} ver=${route.routeVersion}',
     );
-    OutboundIpResult? result;
-    IpInfo? value;
-    var source = 'public';
-    if (business &&
+    final tryTianji =
+        business &&
         (_tianjiCooldownUntil == null ||
-            DateTime.now().isAfter(_tianjiCooldownUntil!))) {
-      final tianjiWatch = Stopwatch()..start();
-      result = await lookupOutboundIp(
-        core,
-        proxyName,
-        urls: [tianjiEgressUrl],
-        timeout: const Duration(milliseconds: 500),
-      );
-      value = parseTianjiEgress(result.body);
-      if (value == null || result.error != null) {
-        final tianjiHits = result.hits
-            .map((hit) => '${hit.host}->${hit.exit}')
-            .join(',');
-        commonPrint.log(
-          '[PROBE] tianjiEgress miss (${tianjiWatch.elapsedMilliseconds}ms, '
-          'err=${result.error ?? 'parse'}, '
-          'hits=$tianjiHits, '
-          'detail=${result.error != null ? result.body : ''})',
-        );
-        _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
-        result = null;
-      } else {
-        source = 'tianji';
-        _tianjiCooldownUntil = null;
-      }
-    }
-    result ??= await lookupOutboundIp(
+            DateTime.now().isAfter(_tianjiCooldownUntil!));
+    final publicUrls = outboundIpSourceUrls();
+    var result = await lookupOutboundIp(
       core,
       proxyName,
+      urls: tryTianji ? [tianjiEgressUrl, ...publicUrls] : publicUrls,
       timeout: const Duration(milliseconds: 3500),
     );
-    value ??= parseOutboundIp(result);
+    IpInfo? value;
+    var source = 'public';
+    if (result.url == tianjiEgressUrl) {
+      value = parseTianjiEgress(result.body);
+      if (value != null && result.error == null) {
+        source = 'tianji';
+        _tianjiCooldownUntil = null;
+      } else {
+        commonPrint.log(
+          '[PROBE] tianjiEgress invalid (${totalWatch.elapsedMilliseconds}ms, '
+          'err=${result.error ?? 'parse'})',
+        );
+        _tianjiCooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+        result = await lookupOutboundIp(
+          core,
+          proxyName,
+          urls: publicUrls,
+          timeout: const Duration(milliseconds: 3500),
+        );
+        value = parseOutboundIp(result);
+      }
+    } else {
+      value = parseOutboundIp(result);
+    }
     var timedOut = result.error == probeErrorTimeout;
     final hitSummary = result.hits
         .map((hit) => '${hit.host}->${hit.exit}')
@@ -125,7 +123,10 @@ class OutboundIpProbe extends _$OutboundIpProbe
     );
     if (value == null && target == routedOutbound && route.proxied) {
       final fallbackNode = _activeProxyName();
-      if (fallbackNode != null) {
+      final alreadyTriedNode =
+          fallbackNode != null &&
+          result.hits.any((hit) => _hitMatchesNode(hit.exit, fallbackNode));
+      if (fallbackNode != null && !alreadyTriedNode) {
         final fallbackWatch = Stopwatch()..start();
         final fallbackResult = await lookupOutboundIp(
           core,
@@ -182,7 +183,8 @@ class OutboundIpProbe extends _$OutboundIpProbe
   String? _activeProxyName() {
     final groups = ref.read(groupsProvider);
     if (groups.isEmpty) return null;
-    final selectedMap = ref.read(currentProfileProvider)?.selectedMap ?? const {};
+    final selectedMap =
+        ref.read(currentProfileProvider)?.selectedMap ?? const {};
     final root = groups
         .where(
           (group) =>
@@ -203,4 +205,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
     }
     return resolved.proxyName;
   }
+
+  static bool _hitMatchesNode(String exit, String node) =>
+      exit == node || exit.startsWith('"$node" ');
 }
