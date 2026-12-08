@@ -4,12 +4,29 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'common.dart';
 
-extension PackageInfoExtension on PackageInfo {
-  String get ua => [
+const _buildChannel = String.fromEnvironment('APP_ENV');
+
+String buildSubscriptionUserAgent({
+  required String version,
+  required String operatingSystem,
+  String? channel,
+}) {
+  final trimmed = channel?.trim() ?? '';
+  final resolvedChannel = trimmed.isEmpty ? 'unknown' : trimmed;
+  return [
     '$subscriptionUaName/v$version',
     'clash-verge',
-    'Platform/${Platform.operatingSystem}',
+    'Platform/$operatingSystem',
+    'TianjiApp/$version ($resolvedChannel)',
   ].join(' ');
+}
+
+extension PackageInfoExtension on PackageInfo {
+  String get ua => buildSubscriptionUserAgent(
+    version: version,
+    operatingSystem: Platform.operatingSystem,
+    channel: _buildChannel,
+  );
 }
 
 int compareVersions(String version1, String version2) {
