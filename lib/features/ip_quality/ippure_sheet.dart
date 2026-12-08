@@ -15,10 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const _ipPureInfoUrl = 'https://my.ippure.com/v1/info';
 const _ipPureWebUrl = 'https://ippure.com/';
 
-final Map<String, IpPureInfo> _sessionCache = {};
+final Map<String, _IpPureInfo> _sessionCache = {};
 
-class IpPureInfo {
-  const IpPureInfo({
+class _IpPureInfo {
+  const _IpPureInfo({
     required this.ip,
     this.asn,
     this.organization,
@@ -42,7 +42,7 @@ class IpPureInfo {
   final bool? isResidential;
   final bool? isBroadcast;
 
-  static IpPureInfo? tryParse(String body) {
+  static _IpPureInfo? tryParse(String body) {
     try {
       final decoded = jsonDecode(body);
       if (decoded is! Map<String, dynamic>) return null;
@@ -50,7 +50,7 @@ class IpPureInfo {
       if (ip is! String || ip.isEmpty) return null;
       final asn = decoded['asn'];
       final score = decoded['fraudScore'];
-      return IpPureInfo(
+      return _IpPureInfo(
         ip: ip,
         asn: asn is num ? asn.toInt() : null,
         organization: decoded['asOrganization'] as String?,
@@ -102,7 +102,7 @@ class _IpPureSheetBody extends ConsumerStatefulWidget {
 }
 
 class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
-  IpPureInfo? _info;
+  _IpPureInfo? _info;
   bool _loading = false;
   bool _failed = false;
 
@@ -134,7 +134,7 @@ class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
         ),
       );
       final parsed = result.error == null && result.body.isNotEmpty
-          ? IpPureInfo.tryParse(result.body)
+          ? _IpPureInfo.tryParse(result.body)
           : null;
       if (!mounted) return;
       if (parsed != null) {
