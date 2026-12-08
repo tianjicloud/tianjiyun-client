@@ -614,6 +614,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindDevice": MessageLookupByLibrary.simpleMessage("この端末をバインド"),
     "bindDeviceLimitError": m10,
     "bindDeviceSuccess": MessageLookupByLibrary.simpleMessage("端末のバインドが完了しました"),
+    "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
+      "この端末は既にバインドされています。先に現在のバインドを解除し、ネットワークを確認してから再試行してください。",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "ネットワークエラーです。接続を確認して再試行してください。",
     ),

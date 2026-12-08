@@ -729,6 +729,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindDeviceSuccess": MessageLookupByLibrary.simpleMessage(
       "Устройство успешно привязано",
     ),
+    "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
+      "Это устройство уже привязано. Сначала отвяжите текущее устройство, проверьте сеть и повторите попытку.",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Ошибка сети. Проверьте подключение и повторите попытку.",
     ),

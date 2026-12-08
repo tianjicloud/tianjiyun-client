@@ -2182,6 +2182,7 @@
   "bindDeviceLimitError": "已达到套餐设备数上限（已用 {used} / 共 {limit} 台），请先在面板「我的设备」解绑一台",
   "bindRateLimitedError": "尝试过于频繁，请稍后再试",
   "bindNetworkError": "网络连接失败，请检查网络后重试",
+  "bindExistingNeedsUnbindError": "本机已绑定，需先解除当前绑定，请检查网络后重试",
   "unbindDevice": "解除绑定",
   "unbindDeviceDesc": "解绑本机并清除本地设备密钥与天机配置缓存",
   "unbindDeviceConfirm": "确认解除此设备的绑定？解绑后将删除本机设备密钥和天机订阅缓存。",
