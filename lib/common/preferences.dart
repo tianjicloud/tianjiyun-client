@@ -376,6 +376,46 @@ class Preferences {
     await (await _store.value)?.setString('subscriptionEtag:$profileId', etag);
   }
 
+  Future<String?> getPreferredSubscriptionOrigin(String profileId) async =>
+      (await _store.value)?.getString('preferredSubscriptionOrigin:$profileId');
+
+  Future<void> savePreferredSubscriptionOrigin(
+    String profileId,
+    String? origin,
+  ) async {
+    final store = await _store.value;
+    if (origin == null || origin.isEmpty) {
+      await store?.remove('preferredSubscriptionOrigin:$profileId');
+    } else {
+      await store?.setString('preferredSubscriptionOrigin:$profileId', origin);
+    }
+  }
+
+  Future<int?> getSubscriptionIpNodesActiveSince(String profileId) async =>
+      (await _store.value)?.getInt('subscriptionIpNodesActiveSince:$profileId');
+
+  Future<void> saveSubscriptionIpNodesActiveSince(
+    String profileId,
+    DateTime? time,
+  ) async {
+    final store = await _store.value;
+    if (time == null) {
+      await store?.remove('subscriptionIpNodesActiveSince:$profileId');
+    } else {
+      await store?.setInt(
+        'subscriptionIpNodesActiveSince:$profileId',
+        time.millisecondsSinceEpoch,
+      );
+    }
+  }
+
+  Future<List<String>> getLocalLogRecords() async =>
+      (await _store.value)?.getStringList(localLogRecordsKey) ?? const [];
+
+  Future<void> saveLocalLogRecords(List<String> records) async {
+    await (await _store.value)?.setStringList(localLogRecordsKey, records);
+  }
+
   Future<int?> getSubscriptionUpdateIntervalHours(String profileId) async =>
       (await _store.value)?.getInt('subscriptionUpdateInterval:$profileId');
 
