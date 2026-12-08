@@ -31,25 +31,13 @@ type urlTestMeta struct {
 	Fixed          string `json:"fixed"`
 }
 
-func normalizeWarmTestURL(raw string) string {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		return defaultWarmTestURL
+// A proxy's alive state is kept per test URL and a group reads only its own, so
+// a warm-up against any other URL never moves the group's pick.
+func warmTestURL(raw string) string {
+	if trimmed := strings.TrimSpace(raw); trimmed != "" {
+		return trimmed
 	}
-	// Mihomo sends two sequential HEAD requests for HTTP test URLs; upgrading
-	// well-known 204 endpoints to HTTPS avoids second-response timeouts on QUIC/Hy2.
-	lower := strings.ToLower(trimmed)
-	for _, prefix := range []string{
-		"http://www.gstatic.com/",
-		"http://cp.cloudflare.com/",
-		"http://connectivitycheck.gstatic.com/",
-		"http://www.google.com/generate_204",
-	} {
-		if strings.HasPrefix(lower, prefix) {
-			return "https://" + trimmed[len("http://"):]
-		}
-	}
-	return trimmed
+	return defaultWarmTestURL
 }
 
 func warmActiveURLTestGroups() {
@@ -152,7 +140,7 @@ func warmURLTestSync(ctx context.Context, ut *outboundgroup.URLTest, depth int) 
 	if meta.Fixed != "" {
 		return false
 	}
-	testURL := normalizeWarmTestURL(meta.TestURL)
+	testURL := warmTestURL(meta.TestURL)
 	expectedStatus, _ := utils.NewUnsignedRanges[uint16](meta.ExpectedStatus)
 
 	var firstWon atomic.Bool
@@ -198,7 +186,7 @@ func warmFallbackSync(ctx context.Context, fb *outboundgroup.Fallback, depth int
 	if meta.Fixed != "" {
 		return false
 	}
-	testURL := normalizeWarmTestURL(meta.TestURL)
+	testURL := warmTestURL(meta.TestURL)
 	expectedStatus, _ := utils.NewUnsignedRanges[uint16](meta.ExpectedStatus)
 
 	var anyAlive atomic.Bool
