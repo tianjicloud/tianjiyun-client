@@ -244,13 +244,19 @@ class AndroidKeystoreDeviceKeyProvider implements DeviceKeyProvider {
     }
     final spki = result['spki'] as Uint8List;
     final rawChain = (result['chain'] as List).cast<Uint8List>();
-    final strongBox = result['strongBox'] == true;
+    final protectionLevel = switch (result['level']) {
+      'strongbox' => DeviceKeyProtectionLevel.strongBox,
+      'tee' => DeviceKeyProtectionLevel.tee,
+      'software' => DeviceKeyProtectionLevel.software,
+      _ =>
+        result['strongBox'] == true
+            ? DeviceKeyProtectionLevel.strongBox
+            : DeviceKeyProtectionLevel.tee,
+    };
     return DeviceKeyMaterial(
       spkiDer: spki,
       attestationChainDer: rawChain,
-      protectionLevel: strongBox
-          ? DeviceKeyProtectionLevel.strongBox
-          : DeviceKeyProtectionLevel.tee,
+      protectionLevel: protectionLevel,
     );
   }
 
