@@ -23,7 +23,39 @@ const (
 var (
 	urlTestWarming sync.Map
 	warmSem        = make(chan struct{}, maxWarmConcurrency)
+
+	warmRouteMu     sync.Mutex
+	warmRoute       uint64
+	warmRouteCtx    context.Context
+	warmRouteCancel context.CancelFunc = func() {}
 )
+
+type warmKey struct {
+	name  string
+	route uint64
+}
+
+func currentWarmRoute() (uint64, context.Context) {
+	warmRouteMu.Lock()
+	defer warmRouteMu.Unlock()
+	if warmRouteCtx == nil {
+		warmRouteCtx, warmRouteCancel = context.WithCancel(context.Background())
+	}
+	return warmRoute, warmRouteCtx
+}
+
+// rewarmActiveURLTestGroups measures again after the route changed. A warm-up
+// still running measured the old route, and a route change also kills its
+// tests, which marks every member dead and leaves a group on its first member;
+// skipping the new warm-up as its duplicate kept the group there.
+func rewarmActiveURLTestGroups() {
+	warmRouteMu.Lock()
+	warmRouteCancel()
+	warmRoute++
+	warmRouteCtx, warmRouteCancel = context.WithCancel(context.Background())
+	warmRouteMu.Unlock()
+	warmActiveURLTestGroups()
+}
 
 type urlTestMeta struct {
 	TestURL        string `json:"testUrl"`
@@ -91,24 +123,28 @@ func walkActiveURLTests(name string, proxies map[string]constant.Proxy, visited 
 }
 
 func warmURLTest(name string, ut *outboundgroup.URLTest) {
-	if _, loaded := urlTestWarming.LoadOrStore(name, struct{}{}); loaded {
+	route, routeCtx := currentWarmRoute()
+	key := warmKey{name: name, route: route}
+	if _, loaded := urlTestWarming.LoadOrStore(key, struct{}{}); loaded {
 		return
 	}
 	safeGo("warmURLTest", func() {
-		defer urlTestWarming.Delete(name)
-		ctx, cancel := context.WithTimeout(context.Background(), urlTestWarmupTimeout)
+		defer urlTestWarming.Delete(key)
+		ctx, cancel := context.WithTimeout(routeCtx, urlTestWarmupTimeout)
 		defer cancel()
 		warmURLTestSync(ctx, ut, 0)
 	})
 }
 
 func warmFallback(name string, fb *outboundgroup.Fallback) {
-	if _, loaded := urlTestWarming.LoadOrStore(name, struct{}{}); loaded {
+	route, routeCtx := currentWarmRoute()
+	key := warmKey{name: name, route: route}
+	if _, loaded := urlTestWarming.LoadOrStore(key, struct{}{}); loaded {
 		return
 	}
 	safeGo("warmFallback", func() {
-		defer urlTestWarming.Delete(name)
-		ctx, cancel := context.WithTimeout(context.Background(), urlTestWarmupTimeout)
+		defer urlTestWarming.Delete(key)
+		ctx, cancel := context.WithTimeout(routeCtx, urlTestWarmupTimeout)
 		defer cancel()
 		warmFallbackSync(ctx, fb, 0)
 	})

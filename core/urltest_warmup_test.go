@@ -19,3 +19,19 @@ func TestWarmTestURLKeepsTheGroupsOwnURL(t *testing.T) {
 		}
 	}
 }
+
+func TestRewarmCancelsWarmUpsOfTheOldRoute(t *testing.T) {
+	oldRoute, oldCtx := currentWarmRoute()
+	rewarmActiveURLTestGroups()
+	newRoute, newCtx := currentWarmRoute()
+
+	if oldCtx.Err() == nil {
+		t.Fatal("a warm-up of the old route kept running")
+	}
+	if newCtx.Err() != nil {
+		t.Fatal("the new route's warm-ups start cancelled")
+	}
+	if (warmKey{name: "g", route: oldRoute}) == (warmKey{name: "g", route: newRoute}) {
+		t.Fatal("the new warm-up would be skipped as a duplicate of the old one")
+	}
+}

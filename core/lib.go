@@ -285,7 +285,7 @@ func StartTun(callbacks TunCallbacks, fd int, stack, address, dns, options strin
 		bumpRouteEpoch()
 		// The listener started a beat before the VPN came up, so its warm-up
 		// measured paths the VPN has since rerouted.
-		warmActiveURLTestGroups()
+		rewarmActiveURLTestGroups()
 	}
 	return true
 }
