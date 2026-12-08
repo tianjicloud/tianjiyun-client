@@ -1306,6 +1306,7 @@
   "businessExitMismatch": "실제 출구가 선택한 회선과 일치하지 않습니다",
   "businessExitTunDescription": "가상 어댑터가 아직 승인되지 않았습니다. 터미널과 일부 앱은 프록시를 거치지 않아 로컬 IP가 표시됩니다. 한 번 승인하면 해결됩니다.",
   "businessAuthorizeTun": "가상 어댑터 승인",
+  "businessTunUnauthorizedTitle": "가상 어댑터 미승인",
   "businessViewDiagnostics": "진단 보기",
   "businessConnectedUnverified": "연결됨 · 출구 확인 안 됨",
   "businessConnectedAbnormal": "연결됨 · 문제가 있습니다",

@@ -1306,6 +1306,7 @@
   "businessExitMismatch": "Фактический выход не совпадает с выбранной линией",
   "businessExitTunDescription": "Виртуальный адаптер не авторизован. Терминал и некоторые приложения обходят прокси и видят ваш локальный IP. Авторизуйте его один раз, чтобы исправить это.",
   "businessAuthorizeTun": "Авторизовать адаптер",
+  "businessTunUnauthorizedTitle": "Виртуальный адаптер не авторизован",
   "businessViewDiagnostics": "Открыть диагностику",
   "businessConnectedUnverified": "Подключено · Выход не проверен",
   "businessConnectedAbnormal": "Подключено · Есть проблема",

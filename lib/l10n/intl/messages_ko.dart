@@ -1227,6 +1227,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTitle": MessageLookupByLibrary.simpleMessage(
       "가상 네트워크 인터페이스(TUN)",
     ),
+    "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
+      "가상 어댑터 미승인",
+    ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "텍스트 및 레이아웃",
     ),

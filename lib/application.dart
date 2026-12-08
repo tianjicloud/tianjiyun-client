@@ -15,6 +15,7 @@ import 'package:fl_clash/manager/macos_menu.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
@@ -56,6 +57,12 @@ Widget buildManagerStack({
   final guardedApp = RemoteUpdateGuard(child: managedApp);
   return system.isMacOS ? MacOSMenuBar(child: guardedApp) : guardedApp;
 }
+
+final _labelButtonShapes = ButtonThemeData(
+  text: ButtonStyle(shape: TjRadius.buttonShape),
+  filled: ButtonStyle(shape: TjRadius.buttonShape),
+  outlined: ButtonStyle(shape: TjRadius.buttonShape),
+);
 
 class Application extends ConsumerStatefulWidget {
   const Application({super.key});
@@ -218,7 +225,7 @@ class ApplicationState extends ConsumerState<Application>
               isDesktop: system.isDesktop,
               onConnectivityChanged: _handleConnectivityChanged,
               terminateSignals: _terminateSignals,
-              child: child!,
+              child: ButtonTheme.merge(data: _labelButtonShapes, child: child!),
             );
           },
           title: appName,

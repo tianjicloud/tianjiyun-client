@@ -10932,6 +10932,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Virtual adapter not authorized`
+  String get businessTunUnauthorizedTitle {
+    return Intl.message(
+      'Virtual adapter not authorized',
+      name: 'businessTunUnauthorizedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `View diagnostics`
   String get businessViewDiagnostics {
     return Intl.message(

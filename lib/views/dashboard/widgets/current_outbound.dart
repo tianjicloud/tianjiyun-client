@@ -890,7 +890,8 @@ class _MacOSBusinessHero extends StatelessWidget {
     final title = switch (warning) {
       BusinessExitWarningKind.probeFailed =>
         strings.businessExitProbeUnavailable,
-      BusinessExitWarningKind.tunUnauthorized => strings.businessAuthorizeTun,
+      BusinessExitWarningKind.tunUnauthorized =>
+        strings.businessTunUnauthorizedTitle,
       null when connecting => strings.connecting,
       null when running => strings.connected,
       null => strings.businessNotConnected,
@@ -1337,7 +1338,9 @@ class _BusinessIp extends StatelessWidget {
     return SizedBox(
       height: slotHeight,
       child: Align(
-        alignment: centered ? Alignment.center : AlignmentDirectional.centerStart,
+        alignment: centered
+            ? Alignment.center
+            : AlignmentDirectional.centerStart,
         child: const _Placeholder(),
       ),
     );
@@ -2330,74 +2333,81 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                       onFocusChange: (value) =>
                           setState(() => _focused = value),
                       child: RepaintBoundary(
-                  child: TweenAnimationBuilder<Color?>(
-                    tween: ColorTween(end: color),
-                    duration: context.motionDuration(_morphDuration),
-                    builder: (context, animatedColor, _) => AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (context, _) => AnimatedBuilder(
-                        animation: Listenable.merge([
-                          _progress,
-                          _ignitionController,
-                        ]),
-                        builder: (context, _) => CustomPaint(
-                          painter: OrbitPainter(
-                            color: widget.ringColor ?? animatedColor ?? color,
-                            primary: colorScheme.primary,
-                            idleCore: MacOSStyle.of(context) && !widget.running
-                                ? colorScheme.primary
-                                : DashboardColors.of(context).card,
-                            idleStroke: colorScheme.outlineVariant.withValues(
-                              alpha: 0.65,
-                            ),
-                            idleShadow: colorScheme.shadow.withValues(
-                              alpha: 0.12,
-                            ),
-                            idlePlate: BusinessPalette.idleOrbitPlateFor(
-                              colorScheme.brightness,
-                            ),
-                            focused: _focused,
-                            running: widget.running && !widget.abnormal,
-                            includePulseOverflow: includePulseOverflow,
-                            loadingProgress: connecting
-                                ? _pulseController.value
-                                : null,
-                            pulse:
-                                !connecting &&
-                                    widget.pulseEnabled &&
-                                    _pulseController.isAnimating
-                                ? _pulseController.value
-                                : null,
-                            progress: widget.abnormal
-                                ? 0.0
-                                : _progress.value,
-                            ignitionWave: _ignitionController.isAnimating
-                                ? _ignitionController.value
-                                : null,
-                          ),
-                          child: SizedBox.square(
-                            dimension: paintSize,
-                            child: Center(
-                              child: SizedBox.square(
-                                dimension: orbitSize,
-                                child: Center(
-                                  child: GlyphIcon(
-                                    widget.suspended
-                                        ? AppGlyphs.wifiOff
-                                        : AppGlyphs.power,
-                                    size: orbitSize * 0.22,
-                                    color:
-                                        MacOSStyle.of(context) &&
-                                            (!widget.running || connecting)
-                                        ? colorScheme.onPrimary
-                                        : widget.abnormal
-                                        ? BusinessPalette.exitWarningForegroundFor(
-                                            colorScheme.brightness,
-                                          )
-                                        : widget.running
-                                        ? colorScheme.onPrimary
-                                        : colorScheme.primary,
-                                    fill: 0,
+                        child: TweenAnimationBuilder<Color?>(
+                          tween: ColorTween(end: color),
+                          duration: context.motionDuration(_morphDuration),
+                          builder: (context, animatedColor, _) => AnimatedBuilder(
+                            animation: _pulseController,
+                            builder: (context, _) => AnimatedBuilder(
+                              animation: Listenable.merge([
+                                _progress,
+                                _ignitionController,
+                              ]),
+                              builder: (context, _) => CustomPaint(
+                                painter: OrbitPainter(
+                                  color:
+                                      widget.ringColor ??
+                                      animatedColor ??
+                                      color,
+                                  primary: colorScheme.primary,
+                                  idleCore:
+                                      MacOSStyle.of(context) && !widget.running
+                                      ? colorScheme.primary
+                                      : DashboardColors.of(context).card,
+                                  idleStroke: colorScheme.outlineVariant
+                                      .withValues(alpha: 0.65),
+                                  idleShadow: colorScheme.shadow.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  idlePlate: BusinessPalette.idleOrbitPlateFor(
+                                    colorScheme.brightness,
+                                  ),
+                                  focused: _focused,
+                                  running: widget.running && !widget.abnormal,
+                                  includePulseOverflow: includePulseOverflow,
+                                  loadingProgress: connecting
+                                      ? _pulseController.value
+                                      : null,
+                                  pulse:
+                                      !connecting &&
+                                          widget.pulseEnabled &&
+                                          _pulseController.isAnimating
+                                      ? _pulseController.value
+                                      : null,
+                                  progress: widget.abnormal
+                                      ? 0.0
+                                      : _progress.value,
+                                  ignitionWave: _ignitionController.isAnimating
+                                      ? _ignitionController.value
+                                      : null,
+                                ),
+                                child: SizedBox.square(
+                                  dimension: paintSize,
+                                  child: Center(
+                                    child: SizedBox.square(
+                                      dimension: orbitSize,
+                                      child: Center(
+                                        child: GlyphIcon(
+                                          widget.suspended
+                                              ? AppGlyphs.wifiOff
+                                              : AppGlyphs.power,
+                                          size: orbitSize * 0.22,
+                                          color:
+                                              MacOSStyle.of(context) &&
+                                                  (!widget.running ||
+                                                      connecting)
+                                              ? colorScheme.onPrimary
+                                              : widget.abnormal
+                                              ? BusinessPalette.exitWarningForegroundFor(
+                                                  colorScheme.brightness,
+                                                )
+                                              : widget.running
+                                              ? colorScheme.onPrimary
+                                              : colorScheme.primary,
+                                          fill: 0,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -2410,16 +2420,11 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                 ),
               ),
             ),
-          ),
-        ),
-      ),
           );
           final labelColor = widget.running && !widget.abnormal
               ? (widget.ringColor ?? colorScheme.primary)
               : widget.abnormal
-              ? BusinessPalette.exitWarningForegroundFor(
-                  colorScheme.brightness,
-                )
+              ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
               : context.colorScheme.onSurfaceVariant;
           final labelWidget = AnimatedDefaultTextStyle(
             duration: context.motionDuration(_morphDuration),

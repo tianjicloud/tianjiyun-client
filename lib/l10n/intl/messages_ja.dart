@@ -1243,6 +1243,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTitle": MessageLookupByLibrary.simpleMessage(
       "仮想ネットワークインターフェイス（TUN）",
     ),
+    "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
+      "仮想アダプター未承認",
+    ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "文字とレイアウト",
     ),

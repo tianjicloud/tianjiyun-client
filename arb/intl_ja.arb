@@ -1306,6 +1306,7 @@
   "businessExitMismatch": "実際の出口が選択した回線と一致しません",
   "businessExitTunDescription": "仮想アダプターが未承認です。ターミナルや一部のアプリはプロキシを経由せず、ローカル IP が表示されます。一度承認すると解決します。",
   "businessAuthorizeTun": "仮想アダプターを承認",
+  "businessTunUnauthorizedTitle": "仮想アダプター未承認",
   "businessViewDiagnostics": "診断を見る",
   "businessConnectedUnverified": "接続済み · 出口未検証",
   "businessConnectedAbnormal": "接続済み · 異常があります",

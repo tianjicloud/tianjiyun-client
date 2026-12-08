@@ -1306,6 +1306,7 @@
   "businessExitMismatch": "La salida real no coincide con la línea seleccionada",
   "businessExitTunDescription": "El adaptador virtual no está autorizado. La terminal y algunas aplicaciones no pasan por el proxy y ven tu IP local. Autorízalo una vez para corregirlo.",
   "businessAuthorizeTun": "Autorizar adaptador virtual",
+  "businessTunUnauthorizedTitle": "Adaptador virtual sin autorizar",
   "businessViewDiagnostics": "Ver diagnóstico",
   "businessConnectedUnverified": "Conectado · Salida sin verificar",
   "businessConnectedAbnormal": "Conectado · Se detectó un problema",

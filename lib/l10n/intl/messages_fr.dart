@@ -1517,6 +1517,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTitle": MessageLookupByLibrary.simpleMessage(
       "Interface réseau virtuelle (TUN)",
     ),
+    "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
+      "Adaptateur virtuel non autorisé",
+    ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "Texte et disposition",
     ),

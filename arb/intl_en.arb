@@ -1306,6 +1306,7 @@
   "businessExitMismatch": "Your selected line does not match the actual exit",
   "businessExitTunDescription": "The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.",
   "businessAuthorizeTun": "Authorize virtual adapter",
+  "businessTunUnauthorizedTitle": "Virtual adapter not authorized",
   "businessViewDiagnostics": "View diagnostics",
   "businessConnectedUnverified": "Connected · Exit not verified",
   "businessConnectedAbnormal": "Connected · Issue detected",

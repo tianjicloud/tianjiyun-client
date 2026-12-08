@@ -1123,6 +1123,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage("接管方式"),
     "businessTunTitle": MessageLookupByLibrary.simpleMessage("虚拟网卡（TUN）"),
+    "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
+      "虚拟网卡未授权",
+    ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage("文字与布局"),
     "businessUpdateAvailable": m33,
     "businessUpdateDaily": MessageLookupByLibrary.simpleMessage("每天"),

@@ -1496,6 +1496,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTitle": MessageLookupByLibrary.simpleMessage(
       "Виртуальный сетевой интерфейс (TUN)",
     ),
+    "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
+      "Виртуальный адаптер не авторизован",
+    ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "Текст и макет",
     ),
