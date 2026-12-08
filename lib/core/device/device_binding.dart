@@ -12,6 +12,7 @@ import 'package:pointycastle/export.dart';
 const deviceBindPath = '/s/tianji-client/devices/bind';
 const deviceSelfPath = '/s/tianji-client/devices/self';
 const deviceRoutingPath = '/s/tianji-client/routing';
+const sealedProfilePath = '/s/tianji-client/profile';
 
 final _crockfordCodePattern = RegExp(r'^[0-9A-HJ-KM-NP-TV-Z]{8}$');
 
@@ -81,6 +82,28 @@ Uint8List bindingAttestationChallenge(String normalizedCode) {
 String base64UrlNoPad(List<int> bytes) =>
     base64Url.encode(bytes).replaceAll('=', '');
 
+/// The host pool the device endpoints try in order. Both the device API and
+/// the sealed-profile endpoint resolve it here so they stay on the same hosts.
+List<String> resolveDeviceHostCandidates(List<String>? hostCandidates) {
+  if (hostCandidates != null && hostCandidates.isNotEmpty) {
+    return hostCandidates;
+  }
+  final remote = remoteSubscriptionHosts?.call();
+  if (remote != null && remote.isNotEmpty) {
+    return [
+      for (final entry in remote)
+        if (Uri.tryParse(
+              entry.contains('://') ? entry : 'https://$entry',
+            )?.host.isNotEmpty ==
+            true)
+          Uri.parse(
+            entry.contains('://') ? entry : 'https://$entry',
+          ).host.toLowerCase(),
+    ];
+  }
+  return tianjiTrafficHosts.toList(growable: false);
+}
+
 String buildBindSigningInput({
   required String normalizedCode,
   required String platform,
@@ -110,6 +133,28 @@ String buildDeviceRequestSigningInput({
     deviceId,
     tsSeconds.toString(),
     nonceBase64Url,
+  ].join('\n');
+}
+
+/// The separate request contract of the sealed-profile endpoint. It changes
+/// with the server side independently of the device API above.
+String buildSealedRequestSigningInput({
+  required String host,
+  required String path,
+  required String deviceId,
+  required int tsSeconds,
+  required String nonceBase64Url,
+  required String pubBase64Url,
+}) {
+  return [
+    'TJ-SUB-1',
+    'GET',
+    host.toLowerCase(),
+    path,
+    deviceId,
+    tsSeconds.toString(),
+    nonceBase64Url,
+    pubBase64Url,
   ].join('\n');
 }
 
@@ -424,10 +469,18 @@ class DeviceBindResult {
 }
 
 class DeviceHttpResponse {
-  const DeviceHttpResponse({required this.statusCode, required this.body});
+  const DeviceHttpResponse({
+    required this.statusCode,
+    required this.body,
+    this.bodyBytes,
+  });
 
   final int statusCode;
   final String body;
+
+  /// Set by [HttpDeviceBindingTransport] so a binary body can be read without
+  /// round-tripping it through UTF-8.
+  final Uint8List? bodyBytes;
 }
 
 abstract interface class DeviceBindingTransport {
@@ -480,12 +533,22 @@ class HttpDeviceBindingTransport implements DeviceBindingTransport {
           .timeout(timeout);
       return DeviceHttpResponse(
         statusCode: response.statusCode,
-        body: utf8.decode(bytes),
+        body: utf8.decode(bytes, allowMalformed: true),
+        bodyBytes: Uint8List.fromList(bytes),
       );
     } finally {
       client.close(force: true);
     }
   }
+}
+
+String _keyProtectionFor(String platform, DeviceKeyMaterial material) {
+  if (platform.toLowerCase() != 'android') return 'software_file';
+  return switch (material.protectionLevel) {
+    DeviceKeyProtectionLevel.strongBox => 'strongbox',
+    DeviceKeyProtectionLevel.tee || DeviceKeyProtectionLevel.hardware => 'tee',
+    DeviceKeyProtectionLevel.software => 'software_file',
+  };
 }
 
 class DeviceBindingClient {
@@ -509,23 +572,7 @@ class DeviceBindingClient {
   }
 
   List<String> _resolveHosts(List<String>? hostCandidates) {
-    if (hostCandidates != null && hostCandidates.isNotEmpty) {
-      return hostCandidates;
-    }
-    final remote = remoteSubscriptionHosts?.call();
-    if (remote != null && remote.isNotEmpty) {
-      return [
-        for (final entry in remote)
-          if (Uri.tryParse(
-                entry.contains('://') ? entry : 'https://$entry',
-              )?.host.isNotEmpty ==
-              true)
-            Uri.parse(
-              entry.contains('://') ? entry : 'https://$entry',
-            ).host.toLowerCase(),
-      ];
-    }
-    return tianjiTrafficHosts.toList(growable: false);
+    return resolveDeviceHostCandidates(hostCandidates);
   }
 
   Future<DeviceHttpResponse> signedRequest({
@@ -630,6 +677,7 @@ class DeviceBindingClient {
         'app_version': appVersion,
         'spki': spkiB64,
         'sig': base64UrlNoPad(sigDer),
+        'key_protection': _keyProtectionFor(platform, material),
         'attestation_chain': [
           for (final cert in material.attestationChainDer) base64UrlNoPad(cert),
         ],

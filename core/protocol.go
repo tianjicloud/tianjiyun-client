@@ -29,9 +29,14 @@ const (
 	configReadMethod     CoreMethod = "config.read"
 
 	profileBaseMethod        CoreMethod = "profile.base"
+	profileSkeletonMethod    CoreMethod = "profile.skeleton"
 	profileOutboundsMethod   CoreMethod = "profile.outbounds"
 	profileBuildMethod       CoreMethod = "profile.build"
 	profileClearEffectMethod CoreMethod = "profile.clearEffect"
+
+	sealedSetCacheKeyMethod CoreMethod = "sealed.setCacheKey"
+	sealedBeginMethod       CoreMethod = "sealed.begin"
+	sealedOpenMethod        CoreMethod = "sealed.open"
 
 	proxyListMethod       CoreMethod = "proxy.list"
 	proxySelectMethod     CoreMethod = "proxy.select"
@@ -121,6 +126,9 @@ type SetupParams struct {
 	Base        *SetupBase        `json:"base,omitempty"`
 	SelectedMap map[string]string `json:"selected-map"`
 	Options     CoreOptions       `json:"options"`
+	// A protected profile loads its real nodes from this path and merges them
+	// into the host's skeleton config in memory, never on disk.
+	SealedSource string `json:"sealed-source,omitempty"`
 }
 
 type CoreOptions struct {

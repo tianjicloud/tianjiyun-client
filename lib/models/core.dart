@@ -12,6 +12,7 @@ abstract class SetupParams with _$SetupParams {
     @JsonKey(includeIfNull: false) SetupBase? base,
     @JsonKey(name: 'selected-map') required Map<String, String> selectedMap,
     required CoreOptions options,
+    @JsonKey(name: 'sealed-source', includeIfNull: false) String? sealedSource,
   }) = _SetupParams;
 
   factory SetupParams.fromJson(Map<String, dynamic> json) =>
@@ -55,6 +56,78 @@ abstract class ProfileBase with _$ProfileBase {
 
   factory ProfileBase.fromJson(Map<String, dynamic> json) =>
       _$ProfileBaseFromJson(json);
+}
+
+/// A fresh X25519 session the Core keeps until `sealed.open` consumes it.
+class SealedBeginResult {
+  const SealedBeginResult({required this.session, required this.pub});
+
+  final String session;
+  final String pub;
+
+  factory SealedBeginResult.fromJson(Map<String, dynamic> json) =>
+      SealedBeginResult(
+        session: json['session'] as String,
+        pub: json['pub'] as String,
+      );
+}
+
+/// What the Core sends once it has opened and stored one sealed envelope.
+class SealedOpenResult {
+  const SealedOpenResult({
+    required this.entitlement,
+    required this.subscriptionUserinfo,
+    required this.refreshAfterSeconds,
+    required this.issuedAt,
+  });
+
+  final String entitlement;
+  final String subscriptionUserinfo;
+  final int refreshAfterSeconds;
+  final int issuedAt;
+
+  factory SealedOpenResult.fromJson(Map<String, dynamic> json) =>
+      SealedOpenResult(
+        entitlement: json['entitlement'] as String? ?? '',
+        subscriptionUserinfo: json['subscriptionUserinfo'] as String? ?? '',
+        refreshAfterSeconds:
+            (json['refreshAfterSeconds'] as num?)?.toInt() ?? 0,
+        issuedAt: (json['issuedAt'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// The parameters `sealed.open` verifies the response signature over.
+class SealedOpenParams {
+  const SealedOpenParams({
+    required this.session,
+    required this.host,
+    required this.path,
+    required this.deviceId,
+    required this.ts,
+    required this.nonce,
+    required this.envelope,
+    required this.profileId,
+  });
+
+  final String session;
+  final String host;
+  final String path;
+  final String deviceId;
+  final int ts;
+  final String nonce;
+  final String envelope;
+  final String profileId;
+
+  Map<String, dynamic> toJson() => {
+    'session': session,
+    'host': host,
+    'path': path,
+    'deviceId': deviceId,
+    'ts': ts,
+    'nonce': nonce,
+    'envelope': envelope,
+    'profileId': profileId,
+  };
 }
 
 @freezed

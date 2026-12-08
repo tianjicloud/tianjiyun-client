@@ -198,30 +198,62 @@ extension type CoreController._(CoreHandlerInterface _interface)
     );
   }
 
-  Future<Map<String, dynamic>> readConfig(int id) async {
-    final path = await appPath.getProfilePath(id.toString());
+  Future<Map<String, dynamic>> readConfig(int id, {bool sealed = false}) async {
+    final path = sealed
+        ? await appPath.getSealedProfilePath(id.toString())
+        : await appPath.getProfilePath(id.toString());
     final data = await _interface.readConfig(path);
     data['rules'] = data['rule'];
     data.remove('rule');
     return data;
   }
 
-  Future<Map<String, dynamic>> getProfileOutbounds(int id) async {
-    return _interface.getProfileOutbounds(
-      await appPath.getProfilePath(id.toString()),
-    );
+  Future<Map<String, dynamic>> getProfileOutbounds(
+    int id, {
+    bool sealed = false,
+  }) async {
+    final path = sealed
+        ? await appPath.getSealedProfilePath(id.toString())
+        : await appPath.getProfilePath(id.toString());
+    return _interface.getProfileOutbounds(path);
   }
 
   Future<String> buildProfile(SetupBase base) async {
     return readSpilledText(await _interface.buildProfile(base));
   }
 
-  Future<({ProfileBase base, String path})> getProfileBase(int id) async {
-    final path = await appPath.getProfilePath(id.toString());
+  Future<Map<String, dynamic>> getProfileSkeleton(int id) async {
+    final path = await appPath.getSealedProfilePath(id.toString());
+    final content = await _interface.getProfileSkeleton(path);
+    if (content.trim().isEmpty) return {};
+    final document = loadPlainYaml(content);
+    if (document is! Map) {
+      throw const MessageException(
+        'the Core returned an invalid profile skeleton',
+      );
+    }
+    return Map<String, dynamic>.from(document);
+  }
+
+  Future<({ProfileBase base, String path})> getProfileBase(
+    int id, {
+    bool sealed = false,
+  }) async {
+    final path = sealed
+        ? await appPath.getSealedProfilePath(id.toString())
+        : await appPath.getProfilePath(id.toString());
     final base = await _interface.getProfileBase(path);
     final config = Map<String, dynamic>.from(base.config)..remove('rule');
     return (base: base.copyWith(config: config), path: path);
   }
+
+  Future<void> setSealedCacheKey(Uint8List key) =>
+      _interface.setSealedCacheKey(key);
+
+  Future<SealedBeginResult> sealedBegin() => _interface.sealedBegin();
+
+  Future<SealedOpenResult> sealedOpen(SealedOpenParams params) =>
+      _interface.sealedOpen(params);
 }
 
 final coreController = CoreController();

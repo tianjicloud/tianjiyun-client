@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -21,6 +23,10 @@ abstract class CoreHandlerInterface {
 
   Future<CoreLifecycleResult> close();
 
+  /// Android's native service uses this to learn the setup params of a run it
+  /// starts without Flutter. Every other platform has no native service.
+  Future<void> syncSharedState(SharedState state) async {}
+
   Future<Object?> invokeMethod({
     required CoreMethod method,
     Object? arguments,
@@ -35,7 +41,8 @@ abstract class CoreHandlerInterface {
     return await handleWatch(
       onStart: () {
         commonPrint.log(
-          'Invoke method ${method.wireName} ${DateTime.now()} $arguments',
+          'Invoke method ${method.wireName} ${DateTime.now()} '
+          '${_loggableArguments(method, arguments)}',
         );
       },
       function: () =>
@@ -145,6 +152,14 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  Future<String> getProfileSkeleton(String path) {
+    return _query(
+      CoreMethod.profileSkeleton,
+      _cast<String>,
+      arguments: {'path': path},
+    );
+  }
+
   Future<Map<String, dynamic>> getProfileOutbounds(String path) {
     return _query(
       CoreMethod.profileOutbounds,
@@ -165,6 +180,28 @@ abstract class CoreHandlerInterface {
     return _command(
       CoreMethod.profileClearEffect,
       arguments: {'profile-id': profileId},
+    );
+  }
+
+  Future<void> setSealedCacheKey(Uint8List key) {
+    return _command(
+      CoreMethod.sealedSetCacheKey,
+      arguments: {'key': _base64UrlNoPad(key)},
+    );
+  }
+
+  Future<SealedBeginResult> sealedBegin() {
+    return _query(
+      CoreMethod.sealedBegin,
+      (data) => SealedBeginResult.fromJson(_json(data)),
+    );
+  }
+
+  Future<SealedOpenResult> sealedOpen(SealedOpenParams params) {
+    return _query(
+      CoreMethod.sealedOpen,
+      (data) => SealedOpenResult.fromJson(_json(data)),
+      arguments: params.toJson(),
     );
   }
 
@@ -454,6 +491,31 @@ abstract class CoreHandlerInterface {
 }
 
 T _cast<T>(Object data) => data as T;
+
+String _base64UrlNoPad(List<int> bytes) =>
+    base64Url.encode(bytes).replaceAll('=', '');
+
+/// A method log must never carry a cache key, a sealed envelope or a profile's
+/// whole overlay, so those arguments are replaced with a summary.
+String _loggableArguments(CoreMethod method, Object? arguments) {
+  switch (method) {
+    case CoreMethod.sealedSetCacheKey:
+    case CoreMethod.sealedBegin:
+    case CoreMethod.sealedOpen:
+      return '<sealed>';
+    case CoreMethod.configSetup:
+      if (arguments is Map) {
+        return 'selected=${(arguments['selected-map'] as Map?)?.length ?? 0} '
+            'base=${arguments.containsKey('base')} '
+            'sealed=${arguments.containsKey('sealed-source')}';
+      }
+      return '$arguments';
+    case CoreMethod.profileBuild:
+      return '<profile>';
+    default:
+      return '$arguments';
+  }
+}
 
 Map<String, dynamic> _json(Object? data) =>
     Map<String, dynamic>.from(data as Map);

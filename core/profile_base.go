@@ -23,7 +23,7 @@ var profileBaseSections = []string{"proxies", "proxy-groups", "sub-rules"}
 
 func handleGetProfileBase(params PathParams) (*ProfileBase, error) {
 	defer scheduleLoadMemoryRelease()
-	buf, err := os.ReadFile(params.Path)
+	buf, sealed, err := readProfileSource(params.Path)
 	if err != nil {
 		return nil, err
 	}
@@ -45,13 +45,17 @@ func handleGetProfileBase(params PathParams) (*ProfileBase, error) {
 		}
 	}
 	raw.Proxy, raw.ProxyGroup, raw.Rule, raw.SubRules = nil, nil, nil, nil
+	if sealed {
+		// A provider URL usually carries a token of its own.
+		raw.ProxyProvider = nil
+	}
 	base.Config = raw
 	return base, nil
 }
 
 func handleGetProfileOutbounds(params PathParams) (*ProfileOutbounds, error) {
 	defer scheduleLoadMemoryRelease()
-	buf, err := os.ReadFile(params.Path)
+	buf, _, err := readProfileSource(params.Path)
 	if err != nil {
 		return nil, err
 	}
@@ -76,6 +80,10 @@ func outboundsOf(mappings []map[string]any) []ProfileOutbound {
 // and never decodes it.
 func handleBuildProfile(base *SetupBase) (string, error) {
 	defer scheduleLoadMemoryRelease()
+	// A protected profile's plaintext must not reach a spill file or the host.
+	if isSealedProfilePath(base.Path) {
+		return "", &MethodError{Code: "sealed_profile_export_denied", Message: "a protected profile cannot be exported"}
+	}
 	document, err := mergeProfileBase(base)
 	if err != nil {
 		return "", err
@@ -111,6 +119,11 @@ func loadConfigWithBase(base *SetupBase, configPath string) (*config.Config, err
 	if err != nil {
 		return nil, err
 	}
+	// A protected base is loaded from its .tjs file on every apply; writing the
+	// merged plaintext to config.yaml would defeat that.
+	if isSealedProfilePath(base.Path) {
+		return withPlatformLimits(cfg), nil
+	}
 	if _, statErr := os.Stat(configPath); statErr == nil {
 		original, readErr := os.ReadFile(configPath)
 		if readErr != nil {
@@ -132,7 +145,7 @@ func loadConfigWithBase(base *SetupBase, configPath string) (*config.Config, err
 }
 
 func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
-	buf, err := os.ReadFile(base.Path)
+	buf, _, err := readProfileSource(base.Path)
 	if err != nil {
 		return nil, err
 	}

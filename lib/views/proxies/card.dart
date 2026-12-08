@@ -45,8 +45,13 @@ void selectGroupProxy(
 
 /// Built-ins and groups have no definition, and a custom profile's own proxies
 /// are the local proxies already.
-bool _isAddableToLocal(Proxy proxy, {required bool isCustomProfile}) {
-  return (proxy.providerName != null || !isCustomProfile) &&
+bool _isAddableToLocal(
+  Proxy proxy, {
+  required bool isCustomProfile,
+  required bool isSealedProfile,
+}) {
+  return !isSealedProfile &&
+      (proxy.providerName != null || !isCustomProfile) &&
       !reservedCustomProxyNames.contains(proxy.name) &&
       GroupTypeExtension.getGroupType(proxy.type) == null;
 }
@@ -589,7 +594,11 @@ class ProxyCard extends ConsumerWidget {
             ref,
             inUse: inUse,
             pinned: pinned,
-            addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
+            addable: _isAddableToLocal(
+              proxy,
+              isCustomProfile: isCustomProfile,
+              isSealedProfile: profile?.sealed ?? false,
+            ),
             businessStyle: businessStyle,
           ),
           child: Semantics(selected: inUse, child: selectedCard),

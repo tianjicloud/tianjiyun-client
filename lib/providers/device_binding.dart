@@ -3,9 +3,12 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/sealed_cache_key.dart';
+import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +23,19 @@ final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   }
   return SoftwareDeviceKeyProvider(store: FileSoftwareKeyStore());
 });
+
+final sealedCacheKeyProvider = Provider<SealedCacheKeyProvider>(
+  (ref) => createSealedCacheKeyProvider(),
+);
+
+final sealedProfileServiceProvider = Provider<SealedProfileService>(
+  (ref) => SealedProfileService(
+    core: CoreSealedAdapter(ref.read(coreHandlerProvider)),
+    transport: const HttpDeviceBindingTransport(),
+    keyProvider: ref.read(deviceKeyProvider),
+    cacheKeyProvider: ref.read(sealedCacheKeyProvider),
+  ),
+);
 
 final boundDeviceIdProvider = FutureProvider<String?>(
   (ref) => preferences.getBoundDeviceId(),

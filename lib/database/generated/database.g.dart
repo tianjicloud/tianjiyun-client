@@ -171,6 +171,19 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sealedMeta = const VerificationMeta('sealed');
+  @override
+  late final GeneratedColumn<bool> sealed = GeneratedColumn<bool>(
+    'sealed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sealed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<ProfileOverrides?, String>
   overrides = GeneratedColumn<String>(
@@ -198,6 +211,7 @@ class $ProfilesTable extends Profiles
     selectedMap,
     unfoldSet,
     order,
+    sealed,
     overrides,
   ];
   @override
@@ -298,6 +312,12 @@ class $ProfilesTable extends Profiles
         order.isAcceptableOrUnknown(data['order']!, _orderMeta),
       );
     }
+    if (data.containsKey('sealed')) {
+      context.handle(
+        _sealedMeta,
+        sealed.isAcceptableOrUnknown(data['sealed']!, _sealedMeta),
+      );
+    }
     return context;
   }
 
@@ -381,6 +401,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.int,
         data['${effectivePrefix}order'],
       ),
+      sealed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sealed'],
+      )!,
       overrides: $ProfilesTable.$converteroverrides.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -426,6 +450,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
   final Map<String, String> selectedMap;
   final Set<String> unfoldSet;
   final int? order;
+  final bool sealed;
   final ProfileOverrides? overrides;
   const RawProfile({
     required this.id,
@@ -444,6 +469,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     required this.selectedMap,
     required this.unfoldSet,
     this.order,
+    required this.sealed,
     this.overrides,
   });
   @override
@@ -497,6 +523,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     if (!nullToAbsent || order != null) {
       map['order'] = Variable<int>(order);
     }
+    map['sealed'] = Variable<bool>(sealed);
     if (!nullToAbsent || overrides != null) {
       map['overrides'] = Variable<String>(
         $ProfilesTable.$converteroverrides.toSql(overrides),
@@ -537,6 +564,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       order: order == null && nullToAbsent
           ? const Value.absent()
           : Value(order),
+      sealed: Value(sealed),
       overrides: overrides == null && nullToAbsent
           ? const Value.absent()
           : Value(overrides),
@@ -575,6 +603,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       ),
       unfoldSet: serializer.fromJson<Set<String>>(json['unfoldSet']),
       order: serializer.fromJson<int?>(json['order']),
+      sealed: serializer.fromJson<bool>(json['sealed']),
       overrides: serializer.fromJson<ProfileOverrides?>(json['overrides']),
     );
   }
@@ -606,6 +635,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       'selectedMap': serializer.toJson<Map<String, String>>(selectedMap),
       'unfoldSet': serializer.toJson<Set<String>>(unfoldSet),
       'order': serializer.toJson<int?>(order),
+      'sealed': serializer.toJson<bool>(sealed),
       'overrides': serializer.toJson<ProfileOverrides?>(overrides),
     };
   }
@@ -627,6 +657,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     Map<String, String>? selectedMap,
     Set<String>? unfoldSet,
     Value<int?> order = const Value.absent(),
+    bool? sealed,
     Value<ProfileOverrides?> overrides = const Value.absent(),
   }) => RawProfile(
     id: id ?? this.id,
@@ -652,6 +683,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     selectedMap: selectedMap ?? this.selectedMap,
     unfoldSet: unfoldSet ?? this.unfoldSet,
     order: order.present ? order.value : this.order,
+    sealed: sealed ?? this.sealed,
     overrides: overrides.present ? overrides.value : this.overrides,
   );
   RawProfile copyWithCompanion(ProfilesCompanion data) {
@@ -690,6 +722,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           : this.selectedMap,
       unfoldSet: data.unfoldSet.present ? data.unfoldSet.value : this.unfoldSet,
       order: data.order.present ? data.order.value : this.order,
+      sealed: data.sealed.present ? data.sealed.value : this.sealed,
       overrides: data.overrides.present ? data.overrides.value : this.overrides,
     );
   }
@@ -713,6 +746,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
           ..write('order: $order, ')
+          ..write('sealed: $sealed, ')
           ..write('overrides: $overrides')
           ..write(')'))
         .toString();
@@ -736,6 +770,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     selectedMap,
     unfoldSet,
     order,
+    sealed,
     overrides,
   );
   @override
@@ -758,6 +793,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           other.selectedMap == this.selectedMap &&
           other.unfoldSet == this.unfoldSet &&
           other.order == this.order &&
+          other.sealed == this.sealed &&
           other.overrides == this.overrides);
 }
 
@@ -778,6 +814,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
   final Value<Map<String, String>> selectedMap;
   final Value<Set<String>> unfoldSet;
   final Value<int?> order;
+  final Value<bool> sealed;
   final Value<ProfileOverrides?> overrides;
   const ProfilesCompanion({
     this.id = const Value.absent(),
@@ -796,6 +833,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     this.selectedMap = const Value.absent(),
     this.unfoldSet = const Value.absent(),
     this.order = const Value.absent(),
+    this.sealed = const Value.absent(),
     this.overrides = const Value.absent(),
   });
   ProfilesCompanion.insert({
@@ -815,6 +853,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     required Map<String, String> selectedMap,
     required Set<String> unfoldSet,
     this.order = const Value.absent(),
+    this.sealed = const Value.absent(),
     this.overrides = const Value.absent(),
   }) : type = Value(type),
        label = Value(label),
@@ -841,6 +880,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Expression<String>? selectedMap,
     Expression<String>? unfoldSet,
     Expression<int>? order,
+    Expression<bool>? sealed,
     Expression<String>? overrides,
   }) {
     return RawValuesInsertable({
@@ -861,6 +901,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       if (selectedMap != null) 'selected_map': selectedMap,
       if (unfoldSet != null) 'unfold_set': unfoldSet,
       if (order != null) 'order': order,
+      if (sealed != null) 'sealed': sealed,
       if (overrides != null) 'overrides': overrides,
     });
   }
@@ -882,6 +923,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Value<Map<String, String>>? selectedMap,
     Value<Set<String>>? unfoldSet,
     Value<int?>? order,
+    Value<bool>? sealed,
     Value<ProfileOverrides?>? overrides,
   }) {
     return ProfilesCompanion(
@@ -902,6 +944,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
       selectedMap: selectedMap ?? this.selectedMap,
       unfoldSet: unfoldSet ?? this.unfoldSet,
       order: order ?? this.order,
+      sealed: sealed ?? this.sealed,
       overrides: overrides ?? this.overrides,
     );
   }
@@ -969,6 +1012,9 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     if (order.present) {
       map['order'] = Variable<int>(order.value);
     }
+    if (sealed.present) {
+      map['sealed'] = Variable<bool>(sealed.value);
+    }
     if (overrides.present) {
       map['overrides'] = Variable<String>(
         $ProfilesTable.$converteroverrides.toSql(overrides.value),
@@ -996,6 +1042,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
           ..write('order: $order, ')
+          ..write('sealed: $sealed, ')
           ..write('overrides: $overrides')
           ..write(')'))
         .toString();
@@ -5376,6 +5423,7 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       required Map<String, String> selectedMap,
       required Set<String> unfoldSet,
       Value<int?> order,
+      Value<bool> sealed,
       Value<ProfileOverrides?> overrides,
     });
 typedef $$ProfilesTableUpdateCompanionBuilder =
@@ -5396,6 +5444,7 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<Map<String, String>> selectedMap,
       Value<Set<String>> unfoldSet,
       Value<int?> order,
+      Value<bool> sealed,
       Value<ProfileOverrides?> overrides,
     });
 
@@ -5572,6 +5621,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<int> get order => $composableBuilder(
     column: $table.order,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get sealed => $composableBuilder(
+    column: $table.sealed,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5771,6 +5825,11 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get sealed => $composableBuilder(
+    column: $table.sealed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get overrides => $composableBuilder(
     column: $table.overrides,
     builder: (column) => ColumnOrderings(column),
@@ -5854,6 +5913,9 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get order =>
       $composableBuilder(column: $table.order, builder: (column) => column);
+
+  GeneratedColumn<bool> get sealed =>
+      $composableBuilder(column: $table.sealed, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<ProfileOverrides?, String> get overrides =>
       $composableBuilder(column: $table.overrides, builder: (column) => column);
@@ -6009,6 +6071,7 @@ class $$ProfilesTableTableManager
                 Value<Map<String, String>> selectedMap = const Value.absent(),
                 Value<Set<String>> unfoldSet = const Value.absent(),
                 Value<int?> order = const Value.absent(),
+                Value<bool> sealed = const Value.absent(),
                 Value<ProfileOverrides?> overrides = const Value.absent(),
               }) => ProfilesCompanion(
                 id: id,
@@ -6027,6 +6090,7 @@ class $$ProfilesTableTableManager
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
+                sealed: sealed,
                 overrides: overrides,
               ),
           createCompanionCallback:
@@ -6048,6 +6112,7 @@ class $$ProfilesTableTableManager
                 required Map<String, String> selectedMap,
                 required Set<String> unfoldSet,
                 Value<int?> order = const Value.absent(),
+                Value<bool> sealed = const Value.absent(),
                 Value<ProfileOverrides?> overrides = const Value.absent(),
               }) => ProfilesCompanion.insert(
                 id: id,
@@ -6066,6 +6131,7 @@ class $$ProfilesTableTableManager
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
+                sealed: sealed,
                 overrides: overrides,
               ),
           withReferenceMapper: (p0) => p0

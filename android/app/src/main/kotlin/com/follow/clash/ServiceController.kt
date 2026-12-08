@@ -10,6 +10,7 @@ import android.os.Looper
 import com.follow.clash.common.GlobalState
 import com.follow.clash.common.intent
 import com.follow.clash.core.Core
+import com.follow.clash.plugins.SealedCacheKeyStore
 import com.follow.clash.service.ManagedService
 import com.follow.clash.service.NetworkObserver
 import com.follow.clash.service.ProxyService
@@ -59,10 +60,33 @@ object ServiceController {
         setupParams: String,
     ): Result<String> = runCatching {
         NetworkObserver.start()
+        installSealedCacheKey(setupParams)
         suspendCancellableCoroutine { continuation ->
             Core.quickSetup(initParams, setupParams) { result ->
                 continuation.resume(result.orEmpty())
             }
+        }
+    }
+
+    /// The Core needs the cache key before it can open a `.tjs` profile. The
+    /// Android keystore keeps it across cold starts, so this covers a service
+    /// the system starts without Flutter.
+    private suspend fun installSealedCacheKey(setupParams: String) {
+        if (!setupParams.contains(".tjs")) return
+        val key = SealedCacheKeyStore.obtain(
+            GlobalState.application,
+            "tianji_profile_cache_wrap",
+        )
+        val encoded = android.util.Base64.encodeToString(
+            key,
+            android.util.Base64.URL_SAFE or
+                android.util.Base64.NO_WRAP or
+                android.util.Base64.NO_PADDING,
+        )
+        val call =
+            """{"method":"sealed.setCacheKey","arguments":{"key":"$encoded"}}"""
+        suspendCancellableCoroutine { continuation ->
+            Core.invokeMethod(call) { continuation.resume(Unit) }
         }
     }
 

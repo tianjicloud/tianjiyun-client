@@ -1,0 +1,23 @@
+{
+  "note": "固定测试向量：请求签名、HPKE Base、gzip、Ed25519 来源签名。由确定性随机源生成，可用代码逐字节复现。",
+  "host": "sub.example.com",
+  "device_id": "dv_testsealedvector0001",
+  "ts": 1800000000,
+  "nonce_b64": "N-nm-scDkwSNmv_ZCuuz-Q",
+  "device_private_key_der_b64": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgZH2_59DWYL_ZX35wp0Lq6nmqviYnN2bTPr3uRJqvBTahRANCAAQbb1La-jBdQ8pnYMqks1EUKJUkodlwVGAbRfbkwRMUvF-AOio7hIW77UjmiB9-5twz8bqPLu1pvoUKYH9PBOI6",
+  "device_spki_b64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEG29S2vowXUPKZ2DKpLNRFCiVJKHZcFRgG0X25METFLxfgDoqO4SFu-1I5ogffubcM_G6jy7tab6FCmB_TwTiOg",
+  "client_x25519_private_b64": "_WDIcfMLg7BgN4Lh5kg0enVxW0KswCygShceYvTODeI",
+  "client_x25519_public_b64": "6gO4VWi0pfCRWTBSzUmakwullW8g-BMxZOAD3YadShs",
+  "seal_ed25519_seed_b64": "oacLs6tvCLkc6PitJGQEG98n5qSLxVIyc9X_15U_1Mg",
+  "seal_ed25519_public_b64": "iP9f9YJgMEDDYVGidnHJNGBsVotaexkXqt3ppEICfM8",
+  "seal_key_id": 7,
+  "sign_input_hex": "544a2d5355422d310a4745540a7375622e6578616d706c652e636f6d0a2f732f7469616e6a692d636c69656e742f70726f66696c650a64765f746573747365616c6564766563746f72303030310a313830303030303030300a4e2d6e6d2d7363446b77534e6d765f5a4375757a2d510a36674f345657693070664352575442537a556d616b77756c6c5738672d424d785a4f414433596164536873",
+  "aad_hex": "373d302a8b90108f9d3834011a3c76a567207fca735814a25f7f120910febdf2",
+  "request_sig_b64": "MEUCIQDkO5yl0NvIhthbaxjszeMXUluMlghhLrCwcVJkn0CRqgIgEyHhRUkOxoh-RpEGVAZjWLi-jRRGIGrVOdPjqKYSofY",
+  "plaintext_json": "{\"schema\":1,\"entitlement\":\"assured\",\"profile_yaml\":\"proxies:\\n  - { name: 测试节点, type: ss, server: 127.0.0.1, port: 443, cipher: aes-128-gcm, password: test }\\n\",\"subscription_userinfo\":\"upload=1024; download=2048; total=1073741824; expire=1800003600\",\"refresh_after_seconds\":3600,\"issued_at\":1800000000}",
+  "gzip_b64": "H4sIAAAAAAAA_wTAsW7CMBAA0F853WzQOYkgMsqfIEVucimWEtu6cwoIsTC2c7-jU4f-UMtn9N1QhxMvHp01yLGEMvPCsaBDr7oKj2gwS5rCzP3VLzM6zJIugdUdI8AGbhD9wg5-vz-eX5_P98ff48dAuWZ2oGpAWd5YHNhqv6Utba2BnKQ4aJrawBDyicWBZ93Yqt28DouB7FXPSUYHhbXA_RjRoK4vOkjIJaTYr8oS4pTQ4Zrn5MfOUtUcYEznOCc_dhU17QFKKn7uLO3rfWPbqjkAX3IQ7mxLRFTviNCg8CSsp95PhaVXHlIcFV29IzIYVFcee1_Q2ZaIiIjo_j8AlEqofDcBAAA",
+  "enc_b64": "b0CLc-RBVd63nGdzyDGpIgvHY59wbXwAZ3BgziYZ_WQ",
+  "ciphertext_b64": "Q_z9f9VIK7jsipXwoFnUtIKGOgL-XuSc0nTplLlvI70ZbUZLhFvE9w-bnY3YNOqo1xkgP5mrtC84rtkzv25f6NNvcNPGHJcPORQsG-5brcA4_PDPw4rQS0Z1cOmyZ2bqIWnohXAIj3mkrJBwF0jeZQqpVeqEG0eBpzu5zkHh89vHDYZAQnivO9fur_v5lw_oMr5KV6bdXF5mAn9WvYiBwt0PzVc5jHlyYXtFyosQd3mcwJvP9NOqMckFSgL4UP1NVzt_GnAG6MTdkKzapBZfEZykwAi9zbQbvlxDRZnzwsZk1vZFN7VtVhcs6veAOwREv1MCg89MLWVOPjnbF8hNXFNUrbzxP2wZ53Gg8uAJEeywfim757cS8QyZ",
+  "ed25519_sig_b64": "xhhn8rntb_WyRK0QEoKp4C7no30NWHiZku2-ecl6Cz3_idQsX04z9sd-8KoPylYDr3wkLfUr5m83I9I0leH5Aw",
+  "response_b64": "VEpTMQEHb0CLc-RBVd63nGdzyDGpIgvHY59wbXwAZ3BgziYZ_WRD_P1_1UgruOyKlfCgWdS0goY6Av5e5JzSdOmUuW8jvRltRkuEW8T3D5udjdg06qjXGSA_mau0Lziu2TO_bl_o029w08Yclw85FCwb7lutwDj88M_DitBLRnVw6bJnZuohaeiFcAiPeaSskHAXSN5lCqlV6oQbR4GnO7nOQeHz28cNhkBCeK871-6v-_mXD-gyvkpXpt1cXmYCf1a9iIHC3Q_NVzmMeXJhe0XKixB3eZzAm8_006oxyQVKAvhQ_U1XO38acAboxN2QrNqkFl8RnKTACL3NtBu-XENFmfPCxmTW9kU3tW1WFyzq94A7BES_UwKDz0wtZU4-OdsXyE1cU1StvPE_bBnncaDy4AkR7LB-KbvntxLxDJnGGGfyue1v9bJErRASgqngLuejfQ1YeJmS7b55yXoLPf-J1CxfTjP2x37wqg_KVgOvfCQt9Svmbzcj0jSV4fkD"
+}

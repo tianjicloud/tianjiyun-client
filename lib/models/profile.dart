@@ -87,6 +87,7 @@ abstract class Profile with _$Profile {
     int? scriptId,
     String? matchTarget,
     int? order,
+    @Default(false) bool sealed,
     @Default(ProfileOverrides())
     @JsonKey(fromJson: ProfileOverrides.safeFromJson)
     ProfileOverrides overrides,
@@ -159,6 +160,10 @@ extension ProfileExtension on Profile {
 
   String get fileName => '$id.yaml';
 
+  String get sealedFileName => '$id.tjs';
+
+  bool get allowsSourceAccess => !this.sealed;
+
   String get exportFileName {
     final label = realLabel;
     final lower = label.toLowerCase();
@@ -173,7 +178,7 @@ extension ProfileExtension on Profile {
   Future<Profile?> checkAndUpdateAndCopy({
     required ValidateConfig validate,
   }) async {
-    if (type != ProfileType.url) {
+    if (type != ProfileType.url || this.sealed) {
       return null;
     }
     final mFile = await _getFile(false);
@@ -184,6 +189,9 @@ extension ProfileExtension on Profile {
   }
 
   Future<File> _getFile([bool autoCreate = true]) async {
+    if (this.sealed) {
+      throw StateError('a protected profile has no writable YAML');
+    }
     final path = await appPath.getProfilePath(id.toString());
     final file = File(path);
     final isExists = await file.exists();

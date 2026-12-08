@@ -178,7 +178,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
         IconButtonData(
           glyph: AppGlyphs.eye,
           tooltip: appLocalizations.runtimeConfig,
-          onPressed: () => _handlePreview(profile),
+          onPressed: profile.sealed ? null : () => _handlePreview(profile),
         ),
       ],
       body: CustomScrollView(
