@@ -18,6 +18,7 @@ import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/core/app_proxy.dart';
+import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/core/backup/cloud_backup.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/health/health_events.dart';

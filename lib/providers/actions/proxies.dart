@@ -577,7 +577,18 @@ class ProxiesAction extends _$ProxiesAction {
     }
   }
 
-  bool _rejectResidentialGroupChange(String groupName) => false;
+  bool _rejectResidentialGroupChange(String groupName) {
+    if (isResidentialPolicyActive(ref.read(currentProfileProvider)) &&
+        (groupName == tianjiResidentialRootName ||
+            groupName == tianjiResidentialLockedGroupName)) {
+      dialogs.showBanner(
+        currentAppLocalizations.residentialExitLocked,
+        level: BannerLevel.warning,
+      );
+      return true;
+    }
+    return false;
+  }
 
   Future<void> updateProvider(
     ExternalProvider provider, {
