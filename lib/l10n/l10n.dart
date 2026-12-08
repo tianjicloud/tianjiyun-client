@@ -16524,16 +16524,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Coming soon`
-  String get customRoutingComingSoon {
-    return Intl.message(
-      'Coming soon',
-      name: 'customRoutingComingSoon',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `For example, route ChatGPT through the US and Telegram through Japan; other traffic stays unchanged.`
   String get customRoutingEmptyDescription {
     return Intl.message(
@@ -16704,6 +16694,191 @@ class AppLocalizations {
     return Intl.message(
       'Enable',
       name: 'customRoutingTunEnable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bind this device to manage website rules.`
+  String get siteRulesNotBound {
+    return Intl.message(
+      'Bind this device to manage website rules.',
+      name: 'siteRulesNotBound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Website rules are not available on this plan.`
+  String get siteRulesNotEligible {
+    return Intl.message(
+      'Website rules are not available on this plan.',
+      name: 'siteRulesNotEligible',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not load website rules. Check your connection and retry.`
+  String get siteRulesOffline {
+    return Intl.message(
+      'Could not load website rules. Check your connection and retry.',
+      name: 'siteRulesOffline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Retry`
+  String get siteRulesRefresh {
+    return Intl.message('Retry', name: 'siteRulesRefresh', desc: '', args: []);
+  }
+
+  /// `Add a domain`
+  String get siteRulesAddDomain {
+    return Intl.message(
+      'Add a domain',
+      name: 'siteRulesAddDomain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domain`
+  String get siteRulesDomainLabel {
+    return Intl.message(
+      'Domain',
+      name: 'siteRulesDomainLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This domain is protected and cannot be routed.`
+  String get siteRulesProtected {
+    return Intl.message(
+      'This domain is protected and cannot be routed.',
+      name: 'siteRulesProtected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete rule`
+  String get siteRulesDelete {
+    return Intl.message(
+      'Delete rule',
+      name: 'siteRulesDelete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rule enabled`
+  String get siteRulesEnabled {
+    return Intl.message(
+      'Rule enabled',
+      name: 'siteRulesEnabled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saving website rules…`
+  String get siteRulesSaving {
+    return Intl.message(
+      'Saving website rules…',
+      name: 'siteRulesSaving',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules saved. Updating subscription…`
+  String get siteRulesSaved {
+    return Intl.message(
+      'Rules saved. Updating subscription…',
+      name: 'siteRulesSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No available exits were returned.`
+  String get siteRulesNoTargets {
+    return Intl.message(
+      'No available exits were returned.',
+      name: 'siteRulesNoTargets',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Website or service`
+  String get siteRulesObject {
+    return Intl.message(
+      'Website or service',
+      name: 'siteRulesObject',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A rule for this website already exists.`
+  String get siteRulesDuplicate {
+    return Intl.message(
+      'A rule for this website already exists.',
+      name: 'siteRulesDuplicate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules saved, but the subscription could not be updated. Retry now or update it later.`
+  String get siteRulesSubscriptionUpdateFailed {
+    return Intl.message(
+      'Rules saved, but the subscription could not be updated. Retry now or update it later.',
+      name: 'siteRulesSubscriptionUpdateFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules changed elsewhere and have been refreshed.`
+  String get siteRulesConflict {
+    return Intl.message(
+      'Rules changed elsewhere and have been refreshed.',
+      name: 'siteRulesConflict',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a valid domain name.`
+  String get siteRulesInvalidDomain {
+    return Intl.message(
+      'Enter a valid domain name.',
+      name: 'siteRulesInvalidDomain',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not save website rules`
+  String get siteRulesSaveFailed {
+    return Intl.message(
+      'Could not save website rules',
+      name: 'siteRulesSaveFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The request failed.`
+  String get siteRulesRequestFailed {
+    return Intl.message(
+      'The request failed.',
+      name: 'siteRulesRequestFailed',
       desc: '',
       args: [],
     );

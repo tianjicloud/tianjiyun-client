@@ -57,6 +57,9 @@ class _RecordingKeyProvider implements DeviceKeyProvider {
   final List<String> calls;
 
   @override
+  Future<bool> hasKey() async => true;
+
+  @override
   Future<void> deleteKey() async {
     calls.add('deleteKey');
   }

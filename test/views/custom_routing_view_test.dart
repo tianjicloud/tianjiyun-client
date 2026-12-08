@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/residential.dart';
+import 'package:fl_clash/core/custom_routing/site_rules.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
@@ -10,11 +15,180 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart' show ViewScope;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
 
 void main() {
   setUpAll(() => globalState.appEnv = 'dev');
+
+  testWidgets('loaded website rules show their object and exit', (
+    tester,
+  ) async {
+    const rule = SiteRoutingRule(
+      id: 'site-1',
+      enabled: true,
+      note: '',
+      match: SiteRuleMatch(type: 'preset', value: 'openai'),
+      target: SiteRuleTarget(type: 'node', value: 'node-id'),
+    );
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 4,
+      rules: [rule],
+      presets: {'openai': 'ChatGPT / OpenAI'},
+      protected: [],
+      groups: [],
+      nodes: [SiteRoutingNode(id: 'node-id', name: '日本线路')],
+    );
+    await tester.pumpWidget(
+      const TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: _withViewScopes,
+        child: SiteRulesSection(
+          state: AsyncData(SiteRulesData(data)),
+          onRefresh: _refreshNothing,
+          onSubscriptionRefresh: _refreshNothing,
+          onAdd: null,
+          onRuleTap: null,
+          onRuleEnabled: null,
+          onDelete: null,
+        ),
+      ),
+    );
+    expect(find.text('ChatGPT / OpenAI'), findsOneWidget);
+    expect(find.text('日本线路'), findsOneWidget);
+  });
+
+  testWidgets('not bound website rules show device binding guidance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: _withViewScopes,
+        child: SiteRulesSection(
+          state: AsyncData(
+            SiteRulesUnavailable(SiteRulesUnavailableReason.notBound),
+          ),
+          onRefresh: _refreshNothing,
+          onSubscriptionRefresh: _refreshNothing,
+          onAdd: null,
+          onRuleTap: null,
+          onRuleEnabled: null,
+          onDelete: null,
+        ),
+      ),
+    );
+    expect(
+      find.text(currentAppLocalizations.siteRulesNotBound),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('adding a website rule sends the full versioned PUT', (
+    tester,
+  ) async {
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: false,
+      version: 12,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+    );
+    final transport = _SiteRulesTransport();
+    final client = SiteRulesClient(
+      bindingClient: DeviceBindingClient(transport: transport),
+      keyProvider: _SiteRulesKey(),
+      deviceIdProvider: () async => 'device-id',
+      hostCandidates: const ['api.example'],
+    );
+    const addedRule = SiteRoutingRule(
+      id: 'new-rule',
+      enabled: true,
+      note: '',
+      match: SiteRuleMatch(type: 'suffix', value: 'example.com'),
+      target: SiteRuleTarget(type: 'group', value: 'ai-group'),
+    );
+    _putClient = client;
+    _putData = data;
+    _putRule = addedRule;
+    await tester.pumpWidget(
+      const TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: _withViewScopes,
+        child: SiteRulesSection(
+          state: AsyncData(SiteRulesData(data)),
+          onRefresh: _refreshNothing,
+          onSubscriptionRefresh: _refreshNothing,
+          onAdd: _addRuleForTest,
+          onRuleTap: null,
+          onRuleEnabled: null,
+          onDelete: null,
+        ),
+      ),
+    );
+    await tester.tap(find.text(currentAppLocalizations.customRoutingAdd));
+    await tester.pumpAndSettle();
+    final request = json.decode(utf8.decode(transport.lastBody!));
+    expect(request['base_version'], 12);
+    expect(request['enabled'], true);
+    expect(request['rules'], [addedRule.toJson()]);
+    expect(transport.lastMethod, 'PUT');
+  });
+
+  testWidgets('409 reloads the rules shown in the widget', (tester) async {
+    SharedPreferences.setMockInitialValues({'boundDeviceId': 'device-id'});
+    await preferences.rebind();
+    final client = _ConflictingSiteRulesClient();
+    const addedRule = SiteRoutingRule(
+      id: 'local-new',
+      enabled: true,
+      note: '',
+      match: SiteRuleMatch(type: 'suffix', value: 'local.example'),
+      target: SiteRuleTarget(type: 'direct'),
+    );
+    await tester.pumpWidget(
+      TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: _withViewScopes,
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(client),
+          deviceKeyProvider.overrideWithValue(_SiteRulesKey()),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) => SiteRulesSection(
+            state: ref.watch(siteRulesProvider),
+            onRefresh: () => ref.read(siteRulesProvider.notifier).refresh(),
+            onSubscriptionRefresh: _refreshNothing,
+            onAdd: () async {
+              try {
+                await ref.read(siteRulesProvider.notifier).save([addedRule]);
+              } on SiteRulesException {
+                return;
+              }
+            },
+            onRuleTap: null,
+            onRuleEnabled: null,
+            onDelete: null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(currentAppLocalizations.customRoutingAdd));
+    await tester.pumpAndSettle();
+
+    expect(client.putCount, 1);
+    expect(client.getCount, 2);
+    expect(find.text('remote.example'), findsOneWidget);
+    expect(find.text('local.example'), findsNothing);
+  });
 
   testWidgets('line entry subtitle reflects configured rules', (tester) async {
     await tester.pumpWidget(
@@ -240,5 +414,113 @@ void main() {
       }
       debugDefaultTargetPlatformOverride = null;
     });
+  }
+}
+
+Future<void> _refreshNothing() async {}
+
+SiteRulesClient? _putClient;
+SiteRulesLoaded? _putData;
+SiteRoutingRule? _putRule;
+
+Future<void> _addRuleForTest() async {
+  await _putClient!.put(_putData!, [_putRule!]);
+}
+
+Widget _withViewScopes(Widget child) =>
+    ViewScope(size: const Size(390, 800), isMobile: true, child: child);
+
+class _SiteRulesKey implements DeviceKeyProvider {
+  @override
+  Future<bool> hasKey() async => true;
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteKey() async {}
+
+  @override
+  Future<Uint8List> signMessageSha256(Uint8List message) async =>
+      Uint8List.fromList([1]);
+}
+
+class _ConflictingSiteRulesClient extends SiteRulesClient {
+  _ConflictingSiteRulesClient()
+    : super(
+        bindingClient: DeviceBindingClient(),
+        keyProvider: _SiteRulesKey(),
+        deviceIdProvider: () async => 'device-id',
+      );
+
+  var getCount = 0;
+  var putCount = 0;
+
+  @override
+  Future<SiteRulesLoaded> get(String deviceId) async {
+    getCount++;
+    return getCount == 1 ? _emptyRules() : _refreshedRules();
+  }
+
+  @override
+  Future<SiteRulesLoaded> put(
+    SiteRulesLoaded current,
+    List<SiteRoutingRule> rules,
+  ) async {
+    putCount++;
+    throw const SiteRulesException(409, 'conflict');
+  }
+}
+
+SiteRulesLoaded _emptyRules() => const SiteRulesLoaded(
+  eligible: true,
+  enabled: true,
+  version: 1,
+  rules: [],
+  presets: {},
+  protected: [],
+  groups: [],
+  nodes: [],
+);
+
+SiteRulesLoaded _refreshedRules() => const SiteRulesLoaded(
+  eligible: true,
+  enabled: true,
+  version: 2,
+  rules: [
+    SiteRoutingRule(
+      id: 'remote',
+      enabled: true,
+      note: '',
+      match: SiteRuleMatch(type: 'suffix', value: 'remote.example'),
+      target: SiteRuleTarget(type: 'direct'),
+    ),
+  ],
+  presets: {},
+  protected: [],
+  groups: [],
+  nodes: [],
+);
+
+class _SiteRulesTransport implements DeviceBindingTransport {
+  String? lastMethod;
+  List<int>? lastBody;
+
+  @override
+  Future<DeviceHttpResponse> send({
+    required String method,
+    required Uri endpoint,
+    required Map<String, String> headers,
+    List<int>? body,
+    required Duration timeout,
+  }) async {
+    lastMethod = method;
+    lastBody = body;
+    return const DeviceHttpResponse(
+      statusCode: 200,
+      body: '{"data":{"version":13,"enabled":true}}',
+    );
   }
 }

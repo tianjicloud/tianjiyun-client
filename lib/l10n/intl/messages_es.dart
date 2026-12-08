@@ -1841,9 +1841,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Por región (más rápido)",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage(
-      "Próximamente",
-    ),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "Elige una app o sitio y su ruta. El resto del tráfico sigue tu elección en la página Líneas.",
     ),
@@ -4017,6 +4014,53 @@ class MessageLookup extends MessageLookupByLibrary {
       "Introduce aquí un solo enlace; para varios, usa la edición rápida de la lista",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage(
+      "Añadir dominio",
+    ),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "Las reglas cambiaron en otro lugar. Se han actualizado.",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("Eliminar regla"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("Dominio"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "Ya existe una regla para este sitio.",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("Regla activada"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "Introduce un nombre de dominio válido.",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "El servidor no devolvió salidas disponibles.",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "Vincula este dispositivo para gestionar reglas de sitios.",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "Tu plan no admite reglas de sitios.",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("Sitio o servicio"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron cargar las reglas. Comprueba la conexión y vuelve a intentarlo.",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "Este dominio está protegido y no se puede enrutar.",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("Reintentar"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "La solicitud ha fallado.",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudieron guardar las reglas del sitio",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "Reglas guardadas. Actualizando suscripción…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage(
+      "Guardando reglas de sitios…",
+    ),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "Reglas guardadas, pero no se pudo actualizar la suscripción. Reinténtalo o actualízala manualmente más tarde.",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("Tamaño"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Omitir verificación de certificado",

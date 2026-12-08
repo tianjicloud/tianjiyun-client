@@ -1856,9 +1856,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Par région (plus rapide)",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage(
-      "Bientôt disponible",
-    ),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "Choisissez une application ou un site et son itinéraire. Le reste suit votre choix dans la page Lignes.",
     ),
@@ -4024,6 +4021,55 @@ class MessageLookup extends MessageLookupByLibrary {
       "Saisissez un seul lien ici ; pour en modifier plusieurs, utilisez la modification rapide de la liste",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage(
+      "Ajouter un domaine",
+    ),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "Les règles ont été modifiées ailleurs. Elles ont été actualisées.",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage(
+      "Supprimer la règle",
+    ),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("Domaine"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "Une règle existe déjà pour ce site.",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("Règle activée"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "Saisissez un nom de domaine valide.",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "Aucune sortie disponible reçue du serveur.",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "Associez cet appareil pour gérer les règles des sites.",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "Votre offre ne permet pas les règles des sites.",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("Site ou service"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "Impossible de charger les règles. Vérifiez votre connexion et réessayez.",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "Ce domaine est protégé et ne peut pas être routé.",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("Réessayer"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "La requête a échoué.",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Impossible d’enregistrer les règles des sites",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "Règles enregistrées. Mise à jour de l’abonnement…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage(
+      "Enregistrement des règles…",
+    ),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "Règles enregistrées, mais l’abonnement n’a pas pu être mis à jour. Réessayez ou faites-le plus tard.",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("Taille"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Ignorer la vérification du certificat",

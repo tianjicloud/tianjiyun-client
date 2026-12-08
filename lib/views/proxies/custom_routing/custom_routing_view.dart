@@ -77,6 +77,103 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
     await _openRoutePicker(context, ref, key: key, label: label);
   }
 
+  Future<void> _addSiteRule(SiteRulesLoaded data) async {
+    final selected = await showTjSheet<SiteRuleMatch>(
+      context,
+      title: context.appLocalizations.siteRulesAddDomain,
+      child: _SiteObjectPicker(data: data),
+    );
+    if (selected == null || !mounted) return;
+    await _editSiteRule(data, match: selected);
+  }
+
+  Future<void> _editSiteRule(
+    SiteRulesLoaded data, {
+    required SiteRuleMatch match,
+    SiteRoutingRule? existing,
+  }) async {
+    final label = match.type == 'preset'
+        ? data.presets[match.value] ?? match.value
+        : match.value;
+    final draft = ValueNotifier<SiteRuleTarget>(
+      existing?.target ?? const SiteRuleTarget(type: 'direct'),
+    );
+    try {
+      final saved = await showTjSheet<bool>(
+        context,
+        title: context.appLocalizations.customRoutingChooseExit(label),
+        child: CustomRoutingExitPicker.site(
+          data: data,
+          siteDraft: draft,
+          objectName: label,
+        ),
+        primary: Builder(
+          builder: (sheetContext) => TjButton.primary(
+            label: context.appLocalizations.customRoutingSave,
+            onPressed: () => Navigator.of(sheetContext).pop(true),
+          ),
+        ),
+      );
+      if (saved != true || !mounted) return;
+      final rules = List<SiteRoutingRule>.from(data.rules);
+      if (draft.value.type == 'global') {
+        rules.removeWhere((rule) => _sameMatch(rule.match, match));
+      } else if (existing == null) {
+        rules.add(
+          SiteRoutingRule(
+            id: 'r${DateTime.now().microsecondsSinceEpoch}',
+            enabled: true,
+            note: '',
+            match: match,
+            target: draft.value,
+          ),
+        );
+      } else {
+        final index = rules.indexWhere((rule) => rule.id == existing.id);
+        if (index >= 0) {
+          rules[index] = SiteRoutingRule(
+            id: existing.id,
+            enabled: existing.enabled,
+            note: existing.note,
+            match: match,
+            target: draft.value,
+          );
+        }
+      }
+      await _saveSiteRules(rules);
+    } finally {
+      draft.dispose();
+    }
+  }
+
+  Future<void> _saveSiteRules(List<SiteRoutingRule> rules) async {
+    try {
+      await ref.read(siteRulesProvider.notifier).save(rules);
+    } catch (error) {
+      if (mounted) {
+        final isConflict =
+            error is SiteRulesException && error.statusCode == 409;
+        final message = isConflict
+            ? context.appLocalizations.siteRulesConflict
+            : error.toString();
+        final retry = await dialogs.showMessage(
+          context: context,
+          title: isConflict
+              ? context.appLocalizations.siteRulesConflict
+              : context.appLocalizations.siteRulesSaveFailed,
+          message: TextSpan(text: message),
+          confirmText: isConflict
+              ? null
+              : context.appLocalizations.siteRulesRefresh,
+        );
+        if (retry == true && mounted) await _saveSiteRules(rules);
+      }
+    }
+  }
+
+  bool _sameMatch(SiteRuleMatch first, SiteRuleMatch second) =>
+      first.type == second.type && first.value == second.value;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
@@ -93,7 +190,8 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
       patchClashConfigProvider.select((value) => value.tun.enable),
     );
     final showTunWarning = desktop && routes.isNotEmpty && !tunEnabled;
-    final siteState = ref.watch(siteRulesProvider);
+    final siteAsync = ref.watch(siteRulesProvider);
+    final siteState = siteAsync.whenOrNull(data: (value) => value);
     return Column(
       children: [
         TjPageHeader(title: l10n.customRoutingTitle),
@@ -182,18 +280,45 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                               ),
                           ],
                         ),
-                      TjSection(
-                        title: l10n.customRoutingSitesAccount,
-                        children: [
-                          TjRow(
-                            title: siteState is SiteRulesUnavailable
-                                ? l10n.customRoutingComingSoon
-                                : l10n.customRoutingSitesAccount,
-                            subtitle: siteState is SiteRulesUnavailable
-                                ? l10n.customRoutingSitesDescription
-                                : null,
-                          ),
-                        ],
+                      SiteRulesSection(
+                        state: siteAsync,
+                        onRefresh: () =>
+                            ref.read(siteRulesProvider.notifier).refresh(),
+                        onSubscriptionRefresh: () => ref
+                            .read(siteRulesProvider.notifier)
+                            .refreshSubscription(),
+                        onAdd: siteState is SiteRulesData
+                            ? () => _addSiteRule(siteState.value)
+                            : null,
+                        onRuleTap: siteState is SiteRulesData
+                            ? (rule) => _editSiteRule(
+                                siteState.value,
+                                match: rule.match,
+                                existing: rule,
+                              )
+                            : null,
+                        onRuleEnabled: siteState is SiteRulesData
+                            ? (rule, enabled) => _saveSiteRules([
+                                for (final item in siteState.value.rules)
+                                  if (item.id == rule.id)
+                                    SiteRoutingRule(
+                                      id: item.id,
+                                      enabled: enabled,
+                                      note: item.note,
+                                      match: item.match,
+                                      target: item.target,
+                                    )
+                                  else
+                                    item,
+                              ])
+                            : null,
+                        onDelete: siteState is SiteRulesData
+                            ? (rule) => _saveSiteRules(
+                                siteState.value.rules
+                                    .where((item) => item.id != rule.id)
+                                    .toList(),
+                              )
+                            : null,
                       ),
                       if (routes.isNotEmpty)
                         Padding(
@@ -294,6 +419,204 @@ class _RouteCapsule extends StatelessWidget {
   Widget build(BuildContext context) => TjChip(label: label);
 }
 
+class SiteRulesSection extends StatelessWidget {
+  const SiteRulesSection({
+    super.key,
+    required this.state,
+    required this.onRefresh,
+    required this.onSubscriptionRefresh,
+    required this.onAdd,
+    required this.onRuleTap,
+    required this.onRuleEnabled,
+    required this.onDelete,
+  });
+
+  final AsyncValue<SiteRulesState> state;
+  final Future<void> Function() onRefresh;
+  final Future<void> Function() onSubscriptionRefresh;
+  final VoidCallback? onAdd;
+  final ValueChanged<SiteRoutingRule>? onRuleTap;
+  final void Function(SiteRoutingRule, bool)? onRuleEnabled;
+  final ValueChanged<SiteRoutingRule>? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final current = state.whenOrNull(data: (value) => value);
+    if (state.isLoading || current is SiteRulesData && current.saving) {
+      return TjSection(
+        title: l10n.customRoutingSitesAccount,
+        children: [
+          TjRow(title: state.isLoading ? l10n.loading : l10n.siteRulesSaving),
+        ],
+      );
+    }
+    if (state.error case final error?) {
+      return TjSection(
+        title: l10n.customRoutingSitesAccount,
+        children: [
+          TjRow.nav(
+            title: l10n.siteRulesRequestFailed,
+            subtitle: error is SiteRulesException ? error.message : null,
+            onTap: onRefresh,
+          ),
+        ],
+      );
+    }
+    if (current is SiteRulesUnavailable) {
+      final message = switch (current.reason) {
+        SiteRulesUnavailableReason.notBound => l10n.siteRulesNotBound,
+        SiteRulesUnavailableReason.notEligible => l10n.siteRulesNotEligible,
+        SiteRulesUnavailableReason.offline => l10n.siteRulesOffline,
+      };
+      return TjSection(
+        title: l10n.customRoutingSitesAccount,
+        children: [
+          TjRow(title: message, subtitle: l10n.customRoutingSitesDescription),
+          TjRow.nav(title: l10n.siteRulesRefresh, onTap: onRefresh),
+        ],
+      );
+    }
+    final loaded = current as SiteRulesData;
+    final data = loaded.value;
+    return TjSection(
+      title: l10n.customRoutingSitesAccount,
+      children: [
+        if (loaded.subscriptionUpdateFailed)
+          TjRow.nav(
+            title: l10n.siteRulesSubscriptionUpdateFailed,
+            onTap: onSubscriptionRefresh,
+          ),
+        for (final rule in data.rules)
+          Dismissible(
+            key: ValueKey(rule.id),
+            direction: DismissDirection.endToStart,
+            confirmDismiss: (_) async => true,
+            onDismissed: (_) => onDelete?.call(rule),
+            background: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: TjSpace.lg),
+                child: TjChip(
+                  label: l10n.siteRulesDelete,
+                  tone: TjChipTone.danger,
+                ),
+              ),
+            ),
+            child: TjRow(
+              title: rule.match.type == 'preset'
+                  ? data.presets[rule.match.value] ?? rule.match.value
+                  : rule.match.value,
+              subtitle: _siteTargetName(data, rule.target, l10n),
+              trailing: Switch(
+                value: rule.enabled,
+                onChanged: onRuleEnabled == null
+                    ? null
+                    : (enabled) => onRuleEnabled!(rule, enabled),
+              ),
+              onTap: onRuleTap == null ? null : () => onRuleTap!(rule),
+            ),
+          ),
+        TjRow.nav(title: l10n.customRoutingAdd, onTap: onAdd),
+        TjRow.nav(title: l10n.siteRulesRefresh, onTap: onRefresh),
+      ],
+    );
+  }
+}
+
+String _siteTargetName(
+  SiteRulesLoaded data,
+  SiteRuleTarget target,
+  AppLocalizations l10n,
+) {
+  switch (target.type) {
+    case 'direct':
+      return l10n.customRoutingDirect;
+    case 'group':
+      return data.groups
+              .where((group) => group.key == target.value)
+              .firstOrNull
+              ?.name ??
+          target.value;
+    case 'node':
+      return data.nodes
+              .where((node) => node.id == target.value)
+              .firstOrNull
+              ?.name ??
+          target.value;
+    case 'nodes':
+      return [
+        for (final id in target.values)
+          data.nodes.where((node) => node.id == id).firstOrNull?.name ?? id,
+      ].join(', ');
+    default:
+      return l10n.customRoutingFollowGlobal;
+  }
+}
+
+class _SiteObjectPicker extends StatefulWidget {
+  const _SiteObjectPicker({required this.data});
+
+  final SiteRulesLoaded data;
+
+  @override
+  State<_SiteObjectPicker> createState() => _SiteObjectPickerState();
+}
+
+class _SiteObjectPickerState extends State<_SiteObjectPicker> {
+  final _domainController = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _domainController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final entry in widget.data.presets.entries)
+          TjRow.nav(
+            title: entry.value,
+            onTap: () => Navigator.of(
+              context,
+            ).pop(SiteRuleMatch(type: 'preset', value: entry.key)),
+          ),
+        TextField(
+          controller: _domainController,
+          autocorrect: false,
+          decoration: InputDecoration(
+            hintText: l10n.siteRulesDomainLabel,
+            errorText: _error,
+          ),
+          onSubmitted: (_) => _submit(),
+        ),
+        TjButton.primary(label: l10n.siteRulesAddDomain, onPressed: _submit),
+      ],
+    );
+  }
+
+  void _submit() {
+    final domain = normalizeSiteRuleDomain(_domainController.text);
+    final protected =
+        domain != null &&
+        isProtectedSiteRuleDomain(domain, widget.data.protected);
+    if (domain == null || protected) {
+      setState(
+        () => _error = protected
+            ? context.appLocalizations.siteRulesProtected
+            : context.appLocalizations.siteRulesInvalidDomain,
+      );
+      return;
+    }
+    Navigator.of(context).pop(SiteRuleMatch(type: 'suffix', value: domain));
+  }
+}
+
 Future<void> _selectCandidate(
   AppProxyCandidate candidate,
   BuildContext context,
@@ -390,9 +713,20 @@ class CustomRoutingExitPicker extends ConsumerStatefulWidget {
     required this.draft,
     required this.objectName,
     super.key,
-  });
+  }) : siteData = null,
+       siteDraft = null;
 
-  final ValueNotifier<List<String>> draft;
+  const CustomRoutingExitPicker.site({
+    required SiteRulesLoaded data,
+    required this.siteDraft,
+    required this.objectName,
+    super.key,
+  }) : siteData = data,
+       draft = null;
+
+  final ValueNotifier<List<String>>? draft;
+  final SiteRulesLoaded? siteData;
+  final ValueNotifier<SiteRuleTarget>? siteDraft;
   final String objectName;
 
   @override
@@ -405,6 +739,9 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
+    if (widget.siteData case final data?) {
+      return _buildSiteExitOptions(context, data, widget.siteDraft!);
+    }
     final groups = ref.watch(groupsProvider);
     final delays = ref.watch(delayDataSourceProvider);
     final testUrl = ref.watch(realTestUrlProvider());
@@ -430,17 +767,17 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
       }
     }
     return ValueListenableBuilder<List<String>>(
-      valueListenable: widget.draft,
+      valueListenable: widget.draft!,
       builder: (context, selected, _) {
         final isDirect =
             selected.length == 1 &&
             selected.single.toUpperCase() == appProxyDirectTarget;
         final selectedSet = selected.toSet();
-        void choose(List<String> targets) => widget.draft.value = targets;
+        void choose(List<String> targets) => widget.draft!.value = targets;
         void toggle(String target) {
           final values = isDirect ? <String>[] : List<String>.from(selected);
           values.contains(target) ? values.remove(target) : values.add(target);
-          widget.draft.value = values;
+          widget.draft!.value = values;
         }
 
         return Column(
@@ -545,6 +882,140 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
     );
   }
 }
+
+Widget _buildSiteExitOptions(
+  BuildContext context,
+  SiteRulesLoaded data,
+  ValueNotifier<SiteRuleTarget> draft,
+) => ValueListenableBuilder<SiteRuleTarget>(
+  valueListenable: draft,
+  builder: (context, selected, _) {
+    final l10n = context.appLocalizations;
+    final choosingMany = selected.type == 'nodes';
+    final selectedNodes = selected.type == 'nodes'
+        ? Set<String>.from(selected.values)
+        : <String>{};
+    final home = data.groups.where((group) => group.key == 'home').firstOrNull;
+    final regions = data.groups
+        .where(
+          (group) => group.type == 'line' && _startsWithFlagEmoji(group.name),
+        )
+        .toList();
+    final regionKeys = regions.map((group) => group.key).toSet();
+    final otherGroups = data.groups
+        .where(
+          (group) => group.key != 'home' && !regionKeys.contains(group.key),
+        )
+        .toList();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TjRow.check(
+          title: l10n.customRoutingFollowGlobal,
+          selected: selected.type == 'global',
+          onTap: () => draft.value = const SiteRuleTarget(type: 'global'),
+        ),
+        TjRow.check(
+          title: l10n.customRoutingDirect,
+          selected: selected.type == 'direct',
+          onTap: () => draft.value = const SiteRuleTarget(type: 'direct'),
+        ),
+        TjRow.toggle(
+          title: l10n.appProxyRouteMultiCount(data.nodes.length),
+          value: choosingMany,
+          onChanged: (enabled) => draft.value = enabled
+              ? const SiteRuleTarget(type: 'nodes')
+              : const SiteRuleTarget(type: 'global'),
+        ),
+        if (regions.isNotEmpty)
+          TjSection(
+            title: l10n.customRoutingByRegion,
+            children: [
+              for (final group in regions)
+                TjRow.check(
+                  title: group.name,
+                  selected:
+                      selected.type == 'group' && selected.value == group.key,
+                  onTap: () => draft.value = SiteRuleTarget(
+                    type: 'group',
+                    value: group.key,
+                  ),
+                ),
+            ],
+          ),
+        if (home != null)
+          TjSection(
+            title: l10n.residentialTitle,
+            children: [
+              TjRow.check(
+                title: home.name,
+                selected:
+                    selected.type == 'group' && selected.value == home.key,
+                onTap: () => draft.value = SiteRuleTarget(
+                  type: 'group',
+                  value: home.key,
+                ),
+              ),
+            ],
+          ),
+        if (otherGroups.isNotEmpty)
+          TjSection(
+            title: l10n.customRoutingMore,
+            children: [
+              for (final group in otherGroups)
+                TjRow.check(
+                  title: group.name,
+                  selected:
+                      selected.type == 'group' && selected.value == group.key,
+                  onTap: () => draft.value = SiteRuleTarget(
+                    type: 'group',
+                    value: group.key,
+                  ),
+                ),
+            ],
+          ),
+        if (data.nodes.isNotEmpty)
+          TjSection(
+            title: l10n.customRoutingMore,
+            children: [
+              for (final node in data.nodes)
+                TjRow.check(
+                  title: node.name,
+                  selected:
+                      selected.type == 'node' && selected.value == node.id ||
+                      selectedNodes.contains(node.id),
+                  onTap: () {
+                    final values = selected.type == 'nodes'
+                        ? selectedNodes
+                        : <String>{};
+                    if (values.contains(node.id)) {
+                      values.remove(node.id);
+                    } else if (selected.type == 'nodes') {
+                      values.add(node.id);
+                    } else {
+                      draft.value = SiteRuleTarget(
+                        type: 'node',
+                        value: node.id,
+                      );
+                      return;
+                    }
+                    draft.value = values.isEmpty
+                        ? const SiteRuleTarget(type: 'global')
+                        : SiteRuleTarget(
+                            type: 'nodes',
+                            values: values.toList(),
+                          );
+                  },
+                ),
+            ],
+          ),
+        Text(
+          l10n.customRoutingEffect('', _siteTargetName(data, selected, l10n)),
+        ),
+      ],
+    );
+  },
+);
 
 int? _fastestDelay(List<Proxy> proxies, Map<String, int?> delays) => proxies
     .map((proxy) => delays[proxy.name] ?? 0)
@@ -702,7 +1173,7 @@ class _ObjectPickerState extends ConsumerState<_ObjectPicker> {
         if (_kind == _ObjectKind.website)
           TjNotice(
             level: TjNoticeLevel.info,
-            title: l10n.customRoutingComingSoon,
+            title: l10n.customRoutingSitesAccount,
             message: l10n.customRoutingSitesDescription,
           )
         else if (_kind == _ObjectKind.service)

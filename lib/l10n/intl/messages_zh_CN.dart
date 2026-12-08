@@ -1328,7 +1328,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingAppsLocal": MessageLookupByLibrary.simpleMessage("App · 仅本机"),
     "customRoutingByRegion": MessageLookupByLibrary.simpleMessage("按地区（自动选最快）"),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage("即将支持"),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "选一个 App 或网站，指定它走哪条线路。其余流量继续走你在线路页的选择。",
     ),
@@ -2868,6 +2867,37 @@ class MessageLookup extends MessageLookupByLibrary {
       "这里只能填写一条链接，多条请在列表的快速编辑中填写",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("添加域名"),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage("规则已在别处更新，已刷新。"),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("删除规则"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("域名"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage("该网站已存在规则。"),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("启用规则"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage("请输入有效的域名。"),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage("服务端没有返回可用出口。"),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "绑定此设备后即可管理网站规则。",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "当前套餐暂不支持网站规则。",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("网站或服务"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "无法加载网站规则，请检查网络后重试。",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "该域名受保护，不能设置分流。",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("重试"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "请求失败，请稍后重试。",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage("无法保存网站规则"),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage("规则已保存，正在更新订阅…"),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage("正在保存网站规则…"),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "规则已保存，订阅更新失败，可稍后手动更新。",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("尺寸"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("跳过证书验证"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("跳过域名"),

@@ -11,6 +11,7 @@ import 'package:pointycastle/export.dart';
 
 const deviceBindPath = '/s/tianji-client/devices/bind';
 const deviceSelfPath = '/s/tianji-client/devices/self';
+const deviceRoutingPath = '/s/tianji-client/routing';
 
 final _crockfordCodePattern = RegExp(r'^[0-9A-HJ-KM-NP-TV-Z]{8}$');
 
@@ -155,6 +156,8 @@ class DeviceKeyMaterial {
 }
 
 abstract interface class DeviceKeyProvider {
+  Future<bool> hasKey();
+
   Future<DeviceKeyMaterial> ensureKey({
     required Uint8List attestationChallenge,
   });
@@ -262,6 +265,15 @@ class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
   final SoftwareKeyStore store;
 
   @override
+  Future<bool> hasKey() async {
+    try {
+      return await store.read() != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
   Future<DeviceKeyMaterial> ensureKey({
     required Uint8List attestationChallenge,
   }) async {
@@ -309,6 +321,10 @@ class AndroidKeystoreDeviceKeyProvider implements DeviceKeyProvider {
 
   final MethodChannel _channel;
   final String alias;
+
+  @override
+  Future<bool> hasKey() async =>
+      await _channel.invokeMethod<bool>('hasKey', {'alias': alias}) ?? false;
 
   @override
   Future<DeviceKeyMaterial> ensureKey({
@@ -512,6 +528,65 @@ class DeviceBindingClient {
     return tianjiTrafficHosts.toList(growable: false);
   }
 
+  Future<DeviceHttpResponse> signedRequest({
+    required String method,
+    required String path,
+    required String deviceId,
+    required DeviceKeyProvider keyProvider,
+    List<String>? hostCandidates,
+    List<int>? body,
+  }) async {
+    final hosts = _resolveHosts(hostCandidates);
+    Object? lastTransportError;
+    for (var i = 0; i < hosts.length; i++) {
+      final host = hosts[i].toLowerCase();
+      final ts = _clock().toUtc().millisecondsSinceEpoch ~/ 1000;
+      final nonce = base64UrlNoPad(_nonceGenerator());
+      final signingInput = buildDeviceRequestSigningInput(
+        method: method,
+        host: host,
+        path: path,
+        deviceId: deviceId,
+        tsSeconds: ts,
+        nonceBase64Url: nonce,
+      );
+      final sigDer = await keyProvider.signMessageSha256(
+        Uint8List.fromList(utf8.encode(signingInput)),
+      );
+      try {
+        final response = await _transport.send(
+          method: method,
+          endpoint: Uri(scheme: 'https', host: host, path: path),
+          headers: {
+            'TJ-App-Ver': '1',
+            'TJ-App-Device': deviceId,
+            'TJ-App-Ts': ts.toString(),
+            'TJ-App-Nonce': nonce,
+            'TJ-App-Sig': base64UrlNoPad(sigDer),
+          },
+          body: body,
+          timeout: timeout,
+        );
+        if (response.statusCode >= 500 && i < hosts.length - 1) continue;
+        return response;
+      } on DeviceBindingException {
+        rethrow;
+      } catch (error) {
+        lastTransportError = error;
+        if (i == hosts.length - 1 || !_isRetryable(error)) {
+          throw DeviceBindingException(
+            kind: DeviceBindingErrorKind.network,
+            message: error.toString(),
+          );
+        }
+      }
+    }
+    throw DeviceBindingException(
+      kind: DeviceBindingErrorKind.network,
+      message: lastTransportError?.toString() ?? 'device request failed',
+    );
+  }
+
   Future<DeviceBindResult> bind({
     required String rawCode,
     required String platform,
@@ -604,57 +679,14 @@ class DeviceBindingClient {
     required DeviceKeyProvider keyProvider,
     List<String>? hostCandidates,
   }) async {
-    final hosts = _resolveHosts(hostCandidates);
-    Object? lastTransportError;
-    for (var i = 0; i < hosts.length; i++) {
-      final host = hosts[i].toLowerCase();
-      final ts = _clock().toUtc().millisecondsSinceEpoch ~/ 1000;
-      final nonce = base64UrlNoPad(_nonceGenerator());
-      final signingInput = buildDeviceRequestSigningInput(
-        method: 'DELETE',
-        host: host,
-        path: deviceSelfPath,
-        deviceId: deviceId,
-        tsSeconds: ts,
-        nonceBase64Url: nonce,
-      );
-      final sigDer = await keyProvider.signMessageSha256(
-        Uint8List.fromList(utf8.encode(signingInput)),
-      );
-      final endpoint = Uri(scheme: 'https', host: host, path: deviceSelfPath);
-      try {
-        final response = await _transport.send(
-          method: 'DELETE',
-          endpoint: endpoint,
-          headers: {
-            'TJ-App-Ver': '1',
-            'TJ-App-Device': deviceId,
-            'TJ-App-Ts': ts.toString(),
-            'TJ-App-Nonce': nonce,
-            'TJ-App-Sig': base64UrlNoPad(sigDer),
-          },
-          timeout: timeout,
-        );
-        if (response.statusCode >= 500 && i < hosts.length - 1) {
-          continue;
-        }
-        return _parseUnbindResponse(response);
-      } on DeviceBindingException {
-        rethrow;
-      } catch (error) {
-        lastTransportError = error;
-        if (i == hosts.length - 1 || !_isRetryable(error)) {
-          throw DeviceBindingException(
-            kind: DeviceBindingErrorKind.network,
-            message: error.toString(),
-          );
-        }
-      }
-    }
-    throw DeviceBindingException(
-      kind: DeviceBindingErrorKind.network,
-      message: lastTransportError?.toString() ?? 'unbind failed',
+    final response = await signedRequest(
+      method: 'DELETE',
+      path: deviceSelfPath,
+      deviceId: deviceId,
+      keyProvider: keyProvider,
+      hostCandidates: hostCandidates,
     );
+    return _parseUnbindResponse(response);
   }
 
   DeviceBindResult _parseBindResponse(DeviceHttpResponse response) {
