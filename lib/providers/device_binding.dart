@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
+import 'package:fl_clash/core/device/gateway_certificate.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -34,6 +35,14 @@ final sealedProfileServiceProvider = Provider<SealedProfileService>(
     transport: const HttpDeviceBindingTransport(),
     keyProvider: ref.read(deviceKeyProvider),
     cacheKeyProvider: ref.read(sealedCacheKeyProvider),
+  ),
+);
+
+final gatewayCertificateServiceProvider = Provider<GatewayCertificateService>(
+  (ref) => GatewayCertificateService(
+    bindingClient: ref.read(deviceBindingClientProvider),
+    keyProvider: ref.read(deviceKeyProvider),
+    store: GatewayCertificateStore(),
   ),
 );
 
