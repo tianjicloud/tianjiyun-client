@@ -636,4 +636,55 @@ void main() {
     expect(find.text(l10n.copyLink), findsOneWidget);
     expect(find.text(l10n.qrcode), findsOneWidget);
   });
+
+  testWidgets('a protected subscription hides source actions', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = Profile.normal(
+      label: 'Plan',
+      url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+    ).copyWith(sealed: true);
+    final container = ProviderContainer(
+      overrides: [
+        viewModeProvider.overrideWithValue(ViewMode.desktop),
+        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).value = const Size(1280, 800);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          theme: ThemeData(platform: TargetPlatform.macOS),
+          homeBuilder: (child) => HostScaffold(body: child),
+          child: const ProfilesView(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final l10n = tester.element(find.byType(ProfilesView)).appLocalizations;
+    expect(find.text(l10n.edit), findsNothing);
+    expect(find.text(l10n.copySubscriptionLink), findsNothing);
+
+    await tester.tap(find.byTooltip(l10n.more));
+    await tester.pumpAndSettle();
+    for (final label in [
+      l10n.copyLink,
+      l10n.qrcode,
+      l10n.runtimeConfig,
+      l10n.exportFile,
+    ]) {
+      expect(find.text(label), findsNothing);
+    }
+    expect(find.text(l10n.delete), findsOneWidget);
+  });
 }

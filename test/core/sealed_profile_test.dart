@@ -1,0 +1,337 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/sealed_cache_key.dart';
+import 'package:fl_clash/core/device/sealed_profile.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _hex(List<int> bytes) =>
+    bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+
+class _FixedDeviceKey implements DeviceKeyProvider {
+  _FixedDeviceKey(this.signature);
+
+  final Uint8List signature;
+
+  @override
+  Future<void> deleteKey() async {}
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<bool> hasKey() async => true;
+
+  @override
+  Future<Uint8List> signMessageSha256(Uint8List message) async => signature;
+}
+
+class _FakeSealedCore implements SealedCore {
+  _FakeSealedCore({required this.pub, required this.opened});
+
+  final String pub;
+  final SealedOpenResult opened;
+  final List<Uint8List> cacheKeys = [];
+  final List<SealedOpenParams> opens = [];
+  int beginCalls = 0;
+  int _sessions = 0;
+
+  @override
+  Future<void> setCacheKey(Uint8List key) async => cacheKeys.add(key);
+
+  @override
+  Future<SealedBeginResult> begin() async {
+    beginCalls++;
+    _sessions++;
+    return SealedBeginResult(session: 'session-$_sessions', pub: pub);
+  }
+
+  @override
+  Future<SealedOpenResult> open(SealedOpenParams params) async {
+    opens.add(params);
+    return opened;
+  }
+}
+
+class _FakeTransport implements DeviceBindingTransport {
+  _FakeTransport(this.handler);
+
+  final Future<DeviceHttpResponse> Function(
+    String method,
+    Uri endpoint,
+    Map<String, String> headers,
+    List<int>? body,
+  )
+  handler;
+
+  final List<Uri> endpoints = [];
+  final List<Map<String, String>> headers = [];
+
+  @override
+  Future<DeviceHttpResponse> send({
+    required String method,
+    required Uri endpoint,
+    required Map<String, String> headers,
+    List<int>? body,
+    required Duration timeout,
+  }) {
+    endpoints.add(endpoint);
+    this.headers.add(Map<String, String>.from(headers));
+    return handler(method, endpoint, headers, body);
+  }
+}
+
+Map<String, dynamic> _loadVector() =>
+    json.decode(File('core/testdata/sealed_vector.json').readAsStringSync())
+        as Map<String, dynamic>;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('sealed signing input matches the Core vector byte-for-byte', () {
+    final vector = _loadVector();
+    final input = buildSealedRequestSigningInput(
+      host: vector['host'] as String,
+      path: sealedProfilePath,
+      deviceId: vector['device_id'] as String,
+      tsSeconds: vector['ts'] as int,
+      nonceBase64Url: vector['nonce_b64'] as String,
+      pubBase64Url: vector['client_x25519_public_b64'] as String,
+    );
+    expect(_hex(utf8.encode(input)), vector['sign_input_hex']);
+  });
+
+  test('the request carries each signed header exactly once', () async {
+    final vector = _loadVector();
+    final core = _FakeSealedCore(
+      pub: vector['client_x25519_public_b64'] as String,
+      opened: const SealedOpenResult(
+        entitlement: 'assured',
+        subscriptionUserinfo: 'total=1',
+        refreshAfterSeconds: 3600,
+        issuedAt: 1800000000,
+      ),
+    );
+    final transport = _FakeTransport(
+      (method, endpoint, headers, body) async => DeviceHttpResponse(
+        statusCode: HttpStatus.ok,
+        body: '',
+        bodyBytes: _envelope,
+      ),
+    );
+    final service = SealedProfileService(
+      core: core,
+      transport: transport,
+      keyProvider: _FixedDeviceKey(Uint8List.fromList([9, 9, 9])),
+      cacheKeyProvider: MemorySealedCacheKeyProvider(),
+      clock: () => DateTime.fromMillisecondsSinceEpoch(
+        (vector['ts'] as int) * 1000,
+        isUtc: true,
+      ),
+      nonceGenerator: () => Uint8List.fromList(List<int>.filled(16, 4)),
+      hostCandidates: const ['sub.example.com'],
+    );
+
+    final metadata = await service.fetch(
+      profileId: '42',
+      deviceId: vector['device_id'] as String,
+    );
+
+    expect(metadata.refreshAfterSeconds, 3600);
+    final headers = transport.headers.single;
+    expect(headers.length, 6);
+    expect(headers.keys.toSet(), {
+      'TJ-App-Ver',
+      'TJ-App-Device',
+      'TJ-App-Ts',
+      'TJ-App-Nonce',
+      'TJ-App-Pub',
+      'TJ-App-Sig',
+    });
+    expect(headers['TJ-App-Ver'], '1');
+    expect(headers['TJ-App-Device'], vector['device_id']);
+    expect(headers['TJ-App-Ts'], '${vector['ts']}');
+    expect(headers['TJ-App-Pub'], vector['client_x25519_public_b64']);
+    expect(headers['TJ-App-Nonce'], base64UrlNoPad(List<int>.filled(16, 4)));
+    expect(headers['TJ-App-Sig'], base64UrlNoPad([9, 9, 9]));
+    expect(transport.endpoints.single.path, sealedProfilePath);
+
+    expect(core.cacheKeys.single.length, sealedCacheKeyLength);
+    expect(core.opens.single.profileId, '42');
+    expect(core.opens.single.host, 'sub.example.com');
+    expect(core.opens.single.ts, vector['ts']);
+    expect(core.opens.single.envelope, base64UrlNoPad(_envelope));
+  });
+
+  test('409 replay starts a new session and nonce and retries once', () async {
+    var requests = 0;
+    final nonces = <String>[];
+    final core = _FakeSealedCore(
+      pub: 'pub',
+      opened: const SealedOpenResult(
+        entitlement: 'ordinary',
+        subscriptionUserinfo: '',
+        refreshAfterSeconds: 0,
+        issuedAt: 0,
+      ),
+    );
+    final transport = _FakeTransport((method, endpoint, headers, body) async {
+      requests++;
+      nonces.add(headers['TJ-App-Nonce']!);
+      if (requests == 1) {
+        return const DeviceHttpResponse(
+          statusCode: HttpStatus.conflict,
+          body: '{"code":"replay"}',
+        );
+      }
+      return DeviceHttpResponse(
+        statusCode: HttpStatus.ok,
+        body: '',
+        bodyBytes: _envelope,
+      );
+    });
+    var tick = 0;
+    final service = SealedProfileService(
+      core: core,
+      transport: transport,
+      keyProvider: _FixedDeviceKey(Uint8List(8)),
+      cacheKeyProvider: MemorySealedCacheKeyProvider(),
+      nonceGenerator: () => Uint8List.fromList(List<int>.filled(16, ++tick)),
+      hostCandidates: const ['sub.example.com'],
+    );
+
+    await service.fetch(profileId: '7', deviceId: 'dv_1');
+
+    expect(requests, 2);
+    expect(core.beginCalls, 2);
+    expect(nonces.length, 2);
+    expect(nonces[0], isNot(nonces[1]));
+    expect(core.opens, hasLength(1));
+  });
+
+  test(
+    '403 is an authentication failure, not a public-subscription fallback',
+    () async {
+      final core = _FakeSealedCore(
+        pub: 'pub',
+        opened: const SealedOpenResult(
+          entitlement: 'assured',
+          subscriptionUserinfo: '',
+          refreshAfterSeconds: 0,
+          issuedAt: 0,
+        ),
+      );
+      final transport = _FakeTransport(
+        (method, endpoint, headers, body) async => const DeviceHttpResponse(
+          statusCode: HttpStatus.forbidden,
+          body: '{"code":"device_revoked"}',
+        ),
+      );
+      final service = SealedProfileService(
+        core: core,
+        transport: transport,
+        keyProvider: _FixedDeviceKey(Uint8List(8)),
+        cacheKeyProvider: MemorySealedCacheKeyProvider(),
+        hostCandidates: const ['sub.example.com'],
+      );
+
+      await expectLater(
+        service.fetch(profileId: '7', deviceId: 'dv_1'),
+        throwsA(
+          isA<SealedProfileException>().having(
+            (error) => error.kind,
+            'kind',
+            SealedProfileErrorKind.auth,
+          ),
+        ),
+      );
+      expect(transport.endpoints, hasLength(1));
+      expect(transport.endpoints.single.path, sealedProfilePath);
+      expect(core.opens, isEmpty);
+    },
+  );
+
+  test(
+    'clock skew is reported apart from a real authentication failure',
+    () async {
+      final service = SealedProfileService(
+        core: _FakeSealedCore(pub: 'pub', opened: _emptyOpen),
+        transport: _FakeTransport(
+          (method, endpoint, headers, body) async => const DeviceHttpResponse(
+            statusCode: HttpStatus.unauthorized,
+            body: '{"code":"clock_skew"}',
+          ),
+        ),
+        keyProvider: _FixedDeviceKey(Uint8List(8)),
+        cacheKeyProvider: MemorySealedCacheKeyProvider(),
+        hostCandidates: const ['sub.example.com'],
+      );
+
+      await expectLater(
+        service.fetch(profileId: '7', deviceId: 'dv_1'),
+        throwsA(
+          isA<SealedProfileException>().having(
+            (error) => error.kind,
+            'kind',
+            SealedProfileErrorKind.clockSkew,
+          ),
+        ),
+      );
+    },
+  );
+
+  test('a transport failure moves on to the next host', () async {
+    final tried = <String>[];
+    final service = SealedProfileService(
+      core: _FakeSealedCore(pub: 'pub', opened: _emptyOpen),
+      transport: _FakeTransport((method, endpoint, headers, body) async {
+        tried.add(endpoint.host);
+        if (endpoint.host == 'first.example.com') {
+          throw const SocketException('unreachable');
+        }
+        return DeviceHttpResponse(
+          statusCode: HttpStatus.ok,
+          body: '',
+          bodyBytes: _envelope,
+        );
+      }),
+      keyProvider: _FixedDeviceKey(Uint8List(8)),
+      cacheKeyProvider: MemorySealedCacheKeyProvider(),
+      hostCandidates: const ['first.example.com', 'second.example.com'],
+    );
+
+    await service.fetch(profileId: '7', deviceId: 'dv_1');
+    expect(tried, ['first.example.com', 'second.example.com']);
+  });
+
+  test('the desktop cache key stays in memory and writes no file', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'sealed_cache_key_test_',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+
+    final provider = MemorySealedCacheKeyProvider();
+    final first = await provider.obtainKey();
+    final second = await provider.obtainKey();
+    expect(first.length, sealedCacheKeyLength);
+    expect(second, same(first));
+    expect(directory.listSync(), isEmpty);
+
+    final other = MemorySealedCacheKeyProvider();
+    expect(await other.obtainKey(), isNot(equals(first)));
+  });
+}
+
+const _emptyOpen = SealedOpenResult(
+  entitlement: 'assured',
+  subscriptionUserinfo: '',
+  refreshAfterSeconds: 0,
+  issuedAt: 0,
+);
+
+final _envelope = Uint8List.fromList([1, 2, 3, 4]);

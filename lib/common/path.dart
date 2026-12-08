@@ -122,6 +122,11 @@ class AppPath {
     return join(await profilesPath, '$fileName.yaml');
   }
 
+  /// Where the Core keeps a protected profile's sealed envelope.
+  Future<String> getSealedProfilePath(String fileName) async {
+    return join(await profilesPath, '$fileName.tjs');
+  }
+
   Future<String> get scriptsDirPath async {
     final path = await homeDirPath;
     return join(path, 'scripts');

@@ -21,6 +21,14 @@ class CoreAction extends _$CoreAction {
       await ref.read(proxiesActionProvider.notifier).updateGroups();
       await ref.read(providersProvider.notifier).syncProviders();
     }
+    try {
+      await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+    } catch (error) {
+      commonPrint.log(
+        'install sealed cache key failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
     commonPrint.log(
       '[CORE] initCore done (${watch.elapsedMilliseconds}ms, isInit=$isInit)',
     );

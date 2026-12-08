@@ -3,12 +3,47 @@ part of '../action.dart';
 typedef ProfileDownloader = Future<Profile> Function(Profile profile);
 
 final profileDownloaderProvider = Provider<ProfileDownloader>((ref) {
-  return (profile) => profile.update(
-    validate: ref.read(coreHandlerProvider).validateProfile,
-    userAgent: profile.subscriptionUserAgentValue(
-      defaultUserAgent: globalState.ua,
-    ),
-  );
+  return (profile) async {
+    final boundDeviceId = await preferences.getBoundDeviceId();
+    final bound = boundDeviceId != null && boundDeviceId.isNotEmpty;
+    if (sealedProfileEnabled &&
+        isTianjiSubscriptionProfile(profile) &&
+        (profile.sealed || bound)) {
+      if (!bound) {
+        throw const SealedProfileException(
+          kind: SealedProfileErrorKind.auth,
+          message: 'device is not bound',
+        );
+      }
+      final metadata = await ref
+          .read(sealedProfileServiceProvider)
+          .fetch(profileId: profile.id.toString(), deviceId: boundDeviceId);
+      final hours = metadata.refreshInterval == null
+          ? null
+          : ((metadata.refreshInterval!.inSeconds + 3599) ~/ 3600)
+                .clamp(1, 48)
+                .toInt();
+      if (hours != null) {
+        await preferences.saveSubscriptionUpdateIntervalHours(
+          profile.id.toString(),
+          hours,
+        );
+      }
+      return profile.copyWith(
+        sealed: true,
+        subscriptionInfo: SubscriptionInfo.formHString(
+          metadata.subscriptionUserinfo,
+        ),
+        lastUpdateDate: DateTime.now(),
+      );
+    }
+    return profile.update(
+      validate: ref.read(coreHandlerProvider).validateProfile,
+      userAgent: profile.subscriptionUserAgentValue(
+        defaultUserAgent: globalState.ua,
+      ),
+    );
+  };
 });
 
 @Riverpod(keepAlive: true)
@@ -283,8 +318,12 @@ class ProfilesAction extends _$ProfilesAction {
       label: latest.label.takeFirstValid([updated.label]),
       subscriptionInfo: updated.subscriptionInfo,
       lastUpdateDate: updated.lastUpdateDate,
+      sealed: latest.sealed || updated.sealed,
     );
     ref.read(profilesProvider.notifier).put(newProfile);
+    if (newProfile.sealed) {
+      await _removePlaintextProfileFiles(newProfile);
+    }
     if (profile.id == ref.read(currentProfileIdProvider)) {
       ref
           .read(setupActionProvider.notifier)
@@ -304,12 +343,40 @@ class ProfilesAction extends _$ProfilesAction {
     }
   }
 
+  /// Once the Core has written the sealed envelope, the public YAML that the
+  /// account used before must not stay on disk.
+  Future<void> _removePlaintextProfileFiles(Profile profile) async {
+    try {
+      final yamlFile = File(
+        await appPath.getProfilePath(profile.id.toString()),
+      );
+      if (await yamlFile.exists()) {
+        await yamlFile.safeDelete();
+      }
+      if (profile.id == ref.read(currentProfileIdProvider)) {
+        final configFile = File(await appPath.configFilePath);
+        if (await configFile.exists()) {
+          await configFile.safeDelete();
+        }
+      }
+    } catch (error) {
+      commonPrint.log(
+        'remove plaintext profile ${profile.id} failed: $error',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
   /// Fetches the first IP-node entry with the profile's own token and applies
   /// it as the current content of that same profile. The saved URL is never
   /// rewritten, so a later update can go back to the domain entries.
   Future<bool> switchCurrentProfileToIpNodes({bool announce = true}) async {
     final profile = ref.read(currentProfileProvider);
-    if (profile == null || !isTianjiSubscriptionProfile(profile)) return false;
+    if (profile == null ||
+        !isTianjiSubscriptionProfile(profile) ||
+        profile.sealed) {
+      return false;
+    }
     final entry = tianjiIpNodesEntries.firstOrNull;
     if (entry == null) return false;
     final original = Uri.tryParse(profile.url);
@@ -679,7 +746,10 @@ class ProfilesAction extends _$ProfilesAction {
   }
 
   Future<void> clearEffect(int profileId) async {
-    final profilePath = await appPath.getProfilePath(profileId.toString());
+    final sealed = ref.read(profilesProvider).getProfile(profileId)?.sealed;
+    final profilePath = sealed == true
+        ? await appPath.getSealedProfilePath(profileId.toString())
+        : await appPath.getProfilePath(profileId.toString());
     final profileFile = File(profilePath);
     final isExists = await profileFile.exists();
     if (isExists) {

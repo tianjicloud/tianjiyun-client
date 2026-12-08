@@ -41,6 +41,31 @@ class _FakeDeviceTransport implements DeviceBindingTransport {
   }) => handler(method, endpoint, headers, body);
 }
 
+class _LevelKeyProvider implements DeviceKeyProvider {
+  _LevelKeyProvider(this.level);
+
+  final DeviceKeyProtectionLevel level;
+
+  @override
+  Future<void> deleteKey() async {}
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) async => DeviceKeyMaterial(
+    spkiDer: Uint8List.fromList(List<int>.filled(91, 7)),
+    attestationChainDer: const [],
+    protectionLevel: level,
+  );
+
+  @override
+  Future<bool> hasKey() async => true;
+
+  @override
+  Future<Uint8List> signMessageSha256(Uint8List message) async =>
+      Uint8List.fromList(List<int>.filled(64, 1));
+}
+
 void main() {
   test('fixed signing input vectors match contract byte-for-byte', () {
     expect(normalizeBindingCode('abcd-efgh'), 'ABCDEFGH');
@@ -261,6 +286,60 @@ void main() {
 
       await keyProvider.deleteKey();
       expect(await store.read(), isNull);
+    },
+  );
+
+  test(
+    'bind reports key_protection from the platform and key material',
+    () async {
+      Map<String, dynamic>? sentBody;
+      final client = DeviceBindingClient(
+        transport: _FakeDeviceTransport((
+          method,
+          endpoint,
+          headers,
+          body,
+        ) async {
+          sentBody = json.decode(utf8.decode(body!)) as Map<String, dynamic>;
+          return DeviceHttpResponse(
+            statusCode: HttpStatus.ok,
+            body: json.encode({
+              'device_id': 'dv_test_1',
+              'subscription_url':
+                  'https://bslvn.divinations.top/s/subToken12345',
+              'limit': 6,
+              'used': 2,
+            }),
+          );
+        }),
+      );
+
+      Future<void> bindWith(
+        String platform,
+        DeviceKeyProtectionLevel level,
+      ) async {
+        await client.bind(
+          rawCode: 'abcd-efgh',
+          platform: platform,
+          deviceName: 'Device',
+          appVersion: '0.9.90',
+          keyProvider: _LevelKeyProvider(level),
+          hostCandidates: const ['bslvn.divinations.top'],
+        );
+      }
+
+      await bindWith('android', DeviceKeyProtectionLevel.strongBox);
+      expect(sentBody?['key_protection'], 'strongbox');
+      await bindWith('android', DeviceKeyProtectionLevel.tee);
+      expect(sentBody?['key_protection'], 'tee');
+      await bindWith('android', DeviceKeyProtectionLevel.hardware);
+      expect(sentBody?['key_protection'], 'tee');
+      await bindWith('android', DeviceKeyProtectionLevel.software);
+      expect(sentBody?['key_protection'], 'software_file');
+      await bindWith('linux', DeviceKeyProtectionLevel.software);
+      expect(sentBody?['key_protection'], 'software_file');
+      await bindWith('macos', DeviceKeyProtectionLevel.software);
+      expect(sentBody?['key_protection'], 'software_file');
     },
   );
 }

@@ -77,6 +77,7 @@ class SetupAction extends _$SetupAction {
   _SetupInputs? _appliedInputs;
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
+  final Set<int> _sealedRefreshed = {};
 
   Duration get lastPushDuration => _lastPushDuration;
 
@@ -630,20 +631,23 @@ class SetupAction extends _$SetupAction {
       (route) => route.targets.length >= 2,
     );
     final isCustom = setupState.profileType == ProfileType.custom;
+    final sealed =
+        ref.read(profilesProvider).getProfile(profileId)?.sealed ?? false;
     final scriptContent =
         !isCustom && setupState.extendType == ExtendType.script
         ? await setupState.script?.content
         : null;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase =
-        !isCustom &&
-            !hasScript &&
-            !residentialEnabled &&
-            !hasExtraAppGroups &&
-            sceneKindOfSelection(setupState.scene) == null &&
-            !setupState.manualSelections.values.any(
-              (pick) => pick.automaticGroup && pick.node.isNotEmpty,
-            )
+    final profileBase = sealed
+        ? await _core.getProfileBase(profileId, sealed: true)
+        : !isCustom &&
+              !hasScript &&
+              !residentialEnabled &&
+              !hasExtraAppGroups &&
+              sceneKindOfSelection(setupState.scene) == null &&
+              !setupState.manualSelections.values.any(
+                (pick) => pick.automaticGroup && pick.node.isNotEmpty,
+              )
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -654,7 +658,8 @@ class SetupAction extends _$SetupAction {
               groups: setupState.proxyGroups,
             ),
           }
-        : profileBase?.base.config ?? await _core.readConfig(profileId);
+        : profileBase?.base.config ??
+              await _core.readConfig(profileId, sealed: sealed);
     final proxyGroups = isCustom ? setupState.proxyGroups : <ProxyGroup>[];
     final rules = isCustom ? setupState.rules : <Rule>[];
     if (hasScript) {
@@ -893,6 +898,27 @@ class SetupAction extends _$SetupAction {
     return fallback;
   }
 
+  /// Desktop keeps the cache key only in memory, so a profile sealed by an
+  /// earlier launch cannot be opened now. Fetching once per process is the
+  /// normal path, not an error, and the fetch rewrites the `.tjs`.
+  Future<void> _refreshSealedProfileIfNeeded(Profile? profile) async {
+    if (profile == null ||
+        !profile.sealed ||
+        system.isAndroid ||
+        !_sealedRefreshed.add(profile.id)) {
+      return;
+    }
+    try {
+      await ref.read(profilesActionProvider.notifier).updateProfile(profile);
+    } catch (error) {
+      _sealedRefreshed.remove(profile.id);
+      commonPrint.log(
+        'sealed profile ${profile.id} refresh failed: $error',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
   Future<_SetupTaskResult> _setupConfig({
     bool force = false,
     bool silence = false,
@@ -913,6 +939,9 @@ class SetupAction extends _$SetupAction {
       return _SetupTaskResult.completed;
     }
     var profile = ref.read(currentProfileProvider) ?? recoverMissingProfile();
+    await _refreshSealedProfileIfNeeded(profile);
+    if (!ref.mounted) return _SetupTaskResult.failed;
+    profile = ref.read(currentProfileProvider) ?? profile;
     final refreshKey = _profileBuildKey(profile);
     // A refresh failure is surfaced by safeRun; setup keeps the old profile.
     final nextProfile = await globalState.safeRun(
@@ -977,7 +1006,12 @@ class SetupAction extends _$SetupAction {
       await _failClosedResidential();
       return _SetupTaskResult.failed;
     }
-    final setupParams = _setupParams.copyWith(base: realProfile?.base);
+    final setupParams = _setupParams.copyWith(
+      base: realProfile?.base,
+      profilePath: realProfile?.base == null && profile?.sealed == true
+          ? await appPath.getSealedProfilePath(profile!.id.toString())
+          : null,
+    );
     final inputs = switch (setupState) {
       final state? when !profileFailed => (
         state,
@@ -1002,7 +1036,16 @@ class SetupAction extends _$SetupAction {
     globalState.lastConfigCounts = null;
     if (system.isAndroid) {
       await ref.read(vpnOptionsProvider.future);
-      await preferences.saveShareState(ref.read(sharedStateProvider));
+      final sharedState = ref.read(sharedStateProvider);
+      // The native service starts from this, so a protected run must hand it
+      // the same base/profile path instead of the config.yaml it never writes.
+      final nativeState = profile?.sealed == true
+          ? sharedState.copyWith(setupParams: setupParams)
+          : sharedState;
+      await preferences.saveShareState(nativeState);
+      if (profile?.sealed == true) {
+        await _core.syncSharedState(nativeState);
+      }
       await preferences.saveAppliedConfigMd5(null);
     }
     // Recaptured so _start's catch can roll back after safeRun swallows it.
@@ -1031,6 +1074,9 @@ class SetupAction extends _$SetupAction {
           }
           final corePushWatch = Stopwatch()..start();
           try {
+            if (profile?.sealed == true) {
+              await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+            }
             await _core.setupConfig(
               params: setupParams,
               preloadInvoke: preloadInvoke,

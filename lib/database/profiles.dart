@@ -38,6 +38,8 @@ class Profiles extends Table {
 
   IntColumn get order => integer().nullable()();
 
+  BoolColumn get sealed => boolean().withDefault(const Constant(false))();
+
   TextColumn get overrides =>
       text().map(const ProfileOverridesConverter()).nullable()();
 
@@ -224,6 +226,11 @@ class ProfilesDao extends DatabaseAccessor<Database> with _$ProfilesDaoMixin {
       'order',
       (value) => attachedDatabase.typeMapping.read(DriftSqlType.int, value),
     );
+    final sealed = field<bool>(
+      'sealed',
+      (value) => attachedDatabase.typeMapping.read(DriftSqlType.bool, value),
+      fallback: false,
+    );
     final subscriptionInfo = field<SubscriptionInfo>(
       'subscription_info',
       (value) => const SubscriptionInfoConverter().fromSql(
@@ -255,6 +262,7 @@ class ProfilesDao extends DatabaseAccessor<Database> with _$ProfilesDaoMixin {
       scriptId: scriptId,
       matchTarget: matchTarget,
       order: order,
+      sealed: sealed ?? false,
       overrides: overrides ?? const ProfileOverrides(),
     );
   }
@@ -337,6 +345,7 @@ extension RawProfilExt on RawProfile {
       scriptId: scriptId,
       matchTarget: matchTarget,
       order: order,
+      sealed: sealed,
       overrides: overrides ?? const ProfileOverrides(),
     );
   }
@@ -361,6 +370,7 @@ extension ProfilesCompanionExt on Profile {
       scriptId: Value(scriptId),
       matchTarget: Value(matchTarget),
       order: Value(order ?? this.order),
+      sealed: Value(sealed),
       overrides: Value(overrides),
     );
   }

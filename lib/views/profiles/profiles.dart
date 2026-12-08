@@ -1319,16 +1319,18 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                 )
         : null;
     final menuItems = [
-      PopupMenuItem(
-        glyph: AppGlyphs.copy,
-        label: l10n.copySubscriptionLink,
-        onPressed: () => action._handleCopyLink(context),
-      ),
-      PopupMenuItem(
-        glyph: AppGlyphs.edit,
-        label: l10n.edit,
-        onPressed: () => action._handleEdit(context),
-      ),
+      if (!profile.sealed)
+        PopupMenuItem(
+          glyph: AppGlyphs.copy,
+          label: l10n.copySubscriptionLink,
+          onPressed: () => action._handleCopyLink(context),
+        ),
+      if (!profile.sealed)
+        PopupMenuItem(
+          glyph: AppGlyphs.edit,
+          label: l10n.edit,
+          onPressed: () => action._handleEdit(context),
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1668,22 +1670,24 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                           : () => action.updateProfile(ref),
                     ),
                   ),
-                  SizedBox(
-                    width: 200,
-                    child: TjButton.plain(
-                      label: l10n.copySubscriptionLink,
-                      size: TjButtonSize.small,
-                      onPressed: () => action._handleCopyLink(context),
+                  if (!profile.sealed)
+                    SizedBox(
+                      width: 200,
+                      child: TjButton.plain(
+                        label: l10n.copySubscriptionLink,
+                        size: TjButtonSize.small,
+                        onPressed: () => action._handleCopyLink(context),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: 200,
-                    child: TjButton.plain(
-                      label: l10n.edit,
-                      size: TjButtonSize.small,
-                      onPressed: () => action._handleEdit(context),
+                  if (!profile.sealed)
+                    SizedBox(
+                      width: 200,
+                      child: TjButton.plain(
+                        label: l10n.edit,
+                        size: TjButtonSize.small,
+                        onPressed: () => action._handleEdit(context),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -1810,6 +1814,7 @@ class ProfileItem extends ConsumerWidget {
   }
 
   Future<void> _handlePreview(BuildContext context) async {
+    if (!profile.allowsSourceAccess) return;
     unawaited(
       BaseNavigator.push<String>(context, PreviewProfileView(profile: profile)),
     );
@@ -1874,6 +1879,7 @@ class ProfileItem extends ConsumerWidget {
   }
 
   Future<void> _handleCopyLink(BuildContext context) async {
+    if (!profile.allowsSourceAccess) return;
     await Clipboard.setData(ClipboardData(text: profile.url));
     if (context.mounted) {
       dialogs.showBanner(
@@ -1884,6 +1890,7 @@ class ProfileItem extends ConsumerWidget {
   }
 
   Future<void> _handleExportFile(BuildContext context) async {
+    if (!profile.allowsSourceAccess) return;
     final appLocalizations = context.appLocalizations;
     final res = await globalState.safeRun<bool>(() async {
       final mFile = await profile.file;
@@ -1923,6 +1930,7 @@ class ProfileItem extends ConsumerWidget {
     final isUrl = profile.type == ProfileType.url;
     final isTianji = isTianjiSubscriptionProfile(profile);
     final isBound = ref.read(boundDeviceIdProvider).value != null;
+    final sealed = profile.sealed;
     return [
       if (isTianji && !isBound)
         PopupMenuItem(
@@ -1930,7 +1938,7 @@ class ProfileItem extends ConsumerWidget {
           label: appLocalizations.bindDevice,
           onPressed: () => showBindCodeDialog(context, ref),
         ),
-      if (isTianji)
+      if (isTianji && !sealed)
         PopupMenuItem(
           glyph: AppGlyphs.edit,
           label: appLocalizations.edit,
@@ -1952,7 +1960,7 @@ class ProfileItem extends ConsumerWidget {
             updateProfile(ref);
           },
         ),
-      if (isTianji)
+      if (isTianji && !sealed)
         PopupMenuItem(
           glyph: AppGlyphs.moreCircle,
           label: appLocalizations.more,

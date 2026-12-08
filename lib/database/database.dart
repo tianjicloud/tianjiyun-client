@@ -69,7 +69,7 @@ class Database extends _$Database {
   static Future<String> _appDatabasePath() => appPath.databasePath;
 
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   Future<void> close() async {
@@ -230,6 +230,9 @@ class Database extends _$Database {
         }
         if (from < 23) {
           await m.alterTable(TableMigration(mitmModules));
+        }
+        if (from < 24) {
+          await _addColumnIfMissing(m, profiles, profiles.sealed);
         }
       }),
       beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

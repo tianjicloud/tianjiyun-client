@@ -1,5 +1,6 @@
 package com.follow.clash.plugins
 
+import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -30,9 +31,12 @@ class DeviceKeyPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private lateinit var scope: CoroutineScope
 
+    private lateinit var appContext: Context
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
+        appContext = flutterPluginBinding.applicationContext
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         channel = MethodChannel(
             flutterPluginBinding.binaryMessenger,
@@ -87,6 +91,15 @@ class DeviceKeyPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     loadKeyStore().deleteEntry(alias)
                     true
                 }
+            }
+
+            "sealedCacheKey" -> {
+                val alias = call.argument<String>("alias")
+                if (alias == null) {
+                    result.error(ERROR_CODE, "alias is required", null)
+                    return
+                }
+                run(result) { SealedCacheKeyStore.obtain(appContext, alias) }
             }
 
             else -> result.notImplemented()

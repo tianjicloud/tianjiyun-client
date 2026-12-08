@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -112,6 +113,16 @@ class CoreLib extends CoreHandlerInterface {
     revision: revision,
     outcome: CoreLifecycleOutcome.superseded,
   );
+
+  @override
+  Future<void> syncSharedState(SharedState state) async {
+    final service = _service;
+    if (service == null) return;
+    final error = await service.syncState(state);
+    if (error.isNotEmpty) {
+      throw StateError(error);
+    }
+  }
 
   @override
   Future<CoreLifecycleResult> restart() async {
