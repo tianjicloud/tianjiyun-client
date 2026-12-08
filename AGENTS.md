@@ -77,6 +77,33 @@ Read these only when the task touches their area:
   suites that cover it, as CI does. If a toolchain the build hook needs is missing (Go, and on Linux and Windows
   cargo), say which check was skipped rather than dropping it silently.
 
+## Releasing (operator rules, 2026-12-08)
+
+Every release follows all of these; skipping one is how notes and privacy got lost before.
+
+- **Customer notes are mandatory.** Write the `## vX.Y.Z` section of `RELEASE_NOTES.md` in Chinese for customers:
+  「新增 / 优化 / 修复」 bullets describing what they notice, in the style of mainstream consumer apps. Keep every
+  technical detail vague: no protocol, core, engine, domain, IP, port, entry, commit or mechanism names
+  (「优化线路自动选择，连接更稳定」, not how it works). A run of small fixes is 「提升稳定性，修复已知问题」.
+  `tool/release_notes.sh check` rejects common technical terms, but the rule is the operator's, not the regex.
+- **Tag only with `tool/release_notes.sh tag --push`** after bumping `pubspec.yaml` (`tool/bump_version.sh all`) and
+  committing it together with the notes as `chore(release): vX.Y.Z`. The annotated tag message is the notes section;
+  CI (`Check the release notes match the tag`) fails a tag whose message differs or has no notes, and the Release job
+  publishes that section as the release body the update dialog reads. Never push a lightweight or bump-only tag:
+  v0.9.42–v0.9.95 shipped with empty notes that way.
+- **Identity:** commit as `天机云 Tianji Cloud <business@tianjiyun.org>` (repo-local git config). Cherry-picks keep the
+  original author, so check `git log --format='%an <%ae>'` before pushing and reset any personal author. Nothing on
+  tianjicloud repos may show the personal account.
+- **Visibility:** while organization Actions billing is blocked, make `tianjicloud/tianjiyun-client` public only for
+  the build and set it private the moment the run (including the Release job) ends, in the same command that watches it.
+- **Tests gate every merge and every release.** Land on `tianjiyun-dev` only with `tool/merge_gate.sh <branch>`: it
+  merges in a scratch worktree, runs format, analyze and `dart run tool/test.dart`, and pushes only when all pass.
+  The pre-push hook (`tool/hooks/install.sh`) rejects any other push to the branch; never bypass it or skip, delete or
+  loosen a failing test to get through. The release workflow's `checks` job runs the same suite before any package
+  is built. (GitHub branch protection is unavailable on this private free-plan repo, so the gate lives here.)
+- **Test builds** go through `workflow_dispatch` with `publish_preview=false` (artifacts only, nothing reaches dl or
+  customers). Merging to `tianjiyun-dev` means the next release ships it to everyone.
+
 ## Repo Skills
 
 Use repo skills from `.agents/skills/` when a task matches their descriptions; `.claude/skills/` symlinks expose the

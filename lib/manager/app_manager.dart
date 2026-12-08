@@ -278,8 +278,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
       _idleGcTimer?.cancel();
       _idleGcTimer = Timer(const Duration(seconds: 20), () {
         _idleGcTimer = null;
-        if (!mounted ||
-            ref.read(coreStatusProvider) != CoreStatus.connected) {
+        if (!mounted || ref.read(coreStatusProvider) != CoreStatus.connected) {
           return;
         }
         unawaited(

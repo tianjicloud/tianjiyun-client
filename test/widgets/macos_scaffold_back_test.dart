@@ -42,7 +42,7 @@ void main() {
 
     expect(find.text('Detail'), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
-    expect(tester.getSize(find.byType(AppBar)).height, 44);
+    expect(tester.getSize(find.byType(AppBar)).height, 48);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Parent'), findsOneWidget);

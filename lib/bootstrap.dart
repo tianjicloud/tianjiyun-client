@@ -199,6 +199,7 @@ class Bootstrap {
     final totalWatch = Stopwatch()..start();
     commonPrint.log('[BOOT] initApp start');
     final health = _container.read(healthServiceProvider.notifier);
+    _container.read(tianjiLineMonitorProvider);
     unawaited(_container.read(systemActionProvider.notifier).updateTray());
     unawaited(clearUpdateDownloads());
     unawaited(

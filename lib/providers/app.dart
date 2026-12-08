@@ -389,8 +389,14 @@ class DelayDataSource extends _$DelayDataSource with AutoDisposeNotifierMixin {
     setDelays([delay]);
   }
 
+  /// Counts every batch of delay results that arrives, even when the values
+  /// equal the previous ones (a second all-failed test changes nothing in the
+  /// map but is still a second measurement).
+  int resultBatches = 0;
+
   /// Publishes a live view, so a dependent that keeps the map must copy it.
   void setDelays(Iterable<Delay> delays) {
+    if (delays.isNotEmpty) resultBatches++;
     final delayMap = _ownedDelayMap();
     var changed = false;
     for (final delay in delays) {

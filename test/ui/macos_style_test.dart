@@ -110,7 +110,7 @@ void main() {
                 );
                 expect(
                   MacOSMetrics.pageHeaderHeight(context, fallback: 56),
-                  macOS ? 44 : 56,
+                  macOS ? 48 : 56,
                 );
                 expect(
                   MacOSMetrics.pageHeaderContentGap(context, fallback: 12),

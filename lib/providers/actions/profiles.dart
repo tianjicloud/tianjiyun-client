@@ -97,8 +97,26 @@ class ProfilesAction extends _$ProfilesAction {
       if (!isDue) continue;
       final nextAttempt = _autoUpdateBackoff.nextAttemptAt(id, interval);
       if (nextAttempt != null && now.isBefore(nextAttempt)) continue;
+      final isCurrent = id == ref.read(currentProfileIdProvider);
+      final ipSince = isCurrent
+          ? await preferences.getSubscriptionIpNodesActiveSince(id.toString())
+          : null;
       try {
-        await updateProfile(profile);
+        if (ipSince != null &&
+            !ipNodesExpired(
+              DateTime.fromMillisecondsSinceEpoch(ipSince),
+              now,
+            )) {
+          await switchCurrentProfileToIpNodes(announce: false);
+          continue;
+        }
+        await updateProfile(profile, showAllEntriesFailedDialog: false);
+        if (ipSince != null) {
+          await preferences.saveSubscriptionIpNodesActiveSince(
+            id.toString(),
+            null,
+          );
+        }
       } catch (e) {
         _autoUpdateBackoff.recordFailure(id, DateTime.now());
         commonPrint.log(compactError(e), logLevel: LogLevel.warning);
@@ -209,6 +227,7 @@ class ProfilesAction extends _$ProfilesAction {
   Future<void> updateProfile(
     Profile profile, {
     bool showLoading = false,
+    bool showAllEntriesFailedDialog = true,
   }) async {
     if (!isTianjiSubscriptionProfile(profile)) {
       dialogs.showBanner(
@@ -225,41 +244,124 @@ class ProfilesAction extends _$ProfilesAction {
       final updated = await _download(profile);
       _autoUpdateBackoff.recordSuccess(profile.id);
       ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
-      // The download can take minutes; edits and deletes made meanwhile win.
-      final latest = ref.read(profilesProvider).getProfile(profile.id);
-      if (latest == null) {
-        await clearEffect(profile.id);
-        return;
-      }
-      final newProfile = latest.copyWith(
-        label: latest.label.takeFirstValid([updated.label]),
-        subscriptionInfo: updated.subscriptionInfo,
-        lastUpdateDate: updated.lastUpdateDate,
+      await _storeDownloaded(profile, updated);
+    } on SubscriptionAllEntriesFailed {
+      commonPrint.log(
+        'subscription all entries failed for profile ${profile.id}',
+        logLevel: LogLevel.warning,
       );
-      ref.read(profilesProvider.notifier).put(newProfile);
-      if (profile.id == ref.read(currentProfileIdProvider)) {
-        ref
-            .read(setupActionProvider.notifier)
-            .applyProfileDebounce(silence: true);
-      } else {
-        final label = ref
-            .read(profilesProvider.notifier)
-            .labeled(newProfile)
-            .realLabel;
-        unawaited(
-          ref.read(clashProvidersActionProvider.notifier).applyIfReferenced(
-            ProviderKind.proxy,
-            {label},
-            force: true,
-          ),
-        );
-      }
+      if (!showAllEntriesFailedDialog) rethrow;
+      presentSubscriptionFailureFeedback();
     } finally {
       if (operation != null) {
         ref
             .read(updatingKeysProvider.notifier)
             .stop(profile.updatingKey, operation);
       }
+    }
+  }
+
+  Future<Profile> _downloadFrom(Profile profile, Uri target) {
+    return profile.update(
+      validate: ref.read(coreHandlerProvider).validateProfile,
+      userAgent: profile.subscriptionUserAgentValue(
+        defaultUserAgent: globalState.ua,
+      ),
+      fetchUrlOverride: target,
+      singleOrigin: true,
+    );
+  }
+
+  Future<void> _storeDownloaded(Profile profile, Profile updated) async {
+    // The download can take minutes; edits and deletes made meanwhile win.
+    final latest = ref.read(profilesProvider).getProfile(profile.id);
+    if (latest == null) {
+      await clearEffect(profile.id);
+      return;
+    }
+    final newProfile = latest.copyWith(
+      label: latest.label.takeFirstValid([updated.label]),
+      subscriptionInfo: updated.subscriptionInfo,
+      lastUpdateDate: updated.lastUpdateDate,
+    );
+    ref.read(profilesProvider.notifier).put(newProfile);
+    if (profile.id == ref.read(currentProfileIdProvider)) {
+      ref
+          .read(setupActionProvider.notifier)
+          .applyProfileDebounce(silence: true);
+    } else {
+      final label = ref
+          .read(profilesProvider.notifier)
+          .labeled(newProfile)
+          .realLabel;
+      unawaited(
+        ref.read(clashProvidersActionProvider.notifier).applyIfReferenced(
+          ProviderKind.proxy,
+          {label},
+          force: true,
+        ),
+      );
+    }
+  }
+
+  /// Fetches the first IP-node entry with the profile's own token and applies
+  /// it as the current content of that same profile. The saved URL is never
+  /// rewritten, so a later update can go back to the domain entries.
+  Future<bool> switchCurrentProfileToIpNodes({bool announce = true}) async {
+    final profile = ref.read(currentProfileProvider);
+    if (profile == null || !isTianjiSubscriptionProfile(profile)) return false;
+    final entry = tianjiIpNodesEntries.firstOrNull;
+    if (entry == null) return false;
+    final original = Uri.tryParse(profile.url);
+    if (original == null) return false;
+    final target = original.replace(
+      scheme: 'https',
+      host: entry.origin.host,
+      port: entry.origin.hasPort ? entry.origin.port : 443,
+    );
+    try {
+      final updated = await _downloadFrom(profile, target);
+      await preferences.saveSubscriptionIpNodesActiveSince(
+        profile.id.toString(),
+        DateTime.now(),
+      );
+      ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
+      await _storeDownloaded(profile, updated);
+      if (announce && globalState.navigatorKey.currentContext != null) {
+        dialogs.showBanner(currentAppLocalizations.ipNodesSwitchedNotice);
+      }
+      return true;
+    } catch (error) {
+      commonPrint.log(
+        'switch to ip nodes failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return false;
+    }
+  }
+
+  /// Pulls the domain entries again and, when that works, starts a fresh
+  /// observation window instead of waiting for the 24-hour expiry.
+  Future<bool> switchBackToRegularLine() async {
+    final profile = ref.read(currentProfileProvider);
+    if (profile == null || !isTianjiSubscriptionProfile(profile)) return false;
+    final profileId = profile.id.toString();
+    final activeSince = await preferences.getSubscriptionIpNodesActiveSince(
+      profileId,
+    );
+    if (activeSince == null) return false;
+    try {
+      final updated = await _download(profile);
+      ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
+      await _storeDownloaded(profile, updated);
+      await preferences.saveSubscriptionIpNodesActiveSince(profileId, null);
+      return true;
+    } catch (error) {
+      commonPrint.log(
+        'switch back to regular line failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return false;
     }
   }
 

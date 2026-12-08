@@ -5,6 +5,9 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
+import 'package:fl_clash/common/exception.dart';
+import 'package:fl_clash/common/print.dart';
+import 'package:fl_clash/enum/enum.dart';
 
 typedef RemoteSubscriptionHosts = List<String> Function();
 
@@ -41,18 +44,13 @@ bool isTianjiSubscriptionHost(String host) {
   final normalized = _hostOf(host);
   if (normalized == null) return false;
   if (tianjiTrafficHosts.contains(normalized)) return true;
-  if (_isIpSubscriptionHost(normalized)) return true;
+  for (final entry in tianjiSubscriptionEntries) {
+    if (entry.origin.host == normalized) return true;
+  }
   final remote = remoteSubscriptionHosts?.call();
   if (remote == null || remote.isEmpty) return false;
   for (final entry in remote) {
     if (_hostOf(entry) == normalized) return true;
-  }
-  return false;
-}
-
-bool _isIpSubscriptionHost(String host) {
-  for (final origin in tianjiIpSubscriptionOrigins) {
-    if (_hostOf(origin) == host) return true;
   }
   return false;
 }
@@ -69,7 +67,7 @@ List<String> subscriptionHostCandidates(Uri url) {
   final remote = remoteSubscriptionHosts?.call();
   final source = remote != null && remote.isNotEmpty
       ? remote
-      : tianjiTrafficHosts;
+      : [for (final entry in tianjiDomainEntries) entry.originString];
   final hosts = <String>[primary];
   for (final entry in source) {
     final host = _hostOf(entry);
@@ -139,32 +137,177 @@ bool _isTransportFailure(Object? error) =>
     error is HandshakeException ||
     error is TlsException;
 
-Future<({Response<Uint8List> response, bool switched})> fetchSubscription({
+String subscriptionFailureReason(Object error) {
+  if (error is DioException) {
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.transformTimeout => 'timeout',
+      DioExceptionType.badCertificate => 'tls',
+      DioExceptionType.connectionError => 'connect',
+      DioExceptionType.badResponse => switch (error.response?.statusCode) {
+        final status? when status >= 500 && status < 600 => '5xx',
+        _ => 'http',
+      },
+      DioExceptionType.cancel => 'cancelled',
+      DioExceptionType.unknown => _transportReason(error.error),
+    };
+  }
+  return _transportReason(error);
+}
+
+String _transportReason(Object? error) => switch (error) {
+  TimeoutException() => 'timeout',
+  HandshakeException() || TlsException() => 'tls',
+  SocketException() => 'connect',
+  _ => 'unknown',
+};
+
+String _originKey(Uri uri) => '${uri.scheme}://${uri.host}:${uri.port}';
+
+/// The current URL first, then the last origin that worked, then every domain
+/// entry in list order. IP-node entries are deliberately left out; they are
+/// only ever used by the last-resort switch.
+List<Uri> subscriptionFetchCandidates(Uri url, {String? preferredOrigin}) {
+  final seen = <String>{_originKey(url)};
+  final candidates = <Uri>[url];
+  void add(Uri origin) {
+    final target = url.replace(
+      scheme: 'https',
+      host: origin.host,
+      port: origin.hasPort && origin.port != 443 ? origin.port : 443,
+    );
+    if (seen.add(_originKey(target))) {
+      candidates.add(target);
+    }
+  }
+
+  final preferred = preferredOrigin?.trim() ?? '';
+  if (preferred.isNotEmpty) {
+    final parsed = Uri.tryParse(preferred);
+    if (parsed != null && parsed.host.isNotEmpty) {
+      add(parsed);
+    }
+  }
+  final remote = remoteSubscriptionHosts?.call();
+  if (remote != null && remote.isNotEmpty) {
+    for (final raw in remote) {
+      final parsed = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw');
+      if (parsed != null && parsed.host.isNotEmpty) {
+        add(parsed);
+      }
+    }
+  } else {
+    for (final entry in tianjiDomainEntries) {
+      add(entry.origin);
+    }
+  }
+  return candidates;
+}
+
+Future<({Response<Uint8List> response, bool switched, Uri origin})>
+fetchSubscription({
   required Request request,
   required Uri url,
   String? etag,
   String? userAgent,
-}) async {
-  final hosts = subscriptionHostCandidates(url);
-  for (var index = 0; index < hosts.length; index++) {
-    // Backup hosts all serve on 443; never carry a non-default port (such as
-    // the IP entry's 2053) over to them.
-    final uri = index == 0 ? url : url.replace(host: hosts[index], port: 443);
-    try {
-      final response = await request.getFileResponseForUrl(
-        uri.toString(),
-        userAgent: userAgent,
-        headers: etag == null || etag.isEmpty
-            ? null
-            : {HttpHeaders.ifNoneMatchHeader: etag},
-        allowNotModified: true,
-      );
-      return (response: response, switched: index > 0);
-    } catch (error) {
-      if (index == hosts.length - 1 || !shouldFailoverSubscriptionHost(error)) {
-        rethrow;
-      }
+  String? preferredOrigin,
+  bool singleOrigin = false,
+}) {
+  final candidates = singleOrigin
+      ? <Uri>[url]
+      : subscriptionFetchCandidates(url, preferredOrigin: preferredOrigin);
+  final completer =
+      Completer<({Response<Uint8List> response, bool switched, Uri origin})>();
+  final failures = <String, String>{};
+  final tokens = <CancelToken>[];
+  var next = 0;
+  var active = 0;
+  var stopped = false;
+  Timer? timer;
+
+  void finishError(Object error) {
+    if (completer.isCompleted) return;
+    stopped = true;
+    timer?.cancel();
+    for (final token in tokens) {
+      if (!token.isCancelled) token.cancel();
+    }
+    completer.completeError(error);
+  }
+
+  void failIfExhausted() {
+    if (stopped || completer.isCompleted) return;
+    if (next >= candidates.length && active == 0) {
+      finishError(SubscriptionAllEntriesFailed(Map.unmodifiable(failures)));
     }
   }
-  throw StateError('subscription host list is empty');
+
+  void startCandidate() {
+    if (stopped || completer.isCompleted || next >= candidates.length) return;
+    final index = next++;
+    final uri = candidates[index];
+    final token = CancelToken();
+    tokens.add(token);
+    active++;
+    unawaited(() async {
+      try {
+        final response = await request.getFileResponseForUrl(
+          uri.toString(),
+          userAgent: userAgent,
+          headers: etag == null || etag.isEmpty
+              ? null
+              : {HttpHeaders.ifNoneMatchHeader: etag},
+          allowNotModified: true,
+          cancelToken: token,
+        );
+        if (stopped || completer.isCompleted) return;
+        stopped = true;
+        timer?.cancel();
+        for (final other in tokens) {
+          if (!identical(other, token) && !other.isCancelled) {
+            other.cancel();
+          }
+        }
+        completer.complete((
+          response: response,
+          switched: index > 0,
+          origin: uri,
+        ));
+      } catch (error) {
+        active--;
+        if (stopped || completer.isCompleted) return;
+        if (!shouldFailoverSubscriptionHost(error)) {
+          finishError(error);
+          return;
+        }
+        failures[_originKey(uri)] = subscriptionFailureReason(error);
+        commonPrint.log(
+          '[SUB] entry failed ${_originKey(uri)}: '
+          '${subscriptionFailureReason(error)}',
+          logLevel: LogLevel.warning,
+        );
+        // A fast failure (refused, reset) should not wait for the next tick.
+        if (active < 3) startCandidate();
+        failIfExhausted();
+      }
+    }());
+  }
+
+  startCandidate();
+  timer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+    if (stopped || completer.isCompleted) {
+      timer?.cancel();
+      return;
+    }
+    if (next >= candidates.length) {
+      if (active == 0) failIfExhausted();
+      timer?.cancel();
+      return;
+    }
+    if (active < 3) startCandidate();
+  });
+
+  return completer.future;
 }

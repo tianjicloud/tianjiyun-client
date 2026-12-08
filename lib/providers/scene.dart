@@ -46,9 +46,5 @@ class ScenePolicy {
 /// groups only count once the loaded catalog is known to belong to the
 /// current profile, so a stale group list never lights the switch up.
 final scenePolicyProvider = Provider<ScenePolicy>((ref) {
-  return const ScenePolicy(
-    available: false,
-    current: null,
-    suspended: false,
-  );
+  return const ScenePolicy(available: false, current: null, suspended: false);
 });

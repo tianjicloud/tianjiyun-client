@@ -320,14 +320,24 @@ void main() {
 
       final encoded = json.encode(data);
       expect(encoded, isNot(contains(subToken)));
-      expect(encoded, isNot(contains('https://')));
-      expect(encoded, isNot(contains('http://')));
       expect(encoded, isNot(contains('/s/')));
       expect(encoded, isNot(contains('ctrl-secret-123')));
       expect(encoded, isNot(contains('p-secret')));
       expect(encoded, isNot(contains('AGE-SECRET-KEY')));
       expect(encoded, contains('JP-01'));
       expect(encoded, contains('DOMAIN-SUFFIX,openai.com,PROXY'));
+      expect(encoded, contains('https://doh.pub/dns-query'));
+
+      expect(
+        () => assertNoBackupSecrets({
+          'clash_config': {
+            'dns': {
+              'nameserver': ['https://bslvn.divinations.top/s/$subToken'],
+            },
+          },
+        }),
+        throwsA(isA<CloudBackupException>()),
+      );
 
       expect(
         () => assertNoBackupSecrets({

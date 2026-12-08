@@ -31,6 +31,7 @@ void main() {
     lifecycle = _MockLifecycle();
     rpcClient = _MockRpcClient();
     crashes = StreamController<DesktopCoreFailure>.broadcast();
+    when(() => lifecycle.states).thenAnswer((_) => const Stream.empty());
     when(() => lifecycle.crashEvents).thenAnswer((_) => crashes.stream);
     when(() => lifecycle.start()).thenAnswer((_) async => result);
     when(() => lifecycle.restart()).thenAnswer((_) async => result);

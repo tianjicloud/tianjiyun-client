@@ -31,7 +31,46 @@ env:
   RELEASE_CERT_SHA256: 5686539cc5d636a9312f8391b94e4fb3cd38801f1c30831aa2d995f421d8fe1c
 
 jobs:
+  # Nothing is packaged unless the full test suite passes on the tagged commit.
+  checks:
+    if: github.repository == 'tianjicloud/tianjiyun-client'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch submodules
+        uses: ./.github/actions/submodules
+        with:
+          mihomo-deploy-key: ${{ secrets.MIHOMO_DEPLOY_KEY }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test git hooks
+        run: bash tool/hooks/test.sh
+
+      - name: Check format
+        run: dart format --output=none --set-exit-if-changed lib test tool plugins setup.dart
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Skip the Go core build hook
+        run: yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
+
+      - name: Run tests
+        run: dart run tool/test.dart
+
   android:
+    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
     steps:
@@ -58,6 +97,14 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match pubspec.yaml version $version"
             exit 1
           fi
+
+      # Customer notes in RELEASE_NOTES.md are what the update dialog shows; a tag
+      # without them would ship a release the customer cannot read about.
+      - name: Check the release notes match the tag
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch --force --no-tags origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          bash tool/release_notes.sh verify-tag "$GITHUB_REF_NAME"
 
       - name: Setup Android signing
         env:
@@ -165,6 +212,7 @@ jobs:
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
+    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ${{ matrix.os }}
     strategy:
@@ -325,9 +373,28 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout release notes
+        uses: actions/checkout@v4
+        with:
+          path: source
+          sparse-checkout: |
+            RELEASE_NOTES.md
+            tool/release_notes.sh
+
+      - name: Render release notes
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            bash source/tool/release_notes.sh check "$GITHUB_REF_NAME"
+            bash source/tool/release_notes.sh extract "$GITHUB_REF_NAME" > release-notes.md
+          else
+            echo '内部预览版，仅供测试。' > release-notes.md
+          fi
+          cat release-notes.md
+
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: release-notes.md
           repository: tianjicloud/tianjiyun-releases
           token: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('preview-{0}', github.run_id) || github.ref_name }}

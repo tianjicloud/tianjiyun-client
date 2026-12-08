@@ -33,9 +33,16 @@ void main() {
       overrides: [
         setupActionProvider.overrideWith(() => setupAction),
         // Bypassing private addresses computes the routes in Isolate.run, which
-        // the fake clock never lets finish.
+        // the fake clock never lets finish. Anti-leak and the system proxy are
+        // off by default otherwise, which hides the settings these tests change.
         networkSettingProvider.overrideWithBuild(
-          (_, _) => const NetworkProps(bypassPrivateRoute: false),
+          (_, _) => const NetworkProps(
+            bypassPrivateRoute: false,
+            antiLeakMode: false,
+          ),
+        ),
+        vpnSettingProvider.overrideWithBuild(
+          (_, _) => const VpnProps(systemProxy: true),
         ),
       ],
     );

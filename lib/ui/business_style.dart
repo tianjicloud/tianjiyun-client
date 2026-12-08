@@ -299,6 +299,17 @@ abstract final class BusinessText {
         weight: FontWeight.w600,
       ).copyWith(letterSpacing: 0, fontFeatures: _tabular);
 
+  static TextStyle heroFallbackLabel(
+    BuildContext context, {
+    required double size,
+    required double leading,
+  }) => AppTextStyle.custom(
+    context,
+    size: size,
+    leading: leading,
+    weight: FontWeight.w600,
+  ).copyWith(letterSpacing: 0, fontFeatures: _tabular);
+
   static TextStyle heroStatus(BuildContext context) => AppTextStyle.custom(
     context,
     size: 12,
@@ -715,8 +726,15 @@ abstract final class BusinessText {
         weight: FontWeight.w600,
       );
 
-  static TextStyle startLabel(BuildContext context) =>
-      AppTextStyle.custom(context, size: 13, leading: 18);
+  static TextStyle startLabel(
+    BuildContext context, {
+    bool emphasized = false,
+  }) => AppTextStyle.custom(
+    context,
+    size: 13,
+    leading: 18,
+    weight: emphasized ? FontWeight.w600 : FontWeight.w500,
+  );
 }
 
 /// The design's per-surface corner values, which one card token cannot carry.

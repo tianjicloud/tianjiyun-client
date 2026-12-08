@@ -80,6 +80,41 @@ class Preferences {
     );
   }
 
+  Future<String?> getBoundDeviceId() async =>
+      (await _store.value)?.getString('boundDeviceId');
+
+  Future<void> setBoundDeviceId(String? deviceId) async {
+    final store = await _store.value;
+    if (store == null) return;
+    if (deviceId == null || deviceId.isEmpty) {
+      await store.remove('boundDeviceId');
+    } else {
+      await store.setString('boundDeviceId', deviceId);
+    }
+  }
+
+  Future<Map<String, String>?> getSoftwareDeviceKey() async {
+    final raw = (await _store.value)?.getString('softwareDeviceKey');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is Map) {
+        return Map<String, String>.from(decoded);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> setSoftwareDeviceKey(Map<String, String>? keyJson) async {
+    final store = await _store.value;
+    if (store == null) return;
+    if (keyJson == null) {
+      await store.remove('softwareDeviceKey');
+    } else {
+      await store.setString('softwareDeviceKey', json.encode(keyJson));
+    }
+  }
+
   Future<int> getUpgradeVersion() async {
     final preferences = await _store.value;
     return preferences?.getInt('upgradeVersion') ?? 0;
@@ -339,6 +374,46 @@ class Preferences {
 
   Future<void> saveSubscriptionEtag(String profileId, String etag) async {
     await (await _store.value)?.setString('subscriptionEtag:$profileId', etag);
+  }
+
+  Future<String?> getPreferredSubscriptionOrigin(String profileId) async =>
+      (await _store.value)?.getString('preferredSubscriptionOrigin:$profileId');
+
+  Future<void> savePreferredSubscriptionOrigin(
+    String profileId,
+    String? origin,
+  ) async {
+    final store = await _store.value;
+    if (origin == null || origin.isEmpty) {
+      await store?.remove('preferredSubscriptionOrigin:$profileId');
+    } else {
+      await store?.setString('preferredSubscriptionOrigin:$profileId', origin);
+    }
+  }
+
+  Future<int?> getSubscriptionIpNodesActiveSince(String profileId) async =>
+      (await _store.value)?.getInt('subscriptionIpNodesActiveSince:$profileId');
+
+  Future<void> saveSubscriptionIpNodesActiveSince(
+    String profileId,
+    DateTime? time,
+  ) async {
+    final store = await _store.value;
+    if (time == null) {
+      await store?.remove('subscriptionIpNodesActiveSince:$profileId');
+    } else {
+      await store?.setInt(
+        'subscriptionIpNodesActiveSince:$profileId',
+        time.millisecondsSinceEpoch,
+      );
+    }
+  }
+
+  Future<List<String>> getLocalLogRecords() async =>
+      (await _store.value)?.getStringList(localLogRecordsKey) ?? const [];
+
+  Future<void> saveLocalLogRecords(List<String> records) async {
+    await (await _store.value)?.setStringList(localLogRecordsKey, records);
   }
 
   Future<int?> getSubscriptionUpdateIntervalHours(String profileId) async =>

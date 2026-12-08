@@ -226,7 +226,10 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://a.example'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=A1B2C3D4',
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -251,7 +254,7 @@ void main() {
       },
     );
 
-    testWidgets('a url barcode pops its raw value', (tester) async {
+    testWidgets('a binding QR pops its bind link', (tester) async {
       String? result;
       var popped = false;
       await pumpScanPage(
@@ -263,40 +266,55 @@ void main() {
       );
 
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://sub.example/x'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=K7M2QX9P',
+        ),
       );
       await tester.pumpAndSettle();
 
       expect(popped, isTrue);
-      expect(result, 'https://sub.example/x');
+      expect(result, 'tianji://bind?code=K7M2QX9P');
     });
 
-    testWidgets('an install-config link pops the url it carries', (
+    testWidgets('a typed binding code pops its normalized bind link', (
       tester,
     ) async {
       String? result;
       await pumpScanPage(tester, onPopped: (value) => result = value);
 
-      platform.emit(
-        _textCapture([
-          'clash://install-config?url=https%3A%2F%2Fsub.example%2Fy',
-        ]),
-      );
+      platform.emit(_textCapture(['k7m2-qx9p']));
       await tester.pumpAndSettle();
 
-      expect(result, 'https://sub.example/y');
+      expect(result, 'tianji://bind?code=K7M2QX9P');
     });
 
-    testWidgets('the first profile link in a capture wins', (tester) async {
+    testWidgets('a subscription link is not accepted', (tester) async {
+      var popped = false;
+      await pumpScanPage(tester, onPopped: (_) => popped = true);
+
+      platform.emit(
+        _capture(type: BarcodeType.url, rawValue: 'https://sub.example/x'),
+      );
+      await pumpFrames(tester);
+
+      expect(popped, isFalse);
+    });
+
+    testWidgets('the first binding code in a capture wins', (tester) async {
       String? result;
       await pumpScanPage(tester, onPopped: (value) => result = value);
 
       platform.emit(
-        _textCapture(['WIFI:S:home;;', ' https://sub.example/z\n']),
+        _textCapture([
+          'WIFI:S:home;;',
+          ' tianji://bind?code=Z1B2C3D4\n',
+          'tianji://bind?code=A1B2C3D4',
+        ]),
       );
       await tester.pumpAndSettle();
 
-      expect(result, 'https://sub.example/z');
+      expect(result, 'tianji://bind?code=Z1B2C3D4');
     });
 
     testWidgets('a code without a profile link keeps scanning with a hint', (
@@ -319,7 +337,10 @@ void main() {
       expect(find.text(currentAppLocalizations.qrcodeDesc), findsOneWidget);
 
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://sub.example/x'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=K7M2QX9P',
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -332,10 +353,10 @@ void main() {
       var popCount = 0;
       await pumpScanPage(tester, onPopped: (_) => popCount++);
 
-      platform.emit(_textCapture(['https://a.example']));
-      platform.emit(_textCapture(['https://b.example']));
+      platform.emit(_textCapture(['tianji://bind?code=A1B2C3D4']));
+      platform.emit(_textCapture(['tianji://bind?code=B1B2C3D4']));
       await tester.pump();
-      platform.emit(_textCapture(['https://c.example']));
+      platform.emit(_textCapture(['tianji://bind?code=C1B2C3D4']));
       await tester.pumpAndSettle();
 
       expect(popCount, 1);
@@ -357,7 +378,10 @@ void main() {
       await tester.tap(find.byTooltip(currentAppLocalizations.close));
       await tester.pump();
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://a.example'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=A1B2C3D4',
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -381,7 +405,10 @@ void main() {
       );
       await pumpFrames(tester);
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://a.example'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=A1B2C3D4',
+        ),
       );
       await pumpFrames(tester);
 
@@ -453,7 +480,10 @@ void main() {
       await pumpScanPage(tester, onPopped: (_) {});
 
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://sub.example/x'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=K7M2QX9P',
+        ),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -541,7 +571,10 @@ void main() {
       expect(platform.startCalls, 2);
 
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://b.example'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=B1B2C3D4',
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -562,7 +595,10 @@ void main() {
       await pumpFrames(tester);
 
       platform.emit(
-        _capture(type: BarcodeType.url, rawValue: 'https://c.example'),
+        _capture(
+          type: BarcodeType.url,
+          rawValue: 'tianji://bind?code=C1B2C3D4',
+        ),
       );
       await tester.pumpAndSettle();
 

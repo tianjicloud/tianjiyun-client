@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "La línea normal no es accesible en esta red, así que la aplicación cambió a la línea IP.",
+  "tianjiLineTitle": "Línea",
+  "tianjiCurrentLine": "Línea actual",
+  "tianjiLineRegular": "Línea normal",
+  "tianjiLineIp": "Línea IP · {region}",
+  "tianjiSwitchToRegularLine": "Volver a la línea normal",
+  "subscriptionAllEntriesFailed": "Error al actualizar la suscripción: ahora mismo no se puede acceder a ninguna entrada de línea",
+  "logUploadFeedbackTitle": "Informar de un problema",
+  "logUploadFeedbackSubmit": "Subir registros y contactar con soporte",
+  "logUploadRecords": "Historial de envíos de registros",
+  "logUploadCodeGuidance": "Envía el código del registro a soporte. También podrás encontrarlo más tarde en «Ajustes → Historial de envíos de registros» o en el panel web, en «Mis dispositivos».",
+  "logUploadContactSupport": "Contactar con soporte",
+  "logRecordsEmpty": "Todavía no se ha enviado ningún registro",
+  "logRecordsUnavailable": "No disponible temporalmente",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "Exportar a archivo",
   "logUploadNoSubscription": "Selecciona primero una suscripción de Tianji Cloud.",
   "logRequestTitle": "El soporte solicita tus registros",
@@ -2172,5 +2191,19 @@
   "cloudBackupOverwrite": "Sobrescribir nube",
   "cloudBackupRestoreFirst": "Restaurar primero",
   "cloudBackupRestorePreview": "Fecha: {time}\nDispositivo: {platform} ({version})\n\n¿Restaurar esta configuración?",
-  "cloudBackupTooLarge": "La copia supera el límite de 256 KiB"
+  "cloudBackupTooLarge": "La copia supera el límite de 256 KiB",
+  "bindDevice": "Vincular este dispositivo",
+  "scanBindQr": "Escanear QR para vincular",
+  "enterBindCode": "Ingresar código de vinculación",
+  "bindCodeHint": "Ej.: ABCD-EFGH",
+  "bindDeviceSuccess": "Dispositivo vinculado correctamente",
+  "bindCodeInvalidError": "Código inválido o expirado. Genera uno nuevo en el panel.",
+  "bindDeviceLimitError": "Límite de dispositivos alcanzado ({used} / {limit}). Desvincula uno en «Mis dispositivos».",
+  "bindRateLimitedError": "Demasiados intentos. Inténtalo más tarde.",
+  "bindNetworkError": "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
+  "bindExistingNeedsUnbindError": "Este dispositivo ya está vinculado. Desvincula primero el dispositivo actual, comprueba tu red e inténtalo de nuevo.",
+  "unbindDevice": "Desvincular dispositivo",
+  "unbindDeviceDesc": "Desvincular este dispositivo y eliminar la clave local y la caché",
+  "unbindDeviceConfirm": "¿Desvincular este dispositivo? Se eliminarán la clave local y la caché.",
+  "unbindDeviceSuccess": "Dispositivo desvinculado"
 }

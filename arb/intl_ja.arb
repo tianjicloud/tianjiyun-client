@@ -2088,6 +2088,25 @@
       "reason": {}
     }
   },
+  "ipNodesSwitchedNotice": "現在のネットワークでは通常回線に接続できないため、IP 回線に自動的に切り替えました。",
+  "tianjiLineTitle": "回線",
+  "tianjiCurrentLine": "現在の回線",
+  "tianjiLineRegular": "通常回線",
+  "tianjiLineIp": "IP 回線 · {region}",
+  "tianjiSwitchToRegularLine": "通常回線に戻す",
+  "subscriptionAllEntriesFailed": "サブスクリプションの更新に失敗しました：どの回線エントリにも現在接続できません",
+  "logUploadFeedbackTitle": "問題を報告",
+  "logUploadFeedbackSubmit": "ログをアップロードしてサポートに連絡",
+  "logUploadRecords": "ログアップロード履歴",
+  "logUploadCodeGuidance": "ログコードをサポートにお送りください。後で「設定 → ログアップロード履歴」またはウェブパネルの「マイデバイス」でも確認できます。",
+  "logUploadContactSupport": "サポートに連絡",
+  "logRecordsEmpty": "まだログをアップロードしていません",
+  "logRecordsUnavailable": "一時的に取得できません",
+  "@tianjiLineIp": {
+    "placeholders": {
+      "region": {}
+    }
+  },
   "logUploadExportFallback": "ファイルに書き出す",
   "logUploadNoSubscription": "先に天机云のサブスクリプションを選択してください。",
   "logRequestTitle": "サポートがログを要求しています",
@@ -2172,5 +2191,19 @@
   "cloudBackupOverwrite": "クラウドを上書き",
   "cloudBackupRestoreFirst": "先に復元",
   "cloudBackupRestorePreview": "バックアップ日時: {time}\n送信元端末: {platform} ({version})\n\nこのバックアップから復元しますか？",
-  "cloudBackupTooLarge": "バックアップデータが 256 KiB の上限を超えています"
+  "cloudBackupTooLarge": "バックアップデータが 256 KiB の上限を超えています",
+  "bindDevice": "この端末をバインド",
+  "scanBindQr": "QRコードでバインド",
+  "enterBindCode": "バインドコードを入力",
+  "bindCodeHint": "例: ABCD-EFGH",
+  "bindDeviceSuccess": "端末のバインドが完了しました",
+  "bindCodeInvalidError": "バインドコードが無効または期限切れです。パネルで再発行してください。",
+  "bindDeviceLimitError": "端末数の上限に達しました（{used} / {limit} 台使用中）。パネルの「マイデバイス」で1台解除してください。",
+  "bindRateLimitedError": "試行回数が多すぎます。しばらくしてから再試行してください。",
+  "bindNetworkError": "ネットワークエラーです。接続を確認して再試行してください。",
+  "bindExistingNeedsUnbindError": "この端末は既にバインドされています。先に現在のバインドを解除し、ネットワークを確認してから再試行してください。",
+  "unbindDevice": "バインドを解除",
+  "unbindDeviceDesc": "この端末のバインドを解除し、ローカル鍵とキャッシュを削除します",
+  "unbindDeviceConfirm": "この端末のバインドを解除しますか？ローカル鍵とサブスクリプションキャッシュが削除されます。",
+  "unbindDeviceSuccess": "端末のバインドを解除しました"
 }

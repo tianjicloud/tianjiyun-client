@@ -1343,7 +1343,11 @@ class _BusinessIp extends StatelessWidget {
           child: MarqueeText(
             label,
             scrollWhen: true,
-            style: style.copyWith(fontSize: size * 0.62),
+            style: BusinessText.heroFallbackLabel(
+              context,
+              size: size * 0.62,
+              leading: size * 0.62,
+            ).copyWith(color: style.color),
           ),
         ),
       );
@@ -2441,10 +2445,10 @@ class _StartToggleState extends ConsumerState<_StartToggle>
               : context.colorScheme.onSurfaceVariant;
           final labelWidget = AnimatedDefaultTextStyle(
             duration: context.motionDuration(_morphDuration),
-            style: BusinessText.startLabel(context).copyWith(
-              color: labelColor,
-              fontWeight: widget.running ? FontWeight.w600 : FontWeight.w500,
-            ),
+            style: BusinessText.startLabel(
+              context,
+              emphasized: widget.running,
+            ).copyWith(color: labelColor),
             child: Text(label),
           );
           final buttonColumn = Column(

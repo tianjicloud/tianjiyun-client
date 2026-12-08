@@ -117,57 +117,44 @@ void main() {
   });
 
   group('profileUrlFromQrCodes', () {
-    test('accepts a bare url with surrounding whitespace', () {
+    test('turns a typed binding code into a bind link', () {
       expect(
-        profileUrlFromQrCodes([' https://example.com/sub?token=1\n']),
-        'https://example.com/sub?token=1',
+        profileUrlFromQrCodes([' k7m2-qx9p\n']),
+        'tianji://bind?code=K7M2QX9P',
       );
     });
 
-    test('unwraps the url of an install-config link for every scheme', () {
-      for (final scheme in ['clash', 'clashmeta', 'tianji']) {
-        expect(
-          profileUrlFromQrCodes([
-            '$scheme://install-config?url=https%3A%2F%2Fexample.com%2Fa.yaml',
-          ]),
-          'https://example.com/a.yaml',
-        );
-      }
+    test('normalizes the code of a scanned bind link', () {
+      expect(
+        profileUrlFromQrCodes(['tianji://bind?code=a1b2-c3d4']),
+        'tianji://bind?code=A1B2C3D4',
+      );
     });
 
-    test('rejects codes that carry no profile url', () {
+    test('rejects subscription and share links', () {
       expect(
         profileUrlFromQrCodes([
           null,
           '',
           'plain text',
-          'https://',
-          'clash://install-config?url=not-a-url',
-          'clash://open-profile?url=https://example.com/a.yaml',
-          'other://install-config?url=https://example.com/a.yaml',
+          'https://example.com/sub?token=1',
+          'clash://install-config?url=https%3A%2F%2Fexample.com%2Fa.yaml',
+          'tianji://install-config?url=https://example.com/a.yaml',
+          'vmess://eyJhZGQiOiIxLjIuMy40In0=',
+          'tianji://bind',
         ]),
         isNull,
       );
     });
 
-    test('accepts a proxy share link', () {
+    test('returns the first code that carries a binding code', () {
       expect(
         profileUrlFromQrCodes([
-          'plain text',
-          'vmess://eyJhZGQiOiIxLjIuMy40In0=',
+          'https://example.com/sub',
+          'tianji://bind?code=B1B2C3D4',
+          'C1B2C3D4',
         ]),
-        'vmess://eyJhZGQiOiIxLjIuMy40In0=',
-      );
-    });
-
-    test('returns the first code that carries a profile url', () {
-      expect(
-        profileUrlFromQrCodes([
-          'plain text',
-          'tianji://install-config?url=https://example.com/first.yaml',
-          'https://example.com/second.yaml',
-        ]),
-        'https://example.com/first.yaml',
+        'tianji://bind?code=B1B2C3D4',
       );
     });
   });

@@ -109,32 +109,44 @@ void main() {
       }
     });
 
-    test('hands over the first link and then stops listening', () async {
-      const link = 'https://example.com/sub?token=a&b=1';
-      final (status, page) = await _request(
-        receiver.address,
-        method: 'POST',
-        link: ' $link ',
-      );
-      expect(status, HttpStatus.ok);
-      expect(page, contains('Sent'));
-      expect(await receiver.link, link);
+    test(
+      'hands over the first binding code and then stops listening',
+      () async {
+        final (status, page) = await _request(
+          receiver.address,
+          method: 'POST',
+          link: ' k7m2-qx9p ',
+        );
+        expect(status, HttpStatus.ok);
+        expect(page, contains('Sent'));
+        expect(await receiver.link, 'tianji://bind?code=K7M2QX9P');
 
-      await expectLater(
-        _request(receiver.address),
-        throwsA(isA<SocketException>()),
-      );
-    });
+        await expectLater(
+          _request(receiver.address),
+          throwsA(isA<SocketException>()),
+        );
+      },
+    );
 
-    test('accepts a clash install-config link', () async {
-      const url = 'https://example.com/sub';
+    test('rejects a subscription link and keeps waiting', () async {
+      for (final link in [
+        'https://example.com/sub?token=a&b=1',
+        'clash://install-config?url=${Uri.encodeQueryComponent('https://example.com/sub')}',
+      ]) {
+        final (status, _) = await _request(
+          receiver.address,
+          method: 'POST',
+          link: link,
+        );
+        expect(status, HttpStatus.badRequest);
+      }
       final (status, _) = await _request(
         receiver.address,
         method: 'POST',
-        link: 'clash://install-config?url=${Uri.encodeQueryComponent(url)}',
+        link: 'tianji://bind?code=A1B2C3D4',
       );
       expect(status, HttpStatus.ok);
-      expect(await receiver.link, url);
+      expect(await receiver.link, 'tianji://bind?code=A1B2C3D4');
     });
 
     test('completes the link with null when closed first', () async {
