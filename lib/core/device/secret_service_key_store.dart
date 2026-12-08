@@ -78,7 +78,11 @@ class SecretServiceKeyStore implements SoftwareKeyStore {
   }
 
   Future<void> _clear(List<String> attributes) async {
-    await Process.run(_executable, ['clear', ...attributes]);
+    try {
+      await Process.run(_executable, ['clear', ...attributes]);
+    } on ProcessException {
+      // Best-effort cleanup: no secret-tool binary here (e.g. CI).
+    }
   }
 
   Map<String, String> _decode(String raw) {
