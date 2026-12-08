@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/core/device/app_integrity.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
 import 'package:fl_clash/core/device/gateway_certificate.dart';
@@ -15,8 +16,13 @@ import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final deviceBindingClientProvider = Provider<DeviceBindingClient>(
-  (ref) => DeviceBindingClient(),
+  (ref) => DeviceBindingClient(integrityProbe: _integrityProbeForPlatform()),
 );
+
+AppIntegrityProbe _integrityProbeForPlatform() {
+  if (Platform.isAndroid) return const PlatformAppIntegrityProbe();
+  return const TrustedAppIntegrityProbe();
+}
 
 final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   if (Platform.isAndroid) {

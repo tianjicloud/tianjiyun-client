@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto_hash;
 import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/device/app_integrity.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:flutter/services.dart';
 import 'package:pointycastle/export.dart';
@@ -556,19 +557,33 @@ class DeviceBindingClient {
     DeviceBindingTransport? transport,
     DateTime Function()? clock,
     Uint8List Function()? nonceGenerator,
+    AppIntegrityProbe? integrityProbe,
     this.timeout = const Duration(seconds: 15),
   }) : _transport = transport ?? const HttpDeviceBindingTransport(),
        _clock = clock ?? DateTime.now,
-       _nonceGenerator = nonceGenerator ?? _randomNonce16;
+       _nonceGenerator = nonceGenerator ?? _randomNonce16,
+       _integrityProbe = integrityProbe;
 
   final DeviceBindingTransport _transport;
   final DateTime Function() _clock;
   final Uint8List Function() _nonceGenerator;
+  final AppIntegrityProbe? _integrityProbe;
   final Duration timeout;
 
   static Uint8List _randomNonce16() {
     final rng = Random.secure();
     return Uint8List.fromList(List<int>.generate(16, (_) => rng.nextInt(256)));
+  }
+
+  Future<String?> _integrityHeaderValue() async {
+    final probe = _integrityProbe;
+    if (probe == null) return null;
+    try {
+      final report = await probe.evaluate();
+      return report?.toHeaderValue();
+    } catch (_) {
+      return null;
+    }
   }
 
   List<String> _resolveHosts(List<String>? hostCandidates) {
@@ -600,17 +615,20 @@ class DeviceBindingClient {
       final sigDer = await keyProvider.signMessageSha256(
         Uint8List.fromList(utf8.encode(signingInput)),
       );
+      final headers = <String, String>{
+        'TJ-App-Ver': '1',
+        'TJ-App-Device': deviceId,
+        'TJ-App-Ts': ts.toString(),
+        'TJ-App-Nonce': nonce,
+        'TJ-App-Sig': base64UrlNoPad(sigDer),
+      };
+      final integrity = await _integrityHeaderValue();
+      if (integrity != null) headers[appIntegrityHeader] = integrity;
       try {
         final response = await _transport.send(
           method: method,
           endpoint: Uri(scheme: 'https', host: host, path: path),
-          headers: {
-            'TJ-App-Ver': '1',
-            'TJ-App-Device': deviceId,
-            'TJ-App-Ts': ts.toString(),
-            'TJ-App-Nonce': nonce,
-            'TJ-App-Sig': base64UrlNoPad(sigDer),
-          },
+          headers: headers,
           body: body,
           timeout: timeout,
         );
