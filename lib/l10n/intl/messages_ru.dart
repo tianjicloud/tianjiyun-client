@@ -1828,7 +1828,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "По региону (самый быстрый)",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage("Скоро"),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "Выберите приложение или сайт и маршрут. Остальной трафик следует выбору на странице линий.",
     ),
@@ -3948,6 +3947,55 @@ class MessageLookup extends MessageLookupByLibrary {
       "Здесь укажите одну ссылку, несколько можно задать в быстром редактировании списка",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage(
+      "Добавить домен",
+    ),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "Правила изменились в другом месте. Данные обновлены.",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("Удалить правило"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("Домен"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "Для этого сайта уже есть правило.",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage(
+      "Правило включено",
+    ),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "Введите корректное доменное имя.",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "Сервер не вернул доступные выходы.",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "Привяжите устройство, чтобы управлять правилами сайтов.",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "Ваш тариф не поддерживает правила сайтов.",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("Сайт или сервис"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "Не удалось загрузить правила сайтов. Проверьте подключение и повторите попытку.",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "Этот домен защищён, для него нельзя настроить маршрутизацию.",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("Повторить"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось выполнить запрос.",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить правила сайтов",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "Правила сохранены. Обновление подписки…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage(
+      "Сохранение правил сайтов…",
+    ),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "Правила сохранены, но подписку обновить не удалось. Повторите попытку или обновите её позже вручную.",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("Размер"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Пропускать проверку сертификата",

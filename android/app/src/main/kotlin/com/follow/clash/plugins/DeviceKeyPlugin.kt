@@ -48,6 +48,15 @@ class DeviceKeyPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     override fun onMethodCall(call: MethodCall, result: Result) {
         when (call.method) {
+            "hasKey" -> {
+                val alias = call.argument<String>("alias")
+                if (alias == null) {
+                    result.error(ERROR_CODE, "alias is required", null)
+                    return
+                }
+                run(result) { loadKeyStore().containsAlias(alias) }
+            }
+
             "generateAttestedKey" -> {
                 val alias = call.argument<String>("alias")
                 val challenge = call.argument<ByteArray>("challenge")

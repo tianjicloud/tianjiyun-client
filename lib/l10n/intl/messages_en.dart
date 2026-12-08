@@ -1755,9 +1755,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "By region (fastest)",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage(
-      "Coming soon",
-    ),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.",
     ),
@@ -3773,6 +3770,53 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter one link here; edit several from the quick edit of the list",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("Add a domain"),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "Rules changed elsewhere and have been refreshed.",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("Delete rule"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("Domain"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "A rule for this website already exists.",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("Rule enabled"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "Enter a valid domain name.",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "No available exits were returned.",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "Bind this device to manage website rules.",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "Website rules are not available on this plan.",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage(
+      "Website or service",
+    ),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "Could not load website rules. Check your connection and retry.",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "This domain is protected and cannot be routed.",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("Retry"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "The request failed.",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "Could not save website rules",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "Rules saved. Updating subscription…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage(
+      "Saving website rules…",
+    ),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "Rules saved, but the subscription could not be updated. Retry now or update it later.",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("Size"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Skip certificate verification",

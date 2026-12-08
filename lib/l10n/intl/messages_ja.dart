@@ -1490,7 +1490,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "地域別（最速を自動選択）",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage("近日対応"),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "アプリまたはウェブサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。",
     ),
@@ -3222,6 +3221,49 @@ class MessageLookup extends MessageLookupByLibrary {
       "ここにはリンクを 1 つだけ入力してください。複数の場合は一覧のクイック編集を使ってください",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("ドメインを追加"),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "別の場所でルールが更新されたため、再読み込みしました。",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("ルールを削除"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("ドメイン"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "このウェブサイトのルールはすでにあります。",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("ルールを有効化"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "有効なドメイン名を入力してください。",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "利用可能な出口がサーバーから返されませんでした。",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "この端末を連携するとウェブサイトルールを管理できます。",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "現在のプランではウェブサイトルールを利用できません。",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("ウェブサイトまたはサービス"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "ウェブサイトルールを読み込めません。接続を確認して再試行してください。",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "このドメインは保護されているため、振り分けできません。",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("再試行"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "リクエストに失敗しました。",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "ウェブサイトルールを保存できませんでした",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "ルールを保存しました。サブスクリプションを更新中…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage("ウェブサイトルールを保存中…"),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "ルールは保存されましたが、サブスクリプションを更新できませんでした。再試行するか、後で手動更新してください。",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("サイズ"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("証明書の検証をスキップ"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("スキップするドメイン"),

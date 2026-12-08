@@ -1463,7 +1463,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "지역별(가장 빠른 경로)",
     ),
     "customRoutingChooseExit": m59,
-    "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage("곧 지원"),
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "앱이나 웹사이트의 경로를 선택하세요. 나머지 트래픽은 회선 페이지의 선택을 따릅니다.",
     ),
@@ -3177,6 +3176,49 @@ class MessageLookup extends MessageLookupByLibrary {
       "여기에는 링크를 하나만 입력하세요. 여러 개는 목록의 빠른 편집에서 편집하세요",
     ),
     "singleValueTip": m147,
+    "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("도메인 추가"),
+    "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
+      "다른 곳에서 규칙이 변경되어 새로고침했습니다.",
+    ),
+    "siteRulesDelete": MessageLookupByLibrary.simpleMessage("규칙 삭제"),
+    "siteRulesDomainLabel": MessageLookupByLibrary.simpleMessage("도메인"),
+    "siteRulesDuplicate": MessageLookupByLibrary.simpleMessage(
+      "이 웹사이트의 규칙이 이미 있습니다.",
+    ),
+    "siteRulesEnabled": MessageLookupByLibrary.simpleMessage("규칙 사용"),
+    "siteRulesInvalidDomain": MessageLookupByLibrary.simpleMessage(
+      "올바른 도메인 이름을 입력하세요.",
+    ),
+    "siteRulesNoTargets": MessageLookupByLibrary.simpleMessage(
+      "서버에서 사용 가능한 출구를 반환하지 않았습니다.",
+    ),
+    "siteRulesNotBound": MessageLookupByLibrary.simpleMessage(
+      "이 기기를 연결하면 웹사이트 규칙을 관리할 수 있습니다.",
+    ),
+    "siteRulesNotEligible": MessageLookupByLibrary.simpleMessage(
+      "현재 요금제에서는 웹사이트 규칙을 사용할 수 없습니다.",
+    ),
+    "siteRulesObject": MessageLookupByLibrary.simpleMessage("웹사이트 또는 서비스"),
+    "siteRulesOffline": MessageLookupByLibrary.simpleMessage(
+      "웹사이트 규칙을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+    ),
+    "siteRulesProtected": MessageLookupByLibrary.simpleMessage(
+      "보호된 도메인이라 라우팅할 수 없습니다.",
+    ),
+    "siteRulesRefresh": MessageLookupByLibrary.simpleMessage("다시 시도"),
+    "siteRulesRequestFailed": MessageLookupByLibrary.simpleMessage(
+      "요청에 실패했습니다.",
+    ),
+    "siteRulesSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "웹사이트 규칙을 저장하지 못했습니다",
+    ),
+    "siteRulesSaved": MessageLookupByLibrary.simpleMessage(
+      "규칙을 저장했습니다. 구독 업데이트 중…",
+    ),
+    "siteRulesSaving": MessageLookupByLibrary.simpleMessage("웹사이트 규칙 저장 중…"),
+    "siteRulesSubscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "규칙은 저장했지만 구독을 업데이트하지 못했습니다. 다시 시도하거나 나중에 직접 업데이트하세요.",
+    ),
     "size": MessageLookupByLibrary.simpleMessage("크기"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage("인증서 검증 건너뛰기"),
     "skipDomain": MessageLookupByLibrary.simpleMessage("건너뛸 도메인"),
