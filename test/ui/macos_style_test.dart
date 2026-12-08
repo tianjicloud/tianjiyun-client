@@ -22,7 +22,7 @@ void main() {
     expect(const MacOSTextScaler(1.25).clamp().scale(17), 16.25);
   });
 
-  testWidgets('platform style installs only the macOS text scaler', (
+  testWidgets('platform style preserves standard text scaling on macOS', (
     tester,
   ) async {
     for (final platform in [TargetPlatform.macOS, TargetPlatform.windows]) {
@@ -43,13 +43,8 @@ void main() {
           ),
         ),
       );
-      if (platform == TargetPlatform.macOS) {
-        expect(scaler, isA<MacOSTextScaler>());
-        expect(scaler.scale(17), closeTo(16.9, 0.001));
-      } else {
-        expect(scaler, isNot(isA<MacOSTextScaler>()));
-        expect(scaler.scale(17), closeTo(22.1, 0.001));
-      }
+      expect(scaler, isNot(isA<MacOSTextScaler>()));
+      expect(scaler.scale(17), closeTo(22.1, 0.001));
     }
   });
 

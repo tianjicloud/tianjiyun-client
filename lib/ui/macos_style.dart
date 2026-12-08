@@ -80,15 +80,7 @@ class MacOSPlatformStyle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = Theme.of(context).platform == TargetPlatform.macOS;
-    final media = MediaQuery.of(context);
-    return MediaQuery(
-      data: enabled
-          ? media.copyWith(
-              textScaler: MacOSTextScaler(media.textScaler.scale(1)),
-            )
-          : media,
-      child: MacOSStyle(enabled: enabled, child: child),
-    );
+    return MacOSStyle(enabled: enabled, child: child);
   }
 }
 

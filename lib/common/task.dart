@@ -129,8 +129,8 @@ const _antiLeakRawRules = [
 ];
 
 const _antiLeakProxyNameservers = [
-  'https://1.1.1.1/dns-query',
-  'https://dns.google/dns-query',
+  'https://223.5.5.5/dns-query',
+  'https://1.12.12.12/dns-query',
 ];
 
 void _hardenTunForAntiLeak(Map<dynamic, dynamic> tun) {
