@@ -41,10 +41,18 @@ bool isTianjiSubscriptionHost(String host) {
   final normalized = _hostOf(host);
   if (normalized == null) return false;
   if (tianjiTrafficHosts.contains(normalized)) return true;
+  if (_isIpSubscriptionHost(normalized)) return true;
   final remote = remoteSubscriptionHosts?.call();
   if (remote == null || remote.isEmpty) return false;
   for (final entry in remote) {
     if (_hostOf(entry) == normalized) return true;
+  }
+  return false;
+}
+
+bool _isIpSubscriptionHost(String host) {
+  for (final origin in tianjiIpSubscriptionOrigins) {
+    if (_hostOf(origin) == host) return true;
   }
   return false;
 }

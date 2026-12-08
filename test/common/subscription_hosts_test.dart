@@ -42,6 +42,15 @@ void main() {
     });
   });
 
+  group('isTianjiSubscriptionHost', () {
+    test('recognizes the IP subscription host without its port', () {
+      expect(isTianjiSubscriptionHost('216.195.196.25'), isTrue);
+      expect(isTianjiSubscriptionHost('216.195.196.25:2053'), isTrue);
+      expect(isTianjiSubscriptionHost('s.divinations.top'), isTrue);
+      expect(isTianjiSubscriptionHost('216.195.196.26'), isFalse);
+    });
+  });
+
   group('subscriptionHostCandidates', () {
     test('puts the current host first and drops repeats', () {
       final hosts = subscriptionHostCandidates(
@@ -51,6 +60,15 @@ void main() {
       expect(hosts.first, 'sub1.tianjiyun.org');
       expect(hosts.where((host) => host == 'sub1.tianjiyun.org'), hasLength(1));
       expect(hosts, contains('bslvn.divinations.top'));
+    });
+
+    test('never adds the IP-only origin as a fallback host', () {
+      final hosts = subscriptionHostCandidates(
+        Uri.parse('https://sub1.tianjiyun.org/s/abcdefgh'),
+      );
+
+      expect(hosts, isNot(contains('216.195.196.25')));
+      expect(hosts, isNot(contains('216.195.196.25:2053')));
     });
 
     test('uses the injected remote list when it is not empty', () {

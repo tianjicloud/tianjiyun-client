@@ -77,6 +77,7 @@ void main() {
       for (final host in const [
         'bslvn.divinations.top',
         'vn3kq.divinations.top',
+        's.divinations.top',
         'sub1.tianjiyun.org',
         'sub.nianyi.de5.net',
         'sub.242.cc.cd',
@@ -96,6 +97,23 @@ void main() {
           'https://$host/s/tianji-traffic/report',
         );
       }
+    });
+
+    test('accepts the IP subscription origin and keeps its port', () {
+      final profile = TianjiTrafficProfile.resolve(
+        profileId: '42',
+        url: 'https://216.195.196.25:2053/s/abcdefgh12345678',
+      );
+      expect(profile, isNotNull);
+      expect(profile!.origin, Uri.parse('https://216.195.196.25:2053'));
+      expect(
+        profile.sessionEndpoint.toString(),
+        'https://216.195.196.25:2053/s/tianji-traffic/session',
+      );
+      expect(
+        profile.reportEndpoint.toString(),
+        'https://216.195.196.25:2053/s/tianji-traffic/report',
+      );
     });
 
     test('recognizes the official subscribe path with one token', () {
@@ -122,8 +140,12 @@ void main() {
       for (final url in const [
         'https://evil.example/s/abcdefgh12345678',
         'http://sub1.tianjiyun.org/s/abcdefgh12345678',
+        'http://216.195.196.25:2053/s/abcdefgh12345678',
         'https://user@sub1.tianjiyun.org/s/abcdefgh12345678',
         'https://sub1.tianjiyun.org:8443/s/abcdefgh12345678',
+        'https://sub1.tianjiyun.org:2053/s/abcdefgh12345678',
+        'https://216.195.196.25:8443/s/abcdefgh12345678',
+        'https://216.195.196.26:2053/s/abcdefgh12345678',
         'https://sub1.tianjiyun.org/s/abcdefgh12345678?token=other1234',
         'https://sub1.tianjiyun.org/s/abcdefgh12345678#fragment',
         'https://sub1.tianjiyun.org/other/abcdefgh12345678',

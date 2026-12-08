@@ -8,12 +8,18 @@ import 'package:fl_clash/core/traffic/report.dart';
 const tianjiTrafficHosts = {
   'bslvn.divinations.top',
   'vn3kq.divinations.top',
+  's.divinations.top',
   'sub.tianjiyun.org',
   'sub1.tianjiyun.org',
   'sub.nianyi.de5.net',
   'sub.242.cc.cd',
   'sub.262.cc.cd',
 };
+
+/// Tianji subscription origins served on a port other than 443, matched as
+/// exact `host:port` pairs. The host is still a Tianji host for certificate
+/// validation, but nothing else on a non-443 port is accepted.
+const tianjiIpSubscriptionOrigins = {'216.195.196.25:2053'};
 
 /// Optional predicate supplied by remote subscription host configuration.
 bool Function(String host)? additionalTianjiHostMatcher;
@@ -82,10 +88,17 @@ bool _validSubscriptionOrigin(Uri uri) {
   if (uri.host.isEmpty) return false;
   if (uri.userInfo.isNotEmpty) return false;
   if (uri.fragment.isNotEmpty) return false;
-  if (uri.hasPort && uri.port != 443) return false;
   final host = uri.host.toLowerCase();
-  return tianjiTrafficHosts.contains(host) ||
-      (additionalTianjiHostMatcher?.call(host) ?? false);
+  final port = uri.hasPort ? uri.port : 443;
+  final isKnownOrigin = tianjiIpSubscriptionOrigins.contains('$host:$port');
+  if (!isKnownOrigin) {
+    if (port != 443) return false;
+    if (!tianjiTrafficHosts.contains(host) &&
+        !(additionalTianjiHostMatcher?.call(host) ?? false)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 String? _subscriptionToken(Uri uri) {
