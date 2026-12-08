@@ -28,14 +28,20 @@ class _NoopSetupAction extends SetupAction {
 Profile _urlProfile() =>
     Profile.normal(label: 'test', url: 'https://example.com/sub');
 
+Profile _tianjiProfile() => Profile.normal(
+  label: 'test',
+  url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+);
+
 /// Pumps [EditProfileView] inside a page route (as `showExtend` does), with an
 /// outside focus node so escape behavior can be asserted.
 Future<FocusNode> pumpEditProfile(
   WidgetTester tester, {
   Profile? profile,
   List<Override> overrides = const [],
+  Size size = const Size(900, 800),
 }) async {
-  tester.view.physicalSize = const Size(900, 800);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -54,7 +60,7 @@ Future<FocusNode> pumpEditProfile(
     await tester.pumpWidget(const SizedBox());
   });
   globalState.container = container;
-  container.read(viewSizeProvider.notifier).value = const Size(900, 800);
+  container.read(viewSizeProvider.notifier).value = size;
 
   final outsideFocus = FocusNode();
   addTearDown(outsideFocus.dispose);
@@ -174,24 +180,22 @@ void main() {
   testWidgets('saving with auto update off ignores an emptied interval', (
     tester,
   ) async {
-    final profile = _urlProfile();
+    final profile = _tianjiProfile();
     await pumpEditProfile(
       tester,
       profile: profile,
+      size: const Size(390, 844),
       overrides: [
         profilesProvider.overrideWith(() => TestProfiles([profile])),
       ],
     );
-    final interval = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField &&
-          widget.controller?.text == '${profile.autoUpdateDuration.inMinutes}',
-    );
+    final l = currentAppLocalizations;
 
-    await tester.enterText(interval, '');
-    await tester.tap(find.byType(Switch).first);
-    await tester.pump();
-    await tester.tap(find.byTooltip('Save'));
+    await tester.tap(find.text(l.zzAutoUpdateHours(24)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.disabled));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.save));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
@@ -203,7 +207,7 @@ void main() {
   testWidgets('subscription editor offers only the Tianji and Mihomo agents', (
     tester,
   ) async {
-    final profile = _urlProfile();
+    final profile = _tianjiProfile();
     await pumpEditProfile(
       tester,
       profile: profile,
@@ -217,7 +221,7 @@ void main() {
     await tester.pump();
     expect(find.text('Mihomo compatible'), findsOneWidget);
     expect(find.text('Default (Tianji Cloud)'), findsNothing);
-    await tester.tap(find.byTooltip('Save'));
+    await tester.tap(find.text(currentAppLocalizations.save));
     await tester.pump();
 
     expect(

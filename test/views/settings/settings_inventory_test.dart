@@ -99,7 +99,7 @@ void main() {
         l.businessToolsAppearance,
         l.language,
         l.profileExpiryNotifications,
-        l.autoSwitchNotice,
+        l.antiLeakMode,
         l.healthTelemetryTitle,
         l.businessAutoLaunchTitle,
         l.silentLaunch,
@@ -107,8 +107,9 @@ void main() {
         l.businessCloseWindow,
         l.hotkeyManagement,
         l.businessOnDemandConnection,
-        l.backupAndRestore,
         l.about,
+        l.logUploadFeedbackTitle,
+        l.logUploadRecords,
       ]),
     );
   });

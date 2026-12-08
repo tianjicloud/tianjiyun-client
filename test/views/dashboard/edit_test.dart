@@ -230,7 +230,6 @@ void main() {
     final position = positionOf(tester);
     position.jumpTo(position.maxScrollExtent - 330);
     await tester.pump();
-    final before = position.pixels;
     final speed = find.byType(NetworkSpeedCard);
 
     await tester.tap(find.byTooltip('Add Network speed'));
@@ -238,7 +237,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(opacityOf(tester, speed), 0);
-    expect(position.pixels, greaterThan(before));
+    final room = tester.getRect(speed);
+    expect(room.top, greaterThan(0));
+    expect(room.bottom, lessThanOrEqualTo(700));
 
     await settle(tester);
 
@@ -261,8 +262,9 @@ void main() {
     await pumpEditor(tester);
     final memory = tester.state(find.byType(MemoryInfo));
     final card = find.byType(MemoryInfo);
+    // The list reorders once the held card crosses its neighbour's midpoint.
     final rise =
-        top(tester, card) - top(tester, find.byType(NetworkSpeedCard)) - 10;
+        top(tester, card) - top(tester, find.byType(NetworkSpeedCard)) + 30;
 
     final gesture = await tester.startGesture(tester.getCenter(card));
     await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));

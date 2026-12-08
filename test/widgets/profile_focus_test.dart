@@ -25,6 +25,19 @@ Profile urlProfile(String label) =>
       ),
     );
 
+Profile tianjiProfile(String label) =>
+    Profile.normal(
+      label: label,
+      url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+    ).copyWith(
+      subscriptionInfo: const SubscriptionInfo(
+        upload: 1024,
+        download: 2048,
+        total: 4096,
+        expire: 1234567890,
+      ),
+    );
+
 class _RecordingProfilesAction extends ProfilesAction {
   final List<Profile> users;
   final deleted = <int>[];
@@ -136,11 +149,15 @@ void main() {
 
   testWidgets('a card shows its traffic under the title and its update time '
       'at the end, without an edit button', (tester) async {
-    final file = Profile.normal(label: 'file');
-    final url = urlProfile('url').copyWith(
+    final legacy = Profile.normal(label: 'file');
+    final url = tianjiProfile('url').copyWith(
       lastUpdateDate: DateTime.now().subtract(const Duration(minutes: 5)),
     );
-    final container = await pumpProfiles(tester, profiles: [url, file]);
+    final container = await pumpProfiles(
+      tester,
+      profiles: [url, legacy],
+      currentProfileId: legacy.id,
+    );
 
     expect(find.byTooltip(currentAppLocalizations.edit), findsNothing);
     expect(find.text('3KB / 4KB'), findsOneWidget);
@@ -166,19 +183,21 @@ void main() {
   testWidgets('a card without traffic names its source under the title and '
       'has no subscription info button', (tester) async {
     final l = currentAppLocalizations;
+    final file = Profile.normal(label: 'file');
     await pumpProfiles(
       tester,
       profiles: [
-        Profile.normal(label: 'url', url: 'https://example.com/sub'),
-        Profile.normal(label: 'file'),
+        tianjiProfile('url').copyWith(subscriptionInfo: null),
+        file,
         Profile.custom(label: 'mine'),
       ],
+      currentProfileId: file.id,
     );
 
     for (final (label, source) in [
       ('url', l.remote),
-      ('file', l.local),
-      ('mine', l.custom),
+      ('file', l.tianjiSubscriptionOnly),
+      ('mine', l.tianjiSubscriptionOnly),
     ]) {
       expect(
         find.descendant(
@@ -227,7 +246,12 @@ void main() {
   testWidgets('an external profile lists extend and keeps its final config '
       'under more', (tester) async {
     final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [urlProfile('url')]);
+    final file = Profile.normal(label: 'file');
+    await pumpProfiles(
+      tester,
+      profiles: [tianjiProfile('url'), file],
+      currentProfileId: file.id,
+    );
 
     await openProfileMenu(tester, 'url');
     expect(find.text(l.extend), findsOneWidget);

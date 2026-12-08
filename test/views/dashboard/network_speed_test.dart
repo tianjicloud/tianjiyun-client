@@ -90,9 +90,9 @@ void main() {
     Finder inTile(Finder tile, String text) =>
         find.descendant(of: tile, matching: find.textContaining(text));
     expect(inTile(upload, '${_traffic(1024)}/s'), findsOneWidget);
-    expect(inTile(upload, 'Total ${_traffic(5120)}'), findsOneWidget);
+    expect(inTile(upload, _traffic(5120)), findsOneWidget);
     expect(inTile(download, '${_traffic(3072)}/s'), findsOneWidget);
-    expect(inTile(download, 'Total ${_traffic(6144)}'), findsOneWidget);
+    expect(inTile(download, _traffic(6144)), findsOneWidget);
     expect(find.textContaining(_traffic(4096)), findsNothing);
 
     await teardownCard(tester);
@@ -106,7 +106,8 @@ void main() {
     for (final label in ['Upload', 'Download']) {
       final tile = tileOf(label);
       final rect = tester.getRect(tile);
-      expect(rect.height, closeTo(rect.width / 1.45, 0.5));
+      expect(rect.height, greaterThanOrEqualTo(54));
+      expect(rect.height, lessThan(rect.width));
 
       final chart = tester.getRect(
         find.descendant(of: tile, matching: find.byType(LineChart)),
@@ -116,6 +117,7 @@ void main() {
       );
       expect(chart.top, greaterThanOrEqualTo(title.bottom));
       expect(chart.bottom, greaterThanOrEqualTo(rect.bottom));
+      expect(chart.height, closeTo(24, 0.5));
     }
 
     await teardownCard(tester);
@@ -130,8 +132,10 @@ void main() {
     await pumpCard(tester, const NetworkSpeedCard());
 
     final rect = tester.getRect(tileOf('Upload'));
-    expect(rect.height, closeTo(rect.width / 1.45, 1));
-    final total = tester.getRect(find.textContaining('Total').first);
+    expect(rect.height, greaterThanOrEqualTo(54));
+    final total = tester.getRect(
+      find.descendant(of: tileOf('Upload'), matching: find.text(_traffic(0))),
+    );
     expect(total.bottom, lessThanOrEqualTo(rect.bottom));
     expect(tester.takeException(), isNull);
 
