@@ -2171,5 +2171,18 @@
   "cloudBackupOverwrite": "Sobrescribir nube",
   "cloudBackupRestoreFirst": "Restaurar primero",
   "cloudBackupRestorePreview": "Fecha: {time}\nDispositivo: {platform} ({version})\n\n¿Restaurar esta configuración?",
-  "cloudBackupTooLarge": "La copia supera el límite de 256 KiB"
+  "cloudBackupTooLarge": "La copia supera el límite de 256 KiB",
+  "bindDevice": "Vincular este dispositivo",
+  "scanBindQr": "Escanear QR para vincular",
+  "enterBindCode": "Ingresar código de vinculación",
+  "bindCodeHint": "Ej.: ABCD-EFGH",
+  "bindDeviceSuccess": "Dispositivo vinculado correctamente",
+  "bindCodeInvalidError": "Código inválido o expirado. Genera uno nuevo en el panel.",
+  "bindDeviceLimitError": "Límite de dispositivos alcanzado ({used} / {limit}). Desvincula uno en «Mis dispositivos».",
+  "bindRateLimitedError": "Demasiados intentos. Inténtalo más tarde.",
+  "bindNetworkError": "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
+  "unbindDevice": "Desvincular dispositivo",
+  "unbindDeviceDesc": "Desvincular este dispositivo y eliminar la clave local y la caché",
+  "unbindDeviceConfirm": "¿Desvincular este dispositivo? Se eliminarán la clave local y la caché.",
+  "unbindDeviceSuccess": "Dispositivo desvinculado"
 }

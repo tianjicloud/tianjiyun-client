@@ -15,8 +15,7 @@ import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/logs.dart';
-import 'package:fl_clash/views/profiles/add.dart'
-    show showBusinessProfileAddDialog;
+import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/tools.dart'
     show BusinessMobileDnsResourcesView, BusinessMobileSettingsView;
@@ -100,7 +99,7 @@ class AccountView extends ConsumerWidget {
 }
 
 void _openImport(BuildContext context, WidgetRef ref) {
-  unawaited(showBusinessProfileAddDialog(context, ref));
+  unawaited(showBindCodeDialog(context, ref));
 }
 
 class _AccountCard extends ConsumerWidget {

@@ -2171,5 +2171,18 @@
   "cloudBackupOverwrite": "Écraser le cloud",
   "cloudBackupRestoreFirst": "Restaurer d’abord",
   "cloudBackupRestorePreview": "Date : {time}\nAppareil source : {platform} ({version})\n\nRestaurer ces paramètres ?",
-  "cloudBackupTooLarge": "La sauvegarde dépasse la limite de 256 Kio"
+  "cloudBackupTooLarge": "La sauvegarde dépasse la limite de 256 Kio",
+  "bindDevice": "Lier cet appareil",
+  "scanBindQr": "Scanner le QR pour lier",
+  "enterBindCode": "Saisir le code de liaison",
+  "bindCodeHint": "Ex. : ABCD-EFGH",
+  "bindDeviceSuccess": "Appareil lié avec succès",
+  "bindCodeInvalidError": "Code invalide ou expiré. Veuillez en générer un nouveau dans le panneau.",
+  "bindDeviceLimitError": "Limite d’appareils atteinte ({used} / {limit}). Déliez-en un dans « Mes appareils ».",
+  "bindRateLimitedError": "Trop de tentatives. Veuillez réessayer plus tard.",
+  "bindNetworkError": "Erreur réseau. Vérifiez votre connexion et réessayez.",
+  "unbindDevice": "Délier l’appareil",
+  "unbindDeviceDesc": "Révoquer cet appareil et supprimer la clé locale et le cache",
+  "unbindDeviceConfirm": "Délier cet appareil ? La clé locale et le cache d’abonnement seront supprimés.",
+  "unbindDeviceSuccess": "Appareil délié"
 }
