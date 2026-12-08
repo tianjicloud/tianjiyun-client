@@ -263,14 +263,26 @@ class _BusinessEditableCardRow extends StatelessWidget {
               icon: const GlyphIcon(AppGlyphs.close, size: 18),
             ),
           if (dragIndex case final index?)
-            ReorderableDragStartListener(
-              index: index,
-              child: GlyphIcon(
-                AppGlyphs.dragHandle,
-                size: 16,
-                color: context.colorScheme.onSurfaceVariant,
+            if (defaultTargetPlatform == TargetPlatform.windows ||
+                defaultTargetPlatform == TargetPlatform.macOS ||
+                defaultTargetPlatform == TargetPlatform.linux)
+              ReorderableDragStartListener(
+                index: index,
+                child: GlyphIcon(
+                  AppGlyphs.dragHandle,
+                  size: 16,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              ReorderableDelayedDragStartListener(
+                index: index,
+                child: GlyphIcon(
+                  AppGlyphs.dragHandle,
+                  size: 16,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
         ],
       ),
     ),

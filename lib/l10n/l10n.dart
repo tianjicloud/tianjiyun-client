@@ -16194,11 +16194,31 @@ class AppLocalizations {
     );
   }
 
-  /// `Customize cards`
-  String get customizeDashboardCards {
+  /// `Dashboard cards`
+  String get dashboardCardsTitle {
     return Intl.message(
-      'Customize cards',
-      name: 'customizeDashboardCards',
+      'Dashboard cards',
+      name: 'dashboardCardsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Adjust dashboard cards`
+  String get adjustDashboardCards {
+    return Intl.message(
+      'Adjust dashboard cards',
+      name: 'adjustDashboardCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reorder, add, or hide cards`
+  String get adjustDashboardCardsDescription {
+    return Intl.message(
+      'Reorder, add, or hide cards',
+      name: 'adjustDashboardCardsDescription',
       desc: '',
       args: [],
     );

@@ -494,6 +494,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "addressTip": MessageLookupByLibrary.simpleMessage(
       "Introduce una dirección WebDAV válida",
     ),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage(
+      "Ajustar tarjetas del inicio",
+    ),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "Reordena, añade u oculta tarjetas",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuración avanzada",
     ),
@@ -1865,14 +1871,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRulePresets": MessageLookupByLibrary.simpleMessage(
       "Añadir desde ajustes preestablecidos",
     ),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "Personalizar tarjetas",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("Cortar"),
     "dark": MessageLookupByLibrary.simpleMessage("Oscuro"),
     "dashboard": MessageLookupByLibrary.simpleMessage("Panel"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Disponibles para añadir",
+    ),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage(
+      "Tarjetas del inicio",
     ),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "No se pudo guardar el cambio; se ha revertido",

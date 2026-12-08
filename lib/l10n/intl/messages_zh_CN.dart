@@ -420,6 +420,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "additionalSuffix": MessageLookupByLibrary.simpleMessage("名称后缀"),
     "address": MessageLookupByLibrary.simpleMessage("地址"),
     "addressTip": MessageLookupByLibrary.simpleMessage("请输入有效的WebDAV地址"),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage("调整首页卡片"),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "调整顺序、添加或隐藏卡片",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("进阶配置"),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("配置已加密"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 私钥"),
@@ -1341,11 +1345,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("自定义"),
     "customRuleCardTitle": MessageLookupByLibrary.simpleMessage("我的规则"),
     "customRulePresets": MessageLookupByLibrary.simpleMessage("从预设添加"),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage("自定义首页卡片"),
     "cut": MessageLookupByLibrary.simpleMessage("剪切"),
     "dark": MessageLookupByLibrary.simpleMessage("深色"),
     "dashboard": MessageLookupByLibrary.simpleMessage("仪表盘"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage("可添加"),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage("首页卡片"),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "保存更改失败，已回滚",
     ),

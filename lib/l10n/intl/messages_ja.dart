@@ -428,6 +428,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "addressTip": MessageLookupByLibrary.simpleMessage(
       "有効なWebDAVアドレスを入力してください",
     ),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage("ホームカードを調整"),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "カードの順序変更、追加、非表示",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("詳細設定"),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("暗号化されたプロファイル"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 秘密鍵"),
@@ -1499,13 +1503,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customRuleCardTitle": MessageLookupByLibrary.simpleMessage("マイルール"),
     "customRulePresets": MessageLookupByLibrary.simpleMessage("プリセットから追加"),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "カードをカスタマイズ",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("切り取り"),
     "dark": MessageLookupByLibrary.simpleMessage("ダーク"),
     "dashboard": MessageLookupByLibrary.simpleMessage("ダッシュボード"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage("追加できるカード"),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage("ホームカード"),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "変更の保存に失敗したため、元に戻しました",
     ),

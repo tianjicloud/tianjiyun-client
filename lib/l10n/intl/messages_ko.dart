@@ -432,6 +432,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "additionalSuffix": MessageLookupByLibrary.simpleMessage("이름 접미사"),
     "address": MessageLookupByLibrary.simpleMessage("주소"),
     "addressTip": MessageLookupByLibrary.simpleMessage("올바른 WebDAV 주소를 입력하세요"),
+    "adjustDashboardCards": MessageLookupByLibrary.simpleMessage("홈 카드 조정"),
+    "adjustDashboardCardsDescription": MessageLookupByLibrary.simpleMessage(
+      "카드 순서 변경, 추가 또는 숨기기",
+    ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("고급 구성"),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("암호화된 프로필"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 비밀 키"),
@@ -1473,13 +1477,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customRuleCardTitle": MessageLookupByLibrary.simpleMessage("내 규칙"),
     "customRulePresets": MessageLookupByLibrary.simpleMessage("프리셋에서 추가"),
-    "customizeDashboardCards": MessageLookupByLibrary.simpleMessage(
-      "카드 사용자 지정",
-    ),
     "cut": MessageLookupByLibrary.simpleMessage("잘라내기"),
     "dark": MessageLookupByLibrary.simpleMessage("다크"),
     "dashboard": MessageLookupByLibrary.simpleMessage("대시보드"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage("추가 가능"),
+    "dashboardCardsTitle": MessageLookupByLibrary.simpleMessage("홈 카드"),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "변경 사항을 저장하지 못해 되돌렸습니다",
     ),
