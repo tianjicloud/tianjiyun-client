@@ -33,6 +33,13 @@ void main() {
     },
   );
 
+  test('clear tolerates a missing secret-tool binary', () async {
+    const store = SecretServiceKeyStore(
+      executable: '/nonexistent/secret-tool-xyz',
+    );
+    await expectLater(store.clear(), completes);
+  });
+
   group('Secret Service backed (live keyring)', () {
     late SecretServiceKeyStore store;
     late String component;
