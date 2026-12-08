@@ -3,6 +3,7 @@ package core
 import (
 	"io"
 	"net"
+	"sync/atomic"
 	"testing"
 
 	"github.com/metacubex/mihomo/adapter"
@@ -92,5 +93,24 @@ func TestResetProxyNetworksCalledOnLifecycleAndNetworkChanges(t *testing.T) {
 	handleStopListener()
 	if resettable.resets != 4 {
 		t.Fatalf("after handleStopListener: resets = %d, want 4", resettable.resets)
+	}
+}
+
+type resetCountingAdapter struct {
+	*outbound.Base
+	resets atomic.Int32
+}
+
+func (a *resetCountingAdapter) ResetNetwork() { a.resets.Add(1) }
+
+func TestResetProxyNetworksReachesWrappedAdapters(t *testing.T) {
+	inner := &resetCountingAdapter{Base: outbound.NewBase(outbound.BaseOption{Name: "quic", Type: constant.Hysteria2})}
+	proxy := adapter.NewProxy(outbound.NewAutoCloseProxyAdapter(inner))
+	if proxyResetter(proxy) == nil {
+		t.Fatal("the auto-close wrapper hides the adapter's ResetNetwork")
+	}
+	proxyResetter(proxy).ResetNetwork()
+	if got := inner.resets.Load(); got != 1 {
+		t.Fatalf("resets = %d, want 1", got)
 	}
 }

@@ -2,6 +2,8 @@ package core
 
 import (
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/metacubex/mihomo/component/resolver"
 	C "github.com/metacubex/mihomo/constant"
@@ -94,36 +96,57 @@ type proxyNetworkResetter interface {
 	ResetNetwork()
 }
 
-func resetProxyNetwork(proxy C.Proxy, seen map[any]struct{}) {
+func proxyResetter(proxy C.Proxy) proxyNetworkResetter {
 	if proxy == nil {
-		return
+		return nil
 	}
 	if r, ok := proxy.(proxyNetworkResetter); ok {
-		if _, exists := seen[r]; !exists {
-			seen[r] = struct{}{}
-			r.ResetNetwork()
-		}
-		return
+		return r
 	}
-	if adapter := proxy.Adapter(); adapter != nil {
-		if r, ok := adapter.(proxyNetworkResetter); ok {
-			if _, exists := seen[r]; !exists {
-				seen[r] = struct{}{}
-				r.ResetNetwork()
-			}
-		}
+	if r, ok := proxy.Adapter().(proxyNetworkResetter); ok {
+		return r
 	}
+	return nil
 }
 
+// A reset waits for a QUIC handshake already under way, up to its timeout on
+// a dead node, so the resets run side by side and the caller, which holds
+// configMu through a VPN start, waits only briefly for them.
+const proxyResetWait = 300 * time.Millisecond
+
 func resetProxyNetworks() {
-	seen := map[any]struct{}{}
+	seen := map[proxyNetworkResetter]struct{}{}
+	add := func(proxy C.Proxy) {
+		if r := proxyResetter(proxy); r != nil {
+			seen[r] = struct{}{}
+		}
+	}
 	for _, proxy := range tunnel.Proxies() {
-		resetProxyNetwork(proxy, seen)
+		add(proxy)
 	}
 	for _, provider := range tunnel.ProvidersSnapshot() {
 		for _, proxy := range provider.Proxies() {
-			resetProxyNetwork(proxy, seen)
+			add(proxy)
 		}
+	}
+	var wg sync.WaitGroup
+	for r := range seen {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r.ResetNetwork()
+		}()
+	}
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	timer := time.NewTimer(proxyResetWait)
+	defer timer.Stop()
+	select {
+	case <-done:
+	case <-timer.C:
 	}
 }
 
