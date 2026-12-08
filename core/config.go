@@ -65,6 +65,8 @@ func readRawConfig(path string) (*config.RawConfig, error) {
 
 func handleGetProxyDefinition(params NameParams) (map[string]any, error) {
 	name := params.Name
+	// config.yaml holds a protected profile only as its skeleton, so the
+	// definition handed to the host never carries a sealed node's fields.
 	raw, err := readRawConfig(runningConfigPath())
 	if err != nil {
 		return nil, err
@@ -88,7 +90,7 @@ func handleGetProxyDefinition(params NameParams) (map[string]any, error) {
 }
 
 func handleValidateConfig(params PathParams) *string {
-	if _, err := readRawConfig(params.Path); err != nil {
+	if _, err := readRawConfigForPath(params.Path); err != nil {
 		message := err.Error()
 		return &message
 	}
@@ -195,13 +197,17 @@ func runningConfigPath() string {
 func loadSetupConfig(params *SetupParams) (*config.Config, error) {
 	path := runningConfigPath()
 	if params.Base != nil {
+		setRunningSealedSource("")
 		return loadConfigWithBase(params.Base, path)
 	}
-	// A protected profile is read from its own .tjs path, so config.yaml never
-	// holds its plaintext.
-	if params.ProfilePath != "" {
-		path = params.ProfilePath
+	if params.SealedSource != "" {
+		cfg, err := loadSealedConfig(path, params.SealedSource)
+		if err == nil {
+			setRunningSealedSource(params.SealedSource)
+		}
+		return cfg, err
 	}
+	setRunningSealedSource("")
 	return loadConfig(path)
 }
 

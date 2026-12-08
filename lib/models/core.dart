@@ -12,7 +12,7 @@ abstract class SetupParams with _$SetupParams {
     @JsonKey(includeIfNull: false) SetupBase? base,
     @JsonKey(name: 'selected-map') required Map<String, String> selectedMap,
     required CoreOptions options,
-    @JsonKey(name: 'profile-path', includeIfNull: false) String? profilePath,
+    @JsonKey(name: 'sealed-source', includeIfNull: false) String? sealedSource,
   }) = _SetupParams;
 
   factory SetupParams.fromJson(Map<String, dynamic> json) =>

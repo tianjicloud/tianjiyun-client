@@ -12,7 +12,7 @@ _SetupParams _$SetupParamsFromJson(Map<String, dynamic> json) => _SetupParams(
       : SetupBase.fromJson(json['base'] as Map<String, dynamic>),
   selectedMap: Map<String, String>.from(json['selected-map'] as Map),
   options: CoreOptions.fromJson(json['options'] as Map<String, dynamic>),
-  profilePath: json['profile-path'] as String?,
+  sealedSource: json['sealed-source'] as String?,
 );
 
 Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
@@ -20,7 +20,7 @@ Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
       'base': ?instance.base,
       'selected-map': instance.selectedMap,
       'options': instance.options,
-      'profile-path': ?instance.profilePath,
+      'sealed-source': ?instance.sealedSource,
     };
 
 _CoreOptions _$CoreOptionsFromJson(Map<String, dynamic> json) => _CoreOptions(

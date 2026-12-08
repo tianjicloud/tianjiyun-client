@@ -638,16 +638,16 @@ class SetupAction extends _$SetupAction {
         ? await setupState.script?.content
         : null;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase = sealed
-        ? await _core.getProfileBase(profileId, sealed: true)
-        : !isCustom &&
-              !hasScript &&
-              !residentialEnabled &&
-              !hasExtraAppGroups &&
-              sceneKindOfSelection(setupState.scene) == null &&
-              !setupState.manualSelections.values.any(
-                (pick) => pick.automaticGroup && pick.node.isNotEmpty,
-              )
+    final profileBase =
+        !sealed &&
+            !isCustom &&
+            !hasScript &&
+            !residentialEnabled &&
+            !hasExtraAppGroups &&
+            sceneKindOfSelection(setupState.scene) == null &&
+            !setupState.manualSelections.values.any(
+              (pick) => pick.automaticGroup && pick.node.isNotEmpty,
+            )
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -658,8 +658,9 @@ class SetupAction extends _$SetupAction {
               groups: setupState.proxyGroups,
             ),
           }
-        : profileBase?.base.config ??
-              await _core.readConfig(profileId, sealed: sealed);
+        : sealed
+        ? await _core.getProfileSkeleton(profileId)
+        : profileBase?.base.config ?? await _core.readConfig(profileId);
     final proxyGroups = isCustom ? setupState.proxyGroups : <ProxyGroup>[];
     final rules = isCustom ? setupState.rules : <Rule>[];
     if (hasScript) {
@@ -1008,7 +1009,7 @@ class SetupAction extends _$SetupAction {
     }
     final setupParams = _setupParams.copyWith(
       base: realProfile?.base,
-      profilePath: realProfile?.base == null && profile?.sealed == true
+      sealedSource: profile?.sealed == true
           ? await appPath.getSealedProfilePath(profile!.id.toString())
           : null,
     );
@@ -1038,7 +1039,7 @@ class SetupAction extends _$SetupAction {
       await ref.read(vpnOptionsProvider.future);
       final sharedState = ref.read(sharedStateProvider);
       // The native service starts from this, so a protected run must hand it
-      // the same base/profile path instead of the config.yaml it never writes.
+      // the .tjs source it has to backfill config.yaml from.
       final nativeState = profile?.sealed == true
           ? sharedState.copyWith(setupParams: setupParams)
           : sharedState;

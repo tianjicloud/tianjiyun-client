@@ -222,6 +222,19 @@ extension type CoreController._(CoreHandlerInterface _interface)
     return readSpilledText(await _interface.buildProfile(base));
   }
 
+  Future<Map<String, dynamic>> getProfileSkeleton(int id) async {
+    final path = await appPath.getSealedProfilePath(id.toString());
+    final content = await _interface.getProfileSkeleton(path);
+    if (content.trim().isEmpty) return {};
+    final document = loadPlainYaml(content);
+    if (document is! Map) {
+      throw const MessageException(
+        'the Core returned an invalid profile skeleton',
+      );
+    }
+    return Map<String, dynamic>.from(document);
+  }
+
   Future<({ProfileBase base, String path})> getProfileBase(
     int id, {
     bool sealed = false,

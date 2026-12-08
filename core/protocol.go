@@ -29,6 +29,7 @@ const (
 	configReadMethod     CoreMethod = "config.read"
 
 	profileBaseMethod        CoreMethod = "profile.base"
+	profileSkeletonMethod    CoreMethod = "profile.skeleton"
 	profileOutboundsMethod   CoreMethod = "profile.outbounds"
 	profileBuildMethod       CoreMethod = "profile.build"
 	profileClearEffectMethod CoreMethod = "profile.clearEffect"
@@ -125,9 +126,9 @@ type SetupParams struct {
 	Base        *SetupBase        `json:"base,omitempty"`
 	SelectedMap map[string]string `json:"selected-map"`
 	Options     CoreOptions       `json:"options"`
-	// A protected profile is loaded from this path instead of config.yaml, so
-	// its plaintext never has to be written there.
-	ProfilePath string `json:"profile-path,omitempty"`
+	// A protected profile loads its real nodes from this path and merges them
+	// into the host's skeleton config in memory, never on disk.
+	SealedSource string `json:"sealed-source,omitempty"`
 }
 
 type CoreOptions struct {

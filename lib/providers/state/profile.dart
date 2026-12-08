@@ -33,13 +33,13 @@ ExtendType extendType(Ref ref, int? profileId) {
 
 @riverpod
 Future<ClashConfig> clashConfig(Ref ref, int profileId) async {
-  final type = ref.read(profileProvider(profileId))?.type;
-  if (type == ProfileType.custom) {
+  final profile = ref.read(profileProvider(profileId));
+  if (profile?.type == ProfileType.custom) {
     return const ClashConfig();
   }
   final outbounds = await ref
       .read(coreHandlerProvider)
-      .getProfileOutbounds(profileId);
+      .getProfileOutbounds(profileId, sealed: profile?.sealed ?? false);
   return clashConfigTask(outbounds);
 }
 

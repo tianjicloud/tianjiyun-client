@@ -152,6 +152,14 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  Future<String> getProfileSkeleton(String path) {
+    return _query(
+      CoreMethod.profileSkeleton,
+      _cast<String>,
+      arguments: {'path': path},
+    );
+  }
+
   Future<Map<String, dynamic>> getProfileOutbounds(String path) {
     return _query(
       CoreMethod.profileOutbounds,
@@ -499,7 +507,7 @@ String _loggableArguments(CoreMethod method, Object? arguments) {
       if (arguments is Map) {
         return 'selected=${(arguments['selected-map'] as Map?)?.length ?? 0} '
             'base=${arguments.containsKey('base')} '
-            'profile=${arguments.containsKey('profile-path')}';
+            'sealed=${arguments.containsKey('sealed-source')}';
       }
       return '$arguments';
     case CoreMethod.profileBuild:
