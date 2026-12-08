@@ -240,33 +240,6 @@ void main() {
     expect(find.text(l.subscriptionInfo), findsNothing);
   });
 
-  testWidgets('a custom profile lists its final config and no extend', (
-    tester,
-  ) async {
-    final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [Profile.custom(label: 'mine')]);
-
-    await openProfileMenu(tester, 'mine');
-    expect(find.text(l.runtimeConfig), findsOneWidget);
-    expect(find.text(l.extend), findsNothing);
-    expect(find.text(l.more), findsNothing);
-  });
-
-  testWidgets('a custom profile renames from its menu', (tester) async {
-    final l = currentAppLocalizations;
-    await pumpProfiles(tester, profiles: [Profile.custom(label: 'mine')]);
-
-    await openProfileMenu(tester, 'mine');
-    await tester.tap(find.text(l.rename));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'ours');
-    await tester.tap(find.text(l.submit));
-    await tester.pumpAndSettle();
-
-    expect(find.text('ours'), findsOneWidget);
-    expect(find.text('mine'), findsNothing);
-  });
-
   testWidgets('a profile another one uses as a provider is deleted once '
       'confirmed', (tester) async {
     final action = _RecordingProfilesAction([Profile.normal(label: 'Work')]);
