@@ -89,6 +89,24 @@ func warmActiveURLTestGroups() {
 	}
 }
 
+const stalledProbeWarmInterval = 10 * time.Second
+
+var lastStalledProbeWarm atomic.Int64
+
+// warmAfterStalledProbe measures again once traffic through the routes is seen
+// to fail. It never cancels a warm-up already measuring, which would only push
+// the answer back, and runs at most once per interval.
+func warmAfterStalledProbe() {
+	now := time.Now().UnixNano()
+	last := lastStalledProbeWarm.Load()
+	if last != 0 && now-last < int64(stalledProbeWarmInterval) {
+		return
+	}
+	if lastStalledProbeWarm.CompareAndSwap(last, now) {
+		warmActiveURLTestGroups()
+	}
+}
+
 func warmURLTestGroup(name string) {
 	if !isRunning.Load() || name == "" {
 		return

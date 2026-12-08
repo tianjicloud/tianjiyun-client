@@ -35,3 +35,16 @@ func TestRewarmCancelsWarmUpsOfTheOldRoute(t *testing.T) {
 		t.Fatal("the new warm-up would be skipped as a duplicate of the old one")
 	}
 }
+
+func TestStalledProbeWarmsAtMostOncePerInterval(t *testing.T) {
+	lastStalledProbeWarm.Store(0)
+	warmAfterStalledProbe()
+	first := lastStalledProbeWarm.Load()
+	if first == 0 {
+		t.Fatal("a stalled probe did not warm")
+	}
+	warmAfterStalledProbe()
+	if lastStalledProbeWarm.Load() != first {
+		t.Fatal("a second stalled probe within the interval warmed again")
+	}
+}

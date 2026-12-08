@@ -58,6 +58,9 @@ func handleOutboundIp(params *OutboundIpParams) *OutboundIpResult {
 		diagMu.Unlock()
 	}
 	failure := func(kind string) *OutboundIpResult {
+		if params.ProxyName == "" && len(params.Urls) > 0 {
+			warmAfterStalledProbe()
+		}
 		diagMu.Lock()
 		detail := lastDiag
 		diagMu.Unlock()
