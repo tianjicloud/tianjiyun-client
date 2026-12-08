@@ -5,14 +5,15 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/pages/scan.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/views/profiles/add.dart'
-    show scanAndBindDevice, showBindCodeDialog;
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -381,22 +382,54 @@ void _finishTo(WidgetRef ref, PageLabel page) {
 class _WelcomeView extends ConsumerWidget {
   const _WelcomeView();
 
-  Future<void> _scan(BuildContext context, WidgetRef ref) async {
-    final bound = await scanAndBindDevice(context, ref);
-    if (bound && context.mounted) {
-      _finishTo(ref, PageLabel.dashboard);
+  Future<void> _paste(BuildContext context, WidgetRef ref) async {
+    final emptyMessage = context.appLocalizations.onboardingClipboardEmpty;
+    String? text;
+    try {
+      text = (await Clipboard.getData('text/plain'))?.text?.trim();
+    } catch (_) {
+      text = null;
     }
+    if (text == null || text.isEmpty) {
+      dialogs.showBanner(emptyMessage);
+      return;
+    }
+    final url = subscriptionUrlFromText(text);
+    if (url == null) {
+      ref
+          .read(onboardingProvider.notifier)
+          .failed(ImportFailure.notSubscription);
+      return;
+    }
+    ref.read(onboardingProvider.notifier).confirm(url);
   }
 
-  Future<void> _enterCode(BuildContext context, WidgetRef ref) async {
-    final bound = await showBindCodeDialog(context, ref);
-    if (bound && context.mounted) {
-      _finishTo(ref, PageLabel.dashboard);
+  Future<void> _scan(BuildContext context, WidgetRef ref) async {
+    String? text;
+    if (system.isDesktop) {
+      text = await globalState.safeRun<String?>(picker.pickerConfigQRCode);
+    } else {
+      text = await BaseNavigator.push<String>(context, const ScanPage());
+      if (text != null && context.mounted) {
+        await whenRouteUncovered(context);
+      }
     }
+    if (text == null) return;
+    final url = subscriptionUrlFromText(text);
+    if (url == null) {
+      ref
+          .read(onboardingProvider.notifier)
+          .failed(ImportFailure.notSubscription);
+      return;
+    }
+    ref.read(onboardingProvider.notifier).confirm(url);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (BusinessTheme.of(context) && system.isDesktop) {
+      return _BusinessOnboardingImport(onScan: () => _scan(context, ref));
+    }
     final appLocalizations = context.appLocalizations;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -415,18 +448,15 @@ class _WelcomeView extends ConsumerWidget {
           style: TjText.footnote(context),
         ),
         const SizedBox(height: TjSpace.xxl),
-        if (!system.isTV) ...[
-          TjButton.primary(
-            label: appLocalizations.scanBindQr,
-            icon: const GlyphIcon(AppGlyphs.qrCode),
-            onPressed: () => _scan(context, ref),
-          ),
-          const SizedBox(height: TjSpace.xs),
-        ],
+        TjButton.primary(
+          label: appLocalizations.onboardingPasteFromClipboard,
+          onPressed: () => _paste(context, ref),
+        ),
+        const SizedBox(height: TjSpace.xs),
         TjButton.secondary(
-          label: appLocalizations.enterBindCode,
-          icon: const GlyphIcon(AppGlyphs.key),
-          onPressed: () => _enterCode(context, ref),
+          label: appLocalizations.onboardingScanQr,
+          icon: const GlyphIcon(AppGlyphs.qrCode),
+          onPressed: () => _scan(context, ref),
         ),
         const SizedBox(height: TjSpace.xl),
         Text(

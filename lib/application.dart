@@ -4,8 +4,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/device/device_binding.dart';
-import 'package:fl_clash/providers/device_binding.dart';
+import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -97,23 +96,40 @@ class ApplicationState extends ConsumerState<Application>
   }
 
   void _initLink() {
-    linkManager.initAppLinksListen((payload) async {
+    linkManager.initAppLinksListen((url) async {
       unawaited(window?.show());
-      final bindCode = parseBindingCodeInput(payload);
-      if (bindCode == null) {
+      if (!isTianjiSubscriptionUrl(url)) {
         dialogs.showBanner(
           currentAppLocalizations.tianjiSubscriptionOnly,
           level: BannerLevel.error,
         );
         return;
       }
-      await globalState.safeRun(() async {
-        await ref.read(deviceBindingControllerProvider).bindWithCode(bindCode);
-        dialogs.showBanner(
-          currentAppLocalizations.bindDeviceSuccess,
-          level: BannerLevel.success,
-        );
-      });
+      if (ref.read(profilesProvider).isEmpty) {
+        ref.read(onboardingProvider.notifier).confirm(url);
+        return;
+      }
+      final message = currentAppLocalizations.createProfileFromUrlTip(url);
+      final parts = message.split(url);
+      final res = await dialogs.showMessage(
+        title: currentAppLocalizations.addProfile,
+        message: TextSpan(
+          children: [
+            TextSpan(text: parts.first),
+            TextSpan(
+              text: url,
+              style: TextStyle(
+                color: context.colorScheme.primary,
+                decoration: TextDecoration.underline,
+                decorationColor: context.colorScheme.primary,
+              ),
+            ),
+            if (parts.length > 1) TextSpan(text: parts.last),
+          ],
+        ),
+      );
+      if (res != true) return;
+      await ref.read(profilesActionProvider.notifier).addProfileFromLink(url);
     });
   }
 

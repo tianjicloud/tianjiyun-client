@@ -386,7 +386,6 @@ Map<String, Object?> buildCloudBackupData({
       ..remove('authentication')
       ..remove('geox-url')
       ..remove('geoXUrl'),
-    path: '.clash_config',
   );
   final sanitizedNetwork = _stripUrls(
     _toPlainJsonMap(networkSetting.toJson())..remove('authentication'),
@@ -398,10 +397,7 @@ Map<String, Object?> buildCloudBackupData({
       : {
           'selected_map': Map<String, String>.from(tianjiProfile.selectedMap),
           'current_group_name': tianjiProfile.currentGroupName,
-          'overrides': _stripUrls(
-            _sanitizeOverrides(tianjiProfile.overrides),
-            path: '.tianji_preferences.overrides',
-          ),
+          'overrides': _stripUrls(_sanitizeOverrides(tianjiProfile.overrides)),
         };
   final data = <String, Object?>{
     'app_setting': sanitizedApp,
@@ -430,51 +426,26 @@ Map<String, Object?> _sanitizeOverrides(ProfileOverrides overrides) {
   return map;
 }
 
-const _allowedDnsUrlFields = {
-  'nameserver',
-  'fallback',
-  'default-nameserver',
-  'proxy-server-nameserver',
-  'direct-nameserver',
-  'nameserver-policy',
-  'proxy-server-nameserver-policy',
-};
-
-bool _isAllowedDnsUrlPath(String path) {
-  for (final field in _allowedDnsUrlFields) {
-    if (path.contains('.dns.$field')) return true;
-  }
-  return false;
-}
-
-Map<String, Object?> _stripUrls(
-  Map<String, Object?> input, {
-  String path = '',
-}) {
+Map<String, Object?> _stripUrls(Map<String, Object?> input) {
   final out = <String, Object?>{};
   for (final entry in input.entries) {
     final key = entry.key;
     if (_forbiddenKeys.contains(key)) continue;
-    final childPath = path.isEmpty ? '.$key' : '$path.$key';
-    final allowDnsUrl = _isAllowedDnsUrlPath(childPath);
     final val = entry.value;
     if (val is String &&
-        ((!allowDnsUrl && _forbiddenUrlPattern.hasMatch(val)) ||
+        (_forbiddenUrlPattern.hasMatch(val) ||
             _forbiddenSubPathPattern.hasMatch(val) ||
             _forbiddenTokenParamPattern.hasMatch(val))) {
       continue;
     }
     if (val is Map) {
-      out[key] = _stripUrls(Map<String, Object?>.from(val), path: childPath);
+      out[key] = _stripUrls(Map<String, Object?>.from(val));
     } else if (val is List) {
       out[key] = [
         for (final item in val)
           if (item is Map)
-            _stripUrls(Map<String, Object?>.from(item), path: childPath)
-          else if (item is! String ||
-              ((allowDnsUrl || !_forbiddenUrlPattern.hasMatch(item)) &&
-                  !_forbiddenSubPathPattern.hasMatch(item) &&
-                  !_forbiddenTokenParamPattern.hasMatch(item)))
+            _stripUrls(Map<String, Object?>.from(item))
+          else if (item is! String || !_forbiddenUrlPattern.hasMatch(item))
             item,
       ];
     } else {
@@ -529,8 +500,7 @@ void assertNoBackupSecrets(Map<String, Object?> data) {
       return;
     }
     if (value is String) {
-      final allowDnsUrl = _isAllowedDnsUrlPath(path);
-      if ((!allowDnsUrl && _forbiddenUrlPattern.hasMatch(value)) ||
+      if (_forbiddenUrlPattern.hasMatch(value) ||
           _forbiddenSubPathPattern.hasMatch(value) ||
           _forbiddenTokenParamPattern.hasMatch(value) ||
           _forbiddenAuthHeaderPattern.hasMatch(value) ||

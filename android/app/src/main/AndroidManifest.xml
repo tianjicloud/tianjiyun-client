@@ -75,7 +75,6 @@
                 <data android:scheme="tianji" />
 
                 <data android:host="install-config" />
-                <data android:host="bind" />
             </intent-filter>
         </activity>
 

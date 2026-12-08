@@ -80,41 +80,6 @@ class Preferences {
     );
   }
 
-  Future<String?> getBoundDeviceId() async =>
-      (await _store.value)?.getString('boundDeviceId');
-
-  Future<void> setBoundDeviceId(String? deviceId) async {
-    final store = await _store.value;
-    if (store == null) return;
-    if (deviceId == null || deviceId.isEmpty) {
-      await store.remove('boundDeviceId');
-    } else {
-      await store.setString('boundDeviceId', deviceId);
-    }
-  }
-
-  Future<Map<String, String>?> getSoftwareDeviceKey() async {
-    final raw = (await _store.value)?.getString('softwareDeviceKey');
-    if (raw == null || raw.isEmpty) return null;
-    try {
-      final decoded = json.decode(raw);
-      if (decoded is Map) {
-        return Map<String, String>.from(decoded);
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  Future<void> setSoftwareDeviceKey(Map<String, String>? keyJson) async {
-    final store = await _store.value;
-    if (store == null) return;
-    if (keyJson == null) {
-      await store.remove('softwareDeviceKey');
-    } else {
-      await store.setString('softwareDeviceKey', json.encode(keyJson));
-    }
-  }
-
   Future<int> getUpgradeVersion() async {
     final preferences = await _store.value;
     return preferences?.getInt('upgradeVersion') ?? 0;

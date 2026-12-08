@@ -2185,18 +2185,5 @@
   "cloudBackupOverwrite": "Overwrite cloud",
   "cloudBackupRestoreFirst": "Restore first",
   "cloudBackupRestorePreview": "Backup time: {time}\nSource device: {platform} ({version})\n\nRestore these settings and preferences?",
-  "cloudBackupTooLarge": "Backup data exceeds the 256 KiB limit",
-  "bindDevice": "Bind this device",
-  "scanBindQr": "Scan QR to bind",
-  "enterBindCode": "Enter binding code",
-  "bindCodeHint": "e.g. ABCD-EFGH",
-  "bindDeviceSuccess": "Device bound successfully",
-  "bindCodeInvalidError": "Invalid or expired binding code. Please get a new one in the panel.",
-  "bindDeviceLimitError": "Device limit reached ({used} / {limit} used). Please unbind one in panel \"My Devices\" first.",
-  "bindRateLimitedError": "Too many attempts. Please try again later.",
-  "bindNetworkError": "Network error. Please check your connection and try again.",
-  "unbindDevice": "Unbind device",
-  "unbindDeviceDesc": "Revoke this device and remove local device key and Tianji profile cache",
-  "unbindDeviceConfirm": "Unbind this device? Local device key and Tianji subscription cache will be removed.",
-  "unbindDeviceSuccess": "Device unbound"
+  "cloudBackupTooLarge": "Backup data exceeds the 256 KiB limit"
 }

@@ -2171,18 +2171,5 @@
   "cloudBackupOverwrite": "클라우드 덮어쓰기",
   "cloudBackupRestoreFirst": "먼저 복원",
   "cloudBackupRestorePreview": "백업 시간: {time}\n원본 기기: {platform} ({version})\n\n이 백업에서 설정을 복원하시겠습니까?",
-  "cloudBackupTooLarge": "백업 데이터가 256 KiB 제한을 초과했습니다",
-  "bindDevice": "이 기기 바인딩",
-  "scanBindQr": "QR 스캔 바인딩",
-  "enterBindCode": "바인딩 코드 입력",
-  "bindCodeHint": "예: ABCD-EFGH",
-  "bindDeviceSuccess": "기기 바인딩 완료",
-  "bindCodeInvalidError": "바인딩 코드가 유효하지 않거나 만료되었습니다. 패널에서 다시 발급받으세요.",
-  "bindDeviceLimitError": "기기 한도에 도달했습니다 ({used} / {limit} 사용). 패널의 \"내 기기\"에서 하나를 해제하세요.",
-  "bindRateLimitedError": "시도가 너무 많습니다. 잠시 후 다시 시도하세요.",
-  "bindNetworkError": "네트워크 오류입니다. 연결을 확인하고 다시 시도하세요.",
-  "unbindDevice": "바인딩 해제",
-  "unbindDeviceDesc": "이 기기의 바인딩을 해제하고 로컬 키 및 캐시를 삭제합니다",
-  "unbindDeviceConfirm": "이 기기의 바인딩을 해제하시겠습니까? 로컬 키와 구독 캐시가 삭제됩니다.",
-  "unbindDeviceSuccess": "기기 바인딩이 해제되었습니다"
+  "cloudBackupTooLarge": "백업 데이터가 256 KiB 제한을 초과했습니다"
 }

@@ -9,9 +9,12 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
-import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/views/profiles/add.dart'
-    show AddProfileMenu, scanAndBindDevice, showBindCodeDialog;
+    show
+        AddProfileMenu,
+        ProfileAddSource,
+        addProfileFromQrCode,
+        showBusinessProfileAddDialog;
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -458,8 +461,8 @@ class _BusinessProfilesList extends ConsumerWidget {
             ),
             child: mobile
                 ? _MobileQuickImports(
-                    onScan: () => scanAndBindDevice(context, ref),
-                    onEnterCode: () => showBindCodeDialog(context, ref),
+                    onClipboard: () => _importClipboard(context, ref),
+                    onScan: () => addProfileFromQrCode(context, ref),
                   )
                 : const _BusinessImportHintCard(),
           ),
@@ -478,7 +481,8 @@ bool _profileExpired(Profile profile) {
 
 String _businessProfileSubtitle(BuildContext context, Profile profile) {
   final l10n = context.appLocalizations;
-  if (!isTianjiSubscriptionProfile(profile)) {
+  if (profile.type != ProfileType.custom &&
+      !isTianjiSubscriptionProfile(profile)) {
     return l10n.tianjiSubscriptionOnly;
   }
   if (profile.type == ProfileType.url && _profileExpired(profile)) {
@@ -1176,17 +1180,17 @@ class _MobileImportButton extends StatelessWidget {
 }
 
 class _MobileQuickImports extends StatelessWidget {
-  const _MobileQuickImports({required this.onScan, required this.onEnterCode});
+  const _MobileQuickImports({required this.onClipboard, required this.onScan});
 
+  final VoidCallback onClipboard;
   final VoidCallback onScan;
-  final VoidCallback onEnterCode;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final items = <(Glyph, String, VoidCallback)>[
-      if (!system.isTV) (AppGlyphs.qrCode, l10n.scanBindQr, onScan),
-      (AppGlyphs.key, l10n.enterBindCode, onEnterCode),
+      (AppGlyphs.paste, l10n.zzQuickClipboard, onClipboard),
+      if (!system.isTV) (AppGlyphs.qrCode, l10n.zzQuickScan, onScan),
     ];
     return Row(
       spacing: TjSpace.xs,
@@ -1217,6 +1221,30 @@ class _MobileQuickImports extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<void> _importClipboard(BuildContext context, WidgetRef ref) async {
+  final value = await Clipboard.getData(Clipboard.kTextPlain);
+  if (!context.mounted) return;
+  final url = subscriptionUrlFromText(value?.text ?? '');
+  if (url == null) {
+    dialogs.showBanner(
+      context.appLocalizations.invalidLinkTip,
+      level: BannerLevel.error,
+    );
+    return;
+  }
+  if (!context.isMobileView &&
+      isTianjiSubscriptionProfile(ref.read(currentProfileProvider))) {
+    await showBusinessProfileAddDialog(
+      context,
+      ref,
+      source: ProfileAddSource.link,
+      url: url,
+    );
+    return;
+  }
+  await ref.read(profilesActionProvider.notifier).addProfileFromLink(url);
 }
 
 class _BusinessSubscriptionCard extends ConsumerWidget {
@@ -1840,7 +1868,8 @@ class ProfileItem extends ConsumerWidget {
 
   String _subtitle(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    if (!isTianjiSubscriptionProfile(profile)) {
+    if (profile.type != ProfileType.custom &&
+        !isTianjiSubscriptionProfile(profile)) {
       return appLocalizations.tianjiSubscriptionOnly;
     }
     final info = _subscriptionInfo;
@@ -1921,22 +1950,32 @@ class ProfileItem extends ConsumerWidget {
   List<PopupMenuItem> _menuItems(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isUrl = profile.type == ProfileType.url;
-    final isTianji = isTianjiSubscriptionProfile(profile);
-    final isBound = ref.read(boundDeviceIdProvider).value != null;
+    final isCustom = profile.type == ProfileType.custom;
+    final isLegacyUnsupported =
+        !isCustom && !isTianjiSubscriptionProfile(profile);
     return [
-      if (isTianji && !isBound)
-        PopupMenuItem(
-          glyph: AppGlyphs.key,
-          label: appLocalizations.bindDevice,
-          onPressed: () => showBindCodeDialog(context, ref),
-        ),
-      if (isTianji)
+      if (!isLegacyUnsupported)
         PopupMenuItem(
           glyph: AppGlyphs.edit,
           label: appLocalizations.edit,
           onPressed: () => _handleEdit(context),
         ),
-      if (isTianji)
+      if (isCustom) ...[
+        PopupMenuItem(
+          glyph: AppGlyphs.textShort,
+          label: appLocalizations.rename,
+          onPressed: () {
+            renameProfile(context, ref, profile);
+          },
+        ),
+        PopupMenuItem(
+          glyph: AppGlyphs.eye,
+          label: appLocalizations.runtimeConfig,
+          onPressed: () {
+            _handlePreview(context);
+          },
+        ),
+      ] else if (!isLegacyUnsupported)
         PopupMenuItem(
           glyph: AppGlyphs.puzzle,
           label: appLocalizations.extend,
@@ -1944,7 +1983,7 @@ class ProfileItem extends ConsumerWidget {
             _handlePushGenProfilePage(context, profile.id);
           },
         ),
-      if (isUrl && isTianji)
+      if (isUrl && !isLegacyUnsupported)
         PopupMenuItem(
           glyph: AppGlyphs.sync,
           label: appLocalizations.sync,
@@ -1952,7 +1991,7 @@ class ProfileItem extends ConsumerWidget {
             updateProfile(ref);
           },
         ),
-      if (isTianji)
+      if (!isCustom)
         PopupMenuItem(
           glyph: AppGlyphs.moreCircle,
           label: appLocalizations.more,

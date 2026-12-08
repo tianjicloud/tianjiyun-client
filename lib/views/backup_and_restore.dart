@@ -4,7 +4,6 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/backup/cloud_backup.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -121,27 +120,6 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore> {
     dialogs.showBanner(l10n.restoreSuccess, level: BannerLevel.success);
   }
 
-  Future<void> _handleUnbindDevice() async {
-    final l10n = context.appLocalizations;
-    final confirmed = await dialogs.showMessage(
-      title: l10n.unbindDevice,
-      message: TextSpan(text: l10n.unbindDeviceConfirm),
-      confirmText: l10n.unbindDevice,
-    );
-    if (confirmed != true || !mounted) return;
-    final ok = await globalState.loadingRun<bool>(
-      () async {
-        await ref.read(deviceBindingControllerProvider).unbindCurrentDevice();
-        return true;
-      },
-      tag: LoadingTag.backup_restore,
-      title: l10n.unbindDevice,
-    );
-    if (ok == true && mounted) {
-      dialogs.showBanner(l10n.unbindDeviceSuccess, level: BannerLevel.success);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
@@ -149,7 +127,6 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore> {
     final hasTianji = isTianjiSubscriptionProfile(
       ref.watch(currentProfileProvider),
     );
-    final boundDeviceId = ref.watch(boundDeviceIdProvider).value;
     final subtitle = !hasTianji
         ? l10n.tianjiSubscriptionOnly
         : (_lastBackupAt == null
@@ -170,13 +147,6 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore> {
         ),
         onTap: isLoading || !hasTianji ? null : _handleRestoreFromCloud,
       ),
-      if (boundDeviceId != null && boundDeviceId.isNotEmpty)
-        ListItem(
-          leading: const GlyphIcon(AppGlyphs.delete),
-          title: Text(l10n.unbindDevice),
-          subtitle: Text(l10n.unbindDeviceDesc),
-          onTap: isLoading ? null : _handleUnbindDevice,
-        ),
     ];
     return ListView(
       padding:
