@@ -498,12 +498,14 @@ void main() {
 
     await tester.tap(find.text('＋ ${l10n.importSubscription}'));
     await tester.pumpAndSettle();
-    for (final source in [
+    expect(find.text(l10n.scanBindQr), findsOneWidget);
+    expect(find.text(l10n.enterBindCode), findsOneWidget);
+    for (final removed in [
       l10n.businessProfileAddLinkDescription,
       l10n.businessProfileAddFileDescription,
       l10n.businessProfileAddCustomDescription,
     ]) {
-      expect(find.text(source), findsOneWidget);
+      expect(find.text(removed), findsNothing);
     }
     expect(tester.takeException(), isNull);
   });

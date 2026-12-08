@@ -214,7 +214,9 @@ void main() {
 
     bool shows(String text) => find.text(text).evaluate().isNotEmpty;
 
-    Future<ProviderContainer> startUpdate(WidgetTester tester) async {
+    Future<(ProviderContainer, Future<void>)> startUpdate(
+      WidgetTester tester,
+    ) async {
       final container = await pumpApp(tester);
       final shown = container
           .read(commonActionProvider.notifier)
@@ -222,8 +224,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TjButton, 'Update'));
       await tester.pump();
-      await shown;
-      return container;
+      return (container, shown);
     }
 
     testWidgets('reports a file that fails its check', (tester) async {
@@ -232,11 +233,14 @@ void main() {
         asset: () => ResponseBody.fromBytes(utf8.encode('tampered'), 200),
       );
 
-      final container = await startUpdate(tester);
+      final (container, shown) = await startUpdate(tester);
       expect(
         container.read(updateDownloadStateProvider),
         isA<UpdateDownloading>(),
       );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await shown;
       await settleUntil(tester, () => shows('Update failed'));
       await tester.pumpAndSettle();
 
@@ -258,18 +262,29 @@ void main() {
         asset: () => ResponseBody.fromBytes(package, 200),
       );
 
-      final container = await startUpdate(tester);
-      expect(find.byType(ModalRoute), findsNothing);
+      final (container, shown) = await startUpdate(tester);
+      expect(
+        container.read(updateDownloadStateProvider),
+        isA<UpdateDownloading>(),
+      );
+      expect(find.text('Downloading update'), findsOneWidget);
+      expect(find.widgetWithText(TjButton, 'Cancel'), findsOneWidget);
       await settleUntil(
         tester,
         () => container.read(updateDownloadStateProvider) is UpdateReady,
       );
+      await tester.pumpAndSettle();
 
       final ready = container.read(updateDownloadStateProvider)! as UpdateReady;
       expect(ready.tag, 'v0.8.96');
       expect(File(ready.path).readAsBytesSync(), package);
       expect(shows('Update failed'), isFalse);
+      expect(find.text('Update ready'), findsOneWidget);
+      expect(find.widgetWithText(TjButton, 'Update now'), findsOneWidget);
 
+      await tester.tap(find.widgetWithText(TjButton, 'Later'));
+      await tester.pumpAndSettle();
+      await shown;
       await tester.runAsync(
         container.read(commonActionProvider.notifier).discardUpdate,
       );
@@ -287,9 +302,11 @@ void main() {
         asset: () => ResponseBody(body.stream, 200),
       );
 
-      final container = await startUpdate(tester);
+      final (container, shown) = await startUpdate(tester);
       await settleUntil(tester, () => File(partial).existsSync());
-      container.read(commonActionProvider.notifier).cancelUpdateDownload();
+      await tester.tap(find.widgetWithText(TjButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      await shown;
       await settleUntil(
         tester,
         () => container.read(updateDownloadStateProvider) == null,

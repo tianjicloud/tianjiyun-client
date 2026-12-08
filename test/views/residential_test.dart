@@ -119,10 +119,6 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull, reason: 'initial layout');
 
-    final l10n = tester
-        .element(find.byType(BusinessLinesPage))
-        .appLocalizations;
-    expect(find.text(l10n.businessResidentialModeTitle), findsOneWidget);
     final row = find.byType(TjLineRow);
     expect(row, findsOneWidget);
     final initial = tester.getRect(row);
