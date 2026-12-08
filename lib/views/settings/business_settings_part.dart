@@ -439,6 +439,21 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
         ),
       ],
     ),
+    TjSection(
+      title: l10n.businessHelp,
+      children: [
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.upload),
+          title: l10n.logUploadFeedbackTitle,
+          onTap: () => showLogUploadSheet(context: context, ref: ref),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.logs),
+          title: l10n.logUploadRecords,
+          onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+        ),
+      ],
+    ),
   ];
 }
 
@@ -562,7 +577,48 @@ List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
           ),
       ],
     ),
+    if (profile != null && isTianjiSubscriptionProfile(profile))
+      _TianjiLineSection(profile: profile),
   ];
+}
+
+class _TianjiLineSection extends ConsumerWidget {
+  const _TianjiLineSection({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final activeSince = ref
+        .watch(tianjiIpNodesActiveSinceProvider(profile.id))
+        .value;
+    final ipLine = activeSince != null;
+    final region = tianjiIpNodesEntries.firstOrNull?.region ?? '';
+    return TjSection(
+      title: l10n.tianjiLineTitle,
+      children: [
+        TjRow.value(
+          leading: const GlyphIcon(AppGlyphs.link),
+          title: l10n.tianjiCurrentLine,
+          value: ipLine ? l10n.tianjiLineIp(region) : l10n.tianjiLineRegular,
+        ),
+        if (ipLine)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.arrowBack),
+            title: l10n.tianjiSwitchToRegularLine,
+            onTap: () async {
+              final switched = await ref
+                  .read(profilesActionProvider.notifier)
+                  .switchBackToRegularLine();
+              if (switched) {
+                ref.invalidate(tianjiIpNodesActiveSinceProvider(profile.id));
+              }
+            },
+          ),
+      ],
+    );
+  }
 }
 
 class _BusinessVersionRow extends ConsumerWidget {

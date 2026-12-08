@@ -1,3 +1,5 @@
+import 'package:fl_clash/core/remote_config/subscription_entry.dart';
+
 enum RemoteNoticeLevel { info, warning, critical }
 
 RemoteNoticeLevel remoteNoticeLevelOf(String? value) {
@@ -112,6 +114,7 @@ class RemoteConfig {
     this.installationId,
     this.profileUpdateHours,
     this.subscriptionHosts,
+    this.subscriptionEntries,
     this.minVersion,
     this.minVersionMessage,
     this.latestVersion,
@@ -129,6 +132,7 @@ class RemoteConfig {
   final String? installationId;
   final int? profileUpdateHours;
   final List<String>? subscriptionHosts;
+  final List<SubscriptionEntry>? subscriptionEntries;
   final String? minVersion;
   final String? minVersionMessage;
   final String? latestVersion;
@@ -148,6 +152,9 @@ class RemoteConfig {
       installationId: _stringOf(map['installation_id']),
       profileUpdateHours: _intOf(map['profile_update_hours']),
       subscriptionHosts: _stringListOf(map['subscription_hosts']),
+      subscriptionEntries: parseSubscriptionEntries(
+        map['subscription_entries'],
+      ),
       minVersion: _stringOf(map['min_version']),
       minVersionMessage: _stringOf(map['min_version_message']),
       latestVersion: _stringOf(map['latest_version']),

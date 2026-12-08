@@ -15625,6 +15625,141 @@ class AppLocalizations {
     );
   }
 
+  /// `The regular line is unreachable on this network, so the app switched to the IP line.`
+  String get ipNodesSwitchedNotice {
+    return Intl.message(
+      'The regular line is unreachable on this network, so the app switched to the IP line.',
+      name: 'ipNodesSwitchedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Line`
+  String get tianjiLineTitle {
+    return Intl.message('Line', name: 'tianjiLineTitle', desc: '', args: []);
+  }
+
+  /// `Current line`
+  String get tianjiCurrentLine {
+    return Intl.message(
+      'Current line',
+      name: 'tianjiCurrentLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Regular line`
+  String get tianjiLineRegular {
+    return Intl.message(
+      'Regular line',
+      name: 'tianjiLineRegular',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IP line · {region}`
+  String tianjiLineIp(Object region) {
+    return Intl.message(
+      'IP line · $region',
+      name: 'tianjiLineIp',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `Switch to regular line`
+  String get tianjiSwitchToRegularLine {
+    return Intl.message(
+      'Switch to regular line',
+      name: 'tianjiSwitchToRegularLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subscription update failed: none of the line entries can be reached right now`
+  String get subscriptionAllEntriesFailed {
+    return Intl.message(
+      'Subscription update failed: none of the line entries can be reached right now',
+      name: 'subscriptionAllEntriesFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Report a problem`
+  String get logUploadFeedbackTitle {
+    return Intl.message(
+      'Report a problem',
+      name: 'logUploadFeedbackTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload logs and contact support`
+  String get logUploadFeedbackSubmit {
+    return Intl.message(
+      'Upload logs and contact support',
+      name: 'logUploadFeedbackSubmit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Log upload history`
+  String get logUploadRecords {
+    return Intl.message(
+      'Log upload history',
+      name: 'logUploadRecords',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.`
+  String get logUploadCodeGuidance {
+    return Intl.message(
+      'Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.',
+      name: 'logUploadCodeGuidance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contact support`
+  String get logUploadContactSupport {
+    return Intl.message(
+      'Contact support',
+      name: 'logUploadContactSupport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No logs uploaded yet`
+  String get logRecordsEmpty {
+    return Intl.message(
+      'No logs uploaded yet',
+      name: 'logRecordsEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Temporarily unavailable`
+  String get logRecordsUnavailable {
+    return Intl.message(
+      'Temporarily unavailable',
+      name: 'logRecordsUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Export to file`
   String get logUploadExportFallback {
     return Intl.message(
@@ -16194,6 +16329,146 @@ class AppLocalizations {
     return Intl.message(
       'Backup data exceeds the 256 KiB limit',
       name: 'cloudBackupTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bind this device`
+  String get bindDevice {
+    return Intl.message(
+      'Bind this device',
+      name: 'bindDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scan QR to bind`
+  String get scanBindQr {
+    return Intl.message(
+      'Scan QR to bind',
+      name: 'scanBindQr',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter binding code`
+  String get enterBindCode {
+    return Intl.message(
+      'Enter binding code',
+      name: 'enterBindCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `e.g. ABCD-EFGH`
+  String get bindCodeHint {
+    return Intl.message(
+      'e.g. ABCD-EFGH',
+      name: 'bindCodeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device bound successfully`
+  String get bindDeviceSuccess {
+    return Intl.message(
+      'Device bound successfully',
+      name: 'bindDeviceSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Invalid or expired binding code. Please get a new one in the panel.`
+  String get bindCodeInvalidError {
+    return Intl.message(
+      'Invalid or expired binding code. Please get a new one in the panel.',
+      name: 'bindCodeInvalidError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device limit reached ({used} / {limit} used). Please unbind one in panel "My Devices" first.`
+  String bindDeviceLimitError(Object used, Object limit) {
+    return Intl.message(
+      'Device limit reached ($used / $limit used). Please unbind one in panel "My Devices" first.',
+      name: 'bindDeviceLimitError',
+      desc: '',
+      args: [used, limit],
+    );
+  }
+
+  /// `Too many attempts. Please try again later.`
+  String get bindRateLimitedError {
+    return Intl.message(
+      'Too many attempts. Please try again later.',
+      name: 'bindRateLimitedError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network error. Please check your connection and try again.`
+  String get bindNetworkError {
+    return Intl.message(
+      'Network error. Please check your connection and try again.',
+      name: 'bindNetworkError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This device is already bound. Unbind the current device first, check your network, and try again.`
+  String get bindExistingNeedsUnbindError {
+    return Intl.message(
+      'This device is already bound. Unbind the current device first, check your network, and try again.',
+      name: 'bindExistingNeedsUnbindError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unbind device`
+  String get unbindDevice {
+    return Intl.message(
+      'Unbind device',
+      name: 'unbindDevice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke this device and remove local device key and Tianji profile cache`
+  String get unbindDeviceDesc {
+    return Intl.message(
+      'Revoke this device and remove local device key and Tianji profile cache',
+      name: 'unbindDeviceDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unbind this device? Local device key and Tianji subscription cache will be removed.`
+  String get unbindDeviceConfirm {
+    return Intl.message(
+      'Unbind this device? Local device key and Tianji subscription cache will be removed.',
+      name: 'unbindDeviceConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device unbound`
+  String get unbindDeviceSuccess {
+    return Intl.message(
+      'Device unbound',
+      name: 'unbindDeviceSuccess',
       desc: '',
       args: [],
     );

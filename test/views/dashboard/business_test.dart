@@ -357,9 +357,7 @@ void main() {
     'an unavailable selected residential exit keeps recovery controls',
     (tester) async {
       await tester.pumpWidget(
-        _app(
-          _policy(active: true, rootAvailable: false, choices: const []),
-        ),
+        _app(_policy(active: true, rootAvailable: false, choices: const [])),
       );
       expect(find.textContaining('Proxy traffic is blocked'), findsOneWidget);
       expect(find.text('Use subscription policy'), findsOneWidget);

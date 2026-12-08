@@ -359,7 +359,7 @@ void main() {
     });
   });
 
-  testWidgets('a stalled download fails at the shared download deadline', (
+  testWidgets('a stalled connection fails at the connect timeout', (
     tester,
   ) async {
     late final Future<Response<String>> pending;
@@ -373,12 +373,12 @@ void main() {
         isA<DioException>().having(
           (e) => e.type,
           'type',
-          DioExceptionType.receiveTimeout,
+          DioExceptionType.connectionTimeout,
         ),
       ),
     );
 
-    await tester.pump(downloadTimeoutDuration - const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 7));
     expect(settled, isFalse);
     await tester.pump(const Duration(seconds: 1));
     await outcome;

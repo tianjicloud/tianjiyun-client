@@ -549,11 +549,11 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('non-geo Core errors retain global notifications', (
+  testWidgets('non-geo Core errors go to the log, not a raw banner', (
     tester,
   ) async {
     final coreInterface = _coreInterface();
-    await _pumpCoreManager(tester, coreInterface);
+    final container = await _pumpCoreManager(tester, coreInterface);
 
     coreEventManager.sendEvent(
       const CoreEvent(
@@ -563,7 +563,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('core failure'), findsOneWidget);
+    expect(find.text('core failure'), findsNothing);
+    expect(container.read(logsProvider).list.last.payload, 'core failure');
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

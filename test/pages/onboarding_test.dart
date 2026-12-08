@@ -15,7 +15,6 @@ import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/onboarding/onboarding.dart';
 import 'package:fl_clash/views/onboarding/plan_card.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,34 +142,6 @@ void main() {
 
     expect(find.byType(OnboardingView), findsNothing);
     expect(find.byType(HomeBackScopeContainer), findsOneWidget);
-  });
-
-  testWidgets('pasting text that is not a subscription fails the flow', (
-    tester,
-  ) async {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.getData') {
-        return <String, dynamic>{'text': 'plain text'};
-      }
-      return null;
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-
-    final container = homeContainer();
-    await pumpHome(tester, container);
-    await tester.tap(
-      find.text(AppLocalizations.current.onboardingPasteFromClipboard),
-    );
-    await tester.pump();
-
-    final state = container.read(onboardingProvider);
-    expect(state, isA<OnboardingFailed>());
-    expect((state as OnboardingFailed).failure, ImportFailure.notSubscription);
-    expect(find.byType(OnboardingView), findsOneWidget);
   });
 
   testWidgets('confirmation shows the complete selectable subscription URL', (

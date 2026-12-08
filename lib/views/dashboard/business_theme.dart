@@ -163,10 +163,11 @@ class OrbitPainter extends CustomPainter {
         alpha = focused ? 0.48 : 0.26;
       }
       final tick = Paint()
-        ..color = (loadingProgress != null || running || charging
-                ? activeColor
-                : color)
-            .withValues(alpha: alpha)
+        ..color =
+            (loadingProgress != null || running || charging
+                    ? activeColor
+                    : color)
+                .withValues(alpha: alpha)
         ..strokeWidth = math.max(1.2, radius * widthFactor)
         ..strokeCap = StrokeCap.round;
       final angle = i * math.pi / 24 - math.pi / 2;

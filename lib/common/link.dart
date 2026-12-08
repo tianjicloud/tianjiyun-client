@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:flutter/foundation.dart';
 
 import 'print.dart';
 import 'protocol.dart';
-import 'string.dart';
 
 String? profileUrlFromQrCodes(Iterable<String?> values) {
   for (final value in values) {
@@ -13,19 +13,22 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
     if (text == null || text.isEmpty) {
       continue;
     }
-    if (text.isUrl || text.isShareLink) {
-      return text;
-    }
-    final uri = Uri.tryParse(text);
-    if (uri == null || !protocolSchemes.contains(uri.scheme)) {
-      continue;
-    }
-    final url = installConfigUrl(uri);
-    if (url != null && url.isUrl) {
-      return url;
+    final bindCode = parseBindingCodeInput(text);
+    if (bindCode != null) {
+      return 'tianji://bind?code=$bindCode';
     }
   }
   return null;
+}
+
+String? bindCodeFromUri(Uri uri) {
+  if (uri.scheme.toLowerCase() != 'tianji' ||
+      uri.host.toLowerCase() != 'bind') {
+    return null;
+  }
+  final code = uri.queryParameters['code'];
+  if (code == null) return null;
+  return normalizeBindingCode(code);
 }
 
 /// The URL an install-config link carries, or null for any other link.
@@ -91,9 +94,12 @@ class LinkManager {
   }
 
   void _handle(Uri uri, Function(String url) installConfigCallBack) {
-    // The query carries the subscription URL, a credential: log where it
-    // points, never the link itself.
     commonPrint.log('onAppLink: ${uri.scheme}://${uri.host}');
+    final bindCode = bindCodeFromUri(uri);
+    if (bindCode != null) {
+      installConfigCallBack('tianji://bind?code=$bindCode');
+      return;
+    }
     final url = installConfigUrl(uri);
     if (url != null) {
       installConfigCallBack(url);

@@ -40,405 +40,410 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m8(count, skipped) =>
       "${count} à ajouter, ${skipped} ignorés car déjà présents";
 
-  static String m9(time) => "Vérifié à ${time}";
+  static String m9(used, limit) =>
+      "Limite d’appareils atteinte (${used} / ${limit}). Déliez-en un dans « Mes appareils ».";
 
-  static String m10(count) =>
+  static String m10(time) => "Vérifié à ${time}";
+
+  static String m11(count) =>
       "${Intl.plural(count, one: '1 configuration', other: '${count} configurations')}";
 
-  static String m11(line) => "Le trafic passera par « ${line} »";
+  static String m12(line) => "Le trafic passera par « ${line} »";
 
-  static String m12(name, status) => "Actuel : ${name} · ${status}";
+  static String m13(name, status) => "Actuel : ${name} · ${status}";
 
-  static String m13(actual, expected) =>
+  static String m14(actual, expected) =>
       "La sortie se trouve en ${actual}, tandis que la ligne choisie se trouve en ${expected}";
 
-  static String m14(name, ip) =>
+  static String m15(name, ip) =>
       "La ligne « ${name} » correspond à la sortie ${ip}";
 
-  static String m15(date) => "Expire le ${date}";
+  static String m16(date) => "Expire le ${date}";
 
-  static String m16(month, day) => "${day}/${month}";
+  static String m17(month, day) => "${day}/${month}";
 
-  static String m17(date) =>
+  static String m18(date) =>
       "Le forfait expire le ${date}. Renouvelez-le pour garder vos lignes";
 
-  static String m18(value) => "Coefficient ${value}×";
+  static String m19(value) => "Coefficient ${value}×";
 
-  static String m19(days) => "Expiré depuis ${days} jours";
+  static String m20(days) => "Expiré depuis ${days} jours";
 
-  static String m20(date) =>
+  static String m21(date) =>
       "Cette offre a expiré le ${date}. Renouvelez-la, puis validez à nouveau le même lien.";
 
-  static String m21(step, total) =>
+  static String m22(step, total) =>
       "Étape ${step} sur ${total} · Vérifier l’abonnement";
 
-  static String m22(count) => "Cochées · ${count}";
+  static String m23(count) => "Cochées · ${count}";
 
-  static String m23(count) => "${count} applications sélectionnées";
+  static String m24(count) => "${count} applications sélectionnées";
 
-  static String m24(name) =>
+  static String m25(name) =>
       "Le groupe résidentiel est verrouillé sur « ${name} ». Modifiez-le dans les lignes résidentielles.";
 
-  static String m25(time) => "Abonnement mis à jour ${time}";
+  static String m26(time) => "Abonnement mis à jour ${time}";
 
-  static String m26(categories) =>
+  static String m27(categories) =>
       "Sortie directe du centre de données pour : ${categories}";
 
-  static String m27(name) => "Passer à ${name} ?";
+  static String m28(name) => "Passer à ${name} ?";
 
-  static String m28(count) => "${count} applications";
+  static String m29(count) => "${count} applications";
 
-  static String m29(count) => "${count} réussis";
+  static String m30(count) => "${count} réussis";
 
-  static String m30(count) => "${count} requêtes";
+  static String m31(count) => "${count} requêtes";
 
-  static String m31(quota) => "Total ${quota}";
+  static String m32(quota) => "Total ${quota}";
 
-  static String m32(version) => "Nouvelle version disponible : ${version}";
+  static String m33(version) => "Nouvelle version disponible : ${version}";
 
-  static String m33(percent) => "${percent} % utilisé";
+  static String m34(percent) => "${percent} % utilisé";
 
-  static String m34(count) => "Règles Wi-Fi : ${count}";
+  static String m35(count) => "Règles Wi-Fi : ${count}";
 
-  static String m35(detail) => "Impossible d’effacer les données : ${detail}";
+  static String m36(detail) => "Impossible d’effacer les données : ${detail}";
 
-  static String m36(time, platform, version) =>
+  static String m37(time, platform, version) =>
       "Date : ${time}\nAppareil source : ${platform} (${version})\n\nRestaurer ces paramètres ?";
 
-  static String m37(count, download, upload) =>
+  static String m38(count, download, upload) =>
       "Total : ${count} connexions · Téléchargement ${download} · Envoi ${upload} · Sélectionnez une ligne pour voir la chaîne et la règle correspondante";
 
-  static String m38(code) =>
+  static String m39(code) =>
       "Windows a refusé d’exécuter TianjiCloudCore.exe (erreur ${code}). Une stratégie de contrôle des applications, telle que Smart App Control ou AppLocker, bloque les programmes non signés ; autorisez 天机云 dans cette stratégie ou désactivez-la, puis réessayez.";
 
-  static String m39(count) =>
+  static String m40(count) =>
       "Connexion interrompue. La récupération automatique a échoué après ${count} tentatives";
 
-  static String m40(reason) =>
+  static String m41(reason) =>
       "L’application a perdu la connexion au cœur : ${reason}";
 
-  static String m41(name) =>
+  static String m42(name) =>
       "L’app n’a pas réussi à finir de démarrer deux fois de suite. Pour sortir de cette boucle, le profil ${name} a été désélectionné et la configuration automatique a été ignorée. Vous pouvez le sélectionner de nouveau à tout moment.";
 
-  static String m42(url) => "Créer un profil à partir de ${url} ?";
+  static String m43(url) => "Créer un profil à partir de ${url} ?";
 
-  static String m43(members, count) => "${members} et ${count} autres";
+  static String m44(members, count) => "${members} et ${count} autres";
 
-  static String m44(count) => "Utilisé par ${count} règles";
+  static String m45(count) => "Utilisé par ${count} règles";
 
-  static String m45(count, label) =>
+  static String m46(count, label) =>
       "${Intl.plural(count, one: '1 règle SUB-RULE a été abandonnée, car les profils personnalisés ne prennent pas en charge les sous-règles', other: '${label} règles SUB-RULE ont été abandonnées, car les profils personnalisés ne prennent pas en charge les sous-règles')}";
 
-  static String m46(message) =>
+  static String m47(message) =>
       "Le cœur ne peut pas analyser ce proxy : ${message}";
 
-  static String m47(proxy, target) =>
+  static String m48(proxy, target) =>
       "${proxy} se connecte via ${target}, qui renvoie à ${proxy} ; la connexion boucle";
 
-  static String m48(name) =>
+  static String m49(name) =>
       "Le nom ${name} est déjà utilisé par un autre proxy ou groupe de proxys";
 
-  static String m49(path) =>
+  static String m50(path) =>
       "Les groupes de proxys se référencent mutuellement en boucle : ${path}";
 
-  static String m50(name) =>
+  static String m51(name) =>
       "Le repli si vide doit être un proxy, mais ${name} n’existe pas ou est un groupe de proxys";
 
-  static String m51(name, message) =>
+  static String m52(name, message) =>
       "${name} n’est pas une regex valide : ${message}";
 
-  static String m52(name) => "Le proxy de connexion ${name} n’existe pas";
-
-  static String m53(names) =>
-      "Ces fournisseurs de proxys n’existent pas : ${names}";
+  static String m53(name) => "Le proxy de connexion ${name} n’existe pas";
 
   static String m54(names) =>
+      "Ces fournisseurs de proxys n’existent pas : ${names}";
+
+  static String m55(names) =>
       "Ces proxys ou stratégies n’existent pas : ${names}";
 
-  static String m55(name) =>
+  static String m56(name) =>
       "${name} est un nom de stratégie intégré et ne peut pas être utilisé ici";
 
-  static String m56(count) =>
+  static String m57(count) =>
       "${count} éléments posent problème, et l’application de ce profil peut échouer";
 
-  static String m57(count) => "Utilisé dans ${count} groupes";
+  static String m58(count) => "Utilisé dans ${count} groupes";
 
-  static String m58(object) => "Où envoyer ${object} ?";
+  static String m59(object) => "Où envoyer ${object} ?";
 
-  static String m59(object, route) =>
+  static String m60(object, route) =>
       "Application immédiate : ${object} utilise ${route}, le reste ne change pas";
 
-  static String m60(count, names) =>
+  static String m61(count, names) =>
       "${count} actives · ${names} et d’autres ont un itinéraire dédié";
 
-  static String m61(delay) => "Le plus rapide : ${delay} ms";
-
-  static String m62(count) =>
-      "${Intl.plural(count, one: 'il y a 1 jour', other: 'il y a ${count} jours')}";
+  static String m62(delay) => "Le plus rapide : ${delay} ms";
 
   static String m63(count) =>
+      "${Intl.plural(count, one: 'il y a 1 jour', other: 'il y a ${count} jours')}";
+
+  static String m64(count) =>
       "${Intl.plural(count, other: 'il y a ${count} j')}";
 
-  static String m64(label) =>
+  static String m65(label) =>
       "Voulez-vous vraiment supprimer les éléments sélectionnés (${label}) ?";
 
-  static String m65(label) =>
+  static String m66(label) =>
       "Voulez-vous vraiment supprimer cet élément (${label}) ?";
 
-  static String m66(hours) =>
+  static String m67(hours) =>
       "Les ressources recherchent les mises à jour toutes les ${hours} heures ; en cas d’échec, la version précédente reste utilisée.";
 
-  static String m67(label) => "Détails de ${label}";
+  static String m68(label) => "Détails de ${label}";
 
-  static String m68(name) =>
+  static String m69(name) =>
       "La connexion via ${name} renvoie au proxy qui l’utilise ; la connexion a donc été arrêtée";
 
-  static String m69(label) => "${label} ne peut pas être vide";
+  static String m70(label) => "${label} ne peut pas être vide";
 
-  static String m70(label) => "${label} existe déjà";
+  static String m71(label) => "${label} existe déjà";
 
-  static String m71(count) =>
+  static String m72(count) =>
       "${count} éléments en échec. Appuyez pour afficher";
 
-  static String m72(label, message) => "${label} : ${message}";
+  static String m73(label, message) => "${label} : ${message}";
 
-  static String m73(name) => "${name} est déjà à jour";
+  static String m74(name) => "${name} est déjà à jour";
 
-  static String m74(name) => "${name} mis à jour";
+  static String m75(name) => "${name} mis à jour";
 
-  static String m75(count) =>
+  static String m76(count) =>
       "${Intl.plural(count, one: '1 groupe', other: '${count} groupes')}";
 
-  static String m76(count) => "${count} expirés";
+  static String m77(count) => "${count} expirés";
 
-  static String m77(action) =>
+  static String m78(action) =>
       "Déjà utilisé par « ${action} ». Choisissez un autre raccourci.";
 
-  static String m78(modifiers) =>
+  static String m79(modifiers) =>
       "Incluez au moins l’une de ces touches : ${modifiers}";
 
-  static String m79(count) =>
+  static String m80(count) =>
       "${Intl.plural(count, one: 'il y a 1 heure', other: 'il y a ${count} heures')}";
 
-  static String m80(count) =>
+  static String m81(count) =>
       "${Intl.plural(count, other: 'il y a ${count} h')}";
 
-  static String m81(encoding) =>
+  static String m82(encoding) =>
       "Impossible de décoder ${encoding}, les données sont affichées telles qu’envoyées.";
 
-  static String m82(memory, body) =>
+  static String m83(memory, body) =>
       "Les plus anciens enregistrements sont supprimés en premier une fois ce nombre atteint ou ${memory} de mémoire occupés. Seuls les premiers ${body} de chaque corps sont conservés.";
 
-  static String m83(invalid, total) => "${invalid} sur ${total} invalides";
+  static String m84(invalid, total) => "${invalid} sur ${total} invalides";
 
-  static String m84(target) => "${target} n’est pas une stratégie valide";
+  static String m85(target) => "${target} n’est pas une stratégie valide";
 
-  static String m85(proxyName) => "${proxyName} n’est pas un proxy valide";
+  static String m86(proxyName) => "${proxyName} n’est pas un proxy valide";
 
-  static String m86(providerName) =>
+  static String m87(providerName) =>
       "${providerName} n’est pas un fournisseur de proxys valide";
 
-  static String m87(ruleSet) => "${ruleSet} n’est pas un jeu de règles valide";
+  static String m88(ruleSet) => "${ruleSet} n’est pas un jeu de règles valide";
 
-  static String m88(subRule) => "${subRule} n’est pas un SUB_RULE valide";
+  static String m89(subRule) => "${subRule} n’est pas un SUB_RULE valide";
 
-  static String m89(count) =>
+  static String m90(count) =>
       "${Intl.plural(count, one: '1 élément', other: '${count} éléments')}";
 
-  static String m90(line, message) => "Ligne ${line} : ${message}";
+  static String m91(line, message) => "Ligne ${line} : ${message}";
 
-  static String m91(node) => "La ligne actuelle ${node} est indisponible";
+  static String m92(node) => "La ligne actuelle ${node} est indisponible";
 
-  static String m92(appName) =>
+  static String m93(appName) =>
       "1. Ouvrez Réglages système > Confidentialité et sécurité\n2. Choisissez Service de localisation\n3. Trouvez ${appName} dans la liste et cochez-le\n\nUne fois terminé, revenez dans l’app pour continuer. Merci de votre coopération.";
 
-  static String m93(reason) =>
+  static String m94(reason) =>
       "Le support souhaite consulter vos journaux : ${reason}";
 
-  static String m94(reason) => "Échec de l\'envoi : ${reason}";
+  static String m95(reason) => "Échec de l\'envoi : ${reason}";
 
-  static String m95(label, max) =>
+  static String m96(label, max) =>
       "${label} ne doit pas dépasser ${max} caractères";
 
-  static String m96(size) => "${size} libérés";
-
-  static String m97(count) =>
-      "${Intl.plural(count, one: 'il y a 1 minute', other: 'il y a ${count} minutes')}";
+  static String m97(size) => "${size} libérés";
 
   static String m98(count) =>
+      "${Intl.plural(count, one: 'il y a 1 minute', other: 'il y a ${count} minutes')}";
+
+  static String m99(count) =>
       "${Intl.plural(count, other: 'il y a ${count} min')}";
 
-  static String m99(fileName) =>
+  static String m100(fileName) =>
       "${fileName} est enregistré dans Téléchargements. Installez-le dans Paramètres › Sécurité › Chiffrement et identifiants › Installer un certificat › Certificat CA.";
 
-  static String m100(command) =>
+  static String m101(command) =>
       "Chrome et Firefox ont leurs propres magasins de certificats, qui nécessitent certutil : ${command}";
 
-  static String m101(host) =>
+  static String m102(host) =>
       "Ajouter ${host} à la liste des noms d’hôte ? 天机云 pourra lire ce qui lui est envoyé, cookies et mots de passe compris.";
 
-  static String m102(host) =>
+  static String m103(host) =>
       "Ajouter -${host} en tête de la liste des noms d’hôte ? L’hôte ne sera alors plus jamais déchiffré.";
 
-  static String m103(size) => "Le fichier dépasse ${size} Mo";
+  static String m104(size) => "Le fichier dépasse ${size} Mo";
 
-  static String m104(stores) => "Pas encore dans : ${stores}";
+  static String m105(stores) => "Pas encore dans : ${stores}";
 
-  static String m105(name) =>
+  static String m106(name) =>
       "Les scripts de ${name} ont changé : le module a été désactivé";
 
-  static String m106(system) =>
+  static String m107(system) =>
       "Écrit pour ${system} ; certaines lignes peuvent ne pas correspondre aux applications de cet appareil.";
 
-  static String m107(name) =>
+  static String m108(name) =>
       "Impossible de supprimer l’ancien certificat, ${name}. Retirez-le vous-même des racines de confiance.";
 
-  static String m108(name) =>
+  static String m109(name) =>
       "L’ancien certificat, ${name}, figure toujours parmi les certificats de confiance du système. Autorisez l’accès root à 天机云 dans votre gestionnaire root puis régénérez-le, ou supprimez-y le module « TianjiCloud MITM CA » et redémarrez.";
 
-  static String m109(name) =>
+  static String m110(name) =>
       "Supprimez l’ancien certificat, ${name}, dans Paramètres › Sécurité › Chiffrement et identifiants › Identifiants de confiance › Utilisateur, puis installez le nouveau.";
 
-  static String m110(section) =>
+  static String m111(section) =>
       "La section [${section}] n’est pas prise en charge";
 
-  static String m111(count) =>
+  static String m112(count) =>
       "${Intl.plural(count, one: 'il y a 1 mois', other: 'il y a ${count} mois')}";
 
-  static String m112(count) =>
+  static String m113(count) =>
       "${Intl.plural(count, other: 'il y a ${count} m')}";
 
-  static String m113(code) =>
+  static String m114(code) =>
       "Le serveur a refusé l’accès (HTTP ${code}). Le lien a peut-être expiré, ou les identifiants sont incorrects";
 
-  static String m114(code) => "Le serveur a rejeté la requête (HTTP ${code})";
+  static String m115(code) => "Le serveur a rejeté la requête (HTTP ${code})";
 
-  static String m115(code) =>
+  static String m116(code) =>
       "Rien n’a été trouvé à cette adresse (HTTP ${code}). Vérifiez que l’URL est correcte";
 
-  static String m116(detail) => "Échec de la requête réseau : ${detail}";
+  static String m117(detail) => "Échec de la requête réseau : ${detail}";
 
-  static String m117(code) =>
+  static String m118(code) =>
       "Le serveur a rencontré un problème (HTTP ${code}). Réessayez plus tard";
 
-  static String m118(label) => "Aucun élément (${label}) pour le moment";
+  static String m119(label) => "Aucun élément (${label}) pour le moment";
 
-  static String m119(label, min, max) =>
+  static String m120(label, min, max) =>
       "${label} doit être compris entre ${min} et ${max}";
 
-  static String m120(label) => "${label} doit être un nombre";
+  static String m121(label) => "${label} doit être un nombre";
 
-  static String m121(count) => "Importé · ${count} nœuds";
+  static String m122(count) => "Importé · ${count} nœuds";
 
-  static String m122(label) => "${label} doit être compris entre 1024 et 49151";
+  static String m123(label) => "${label} doit être compris entre 1024 et 49151";
 
-  static String m123(port) => "Port ${port}";
+  static String m124(port) => "Port ${port}";
 
-  static String m124(success, updated, failed, reason) =>
+  static String m125(success, updated, failed, reason) =>
       "Importés : ${success}, mis à jour : ${updated}, échecs : ${failed}. Premier échec : ${reason}";
 
-  static String m125(days) =>
+  static String m126(days) =>
       "${Intl.plural(days, one: '1 jour restant', other: '${days} jours restants')}";
 
-  static String m126(date, days) =>
+  static String m127(date, days) =>
       "Expire le ${date}, ${Intl.plural(days, one: '1 jour restant', other: '${days} jours restants')}";
 
-  static String m127(time) => "Mis à jour ${time}";
+  static String m128(time) => "Mis à jour ${time}";
 
-  static String m128(count) => "${count} éléments";
+  static String m129(count) => "${count} éléments";
 
-  static String m129(label, profiles) =>
+  static String m130(label, profiles) =>
       "${label} est encore utilisé par ${profiles}, qui ne fonctionneront plus correctement s’il est supprimé. Voulez-vous vraiment le supprimer ?";
 
-  static String m130(count, label) =>
+  static String m131(count, label) =>
       "${Intl.plural(count, one: '1 proxy', other: '${label} proxys')}";
 
-  static String m131(name, count) => "${name} et autres (${count} proxys)";
+  static String m132(name, count) => "${name} et autres (${count} proxys)";
 
-  static String m132(removed) =>
+  static String m133(removed) =>
       "Ces proxys seront supprimés : ${removed}. Une ligne dont le nom a changé compte comme un nouveau proxy, et les profils personnalisés qui nomment les proxys supprimés les signaleront comme manquants. Appliquer quand même ?";
 
-  static String m133(removed, added) =>
+  static String m134(removed, added) =>
       "Ces proxys seront supprimés : ${removed}. Ceux-ci seront ajoutés : ${added}. Une ligne dont le nom a changé compte comme un nouveau proxy, et les profils personnalisés qui nomment les proxys supprimés les signaleront comme manquants. Appliquer quand même ?";
 
-  static String m134(available, total) => "Disponibles ${available}/${total}";
+  static String m135(available, total) => "Disponibles ${available}/${total}";
 
-  static String m135(label) =>
+  static String m136(label) =>
       "${label} est encore nommé par des règles, des groupes de proxys, des proxys de connexion, le DNS ou le NTP de ce profil, qui cesseront de fonctionner s’il est supprimé. Voulez-vous vraiment le supprimer ?";
 
-  static String m136(count, label) =>
+  static String m137(count, label) =>
       "${Intl.plural(count, one: '1 groupe de proxys', other: '${label} groupes de proxys')}";
 
-  static String m137(line) =>
+  static String m138(line) =>
       "« ${line} » a échoué à 3 vérifications consécutives. Vérifiez la ligne ou réessayez.";
 
-  static String m138(name) => "Utiliser ${name}";
+  static String m139(name) => "Utiliser ${name}";
 
-  static String m139(count, label) =>
+  static String m140(count, label) =>
       "${Intl.plural(count, one: '1 règle', other: '${label} règles')}";
 
-  static String m140(appName) => "${appName} (mode sans échec)";
+  static String m141(appName) => "${appName} (mode sans échec)";
 
-  static String m141(count) =>
+  static String m142(count) =>
       "${Intl.plural(count, one: '1 seconde', other: '${count} secondes')}";
 
-  static String m142(count) => "${count} actifs";
-
-  static String m143(count) =>
-      "${Intl.plural(count, one: '1 problème', other: '${count} problèmes')}";
+  static String m143(count) => "${count} actifs";
 
   static String m144(count) =>
+      "${Intl.plural(count, one: '1 problème', other: '${count} problèmes')}";
+
+  static String m145(count) =>
       "${Intl.plural(count, one: '1 réglage', other: '${count} réglages')}";
 
-  static String m145(link) => "Aucun proxy n’a pu être lu dans ${link}";
+  static String m146(link) => "Aucun proxy n’a pu être lu dans ${link}";
 
-  static String m146(label) => "${label} doit être un seul élément";
+  static String m147(label) => "${label} doit être un seul élément";
 
-  static String m147(name, date) => "${name} · ${date}";
+  static String m148(name, date) => "${name} · ${date}";
 
-  static String m148(days) => "Votre forfait expire dans ${days} jours";
+  static String m149(days) => "Votre forfait expire dans ${days} jours";
 
-  static String m149(hours) =>
+  static String m150(region) => "Ligne IP · ${region}";
+
+  static String m151(hours) =>
       "Toutes les ${hours} heures (défini par Tianji Cloud)";
 
-  static String m150(value) => "Pic ${value}";
+  static String m152(value) => "Pic ${value}";
 
-  static String m151(value) => "Total ${value}";
+  static String m153(value) => "Total ${value}";
 
-  static String m152(transport) => "En-têtes ${transport}";
+  static String m154(transport) => "En-têtes ${transport}";
 
-  static String m153(count) => "${count} profils illisibles ont été ignorés.";
+  static String m155(count) => "${count} profils illisibles ont été ignorés.";
 
-  static String m154(label) => "${label} doit être une URL";
+  static String m156(label) => "${label} doit être une URL";
 
-  static String m155(date) => "Valide jusqu’au ${date}";
+  static String m157(date) => "Valide jusqu’au ${date}";
 
-  static String m156(count) =>
+  static String m158(count) =>
       "${Intl.plural(count, one: 'il y a 1 an', other: 'il y a ${count} ans')}";
 
-  static String m157(count) =>
+  static String m159(count) =>
       "${Intl.plural(count, other: 'il y a ${count} a')}";
 
-  static String m158(hours) =>
+  static String m160(hours) =>
       "mise à jour automatique toutes les ${hours} heures";
 
-  static String m159(count, unit) =>
+  static String m161(count, unit) =>
       "Mise à jour automatique toutes les ${count} ${unit}";
 
-  static String m160(date) => "Expire le ${date}";
+  static String m162(date) => "Expire le ${date}";
 
-  static String m161(count) =>
+  static String m163(count) =>
       "Basé sur l’abonnement actuel · ${count} règles de remplacement";
 
-  static String m162(count) =>
+  static String m164(count) =>
       "Lien d’abonnement · expiré depuis ${count} jours";
 
-  static String m163(scheme) =>
+  static String m165(scheme) =>
       "Vous pouvez aussi coller un lien du presse-papiers, choisir un fichier YAML local ou ouvrir ${scheme} dans un navigateur pour importer un lien.";
 
-  static String m164(date) => "Fichier local · importé le ${date}";
+  static String m166(date) => "Fichier local · importé le ${date}";
 
-  static String m165(quota) => "Total ${quota}";
+  static String m167(quota) => "Total ${quota}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -679,6 +684,24 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Données binaires"),
     "bind": MessageLookupByLibrary.simpleMessage("Lier"),
+    "bindCodeHint": MessageLookupByLibrary.simpleMessage("Ex. : ABCD-EFGH"),
+    "bindCodeInvalidError": MessageLookupByLibrary.simpleMessage(
+      "Code invalide ou expiré. Veuillez en générer un nouveau dans le panneau.",
+    ),
+    "bindDevice": MessageLookupByLibrary.simpleMessage("Lier cet appareil"),
+    "bindDeviceLimitError": m9,
+    "bindDeviceSuccess": MessageLookupByLibrary.simpleMessage(
+      "Appareil lié avec succès",
+    ),
+    "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
+      "Cet appareil est déjà lié. Déliez d’abord l’appareil actuel, vérifiez votre réseau et réessayez.",
+    ),
+    "bindNetworkError": MessageLookupByLibrary.simpleMessage(
+      "Erreur réseau. Vérifiez votre connexion et réessayez.",
+    ),
+    "bindRateLimitedError": MessageLookupByLibrary.simpleMessage(
+      "Trop de tentatives. Veuillez réessayer plus tard.",
+    ),
     "blacklistMode": MessageLookupByLibrary.simpleMessage("Mode liste noire"),
     "blockQuic": MessageLookupByLibrary.simpleMessage("Bloquer QUIC"),
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("Réécriture du corps"),
@@ -747,7 +770,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessChangeLine": MessageLookupByLibrary.simpleMessage(
       "Changer de ligne",
     ),
-    "businessCheckedAt": m9,
+    "businessCheckedAt": m10,
     "businessChooseLine": MessageLookupByLibrary.simpleMessage(
       "Changer de ligne",
     ),
@@ -763,8 +786,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCloseWindow": MessageLookupByLibrary.simpleMessage(
       "À la fermeture de la fenêtre",
     ),
-    "businessConfigCount": m10,
-    "businessConnectVia": m11,
+    "businessConfigCount": m11,
+    "businessConnectVia": m12,
     "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
       "Connecté · Anomalie détectée",
     ),
@@ -790,7 +813,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage(
       "Ligne actuelle",
     ),
-    "businessCurrentLineState": m12,
+    "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("Nœud actuel"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
       "Faites glisser pour trier. Connexion et scènes restent en haut.",
@@ -863,7 +886,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitCheckPassed": MessageLookupByLibrary.simpleMessage(
       "Vérification de sortie réussie",
     ),
-    "businessExitCountryMismatch": m13,
+    "businessExitCountryMismatch": m14,
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "Le type de sortie ne correspond pas à la ligne choisie",
     ),
@@ -882,16 +905,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "Connecté · Sortie vérifiée",
     ),
-    "businessExitVerifiedDetail": m14,
+    "businessExitVerifiedDetail": m15,
     "businessExitVerifiedShort": MessageLookupByLibrary.simpleMessage(
       "Sortie vérifiée",
     ),
-    "businessExpiryDate": m15,
+    "businessExpiryDate": m16,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(
       "Date d\'expiration",
     ),
-    "businessExpiryDateShort": m16,
-    "businessExpiryNotice": m17,
+    "businessExpiryDateShort": m17,
+    "businessExpiryNotice": m18,
     "businessFollowSystem": MessageLookupByLibrary.simpleMessage(
       "Suivre le système",
     ),
@@ -1000,7 +1023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMoreVpnSettings": MessageLookupByLibrary.simpleMessage(
       "Plus de paramètres VPN",
     ),
-    "businessMultiplier": m18,
+    "businessMultiplier": m19,
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("Pile réseau"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage(
       "Aucune donnée de sortie",
@@ -1029,8 +1052,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedChangeLink": MessageLookupByLibrary.simpleMessage(
       "Utiliser un autre lien d’abonnement",
     ),
-    "businessOnboardingFailedDays": m19,
-    "businessOnboardingFailedExpiredDescription": m20,
+    "businessOnboardingFailedDays": m20,
+    "businessOnboardingFailedExpiredDescription": m21,
     "businessOnboardingFailedExpiredTitle":
         MessageLookupByLibrary.simpleMessage("Cet abonnement a expiré"),
     "businessOnboardingFailedPackage": MessageLookupByLibrary.simpleMessage(
@@ -1051,7 +1074,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedStatus": MessageLookupByLibrary.simpleMessage(
       "État",
     ),
-    "businessOnboardingFailedStep": m21,
+    "businessOnboardingFailedStep": m22,
     "businessOnboardingHeroTitle": MessageLookupByLibrary.simpleMessage(
       "Connectez-vous à Tianji Cloud en trois étapes",
     ),
@@ -1196,7 +1219,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxyCardDensity": MessageLookupByLibrary.simpleMessage(
       "Densité des cartes proxy",
     ),
-    "businessProxyCheckedGroup": m22,
+    "businessProxyCheckedGroup": m23,
     "businessProxyDnsRemote": MessageLookupByLibrary.simpleMessage(
       "Les domaines du trafic proxy sont résolus par la ligne",
     ),
@@ -1216,7 +1239,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxySelectedBypass": MessageLookupByLibrary.simpleMessage(
       "Contourner le proxy pour les apps cochées",
     ),
-    "businessProxySelectedCount": m23,
+    "businessProxySelectedCount": m24,
     "businessProxySelectedOnly": MessageLookupByLibrary.simpleMessage(
       "Proxy uniquement pour les apps cochées",
     ),
@@ -1255,7 +1278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "Haut débit résidentiel",
     ),
-    "businessResidentialLockedHint": m24,
+    "businessResidentialLockedHint": m25,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "Mode de sortie résidentielle",
     ),
@@ -1369,15 +1392,15 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage(
           "Paramètres DNS fournis par cet abonnement.",
         ),
-    "businessSubscriptionUpdatedAt": m25,
+    "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage(
       "Abonnements",
     ),
-    "businessSubstitutedCategories": m26,
+    "businessSubstitutedCategories": m27,
     "businessSwitchConfirmBody": MessageLookupByLibrary.simpleMessage(
       "Les connexions via le proxy seront brièvement rétablies.",
     ),
-    "businessSwitchConfirmTitle": m27,
+    "businessSwitchConfirmTitle": m28,
     "businessSwitchMode": MessageLookupByLibrary.simpleMessage(
       "Changer de mode",
     ),
@@ -1397,7 +1420,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "Apparence et langue",
     ),
-    "businessToolsApplicationCount": m28,
+    "businessToolsApplicationCount": m29,
     "businessToolsBrowse": MessageLookupByLibrary.simpleMessage("Parcourir"),
     "businessToolsConnectionRequests": MessageLookupByLibrary.simpleMessage(
       "Connexions et requêtes",
@@ -1406,11 +1429,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessToolsLocalDirect": MessageLookupByLibrary.simpleMessage(
       "Connecter directement les appareils du réseau local",
     ),
-    "businessToolsPassedCount": m29,
+    "businessToolsPassedCount": m30,
     "businessToolsPerAppProxy": MessageLookupByLibrary.simpleMessage(
       "Proxy par application",
     ),
-    "businessToolsRequestCount": m30,
+    "businessToolsRequestCount": m31,
     "businessToolsRoutingResources": MessageLookupByLibrary.simpleMessage(
       "Ressources de routage",
     ),
@@ -1426,7 +1449,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
       "Statistiques locales · Non comptabilisé dans le forfait",
     ),
-    "businessTrafficTotal": m31,
+    "businessTrafficTotal": m32,
     "businessTunBypassPrivateDescription": MessageLookupByLibrary.simpleMessage(
       "Accès direct aux imprimantes, NAS et autres appareils du réseau local",
     ),
@@ -1469,7 +1492,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "Texte et disposition",
     ),
-    "businessUpdateAvailable": m32,
+    "businessUpdateAvailable": m33,
     "businessUpdateDaily": MessageLookupByLibrary.simpleMessage("Chaque jour"),
     "businessUpdateHour1": MessageLookupByLibrary.simpleMessage(
       "Toutes les heures",
@@ -1480,7 +1503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessUpdateHour6": MessageLookupByLibrary.simpleMessage(
       "Toutes les 6 heures",
     ),
-    "businessUsagePercent": m33,
+    "businessUsagePercent": m34,
     "businessVersion": MessageLookupByLibrary.simpleMessage("Version"),
     "businessViewDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Voir le diagnostic",
@@ -1492,7 +1515,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "Sauvegarde WebDAV",
     ),
-    "businessWifiRulesCount": m34,
+    "businessWifiRulesCount": m35,
     "businessWillUseLine": MessageLookupByLibrary.simpleMessage("Utilisera"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("Domaines contournés"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
@@ -1562,7 +1585,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearDataAndExitTip": MessageLookupByLibrary.simpleMessage(
       "Cela supprime tous les profils, réglages et données locales, puis ferme l’app. Rouvrez-la pour repartir de zéro.",
     ),
-    "clearDataFailed": m35,
+    "clearDataFailed": m36,
     "clearDnsCache": MessageLookupByLibrary.simpleMessage("Vider le cache DNS"),
     "clearDnsCacheFailed": MessageLookupByLibrary.simpleMessage(
       "Échec du vidage du cache DNS",
@@ -1614,7 +1637,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cloudBackupRestoreFirst": MessageLookupByLibrary.simpleMessage(
       "Restaurer d’abord",
     ),
-    "cloudBackupRestorePreview": m36,
+    "cloudBackupRestorePreview": m37,
     "cloudBackupTitle": MessageLookupByLibrary.simpleMessage(
       "Sauvegarde cloud Tianji",
     ),
@@ -1692,7 +1715,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "connectionStatsDesc": MessageLookupByLibrary.simpleMessage(
       "Connexions en direct, requêtes récentes et requêtes DNS",
     ),
-    "connectionSummary": m37,
+    "connectionSummary": m38,
     "connectionSustained": MessageLookupByLibrary.simpleMessage("Écoulé"),
     "connectionTargetIp": MessageLookupByLibrary.simpleMessage(
       "IP de destination",
@@ -1734,11 +1757,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "copySuccess": MessageLookupByLibrary.simpleMessage("Copié avec succès"),
     "core": MessageLookupByLibrary.simpleMessage("Cœur"),
-    "coreBlockedByPolicyTip": m38,
+    "coreBlockedByPolicyTip": m39,
     "coreBlockedBySmartAppControlTip": MessageLookupByLibrary.simpleMessage(
       "Windows Smart App Control a bloqué TianjiCloudCore.exe car il n’est pas signé. Ouvrez Sécurité Windows → Contrôle des applications et du navigateur → Paramètres de Smart App Control, choisissez Désactivé, puis relancez 天机云. Smart App Control ne peut pas être réactivé sans réinstaller Windows.",
     ),
-    "coreRecoveryFailed": m39,
+    "coreRecoveryFailed": m40,
     "coreRecoveryInterrupted": MessageLookupByLibrary.simpleMessage(
       "Connexion interrompue. Récupération automatique…",
     ),
@@ -1753,13 +1776,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreStoppedDesc": MessageLookupByLibrary.simpleMessage(
       "L’application a perdu la connexion au cœur",
     ),
-    "coreStoppedWithReason": m40,
+    "coreStoppedWithReason": m41,
     "country": MessageLookupByLibrary.simpleMessage("Région"),
     "crashDetected": MessageLookupByLibrary.simpleMessage("Plantage détecté"),
-    "crashDetectedTip": m41,
+    "crashDetectedTip": m42,
     "crashTest": MessageLookupByLibrary.simpleMessage("Test de plantage"),
     "create": MessageLookupByLibrary.simpleMessage("Créer"),
-    "createProfileFromUrlTip": m42,
+    "createProfileFromUrlTip": m43,
     "creationTime": MessageLookupByLibrary.simpleMessage("Date de création"),
     "currentExpiry": MessageLookupByLibrary.simpleMessage("Expiration"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
@@ -1777,30 +1800,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "customEditorPanelEmpty": MessageLookupByLibrary.simpleMessage(
       "Sélectionnez un élément pour modifier ses réglages ici.",
     ),
-    "customGroupMemberSummary": m43,
-    "customGroupRuleUsage": m44,
+    "customGroupMemberSummary": m44,
+    "customGroupRuleUsage": m45,
     "customGroupsLabel": MessageLookupByLibrary.simpleMessage("Groupes"),
-    "customImportDroppedSubRules": m45,
+    "customImportDroppedSubRules": m46,
     "customImportFromLink": MessageLookupByLibrary.simpleMessage(
       "Importer depuis un lien",
     ),
-    "customIssueCoreRejected": m46,
-    "customIssueDialerLoop": m47,
-    "customIssueDuplicateName": m48,
+    "customIssueCoreRejected": m47,
+    "customIssueDialerLoop": m48,
+    "customIssueDuplicateName": m49,
     "customIssueEmptyName": MessageLookupByLibrary.simpleMessage(
       "Le nom est vide",
     ),
-    "customIssueGroupLoop": m49,
-    "customIssueInvalidEmptyFallback": m50,
-    "customIssueInvalidFilter": m51,
-    "customIssueMissingDialer": m52,
-    "customIssueMissingProviders": m53,
-    "customIssueMissingProxies": m54,
+    "customIssueGroupLoop": m50,
+    "customIssueInvalidEmptyFallback": m51,
+    "customIssueInvalidFilter": m52,
+    "customIssueMissingDialer": m53,
+    "customIssueMissingProviders": m54,
+    "customIssueMissingProxies": m55,
     "customIssueNoProxySource": MessageLookupByLibrary.simpleMessage(
       "Aucun proxy ni fournisseur de proxys n’est sélectionné ; le cœur rejette donc ce groupe",
     ),
-    "customIssueReservedName": m55,
-    "customIssuesSummary": m56,
+    "customIssueReservedName": m56,
+    "customIssuesSummary": m57,
     "customPreviewMerged": MessageLookupByLibrary.simpleMessage(
       "Prévisualiser la configuration fusionnée",
     ),
@@ -1811,7 +1834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customProxyCardTitle": MessageLookupByLibrary.simpleMessage(
       "Proxys personnalisés",
     ),
-    "customProxyGroupUsage": m57,
+    "customProxyGroupUsage": m58,
     "customProxySubscriptionNote": MessageLookupByLibrary.simpleMessage(
       "Les proxys de l’abonnement s’affichent avec ceux-ci.",
     ),
@@ -1832,7 +1855,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingByRegion": MessageLookupByLibrary.simpleMessage(
       "Par région (plus rapide)",
     ),
-    "customRoutingChooseExit": m58,
+    "customRoutingChooseExit": m59,
     "customRoutingComingSoon": MessageLookupByLibrary.simpleMessage(
       "Bientôt disponible",
     ),
@@ -1842,15 +1865,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingDirect": MessageLookupByLibrary.simpleMessage(
       "Sans proxy (direct)",
     ),
-    "customRoutingEffect": m59,
+    "customRoutingEffect": m60,
     "customRoutingEmptyDescription": MessageLookupByLibrary.simpleMessage(
       "Par exemple, ChatGPT via les États-Unis et Telegram via le Japon ; le reste ne change pas.",
     ),
-    "customRoutingEntryCount": m60,
+    "customRoutingEntryCount": m61,
     "customRoutingEntryEmpty": MessageLookupByLibrary.simpleMessage(
       "Choisir l’itinéraire d’une app ou d’un site",
     ),
-    "customRoutingFastestDelay": m61,
+    "customRoutingFastestDelay": m62,
     "customRoutingFollowGlobal": MessageLookupByLibrary.simpleMessage(
       "Suivre le choix global",
     ),
@@ -1893,8 +1916,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "Échec de l’enregistrement de la modification ; elle a été annulée",
     ),
-    "daysAgo": m62,
-    "daysAgoShort": m63,
+    "daysAgo": m63,
+    "daysAgoShort": m64,
     "daysUnit": MessageLookupByLibrary.simpleMessage("jours"),
     "decryptUntrusted": MessageLookupByLibrary.simpleMessage(
       "Déchiffrer sans confiance locale",
@@ -1919,8 +1942,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Délai d’expiration du test de latence",
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Supprimer"),
-    "deleteMultipTip": m64,
-    "deleteTip": m65,
+    "deleteMultipTip": m65,
+    "deleteTip": m66,
     "desc": MessageLookupByLibrary.simpleMessage(
       "Un client proxy multiplateforme basé sur ClashMeta, simple d’utilisation, open source et sans publicité.",
     ),
@@ -1937,7 +1960,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Base de données des catégories de domaines",
     ),
     "desktopResourceLatest": MessageLookupByLibrary.simpleMessage("À jour"),
-    "desktopResourceUpdateNote": m66,
+    "desktopResourceUpdateNote": m67,
     "desktopRuleSetDescription": MessageLookupByLibrary.simpleMessage(
       "Règles fournies par l’abonnement",
     ),
@@ -1948,7 +1971,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationIPASN": MessageLookupByLibrary.simpleMessage(
       "ASN de l’IP de destination",
     ),
-    "details": m67,
+    "details": m68,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Repose sur une API tierce ; à titre indicatif uniquement",
     ),
@@ -2020,7 +2043,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Les sites web sont accessibles",
     ),
     "dialerProxy": MessageLookupByLibrary.simpleMessage("Proxy de connexion"),
-    "dialerProxyLoopStopped": m68,
+    "dialerProxyLoopStopped": m69,
     "dialog": MessageLookupByLibrary.simpleMessage("Boîte de dialogue"),
     "direct": MessageLookupByLibrary.simpleMessage("Direct"),
     "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -2204,9 +2227,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "elapsed": MessageLookupByLibrary.simpleMessage("Durée"),
     "emptyFallback": MessageLookupByLibrary.simpleMessage("Repli si vide"),
-    "emptyTip": m69,
+    "emptyTip": m70,
     "en": MessageLookupByLibrary.simpleMessage("Anglais"),
     "enabled": MessageLookupByLibrary.simpleMessage("Activé"),
+    "enterBindCode": MessageLookupByLibrary.simpleMessage(
+      "Saisir le code de liaison",
+    ),
     "entries": MessageLookupByLibrary.simpleMessage(" entrées"),
     "error": MessageLookupByLibrary.simpleMessage("Erreur"),
     "errorDetails": MessageLookupByLibrary.simpleMessage("Détails de l’erreur"),
@@ -2230,7 +2256,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Lorsque vous êtes connecté à un Wi-Fi dont le SSID est exclu, l’état d’exécution de l’app change automatiquement.",
     ),
     "excludeUid": MessageLookupByLibrary.simpleMessage("ID utilisateur exclus"),
-    "existsTip": m70,
+    "existsTip": m71,
     "exit": MessageLookupByLibrary.simpleMessage("Quitter"),
     "exitFullScreen": MessageLookupByLibrary.simpleMessage(
       "Quitter le plein écran",
@@ -2270,8 +2296,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "externalLink": MessageLookupByLibrary.simpleMessage("Lien externe"),
     "extraLarge": MessageLookupByLibrary.simpleMessage("Très grande"),
     "fade": MessageLookupByLibrary.simpleMessage("Fondu"),
-    "failedCount": m71,
-    "failedItem": m72,
+    "failedCount": m72,
+    "failedItem": m73,
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Filtre Fake-IP"),
     "fakeipFilterDesc": MessageLookupByLibrary.simpleMessage(
       "Ces domaines reçoivent leur vraie IP au lieu d’une Fake-IP. En mode whitelist, eux seuls reçoivent une Fake-IP.",
@@ -2336,8 +2362,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Générer le certificat",
     ),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m73,
-    "geoUpdated": m74,
+    "geoSkipped": m74,
+    "geoUpdated": m75,
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Mode Geo à faible mémoire",
     ),
@@ -2352,9 +2378,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "grid": MessageLookupByLibrary.simpleMessage("Grille"),
     "groupBy": MessageLookupByLibrary.simpleMessage("Grouper par"),
-    "groupCount": m75,
+    "groupCount": m76,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("groupes"),
-    "groupTimeoutCount": m76,
+    "groupTimeoutCount": m77,
     "groupTypeAutomatic": MessageLookupByLibrary.simpleMessage(
       "Sélection automatique",
     ),
@@ -2397,21 +2423,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("Intervalle de saut"),
     "host": MessageLookupByLibrary.simpleMessage("Hôte"),
     "hostname": MessageLookupByLibrary.simpleMessage("Nom d’hôte"),
-    "hotkeyConflictWith": m77,
+    "hotkeyConflictWith": m78,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Les raccourcis globaux fonctionnent même lorsque la fenêtre est masquée. Appuyez sur une action pour enregistrer sa combinaison de touches.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage(
       "Gestion des raccourcis",
     ),
-    "hotkeyNeedsModifier": m78,
+    "hotkeyNeedsModifier": m79,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("Non défini"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "Non enregistré, il est peut-être pris par une autre app",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("heures"),
-    "hoursAgo": m79,
-    "hoursAgoShort": m80,
+    "hoursAgo": m80,
+    "hoursAgoShort": m81,
     "http2": MessageLookupByLibrary.simpleMessage("HTTP/2"),
     "httpBodyNotKept": MessageLookupByLibrary.simpleMessage(
       "Non enregistré faute de mémoire.",
@@ -2422,7 +2448,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpBodyTruncated": MessageLookupByLibrary.simpleMessage(
       "Seul le début de ce corps a été enregistré.",
     ),
-    "httpBodyUndecoded": m81,
+    "httpBodyUndecoded": m82,
     "httpCapture": MessageLookupByLibrary.simpleMessage("Capture HTTP"),
     "httpCaptureDesc": MessageLookupByLibrary.simpleMessage(
       "Enregistre les requêtes vers les hôtes listés dans Nom d’hôte, à consulter dans les détails de la connexion. Les enregistrements restent uniquement en mémoire.",
@@ -2430,7 +2456,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpCaptureLimit": MessageLookupByLibrary.simpleMessage(
       "Nombre maximal d’enregistrements",
     ),
-    "httpCaptureLimitDesc": m82,
+    "httpCaptureLimitDesc": m83,
     "httpCaptureNoHosts": MessageLookupByLibrary.simpleMessage(
       "Aucun hôte n’est listé, rien n’est donc enregistré. Ajoutez des hôtes dans Nom d’hôte sur la page MITM, ou depuis les détails d’une connexion.",
     ),
@@ -2580,21 +2606,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "Seuls tcp ou udp sont pris en charge",
     ),
-    "invalidOfCount": m83,
-    "invalidPolicy": m84,
+    "invalidOfCount": m84,
+    "invalidPolicy": m85,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez un port ou une plage, par exemple 443 ou 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "Ce code QR ne contient pas de lien de profil",
     ),
-    "invalidProxy": m85,
-    "invalidProxyProvider": m86,
+    "invalidProxy": m86,
+    "invalidProxyProvider": m87,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "Saisissez des nombres ou des plages tels que 80 ou 8000-9000, séparés par /",
     ),
-    "invalidRuleSet": m87,
-    "invalidSubRule": m88,
+    "invalidRuleSet": m88,
+    "invalidSubRule": m89,
     "ipAddress": MessageLookupByLibrary.simpleMessage("Adresse IP"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("Antécédents d’abus"),
@@ -2602,6 +2628,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipFlagTor": MessageLookupByLibrary.simpleMessage("Tor"),
     "ipFlagVpn": MessageLookupByLibrary.simpleMessage("VPN"),
     "ipFlags": MessageLookupByLibrary.simpleMessage("Indicateurs"),
+    "ipNodesSwitchedNotice": MessageLookupByLibrary.simpleMessage(
+      "La ligne standard est inaccessible sur ce réseau, l’application est passée à la ligne IP.",
+    ),
     "ipOrganization": MessageLookupByLibrary.simpleMessage("Organisation"),
     "ipPureBroadcast": MessageLookupByLibrary.simpleMessage("IP diffusée"),
     "ipPureCheck": MessageLookupByLibrary.simpleMessage("Vérification IPPure"),
@@ -2648,7 +2677,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage(
       "Délai d’expiration IPv6 (ms)",
     ),
-    "itemsCount": m89,
+    "itemsCount": m90,
     "ja": MessageLookupByLibrary.simpleMessage("Japonais"),
     "justNow": MessageLookupByLibrary.simpleMessage("À l’instant"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage(
@@ -2676,12 +2705,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Disposition"),
     "light": MessageLookupByLibrary.simpleMessage("Clair"),
-    "lineIssueTip": m90,
+    "lineIssueTip": m91,
     "lineRate": MessageLookupByLibrary.simpleMessage("Taux"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage(
       "Changer de ligne",
     ),
-    "lineUnavailableNotice": m91,
+    "lineUnavailableNotice": m92,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Retour à la ligne"),
     "link": MessageLookupByLibrary.simpleMessage("Lien"),
     "liquidGlass": MessageLookupByLibrary.simpleMessage("Liquid Glass"),
@@ -2714,7 +2743,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Le système exige l’autorisation de localisation pour lire le nom du Wi-Fi. Sur Android, choisissez « Toujours autoriser », sinon le nom du Wi-Fi ne peut pas être lu lorsque l’app est en arrière-plan.",
     ),
-    "locationPermissionGuide": m92,
+    "locationPermissionGuide": m93,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Autorisation de localisation requise",
     ),
@@ -2725,6 +2754,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "logLevel": MessageLookupByLibrary.simpleMessage(
       "Niveau de journalisation",
     ),
+    "logRecordsEmpty": MessageLookupByLibrary.simpleMessage(
+      "Aucun journal envoyé pour le moment",
+    ),
+    "logRecordsUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Temporairement indisponible",
+    ),
     "logRedactionNotice": MessageLookupByLibrary.simpleMessage(
       "Les rapports exportés masquent les jetons d’abonnement, mots de passe, UUID, clés privées et en-têtes Authorization ou Cookie.",
     ),
@@ -2732,22 +2767,34 @@ class MessageLookup extends MessageLookupByLibrary {
       "Accepter et envoyer",
     ),
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("Pas maintenant"),
-    "logRequestReason": m93,
+    "logRequestReason": m94,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "Le support demande vos journaux",
     ),
     "logUploadAction": MessageLookupByLibrary.simpleMessage(
       "Envoyer les journaux au support",
     ),
+    "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
+      "Envoyez le code du journal au support. Vous le retrouverez aussi dans « Réglages → Historique des envois de journaux » ou dans le panneau web sous « Mes appareils ».",
+    ),
     "logUploadCodeHint": MessageLookupByLibrary.simpleMessage(
       "Envoyez ce numéro au support",
+    ),
+    "logUploadContactSupport": MessageLookupByLibrary.simpleMessage(
+      "Contacter le support",
     ),
     "logUploadCopied": MessageLookupByLibrary.simpleMessage("Copié"),
     "logUploadCopyCode": MessageLookupByLibrary.simpleMessage("Copier"),
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage(
       "Exporter vers un fichier",
     ),
-    "logUploadFailed": m94,
+    "logUploadFailed": m95,
+    "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
+      "Envoyer les journaux et contacter le support",
+    ),
+    "logUploadFeedbackTitle": MessageLookupByLibrary.simpleMessage(
+      "Signaler un problème",
+    ),
     "logUploadNoSubscription": MessageLookupByLibrary.simpleMessage(
       "Sélectionnez d\'abord un abonnement Tianji Cloud.",
     ),
@@ -2756,6 +2803,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "logUploadPrivacyNote": MessageLookupByLibrary.simpleMessage(
       "Les URL et adresses IP sont supprimées avant l\'envoi.",
+    ),
+    "logUploadRecords": MessageLookupByLibrary.simpleMessage(
+      "Historique des envois de journaux",
     ),
     "logUploadSheetTitle": MessageLookupByLibrary.simpleMessage(
       "Envoyer les journaux au support",
@@ -2797,7 +2847,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchedRule": MessageLookupByLibrary.simpleMessage("Règle correspondante"),
     "matchedRules": MessageLookupByLibrary.simpleMessage("Règles appliquées"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("Échecs maximum"),
-    "maxLengthTip": m95,
+    "maxLengthTip": m96,
     "maximize": MessageLookupByLibrary.simpleMessage("Agrandir"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage(
       "Mémoire résidente",
@@ -2825,7 +2875,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mémoire utilisée par l’app et le cœur",
     ),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("Mémoire libérée"),
-    "memoryReleasedSize": m96,
+    "memoryReleasedSize": m97,
     "menuConnect": MessageLookupByLibrary.simpleMessage("Se connecter"),
     "menuContactSupport": MessageLookupByLibrary.simpleMessage(
       "Contacter le support",
@@ -2849,8 +2899,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Réduire à la fermeture",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("minutes"),
-    "minutesAgo": m97,
-    "minutesAgoShort": m98,
+    "minutesAgo": m98,
+    "minutesAgoShort": m99,
     "mitm": MessageLookupByLibrary.simpleMessage("MITM"),
     "mitmAddLocalFile": MessageLookupByLibrary.simpleMessage(
       "Ajouter un fichier local",
@@ -2874,23 +2924,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmCertificateLinuxTip": MessageLookupByLibrary.simpleMessage(
       "Les navigateurs Flatpak nécessitent d’importer le certificat exporté à la main.",
     ),
-    "mitmCertificateSavedTip": m99,
-    "mitmCertutilMissing": m100,
+    "mitmCertificateSavedTip": m100,
+    "mitmCertutilMissing": m101,
     "mitmClientRefusedCertificate": MessageLookupByLibrary.simpleMessage(
       "Le client a refusé le certificat. Installez l’AC, ou excluez cet hôte si l’application épingle son certificat.",
     ),
     "mitmDecryptHost": MessageLookupByLibrary.simpleMessage(
       "Déchiffrer cet hôte",
     ),
-    "mitmDecryptHostTip": m101,
+    "mitmDecryptHostTip": m102,
     "mitmEnableTip": MessageLookupByLibrary.simpleMessage(
       "天机云 pourra lire tout ce qui est envoyé aux hôtes déchiffrés, cookies et mots de passe compris. N’activez cette option que pour les hôtes à réécrire.",
     ),
     "mitmExcludeHost": MessageLookupByLibrary.simpleMessage(
       "Exclure du déchiffrement",
     ),
-    "mitmExcludeHostTip": m102,
-    "mitmFileTooLarge": m103,
+    "mitmExcludeHostTip": m103,
+    "mitmFileTooLarge": m104,
     "mitmHostnameDesc": MessageLookupByLibrary.simpleMessage(
       "Un - en tête exclut un hôte, et la première correspondance l’emporte.",
     ),
@@ -2901,7 +2951,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmInstallUserCaTip": MessageLookupByLibrary.simpleMessage(
       "Root n’a pas été détecté : le certificat ne peut être installé que comme certificat utilisateur. Seules les applications qui font confiance aux certificats utilisateur, surtout les navigateurs, sont déchiffrées ; les autres échouent sur les hôtes listés, ne listez donc pas leurs hôtes. À partir d’Android 11, vous terminez l’installation vous-même dans les paramètres système.",
     ),
-    "mitmMissingStores": m104,
+    "mitmMissingStores": m105,
     "mitmModule": MessageLookupByLibrary.simpleMessage("Module"),
     "mitmModuleInvalid": MessageLookupByLibrary.simpleMessage(
       "Ce n’est ni un module Surge, ni un plugin Loon, ni un extrait Quantumult X, ni une surcharge Stash",
@@ -2909,13 +2959,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmModuleRulesDesc": MessageLookupByLibrary.simpleMessage(
       "Les règles de routage passent avant celles du profil.",
     ),
-    "mitmModuleScriptsChanged": m105,
-    "mitmModuleSystemTip": m106,
+    "mitmModuleScriptsChanged": m106,
+    "mitmModuleSystemTip": m107,
     "mitmModules": MessageLookupByLibrary.simpleMessage("Modules"),
     "mitmNewModule": MessageLookupByLibrary.simpleMessage("Nouveau module"),
-    "mitmOldCertificateLeftTip": m107,
-    "mitmOldSystemCertificateLeftTip": m108,
-    "mitmRemoveOldCertificateTip": m109,
+    "mitmOldCertificateLeftTip": m108,
+    "mitmOldSystemCertificateLeftTip": m109,
+    "mitmRemoveOldCertificateTip": m110,
     "mitmRootPendingReboot": MessageLookupByLibrary.simpleMessage(
       "Le certificat prendra effet après le redémarrage de l’appareil.",
     ),
@@ -2973,7 +3023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmSkipScriptType": MessageLookupByLibrary.simpleMessage(
       "Ce type de script n\'est pas pris en charge",
     ),
-    "mitmSkipSection": m110,
+    "mitmSkipSection": m111,
     "mitmSkipSetting": MessageLookupByLibrary.simpleMessage(
       "Ce réglage n’est pas pris en charge",
     ),
@@ -3001,8 +3051,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "mode": MessageLookupByLibrary.simpleMessage("Mode"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("Icône monochrome"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Monochrome"),
-    "monthsAgo": m111,
-    "monthsAgoShort": m112,
+    "monthsAgo": m112,
+    "monthsAgoShort": m113,
     "more": MessageLookupByLibrary.simpleMessage("Plus"),
     "name": MessageLookupByLibrary.simpleMessage("Nom"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -3015,8 +3065,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Barre inférieure",
     ),
     "network": MessageLookupByLibrary.simpleMessage("Réseau"),
-    "networkAccessDeniedError": m113,
-    "networkBadResponseError": m114,
+    "networkAccessDeniedError": m114,
+    "networkBadResponseError": m115,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "La requête a été annulée",
     ),
@@ -3027,13 +3077,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Impossible de résoudre l’adresse du serveur. Vérifiez que l’URL est correcte et que le DNS fonctionne",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("Nom du réseau"),
-    "networkNotFoundError": m115,
+    "networkNotFoundError": m116,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "Trop de requêtes (HTTP 429). Patientez un instant puis réessayez",
     ),
-    "networkRequestFailed": m116,
+    "networkRequestFailed": m117,
     "networkSecret": MessageLookupByLibrary.simpleMessage("Secret du réseau"),
-    "networkServerError": m117,
+    "networkServerError": m118,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Débit réseau"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage(
       "Prise en charge du trafic",
@@ -3074,9 +3124,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "Ajoutez un profil pour commencer",
     ),
-    "nullTip": m118,
-    "numberRangeTip": m119,
-    "numberTip": m120,
+    "nullTip": m119,
+    "numberRangeTip": m120,
+    "numberTip": m121,
     "obfs": MessageLookupByLibrary.simpleMessage("Obfuscation"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("Hôte d’obfuscation"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("Mode d’obfuscation"),
@@ -3149,7 +3199,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Impossible d’atteindre l’adresse d’abonnement",
     ),
-    "onboardingImported": m121,
+    "onboardingImported": m122,
     "onboardingImporting": MessageLookupByLibrary.simpleMessage(
       "Récupération de l’abonnement…",
     ),
@@ -3279,8 +3329,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Veuillez saisir un autre port",
     ),
     "portHopping": MessageLookupByLibrary.simpleMessage("Saut de port"),
-    "portTip": m122,
-    "portValue": m123,
+    "portTip": m123,
+    "portValue": m124,
     "ports": MessageLookupByLibrary.simpleMessage("Ports"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Clé prépartagée"),
     "preferred": MessageLookupByLibrary.simpleMessage("Préféré"),
@@ -3320,9 +3370,9 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage(
           "Veuillez saisir l’intervalle de mise à jour automatique",
         ),
-    "profileBatchImportSummary": m124,
-    "profileDaysLeft": m125,
-    "profileExpiresIn": m126,
+    "profileBatchImportSummary": m125,
+    "profileDaysLeft": m126,
+    "profileExpiresIn": m127,
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "Alertes d’expiration et de consommation",
     ),
@@ -3350,7 +3400,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
       "S’applique uniquement à ce profil et prime sur les entrées de remplacement TUN des réglages réseau.",
     ),
-    "profileUpdatedAt": m127,
+    "profileUpdatedAt": m128,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Veuillez saisir une URL de profil valide",
     ),
@@ -3368,8 +3418,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Version du protocole",
     ),
     "providerBuiltIn": MessageLookupByLibrary.simpleMessage("Intégré"),
-    "providerCount": m128,
-    "providerInUse": m129,
+    "providerCount": m129,
+    "providerInUse": m130,
     "providerLocalFile": MessageLookupByLibrary.simpleMessage("Fichier local"),
     "providerOnlineSubscription": MessageLookupByLibrary.simpleMessage(
       "Abonnement en ligne",
@@ -3382,11 +3432,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("Ressources externes"),
     "proxies": MessageLookupByLibrary.simpleMessage("Proxys"),
-    "proxiesCount": m130,
-    "proxiesProfileLabel": m131,
-    "proxiesRemovedTip": m132,
-    "proxiesReplacedTip": m133,
-    "proxyAvailability": m134,
+    "proxiesCount": m131,
+    "proxiesProfileLabel": m132,
+    "proxiesRemovedTip": m133,
+    "proxiesReplacedTip": m134,
+    "proxyAvailability": m135,
     "proxyChains": MessageLookupByLibrary.simpleMessage("Chaîne de proxys"),
     "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
       "Désactivée · Activez pour acheminer le trafic via Tianji Cloud",
@@ -3401,11 +3451,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage(
       "Le groupe de proxys est vide",
     ),
-    "proxyGroupInUse": m135,
+    "proxyGroupInUse": m136,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "Les groupes s’affichent ici une fois le cœur démarré",
     ),
-    "proxyGroupsCount": m136,
+    "proxyGroupsCount": m137,
     "proxyProviders": MessageLookupByLibrary.simpleMessage(
       "Fournisseurs de proxys",
     ),
@@ -3552,7 +3602,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialNoPlanDesc": MessageLookupByLibrary.simpleMessage(
       "Cet abonnement n’a aucune sortie résidentielle utilisable pour le moment. Continuez avec la politique de l’abonnement ou vérifiez le panneau d’abonnement.",
     ),
-    "residentialNoticeBody": m137,
+    "residentialNoticeBody": m138,
     "residentialNoticeChange": MessageLookupByLibrary.simpleMessage(
       "En choisir une autre",
     ),
@@ -3585,7 +3635,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialUnavailable": MessageLookupByLibrary.simpleMessage(
       "Indisponible",
     ),
-    "residentialUseExit": m138,
+    "residentialUseExit": m139,
     "residentialUseSubscription": MessageLookupByLibrary.simpleMessage(
       "Utiliser la politique de l’abonnement",
     ),
@@ -3801,18 +3851,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "La règle doit commencer par un type pris en charge, par exemple DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("Règles"),
-    "rulesCount": m139,
+    "rulesCount": m140,
     "runTime": MessageLookupByLibrary.simpleMessage("Durée d’exécution"),
     "running": MessageLookupByLibrary.simpleMessage("En cours d’exécution"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration d’exécution",
     ),
     "safeMode": MessageLookupByLibrary.simpleMessage("Mode sans échec"),
-    "safeModeAppTitle": m140,
+    "safeModeAppTitle": m141,
     "saturation": MessageLookupByLibrary.simpleMessage("Saturation"),
     "save": MessageLookupByLibrary.simpleMessage("Enregistrer"),
     "saveChanges": MessageLookupByLibrary.simpleMessage(
       "Enregistrer les modifications ?",
+    ),
+    "scanBindQr": MessageLookupByLibrary.simpleMessage(
+      "Scanner le QR pour lier",
     ),
     "scene": MessageLookupByLibrary.simpleMessage("Scène"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("IA"),
@@ -3851,9 +3904,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Rechercher"),
     "seconds": MessageLookupByLibrary.simpleMessage("secondes"),
-    "secondsCount": m141,
+    "secondsCount": m142,
     "secretKey": MessageLookupByLibrary.simpleMessage("Clé"),
-    "sectionsInEffect": m142,
+    "sectionsInEffect": m143,
     "select": MessageLookupByLibrary.simpleMessage("Sélectionner"),
     "selectAll": MessageLookupByLibrary.simpleMessage("Tout sélectionner"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage(
@@ -3910,7 +3963,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "server": MessageLookupByLibrary.simpleMessage("Serveur"),
     "service": MessageLookupByLibrary.simpleMessage("Service"),
-    "serviceAbnormalCount": m143,
+    "serviceAbnormalCount": m144,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage(
       "Tout est disponible",
     ),
@@ -3945,8 +3998,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("réglages"),
     "settings": MessageLookupByLibrary.simpleMessage("Paramètres"),
-    "settingsCount": m144,
-    "shareLinkUnreadable": m145,
+    "settingsCount": m145,
+    "shareLinkUnreadable": m146,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Aucun proxy n’a pu être lu dans les liens",
     ),
@@ -3970,7 +4023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "Saisissez un seul lien ici ; pour en modifier plusieurs, utilisez la modification rapide de la liste",
     ),
-    "singleValueTip": m146,
+    "singleValueTip": m147,
     "size": MessageLookupByLibrary.simpleMessage("Taille"),
     "skipCertVerify": MessageLookupByLibrary.simpleMessage(
       "Ignorer la vérification du certificat",
@@ -4035,9 +4088,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "style": MessageLookupByLibrary.simpleMessage("Style"),
     "submit": MessageLookupByLibrary.simpleMessage("Valider"),
+    "subscriptionAllEntriesFailed": MessageLookupByLibrary.simpleMessage(
+      "Échec de la mise à jour de l’abonnement : aucune entrée de ligne n’est joignable pour le moment",
+    ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("Détails"),
-    "subscriptionExpiryNoticeBody": m147,
-    "subscriptionExpiryNoticeTitle": m148,
+    "subscriptionExpiryNoticeBody": m148,
+    "subscriptionExpiryNoticeTitle": m149,
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Infos d’abonnement",
     ),
@@ -4095,10 +4151,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Thème"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Couleur du thème"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Mode du thème"),
+    "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Ligne actuelle"),
+    "tianjiLineIp": m150,
+    "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Ligne standard"),
+    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("Ligne"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
       "Seuls les abonnements TianjiCloud sont pris en charge",
     ),
-    "tianjiSubscriptionUpdateInterval": m149,
+    "tianjiSubscriptionUpdateInterval": m151,
+    "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
+      "Revenir à la ligne standard",
+    ),
     "tight": MessageLookupByLibrary.simpleMessage("Serrée"),
     "time": MessageLookupByLibrary.simpleMessage("Heure"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(
@@ -4123,7 +4186,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "Direct (région non confirmée)",
     ),
-    "trafficPeak": m150,
+    "trafficPeak": m152,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage(
       "Économisé ce mois",
     ),
@@ -4136,10 +4199,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "Cet appareil uniquement, ce mois-ci. Seul le trafic capturé par l\'application est compté.",
     ),
-    "trafficTotal": m151,
+    "trafficTotal": m153,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "transport": MessageLookupByLibrary.simpleMessage("Transport"),
-    "transportHeaders": m152,
+    "transportHeaders": m154,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "Copier la commande proxy du terminal",
     ),
@@ -4174,6 +4237,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Le délai UDP est en secondes et ne fonctionne qu’avec les piles gvisor, system et mixed.",
     ),
     "ultra": MessageLookupByLibrary.simpleMessage("Ultra"),
+    "unbindDevice": MessageLookupByLibrary.simpleMessage("Délier l’appareil"),
+    "unbindDeviceConfirm": MessageLookupByLibrary.simpleMessage(
+      "Délier cet appareil ? La clé locale et le cache d’abonnement seront supprimés.",
+    ),
+    "unbindDeviceDesc": MessageLookupByLibrary.simpleMessage(
+      "Révoquer cet appareil et supprimer la clé locale et le cache",
+    ),
+    "unbindDeviceSuccess": MessageLookupByLibrary.simpleMessage(
+      "Appareil délié",
+    ),
     "undo": MessageLookupByLibrary.simpleMessage("Annuler"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("Délai unifié"),
     "unknown": MessageLookupByLibrary.simpleMessage("Inconnu"),
@@ -4185,7 +4258,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unpinWindow": MessageLookupByLibrary.simpleMessage(
       "Désépingler la fenêtre",
     ),
-    "unreadableProfileRows": m153,
+    "unreadableProfileRows": m155,
     "update": MessageLookupByLibrary.simpleMessage("Mettre à jour"),
     "updateAll": MessageLookupByLibrary.simpleMessage("Tout mettre à jour"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -4219,7 +4292,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("Réécriture d’URL"),
-    "urlTip": m154,
+    "urlTip": m156,
     "useHosts": MessageLookupByLibrary.simpleMessage("Utiliser hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Utiliser les hosts du système",
@@ -4228,7 +4301,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("Trafic utilisé"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("Nom d’utilisateur"),
-    "validUntil": m155,
+    "validUntil": m157,
     "value": MessageLookupByLibrary.simpleMessage("Valeur"),
     "view": MessageLookupByLibrary.simpleMessage("Afficher"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Tout afficher"),
@@ -4254,17 +4327,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "Écrire dans le système règle aussi l’horloge système ; Android l’ignore.",
     ),
-    "yearsAgo": m156,
-    "yearsAgoShort": m157,
+    "yearsAgo": m158,
+    "yearsAgoShort": m159,
     "yes": MessageLookupByLibrary.simpleMessage("Oui"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Chinois simplifié"),
-    "zzAutoUpdateHours": m158,
-    "zzAutoUpdateIntervalLabel": m159,
-    "zzExpiryDate": m160,
-    "zzProfileBasedOnOverrides": m161,
-    "zzProfileExpiredDays": m162,
-    "zzProfileImportHint": m163,
-    "zzProfileImportedOn": m164,
+    "zzAutoUpdateHours": m160,
+    "zzAutoUpdateIntervalLabel": m161,
+    "zzExpiryDate": m162,
+    "zzProfileBasedOnOverrides": m163,
+    "zzProfileExpiredDays": m164,
+    "zzProfileImportHint": m165,
+    "zzProfileImportedOn": m166,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("Presse-papiers"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("Fichier local"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("Scanner"),
@@ -4273,6 +4346,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage(
       "Renouveler / améliorer",
     ),
-    "zzTotalQuota": m165,
+    "zzTotalQuota": m167,
   };
 }

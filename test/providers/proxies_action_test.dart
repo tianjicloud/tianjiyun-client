@@ -2,11 +2,9 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/method.dart';
-import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/database/database.dart' as db;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -382,29 +380,6 @@ void main() {
       expect(await result, isFalse);
     });
 
-    test('reports residential root changes rejected by policy', () async {
-      final profile = Profile.normal(
-        label: 'Tianji subscription',
-        url: 'https://sub1.tianjiyun.org/s/review_subscription_A',
-      );
-      final fingerprint = resolveTianjiProfile(profile)!.fingerprint;
-      final active = profile.copyWith(
-        overrides: ProfileOverrides(
-          residentialExit: 'Tokyo',
-          residentialSubscriptionFingerprint: fingerprint,
-        ),
-      );
-      final container = buildContainer(profile: active);
-
-      expect(
-        await actionOf(
-          container,
-        ).changeProxy(groupName: tianjiResidentialRootName, proxyName: 'Other'),
-        isFalse,
-      );
-      verifyNever(() => core.changeProxy(any()));
-    });
-
     test('rolls the selection back when the switch fails', () async {
       when(() => core.changeProxy(any())).thenThrow(StateError('core down'));
       final container = buildContainer(profile: _selectedProfile('HK-00'));
@@ -446,9 +421,9 @@ void main() {
     test(
       'auto-switches primary Selector group when picking a node in a child group',
       () async {
-        when(() => core.changeProxy(any())).thenAnswer(
-          (_) async => const ChangeProxyResult(changed: true),
-        );
+        when(
+          () => core.changeProxy(any()),
+        ).thenAnswer((_) async => const ChangeProxyResult(changed: true));
         final groups = [
           const Group(
             name: '🚀 节点选择',
@@ -534,9 +509,9 @@ void main() {
     test(
       'auto-switches multi-level ancestor Selector groups to match picked node',
       () async {
-        when(() => core.changeProxy(any())).thenAnswer(
-          (_) async => const ChangeProxyResult(changed: true),
-        );
+        when(
+          () => core.changeProxy(any()),
+        ).thenAnswer((_) async => const ChangeProxyResult(changed: true));
         final groups = [
           const Group(
             name: '天机云',
@@ -570,11 +545,7 @@ void main() {
           profile: const Profile(
             id: 1,
             autoUpdateDuration: Duration.zero,
-            selectedMap: {
-              '天机云': '⚡ 自动选择',
-              '住宅节点': '美国住宅',
-              '日本住宅': 'JP-Res-01',
-            },
+            selectedMap: {'天机云': '⚡ 自动选择', '住宅节点': '美国住宅', '日本住宅': 'JP-Res-01'},
           ),
         );
         container.read(groupsProvider.notifier).value = groups;

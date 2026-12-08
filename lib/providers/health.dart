@@ -11,6 +11,7 @@ import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/health/health_models.dart';
 import 'package:fl_clash/core/health/health_reporter.dart';
 import 'package:fl_clash/core/health/log_bundle.dart';
+import 'package:fl_clash/core/health/log_records.dart';
 import 'package:fl_clash/core/health/log_uploader.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/core/service.dart';
@@ -504,7 +505,7 @@ class HealthService extends Notifier<HealthServiceState> {
       requestId: requestId,
       note: note,
     );
-    return uploadLogBundle(
+    final result = await uploadLogBundle(
       request: request,
       target: LogUploadTarget(
         endpoint: session.logEndpoint,
@@ -512,6 +513,57 @@ class HealthService extends Notifier<HealthServiceState> {
         invalidate: session.invalidate,
       ),
       transport: const HttpLogUploadTransport(),
+    );
+    if (result.isSuccess) {
+      await _saveLocalLogRecord(
+        LogRecord(
+          code: result.code!,
+          kind: kind.wire,
+          platform: header.platform,
+          appVersion: header.version,
+          osVersion: header.osVersion,
+          note: note,
+          receivedAt: _now,
+        ),
+      );
+    }
+    return result;
+  }
+
+  Future<List<LogRecord>> localLogRecords() async {
+    final raw = await preferences.getLocalLogRecords();
+    final records = <LogRecord>[];
+    for (final item in raw) {
+      try {
+        if (LogRecord.fromJson(json.decode(item)) case final record?) {
+          records.add(record);
+        }
+      } catch (_) {}
+    }
+    return records;
+  }
+
+  Future<void> _saveLocalLogRecord(LogRecord record) async {
+    final existing = await localLogRecords();
+    final merged = [
+      record,
+      ...existing.where((item) => item.code != record.code),
+    ].take(localLogRecordsLimit);
+    await preferences.saveLocalLogRecords([
+      for (final item in merged) json.encode(item.toJson()),
+    ]);
+  }
+
+  Future<LogRecordsResult> fetchLogRecords() async {
+    final session = await _session();
+    if (session == null) {
+      return const LogRecordsResult.failure('no tianji subscription');
+    }
+    return fetchLogRecordsFromServer(
+      endpoint: session.logEndpoint,
+      authorization: session.authorization,
+      invalidate: session.invalidate,
+      transport: const HttpLogRecordsTransport(),
     );
   }
 
@@ -670,3 +722,25 @@ class _HealthSink implements HealthTelemetrySink {
 
 final healthServiceProvider =
     NotifierProvider<HealthService, HealthServiceState>(HealthService.new);
+
+class LogRecordsData {
+  const LogRecordsData({required this.items, required this.remoteFailed});
+
+  final List<LogRecord> items;
+  final bool remoteFailed;
+}
+
+final logRecordsProvider = FutureProvider.autoDispose<LogRecordsData>((
+  ref,
+) async {
+  final service = ref.read(healthServiceProvider.notifier);
+  final local = await service.localLogRecords();
+  final remote = await service.fetchLogRecords();
+  return LogRecordsData(
+    items: mergeLogRecords(
+      local: local,
+      remote: remote.isSuccess ? remote.items : const [],
+    ),
+    remoteFailed: !remote.isSuccess,
+  );
+});

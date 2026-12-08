@@ -214,7 +214,14 @@ class RemoteConfigController extends Notifier<RemoteConfig?> {
             ),
           );
       if (config == null) return;
-      applyRemoteSubscriptionHosts(config.subscriptionHosts);
+      final entries = config.subscriptionEntries;
+      if (entries != null && entries.isNotEmpty) {
+        applyRemoteSubscriptionHosts(null);
+        applyTianjiSubscriptionEntries(entries);
+      } else {
+        applyRemoteSubscriptionHosts(config.subscriptionHosts);
+        applyTianjiSubscriptionEntries(null);
+      }
       state = config;
       _announceCritical(config);
     } catch (error) {

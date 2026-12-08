@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/bootstrap.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/providers/device_binding.dart';
+import 'package:fl_clash/common/feedback.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -17,6 +19,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -84,6 +87,8 @@ class ApplicationState extends ConsumerState<Application>
   @override
   void initState() {
     super.initState();
+    subscriptionFailureFeedbackPresenter =
+        showSubscriptionAllEntriesFailedDialog;
     SystemNavigator.setFrameworkHandlesBack(true);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
@@ -103,40 +108,23 @@ class ApplicationState extends ConsumerState<Application>
   }
 
   void _initLink() {
-    linkManager.initAppLinksListen((url) async {
+    linkManager.initAppLinksListen((payload) async {
       unawaited(window?.show());
-      if (!isTianjiSubscriptionUrl(url)) {
+      final bindCode = parseBindingCodeInput(payload);
+      if (bindCode == null) {
         dialogs.showBanner(
           currentAppLocalizations.tianjiSubscriptionOnly,
           level: BannerLevel.error,
         );
         return;
       }
-      if (ref.read(profilesProvider).isEmpty) {
-        ref.read(onboardingProvider.notifier).confirm(url);
-        return;
-      }
-      final message = currentAppLocalizations.createProfileFromUrlTip(url);
-      final parts = message.split(url);
-      final res = await dialogs.showMessage(
-        title: currentAppLocalizations.addProfile,
-        message: TextSpan(
-          children: [
-            TextSpan(text: parts.first),
-            TextSpan(
-              text: url,
-              style: TextStyle(
-                color: context.colorScheme.primary,
-                decoration: TextDecoration.underline,
-                decorationColor: context.colorScheme.primary,
-              ),
-            ),
-            if (parts.length > 1) TextSpan(text: parts.last),
-          ],
-        ),
-      );
-      if (res != true) return;
-      await ref.read(profilesActionProvider.notifier).addProfileFromLink(url);
+      await globalState.safeRun(() async {
+        await ref.read(deviceBindingControllerProvider).bindWithCode(bindCode);
+        dialogs.showBanner(
+          currentAppLocalizations.bindDeviceSuccess,
+          level: BannerLevel.success,
+        );
+      });
     });
   }
 

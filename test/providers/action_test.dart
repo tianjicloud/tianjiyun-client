@@ -24,10 +24,13 @@ class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 void main() {
   group('ProfilesAction', () {
     test('keeps edited profile data when remote update fails', () async {
-      final original = Profile.normal(label: 'old label', url: 'bad-url');
+      final original = Profile.normal(
+        label: 'old label',
+        url: 'https://sub.tianjiyun.org/s/abcdefgh12345',
+      );
       final edited = original.copyWith(
         label: 'new label',
-        url: 'still-bad-url',
+        url: 'https://sub.tianjiyun.org/s/zyxwvuts54321',
       );
       final container = ProviderContainer(
         overrides: [

@@ -42,9 +42,7 @@ class Request {
         receiveTimeout: const Duration(seconds: 8),
       ),
     );
-    _clashDio = Dio(
-      BaseOptions(connectTimeout: const Duration(seconds: 8)),
-    );
+    _clashDio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8)));
     _clashDio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         final client = HttpClient();
@@ -55,9 +53,7 @@ class Request {
         return client;
       },
     );
-    _directDio = Dio(
-      BaseOptions(connectTimeout: const Duration(seconds: 8)),
-    );
+    _directDio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 8)));
     _directDio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         final client = HttpClient();
@@ -93,9 +89,10 @@ class Request {
     Map<String, String>? headers,
     bool allowNotModified = false,
     bool forceDirect = false,
+    CancelToken? cancelToken,
   }) {
     final target = downloadTarget(url);
-    final cancelToken = CancelToken();
+    final token = cancelToken ?? CancelToken();
     final userAgentHeaders = switch (userAgent) {
       final value? => {'User-Agent': value},
       null => <String, String>{},
@@ -114,12 +111,12 @@ class Request {
                           (status >= 200 && status < 300))
                 : null,
           ),
-          cancelToken: cancelToken,
+          cancelToken: token,
         )
         .timeout(
           downloadTimeoutDuration,
           onTimeout: () {
-            cancelToken.cancel();
+            token.cancel();
             throw DioException.receiveTimeout(
               timeout: downloadTimeoutDuration,
               requestOptions: RequestOptions(path: url),
@@ -156,6 +153,7 @@ class Request {
     Map<String, String>? headers,
     bool allowNotModified = false,
     bool retryDirect = false,
+    CancelToken? cancelToken,
   }) async {
     try {
       return await _download<Uint8List>(
@@ -164,6 +162,7 @@ class Request {
         userAgent: userAgent,
         headers: headers,
         allowNotModified: allowNotModified,
+        cancelToken: cancelToken,
       );
     } catch (e) {
       if (_isRetryableDownloadError(e)) {
@@ -181,6 +180,7 @@ class Request {
               headers: headers,
               allowNotModified: allowNotModified,
               forceDirect: usedProxy,
+              cancelToken: cancelToken,
             );
           } catch (retryError) {
             commonPrint.log(
