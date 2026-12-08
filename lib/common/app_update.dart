@@ -143,11 +143,13 @@ Future<bool> launchMacosUpdateInstaller({
       join(Directory.systemTemp.path, 'tianji_update_$hostPid.sh'),
     );
     await script.writeAsString(_macosUpdateScript);
-    await Process.start(
-      '/bin/sh',
-      [script.path, '$hostPid', dmgPath, targetAppPath],
-      mode: ProcessStartMode.detached,
-    );
+    await Process.start('/bin/sh', [
+      script.path,
+      '$hostPid',
+      dmgPath,
+      targetAppPath,
+      appCoreName,
+    ], mode: ProcessStartMode.detached);
     return true;
   } catch (error) {
     commonPrint.log(
@@ -164,6 +166,7 @@ set -eu
 HOST_PID="$1"
 DMG="$2"
 TARGET="$3"
+CORE="$TARGET/Contents/MacOS/$4"
 MNT="$(mktemp -d /tmp/tianji_update_mnt.XXXXXX)"
 BACKUP="${TARGET}.bak"
 
@@ -184,8 +187,14 @@ hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null
 SRC="$(find "$MNT" -maxdepth 1 -name '*.app' -print -quit)"
 [ -n "$SRC" ] || exit 1
 
+# A copied bundle brings an unprivileged Core, which would silently drop TUN.
+KEEP_TUN=0
+if [ -u "$CORE" ] && [ "$(stat -f %Su "$CORE" 2>/dev/null)" = root ]; then
+  KEEP_TUN=1
+fi
+
 PARENT="$(dirname "$TARGET")"
-if [ -w "$PARENT" ] && [ -w "$TARGET" ]; then
+if [ "$KEEP_TUN" = 0 ] && [ -w "$PARENT" ] && [ -w "$TARGET" ]; then
   rm -rf "$BACKUP"
   mv "$TARGET" "$BACKUP"
   if ditto "$SRC" "$TARGET"; then
@@ -197,15 +206,21 @@ if [ -w "$PARENT" ] && [ -w "$TARGET" ]; then
     exit 1
   fi
 else
-  osascript - "$SRC" "$TARGET" "$BACKUP" <<'APPLESCRIPT'
+  if ! osascript - "$SRC" "$TARGET" "$BACKUP" "$CORE" "$KEEP_TUN" <<'APPLESCRIPT'
 on run argv
   set srcApp to quoted form of (item 1 of argv)
   set dstApp to quoted form of (item 2 of argv)
   set bakApp to quoted form of (item 3 of argv)
+  set coreBin to quoted form of (item 4 of argv)
   set cmd to "rm -rf " & bakApp & " && mv " & dstApp & " " & bakApp & " && (ditto " & srcApp & " " & dstApp & " && rm -rf " & bakApp & " && (xattr -dr com.apple.quarantine " & dstApp & " || true) || (rm -rf " & dstApp & " && mv " & bakApp & " " & dstApp & " && exit 1))"
+  if (item 5 of argv) is "1" then set cmd to cmd & " && (chown root:admin " & coreBin & " && chmod 4750 " & coreBin & " || true)"
   do shell script cmd with prompt "天机云需要管理员权限以完成版本更新替换" with administrator privileges
 end run
 APPLESCRIPT
+  then
+    open -n "$TARGET"
+    exit 1
+  fi
 fi
 
 rm -f "$DMG" >/dev/null 2>&1 || true

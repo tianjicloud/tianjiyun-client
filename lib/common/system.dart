@@ -16,6 +16,8 @@ import 'package:prism_ui/banner.dart';
 typedef ProcessRunner =
     Future<ProcessResult> Function(String executable, List<String> arguments);
 
+const _appleScriptUserCanceled = -128;
+
 class System {
   static System? _instance;
   bool _isTV = false;
@@ -249,14 +251,21 @@ class System {
       final shell = macOSElevationShell(appPath.corePath);
       const prompt = '天机云需要管理员权限以启用虚拟网卡（TUN）加速';
       try {
-        final granted = await const MethodChannel('tianji_macos_auth')
-            .invokeMethod<bool>('authorizeShell', {
+        final reply = await const MethodChannel('tianji_macos_auth')
+            .invokeMapMethod<String, Object?>('authorizeShell', {
               'shell': shell,
               'prompt': prompt,
             });
-        if (granted != null) {
-          return granted ? AuthorizeCode.success : AuthorizeCode.error;
+        if (reply?['granted'] == true) {
+          return AuthorizeCode.success;
         }
+        if (reply?['code'] == _appleScriptUserCanceled) {
+          return AuthorizeCode.error;
+        }
+        commonPrint.log(
+          'in-app authorization failed (${reply?['code']}), retrying via osascript',
+          logLevel: LogLevel.warning,
+        );
       } on MissingPluginException {
         // Fallback for headless tests without the macOS runner channel.
       }

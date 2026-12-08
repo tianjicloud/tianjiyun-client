@@ -579,7 +579,7 @@ void main() {
     expect(find.byType(TrafficSavingsCard), findsNothing);
     expect(find.byType(ProfilesCard), findsOneWidget);
     expect(find.byType(NetworkTakeoverBlock), findsWidgets);
-    expect(find.text('下载'), findsNothing);
+    expect(find.text('下载').hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -666,7 +666,7 @@ void main() {
         expect(find.text('暂时无法确认出口'), findsNothing);
         expect(find.text('下载'), findsOneWidget);
       } else {
-        expect(find.text('下载'), findsNothing);
+        expect(find.text('下载').hitTestable(), findsNothing);
       }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

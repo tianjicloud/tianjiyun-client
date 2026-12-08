@@ -984,14 +984,27 @@ class _MacOSBusinessHero extends StatelessWidget {
                         .copyWith(color: context.colorScheme.onSurfaceVariant),
                     child: subtitleWidget,
                   ),
-                  if (abnormal && action != null && actionLabel != null) ...[
-                    const SizedBox(height: 16),
-                    FilledButton(onPressed: action, child: Text(actionLabel)),
-                  ],
-                  if (running && !connecting && !abnormal) ...[
-                    const SizedBox(height: 20),
-                    _MacOSMetricRow(delay: delay, runTime: runTime),
-                  ],
+                  const SizedBox(height: 20),
+                  // Both states keep their size so the centred column does
+                  // not jump as the card moves between them.
+                  Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      Visibility.maintain(
+                        visible: running && !connecting && !abnormal,
+                        child: _MacOSMetricRow(delay: delay, runTime: runTime),
+                      ),
+                      Visibility.maintain(
+                        visible: abnormal && action != null,
+                        child: FilledButton(
+                          onPressed: abnormal ? action : null,
+                          child: Text(
+                            actionLabel ?? strings.businessAuthorizeTun,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

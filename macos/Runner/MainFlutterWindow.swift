@@ -38,20 +38,23 @@ class MainFlutterWindow: NSWindow {
                 result(FlutterMethodNotImplemented)
                 return
             }
-            DispatchQueue.global(qos: .userInitiated).async {
-                let escapedShell = shell
-                    .replacingOccurrences(of: "\\", with: "\\\\")
-                    .replacingOccurrences(of: "\"", with: "\\\"")
-                let escapedPrompt = prompt
-                    .replacingOccurrences(of: "\\", with: "\\\\")
-                    .replacingOccurrences(of: "\"", with: "\\\"")
-                let source = "do shell script \"\(escapedShell)\" with prompt \"\(escapedPrompt)\" with administrator privileges"
-                var errorInfo: NSDictionary?
-                let script = NSAppleScript(source: source)
-                _ = script?.executeAndReturnError(&errorInfo)
-                DispatchQueue.main.async {
-                    result(errorInfo == nil)
+            let escapedShell = shell
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "\"", with: "\\\"")
+            let escapedPrompt = prompt
+                .replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "\"", with: "\\\"")
+            let source = "do shell script \"\(escapedShell)\" with prompt \"\(escapedPrompt)\" with administrator privileges"
+            // NSAppleScript is main-thread only; off it the call can fail or never return.
+            DispatchQueue.main.async {
+                guard let script = NSAppleScript(source: source) else {
+                    result(["granted": false, "code": 0])
+                    return
                 }
+                var errorInfo: NSDictionary?
+                _ = script.executeAndReturnError(&errorInfo)
+                let code = errorInfo?[NSAppleScript.errorNumber] as? Int ?? 0
+                result(["granted": errorInfo == nil, "code": code])
             }
         }
         

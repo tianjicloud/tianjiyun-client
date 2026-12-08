@@ -590,6 +590,7 @@ void main() {
         .read(authorizedTunEnableProvider.notifier)
         .update((_) => TunAuthorizationState.unauthorized);
     expect(container.read(shouldPatchSystemDnsProvider), isFalse);
+    expect(container.read(proxyStateProvider).systemProxy, system.isDesktop);
 
     container.read(excludeSSIDsProvider.notifier).update((_) => ['Office']);
     container.read(currentSSIDProvider.notifier).update((_) => 'Office');

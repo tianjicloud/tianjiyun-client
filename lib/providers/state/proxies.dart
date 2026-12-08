@@ -51,9 +51,16 @@ ProxyState proxyState(Ref ref) {
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
+  // Until the elevated Core owns the TUN, nothing captures traffic unless the
+  // system proxy does, while the dashboard already reports connected.
+  final tunAwaitingAuthorization =
+      system.isDesktop &&
+      ref.watch(patchClashConfigProvider.select((state) => state.tun.enable)) &&
+      ref.watch(authorizedTunEnableProvider) !=
+          TunAuthorizationState.authorized;
   return ProxyState(
     isStart: suspend ? false : isStart,
-    systemProxy: systemProxySelector.systemProxy,
+    systemProxy: systemProxySelector.systemProxy || tunAwaitingAuthorization,
     bassDomain: systemProxySelector.bypassDomain,
     port: mixedPort,
   );
