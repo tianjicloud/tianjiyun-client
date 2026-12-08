@@ -7,6 +7,7 @@ import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
 import 'package:fl_clash/core/device/gateway_certificate.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
+import 'package:fl_clash/core/device/secret_service_key_store.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
@@ -27,6 +28,9 @@ AppIntegrityProbe _integrityProbeForPlatform() {
 final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   if (Platform.isAndroid) {
     return AndroidKeystoreDeviceKeyProvider();
+  }
+  if (Platform.isLinux) {
+    return LinuxDeviceKeyProvider();
   }
   return SoftwareDeviceKeyProvider(store: FileSoftwareKeyStore());
 });

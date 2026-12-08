@@ -338,6 +338,8 @@ void main() {
       expect(sentBody?['key_protection'], 'software_file');
       await bindWith('linux', DeviceKeyProtectionLevel.software);
       expect(sentBody?['key_protection'], 'software_file');
+      await bindWith('linux', DeviceKeyProtectionLevel.osKeystore);
+      expect(sentBody?['key_protection'], 'os_keystore');
       await bindWith('macos', DeviceKeyProtectionLevel.software);
       expect(sentBody?['key_protection'], 'software_file');
     },
