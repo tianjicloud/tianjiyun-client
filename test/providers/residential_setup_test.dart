@@ -120,6 +120,9 @@ void main() {
         setupActionProvider.overrideWith(() => setup),
         proxiesActionProvider.overrideWith(_Groups.new),
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        networkSettingProvider.overrideWithBuild(
+          (_, _) => const NetworkProps(antiLeakMode: false),
+        ),
         setupStateProvider.overrideWith((ref, id) {
           final profile = ref.watch(currentProfileProvider);
           final active = isResidentialPolicyActive(profile);
@@ -193,8 +196,13 @@ void main() {
   );
 
   test(
-    'manual ordinary choices use full config assembly, not a base overlay',
+    'manual ordinary choices ride the base overlay and keep the choice',
     () async {
+      final baseConfig = Map<String, dynamic>.from(_config());
+      baseConfig['rules'] = baseConfig.remove('rule');
+      when(() => core.getProfileBase(any())).thenAnswer(
+        (_) async => ProfileBase(config: baseConfig, digest: 'base-digest'),
+      );
       final state = await container.read(
         setupStateProvider(_profile.id).future,
       );
@@ -207,7 +215,7 @@ void main() {
         patchConfig: const PatchClashConfig(),
       );
       final yaml = loadYaml(built.yaml) as YamlMap;
-      expect(built.base, isNull);
+      expect(built.base, isNotNull);
       final group = (yaml['proxy-groups'] as List).last;
       expect(group['type'], 'select');
       expect(group['default-selected'], 'Ordinary');
@@ -216,7 +224,7 @@ void main() {
         'DOMAIN-SUFFIX,example.cn,DIRECT',
         'MATCH,Default',
       ]);
-      verifyNever(() => core.getProfileBase(any()));
+      verify(() => core.getProfileBase(any())).called(1);
     },
   );
 

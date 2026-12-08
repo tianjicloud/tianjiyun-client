@@ -66,34 +66,29 @@ void main() {
     expect(downloads, 1);
   });
 
-  test(
-    'a non-Tianji subscription ignores the stored server interval',
-    () async {
-      final now = DateTime.now();
-      final profile = Profile(
-        id: 2,
-        type: ProfileType.url,
-        url: 'https://example.com/sub.yaml',
-        autoUpdateDuration: const Duration(hours: 1),
-        lastUpdateDate: now.subtract(const Duration(hours: 2)),
-      );
-      await preferences.saveSubscriptionUpdateIntervalHours('2', 3);
-      var downloads = 0;
-      final container = containerWith(
-        [profile],
-        download: (profile) async {
-          downloads++;
-          return profile.copyWith(lastUpdateDate: DateTime.now());
-        },
-      );
+  test('a non-Tianji subscription is left alone by auto update', () async {
+    final now = DateTime.now();
+    final profile = Profile(
+      id: 2,
+      type: ProfileType.url,
+      url: 'https://example.com/sub.yaml',
+      autoUpdateDuration: const Duration(hours: 1),
+      lastUpdateDate: now.subtract(const Duration(hours: 2)),
+    );
+    await preferences.saveSubscriptionUpdateIntervalHours('2', 3);
+    var downloads = 0;
+    final container = containerWith(
+      [profile],
+      download: (profile) async {
+        downloads++;
+        return profile.copyWith(lastUpdateDate: DateTime.now());
+      },
+    );
 
-      await container
-          .read(profilesActionProvider.notifier)
-          .autoUpdateProfiles();
+    await container.read(profilesActionProvider.notifier).autoUpdateProfiles();
 
-      expect(downloads, 1);
-    },
-  );
+    expect(downloads, 0);
+  });
 
   test(
     'failures back off but a successful manual update clears them',
@@ -101,7 +96,7 @@ void main() {
       final profile = Profile(
         id: 3,
         type: ProfileType.url,
-        url: 'https://example.com/sub.yaml',
+        url: 'https://sub1.tianjiyun.org/s/abcdefgh',
         autoUpdateDuration: const Duration(hours: 1),
         lastUpdateDate: DateTime(2000),
       );

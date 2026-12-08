@@ -689,13 +689,7 @@ void main() {
     container.read(groupsProvider.notifier).update((_) => groups);
     container
         .read(delayDataSourceProvider.notifier)
-        .setDelay(
-          const Delay(
-            name: 'Leaf',
-            url: 'https://www.gstatic.com/generate_204',
-            value: 42,
-          ),
-        );
+        .setDelay(const Delay(name: 'Leaf', url: defaultTestUrl, value: 42));
 
     expect(container.read(selectedMapProvider), {'Selector': 'Leaf'});
     expect(container.read(unfoldSetProvider), {'Selector'});
@@ -964,6 +958,9 @@ void main() {
   test('local authentication withholds the VPN system proxy', () async {
     await AppLocalizations.load(const Locale('en'));
     container.listen(sharedStateProvider, (_, _) {});
+    container
+        .read(vpnSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: true));
     await container.read(vpnOptionsProvider.future);
     expect(container.read(sharedStateProvider).vpnOptions?.systemProxy, true);
 

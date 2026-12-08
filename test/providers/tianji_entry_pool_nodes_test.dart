@@ -146,59 +146,53 @@ void main() {
     expect(container.read(tianjiNodeProvider('Exit Pool / sjc')), isNull);
   });
 
-  test(
-    'selection verification still reports a catalog exit mismatch',
-    () async {
-      await _cacheNodes([
-        _node('Exit Pool', kind: 'residential', countryCode: 'JP'),
-      ]);
-      final profile = _profile.copyWith(
-        overrides: const ProfileOverrides(
-          manualSelections: {
-            'GLOBAL': ManualSelection(node: 'Exit Pool', sequence: 1),
-          },
+  test('the stock connect flow no longer verifies the catalog exit', () async {
+    await _cacheNodes([
+      _node('Exit Pool', kind: 'residential', countryCode: 'JP'),
+    ]);
+    final profile = _profile.copyWith(
+      overrides: const ProfileOverrides(
+        manualSelections: {
+          'GLOBAL': ManualSelection(node: 'Exit Pool', sequence: 1),
+        },
+      ),
+    );
+    final probe = _Probe();
+    final groups = [
+      const Group(name: 'GLOBAL', type: GroupType.Selector, now: 'Exit Pool'),
+      _entryPoolGroup(now: 'Exit Pool / sjc'),
+    ];
+    final container = _container(
+      groups: groups,
+      profile: profile,
+      overrides: [
+        patchClashConfigProvider.overrideWithBuild(
+          (_, _) => const PatchClashConfig(mode: Mode.global),
         ),
-      );
-      final probe = _Probe();
-      final groups = [
-        const Group(name: 'GLOBAL', type: GroupType.Selector, now: 'Exit Pool'),
-        _entryPoolGroup(now: 'Exit Pool / sjc'),
-      ];
-      final container = _container(
-        groups: groups,
-        profile: profile,
-        overrides: [
-          patchClashConfigProvider.overrideWithBuild(
-            (_, _) => const PatchClashConfig(mode: Mode.global),
-          ),
-          isStartProvider.overrideWith((_) => true),
-          routeTrackerProvider.overrideWith(_Route.new),
-          outboundIpProbeProvider.overrideWith(() => probe),
-        ],
-      );
-      addTearDown(container.dispose);
-      await container.read(tianjiNodeCatalogProvider.future);
-      container
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(systemProxy: true));
-      container.read(outboundIpProbeProvider);
-      probe.answer(
-        chains: ['Exit Pool / sjc', 'Exit Pool', 'GLOBAL'],
-        info: const IpInfo(
-          ip: '192.0.2.1',
-          countryCode: 'US',
-          exit: EgressExit(kind: 'residential', countryCode: 'US'),
-          fromTianji: true,
-        ),
-      );
+        isStartProvider.overrideWith((_) => true),
+        routeTrackerProvider.overrideWith(_Route.new),
+        outboundIpProbeProvider.overrideWith(() => probe),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(tianjiNodeCatalogProvider.future);
+    container
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: true));
+    container.read(outboundIpProbeProvider);
+    probe.answer(
+      chains: ['Exit Pool / sjc', 'Exit Pool', 'GLOBAL'],
+      info: const IpInfo(
+        ip: '192.0.2.1',
+        countryCode: 'US',
+        exit: EgressExit(kind: 'residential', countryCode: 'US'),
+        fromTianji: true,
+      ),
+    );
 
-      container.listen(selectionCheckProvider, (_, _) {});
-      expect(
-        container.read(selectionCheckProvider),
-        SelectionVerdict.egressMismatch,
-      );
-    },
-  );
+    container.listen(selectionCheckProvider, (_, _) {});
+    expect(container.read(selectionCheckProvider), SelectionVerdict.untouched);
+  });
 }
 
 ProviderContainer _container({

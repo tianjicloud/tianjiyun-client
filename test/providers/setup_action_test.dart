@@ -1453,7 +1453,7 @@ void main() {
       await setupAction.applyProfile();
     });
 
-    test('a stored scene reads full subscription groups and rules', () async {
+    test('a stored scene leaves the profile unchanged', () async {
       final profile = Profile.normal(label: 'scene profile');
       final core = _MockCoreHandlerInterface();
       final profilePath = await appPath.getProfilePath(profile.id.toString());
@@ -1522,6 +1522,9 @@ void main() {
         overrides: [
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(antiLeakMode: false),
+          ),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
       );
@@ -1544,14 +1547,14 @@ void main() {
       final pivot = groups.firstWhere(
         (group) => group['name'] == sceneGroupName,
       );
-      expect(pivot['default-selected'], sceneAiGroupName);
+      expect(pivot.containsKey('default-selected'), isFalse);
       final root = groups.firstWhere(
         (group) => group['name'] == sceneRootGroupName,
       );
-      expect(root['default-selected'], sceneGroupName);
+      expect(root.containsKey('default-selected'), isFalse);
       expect(config['rules'], [
-        'DOMAIN-SUFFIX,ai.example,$sceneAiGroupName',
-        'DOMAIN-SUFFIX,video.example,$sceneDailyGroupName',
+        'DOMAIN-SUFFIX,ai.example,$sceneAiDomainGroupName',
+        'DOMAIN-SUFFIX,video.example,$sceneWatchDomainGroupName',
         'GEOIP,CN,DIRECT',
         'MATCH,$sceneRootGroupName',
       ]);
@@ -1786,6 +1789,9 @@ void main() {
             ),
           ),
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(antiLeakMode: false),
+          ),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
       );
@@ -2007,6 +2013,9 @@ void main() {
       final scoped = ProviderContainer(
         overrides: [
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(antiLeakMode: false),
+          ),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
       );

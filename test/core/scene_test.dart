@@ -152,7 +152,7 @@ void main() {
     expect(sceneKindOfSelection(null), isNull);
   });
 
-  test('assembly injects the stored scene into the built profile', () async {
+  test('assembly leaves the stored scene to the runtime switch', () async {
     final result = await makeRealProfileTask(
       MakeRealProfileState(
         profilesPath: '/profiles',
@@ -173,10 +173,13 @@ void main() {
         .map((group) => Map<String, dynamic>.from(group))
         .toList();
     final pivot = groups.firstWhere((group) => group['name'] == sceneGroupName);
-    expect(pivot['default-selected'], sceneWatchGroupName);
+    expect(pivot['default-selected'], isNull);
     final rules = (built['rules'] as YamlList).cast<String>();
-    expect(rules, contains('DOMAIN-SUFFIX,netflix.com,$sceneWatchGroupName'));
-    expect(rules, contains('DOMAIN-SUFFIX,openai.com,$sceneDailyGroupName'));
+    expect(
+      rules,
+      contains('DOMAIN-SUFFIX,netflix.com,$sceneWatchDomainGroupName'),
+    );
+    expect(rules, contains('DOMAIN-SUFFIX,openai.com,$sceneAiDomainGroupName'));
   });
 
   test('assembly without a scene leaves the delivered config alone', () async {

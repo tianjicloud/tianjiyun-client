@@ -285,7 +285,9 @@ class _AppProxyViewState extends ConsumerState<AppProxyView> {
     final mode = modeOverride ?? current.mode;
     if (!network.appProxyEnabled) {
       if (current.enable) {
-        ref.read(vpnSettingProvider.notifier).update(
+        ref
+            .read(vpnSettingProvider.notifier)
+            .update(
               (state) => state.copyWith(
                 accessControlProps: state.accessControlProps.copyWith(
                   enable: false,
