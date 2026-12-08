@@ -245,7 +245,15 @@ class GatewayCertificateService {
   }
 
   static String _wrapPem(String base64Body, String label) {
-    final normalized = base64Body.replaceAll(RegExp(r'\s'), '');
+    // The gateway sends DER as base64url, but a PEM body must be standard
+    // base64, or X.509 parsers reject the armored result.
+    var normalized = base64Body
+        .replaceAll(RegExp(r'\s'), '')
+        .replaceAll('-', '+')
+        .replaceAll('_', '/');
+    while (normalized.length % 4 != 0) {
+      normalized += '=';
+    }
     final lines = <String>[];
     for (var i = 0; i < normalized.length; i += 64) {
       lines.add(
