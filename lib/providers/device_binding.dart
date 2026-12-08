@@ -3,23 +3,12 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-class _PreferencesSoftwareKeyStore implements SoftwareKeyStore {
-  @override
-  Future<void> clear() => preferences.setSoftwareDeviceKey(null);
-
-  @override
-  Future<Map<String, String>?> read() => preferences.getSoftwareDeviceKey();
-
-  @override
-  Future<void> write(Map<String, String> keyJson) =>
-      preferences.setSoftwareDeviceKey(keyJson);
-}
 
 final deviceBindingClientProvider = Provider<DeviceBindingClient>(
   (ref) => DeviceBindingClient(),
@@ -29,7 +18,7 @@ final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   if (Platform.isAndroid) {
     return AndroidKeystoreDeviceKeyProvider();
   }
-  return SoftwareDeviceKeyProvider(store: _PreferencesSoftwareKeyStore());
+  return SoftwareDeviceKeyProvider(store: FileSoftwareKeyStore());
 });
 
 final boundDeviceIdProvider = FutureProvider<String?>(
