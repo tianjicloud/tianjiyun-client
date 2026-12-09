@@ -614,6 +614,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "Выделенная линия сейчас недоступна. Нажмите, чтобы выбрать другой узел.",
     ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Пока выберите другой узел. Нажмите, чтобы открыть список узлов.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Выделенная линия недоступна",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Аутентификация"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Пока включена аутентификация, системный прокси не применяется.",

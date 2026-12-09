@@ -4,7 +4,9 @@ import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
+import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/manager/notification_policy.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -105,6 +107,17 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
         _reportFailure(_refreshAndOpenMenu());
       case TrayMenuItemSelected():
         break;
+      case TrayNotificationClicked(:final route):
+        window?.show();
+        final page = businessNotificationRoutePage(
+          route,
+          business: isTianjiSubscriptionProfile(
+            ref.read(currentProfileProvider),
+          ),
+        );
+        if (page != null) {
+          ref.read(currentPageLabelProvider.notifier).toPage(page);
+        }
     }
   }
 

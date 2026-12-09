@@ -17013,6 +17013,26 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Assured line unavailable`
+  String get assuredNoticeTitle {
+    return Intl.message(
+      'Assured line unavailable',
+      name: 'assuredNoticeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch to another node for now. Tap to open the node list.`
+  String get assuredNoticeBody {
+    return Intl.message(
+      'Switch to another node for now. Tap to open the node list.',
+      name: 'assuredNoticeBody',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

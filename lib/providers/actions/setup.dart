@@ -942,8 +942,16 @@ class SetupAction extends _$SetupAction {
     await refreshDeviceAuth(resetBackoff: true);
   }
 
+  /// Tells the user an assured line stopped retrying: an in-app banner, and
+  /// a system notification when the app is not in front (Android
+  /// notification shade; tray notification on Windows, macOS and Linux).
   void showAssuredUnavailableBanner() {
-    commonPrint.log('[ASSURED] unavailable, prompting to switch node');
+    final inFront =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    commonPrint.log(
+      '[ASSURED] unavailable, prompting to switch node (inFront=$inFront)',
+    );
+    if (!inFront) unawaited(_postAssuredNotification());
     throttler.call(
       FunctionTag.deviceAuthNotifier,
       () => dialogs.showBanner(
@@ -956,6 +964,32 @@ class SetupAction extends _$SetupAction {
       duration: const Duration(seconds: 30),
       fire: true,
     );
+  }
+
+  Future<void> _postAssuredNotification() async {
+    final l10n = currentAppLocalizations;
+    bool? sent;
+    try {
+      if (system.isAndroid) {
+        sent = await app?.sendEventNotification(
+          kind: 'assuredUnavailable',
+          title: l10n.assuredNoticeTitle,
+          body: l10n.assuredNoticeBody,
+          channelName: l10n.eventAlerts,
+          route: 'lines',
+        );
+      } else if (system.isDesktop) {
+        sent = await Tray.instance.notify(
+          title: l10n.assuredNoticeTitle,
+          body: l10n.assuredNoticeBody,
+          route: 'lines',
+        );
+      }
+    } catch (error) {
+      commonPrint.log('[ASSURED] notification failed: $error');
+      return;
+    }
+    commonPrint.log('[ASSURED] system notification sent=$sent');
   }
 
   /// Renews the gateway certificate when due and hands it to the core; the

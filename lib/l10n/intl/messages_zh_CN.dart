@@ -513,6 +513,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "专线暂时不可用，请先切换到其他节点使用（点此切换）",
     ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "请先切换到其他节点使用，点此打开节点列表",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "专线暂时不可用",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("认证"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "认证启用时，系统代理不生效。",
