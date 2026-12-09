@@ -9,6 +9,7 @@ import (
 	"net"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -70,6 +71,7 @@ type Forwarder struct {
 type networkFailures struct {
 	mu          sync.Mutex
 	count       int
+	firstFail   time.Time
 	lastSuccess time.Time
 	now         func() time.Time
 }
@@ -87,15 +89,23 @@ func (n *networkFailures) clock() time.Time {
 func (n *networkFailures) failed() bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	now := n.clock()
+	if n.count == 0 {
+		n.firstFail = now
+	}
 	n.count++
-	noRecent := n.lastSuccess.IsZero() || n.clock().Sub(n.lastSuccess) >= assuredNetworkFailureAfter
-	return n.count >= assuredNetworkFailureLimit && noRecent
+	// Both enough failures and enough time since the streak began: a burst
+	// of simultaneous handshake failures at start-up is congestion, not an
+	// outage. A success after the streak began clears it (succeeded).
+	return n.count >= assuredNetworkFailureLimit &&
+		now.Sub(n.firstFail) >= assuredNetworkFailureAfter
 }
 
 // succeeded clears the streak; any accepted session means the gateway is alive.
 func (n *networkFailures) succeeded() {
 	n.mu.Lock()
 	n.count = 0
+	n.firstFail = time.Time{}
 	n.lastSuccess = n.clock()
 	n.mu.Unlock()
 }
@@ -288,22 +298,26 @@ func (f *Forwarder) connect(cfg Config) (net.Conn, error) {
 
 func (f *Forwarder) handle(local net.Conn) {
 	defer local.Close()
-	if !f.awaitAllowed() {
-		return
-	}
-	cfg, ok := f.source()
-	if !ok {
-		return
-	}
+	// The slot comes first so waiting out a cooldown is bounded by the same
+	// concurrency and queue caps.
 	if !f.acquireSlot() {
 		return
 	}
 	defer f.releaseSlot()
+	if !f.awaitAllowed() {
+		return
+	}
 
 	// Only the gateway handshake is retried: no client byte has been sent
 	// yet, so a retry can never duplicate a request.
 	var upstream net.Conn
 	for attempt := 0; ; attempt++ {
+		// Read the credentials per attempt: a renewal while this connection
+		// waited must not be answered with the old certificate.
+		cfg, ok := f.source()
+		if !ok {
+			return
+		}
 		conn, err := f.connect(cfg)
 		if err == nil {
 			upstream = conn
@@ -313,11 +327,17 @@ func (f *Forwarder) handle(local net.Conn) {
 			f.fail("gateway rejected the device certificate: " + err.Error())
 			return
 		}
-		if f.netFail.failed() {
-			f.fail("gateway unreachable, no session for a while: " + err.Error())
+		msg := err.Error()
+		if !isNetworkError(err) {
+			// A local failure (the platform signer, a bad config) says nothing
+			// about the gateway: drop this connection, keep the device up.
+			f.note(func(s *lineStats) { s.retryGiveUps++; s.lastErr = "local: " + msg })
 			return
 		}
-		msg := err.Error()
+		if f.netFail.failed() {
+			f.fail("gateway unreachable, no session for a while: " + msg)
+			return
+		}
 		if attempt >= len(assuredNetworkRetryDelays) {
 			f.note(func(s *lineStats) { s.retryGiveUps++; s.lastErr = msg })
 			return
@@ -356,4 +376,17 @@ func (f *Forwarder) handle(local net.Conn) {
 		_, _ = io.Copy(local, upstream)
 	}()
 	<-done
+}
+
+// isNetworkError reports a failure of the path to the gateway (dial, reset,
+// timeout, early close), as opposed to a local signing or config error.
+func isNetworkError(err error) bool {
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
+		errors.Is(err, context.DeadlineExceeded) ||
+		errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.ECONNREFUSED) ||
+		errors.Is(err, syscall.ECONNABORTED) || errors.Is(err, net.ErrClosed) {
+		return true
+	}
+	var netErr net.Error
+	return errors.As(err, &netErr)
 }
