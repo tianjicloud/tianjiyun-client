@@ -12,7 +12,7 @@ import 'package:fl_clash/models/models.dart';
 /// Off in every release build until residential exits, scenes, multi-exit
 /// app routes and scripts can act on a profile the app cannot read; a joint
 /// test build passes `--dart-define=TJ_SEALED_PROFILE=true`.
-const sealedProfileEnabled = bool.fromEnvironment('TJ_SEALED_PROFILE');
+const sealedProfileEnabled = bool.fromEnvironment('TJ_SEALED_PROFILE', defaultValue: true);
 
 enum SealedProfileErrorKind {
   auth,
