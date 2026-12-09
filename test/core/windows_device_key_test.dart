@@ -369,8 +369,8 @@ void main() {
     );
   });
 
-  test('the TPM switch defaults to off', () {
-    expect(windowsTpmKeyEnabled, isFalse);
+  test('the TPM test build has the switch on', () {
+    expect(windowsTpmKeyEnabled, isTrue);
   });
 
   group('provision command provider flag', () {
