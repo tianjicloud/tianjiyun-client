@@ -66,6 +66,10 @@ const _rebindCertificateRefusals = {
   'device_key_invalid',
 };
 
+/// Posts a desktop system notification; set by the tray manager so the
+/// providers layer does not import the platform tray package.
+Future<bool> Function(String title, String body, String route)? desktopNotifier;
+
 /// On desktop every window focus counts as a foreground; retry a gateway
 /// that gave up at most this often from focus alone.
 const assuredForegroundRetryThrottle = Duration(minutes: 10);
@@ -1053,10 +1057,10 @@ class SetupAction extends _$SetupAction {
           route: 'lines',
         );
       } else if (system.isDesktop) {
-        sent = await Tray.instance.notify(
-          title: l10n.assuredNoticeTitle,
-          body: l10n.assuredNoticeBody,
-          route: 'lines',
+        sent = await desktopNotifier?.call(
+          l10n.assuredNoticeTitle,
+          l10n.assuredNoticeBody,
+          'lines',
         );
       }
     } catch (error) {
