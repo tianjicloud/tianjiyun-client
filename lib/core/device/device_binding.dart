@@ -320,7 +320,7 @@ class P256SoftwareKey {
 // signing). Linux uses Secret Service (SecretServiceKeyStore); where no keyring
 // is reachable the key stays in a 0600 file and reports software protection.
 class SoftwareDeviceKeyProvider
-    implements DeviceKeyProvider, ExportableDeviceKey {
+    implements DeviceKeyProvider, ExportableDeviceKey, BoundKeyReader {
   SoftwareDeviceKeyProvider({
     required this.store,
     this.protectionLevel = DeviceKeyProtectionLevel.software,
@@ -350,14 +350,38 @@ class SoftwareDeviceKeyProvider
     );
   }
 
+  // Signing never creates a key: only binding may (through ensureKey). A
+  // store that fails to read (a locked keyring) must not be taken for an
+  // empty one, or a new key would silently replace the bound key.
   @override
   Future<Uint8List> signMessageSha256(Uint8List message) async {
-    final key = await _loadOrCreateKey();
+    final key = await _loadBound();
     return key.signSha256Der(message);
   }
 
   @override
+  Future<Uint8List> publicKeySpki() async => (await _loadBound()).spkiDer;
+
+  @override
   Future<void> deleteKey() => store.clear();
+
+  Future<P256SoftwareKey> _loadBound() async {
+    final saved = await store.read();
+    if (saved == null) {
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.unknown,
+        message: 'no bound device key could be read',
+      );
+    }
+    return _fromSaved(saved);
+  }
+
+  P256SoftwareKey _fromSaved(Map<String, String> saved) =>
+      P256SoftwareKey.fromStored(
+        d: _bytesToBigInt(base64Decode(saved['d']!)),
+        x: _bytesToBigInt(base64Decode(saved['x']!)),
+        y: _bytesToBigInt(base64Decode(saved['y']!)),
+      );
 
   @override
   Future<Uint8List?> exportPrivateScalar() async {
@@ -368,13 +392,7 @@ class SoftwareDeviceKeyProvider
 
   Future<P256SoftwareKey> _loadOrCreateKey() async {
     final saved = await store.read();
-    if (saved != null) {
-      return P256SoftwareKey.fromStored(
-        d: _bytesToBigInt(base64Decode(saved['d']!)),
-        x: _bytesToBigInt(base64Decode(saved['x']!)),
-        y: _bytesToBigInt(base64Decode(saved['y']!)),
-      );
-    }
+    if (saved != null) return _fromSaved(saved);
     final generated = P256SoftwareKey.generate();
     await store.write({
       'd': base64Encode(_bigIntToBytes32(generated.d)),
