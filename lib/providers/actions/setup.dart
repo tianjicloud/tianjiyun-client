@@ -48,6 +48,24 @@ const deviceAuthRefreshInterval = Duration(minutes: 5);
 /// unverified device, a blocked account), do not ask again sooner than this.
 const gatewayCertificateRefusalCooldown = Duration(minutes: 30);
 
+/// Refusals that stay true until the device or account changes; a paused
+/// line (assured_disabled, risk hold) is asked about again next time.
+const _lastingCertificateRefusals = {
+  'key_protection_required',
+  'attestation_required',
+  'csr_key_mismatch',
+  'device_key_invalid',
+  'entitlement_required',
+};
+
+/// Refusals the user can fix by binding this device again (a key from a
+/// build that kept it in a plain file).
+const _rebindCertificateRefusals = {
+  'key_protection_required',
+  'csr_key_mismatch',
+  'device_key_invalid',
+};
+
 /// On desktop every window focus counts as a foreground; retry a gateway
 /// that gave up at most this often from focus alone.
 const assuredForegroundRetryThrottle = Duration(minutes: 10);
@@ -87,6 +105,7 @@ class SetupAction extends _$SetupAction {
   String? _pushedDeviceAuthChain;
   DateTime? _lastForegroundAssuredRetry;
   String? _lastCertificateOutcome;
+  bool _rebindNoticeShown = false;
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -1093,11 +1112,20 @@ class SetupAction extends _$SetupAction {
       _certificateRefused = null;
       return result.certificate;
     }
-    if (result.outcome == GatewayCertificateOutcome.notConfigured) {
+    if (result.outcome == GatewayCertificateOutcome.notConfigured &&
+        _lastingCertificateRefusals.contains(result.code)) {
       _certificateRefused = (
         deviceId: deviceId,
         until: now.add(gatewayCertificateRefusalCooldown),
       );
+      if (_rebindCertificateRefusals.contains(result.code) &&
+          !_rebindNoticeShown) {
+        _rebindNoticeShown = true;
+        dialogs.showBanner(
+          currentAppLocalizations.assuredDeviceRebind,
+          level: BannerLevel.warning,
+        );
+      }
     }
     commonPrint.log(
       'gateway certificate not issued: ${result.outcome.name} '

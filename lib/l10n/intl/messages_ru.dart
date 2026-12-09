@@ -611,6 +611,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Применено"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Применить сейчас"),
     "arguments": MessageLookupByLibrary.simpleMessage("Аргументы"),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "Это устройство пока не может использовать выделенную линию: отвяжите его и привяжите снова.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "Выделенная линия сейчас недоступна. Нажмите, чтобы выбрать другой узел.",
     ),

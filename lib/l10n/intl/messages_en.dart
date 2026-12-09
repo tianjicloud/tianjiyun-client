@@ -594,6 +594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Applied"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Apply now"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "This device cannot use the assured line yet: unbind it, then bind it again.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "The assured line is unavailable for now. Tap to switch to another node.",
     ),

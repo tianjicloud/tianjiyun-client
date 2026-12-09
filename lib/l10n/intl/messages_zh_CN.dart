@@ -510,6 +510,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
     "arguments": MessageLookupByLibrary.simpleMessage("参数"),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "本机暂时无法使用专线：请先「解除绑定」，再「绑定此设备」",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "专线暂时不可用，请先切换到其他节点使用（点此切换）",
     ),
