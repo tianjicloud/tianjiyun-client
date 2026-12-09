@@ -117,4 +117,46 @@ void main() {
       }
     }
   });
+
+  test('the primary palette derives a readable on-primary and a gradient', () {
+    expect(onPrimaryFor(const Color(0xFF000000)), const Color(0xFFFFFFFF));
+    expect(
+      onPrimaryFor(const Color(0xFFFFFFFF)),
+      isNot(const Color(0xFFFFFFFF)),
+    );
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF6666FB));
+    expect(
+      readablePrimaryScheme(scheme).onPrimary,
+      onPrimaryFor(scheme.primary),
+    );
+    expect(BusinessPalette.gradient(scheme).colors, hasLength(2));
+  });
+
+  testWidgets('every business text style resolves against its context', (
+    tester,
+  ) async {
+    final context = await _context(tester);
+    final styles = <TextStyle>[
+      BusinessText.countryCode(context),
+      BusinessText.proxyProtocol(context),
+      BusinessText.subscriptionTitle(context),
+      BusinessText.subscriptionMetric(context),
+      BusinessText.subscriptionSecondaryValue(context),
+      BusinessText.linesNodeTitle(context, emphasized: false),
+      BusinessText.linesNodeTitle(context, emphasized: true),
+      BusinessText.notice(context),
+      BusinessText.diagnosticsCount(context, mobile: false),
+      BusinessText.diagnosticsCount(context, mobile: true),
+      BusinessText.diagnosticsCountLabel(context, mobile: false),
+      BusinessText.diagnosticsCountLabel(context, mobile: true),
+      BusinessText.diagnosticsCheckTitle(context, mobile: false),
+      BusinessText.diagnosticsCheckTitle(context, mobile: true),
+      BusinessText.controlLabel(context),
+      BusinessText.sceneNote(context),
+      BusinessText.toggleTitle(context),
+    ];
+    for (final style in styles) {
+      expect(style.fontSize, isNotNull);
+    }
+  });
 }

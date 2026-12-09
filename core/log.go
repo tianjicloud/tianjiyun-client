@@ -42,9 +42,9 @@ func (pump *logPump) stop() {
 }
 
 var (
-	logMu       sync.Mutex
-	activeLog   *logPump
-	alertLog    *logPump
+	logMu     sync.Mutex
+	activeLog *logPump
+	alertLog  *logPump
 )
 
 func ensureAlertLogPump() {
