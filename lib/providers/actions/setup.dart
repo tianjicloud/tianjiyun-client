@@ -183,7 +183,19 @@ class SetupAction extends _$SetupAction {
 
   void _setLocalRunning(bool running) {
     _stopRuntimeTicker();
-    if (running != (_deviceAuthTimer != null)) _syncDeviceAuthTimer(running);
+    if (running != (_deviceAuthTimer != null)) {
+      _syncDeviceAuthTimer(running);
+      // Turning the connection on is the user asking to use it: a gateway
+      // the core gave up on earlier is tried again at once. The core
+      // process can outlive a stop/start, and with it the give-up state.
+      // Deferred: _startTime is set below, and refreshDeviceAuth checks it.
+      if (running) {
+        Future<void>.delayed(
+          const Duration(seconds: 1),
+          () => refreshDeviceAuth(resetBackoff: true),
+        );
+      }
+    }
     if (!running) {
       _startTime = null;
       debouncer.cancel(FunctionTag.applyProfile);
