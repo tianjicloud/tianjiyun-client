@@ -58,7 +58,7 @@ func validate(k keyHandle, ownerSID string) ([]byte, error) {
 	if !bytes.Equal(policy, []byte{0, 0, 0, 0}) {
 		return nil, errors.New("invalid_export_policy")
 	}
-	raw, err := k.property("Security Descr", 0)
+	raw, err := k.property("Security Descr", uintptr(windows.DACL_SECURITY_INFORMATION))
 	if err != nil {
 		return nil, err
 	}
@@ -248,9 +248,23 @@ func Command(args []string, out io.Writer) int {
 	// The app elevates through ShellExecute, which drops the child's stdout;
 	// an optional status file still carries the reason and NTSTATUS back.
 	if statusFile != "" {
-		if werr := os.WriteFile(statusFile, data, 0o600); werr != nil && code == 0 {
+		// The path comes from the unelevated caller: create a new file only,
+		// so an elevated run never follows a planted link to overwrite one.
+		if werr := writeNewFile(statusFile, data); werr != nil && code == 0 {
 			code = 1
 		}
 	}
 	return code
+}
+
+func writeNewFile(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
