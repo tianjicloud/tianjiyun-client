@@ -1,0 +1,63 @@
+name: tpm-probe
+on:
+  push:
+    branches: [probe/tpm-*]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Build probe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory C:\tp -Force | Out-Null
+          Push-Location tool/tpmprobe; go build -o C:\tp\probe.exe .; Pop-Location
+          icacls C:\tp /grant 'Everyone:(OI)(CI)F' | Out-Null
+      - name: Probe
+        shell: pwsh
+        run: |
+          "== OS"; [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE
+          "== Get-Tpm"; try { Get-Tpm | Format-List TpmPresent,TpmReady,TpmEnabled,ManufacturerIdTxt,ManufacturerVersion } catch { "Get-Tpm failed: $_" }
+          "== Win32_Tpm"; try { Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm | Format-List SpecVersion,IsActivated_InitialValue } catch { "no Win32_Tpm: $_" }
+          $pw = 'Tj!' + [guid]::NewGuid().ToString('N').Substring(0,12)
+          net user tjtest $pw /add | Out-Null
+          $cred = New-Object pscredential('tjtest', (ConvertTo-SecureString $pw -AsPlainText -Force))
+          function AsSystem($label, $args) {
+            $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
+            schtasks /create /tn $label /ru SYSTEM /sc once /st 23:59 /tr "cmd /c C:\tp\probe.exe $args > $out 2>&1" /f | Out-Null
+            schtasks /run /tn $label | Out-Null
+            for ($i=0; $i -lt 60 -and -not ((Test-Path $out) -and (Select-String -Path $out -Pattern '^(OK|ERROR)' -Quiet)); $i++) { Start-Sleep 1 }
+            "== SYSTEM: $args"; Get-Content $out -ErrorAction SilentlyContinue
+          }
+          function AsAdmin($args) { "== ADMIN($env:USERNAME): $args"; & C:\tp\probe.exe $args.Split(' ') 2>&1 }
+          function AsUser($label, $args) {
+            $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
+            "== USER tjtest: $args"
+            try {
+              Start-Process C:\tp\probe.exe -ArgumentList $args -Credential $cred -WorkingDirectory C:\tp -RedirectStandardOutput $out -Wait -NoNewWindow -ErrorAction Stop
+              Get-Content $out
+            } catch { "Start-Process -Credential failed: $_" }
+          }
+          foreach ($p in 'pcp','ksp') {
+            AsSystem "s-create-$p" "create $p tj-m-$p machine"
+            AsAdmin "sign $p tj-m-$p machine"
+            AsUser "u-sign-$p" "sign $p tj-m-$p machine"
+            AsSystem "s-create-acl-$p" "create $p tj-acl-$p machine D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GR;;;BU)"
+            AsUser "u-sign-acl-$p" "sign $p tj-acl-$p machine"
+            AsSystem "s-create-acl2-$p" "create $p tj-acl2-$p machine D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;BU)"
+            AsUser "u-sign-acl2-$p" "sign $p tj-acl2-$p machine"
+            AsUser "u-create-m-$p" "create $p tj-um-$p machine"
+            AsUser "u-create-u-$p" "create $p tj-uu-$p user"
+            AsSystem "s-sign-uu-$p" "sign $p tj-uu-$p user"
+            AsAdmin "create $p tj-am-$p machine"
+            AsSystem "s-sign-am-$p" "sign $p tj-am-$p machine"
+          }
