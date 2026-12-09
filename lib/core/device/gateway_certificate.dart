@@ -28,11 +28,16 @@ class GatewayCertificate {
     required this.pem,
     required this.notAfter,
     required this.ca,
+    this.deviceId,
   });
 
   final String pem;
   final DateTime notAfter;
   final List<String> ca;
+
+  /// The bound device the certificate was issued to; a rebind issues a new
+  /// device ID, and the old certificate is then useless at the gateway.
+  final String? deviceId;
 
   bool needsRenewal({DateTime? now}) {
     final moment = now ?? DateTime.now();
@@ -43,6 +48,7 @@ class GatewayCertificate {
     'pem': pem,
     'not_after': notAfter.toUtc().toIso8601String(),
     'ca': ca,
+    'device_id': ?deviceId,
   };
 
   factory GatewayCertificate.fromJson(Map<String, dynamic> json) =>
@@ -50,6 +56,7 @@ class GatewayCertificate {
         pem: json['pem'] as String,
         notAfter: DateTime.parse(json['not_after'] as String),
         ca: [for (final entry in (json['ca'] as List? ?? [])) entry as String],
+        deviceId: json['device_id'] as String?,
       );
 }
 
@@ -156,12 +163,18 @@ class GatewayCertificateService {
     final code = _codeOf(response.body);
     switch (response.statusCode) {
       case HttpStatus.ok:
-        final certificate = _parse(response.body);
-        if (certificate == null) {
+        final parsed = _parse(response.body);
+        if (parsed == null) {
           return const GatewayCertificateResult(
             GatewayCertificateOutcome.retryLater,
           );
         }
+        final certificate = GatewayCertificate(
+          pem: parsed.pem,
+          notAfter: parsed.notAfter,
+          ca: parsed.ca,
+          deviceId: deviceId,
+        );
         await _store.write(certificate);
         return GatewayCertificateResult(
           GatewayCertificateOutcome.issued,

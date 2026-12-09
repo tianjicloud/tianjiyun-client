@@ -947,13 +947,15 @@ class SetupAction extends _$SetupAction {
 
   Future<GatewayCertificate?> _ensureGatewayCertificate() async {
     final service = ref.read(gatewayCertificateServiceProvider);
-    final current = await service.current();
-    if (current != null && !current.needsRenewal()) return current;
     final deviceId = await preferences.getBoundDeviceId();
+    if (deviceId == null || deviceId.isEmpty) return null;
+    final stored = await service.current();
+    // A certificate from before a rebind names the old device: never use it.
+    final current = stored?.deviceId == deviceId ? stored : null;
+    if (current != null && !current.needsRenewal()) return current;
     final usable = current != null && current.notAfter.isAfter(DateTime.now())
         ? current
         : null;
-    if (deviceId == null || deviceId.isEmpty) return usable;
     final result = await service.obtain(deviceId: deviceId);
     if (result.outcome == GatewayCertificateOutcome.issued) {
       return result.certificate;
