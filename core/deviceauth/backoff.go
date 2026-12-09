@@ -20,8 +20,10 @@ type Backoff struct {
 	now       func() time.Time
 }
 
+// backoffBase is a variable so tests can shorten the first cooldown.
+var backoffBase = time.Second
+
 const (
-	backoffBase   = time.Second
 	backoffMax    = 64 * time.Second
 	BackoffGiveUp = 5 * time.Minute
 )
@@ -54,6 +56,21 @@ func (b *Backoff) Allow() bool {
 		return false
 	}
 	return !b.clock().Before(b.next)
+}
+
+// RetryAfter reports how long until a new connection may try and whether the
+// forwarder still retries at all. ok is false once it has given up.
+func (b *Backoff) RetryAfter() (wait time.Duration, ok bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.gaveUp {
+		return 0, false
+	}
+	wait = b.next.Sub(b.clock())
+	if wait < 0 {
+		wait = 0
+	}
+	return wait, true
 }
 
 // Fail records a refused attempt. Failures that land inside a running
