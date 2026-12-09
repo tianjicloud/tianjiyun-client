@@ -30,7 +30,8 @@ jobs:
           "== Get-Tpm"; try { Get-Tpm | Format-List TpmPresent,TpmReady,TpmEnabled,ManufacturerIdTxt,ManufacturerVersion } catch { "Get-Tpm failed: $_" }
           "== Win32_Tpm"; try { Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm | Format-List SpecVersion,IsActivated_InitialValue } catch { "no Win32_Tpm: $_" }
           $pw = 'Tj!' + [guid]::NewGuid().ToString('N').Substring(0,12)
-          net user tjtest $pw /add; net localgroup Users tjtest /add 2>$null
+          New-LocalUser -Name tjtest -Password (ConvertTo-SecureString $pw -AsPlainText -Force) -PasswordNeverExpires | Out-String
+          Get-LocalGroupMember Users | Out-String
           $cred = New-Object pscredential("$env:COMPUTERNAME\tjtest", (ConvertTo-SecureString $pw -AsPlainText -Force))
           function AsSystem($label, $a) {
             $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
@@ -48,7 +49,21 @@ jobs:
               Get-Content $out
             } catch { "Start-Process -Credential failed: $_" }
           }
-          foreach ($p in 'pcp','ksp') {
+          function AsBasic($label, $a) {
+            $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
+            runas /trustlevel:0x20000 "cmd /c C:\tp\probe.exe $a > $out 2>&1"
+            for ($i=0; $i -lt 30 -and -not ((Test-Path $out) -and (Select-String -Path $out -Pattern '^(OK|ERROR)' -Quiet)); $i++) { Start-Sleep 1 }
+            "== BASIC(unelevated): $a"; Get-Content $out -ErrorAction SilentlyContinue
+          }
+          foreach ($p in 'ksp') {
+            AsSystem "s-mk-$p" "create $p tj-b-$p machine"
+            AsBasic "b-sign-$p" "sign $p tj-b-$p machine"
+            AsSystem "s-mk-iu-$p" "create $p tj-biu-$p machine D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;IU)"
+            AsBasic "b-sign-iu-$p" "sign $p tj-biu-$p machine"
+            AsBasic "b-mk-u-$p" "create $p tj-bu-$p user"
+            AsBasic "b-mk-m-$p" "create $p tj-bm-$p machine"
+          }
+          foreach ($p in 'ksp') {
             AsSystem "s-create-$p" "create $p tj-m-$p machine"
             AsAdmin "sign $p tj-m-$p machine"
             AsUser "u-sign-$p" "sign $p tj-m-$p machine"
