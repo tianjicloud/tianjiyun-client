@@ -32,11 +32,6 @@ var (
 	deleteKey    = dll.NewProc("NCryptDeleteKey")
 	exportKey    = dll.NewProc("NCryptExportKey")
 	signHash     = dll.NewProc("NCryptSignHash")
-
-	wtsapi32               = windows.NewLazySystemDLL("wtsapi32.dll")
-	wtsGetActiveConsoleID  = wtsapi32.NewProc("WTSGetActiveConsoleSessionId")
-	wtsQueryUserToken      = wtsapi32.NewProc("WTSQueryUserToken")
-	noActiveConsoleSession = ^uint32(0)
 )
 
 func checked(op string, status uintptr) error {
@@ -137,9 +132,14 @@ func (p keyHandle) open(alias string) (keyHandle, error) {
 }
 
 // requireConsoleUser enforces that a LocalSystem core (a Windows service or an
-// elevated installer) opens only the key of the user signed in at the active
-// console session. A machine key is readable by SYSTEM, so without this check
-// any user's key could be borrowed. A normal user process is left to the DACL.
+// elevated installer) opens only the key of a user who is signed in on this
+// machine right now. A machine key is readable by SYSTEM, so without this
+// check the key of a user who is not even logged on could be borrowed. Any
+// session counts, not only the console: a remote desktop user or one behind
+// fast user switching still owns their line. Sessions WTSQueryUserToken gives
+// no token for are skipped (its documentation does not cover disconnected
+// sessions; skipping is never looser than the console-only check). A normal
+// user process is left to the DACL.
 func requireConsoleUser(aliasSID string) error {
 	token := windows.GetCurrentProcessToken()
 	user, err := token.GetTokenUser()
@@ -149,33 +149,41 @@ func requireConsoleUser(aliasSID string) error {
 	if user.User.Sid.String() != localSystemSID {
 		return nil
 	}
-	consoleSID, err := activeConsoleUserSID()
+	signedIn, err := signedInUserSIDs()
 	if err != nil {
 		return fmt.Errorf("alias_owner_mismatch: %w", err)
 	}
-	if !strings.EqualFold(consoleSID, aliasSID) {
-		return errors.New("alias_owner_mismatch")
+	for _, sid := range signedIn {
+		if strings.EqualFold(sid, aliasSID) {
+			return nil
+		}
 	}
-	return nil
+	return errors.New("alias_owner_mismatch")
 }
 
-func activeConsoleUserSID() (string, error) {
-	session, _, _ := wtsGetActiveConsoleID.Call()
-	sessionID := uint32(session)
-	if sessionID == noActiveConsoleSession {
-		return "", errors.New("no active console session")
+// signedInUserSIDs lists the user of every session that has one.
+func signedInUserSIDs() ([]string, error) {
+	var sessions *windows.WTS_SESSION_INFO
+	var count uint32
+	if err := windows.WTSEnumerateSessions(0, 0, 1, &sessions, &count); err != nil {
+		return nil, err
 	}
-	var token windows.Token
-	ok, _, _ := wtsQueryUserToken.Call(uintptr(sessionID), uintptr(unsafe.Pointer(&token)))
-	if ok == 0 {
-		return "", errors.New("could not query the console user token")
+	defer windows.WTSFreeMemory(uintptr(unsafe.Pointer(sessions)))
+	var sids []string
+	for _, session := range unsafe.Slice(sessions, count) {
+		var token windows.Token
+		// Sessions without a signed-in user (services, the listener) have no
+		// token; skip them.
+		if windows.WTSQueryUserToken(session.SessionID, &token) != nil {
+			continue
+		}
+		user, err := token.GetTokenUser()
+		if err == nil {
+			sids = append(sids, user.User.Sid.String())
+		}
+		token.Close()
 	}
-	defer token.Close()
-	user, err := token.GetTokenUser()
-	if err != nil {
-		return "", err
-	}
-	return user.User.Sid.String(), nil
+	return sids, nil
 }
 
 func (k keyHandle) publicKey() ([]byte, error) {
