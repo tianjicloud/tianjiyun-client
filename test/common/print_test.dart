@@ -42,13 +42,22 @@ void main() {
     );
     await printer.flushDiskForTest();
 
-    final content = await File(
-      p.join(dir.path, 'diagnostic_logs.txt'),
-    ).readAsString();
+    final content = await File(p.join(dir.path, 'diagnostic_logs.txt'))
+        .readAsString();
     expect(content, contains('https://bslvn.divinations.top/s/***'));
     expect(content, contains('Bearer ***'));
     expect(content, isNot(contains('secretSubToken99')));
     expect(content, isNot(contains('superSecretSig99')));
     expect(content, isNot(contains('secretSessionJwt99')));
+  });
+  test('lines a log bundle drops cannot push out ones it keeps', () {
+    final printer = CommonPrint.scoped();
+    printer.log('[ASSURED] unavailable, prompting to switch node');
+    for (var i = 0; i < 5000; i++) {
+      printer.log('[GROUPS] noise $i');
+    }
+    final kept = printer.diagnosticLogs.map((l) => l.payload).toList();
+    expect(kept.any((l) => l.contains('[ASSURED] unavailable')), isTrue);
+    expect(kept.any((l) => l.contains('noise')), isFalse);
   });
 }
