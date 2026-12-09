@@ -320,6 +320,33 @@ bool TrayPlugin::OpenMenu() {
   return true;
 }
 
+// A balloon on the tray icon: Windows 10 and 11 show it as a toast, and it
+// needs neither an AppUserModelID nor a Start-menu shortcut.
+bool TrayPlugin::Notify(const flutter::EncodableMap& arguments) {
+  if (!visible_) {
+    return false;
+  }
+  const std::string* title = StringAt(arguments, "title");
+  const std::string* body = StringAt(arguments, "body");
+  if (title == nullptr || body == nullptr) {
+    return false;
+  }
+  const std::string* route = StringAt(arguments, "route");
+  NOTIFYICONDATAW data = icon_data_;
+  data.cbSize = sizeof(NOTIFYICONDATAW);
+  data.uFlags = NIF_INFO;
+  data.dwInfoFlags = NIIF_INFO;
+  ::StringCchCopyW(data.szInfoTitle, ARRAYSIZE(data.szInfoTitle),
+                   Utf16FromUtf8(*title).c_str());
+  ::StringCchCopyW(data.szInfo, ARRAYSIZE(data.szInfo),
+                   Utf16FromUtf8(*body).c_str());
+  if (::Shell_NotifyIconW(NIM_MODIFY, &data) == FALSE) {
+    return false;
+  }
+  notification_route_ = route == nullptr ? "" : *route;
+  return true;
+}
+
 std::optional<LRESULT> TrayPlugin::HandleWindowProc(HWND window,
                                                     UINT message,
                                                     WPARAM wparam,
@@ -334,6 +361,11 @@ std::optional<LRESULT> TrayPlugin::HandleWindowProc(HWND window,
       SendEvent("onIconActivated", flutter::EncodableValue());
     } else if (lparam == WM_RBUTTONUP) {
       SendEvent("onMenuRequested", flutter::EncodableValue());
+    } else if (lparam == NIN_BALLOONUSERCLICK) {
+      flutter::EncodableMap arguments;
+      arguments[flutter::EncodableValue("route")] =
+          flutter::EncodableValue(notification_route_);
+      SendEvent("onNotificationClicked", flutter::EncodableValue(arguments));
     }
     return std::nullopt;
   }
@@ -385,6 +417,14 @@ void TrayPlugin::HandleMethodCall(
 
   if (method == "setTitle") {
     result->Success(flutter::EncodableValue(false));
+    return;
+  }
+
+  if (method == "notify") {
+    const auto* arguments =
+        std::get_if<flutter::EncodableMap>(method_call.arguments());
+    result->Success(flutter::EncodableValue(
+        arguments != nullptr && Notify(*arguments)));
     return;
   }
 

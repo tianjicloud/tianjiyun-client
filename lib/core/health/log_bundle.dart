@@ -9,6 +9,8 @@ const maxLogBundleBytes = 2 * 1024 * 1024;
 const maxLogBodyBytes = 700 * 1024;
 
 const _eventMarkers = [
+  'banner',
+  'assured',
   'boot',
   'launch',
   'startcore',
@@ -119,11 +121,18 @@ String redactLogLine(String line) {
   return redactReport(withIp);
 }
 
+/// Whether a line belongs in an uploaded log bundle. The diagnostic history
+/// keeps only these, so its fixed size is spent on lines that are uploaded.
+bool keepInLogBundle(Log log) {
+  if (log.payload.startsWith('--- ')) return true;
+  if (!isLogBundleEventLine(log)) return false;
+  return !_connectionMarker.hasMatch(log.payload);
+}
+
 List<String> filterLogLines(Iterable<Log> logs) {
   final lines = <String>[];
   for (final log in logs) {
-    if (!isLogBundleEventLine(log)) continue;
-    if (_connectionMarker.hasMatch(log.payload)) continue;
+    if (!keepInLogBundle(log)) continue;
     lines.add('${log.dateTime} ${log.logLevel.name} ${log.payload}');
   }
   return lines;

@@ -2,6 +2,23 @@ part of '../action.dart';
 
 typedef ProfileDownloader = Future<Profile> Function(Profile profile);
 
+String sealedProfileErrorMessage(
+  SealedProfileException error,
+  AppLocalizations l10n,
+) {
+  return switch (error.kind) {
+    SealedProfileErrorKind.auth when error.code == 'device_revoked' =>
+      l10n.sealedProfileRevokedError,
+    SealedProfileErrorKind.auth => l10n.sealedProfileAuthError,
+    SealedProfileErrorKind.clockSkew => l10n.sealedProfileClockError,
+    SealedProfileErrorKind.network => l10n.bindNetworkError,
+    SealedProfileErrorKind.rateLimited ||
+    SealedProfileErrorKind.unavailable ||
+    SealedProfileErrorKind.replay ||
+    SealedProfileErrorKind.unknown => l10n.sealedProfileBusyError,
+  };
+}
+
 final profileDownloaderProvider = Provider<ProfileDownloader>((ref) {
   return (profile) async {
     final boundDeviceId = await preferences.getBoundDeviceId();
@@ -280,6 +297,19 @@ class ProfilesAction extends _$ProfilesAction {
       _autoUpdateBackoff.recordSuccess(profile.id);
       ref.invalidate(subscriptionUpdateIntervalProvider(profile.id));
       await _storeDownloaded(profile, updated);
+    } on SealedProfileException catch (error) {
+      // The server's codes are English identifiers; show what to do instead.
+      commonPrint.log(
+        'sealed profile update failed: ${error.kind.name} ${error.code ?? ''} '
+        '${error.message}',
+        logLevel: LogLevel.warning,
+      );
+      throw SealedProfileException(
+        kind: error.kind,
+        message: sealedProfileErrorMessage(error, currentAppLocalizations),
+        statusCode: error.statusCode,
+        code: error.code,
+      );
     } on SubscriptionAllEntriesFailed {
       commonPrint.log(
         'subscription all entries failed for profile ${profile.id}',

@@ -624,6 +624,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Appliqué"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Appliquer maintenant"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Utiliser la ligne garantie nécessite une autorisation administrateur. Associez à nouveau cet appareil et acceptez l’invite.",
+    ),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "Cet appareil ne peut pas encore utiliser la ligne garantie : dissociez-le, puis associez-le à nouveau.",
+    ),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "La ligne garantie est indisponible pour le moment. Touchez pour changer de nœud.",
+    ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Changez de nœud pour le moment. Touchez pour ouvrir la liste des nœuds.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Ligne garantie indisponible",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Authentification"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Le proxy système n’est pas appliqué tant que l’authentification est activée.",
@@ -3922,6 +3937,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Défiler jusqu’à la sélection",
+    ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "La vérification de l’appareil a échoué. Liez-le à nouveau et réessayez.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "Le service est occupé. Réessayez plus tard.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "L’horloge de l’appareil est décalée. Activez l’heure automatique et réessayez.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Cet appareil n’est plus lié. Liez-le à nouveau, puis mettez à jour.",
     ),
     "search": MessageLookupByLibrary.simpleMessage("Rechercher"),
     "seconds": MessageLookupByLibrary.simpleMessage("secondes"),

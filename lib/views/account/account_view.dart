@@ -247,6 +247,16 @@ class _AccountCard extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (profile.lastUpdateDate case final updatedAt?) ...[
+                const SizedBox(height: TjSpace.xs),
+                Text(
+                  context.appLocalizations.businessSubscriptionUpdatedAt(
+                    updatedAt.getLastUpdateTimeDesc(context),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TjText.caption(context),
+                ),
+              ],
             ],
           ),
         ),

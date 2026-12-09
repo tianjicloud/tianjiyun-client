@@ -38,7 +38,8 @@ const (
 	sealedBeginMethod       CoreMethod = "sealed.begin"
 	sealedOpenMethod        CoreMethod = "sealed.open"
 
-	deviceAuthSetMethod CoreMethod = "deviceAuth.set"
+	deviceAuthSetMethod    CoreMethod = "deviceAuth.set"
+	deviceAuthStatusMethod CoreMethod = "deviceAuth.status"
 
 	proxyListMethod       CoreMethod = "proxy.list"
 	proxySelectMethod     CoreMethod = "proxy.select"
@@ -106,6 +107,7 @@ const (
 	// Named after the Dart enum value, which is how CoreEvent.fromJson decodes it.
 	RouteChangedMessage   MessageType = "routeChanged"
 	DialerLoopMessage     MessageType = "dialerLoop"
+	DeviceAuthMessage     MessageType = "deviceAuth"
 	RequestTrafficMessage MessageType = "requestTraffic"
 )
 
