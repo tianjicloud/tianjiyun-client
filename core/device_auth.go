@@ -124,6 +124,15 @@ func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 	return nil
 }
 
+// resetDeviceAuthBackoff lets every assured gateway be tried again at once.
+func resetDeviceAuthBackoff() {
+	deviceAuthReg.Lock()
+	defer deviceAuthReg.Unlock()
+	for _, fwd := range deviceAuthReg.forwarders {
+		fwd.ResetBackoff()
+	}
+}
+
 // notifyDeviceAuthBackoff tells the app an assured gateway keeps refusing
 // ("failing": check the certificate) or that retries stopped ("unavailable":
 // ask the user to switch nodes).
