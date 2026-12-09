@@ -71,6 +71,15 @@ func provision(sid, requested string, replace bool) (providerOutcome, []byte, er
 		if err := deleteAliasAll(alias); err != nil {
 			return providerOutcome{}, nil, err
 		}
+	} else if k, name, err := openAlias(alias); err == nil {
+		// Reuse whichever key the signer will open first; minting a second key
+		// in another provider would leave the signer bound to the wrong one.
+		defer k.close()
+		spki, err := validate(k, sid)
+		if err != nil {
+			return providerOutcome{}, nil, err
+		}
+		return providerOutcome{Provider: name}, spki, nil
 	}
 	var fallbackErr error
 	for _, name := range provisionProviders(requested) {

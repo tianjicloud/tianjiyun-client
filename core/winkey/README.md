@@ -90,3 +90,11 @@ GENERIC_ALL, GENERIC_WRITE), so `validateDACL` accepts it. Provision, replace an
 second provision that reuses the key all succeeded. The runners have no TPM:
 `--provider tpm` fell back to KSP with
 `fallback_reason: open_provider: The device that is required by this cryptographic provider is not ready for use.`
+
+## Reuse across providers (2026-12-10, same runners)
+
+Without `replace`, provisioning first opens the alias in the signer's order (PCP, then KSP)
+and reuses that key, so a `--provider tpm` request on a machine that already holds a KSP key
+returns the KSP key instead of minting a second one the signer would never open. Measured:
+provision, provision again and `provision --provider tpm` returned the same SPKI;
+`replace --provider tpm` and `replace` each produced a new one.
