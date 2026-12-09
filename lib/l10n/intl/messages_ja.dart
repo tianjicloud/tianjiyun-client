@@ -3137,6 +3137,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "スクリプトモード：拡張スクリプトでプロファイル全体を書き換えます",
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "端末の認証に失敗しました。再度バインドしてからお試しください。",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "サービスが混み合っています。しばらくしてから再試行してください。",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "端末の時刻がずれています。時刻の自動設定をオンにして再試行してください。",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "この端末のバインドは無効になりました。再度バインドしてから更新してください。",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
     "secondsCount": m142,

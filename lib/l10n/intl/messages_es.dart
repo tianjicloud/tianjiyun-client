@@ -3916,6 +3916,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Ir a la selección",
     ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "La verificación del dispositivo falló. Vincúlalo de nuevo e inténtalo otra vez.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "El servicio está ocupado. Inténtalo más tarde.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "La hora del dispositivo no es correcta. Activa la hora automática e inténtalo de nuevo.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Este dispositivo ya no está vinculado. Vincúlalo de nuevo y vuelve a actualizar.",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("Buscar"),
     "seconds": MessageLookupByLibrary.simpleMessage("segundos"),
     "secondsCount": m142,

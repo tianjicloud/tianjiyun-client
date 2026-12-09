@@ -3678,6 +3678,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Scroll to selected",
     ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "Device verification failed. Bind the device again and retry.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "The service is busy. Please try again later.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "Your device clock is off. Turn on automatic time and retry.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "This device is no longer bound. Bind it again, then update.",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("Search"),
     "seconds": MessageLookupByLibrary.simpleMessage("seconds"),
     "secondsCount": m142,
