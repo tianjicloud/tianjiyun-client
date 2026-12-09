@@ -11,8 +11,10 @@ import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:path/path.dart' as p;
 
 const windowsDeviceKeyPrefix = 'TianjiCloud-device-';
+const _deviceKeyReplaceFlagName = 'device-key-replace.flag';
 
 final _sidPattern = RegExp(r'^S-\d+(?:-\d+)+$');
 
@@ -58,6 +60,48 @@ abstract interface class WindowsDeviceKeyProvisioner {
   Future<void> provision(String sid, {bool replace = false});
 }
 
+/// Remembers that the next provision must mint a fresh key. A delete or a
+/// server-reported key_in_use must survive an app restart, because the KSP key
+/// itself is never removed by the app.
+abstract interface class DeviceKeyReplaceFlag {
+  Future<bool> isSet();
+
+  Future<void> set();
+
+  Future<void> clear();
+}
+
+class FileDeviceKeyReplaceFlag implements DeviceKeyReplaceFlag {
+  FileDeviceKeyReplaceFlag({Future<String> Function()? path})
+    : _path = path ?? _defaultPath;
+
+  final Future<String> Function() _path;
+
+  static Future<String> _defaultPath() async => p.join(
+    await appPath.homeDirPath,
+    'device_key',
+    _deviceKeyReplaceFlagName,
+  );
+
+  @override
+  Future<bool> isSet() async => File(await _path()).exists();
+
+  @override
+  Future<void> set() async {
+    final file = File(await _path());
+    await file.parent.create(recursive: true);
+    await file.writeAsString('1', flush: true);
+  }
+
+  @override
+  Future<void> clear() async {
+    final file = File(await _path());
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
+  }
+}
+
 /// Converts the CNG `ECCPUBLICBLOB` (magic, key size, X, Y) into the P-256
 /// SubjectPublicKeyInfo the server expects.
 Uint8List ecPublicBlobToSpki(Uint8List blob) {
@@ -89,28 +133,29 @@ class WindowsDeviceKeyProvider
         DeviceKeyProvider,
         ExportableDeviceKey,
         BoundKeyReader,
-        AliasSignedDeviceKey {
+        AliasSignedDeviceKey,
+        ReplaceableDeviceKey {
   WindowsDeviceKeyProvider({
     SoftwareKeyStore? fileStore,
     WindowsKsStore? ksStore,
     WindowsDeviceKeyProvisioner? provisioner,
     String Function()? sidResolver,
+    DeviceKeyReplaceFlag? replaceFlag,
   }) : _fileStore = fileStore ?? FileSoftwareKeyStore(),
        _ksStore = ksStore ?? NcryptWindowsKsStore(),
        _provisioner = provisioner ?? CoreDeviceKeyProvisioner(),
-       _sidResolver = sidResolver ?? currentWindowsUserSid;
+       _sidResolver = sidResolver ?? currentWindowsUserSid,
+       _replaceFlag = replaceFlag ?? FileDeviceKeyReplaceFlag();
 
   final SoftwareKeyStore _fileStore;
   final WindowsKsStore _ksStore;
   final WindowsDeviceKeyProvisioner _provisioner;
   final String Function() _sidResolver;
+  final DeviceKeyReplaceFlag _replaceFlag;
   late final _file = SoftwareDeviceKeyProvider(store: _fileStore);
 
   String? _sid;
   String _modeLabel = 'unknown';
-  // A deleted binding asks the next provision to mint a fresh key instead of
-  // reusing the one the server may still recognise as the old device.
-  bool _replaceOnProvision = false;
 
   /// legacy-file, ksp or ksp-missing, for the diagnostic line.
   String get modeLabel => _modeLabel;
@@ -182,7 +227,7 @@ class WindowsDeviceKeyProvider
       await _fileStore.clear();
       mode = await _resolveMode();
     }
-    final replace = _replaceOnProvision;
+    final replace = await _replaceFlag.isSet();
     if (mode == _WindowsKeyMode.ksp && !replace) return _kspMaterial();
     final sid = _ownerSid;
     await _provisioner.provision(sid, replace: replace);
@@ -193,7 +238,7 @@ class WindowsDeviceKeyProvider
         message: 'the device key was not created',
       );
     }
-    _replaceOnProvision = false;
+    await _replaceFlag.clear();
     _record(_WindowsKeyMode.ksp);
     return _kspMaterial();
   }
@@ -230,9 +275,14 @@ class WindowsDeviceKeyProvider
 
   @override
   Future<void> deleteKey() async {
-    _replaceOnProvision = true;
+    await _replaceFlag.set();
     await _fileStore.clear();
   }
+
+  /// The server still recognises this machine key after a reinstall; make the
+  /// next ensureKey mint a fresh one instead of reusing it.
+  @override
+  Future<void> prepareReplacement() => _replaceFlag.set();
 
   /// The alias the core signs with, or null when the bound key is still the
   /// legacy file key (then the scalar is exported instead).
@@ -402,13 +452,51 @@ class NcryptWindowsKsStore implements WindowsKsStore {
   }
 }
 
+const _protectedInstallRootKeys = [
+  'ProgramFiles',
+  'ProgramFiles(x86)',
+  'ProgramW6432',
+];
+
+String? _environmentValue(Map<String, String> environment, String key) {
+  for (final entry in environment.entries) {
+    if (entry.key.toLowerCase() == key.toLowerCase()) return entry.value;
+  }
+  return null;
+}
+
+/// Whether [executable] lives under a protected install root. A portable build
+/// runs from an arbitrary, user-writable folder, so elevating its own core to
+/// create the device key would let the user swap the binary behind the prompt.
+bool isProtectedInstallPath(String executable, Iterable<String> roots) {
+  final normalized = _normalizeInstallPath(executable);
+  if (normalized.isEmpty) return false;
+  for (final root in roots) {
+    final normalizedRoot = _normalizeInstallPath(root);
+    if (normalizedRoot.isEmpty) continue;
+    if (normalized == normalizedRoot ||
+        normalized.startsWith('$normalizedRoot\\')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+String _normalizeInstallPath(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return '';
+  return p.windows.normalize(trimmed).toLowerCase();
+}
+
 class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
   CoreDeviceKeyProvisioner({
     String? executable,
     bool Function(String command, String arguments)? runAs,
     Future<String> Function()? statusPath,
+    Map<String, String>? environment,
     this.timeout = const Duration(seconds: 45),
   }) : _executable = executable ?? appPath.corePath,
+       _environment = environment ?? Platform.environment,
        _runAs =
            runAs ??
            ((command, arguments) =>
@@ -418,12 +506,32 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
            (() async => '${await appPath.tempFilePath}.device-key.json');
 
   final String _executable;
+  final Map<String, String> _environment;
   final bool Function(String command, String arguments) _runAs;
   final Future<String> Function() _statusPath;
   final Duration timeout;
 
+  List<String> get _protectedRoots {
+    final roots = <String>[];
+    for (final key in _protectedInstallRootKeys) {
+      final value = _environmentValue(_environment, key)?.trim() ?? '';
+      if (value.isNotEmpty) roots.add(value);
+    }
+    return roots;
+  }
+
   @override
   Future<void> provision(String sid, {bool replace = false}) async {
+    if (!isProtectedInstallPath(_executable, _protectedRoots)) {
+      commonPrint.log(
+        'device key provision: portable build, not elevating to create the key',
+        logLevel: LogLevel.warning,
+      );
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.adminRequired,
+        message: 'portable build cannot provision the device key',
+      );
+    }
     final statusPath = await _statusPath();
     final statusFile = File(statusPath);
     try {

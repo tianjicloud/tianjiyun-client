@@ -417,6 +417,12 @@ abstract interface class AliasSignedDeviceKey {
   Future<String?> platformKeyAlias();
 }
 
+/// A provider that can mint a replacement for a key the server still holds
+/// (a reinstall keeps the machine KSP key but loses the local binding).
+abstract interface class ReplaceableDeviceKey {
+  Future<void> prepareReplacement();
+}
+
 class AndroidKeystoreDeviceKeyProvider
     implements DeviceKeyProvider, BoundKeyReader, AliasSignedDeviceKey {
   AndroidKeystoreDeviceKeyProvider({
