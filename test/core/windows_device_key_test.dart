@@ -49,6 +49,7 @@ class _FakeKsStore implements WindowsKsStore {
   final Map<String, Uint8List> keys = {};
   final List<String> calls = [];
   Uint8List? lastDigest;
+  WindowsKsProvider provider = WindowsKsProvider.ksp;
   Uint8List signResult = Uint8List.fromList([
     0x80,
     ...List<int>.filled(31, 0),
@@ -60,6 +61,12 @@ class _FakeKsStore implements WindowsKsStore {
   Future<bool> contains(String alias) async {
     calls.add('contains');
     return keys.containsKey(alias);
+  }
+
+  @override
+  Future<WindowsKsProvider?> providerOf(String alias) async {
+    calls.add('providerOf');
+    return keys.containsKey(alias) ? provider : null;
   }
 
   @override
@@ -336,6 +343,74 @@ void main() {
     final signature = await provider.signMessageSha256(message);
     expect(store.lastDigest, crypto_hash.sha256.convert(message).bytes);
     expect(signature, encodeEcdsaDerSignature(store.signResult));
+  });
+
+  test('a TPM-backed key reports tpm and signs', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore();
+    store.keys[_alias] = spki;
+    store.provider = WindowsKsProvider.tpm;
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    await provider.ensureKey(attestationChallenge: Uint8List(32));
+    expect(provider.modeLabel, 'tpm');
+    expect(provisioner.calls, isEmpty);
+    expect(await provider.platformKeyAlias(), _alias);
+
+    final message = Uint8List.fromList([7, 7, 7]);
+    expect(
+      await provider.signMessageSha256(message),
+      encodeEcdsaDerSignature(store.signResult),
+    );
+  });
+
+  test('the TPM switch defaults to off', () {
+    expect(windowsTpmKeyEnabled, isFalse);
+  });
+
+  group('provision command provider flag', () {
+    const installRoots = {
+      'ProgramFiles': r'C:\Program Files',
+      'ProgramFiles(x86)': r'C:\Program Files (x86)',
+      'ProgramW6432': r'C:\Program Files',
+    };
+
+    Future<String?> captureArguments({required bool tpmEnabled}) async {
+      String? captured;
+      final provisioner = CoreDeviceKeyProvisioner(
+        executable: r'C:\Program Files\TianJi\tianji-core.exe',
+        environment: installRoots,
+        tpmEnabled: tpmEnabled,
+        runAs: (_, arguments) {
+          captured = arguments;
+          return false;
+        },
+        statusPath: () async =>
+            '${Directory.systemTemp.path}/tj-missing-${DateTime.now().microsecondsSinceEpoch}',
+      );
+      await expectLater(
+        provisioner.provision(_sid),
+        throwsA(isA<DeviceBindingException>()),
+      );
+      return captured;
+    }
+
+    test('omits --provider tpm when the switch is off', () async {
+      final arguments = await captureArguments(tpmEnabled: false);
+      expect(arguments, isNotNull);
+      expect(arguments, isNot(contains('--provider tpm')));
+      expect(arguments, contains('device-key provision'));
+    });
+
+    test('passes --provider tpm when the switch is on', () async {
+      final arguments = await captureArguments(tpmEnabled: true);
+      expect(arguments, contains('--provider tpm'));
+    });
   });
 
   test('a missing KSP key is provisioned on ensureKey only', () async {

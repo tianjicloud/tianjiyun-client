@@ -13,10 +13,11 @@ import (
 )
 
 const (
-	prefix       = "TianjiCloud-device-"
-	machine      = 0x20
-	silent       = 0x40
-	providerName = "Microsoft Software Key Storage Provider"
+	prefix          = "TianjiCloud-device-"
+	machine         = 0x20
+	silent          = 0x40
+	providerNameKSP = "Microsoft Software Key Storage Provider"
+	providerNameTPM = "Microsoft Platform Crypto Provider"
 )
 
 var (
@@ -58,10 +59,68 @@ func (h keyHandle) close() {
 	}
 }
 
-func provider() (keyHandle, error) {
+func providerName(label string) string {
+	if label == ProviderTPM {
+		return providerNameTPM
+	}
+	return providerNameKSP
+}
+
+func openNamedProvider(name string) (keyHandle, error) {
 	var p keyHandle
-	r, _, _ := openProvider.Call(uintptr(unsafe.Pointer(&p)), uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(providerName))), 0)
+	r, _, _ := openProvider.Call(uintptr(unsafe.Pointer(&p)), uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(name))), 0)
 	return p, checked("open_provider", r)
+}
+
+// openAlias tries the TPM before the software provider.
+func openAlias(alias string) (keyHandle, string, error) {
+	var lastErr error
+	for _, name := range openProviders() {
+		p, err := openNamedProvider(providerName(name))
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		k, err := p.open(alias)
+		p.close()
+		if err == nil {
+			return k, name, nil
+		}
+		lastErr = err
+	}
+	if lastErr == nil {
+		lastErr = errors.New("open_key: no provider available")
+	}
+	return 0, "", lastErr
+}
+
+// deleteAlias ignores a provider that is unavailable or a key absent there.
+func deleteAlias(provider, alias string) error {
+	p, err := openNamedProvider(providerName(provider))
+	if err != nil {
+		return nil
+	}
+	defer p.close()
+	k, err := p.open(alias)
+	if err != nil {
+		if errors.Is(err, syscall.Errno(windows.NTE_BAD_KEYSET)) {
+			return nil
+		}
+		return err
+	}
+	defer k.close()
+	r, _, _ := deleteKey.Call(uintptr(k), 0)
+	return checked("delete_key", r)
+}
+
+// deleteAliasAll keeps exactly one key per owner after a replace.
+func deleteAliasAll(alias string) error {
+	for _, name := range openProviders() {
+		if err := deleteAlias(name, alias); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (p keyHandle) open(alias string) (keyHandle, error) {
