@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/report_redaction.dart';
+import 'package:fl_clash/core/health/log_bundle.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -128,6 +129,9 @@ class CommonPrint {
   }
 
   void _recordDiagnostic(Log entry) {
+    // Lines the bundle would drop must not push out ones it keeps: on the
+    // Mac a busy stretch evicted the moment of an assured-line notification.
+    if (!keepInLogBundle(entry)) return;
     if (_diagnosticHistory.length >= _maxDiagnosticLogs) {
       _diagnosticHistory.removeFirst();
     }
