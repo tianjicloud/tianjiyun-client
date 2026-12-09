@@ -17,7 +17,7 @@ const windowsDeviceKeyPrefix = 'TianjiCloud-device-';
 const _deviceKeyReplaceFlagName = 'device-key-replace.flag';
 
 /// Mint the device key in the TPM when built with TJ_WINDOWS_TPM=true.
-const windowsTpmKeyEnabled = bool.fromEnvironment('TJ_WINDOWS_TPM');
+const windowsTpmKeyEnabled = true; // TPM test build only.
 
 /// The two CNG providers a device key may live in, TPM first when opening.
 enum WindowsKsProvider { tpm, ksp }
