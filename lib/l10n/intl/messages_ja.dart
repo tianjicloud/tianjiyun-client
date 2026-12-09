@@ -528,9 +528,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
       "ひとまず他のノードに切り替えてください。タップでノード一覧を開きます。",
     ),
-    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
-      "専用回線が利用できません",
-    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage("専用回線が利用できません"),
     "authentication": MessageLookupByLibrary.simpleMessage("認証"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "認証が有効な間、システムプロキシは適用されません。",
