@@ -38,6 +38,9 @@ _profileBuildKey(Profile? profile) => (
 
 const _closestBeats = Duration(milliseconds: 500);
 
+// The gateway certificate lives 24 hours and renews inside its last 8.
+const deviceAuthRefreshInterval = Duration(hours: 1);
+
 int _nextRunTime(int? shown, Duration elapsed) {
   final rounded = (elapsed.inMilliseconds / 1000).round() * 1000;
   if (shown == null) {
@@ -68,6 +71,7 @@ class SetupAction extends _$SetupAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
   Timer? _runtimeTimer;
+  Timer? _deviceAuthTimer;
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -86,6 +90,7 @@ class SetupAction extends _$SetupAction {
   @override
   void build() {
     ref.onDispose(_stopRuntimeTicker);
+    ref.onDispose(() => _syncDeviceAuthTimer(false));
     ref.listen(appVisibleProvider, (_, _) => _syncRuntimeTicker());
     ref.listen(
       appSettingProvider.select((state) => state.showTrayTitle),
@@ -140,6 +145,7 @@ class SetupAction extends _$SetupAction {
 
   void _setLocalRunning(bool running) {
     _stopRuntimeTicker();
+    if (running != (_deviceAuthTimer != null)) _syncDeviceAuthTimer(running);
     if (!running) {
       _startTime = null;
       debouncer.cancel(FunctionTag.applyProfile);
@@ -920,23 +926,68 @@ class SetupAction extends _$SetupAction {
     }
   }
 
+  /// Renews the gateway certificate when due and hands it to the core; the
+  /// running config is not reapplied. Safe to call at any time.
+  Future<void> refreshDeviceAuth() async {
+    if (!_isRunning) return;
+    final profile = ref.read(currentProfileProvider);
+    if (profile?.sealed != true) return;
+    await _applyDeviceAuth();
+  }
+
+  void _syncDeviceAuthTimer(bool running) {
+    _deviceAuthTimer?.cancel();
+    _deviceAuthTimer = null;
+    if (!running) return;
+    _deviceAuthTimer = Timer.periodic(
+      deviceAuthRefreshInterval,
+      (_) => unawaited(refreshDeviceAuth()),
+    );
+  }
+
+  Future<GatewayCertificate?> _ensureGatewayCertificate() async {
+    final service = ref.read(gatewayCertificateServiceProvider);
+    final current = await service.current();
+    if (current != null && !current.needsRenewal()) return current;
+    final deviceId = await preferences.getBoundDeviceId();
+    final usable = current != null && current.notAfter.isAfter(DateTime.now())
+        ? current
+        : null;
+    if (deviceId == null || deviceId.isEmpty) return usable;
+    final result = await service.obtain(deviceId: deviceId);
+    if (result.outcome == GatewayCertificateOutcome.issued) {
+      return result.certificate;
+    }
+    commonPrint.log(
+      'gateway certificate not issued: ${result.outcome.name} '
+      '${result.code ?? ''}',
+      logLevel: LogLevel.warning,
+    );
+    return usable;
+  }
+
   Future<void> _applyDeviceAuth() async {
-    // A hardware keystore cannot export its scalar; Android signs via callback.
-    if (system.isAndroid) return;
     try {
-      final certificate = await ref
-          .read(gatewayCertificateServiceProvider)
-          .current();
+      final certificate = await _ensureGatewayCertificate();
       if (certificate == null) return;
-      final keyProvider = ref.read(deviceKeyProvider);
-      if (keyProvider is! ExportableDeviceKey) return;
-      final scalar = await (keyProvider as ExportableDeviceKey)
-          .exportPrivateScalar();
-      if (scalar == null) return;
       final chain = [
         certificate.pem.trim(),
         for (final ca in certificate.ca) ca.trim(),
       ].join('\n');
+      final keyProvider = ref.read(deviceKeyProvider);
+      // A hardware keystore cannot export its scalar: the core signs through
+      // the platform signer registered for this alias.
+      if (keyProvider is AndroidKeystoreDeviceKeyProvider) {
+        await _core.setDeviceAuth(
+          certChainPem: chain,
+          keyAlias: keyProvider.alias,
+        );
+        return;
+      }
+      if (keyProvider is! ExportableDeviceKey) return;
+      final scalar = await (keyProvider as ExportableDeviceKey)
+          .exportPrivateScalar();
+      if (scalar == null) return;
       await _core.setDeviceAuth(
         certChainPem: chain,
         privateKey: base64Encode(scalar),

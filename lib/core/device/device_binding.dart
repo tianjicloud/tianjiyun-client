@@ -385,7 +385,14 @@ class SoftwareDeviceKeyProvider
   }
 }
 
-class AndroidKeystoreDeviceKeyProvider implements DeviceKeyProvider {
+/// A provider whose bound public key can be read without touching the key;
+/// [DeviceKeyProvider.ensureKey] on a hardware keystore replaces it.
+abstract interface class BoundKeyReader {
+  Future<Uint8List> publicKeySpki();
+}
+
+class AndroidKeystoreDeviceKeyProvider
+    implements DeviceKeyProvider, BoundKeyReader {
   AndroidKeystoreDeviceKeyProvider({
     MethodChannel? channel,
     this.alias = 'tianji_device_auth_p256',
@@ -448,6 +455,20 @@ class AndroidKeystoreDeviceKeyProvider implements DeviceKeyProvider {
   @override
   Future<void> deleteKey() async {
     await _channel.invokeMethod<void>('deleteKey', {'alias': alias});
+  }
+
+  @override
+  Future<Uint8List> publicKeySpki() async {
+    final spki = await _channel.invokeMethod<Uint8List>('publicKey', {
+      'alias': alias,
+    });
+    if (spki == null || spki.isEmpty) {
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.unknown,
+        message: 'Android Keystore has no bound device key',
+      );
+    }
+    return spki;
   }
 }
 

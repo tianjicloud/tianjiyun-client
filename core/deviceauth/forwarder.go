@@ -10,17 +10,36 @@ import (
 
 const forwarderDialTimeout = 15 * time.Second
 
+// DialContext opens the raw connection to the gateway. The core points it at
+// mihomo's dialer so the socket is protected from the Android VPN; a plain
+// dialer would loop the gateway connection back into the core's own TUN.
+var DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+	return (&net.Dialer{}).DialContext(ctx, network, address)
+}
+
+// ConfigSource returns the device certificate and signer in force; each new
+// gateway connection reads it, so a renewed certificate applies without
+// restarting the forwarder.
+type ConfigSource func() (Config, bool)
+
 // Forwarder splices loopback plaintext to the gateway over device-auth mTLS, so
 // a tianji-device-auth VLESS node points here and its inner protocol runs
 // unchanged on the tunnel the gateway terminates.
 type Forwarder struct {
 	gateAddr string
-	cfg      Config
+	source   ConfigSource
 	ln       net.Listener
 	closeOne sync.Once
 }
 
 func NewForwarder(gateAddr string, cfg Config) (*Forwarder, error) {
+	return NewForwarderWithSource(gateAddr, cfg, func() (Config, bool) { return cfg, true })
+}
+
+// NewForwarderWithSource validates initial (the caller may hold the lock
+// source takes) and reads source for every later connection.
+func NewForwarderWithSource(gateAddr string, initial Config, source ConfigSource) (*Forwarder, error) {
+	cfg := initial
 	if _, err := cfg.clientCertificate(); err != nil {
 		return nil, err
 	}
@@ -28,7 +47,7 @@ func NewForwarder(gateAddr string, cfg Config) (*Forwarder, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := &Forwarder{gateAddr: gateAddr, cfg: cfg, ln: ln}
+	f := &Forwarder{gateAddr: gateAddr, source: source, ln: ln}
 	go f.serve()
 	return f, nil
 }
@@ -52,13 +71,17 @@ func (f *Forwarder) serve() {
 
 func (f *Forwarder) handle(local net.Conn) {
 	defer local.Close()
+	cfg, ok := f.source()
+	if !ok {
+		return
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), forwarderDialTimeout)
-	raw, err := (&net.Dialer{}).DialContext(ctx, "tcp", f.gateAddr)
+	raw, err := DialContext(ctx, "tcp", f.gateAddr)
 	if err != nil {
 		cancel()
 		return
 	}
-	upstream, err := Handshake(ctx, raw, f.cfg)
+	upstream, err := Handshake(ctx, raw, cfg)
 	cancel()
 	if err != nil {
 		return

@@ -120,11 +120,20 @@ class GatewayCertificateService {
     // The key is already bound; the challenge only feeds an attestation chain
     // this request does not send, so a zero challenge is enough to read back
     // the subject public key.
-    final material = await _keyProvider.ensureKey(
-      attestationChallenge: Uint8List(32),
-    );
+    // A hardware keystore replaces its key on ensureKey, which would unbind
+    // the device; read the bound key there instead.
+    final keyProvider = _keyProvider;
+    final Uint8List spkiDer;
+    if (keyProvider is BoundKeyReader) {
+      spkiDer = await keyProvider.publicKeySpki();
+    } else {
+      final material = await keyProvider.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      spkiDer = material.spkiDer;
+    }
     final csr = await buildCertificationRequestDer(
-      spkiDer: material.spkiDer,
+      spkiDer: spkiDer,
       commonName: deviceId,
       sign: _keyProvider.signMessageSha256,
     );
