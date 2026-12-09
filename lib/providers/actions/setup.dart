@@ -39,7 +39,18 @@ _profileBuildKey(Profile? profile) => (
 const _closestBeats = Duration(milliseconds: 500);
 
 // The gateway certificate lives 24 hours and renews inside its last 8.
-const deviceAuthRefreshInterval = Duration(hours: 1);
+/// Checks the gateway certificate often enough that a missed renewal (sleep,
+/// a network that was down) is retried within minutes; a check that finds a
+/// valid certificate only reads a file.
+const deviceAuthRefreshInterval = Duration(minutes: 5);
+
+/// After the server refuses a certificate for policy (key protection, an
+/// unverified device, a blocked account), do not ask again sooner than this.
+const gatewayCertificateRefusalCooldown = Duration(minutes: 30);
+
+/// On desktop every window focus counts as a foreground; retry a gateway
+/// that gave up at most this often from focus alone.
+const assuredForegroundRetryThrottle = Duration(minutes: 10);
 
 int _nextRunTime(int? shown, Duration elapsed) {
   final rounded = (elapsed.inMilliseconds / 1000).round() * 1000;
@@ -72,6 +83,9 @@ class SetupAction extends _$SetupAction {
 
   Timer? _runtimeTimer;
   Timer? _deviceAuthTimer;
+  ({String deviceId, DateTime until})? _certificateRefused;
+  String? _pushedDeviceAuthChain;
+  DateTime? _lastForegroundAssuredRetry;
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -939,6 +953,14 @@ class SetupAction extends _$SetupAction {
       commonPrint.log('[ASSURED] status failed: $error');
     }
     if (unavailable) showAssuredUnavailableBanner();
+    final now = DateTime.now();
+    final last = _lastForegroundAssuredRetry;
+    if (system.isDesktop &&
+        last != null &&
+        now.difference(last) < assuredForegroundRetryThrottle) {
+      return;
+    }
+    _lastForegroundAssuredRetry = now;
     await refreshDeviceAuth(resetBackoff: true);
   }
 
@@ -1021,12 +1043,26 @@ class SetupAction extends _$SetupAction {
     // A certificate from before a rebind names the old device: never use it.
     final current = stored?.deviceId == deviceId ? stored : null;
     if (current != null && !current.needsRenewal()) return current;
-    final usable = current != null && current.notAfter.isAfter(DateTime.now())
+    final now = DateTime.now();
+    final usable = current != null && current.notAfter.isAfter(now)
         ? current
         : null;
+    final refused = _certificateRefused;
+    if (refused != null &&
+        refused.deviceId == deviceId &&
+        now.isBefore(refused.until)) {
+      return usable;
+    }
     final result = await service.obtain(deviceId: deviceId);
     if (result.outcome == GatewayCertificateOutcome.issued) {
+      _certificateRefused = null;
       return result.certificate;
+    }
+    if (result.outcome == GatewayCertificateOutcome.notConfigured) {
+      _certificateRefused = (
+        deviceId: deviceId,
+        until: now.add(gatewayCertificateRefusalCooldown),
+      );
     }
     commonPrint.log(
       'gateway certificate not issued: ${result.outcome.name} '
@@ -1036,7 +1072,12 @@ class SetupAction extends _$SetupAction {
     return usable;
   }
 
-  Future<void> _applyDeviceAuth({bool resetBackoff = false}) async {
+  /// [force] pushes even an unchanged certificate: the config push uses it,
+  /// since a restarted core has lost what it was given.
+  Future<void> _applyDeviceAuth({
+    bool resetBackoff = false,
+    bool force = false,
+  }) async {
     try {
       final certificate = await _ensureGatewayCertificate();
       if (certificate == null) return;
@@ -1044,6 +1085,7 @@ class SetupAction extends _$SetupAction {
         certificate.pem.trim(),
         for (final ca in certificate.ca) ca.trim(),
       ].join('\n');
+      if (!force && !resetBackoff && chain == _pushedDeviceAuthChain) return;
       final keyProvider = ref.read(deviceKeyProvider);
       // A hardware keystore cannot export its scalar: the core signs through
       // the platform signer registered for this alias.
@@ -1053,6 +1095,7 @@ class SetupAction extends _$SetupAction {
           keyAlias: keyProvider.alias,
           resetBackoff: resetBackoff,
         );
+        _pushedDeviceAuthChain = chain;
         return;
       }
       if (keyProvider is! ExportableDeviceKey) return;
@@ -1064,6 +1107,7 @@ class SetupAction extends _$SetupAction {
         privateKey: base64Encode(scalar),
         resetBackoff: resetBackoff,
       );
+      _pushedDeviceAuthChain = chain;
     } catch (error) {
       commonPrint.log(
         'device-auth setup skipped: ${compactError(error)}',
@@ -1229,7 +1273,7 @@ class SetupAction extends _$SetupAction {
           try {
             if (profile?.sealed == true) {
               await ref.read(sealedProfileServiceProvider).ensureCacheKey();
-              await _applyDeviceAuth();
+              await _applyDeviceAuth(force: true);
             }
             await _core.setupConfig(
               params: setupParams,

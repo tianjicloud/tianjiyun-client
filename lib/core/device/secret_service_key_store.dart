@@ -105,7 +105,8 @@ class SecretServiceKeyStore implements SoftwareKeyStore {
   }
 }
 
-class LinuxDeviceKeyProvider implements DeviceKeyProvider, ExportableDeviceKey {
+class LinuxDeviceKeyProvider
+    implements DeviceKeyProvider, ExportableDeviceKey, BoundKeyReader {
   LinuxDeviceKeyProvider({
     SecretServiceKeyStore? secretStore,
     SoftwareKeyStore? fallbackStore,
@@ -148,6 +149,10 @@ class LinuxDeviceKeyProvider implements DeviceKeyProvider, ExportableDeviceKey {
   @override
   Future<Uint8List?> exportPrivateScalar() async =>
       (await _provider()).exportPrivateScalar();
+
+  @override
+  Future<Uint8List> publicKeySpki() async =>
+      (await _provider()).publicKeySpki();
 }
 
 class SecretServiceException implements Exception {
