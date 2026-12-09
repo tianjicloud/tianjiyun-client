@@ -20,6 +20,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/log_upload.dart';
+import 'package:fl_clash/widgets/brand_splash.dart';
 import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -241,7 +242,10 @@ class ApplicationState extends ConsumerState<Application>
           ),
         );
       },
-      child: const HomePage(),
+      child: BrandSplashGate(
+        enabled: !system.isDesktop,
+        child: const HomePage(),
+      ),
     );
   }
 

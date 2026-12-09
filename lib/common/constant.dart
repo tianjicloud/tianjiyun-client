@@ -10,6 +10,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:flutter/widgets.dart';
 
 const appName = '天机云';
+const appSlogan = '静水深流，连接无界';
 // File names, backup folders and release assets stay ASCII, and must not
 // follow [appName]: installed builds find their update by this prefix.
 const appSlug = 'TianjiCloud';
