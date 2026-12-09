@@ -239,6 +239,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     )) {
       return;
     }
+    await dialogs.afterLaunchSplash;
     final sent = await _app?.sendEventNotification(
       kind: 'subscriptionExpiry',
       title: currentAppLocalizations.subscriptionExpiryNoticeTitle(days),

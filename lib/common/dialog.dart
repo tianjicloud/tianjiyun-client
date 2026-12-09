@@ -9,10 +9,12 @@ import 'package:url_launcher/url_launcher.dart';
 class Dialogs {
   Dialogs._();
 
-  // Held while the launch splash plays, then replayed over the home it reveals.
+  // Held while the launch splash plays, then replayed over the home it reveals;
+  // afterLaunchSplash lets startup work wait so nothing pops over the entrance.
   bool _bannersHeld = false;
   final _heldBanners =
       <({String text, BannerLevel level, VoidCallback? onTap})>[];
+  Completer<void>? _splashGate;
 
   @visibleForTesting
   bool get bannersHeld => _bannersHeld;
@@ -20,11 +22,24 @@ class Dialogs {
   @visibleForTesting
   int get heldBannerCount => _heldBanners.length;
 
+  Future<void> get afterLaunchSplash {
+    final gate = _splashGate;
+    return gate != null && !gate.isCompleted
+        ? gate.future
+        : Future<void>.value();
+  }
+
   void holdBanners() {
     _bannersHeld = true;
+    _splashGate ??= Completer<void>();
   }
 
   void releaseBanners() {
+    final gate = _splashGate;
+    _splashGate = null;
+    if (gate != null && !gate.isCompleted) {
+      gate.complete();
+    }
     if (!_bannersHeld) {
       return;
     }
