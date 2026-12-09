@@ -58,6 +58,8 @@ class MainFlutterWindow: NSWindow {
             }
         }
         
+        DeviceKeychain.register(messenger: flutterViewController.engine.binaryMessenger)
+
         RegisterGeneratedPlugins(registry: flutterViewController)
         super.awakeFromNib()
     }

@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/device/app_integrity.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/mac_keychain_key_store.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
 import 'package:fl_clash/core/device/gateway_certificate.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
@@ -31,6 +32,9 @@ final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   }
   if (Platform.isLinux) {
     return LinuxDeviceKeyProvider();
+  }
+  if (Platform.isMacOS) {
+    return MacDeviceKeyProvider();
   }
   return SoftwareDeviceKeyProvider(store: FileSoftwareKeyStore());
 });
