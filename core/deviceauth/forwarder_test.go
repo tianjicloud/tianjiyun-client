@@ -12,6 +12,7 @@ import (
 	"math/big"
 	"net"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -198,6 +199,10 @@ func TestForwarderReadsRenewedCertificate(t *testing.T) {
 // A refusing gateway answers through its decoy web server; the forwarder must
 // back off instead of letting the client retry it in a tight loop.
 func TestForwarderBacksOffOnDecoyReply(t *testing.T) {
+	oldBase := backoffBase
+	backoffBase = 300 * time.Millisecond
+	t.Cleanup(func() { backoffBase = oldBase })
+
 	serverCA := newCA(t, "server-ca")
 	deviceCA := newCA(t, "device-ca")
 	serverKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -261,18 +266,23 @@ func TestForwarderBacksOffOnDecoyReply(t *testing.T) {
 	fwd.OnBackoff = func(e BackoffEvent) { events <- e }
 	defer fwd.Close()
 
-	try := func() []byte {
+	try := func() ([]byte, error) {
 		conn, err := net.DialTimeout("tcp", fwd.Addr(), 5*time.Second)
 		if err != nil {
-			t.Fatal(err)
+			return nil, err
 		}
 		defer conn.Close()
 		_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
-		_, _ = conn.Write([]byte("vless-request"))
-		got, _ := io.ReadAll(conn)
-		return got
+		if _, err := conn.Write([]byte("vless-request")); err != nil {
+			return nil, err
+		}
+		return io.ReadAll(conn)
 	}
-	if got := try(); len(got) != 0 {
+	got, err := try()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
 		t.Fatalf("decoy bytes leaked to the client: %q", got)
 	}
 	select {
@@ -283,20 +293,239 @@ func TestForwarderBacksOffOnDecoyReply(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("no backoff event")
 	}
-	// Inside the cooldown the next attempt fails locally: the gateway sees nothing.
-	try()
+	if fwd.backoff.Allow() {
+		t.Fatal("a decoy reply must start a cooldown")
+	}
+
+	// A new connection during the cooldown waits it out instead of being
+	// dropped, then reaches the gateway.
+	done := make(chan error, 1)
+	go func() {
+		_, err := try()
+		done <- err
+	}()
+	time.Sleep(75 * time.Millisecond)
 	mu.Lock()
 	n := accepted
 	mu.Unlock()
 	if n != 1 {
-		t.Fatalf("gateway saw %d connections, want 1", n)
+		t.Fatalf("gateway saw %d connections during the cooldown, want 1", n)
 	}
-	fwd.ResetBackoff()
-	try()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("queued connection did not run after the cooldown")
+	}
 	mu.Lock()
 	n = accepted
 	mu.Unlock()
 	if n != 2 {
-		t.Fatalf("after reset gateway saw %d connections, want 2", n)
+		t.Fatalf("after the cooldown gateway saw %d connections, want 2", n)
+	}
+	fwd.ResetBackoff()
+}
+
+// gatewayPKI bundles the certificates a stand-in gateway and a forwarder need.
+type gatewayPKI struct {
+	serverCA  testCA
+	deviceCA  testCA
+	serverKey *ecdsa.PrivateKey
+	deviceKey *ecdsa.PrivateKey
+	serverDER []byte
+	deviceDER []byte
+}
+
+func newGatewayPKI(t *testing.T) gatewayPKI {
+	t.Helper()
+	serverCA := newCA(t, "server-ca")
+	deviceCA := newCA(t, "device-ca")
+	serverKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	serverDER := serverCA.issue(t, &x509.Certificate{
+		SerialNumber: big.NewInt(2),
+		DNSNames:     []string{"*.divinations.top"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+	}, &serverKey.PublicKey)
+	deviceKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	deviceDER := deviceCA.issue(t, &x509.Certificate{
+		SerialNumber: big.NewInt(3),
+		Subject:      pkix.Name{CommonName: "dv_test"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
+	}, &deviceKey.PublicKey)
+	return gatewayPKI{
+		serverCA:  serverCA,
+		deviceCA:  deviceCA,
+		serverKey: serverKey,
+		deviceKey: deviceKey,
+		serverDER: serverDER,
+		deviceDER: deviceDER,
+	}
+}
+
+func (g gatewayPKI) serverTLS() *tls.Config {
+	return &tls.Config{
+		MinVersion:   tls.VersionTLS13,
+		Certificates: []tls.Certificate{{Certificate: [][]byte{g.serverDER}, PrivateKey: g.serverKey}},
+		ClientAuth:   tls.RequireAndVerifyClientCert,
+		ClientCAs:    g.deviceCA.pool(),
+	}
+}
+
+func (g gatewayPKI) forwarderConfig() Config {
+	return Config{
+		CertChainPEM: pemCert(g.deviceDER),
+		Sign:         func(d []byte) ([]byte, error) { return ecdsa.SignASN1(rand.Reader, g.deviceKey, d) },
+		RootCAs:      g.serverCA.pool(),
+	}
+}
+
+// 600 local connections against a slow gateway: at most maxConcurrentAssured
+// reach the gateway at once and the rest wait their turn instead of failing.
+func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
+	pki := newGatewayPKI(t)
+	gate, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gate.Close()
+
+	var mu sync.Mutex
+	inFlight, peak := 0, 0
+	go func() {
+		for {
+			raw, aerr := gate.Accept()
+			if aerr != nil {
+				return
+			}
+			go func() {
+				srv := tls.Server(raw, pki.serverTLS())
+				if srv.Handshake() != nil {
+					_ = srv.Close()
+					return
+				}
+				mu.Lock()
+				inFlight++
+				if inFlight > peak {
+					peak = inFlight
+				}
+				mu.Unlock()
+				defer func() {
+					mu.Lock()
+					inFlight--
+					mu.Unlock()
+					_ = srv.Close()
+				}()
+				buf := make([]byte, 1)
+				if _, rerr := io.ReadFull(srv, buf); rerr != nil {
+					return
+				}
+				time.Sleep(150 * time.Millisecond)
+				_, _ = srv.Write(buf)
+			}()
+		}
+	}()
+
+	fwd, err := NewForwarder(gate.Addr().String(), pki.forwarderConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fwd.Close()
+
+	const total = 600
+	var wg sync.WaitGroup
+	var failed int64
+	for i := 0; i < total; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			conn, derr := net.DialTimeout("tcp", fwd.Addr(), 10*time.Second)
+			if derr != nil {
+				atomic.AddInt64(&failed, 1)
+				return
+			}
+			defer conn.Close()
+			_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
+			if _, werr := conn.Write([]byte{42}); werr != nil {
+				atomic.AddInt64(&failed, 1)
+				return
+			}
+			b := make([]byte, 1)
+			if _, rerr := io.ReadFull(conn, b); rerr != nil || b[0] != 42 {
+				atomic.AddInt64(&failed, 1)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if n := atomic.LoadInt64(&failed); n != 0 {
+		t.Fatalf("%d of %d connections failed", n, total)
+	}
+	mu.Lock()
+	got := peak
+	mu.Unlock()
+	if got > maxConcurrentAssured {
+		t.Fatalf("peak in-flight = %d, want <= %d", got, maxConcurrentAssured)
+	}
+	if got < 2 {
+		t.Fatalf("peak in-flight = %d, expected concurrent sessions", got)
+	}
+}
+
+// A gateway that never answers (dial fails) must eventually trip the
+// whole-device backoff once the failure streak has no success behind it.
+func TestForwarderFailsAfterPersistentNetworkErrors(t *testing.T) {
+	oldDelays := assuredNetworkRetryDelays
+	oldLimit := assuredNetworkFailureLimit
+	oldAfter := assuredNetworkFailureAfter
+	assuredNetworkRetryDelays = nil
+	assuredNetworkFailureLimit = 3
+	assuredNetworkFailureAfter = 0
+	t.Cleanup(func() {
+		assuredNetworkRetryDelays = oldDelays
+		assuredNetworkFailureLimit = oldLimit
+		assuredNetworkFailureAfter = oldAfter
+	})
+
+	pki := newGatewayPKI(t)
+	dead, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadAddr := dead.Addr().String()
+	_ = dead.Close()
+
+	fwd, err := NewForwarder(deadAddr, pki.forwarderConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fwd.Close()
+
+	for i := 0; i < assuredNetworkFailureLimit; i++ {
+		conn, derr := net.DialTimeout("tcp", fwd.Addr(), 5*time.Second)
+		if derr != nil {
+			t.Fatal(derr)
+		}
+		_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+		_, _ = conn.Write([]byte("x"))
+		_, _ = io.ReadAll(conn)
+		_ = conn.Close()
+	}
+
+	// OnBackoff is not set here: assigning it after the listener started
+	// would race with handle under -race.
+	deadline := time.Now().Add(5 * time.Second)
+	for fwd.backoff.Allow() {
+		if time.Now().After(deadline) {
+			t.Fatal("a persistent network failure streak must cool down")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
