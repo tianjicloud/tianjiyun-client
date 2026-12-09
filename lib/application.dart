@@ -168,9 +168,7 @@ class ApplicationState extends ConsumerState<Application>
       );
       // Doze can hold back the hourly check past the certificate's expiry.
       unawaited(
-        ref
-            .read(setupActionProvider.notifier)
-            .refreshDeviceAuth(resetBackoff: true),
+        ref.read(setupActionProvider.notifier).checkAssuredLineOnForeground(),
       );
     }
   }
