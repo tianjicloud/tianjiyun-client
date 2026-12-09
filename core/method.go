@@ -203,6 +203,8 @@ var methodHandlers = map[CoreMethod]methodHandler{
 	sealedBeginMethod:       withoutArguments(handleSealedBegin),
 	sealedOpenMethod:        withFallible(handleSealedOpen),
 
+	deviceAuthSetMethod: command(handleSetDeviceAuth),
+
 	proxyListMethod:       withoutArguments(handleGetProxies),
 	proxySelectMethod:     withArguments(handleChangeProxy),
 	proxyDefinitionMethod: withFallible(handleGetProxyDefinition),

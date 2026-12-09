@@ -38,6 +38,8 @@ const (
 	sealedBeginMethod       CoreMethod = "sealed.begin"
 	sealedOpenMethod        CoreMethod = "sealed.open"
 
+	deviceAuthSetMethod CoreMethod = "deviceAuth.set"
+
 	proxyListMethod       CoreMethod = "proxy.list"
 	proxySelectMethod     CoreMethod = "proxy.select"
 	proxyDefinitionMethod CoreMethod = "proxy.definition"
