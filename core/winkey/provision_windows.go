@@ -199,6 +199,12 @@ func run(args []string) (string, []byte, error) {
 	default:
 		return "", nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
 	}
+	// An installer or service running as SYSTEM would otherwise mint a machine
+	// key owned by a non-user SID that no signed-in user can use. Only a real
+	// user account may own the device key.
+	if !userSID(sid) {
+		return "", nil, fmt.Errorf("system_account: %w", windows.ERROR_INVALID_PARAMETER)
+	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		return "", nil, fmt.Errorf("elevation_required: %w", windows.ERROR_ELEVATION_REQUIRED)
 	}
