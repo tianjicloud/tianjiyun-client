@@ -510,6 +510,7 @@ class AndroidKeystoreDeviceKeyProvider
 enum DeviceBindingErrorKind {
   codeInvalid,
   deviceLimit,
+  keyInUse,
   rateLimited,
   invalidSignature,
   deviceRevoked,
@@ -751,40 +752,63 @@ class DeviceBindingClient {
         statusCode: HttpStatus.notFound,
       );
     }
-    final challenge = bindingAttestationChallenge(code);
-    final material = await keyProvider.ensureKey(
-      attestationChallenge: challenge,
-    );
-    final spkiB64 = base64UrlNoPad(material.spkiDer);
-    final signingInput = buildBindSigningInput(
-      normalizedCode: code,
-      platform: platform,
-      spkiBase64Url: spkiB64,
-    );
-    final sigDer = await keyProvider.signMessageSha256(
-      Uint8List.fromList(utf8.encode(signingInput)),
-    );
-    final safeName = deviceName.trim().isEmpty
-        ? platform
-        : (deviceName.trim().length > 64
-              ? deviceName.trim().substring(0, 64)
-              : deviceName.trim());
-    final payload = utf8.encode(
-      json.encode({
-        'v': 1,
-        'code': code,
-        'platform': platform.toLowerCase(),
-        'name': safeName,
-        'app_version': appVersion,
-        'spki': spkiB64,
-        'sig': base64UrlNoPad(sigDer),
-        'key_protection': _keyProtectionFor(platform, material),
-        'attestation_chain': [
-          for (final cert in material.attestationChainDer) base64UrlNoPad(cert),
-        ],
-      }),
-    );
+    Future<DeviceBindResult> attempt() async {
+      final challenge = bindingAttestationChallenge(code);
+      final material = await keyProvider.ensureKey(
+        attestationChallenge: challenge,
+      );
+      final spkiB64 = base64UrlNoPad(material.spkiDer);
+      final signingInput = buildBindSigningInput(
+        normalizedCode: code,
+        platform: platform,
+        spkiBase64Url: spkiB64,
+      );
+      final sigDer = await keyProvider.signMessageSha256(
+        Uint8List.fromList(utf8.encode(signingInput)),
+      );
+      final safeName = deviceName.trim().isEmpty
+          ? platform
+          : (deviceName.trim().length > 64
+                ? deviceName.trim().substring(0, 64)
+                : deviceName.trim());
+      final payload = utf8.encode(
+        json.encode({
+          'v': 1,
+          'code': code,
+          'platform': platform.toLowerCase(),
+          'name': safeName,
+          'app_version': appVersion,
+          'spki': spkiB64,
+          'sig': base64UrlNoPad(sigDer),
+          'key_protection': _keyProtectionFor(platform, material),
+          'attestation_chain': [
+            for (final cert in material.attestationChainDer)
+              base64UrlNoPad(cert),
+          ],
+        }),
+      );
+      return _sendBind(payload, hostCandidates);
+    }
 
+    try {
+      return await attempt();
+    } on DeviceBindingException catch (error) {
+      // A clean reinstall loses the local binding but keeps the machine key;
+      // the server still holds it and answers key_in_use. Mint a fresh key and
+      // retry exactly once. Other platforms keep their original behavior.
+      if (error.kind == DeviceBindingErrorKind.keyInUse &&
+          keyProvider is ReplaceableDeviceKey) {
+        await (keyProvider as ReplaceableDeviceKey).prepareReplacement();
+        return attempt();
+      }
+      rethrow;
+    }
+  }
+
+  Future<DeviceBindResult> _sendBind(
+    List<int> payload,
+    List<String>? hostCandidates,
+  ) async {
     final hosts = _resolveHosts(hostCandidates);
     Object? lastTransportError;
     for (var i = 0; i < hosts.length; i++) {
@@ -871,6 +895,17 @@ class DeviceBindingClient {
           statusCode: response.statusCode,
         );
       case HttpStatus.conflict:
+        // key_in_use is not the device limit: the server still recognises this
+        // machine key from an earlier install. Report it separately so the
+        // Windows flow can replace the key instead of telling the user the
+        // device list is full.
+        if (code == 'key_in_use') {
+          throw DeviceBindingException(
+            kind: DeviceBindingErrorKind.keyInUse,
+            message: msg,
+            statusCode: response.statusCode,
+          );
+        }
         throw DeviceBindingException(
           kind: DeviceBindingErrorKind.deviceLimit,
           message: msg,
