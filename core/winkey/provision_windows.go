@@ -60,28 +60,58 @@ func validate(k keyHandle, ownerSID string) ([]byte, error) {
 	return k.publicKey()
 }
 
-func provision(sid string, replace bool) ([]byte, error) {
-	p, err := provider()
+func provision(sid, requested string, replace bool) (providerOutcome, []byte, error) {
+	alias := prefix + sid
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GR;;;" + sid + ")")
+	if err != nil {
+		return providerOutcome{}, nil, err
+	}
+	// Replace clears both providers first so migrating KSP<->TPM leaves one key.
+	if replace {
+		if err := deleteAliasAll(alias); err != nil {
+			return providerOutcome{}, nil, err
+		}
+	} else if k, name, err := openAlias(alias); err == nil {
+		// Reuse whichever key the signer will open first; minting a second key
+		// in another provider would leave the signer bound to the wrong one.
+		defer k.close()
+		spki, err := validate(k, sid)
+		if err != nil {
+			return providerOutcome{}, nil, err
+		}
+		return providerOutcome{Provider: name}, spki, nil
+	}
+	var fallbackErr error
+	for _, name := range provisionProviders(requested) {
+		spki, err := provisionOne(name, alias, sd)
+		if err != nil {
+			if name != ProviderTPM {
+				return providerOutcome{}, nil, err
+			}
+			fallbackErr = err
+			_ = deleteAlias(name, alias)
+			continue
+		}
+		return resolveOutcome(requested, name, fallbackErr), spki, nil
+	}
+	if fallbackErr == nil {
+		fallbackErr = windows.ERROR_INVALID_DATA
+	}
+	return providerOutcome{}, nil, fallbackErr
+}
+
+func provisionOne(provider, alias string, sd *windows.SECURITY_DESCRIPTOR) ([]byte, error) {
+	p, err := openNamedProvider(providerName(provider))
 	if err != nil {
 		return nil, err
 	}
 	defer p.close()
-	alias := prefix + sid
-	sd, err := windows.SecurityDescriptorFromString("D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GR;;;" + sid + ")")
-	if err != nil {
-		return nil, err
-	}
+	owner := strings.TrimPrefix(alias, prefix)
 	k, err := p.open(alias)
 	switch {
-	case err == nil && !replace:
-		defer k.close()
-		return validate(k, sid)
 	case err == nil:
-		r, _, _ := deleteKey.Call(uintptr(k), 0)
-		if err := checked("delete_key", r); err != nil {
-			k.close()
-			return nil, err
-		}
+		defer k.close()
+		return validate(k, owner)
 	case !errors.Is(err, syscall.Errno(windows.NTE_BAD_KEYSET)):
 		return nil, err
 	}
@@ -93,39 +123,52 @@ func provision(sid string, replace bool) ([]byte, error) {
 		return nil, err
 	}
 	defer k.close()
-	return validate(k, sid)
+	return validate(k, owner)
 }
 
-func run(args []string) (string, []byte, error) {
-	var sid string
-	replace := false
+func run(args []string) (string, providerOutcome, []byte, error) {
 	if len(args) == 0 || (args[0] != "provision" && args[0] != "replace") {
-		return "", nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
+		return "", providerOutcome{}, nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
 	}
-	replace = args[0] == "replace"
-	switch {
-	case len(args) == 1:
+	replace := args[0] == "replace"
+	var sid string
+	provider := ProviderKSP
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "--owner-sid":
+			if i+1 >= len(args) || !validSID(args[i+1]) {
+				return "", providerOutcome{}, nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
+			}
+			sid = args[i+1]
+			i++
+		case "--provider":
+			if i+1 >= len(args) || !validProvider(args[i+1]) {
+				return "", providerOutcome{}, nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
+			}
+			provider = args[i+1]
+			i++
+		default:
+			return "", providerOutcome{}, nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
+		}
+	}
+	if sid == "" {
 		user, err := windows.GetCurrentProcessToken().GetTokenUser()
 		if err != nil {
-			return "", nil, err
+			return "", providerOutcome{}, nil, err
 		}
 		sid = user.User.Sid.String()
-	case len(args) == 3 && args[1] == "--owner-sid" && validSID(args[2]):
-		sid = args[2]
-	default:
-		return "", nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
 	}
 	// An installer or service running as SYSTEM would otherwise mint a machine
 	// key owned by a non-user SID that no signed-in user can use. Only a real
 	// user account may own the device key.
 	if !userSID(sid) {
-		return "", nil, fmt.Errorf("system_account: %w", windows.ERROR_INVALID_PARAMETER)
+		return "", providerOutcome{}, nil, fmt.Errorf("system_account: %w", windows.ERROR_INVALID_PARAMETER)
 	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
-		return "", nil, fmt.Errorf("elevation_required: %w", windows.ERROR_ELEVATION_REQUIRED)
+		return "", providerOutcome{}, nil, fmt.Errorf("elevation_required: %w", windows.ERROR_ELEVATION_REQUIRED)
 	}
-	spki, err := provision(sid, replace)
-	return prefix + sid, spki, err
+	outcome, spki, err := provision(sid, provider, replace)
+	return prefix + sid, outcome, spki, err
 }
 
 func takeStatusFile(args []string) (string, []string) {
@@ -144,13 +187,16 @@ func takeStatusFile(args []string) (string, []string) {
 
 func Command(args []string, out io.Writer) int {
 	statusFile, rest := takeStatusFile(args)
-	alias, spki, err := run(rest)
+	alias, outcome, spki, err := run(rest)
 	payload := map[string]any{}
 	code := 0
 	if err == nil {
 		payload["ok"] = true
 		payload["alias"] = alias
 		payload["spki"] = spki
+		for key, value := range outcome.fields() {
+			payload[key] = value
+		}
 	} else {
 		var status syscall.Errno
 		if !errors.As(err, &status) {

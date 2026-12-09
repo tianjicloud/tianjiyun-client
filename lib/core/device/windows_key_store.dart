@@ -16,6 +16,19 @@ import 'package:path/path.dart' as p;
 const windowsDeviceKeyPrefix = 'TianjiCloud-device-';
 const _deviceKeyReplaceFlagName = 'device-key-replace.flag';
 
+/// Mint the device key in the TPM when built with TJ_WINDOWS_TPM=true.
+const windowsTpmKeyEnabled = bool.fromEnvironment('TJ_WINDOWS_TPM');
+
+/// The two CNG providers a device key may live in, TPM first when opening.
+enum WindowsKsProvider { tpm, ksp }
+
+extension WindowsKsProviderLabel on WindowsKsProvider {
+  String get label => switch (this) {
+    WindowsKsProvider.tpm => 'tpm',
+    WindowsKsProvider.ksp => 'ksp',
+  };
+}
+
 final _sidPattern = RegExp(r'^S-\d+(?:-\d+)+$');
 
 /// The SID of the user that owns the current process. `whoami /user` is used
@@ -47,6 +60,8 @@ String currentWindowsUserSid() {
 /// `NcryptWindowsKsStore`; tests inject a fake so no ncrypt.dll is touched.
 abstract interface class WindowsKsStore {
   Future<bool> contains(String alias);
+
+  Future<WindowsKsProvider?> providerOf(String alias);
 
   /// The subject public key info (DER) of the persisted key.
   Future<Uint8List> publicKeySpki(String alias);
@@ -157,8 +172,9 @@ class WindowsDeviceKeyProvider
   String? _sid;
   String _modeLabel = 'unknown';
   bool _fileFallback = false;
+  WindowsKsProvider _ksProvider = WindowsKsProvider.ksp;
 
-  /// legacy-file, file-fallback, ksp or ksp-missing, for the diagnostic line.
+  /// legacy-file, file-fallback, ksp, tpm or ksp-missing, for diagnostics.
   String get modeLabel => _modeLabel;
 
   String get _ownerSid {
@@ -180,7 +196,9 @@ class WindowsDeviceKeyProvider
     if (await _fileStore.read() != null) {
       return _record(_WindowsKeyMode.legacyFile);
     }
-    if (await _ksStore.contains(_kspAlias)) {
+    final provider = await _ksStore.providerOf(_kspAlias);
+    if (provider != null) {
+      _ksProvider = provider;
       return _record(_WindowsKeyMode.ksp);
     }
     return _record(_WindowsKeyMode.missing);
@@ -190,7 +208,7 @@ class WindowsDeviceKeyProvider
     _modeLabel = switch (mode) {
       _WindowsKeyMode.legacyFile =>
         _fileFallback ? 'file-fallback' : 'legacy-file',
-      _WindowsKeyMode.ksp => 'ksp',
+      _WindowsKeyMode.ksp => _ksProvider.label,
       _WindowsKeyMode.missing => 'ksp-missing',
     };
     return mode;
@@ -242,12 +260,14 @@ class WindowsDeviceKeyProvider
     try {
       final sid = _ownerSid;
       await _provisioner.provision(sid, replace: replace);
-      if (!await _ksStore.contains('$windowsDeviceKeyPrefix$sid')) {
+      final provider = await _ksStore.providerOf('$windowsDeviceKeyPrefix$sid');
+      if (provider == null) {
         throw const DeviceBindingException(
           kind: DeviceBindingErrorKind.adminRequired,
           message: 'the device key was not created',
         );
       }
+      _ksProvider = provider;
     } catch (error) {
       // The KSP key is an upgrade, not a requirement: a portable build, a
       // declined UAC prompt, a timeout or an unreachable ncrypt must never
@@ -329,41 +349,25 @@ class WindowsDeviceKeyProvider
 enum _WindowsKeyMode { legacyFile, ksp, missing }
 
 class NcryptWindowsKsStore implements WindowsKsStore {
-  static const _providerName = 'Microsoft Software Key Storage Provider';
+  static const _providerNames = <WindowsKsProvider, String>{
+    WindowsKsProvider.tpm: 'Microsoft Platform Crypto Provider',
+    WindowsKsProvider.ksp: 'Microsoft Software Key Storage Provider',
+  };
   static const _machineKeyFlag = 0x20;
   static const _silentFlag = 0x40;
-  static const _nteBadKeyset = 0x80090016;
 
   late final _Ncrypt _ncrypt = _Ncrypt.open();
 
   @override
-  Future<bool> contains(String alias) async {
-    final provider = calloc<IntPtr>();
-    final key = calloc<IntPtr>();
-    final providerName = _providerName.toNativeUtf16();
-    final keyName = alias.toNativeUtf16();
-    try {
-      _check(_ncrypt.openProvider(provider, providerName, 0), 'open provider');
-      final status = _unsigned(
-        _ncrypt.openKey(
-          provider.value,
-          key,
-          keyName,
-          0,
-          _machineKeyFlag | _silentFlag,
-        ),
-      );
-      if (status == _nteBadKeyset) return false;
-      _checkStatus(status, 'open key');
-      return true;
-    } finally {
-      if (key.value != 0) _ncrypt.freeObject(key.value);
-      if (provider.value != 0) _ncrypt.freeObject(provider.value);
-      calloc.free(keyName);
-      calloc.free(providerName);
-      calloc.free(provider);
-      calloc.free(key);
-    }
+  Future<bool> contains(String alias) async => await providerOf(alias) != null;
+
+  @override
+  Future<WindowsKsProvider?> providerOf(String alias) async {
+    final opened = _openExisting(alias);
+    if (opened == null) return null;
+    _ncrypt.freeObject(opened.key);
+    _ncrypt.freeObject(opened.provider);
+    return opened.kind;
   }
 
   @override
@@ -440,31 +444,68 @@ class NcryptWindowsKsStore implements WindowsKsStore {
     });
   }
 
-  T _withKey<T>(String alias, String operation, T Function(int key) body) {
-    final provider = calloc<IntPtr>();
-    final key = calloc<IntPtr>();
-    final providerName = _providerName.toNativeUtf16();
+  /// Opens [alias] from the TPM first and then the software provider.
+  ({int provider, int key, WindowsKsProvider kind})? _openExisting(
+    String alias,
+  ) {
     final keyName = alias.toNativeUtf16();
     try {
-      _check(_ncrypt.openProvider(provider, providerName, 0), operation);
-      _check(
-        _ncrypt.openKey(
-          provider.value,
-          key,
-          keyName,
-          0,
-          _machineKeyFlag | _silentFlag,
-        ),
-        operation,
-      );
-      return body(key.value);
+      for (final kind in const [WindowsKsProvider.tpm, WindowsKsProvider.ksp]) {
+        final provider = calloc<IntPtr>();
+        final providerName = _providerNames[kind]!.toNativeUtf16();
+        var keep = false;
+        try {
+          final openStatus = _unsigned(
+            _ncrypt.openProvider(provider, providerName, 0),
+          );
+          if (openStatus != 0) continue;
+          final key = calloc<IntPtr>();
+          try {
+            final status = _unsigned(
+              _ncrypt.openKey(
+                provider.value,
+                key,
+                keyName,
+                0,
+                _machineKeyFlag | _silentFlag,
+              ),
+            );
+            if (status != 0) {
+              // A missing or broken TPM key falls through to the next provider.
+              continue;
+            }
+            keep = true;
+            return (provider: provider.value, key: key.value, kind: kind);
+          } finally {
+            if (!keep) calloc.free(key);
+          }
+        } finally {
+          calloc.free(providerName);
+          if (!keep) {
+            if (provider.value != 0) _ncrypt.freeObject(provider.value);
+            calloc.free(provider);
+          }
+        }
+      }
     } finally {
-      if (key.value != 0) _ncrypt.freeObject(key.value);
-      if (provider.value != 0) _ncrypt.freeObject(provider.value);
       calloc.free(keyName);
-      calloc.free(providerName);
-      calloc.free(provider);
-      calloc.free(key);
+    }
+    return null;
+  }
+
+  T _withKey<T>(String alias, String operation, T Function(int key) body) {
+    final opened = _openExisting(alias);
+    if (opened == null) {
+      throw DeviceBindingException(
+        kind: DeviceBindingErrorKind.unknown,
+        message: '$operation failed: the device key was not found',
+      );
+    }
+    try {
+      return body(opened.key);
+    } finally {
+      _ncrypt.freeObject(opened.key);
+      _ncrypt.freeObject(opened.provider);
     }
   }
 
@@ -526,9 +567,11 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
     bool Function(String command, String arguments)? runAs,
     Future<String> Function()? statusPath,
     Map<String, String>? environment,
+    bool? tpmEnabled,
     this.timeout = const Duration(seconds: 45),
   }) : _executable = executable ?? appPath.corePath,
        _environment = environment ?? Platform.environment,
+       _tpmEnabled = tpmEnabled ?? windowsTpmKeyEnabled,
        _runAs =
            runAs ??
            ((command, arguments) =>
@@ -541,6 +584,7 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
   final Map<String, String> _environment;
   final bool Function(String command, String arguments) _runAs;
   final Future<String> Function() _statusPath;
+  final bool _tpmEnabled;
   final Duration timeout;
 
   List<String> get _protectedRoots {
@@ -570,9 +614,11 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
       if (await statusFile.exists()) await statusFile.delete();
     } catch (_) {}
     final command = replace ? 'replace' : 'provision';
+    final provider = _tpmEnabled ? ' --provider tpm' : '';
     final launched = _runAs(
       _executable,
-      'device-key $command --owner-sid $sid --status-file "$statusPath"',
+      'device-key $command --owner-sid $sid$provider'
+      ' --status-file "$statusPath"',
     );
     if (!launched) {
       commonPrint.log(
