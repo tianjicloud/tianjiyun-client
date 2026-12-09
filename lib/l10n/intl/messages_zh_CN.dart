@@ -510,6 +510,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
     "arguments": MessageLookupByLibrary.simpleMessage("参数"),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "专线暂时不可用，请先切换到其他节点使用（点此切换）",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("认证"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "认证启用时，系统代理不生效。",

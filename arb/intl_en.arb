@@ -2195,6 +2195,7 @@
   "bindRateLimitedError": "Too many attempts. Please try again later.",
   "bindNetworkError": "Network error. Please check your connection and try again.",
   "bindExistingNeedsUnbindError": "This device is already bound. Unbind the current device first, check your network, and try again.",
+  "assuredLineUnavailable": "The assured line is unavailable for now. Tap to switch to another node.",
   "sealedProfileRevokedError": "This device is no longer bound. Bind it again, then update.",
   "sealedProfileAuthError": "Device verification failed. Bind the device again and retry.",
   "sealedProfileClockError": "Your device clock is off. Turn on automatic time and retry.",

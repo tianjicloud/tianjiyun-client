@@ -1,6 +1,7 @@
 package deviceauth
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net"
@@ -30,7 +31,14 @@ type Forwarder struct {
 	source   ConfigSource
 	ln       net.Listener
 	closeOne sync.Once
+
+	backoff Backoff
+	// OnBackoff, when set, hears a failure streak start or give up.
+	OnBackoff func(BackoffEvent)
 }
+
+// ResetBackoff lets the next connection try the gateway again at once.
+func (f *Forwarder) ResetBackoff() { f.backoff.Reset() }
 
 func NewForwarder(gateAddr string, cfg Config) (*Forwarder, error) {
 	return NewForwarderWithSource(gateAddr, cfg, func() (Config, bool) { return cfg, true })
@@ -69,8 +77,22 @@ func (f *Forwarder) serve() {
 	}
 }
 
+// refusedPrefix: a gateway that turns the device away hands the connection to
+// its decoy web server, whose first reply bytes are an HTTP status line. A
+// VLESS server never starts its reply that way.
+var refusedPrefix = []byte("HTTP/")
+
+func (f *Forwarder) fail() {
+	if event := f.backoff.Fail(); event != BackoffNone && f.OnBackoff != nil {
+		f.OnBackoff(event)
+	}
+}
+
 func (f *Forwarder) handle(local net.Conn) {
 	defer local.Close()
+	if !f.backoff.Allow() {
+		return
+	}
 	cfg, ok := f.source()
 	if !ok {
 		return
@@ -79,16 +101,37 @@ func (f *Forwarder) handle(local net.Conn) {
 	raw, err := DialContext(ctx, "tcp", f.gateAddr)
 	if err != nil {
 		cancel()
+		f.fail()
 		return
 	}
 	upstream, err := Handshake(ctx, raw, cfg)
 	cancel()
 	if err != nil {
+		f.fail()
 		return
 	}
 	defer upstream.Close()
 	done := make(chan struct{}, 2)
 	go func() { _, _ = io.Copy(upstream, local); done <- struct{}{} }()
-	go func() { _, _ = io.Copy(local, upstream); done <- struct{}{} }()
+	go func() {
+		defer func() { done <- struct{}{} }()
+		// The first reply bytes decide: decoy (refused) or the inner protocol.
+		// No reply at all (the target closed) says nothing either way.
+		first := make([]byte, 32<<10)
+		n, rerr := upstream.Read(first)
+		if n == 0 {
+			_ = rerr
+			return
+		}
+		if n >= len(refusedPrefix) && bytes.Equal(first[:len(refusedPrefix)], refusedPrefix) {
+			f.fail()
+			return
+		}
+		f.backoff.Succeed()
+		if _, werr := local.Write(first[:n]); werr != nil {
+			return
+		}
+		_, _ = io.Copy(local, upstream)
+	}()
 	<-done
 }

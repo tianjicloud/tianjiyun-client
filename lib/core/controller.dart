@@ -174,11 +174,13 @@ extension type CoreController._(CoreHandlerInterface _interface)
     required String certChainPem,
     String? privateKey,
     String? keyAlias,
+    bool resetBackoff = false,
   }) {
     return _interface.setDeviceAuth(
       certChainPem: certChainPem,
       privateKey: privateKey,
       keyAlias: keyAlias,
+      resetBackoff: resetBackoff,
     );
   }
 

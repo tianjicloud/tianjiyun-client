@@ -106,6 +106,7 @@ const (
 	// Named after the Dart enum value, which is how CoreEvent.fromJson decodes it.
 	RouteChangedMessage   MessageType = "routeChanged"
 	DialerLoopMessage     MessageType = "dialerLoop"
+	DeviceAuthMessage     MessageType = "deviceAuth"
 	RequestTrafficMessage MessageType = "requestTraffic"
 )
 

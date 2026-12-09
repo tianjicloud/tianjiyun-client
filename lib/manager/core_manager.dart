@@ -332,6 +332,28 @@ class _CoreContainerState extends ConsumerState<CoreManager>
   }
 
   @override
+  void onDeviceAuth(String state) {
+    // A refusal may only mean the certificate is stale: check it now rather
+    // than at the next hourly pass. A new certificate lifts the backoff.
+    unawaited(ref.read(setupActionProvider.notifier).refreshDeviceAuth());
+    if (state == 'unavailable') {
+      throttler.call(
+        FunctionTag.deviceAuthNotifier,
+        () => dialogs.showBanner(
+          currentAppLocalizations.assuredLineUnavailable,
+          level: BannerLevel.error,
+          onTap: () => ref
+              .read(currentPageLabelProvider.notifier)
+              .toPage(PageLabel.proxies),
+        ),
+        duration: const Duration(seconds: 30),
+        fire: true,
+      );
+    }
+    super.onDeviceAuth(state);
+  }
+
+  @override
   void onRequest(TrackerInfo trackerInfo) async {
     ref.read(requestsProvider.notifier).addRequest(trackerInfo);
     ref.read(requestCountProvider.notifier).update((count) => count + 1);

@@ -2188,6 +2188,7 @@
   "bindRateLimitedError": "試行回数が多すぎます。しばらくしてから再試行してください。",
   "bindNetworkError": "ネットワークエラーです。接続を確認して再試行してください。",
   "bindExistingNeedsUnbindError": "この端末は既にバインドされています。先に現在のバインドを解除し、ネットワークを確認してから再試行してください。",
+  "assuredLineUnavailable": "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
   "sealedProfileRevokedError": "この端末のバインドは無効になりました。再度バインドしてから更新してください。",
   "sealedProfileAuthError": "端末の認証に失敗しました。再度バインドしてからお試しください。",
   "sealedProfileClockError": "端末の時刻がずれています。時刻の自動設定をオンにして再試行してください。",

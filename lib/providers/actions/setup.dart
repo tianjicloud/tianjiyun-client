@@ -928,11 +928,13 @@ class SetupAction extends _$SetupAction {
 
   /// Renews the gateway certificate when due and hands it to the core; the
   /// running config is not reapplied. Safe to call at any time.
-  Future<void> refreshDeviceAuth() async {
+  /// [resetBackoff] lets a gateway that refused this device be tried again at
+  /// once: pass it for network changes, app foreground and manual node use.
+  Future<void> refreshDeviceAuth({bool resetBackoff = false}) async {
     if (!_isRunning) return;
     final profile = ref.read(currentProfileProvider);
     if (profile?.sealed != true) return;
-    await _applyDeviceAuth();
+    await _applyDeviceAuth(resetBackoff: resetBackoff);
   }
 
   void _syncDeviceAuthTimer(bool running) {
@@ -968,7 +970,7 @@ class SetupAction extends _$SetupAction {
     return usable;
   }
 
-  Future<void> _applyDeviceAuth() async {
+  Future<void> _applyDeviceAuth({bool resetBackoff = false}) async {
     try {
       final certificate = await _ensureGatewayCertificate();
       if (certificate == null) return;
@@ -983,6 +985,7 @@ class SetupAction extends _$SetupAction {
         await _core.setDeviceAuth(
           certChainPem: chain,
           keyAlias: keyProvider.alias,
+          resetBackoff: resetBackoff,
         );
         return;
       }
@@ -993,6 +996,7 @@ class SetupAction extends _$SetupAction {
       await _core.setDeviceAuth(
         certChainPem: chain,
         privateKey: base64Encode(scalar),
+        resetBackoff: resetBackoff,
       );
     } catch (error) {
       commonPrint.log(

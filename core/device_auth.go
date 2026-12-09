@@ -30,6 +30,10 @@ type DeviceAuthSetParams struct {
 	CertChainPem string `json:"certChainPem"`
 	PrivateKey   string `json:"privateKey"`
 	KeyAlias     string `json:"keyAlias"`
+	// ResetBackoff lets a refused gateway be tried again at once (network
+	// change, app foreground, a manual node test). A changed certificate
+	// resets it regardless.
+	ResetBackoff bool `json:"resetBackoff"`
 }
 
 // DeviceSigner signs a TLS 1.3 CertificateVerify digest with a platform key
@@ -108,10 +112,28 @@ func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 		return &MethodError{Code: "invalid_arguments", Message: "device certificate: " + err.Error()}
 	}
 	deviceAuthReg.Lock()
+	changed := string(deviceAuthReg.certChainPEM) != params.CertChainPem
 	deviceAuthReg.certChainPEM = []byte(params.CertChainPem)
 	deviceAuthReg.sign = sign
+	if changed || params.ResetBackoff {
+		for _, fwd := range deviceAuthReg.forwarders {
+			fwd.ResetBackoff()
+		}
+	}
 	deviceAuthReg.Unlock()
 	return nil
+}
+
+// notifyDeviceAuthBackoff tells the app an assured gateway keeps refusing
+// ("failing": check the certificate) or that retries stopped ("unavailable":
+// ask the user to switch nodes).
+func notifyDeviceAuthBackoff(event deviceauth.BackoffEvent) {
+	switch event {
+	case deviceauth.BackoffStarted:
+		sendMessage(DeviceAuthMessage, "failing")
+	case deviceauth.BackoffGaveUp:
+		sendMessage(DeviceAuthMessage, "unavailable")
+	}
 }
 
 func decodeScalar(s string) ([]byte, error) {
@@ -161,6 +183,7 @@ func (s *deviceAuthState) localFor(gateway string, cfg deviceauth.Config) (strin
 	if err != nil {
 		return "", err
 	}
+	fwd.OnBackoff = notifyDeviceAuthBackoff
 	s.forwarders[gateway] = fwd
 	s.locals[gateway] = fwd.Addr()
 	return fwd.Addr(), nil

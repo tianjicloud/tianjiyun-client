@@ -17003,6 +17003,16 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `The assured line is unavailable for now. Tap to switch to another node.`
+  String get assuredLineUnavailable {
+    return Intl.message(
+      'The assured line is unavailable for now. Tap to switch to another node.',
+      name: 'assuredLineUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
