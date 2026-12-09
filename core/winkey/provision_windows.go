@@ -4,7 +4,6 @@ package winkey
 
 import (
 	"bytes"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,13 +14,6 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-)
-
-const (
-	accessAllowedAceType = 0x00
-	seDaclPresent        = 0x0004
-	localSystemSID       = "S-1-5-18"
-	builtinAdminsSID     = "S-1-5-32-544"
 )
 
 func create(p keyHandle, alias string, sd *windows.SECURITY_DESCRIPTOR) error {
@@ -66,82 +58,6 @@ func validate(k keyHandle, ownerSID string) ([]byte, error) {
 		return nil, err
 	}
 	return k.publicKey()
-}
-
-func validateDACL(sd []byte, ownerSID string) error {
-	invalid := errors.New("invalid_dacl")
-	if len(sd) < 20 {
-		return invalid
-	}
-	if binary.LittleEndian.Uint16(sd[2:4])&seDaclPresent == 0 {
-		return invalid
-	}
-	daclOffset := int(binary.LittleEndian.Uint32(sd[16:20]))
-	if daclOffset == 0 || daclOffset+8 > len(sd) {
-		return invalid
-	}
-	acl := sd[daclOffset:]
-	aclSize := int(binary.LittleEndian.Uint16(acl[2:4]))
-	aceCount := int(binary.LittleEndian.Uint16(acl[4:6]))
-	if aclSize < 8 || daclOffset+aclSize > len(sd) {
-		return invalid
-	}
-	allowed := make([]string, 0, aceCount)
-	for offset := 8; aceCount > 0; aceCount-- {
-		if offset+8 > aclSize {
-			return invalid
-		}
-		aceType := acl[offset]
-		aceSize := int(binary.LittleEndian.Uint16(acl[offset+2 : offset+4]))
-		if aceSize < 8 || offset+aceSize > aclSize {
-			return invalid
-		}
-		if aceType == accessAllowedAceType && aceSize > 8 {
-			sid, err := sidString(acl[offset+8 : offset+aceSize])
-			if err != nil {
-				return invalid
-			}
-			allowed = append(allowed, sid)
-		}
-		offset += aceSize
-	}
-	if len(allowed) != 3 {
-		return invalid
-	}
-	seen := map[string]bool{}
-	for _, sid := range allowed {
-		if sid != localSystemSID && sid != builtinAdminsSID && sid != ownerSID {
-			return invalid
-		}
-		if seen[sid] {
-			return invalid
-		}
-		seen[sid] = true
-	}
-	if !seen[localSystemSID] || !seen[builtinAdminsSID] || !seen[ownerSID] {
-		return invalid
-	}
-	return nil
-}
-
-func sidString(raw []byte) (string, error) {
-	if len(raw) < 8 {
-		return "", errors.New("short sid")
-	}
-	subAuthorityCount := int(raw[1])
-	if subAuthorityCount > 15 || 8+4*subAuthorityCount > len(raw) {
-		return "", errors.New("invalid sid")
-	}
-	var authority uint64
-	for _, b := range raw[2:8] {
-		authority = authority<<8 | uint64(b)
-	}
-	var b strings.Builder
-	fmt.Fprintf(&b, "S-%d-%d", raw[0], authority)
-	for i := 0; i < subAuthorityCount; i++ {
-		fmt.Fprintf(&b, "-%d", binary.LittleEndian.Uint32(raw[8+4*i:]))
-	}
-	return b.String(), nil
 }
 
 func provision(sid string, replace bool) ([]byte, error) {
