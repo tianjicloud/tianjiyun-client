@@ -920,6 +920,35 @@ class SetupAction extends _$SetupAction {
     }
   }
 
+  Future<void> _applyDeviceAuth() async {
+    // A hardware keystore cannot export its scalar; Android signs via callback.
+    if (system.isAndroid) return;
+    try {
+      final certificate = await ref
+          .read(gatewayCertificateServiceProvider)
+          .current();
+      if (certificate == null) return;
+      final keyProvider = ref.read(deviceKeyProvider);
+      if (keyProvider is! ExportableDeviceKey) return;
+      final scalar = await (keyProvider as ExportableDeviceKey)
+          .exportPrivateScalar();
+      if (scalar == null) return;
+      final chain = [
+        certificate.pem.trim(),
+        for (final ca in certificate.ca) ca.trim(),
+      ].join('\n');
+      await _core.setDeviceAuth(
+        certChainPem: chain,
+        privateKey: base64Encode(scalar),
+      );
+    } catch (error) {
+      commonPrint.log(
+        'device-auth setup skipped: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+    }
+  }
+
   Future<_SetupTaskResult> _setupConfig({
     bool force = false,
     bool silence = false,
@@ -1077,6 +1106,7 @@ class SetupAction extends _$SetupAction {
           try {
             if (profile?.sealed == true) {
               await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+              await _applyDeviceAuth();
             }
             await _core.setupConfig(
               params: setupParams,

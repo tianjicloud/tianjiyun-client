@@ -213,6 +213,13 @@ abstract interface class DeviceKeyProvider {
   Future<void> deleteKey();
 }
 
+/// A key provider whose private scalar can leave the process, so the Go core
+/// can sign the device-auth handshake itself. A hardware keystore must not
+/// implement this; it signs through a callback instead.
+abstract interface class ExportableDeviceKey {
+  Future<Uint8List?> exportPrivateScalar();
+}
+
 abstract interface class SoftwareKeyStore {
   Future<Map<String, String>?> read();
   Future<void> write(Map<String, String> keyJson);
@@ -312,7 +319,8 @@ class P256SoftwareKey {
 // TODO(device-key): wire Windows CNG/TPM and macOS Keychain (after Developer ID
 // signing). Linux uses Secret Service (SecretServiceKeyStore); where no keyring
 // is reachable the key stays in a 0600 file and reports software protection.
-class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
+class SoftwareDeviceKeyProvider
+    implements DeviceKeyProvider, ExportableDeviceKey {
   SoftwareDeviceKeyProvider({
     required this.store,
     this.protectionLevel = DeviceKeyProtectionLevel.software,
@@ -350,6 +358,13 @@ class SoftwareDeviceKeyProvider implements DeviceKeyProvider {
 
   @override
   Future<void> deleteKey() => store.clear();
+
+  @override
+  Future<Uint8List?> exportPrivateScalar() async {
+    final saved = await store.read();
+    final d = saved?['d'];
+    return d == null ? null : base64Decode(d);
+  }
 
   Future<P256SoftwareKey> _loadOrCreateKey() async {
     final saved = await store.read();

@@ -170,6 +170,16 @@ extension type CoreController._(CoreHandlerInterface _interface)
     }
   }
 
+  Future<void> setDeviceAuth({
+    required String certChainPem,
+    required String privateKey,
+  }) {
+    return _interface.setDeviceAuth(
+      certChainPem: certChainPem,
+      privateKey: privateKey,
+    );
+  }
+
   Future<void> setupConfig({
     required SetupParams params,
     Future<void> Function()? preloadInvoke,
