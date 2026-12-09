@@ -484,11 +484,14 @@ func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
 func TestForwarderFailsAfterPersistentNetworkErrors(t *testing.T) {
 	oldDelays := assuredNetworkRetryDelays
 	oldLimit := assuredNetworkFailureLimit
+	oldAfter := assuredNetworkFailureAfter
 	assuredNetworkRetryDelays = nil
 	assuredNetworkFailureLimit = 3
+	assuredNetworkFailureAfter = 0
 	t.Cleanup(func() {
 		assuredNetworkRetryDelays = oldDelays
 		assuredNetworkFailureLimit = oldLimit
+		assuredNetworkFailureAfter = oldAfter
 	})
 
 	pki := newGatewayPKI(t)
