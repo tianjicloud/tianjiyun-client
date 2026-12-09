@@ -522,6 +522,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),
     "arguments": MessageLookupByLibrary.simpleMessage("引数"),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("認証"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "認証が有効な間、システムプロキシは適用されません。",

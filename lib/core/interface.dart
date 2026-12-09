@@ -196,6 +196,7 @@ abstract class CoreHandlerInterface {
     required String certChainPem,
     String? privateKey,
     String? keyAlias,
+    bool resetBackoff = false,
   }) {
     assert((privateKey == null) != (keyAlias == null));
     return _command(
@@ -204,6 +205,7 @@ abstract class CoreHandlerInterface {
         'certChainPem': certChainPem,
         'privateKey': ?privateKey,
         'keyAlias': ?keyAlias,
+        if (resetBackoff) 'resetBackoff': true,
       },
     );
   }

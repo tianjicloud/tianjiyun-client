@@ -2188,6 +2188,7 @@
   "bindRateLimitedError": "Demasiados intentos. Inténtalo más tarde.",
   "bindNetworkError": "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
   "bindExistingNeedsUnbindError": "Este dispositivo ya está vinculado. Desvincula primero el dispositivo actual, comprueba tu red e inténtalo de nuevo.",
+  "assuredLineUnavailable": "La línea garantizada no está disponible por ahora. Toca para cambiar a otro nodo.",
   "sealedProfileRevokedError": "Este dispositivo ya no está vinculado. Vincúlalo de nuevo y vuelve a actualizar.",
   "sealedProfileAuthError": "La verificación del dispositivo falló. Vincúlalo de nuevo e inténtalo otra vez.",
   "sealedProfileClockError": "La hora del dispositivo no es correcta. Activa la hora automática e inténtalo de nuevo.",

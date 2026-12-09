@@ -194,3 +194,109 @@ func TestForwarderReadsRenewedCertificate(t *testing.T) {
 		t.Fatalf("renewed serial = %s, want 4", got)
 	}
 }
+
+// A refusing gateway answers through its decoy web server; the forwarder must
+// back off instead of letting the client retry it in a tight loop.
+func TestForwarderBacksOffOnDecoyReply(t *testing.T) {
+	serverCA := newCA(t, "server-ca")
+	deviceCA := newCA(t, "device-ca")
+	serverKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	serverDER := serverCA.issue(t, &x509.Certificate{
+		SerialNumber: big.NewInt(2),
+		DNSNames:     []string{"*.divinations.top"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+	}, &serverKey.PublicKey)
+	deviceKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	deviceDER := deviceCA.issue(t, &x509.Certificate{
+		SerialNumber: big.NewInt(3),
+		Subject:      pkix.Name{CommonName: "dv_test"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
+	}, &deviceKey.PublicKey)
+
+	gate, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gate.Close()
+	var mu sync.Mutex
+	accepted := 0
+	go func() {
+		for {
+			raw, aerr := gate.Accept()
+			if aerr != nil {
+				return
+			}
+			mu.Lock()
+			accepted++
+			mu.Unlock()
+			srv := tls.Server(raw, &tls.Config{
+				MinVersion:   tls.VersionTLS13,
+				Certificates: []tls.Certificate{{Certificate: [][]byte{serverDER}, PrivateKey: serverKey}},
+				ClientAuth:   tls.RequireAndVerifyClientCert,
+				ClientCAs:    deviceCA.pool(),
+			})
+			go func() {
+				_, _ = srv.Read(make([]byte, 64))
+				_, _ = srv.Write([]byte("HTTP/1.1 400 Bad Request\r\n\r\n"))
+				_ = srv.Close()
+			}()
+		}
+	}()
+
+	events := make(chan BackoffEvent, 4)
+	fwd, err := NewForwarder(gate.Addr().String(), Config{
+		CertChainPEM: pemCert(deviceDER),
+		Sign:         func(d []byte) ([]byte, error) { return ecdsa.SignASN1(rand.Reader, deviceKey, d) },
+		RootCAs:      serverCA.pool(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fwd.OnBackoff = func(e BackoffEvent) { events <- e }
+	defer fwd.Close()
+
+	try := func() []byte {
+		conn, err := net.DialTimeout("tcp", fwd.Addr(), 5*time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+		_, _ = conn.Write([]byte("vless-request"))
+		got, _ := io.ReadAll(conn)
+		return got
+	}
+	if got := try(); len(got) != 0 {
+		t.Fatalf("decoy bytes leaked to the client: %q", got)
+	}
+	select {
+	case e := <-events:
+		if e != BackoffStarted {
+			t.Fatalf("event = %v, want started", e)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no backoff event")
+	}
+	// Inside the cooldown the next attempt fails locally: the gateway sees nothing.
+	try()
+	mu.Lock()
+	n := accepted
+	mu.Unlock()
+	if n != 1 {
+		t.Fatalf("gateway saw %d connections, want 1", n)
+	}
+	fwd.ResetBackoff()
+	try()
+	mu.Lock()
+	n = accepted
+	mu.Unlock()
+	if n != 2 {
+		t.Fatalf("after reset gateway saw %d connections, want 2", n)
+	}
+}

@@ -529,6 +529,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),
     "arguments": MessageLookupByLibrary.simpleMessage("인수"),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "전용 회선을 지금 사용할 수 없습니다. 눌러서 다른 노드로 전환하세요.",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("인증"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "인증이 켜져 있는 동안에는 시스템 프록시가 적용되지 않습니다.",

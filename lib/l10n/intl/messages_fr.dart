@@ -624,6 +624,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Appliqué"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Appliquer maintenant"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "La ligne garantie est indisponible pour le moment. Touchez pour changer de nœud.",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Authentification"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Le proxy système n’est pas appliqué tant que l’authentification est activée.",
