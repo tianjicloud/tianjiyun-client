@@ -1,0 +1,286 @@
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' as crypto_hash;
+import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/windows_key_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _sid = 'S-1-5-21-1111-2222-3333-1001';
+const _alias = 'TianjiCloud-device-$_sid';
+
+class _MemorySoftwareKeyStore implements SoftwareKeyStore {
+  Map<String, String>? data;
+  final List<String> calls = [];
+
+  @override
+  Future<Map<String, String>?> read() async {
+    calls.add('read');
+    return data;
+  }
+
+  @override
+  Future<void> write(Map<String, String> keyJson) async {
+    calls.add('write');
+    data = Map<String, String>.from(keyJson);
+  }
+
+  @override
+  Future<void> clear() async {
+    calls.add('clear');
+    data = null;
+  }
+}
+
+class _FakeKsStore implements WindowsKsStore {
+  final Map<String, Uint8List> keys = {};
+  final List<String> calls = [];
+  Uint8List? lastDigest;
+  Uint8List signResult = Uint8List.fromList([
+    0x80,
+    ...List<int>.filled(31, 0),
+    0x01,
+    ...List<int>.filled(31, 0),
+  ]);
+
+  @override
+  Future<bool> contains(String alias) async {
+    calls.add('contains');
+    return keys.containsKey(alias);
+  }
+
+  @override
+  Future<Uint8List> publicKeySpki(String alias) async {
+    calls.add('publicKeySpki');
+    final key = keys[alias];
+    if (key == null) throw StateError('missing key $alias');
+    return key;
+  }
+
+  @override
+  Future<Uint8List> signDigest(String alias, Uint8List digest) async {
+    calls.add('signDigest');
+    lastDigest = digest;
+    return Uint8List.fromList(signResult);
+  }
+}
+
+class _FakeProvisioner implements WindowsDeviceKeyProvisioner {
+  _FakeProvisioner({required this.store, required this.spki, this.error});
+
+  final _FakeKsStore store;
+  final Uint8List spki;
+  final Object? error;
+  final List<({String sid, bool replace})> calls = [];
+
+  @override
+  Future<void> provision(String sid, {bool replace = false}) async {
+    calls.add((sid: sid, replace: replace));
+    final failure = error;
+    if (failure != null) throw failure;
+    store.keys['TianjiCloud-device-$sid'] = spki;
+  }
+}
+
+WindowsDeviceKeyProvider _provider({
+  required _MemorySoftwareKeyStore file,
+  required _FakeKsStore store,
+  required _FakeProvisioner provisioner,
+}) => WindowsDeviceKeyProvider(
+  fileStore: file,
+  ksStore: store,
+  provisioner: provisioner,
+  sidResolver: () => _sid,
+);
+
+void main() {
+  final spki = encodeP256SpkiDer(
+    List<int>.filled(32, 1),
+    List<int>.filled(32, 2),
+  );
+
+  test(
+    'a bound legacy file key keeps signing until a new binding replaces it',
+    () async {
+      final file = _MemorySoftwareKeyStore();
+      final fileProvider = SoftwareDeviceKeyProvider(store: file);
+      final material = await fileProvider.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      final store = _FakeKsStore();
+      final provisioner = _FakeProvisioner(store: store, spki: spki);
+      final provider = _provider(
+        file: file,
+        store: store,
+        provisioner: provisioner,
+      );
+
+      expect(await provider.platformKeyAlias(), isNull);
+      expect(await provider.publicKeySpki(), material.spkiDer);
+      final message = Uint8List.fromList([1, 2, 3]);
+      expect(
+        await provider.signMessageSha256(message),
+        await fileProvider.signMessageSha256(message),
+      );
+      expect(await provider.exportPrivateScalar(), isNotNull);
+      expect(provider.modeLabel, 'legacy-file');
+      expect(provisioner.calls, isEmpty);
+
+      // A new binding never reuses the file key, even one an older build
+      // left behind without completing its binding.
+      final fresh = await provider.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      expect(await file.read(), isNull);
+      expect(fresh.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+      expect(provisioner.calls, hasLength(1));
+      expect(await provider.platformKeyAlias(), _alias);
+    },
+  );
+
+  test('deleteKey never removes a KSP key', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore()..keys[_alias] = spki;
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    await provider.deleteKey();
+    expect(file.data, isNull);
+    expect(store.keys, contains(_alias));
+  });
+
+  test('an existing KSP key is used without provisioning', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore()..keys[_alias] = spki;
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    final material = await provider.ensureKey(
+      attestationChallenge: Uint8List(32),
+    );
+    expect(material.spkiDer, spki);
+    expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+    expect(provisioner.calls, isEmpty);
+    expect(await provider.platformKeyAlias(), _alias);
+    expect(provider.modeLabel, 'ksp');
+
+    final message = Uint8List.fromList([9, 8, 7]);
+    final signature = await provider.signMessageSha256(message);
+    expect(store.lastDigest, crypto_hash.sha256.convert(message).bytes);
+    expect(signature, encodeEcdsaDerSignature(store.signResult));
+  });
+
+  test('a missing KSP key is provisioned on ensureKey only', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore();
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    await expectLater(
+      provider.signMessageSha256(Uint8List(4)),
+      throwsA(isA<DeviceBindingException>()),
+    );
+    await expectLater(
+      provider.publicKeySpki(),
+      throwsA(isA<DeviceBindingException>()),
+    );
+    expect(provisioner.calls, isEmpty);
+    expect(provider.modeLabel, 'ksp-missing');
+
+    final material = await provider.ensureKey(
+      attestationChallenge: Uint8List(32),
+    );
+    expect(provisioner.calls.single.sid, _sid);
+    expect(provisioner.calls.single.replace, isFalse);
+    expect(material.spkiDer, spki);
+    expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+    expect(await provider.platformKeyAlias(), _alias);
+    expect(provider.modeLabel, 'ksp');
+  });
+
+  test('a declined elevation surfaces adminRequired', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore();
+    final provisioner = _FakeProvisioner(
+      store: store,
+      spki: spki,
+      error: const DeviceBindingException(
+        kind: DeviceBindingErrorKind.adminRequired,
+        message: 'declined',
+      ),
+    );
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    await expectLater(
+      provider.ensureKey(attestationChallenge: Uint8List(32)),
+      throwsA(
+        isA<DeviceBindingException>().having(
+          (error) => error.kind,
+          'kind',
+          DeviceBindingErrorKind.adminRequired,
+        ),
+      ),
+    );
+    expect(store.keys, isEmpty);
+  });
+
+  test('ECCPUBLICBLOB converts to P-256 SubjectPublicKeyInfo', () {
+    final x = List<int>.generate(32, (index) => index);
+    final y = List<int>.generate(32, (index) => 255 - index);
+    final blob = Uint8List.fromList([
+      0x45,
+      0x43,
+      0x53,
+      0x31,
+      0x20,
+      0x00,
+      0x00,
+      0x00,
+      ...x,
+      ...y,
+    ]);
+
+    expect(ecPublicBlobToSpki(blob), encodeP256SpkiDer(x, y));
+    expect(
+      () => ecPublicBlobToSpki(
+        Uint8List.fromList([0x45, 0x43, 0x53, 0x32, ...blob.sublist(4)]),
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => ecPublicBlobToSpki(blob.sublist(0, 40)),
+      throwsFormatException,
+    );
+  });
+
+  test('raw r||s pads a high-bit integer to positive DER', () {
+    final raw = Uint8List(64);
+    raw[0] = 0x80;
+    raw[31] = 0x01;
+    raw[63] = 0x7f;
+
+    final der = encodeEcdsaDerSignature(raw);
+    // SEQUENCE, INTEGER R with a 0x00 sign byte, INTEGER S as a single byte.
+    expect(der[0], 0x30);
+    expect(der[2], 0x02);
+    expect(der[3], 0x21);
+    expect(der[4], 0x00);
+    expect(der[5], 0x80);
+    expect(der.sublist(der.length - 3), [0x02, 0x01, 0x7f]);
+  });
+}

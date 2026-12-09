@@ -10,6 +10,7 @@ import 'package:fl_clash/core/device/gateway_certificate.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/device/secret_service_key_store.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
+import 'package:fl_clash/core/device/windows_key_store.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/core.dart';
@@ -35,6 +36,9 @@ final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
   }
   if (Platform.isMacOS) {
     return MacDeviceKeyProvider();
+  }
+  if (Platform.isWindows) {
+    return WindowsDeviceKeyProvider();
   }
   return SoftwareDeviceKeyProvider(store: FileSoftwareKeyStore());
 });
@@ -80,6 +84,7 @@ String deviceBindingErrorMessage(
     ),
     DeviceBindingErrorKind.rateLimited => l10n.bindRateLimitedError,
     DeviceBindingErrorKind.network => l10n.bindNetworkError,
+    DeviceBindingErrorKind.adminRequired => l10n.assuredDeviceAdminRequired,
     _ => error.message,
   };
 }

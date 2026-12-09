@@ -78,6 +78,7 @@ func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 		deviceAuthReg.clear()
 		return nil
 	}
+	var bindCertificate func(string, []byte) error
 	var sign deviceauth.Signer
 	switch {
 	case params.PrivateKey != "":
@@ -95,6 +96,9 @@ func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 		if signer == nil {
 			return &MethodError{Code: "signer_unavailable", Message: "no platform signer registered"}
 		}
+		if binder, ok := (*signer).(interface{ BindCertificate(string, []byte) error }); ok {
+			bindCertificate = binder.BindCertificate
+		}
 		alias := params.KeyAlias
 		sign = func(digest []byte) ([]byte, error) {
 			current := platformSigner.Load()
@@ -108,10 +112,17 @@ func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 	}
 
 	cfg := deviceauth.Config{CertChainPEM: []byte(params.CertChainPem), Sign: sign}
-	if _, err := cfg.TLSConfig(); err != nil {
+	tlsConfig, err := cfg.TLSConfig()
+	if err != nil {
 		return &MethodError{Code: "invalid_arguments", Message: "device certificate: " + err.Error()}
 	}
 	deviceAuthReg.Lock()
+	if bindCertificate != nil {
+		if err := bindCertificate(params.KeyAlias, tlsConfig.Certificates[0].Leaf.RawSubjectPublicKeyInfo); err != nil {
+			deviceAuthReg.Unlock()
+			return &MethodError{Code: "device_key_invalid", Message: err.Error()}
+		}
+	}
 	changed := string(deviceAuthReg.certChainPEM) != params.CertChainPem
 	deviceAuthReg.certChainPEM = []byte(params.CertChainPem)
 	deviceAuthReg.sign = sign
@@ -186,6 +197,11 @@ func (s *deviceAuthState) config() (deviceauth.Config, bool) {
 func (s *deviceAuthState) clear() {
 	s.Lock()
 	defer s.Unlock()
+	if signer := platformSigner.Load(); signer != nil {
+		if closer, ok := (*signer).(interface{ Close() }); ok {
+			closer.Close()
+		}
+	}
 	s.certChainPEM = nil
 	s.sign = nil
 	s.closeLocked(nil)

@@ -1006,7 +1006,11 @@ class SetupAction extends _$SetupAction {
       final bound = deviceId != null && deviceId.isNotEmpty;
       parts.add('bound=$bound');
       if (bound) parts.add('device=$deviceId');
-      parts.add('keyProvider=${ref.read(deviceKeyProvider).runtimeType}');
+      final provider = ref.read(deviceKeyProvider);
+      parts.add('keyProvider=${provider.runtimeType}');
+      if (provider is WindowsDeviceKeyProvider) {
+        parts.add('keyMode=${provider.modeLabel}');
+      }
       final cert = await ref.read(gatewayCertificateServiceProvider).current();
       if (cert == null) {
         parts.add('cert=none');
@@ -1166,11 +1170,15 @@ class SetupAction extends _$SetupAction {
       if (!force && !reset && chain == _pushedDeviceAuthChain) return;
       final keyProvider = ref.read(deviceKeyProvider);
       // A hardware keystore cannot export its scalar: the core signs through
-      // the platform signer registered for this alias.
-      if (keyProvider is AndroidKeystoreDeviceKeyProvider) {
+      // the platform signer registered for this alias. Windows returns no
+      // alias while it still signs with a legacy file key.
+      final alias = keyProvider is AliasSignedDeviceKey
+          ? await (keyProvider as AliasSignedDeviceKey).platformKeyAlias()
+          : null;
+      if (alias != null && alias.isNotEmpty) {
         await _core.setDeviceAuth(
           certChainPem: chain,
-          keyAlias: keyProvider.alias,
+          keyAlias: alias,
           resetBackoff: reset,
         );
         _pushedDeviceAuthChain = chain;

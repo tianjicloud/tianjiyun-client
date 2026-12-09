@@ -2189,6 +2189,7 @@
   "bindNetworkError": "网络连接失败，请检查网络后重试",
   "bindExistingNeedsUnbindError": "本机已绑定，需先解除当前绑定，请检查网络后重试",
   "assuredLineUnavailable": "专线暂时不可用，请先切换到其他节点使用（点此切换）",
+  "assuredDeviceAdminRequired": "使用专线需要一次管理员授权：请重新绑定此设备，并在系统弹窗中允许。",
   "assuredDeviceRebind": "本机暂时无法使用专线：请先「解除绑定」，再「绑定此设备」",
   "assuredNoticeTitle": "专线暂时不可用",
   "assuredNoticeBody": "请先切换到其他节点使用，点此打开节点列表",
