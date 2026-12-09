@@ -53,7 +53,10 @@ void main() {
     });
     final result = await service.$1.obtain(deviceId: 'device-xyz');
     expect(result.outcome, GatewayCertificateOutcome.issued);
-    expect(await service.$2.read(), isNotNull);
+    final stored = await service.$2.read();
+    expect(stored, isNotNull);
+    // A rebind gets a new device ID; the stored cert must say whose it is.
+    expect(stored!.deviceId, 'device-xyz');
   });
 
   test('a hardware key is read, not regenerated, for the CSR', () async {
