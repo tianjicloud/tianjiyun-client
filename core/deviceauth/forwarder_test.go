@@ -387,87 +387,6 @@ func (g gatewayPKI) forwarderConfig() Config {
 	}
 }
 
-// The gateway shedding the first two sessions right after the handshake must
-// not trip the whole-device backoff; the forwarder retries the same local
-// connection with replay until the third session serves it.
-func TestForwarderRetriesRateLimitedHandshake(t *testing.T) {
-	pki := newGatewayPKI(t)
-	gate, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer gate.Close()
-
-	var mu sync.Mutex
-	accepted := 0
-	go func() {
-		for {
-			raw, aerr := gate.Accept()
-			if aerr != nil {
-				return
-			}
-			mu.Lock()
-			accepted++
-			which := accepted
-			mu.Unlock()
-			go func() {
-				srv := tls.Server(raw, pki.serverTLS())
-				if srv.Handshake() != nil {
-					_ = srv.Close()
-					return
-				}
-				if which <= 2 {
-					_ = srv.Close()
-					return
-				}
-				_, _ = io.Copy(srv, srv)
-			}()
-		}
-	}()
-
-	fwd, err := NewForwarder(gate.Addr().String(), pki.forwarderConfig())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer fwd.Close()
-
-	events := make(chan BackoffEvent, 4)
-	fwd.OnBackoff = func(e BackoffEvent) { events <- e }
-
-	conn, err := net.DialTimeout("tcp", fwd.Addr(), 5*time.Second)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
-	msg := []byte("vless-request-body")
-	if _, err := conn.Write(msg); err != nil {
-		t.Fatal(err)
-	}
-	got := make([]byte, len(msg))
-	if _, err := io.ReadFull(conn, got); err != nil {
-		t.Fatalf("read echo: %v", err)
-	}
-	if !bytes.Equal(got, msg) {
-		t.Fatalf("echo = %q, want %q", got, msg)
-	}
-
-	select {
-	case e := <-events:
-		t.Fatalf("rate-limit closes must not back off, got event %v", e)
-	default:
-	}
-	if fwd.backoff.Allow() == false {
-		t.Fatal("a rate-limit shed must not cool the whole device down")
-	}
-	mu.Lock()
-	total := accepted
-	mu.Unlock()
-	if total != 3 {
-		t.Fatalf("gateway saw %d connections, want 3", total)
-	}
-}
-
 // 600 local connections against a slow gateway: at most maxConcurrentAssured
 // reach the gateway at once and the rest wait their turn instead of failing.
 func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
@@ -586,9 +505,6 @@ func TestForwarderFailsAfterPersistentNetworkErrors(t *testing.T) {
 	}
 	defer fwd.Close()
 
-	events := make(chan BackoffEvent, 4)
-	fwd.OnBackoff = func(e BackoffEvent) { events <- e }
-
 	for i := 0; i < assuredNetworkFailureLimit; i++ {
 		conn, derr := net.DialTimeout("tcp", fwd.Addr(), 5*time.Second)
 		if derr != nil {
@@ -600,15 +516,13 @@ func TestForwarderFailsAfterPersistentNetworkErrors(t *testing.T) {
 		_ = conn.Close()
 	}
 
-	select {
-	case e := <-events:
-		if e != BackoffStarted {
-			t.Fatalf("event = %v, want started", e)
+	// OnBackoff is not set here: assigning it after the listener started
+	// would race with handle under -race.
+	deadline := time.Now().Add(5 * time.Second)
+	for fwd.backoff.Allow() {
+		if time.Now().After(deadline) {
+			t.Fatal("a persistent network failure streak must cool down")
 		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("persistent network failures did not back off")
-	}
-	if fwd.backoff.Allow() {
-		t.Fatal("a persistent network failure streak must cool down")
+		time.Sleep(10 * time.Millisecond)
 	}
 }

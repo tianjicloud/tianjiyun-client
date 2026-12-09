@@ -22,12 +22,10 @@ var (
 	maxConcurrentAssured = 448
 	maxQueuedAssured     = 512
 	queueWait            = 30 * time.Second
-	assuredReplayLimit   = 64 << 10
 
 	assuredNetworkRetryDelays  = []time.Duration{300 * time.Millisecond, 600 * time.Millisecond, 1200 * time.Millisecond}
 	assuredNetworkFailureAfter = 10 * time.Second
 	assuredNetworkFailureLimit = 8
-	assuredWriteTimeout        = 15 * time.Second
 )
 
 // DialContext opens the raw connection to the gateway. The core points it at
@@ -274,254 +272,62 @@ func (f *Forwarder) handle(local net.Conn) {
 	if !f.awaitAllowed() {
 		return
 	}
+	cfg, ok := f.source()
+	if !ok {
+		return
+	}
 	if !f.acquireSlot() {
 		return
 	}
 	defer f.releaseSlot()
 
-	cfg, ok := f.source()
-	if !ok {
-		return
-	}
-
-	pipe := newLocalPipe(local, assuredReplayLimit)
-	defer pipe.close()
-
-	networkRetries := 0
-	rateRetries := 0
-	for {
-		upstream, err := f.connect(cfg)
-		if err != nil {
-			if isDeviceRejection(err) {
-				f.fail()
-				return
-			}
-			if f.netFail.failed() {
-				f.fail()
-				return
-			}
-			if networkRetries >= len(assuredNetworkRetryDelays) {
-				return
-			}
-			time.Sleep(assuredNetworkRetryDelays[networkRetries])
-			networkRetries++
-			if !f.awaitAllowed() {
-				return
-			}
-			continue
+	// Only the gateway handshake is retried: no client byte has been sent
+	// yet, so a retry can never duplicate a request.
+	var upstream net.Conn
+	for attempt := 0; ; attempt++ {
+		conn, err := f.connect(cfg)
+		if err == nil {
+			upstream = conn
+			break
 		}
-
-		if err := pipe.attach(upstream); err != nil {
-			_ = upstream.Close()
-			if errors.Is(err, errPipeClosed) {
-				return
-			}
-			if f.netFail.failed() {
-				f.fail()
-				return
-			}
-			if networkRetries >= len(assuredNetworkRetryDelays) {
-				return
-			}
-			time.Sleep(assuredNetworkRetryDelays[networkRetries])
-			networkRetries++
-			if !f.awaitAllowed() {
-				return
-			}
-			continue
-		}
-
-		res := readFirst(upstream)
-		select {
-		case <-pipe.done:
-			pipe.detach(upstream)
-			_ = upstream.Close()
+		if isDeviceRejection(err) || f.netFail.failed() {
+			f.fail()
 			return
-		case first := <-res:
-			if first.n == 0 {
-				// The gateway accepted the tunnel then closed it at once: a
-				// rate-limit shed, not a refusal. Replay what the client
-				// already sent on a fresh connection, within the retry budget
-				// and only while the replay stays under the cap.
-				pipe.detach(upstream)
-				_ = upstream.Close()
-				if pipe.overflowed() || rateRetries >= len(assuredNetworkRetryDelays) {
-					return
-				}
-				time.Sleep(assuredNetworkRetryDelays[rateRetries])
-				rateRetries++
-				if !f.awaitAllowed() {
-					return
-				}
-				continue
-			}
-			if bytes.HasPrefix(first.buf[:first.n], refusedPrefix) {
-				f.fail()
-				return
-			}
-			f.netFail.succeeded()
-			if f.backoff.Succeed() && f.OnBackoff != nil {
-				f.OnBackoff(BackoffRecovered)
-			}
-			pipe.markReplied()
-			if _, werr := local.Write(first.buf[:first.n]); werr != nil {
-				return
-			}
-			_, _ = io.Copy(local, upstream)
+		}
+		if attempt >= len(assuredNetworkRetryDelays) {
+			return
+		}
+		time.Sleep(assuredNetworkRetryDelays[attempt])
+		if !f.awaitAllowed() {
 			return
 		}
 	}
-}
-
-type firstRead struct {
-	n   int
-	buf []byte
-}
-
-func readFirst(upstream net.Conn) <-chan firstRead {
-	ch := make(chan firstRead, 1)
+	defer upstream.Close()
+	done := make(chan struct{}, 2)
+	go func() { _, _ = io.Copy(upstream, local); done <- struct{}{} }()
 	go func() {
-		buf := make([]byte, 32<<10)
-		n, _ := upstream.Read(buf)
-		ch <- firstRead{n: n, buf: buf}
+		defer func() { done <- struct{}{} }()
+		// The first reply bytes decide: decoy (refused) or the inner protocol.
+		// No reply at all (the target closed) says nothing either way, and it
+		// is not retried: the client's bytes may already have reached the
+		// target, so a replay could repeat a request.
+		first := make([]byte, 32<<10)
+		n, _ := upstream.Read(first)
+		if n == 0 {
+			return
+		}
+		if bytes.HasPrefix(first[:n], refusedPrefix) {
+			f.fail()
+			return
+		}
+		f.netFail.succeeded()
+		if f.backoff.Succeed() && f.OnBackoff != nil {
+			f.OnBackoff(BackoffRecovered)
+		}
+		if _, werr := local.Write(first[:n]); werr != nil {
+			return
+		}
+		_, _ = io.Copy(local, upstream)
 	}()
-	return ch
-}
-
-var errPipeClosed = errors.New("deviceauth: local connection closed")
-
-// localPipe reads the local client once and forwards its bytes to whichever
-// upstream is attached. It remembers the first assuredReplayLimit bytes so a
-// rate-limited session can be retried without losing what the client already
-// sent.
-type localPipe struct {
-	local        net.Conn
-	limit        int
-	writeTimeout time.Duration
-
-	mu       sync.Mutex
-	cond     *sync.Cond
-	upstream net.Conn
-	replay   []byte
-	sent     int
-	overflow bool
-	replied  bool
-	closed   bool
-	done     chan struct{}
-}
-
-func newLocalPipe(local net.Conn, limit int) *localPipe {
-	p := &localPipe{
-		local:        local,
-		limit:        limit,
-		writeTimeout: assuredWriteTimeout,
-		done:         make(chan struct{}),
-	}
-	p.cond = sync.NewCond(&p.mu)
-	go p.run()
-	return p
-}
-
-func (p *localPipe) run() {
-	defer close(p.done)
-	buf := make([]byte, 32<<10)
-	for {
-		n, err := p.local.Read(buf)
-		if n > 0 && !p.forward(buf[:n]) {
-			return
-		}
-		if err != nil {
-			return
-		}
-	}
-}
-
-func (p *localPipe) forward(b []byte) bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	for p.upstream == nil && !p.closed {
-		p.cond.Wait()
-	}
-	if p.closed {
-		return false
-	}
-	upstream := p.upstream
-	if !p.replied {
-		room := p.limit - len(p.replay)
-		if room > len(b) {
-			room = len(b)
-		}
-		if room > 0 {
-			p.replay = append(p.replay, b[:room]...)
-		}
-		p.sent += len(b)
-		if p.sent > p.limit {
-			p.overflow = true
-		}
-	}
-	_ = upstream.SetWriteDeadline(time.Now().Add(p.writeTimeout))
-	_, err := upstream.Write(b)
-	_ = upstream.SetWriteDeadline(time.Time{})
-	if err != nil && p.upstream == upstream {
-		p.upstream = nil
-	}
-	return true
-}
-
-// attach replays anything the client already sent and makes upstream the live
-// writer. The replay buffer is kept until a real reply arrives so a second
-// retry can replay the same bytes again. It returns errPipeClosed when the
-// local side went away first.
-func (p *localPipe) attach(upstream net.Conn) error {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.closed {
-		return errPipeClosed
-	}
-	if len(p.replay) > 0 {
-		_ = upstream.SetWriteDeadline(time.Now().Add(p.writeTimeout))
-		_, err := upstream.Write(p.replay)
-		_ = upstream.SetWriteDeadline(time.Time{})
-		if err != nil {
-			return err
-		}
-	}
-	p.upstream = upstream
-	p.cond.Broadcast()
-	return nil
-}
-
-func (p *localPipe) detach(upstream net.Conn) {
-	p.mu.Lock()
-	if p.upstream == upstream {
-		p.upstream = nil
-		p.cond.Broadcast()
-	}
-	p.mu.Unlock()
-}
-
-func (p *localPipe) markReplied() {
-	p.mu.Lock()
-	p.replied = true
-	p.replay = nil
-	p.sent = 0
-	p.mu.Unlock()
-}
-
-func (p *localPipe) overflowed() bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	return p.overflow
-}
-
-func (p *localPipe) close() {
-	p.mu.Lock()
-	p.closed = true
-	upstream := p.upstream
-	p.upstream = nil
-	p.cond.Broadcast()
-	p.mu.Unlock()
-	if upstream != nil {
-		_ = upstream.Close()
-	}
+	<-done
 }
