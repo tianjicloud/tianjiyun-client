@@ -12,7 +12,7 @@ import (
 
 func TestLineStatsSummaryIsThrottled(t *testing.T) {
 	var lines []string
-	f := &Forwarder{slots: make(chan struct{}, 4)}
+	f := &Forwarder{}
 	f.logSink = func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
 	f.note(func(s *lineStats) { s.queued++; s.maxWait = 1500 * time.Millisecond })
 	f.note(func(s *lineStats) { s.retries++; s.lastErr = "connection reset" })
@@ -26,7 +26,7 @@ func TestLineStatsSummaryIsThrottled(t *testing.T) {
 
 func TestFailLogsReasonOnce(t *testing.T) {
 	var lines []string
-	f := &Forwarder{slots: make(chan struct{}, 1)}
+	f := &Forwarder{}
 	f.logSink = func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
 	f.fail("gateway refused the device (decoy reply)")
 	f.fail("gateway refused the device (decoy reply)")
@@ -39,16 +39,16 @@ func TestNetworkFailureBurstIsNotAnOutage(t *testing.T) {
 	now := time.Unix(1000, 0)
 	n := &networkFailures{now: func() time.Time { return now }}
 	for i := 0; i < assuredNetworkFailureLimit*2; i++ {
-		if n.failed() {
+		if outage, _ := n.failed(); outage {
 			t.Fatalf("burst failure %d counted as an outage", i)
 		}
 	}
 	now = now.Add(assuredNetworkFailureAfter)
-	if !n.failed() {
+	if outage, _ := n.failed(); !outage {
 		t.Fatal("failures lasting the whole window must count as an outage")
 	}
 	n.succeeded()
-	if n.failed() {
+	if outage, _ := n.failed(); outage {
 		t.Fatal("a success must start a new streak")
 	}
 }

@@ -390,6 +390,8 @@ func (g gatewayPKI) forwarderConfig() Config {
 // 600 local connections against a slow gateway: at most maxConcurrentAssured
 // reach the gateway at once and the rest wait their turn instead of failing.
 func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
+	resetAssuredLimits()
+	t.Cleanup(resetAssuredLimits)
 	pki := newGatewayPKI(t)
 	gate, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -476,6 +478,38 @@ func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
 	}
 	if got < 2 {
 		t.Fatalf("peak in-flight = %d, expected concurrent sessions", got)
+	}
+}
+
+// A success that lands after an outage verdict was read must invalidate it, so
+// a connection that just recovered the line is not backed off by a stale one.
+func TestNetworkFailuresSuccessInvalidatesOutage(t *testing.T) {
+	oldLimit := assuredNetworkFailureLimit
+	oldAfter := assuredNetworkFailureAfter
+	assuredNetworkFailureLimit = 2
+	assuredNetworkFailureAfter = 0
+	t.Cleanup(func() {
+		assuredNetworkFailureLimit = oldLimit
+		assuredNetworkFailureAfter = oldAfter
+	})
+
+	var n networkFailures
+	if outage, _ := n.failed(); outage {
+		t.Fatal("one failure is not an outage")
+	}
+	outage, gen := n.failed()
+	if !outage {
+		t.Fatal("the streak should be an outage")
+	}
+	if !n.stillFailing(gen) {
+		t.Fatal("with no success the verdict must stand")
+	}
+	n.succeeded()
+	if n.stillFailing(gen) {
+		t.Fatal("a success must invalidate an in-flight outage verdict")
+	}
+	if outage, _ := n.failed(); outage {
+		t.Fatal("after a success the streak restarts")
 	}
 }
 

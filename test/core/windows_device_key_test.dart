@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto_hash;
@@ -7,6 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _sid = 'S-1-5-21-1111-2222-3333-1001';
 const _alias = 'TianjiCloud-device-$_sid';
+
+class _MemoryReplaceFlag implements DeviceKeyReplaceFlag {
+  bool marked = false;
+
+  @override
+  Future<bool> isSet() async => marked;
+
+  @override
+  Future<void> set() async => marked = true;
+
+  @override
+  Future<void> clear() async => marked = false;
+}
 
 class _MemorySoftwareKeyStore implements SoftwareKeyStore {
   Map<String, String>? data;
@@ -85,11 +99,13 @@ WindowsDeviceKeyProvider _provider({
   required _MemorySoftwareKeyStore file,
   required _FakeKsStore store,
   required _FakeProvisioner provisioner,
+  DeviceKeyReplaceFlag? replaceFlag,
 }) => WindowsDeviceKeyProvider(
   fileStore: file,
   ksStore: store,
   provisioner: provisioner,
   sidResolver: () => _sid,
+  replaceFlag: replaceFlag ?? _MemoryReplaceFlag(),
 );
 
 void main() {
@@ -152,6 +168,151 @@ void main() {
     expect(store.keys, contains(_alias));
   });
 
+  test(
+    'a deleted binding persists replace across provider instances',
+    () async {
+      final file = _MemorySoftwareKeyStore();
+      final store = _FakeKsStore()..keys[_alias] = spki;
+      final flag = _MemoryReplaceFlag();
+      final provisioner = _FakeProvisioner(store: store, spki: spki);
+      final first = _provider(
+        file: file,
+        store: store,
+        provisioner: provisioner,
+        replaceFlag: flag,
+      );
+
+      await first.deleteKey();
+      expect(flag.marked, isTrue);
+
+      // A new process instance reads the marker and replaces the key instead of
+      // reusing the one the server may still know as the old device.
+      final second = _provider(
+        file: file,
+        store: store,
+        provisioner: provisioner,
+        replaceFlag: flag,
+      );
+      await second.ensureKey(attestationChallenge: Uint8List(32));
+      expect(provisioner.calls, hasLength(1));
+      expect(provisioner.calls.single.replace, isTrue);
+      expect(flag.marked, isFalse);
+    },
+  );
+
+  test('a KSP key is not replaced when no marker is set', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore()..keys[_alias] = spki;
+    final flag = _MemoryReplaceFlag();
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+      replaceFlag: flag,
+    );
+
+    await provider.ensureKey(attestationChallenge: Uint8List(32));
+    expect(provisioner.calls, isEmpty);
+    expect(flag.marked, isFalse);
+  });
+
+  group('portable build', () {
+    const installRoots = {
+      'ProgramFiles': r'C:\Program Files',
+      'ProgramFiles(x86)': r'C:\Program Files (x86)',
+      'ProgramW6432': r'C:\Program Files',
+    };
+
+    test('detects protected install paths case-insensitively', () {
+      expect(
+        isProtectedInstallPath(
+          r'c:\program files\TianJi\tianji-core.exe',
+          installRoots.values,
+        ),
+        isTrue,
+      );
+      expect(
+        isProtectedInstallPath(
+          r'C:\Program Files (x86)\TianJi\tianji-core.exe',
+          installRoots.values,
+        ),
+        isTrue,
+      );
+      expect(
+        isProtectedInstallPath(
+          r'C:\Users\me\Downloads\TianJi\tianji-core.exe',
+          installRoots.values,
+        ),
+        isFalse,
+      );
+      // A sibling directory that merely shares the prefix is not protected.
+      expect(
+        isProtectedInstallPath(
+          r'C:\Program FilesEvil\tianji-core.exe',
+          installRoots.values,
+        ),
+        isFalse,
+      );
+    });
+
+    test('does not elevate a core outside the install roots', () async {
+      var ran = false;
+      final provisioner = CoreDeviceKeyProvisioner(
+        executable: r'C:\Users\me\Downloads\TianJi\tianji-core.exe',
+        environment: installRoots,
+        runAs: (_, _) {
+          ran = true;
+          return true;
+        },
+      );
+
+      await expectLater(
+        provisioner.provision(_sid),
+        throwsA(
+          isA<DeviceBindingException>()
+              .having(
+                (error) => error.kind,
+                'kind',
+                DeviceBindingErrorKind.adminRequired,
+              )
+              .having(
+                (error) => error.message,
+                'message',
+                'portable build cannot provision the device key',
+              ),
+        ),
+      );
+      expect(ran, isFalse);
+    });
+
+    test('elevates a core under Program Files', () async {
+      var ran = false;
+      final provisioner = CoreDeviceKeyProvisioner(
+        executable: r'C:\Program Files\TianJi\tianji-core.exe',
+        environment: installRoots,
+        runAs: (_, _) {
+          ran = true;
+          return false;
+        },
+        statusPath: () async =>
+            '${Directory.systemTemp.path}/tj-missing-${DateTime.now().microsecondsSinceEpoch}',
+      );
+
+      await expectLater(
+        provisioner.provision(_sid),
+        throwsA(
+          isA<DeviceBindingException>().having(
+            (error) => error.message,
+            'message',
+            contains('declined'),
+          ),
+        ),
+      );
+      expect(ran, isTrue);
+    });
+  });
+
   test('an existing KSP key is used without provisioning', () async {
     final file = _MemorySoftwareKeyStore();
     final store = _FakeKsStore()..keys[_alias] = spki;
@@ -209,7 +370,7 @@ void main() {
     expect(provider.modeLabel, 'ksp');
   });
 
-  test('a declined elevation surfaces adminRequired', () async {
+  test('a declined elevation falls back to a software file key', () async {
     final file = _MemorySoftwareKeyStore();
     final store = _FakeKsStore();
     final provisioner = _FakeProvisioner(
@@ -226,18 +387,113 @@ void main() {
       provisioner: provisioner,
     );
 
-    await expectLater(
-      provider.ensureKey(attestationChallenge: Uint8List(32)),
-      throwsA(
-        isA<DeviceBindingException>().having(
-          (error) => error.kind,
-          'kind',
-          DeviceBindingErrorKind.adminRequired,
-        ),
-      ),
+    final material = await provider.ensureKey(
+      attestationChallenge: Uint8List(32),
     );
+    expect(material.protectionLevel, DeviceKeyProtectionLevel.software);
+    expect(provider.modeLabel, 'file-fallback');
+    expect(file.data, isNotNull);
+    expect(store.keys, isEmpty);
+
+    // The fallback key signs, so the binding itself still completes.
+    final fileProvider = SoftwareDeviceKeyProvider(store: file);
+    final message = Uint8List.fromList([4, 5, 6]);
+    expect(
+      await provider.signMessageSha256(message),
+      await fileProvider.signMessageSha256(message),
+    );
+    expect(await provider.platformKeyAlias(), isNull);
+    expect(provider.modeLabel, 'file-fallback');
+  });
+
+  test('any provisioning error falls back to a software file key', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore();
+    final provisioner = _FakeProvisioner(
+      store: store,
+      spki: spki,
+      error: StateError('ncrypt is unavailable'),
+    );
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    final material = await provider.ensureKey(
+      attestationChallenge: Uint8List(32),
+    );
+    expect(material.protectionLevel, DeviceKeyProtectionLevel.software);
+    expect(provider.modeLabel, 'file-fallback');
+    expect(file.data, isNotNull);
     expect(store.keys, isEmpty);
   });
+
+  test('a successful provision keeps the KSP key', () async {
+    final file = _MemorySoftwareKeyStore();
+    final store = _FakeKsStore();
+    final provisioner = _FakeProvisioner(store: store, spki: spki);
+    final provider = _provider(
+      file: file,
+      store: store,
+      provisioner: provisioner,
+    );
+
+    final material = await provider.ensureKey(
+      attestationChallenge: Uint8List(32),
+    );
+    expect(material.spkiDer, spki);
+    expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+    expect(provider.modeLabel, 'ksp');
+    expect(file.data, isNull);
+  });
+
+  test(
+    'rebinding after a fallback clears the file key and retries KSP',
+    () async {
+      final file = _MemorySoftwareKeyStore();
+      final store = _FakeKsStore();
+      final flag = _MemoryReplaceFlag();
+      final failing = _FakeProvisioner(
+        store: store,
+        spki: spki,
+        error: const DeviceBindingException(
+          kind: DeviceBindingErrorKind.adminRequired,
+          message: 'declined',
+        ),
+      );
+      final provider = _provider(
+        file: file,
+        store: store,
+        provisioner: failing,
+        replaceFlag: flag,
+      );
+
+      await provider.ensureKey(attestationChallenge: Uint8List(32));
+      expect(file.data, isNotNull);
+      expect(flag.marked, isFalse);
+
+      // Unbind, then rebind with a provisioner that now succeeds: the fallback
+      // file is removed and the KSP key is provisioned again.
+      await provider.deleteKey();
+      expect(file.data, isNull);
+      expect(flag.marked, isTrue);
+
+      final succeeding = _FakeProvisioner(store: store, spki: spki);
+      final rebound = _provider(
+        file: file,
+        store: store,
+        provisioner: succeeding,
+        replaceFlag: flag,
+      );
+      final material = await rebound.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+      expect(rebound.modeLabel, 'ksp');
+      expect(succeeding.calls.single.replace, isTrue);
+    },
+  );
 
   test('ECCPUBLICBLOB converts to P-256 SubjectPublicKeyInfo', () {
     final x = List<int>.generate(32, (index) => index);
