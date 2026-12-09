@@ -125,7 +125,7 @@ class GatewayCertificateService {
     final keyProvider = _keyProvider;
     final Uint8List spkiDer;
     if (keyProvider is BoundKeyReader) {
-      spkiDer = await keyProvider.publicKeySpki();
+      spkiDer = await (keyProvider as BoundKeyReader).publicKeySpki();
     } else {
       final material = await keyProvider.ensureKey(
         attestationChallenge: Uint8List(32),
