@@ -32,6 +32,8 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
   void initState() {
     super.initState();
     _subscription = Tray.instance.events.listen(_handleTrayEvent);
+    desktopNotifier = (title, body, route) =>
+        Tray.instance.notify(title: title, body: body, route: route);
     ref.listenManual(trayStateProvider, (prev, next) {
       if (prev != next) {
         _requestUpdate();

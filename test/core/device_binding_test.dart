@@ -242,6 +242,8 @@ void main() {
     () async {
       final store = _MemorySoftwareKeyStore();
       final keyProvider = SoftwareDeviceKeyProvider(store: store);
+      // Signing needs a bound key; only binding creates one.
+      await keyProvider.ensureKey(attestationChallenge: Uint8List(32));
       Map<String, String>? capturedHeaders;
       var status = HttpStatus.ok;
       var body = json.encode({'revoked': true});
