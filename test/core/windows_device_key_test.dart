@@ -448,49 +448,52 @@ void main() {
     expect(file.data, isNull);
   });
 
-  test('rebinding after a fallback clears the file key and retries KSP', () async {
-    final file = _MemorySoftwareKeyStore();
-    final store = _FakeKsStore();
-    final flag = _MemoryReplaceFlag();
-    final failing = _FakeProvisioner(
-      store: store,
-      spki: spki,
-      error: const DeviceBindingException(
-        kind: DeviceBindingErrorKind.adminRequired,
-        message: 'declined',
-      ),
-    );
-    final provider = _provider(
-      file: file,
-      store: store,
-      provisioner: failing,
-      replaceFlag: flag,
-    );
+  test(
+    'rebinding after a fallback clears the file key and retries KSP',
+    () async {
+      final file = _MemorySoftwareKeyStore();
+      final store = _FakeKsStore();
+      final flag = _MemoryReplaceFlag();
+      final failing = _FakeProvisioner(
+        store: store,
+        spki: spki,
+        error: const DeviceBindingException(
+          kind: DeviceBindingErrorKind.adminRequired,
+          message: 'declined',
+        ),
+      );
+      final provider = _provider(
+        file: file,
+        store: store,
+        provisioner: failing,
+        replaceFlag: flag,
+      );
 
-    await provider.ensureKey(attestationChallenge: Uint8List(32));
-    expect(file.data, isNotNull);
-    expect(flag.marked, isFalse);
+      await provider.ensureKey(attestationChallenge: Uint8List(32));
+      expect(file.data, isNotNull);
+      expect(flag.marked, isFalse);
 
-    // Unbind, then rebind with a provisioner that now succeeds: the fallback
-    // file is removed and the KSP key is provisioned again.
-    await provider.deleteKey();
-    expect(file.data, isNull);
-    expect(flag.marked, isTrue);
+      // Unbind, then rebind with a provisioner that now succeeds: the fallback
+      // file is removed and the KSP key is provisioned again.
+      await provider.deleteKey();
+      expect(file.data, isNull);
+      expect(flag.marked, isTrue);
 
-    final succeeding = _FakeProvisioner(store: store, spki: spki);
-    final rebound = _provider(
-      file: file,
-      store: store,
-      provisioner: succeeding,
-      replaceFlag: flag,
-    );
-    final material = await rebound.ensureKey(
-      attestationChallenge: Uint8List(32),
-    );
-    expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
-    expect(rebound.modeLabel, 'ksp');
-    expect(succeeding.calls.single.replace, isTrue);
-  });
+      final succeeding = _FakeProvisioner(store: store, spki: spki);
+      final rebound = _provider(
+        file: file,
+        store: store,
+        provisioner: succeeding,
+        replaceFlag: flag,
+      );
+      final material = await rebound.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      expect(material.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+      expect(rebound.modeLabel, 'ksp');
+      expect(succeeding.calls.single.replace, isTrue);
+    },
+  );
 
   test('ECCPUBLICBLOB converts to P-256 SubjectPublicKeyInfo', () {
     final x = List<int>.generate(32, (index) => index);
