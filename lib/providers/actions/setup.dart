@@ -123,6 +123,8 @@ class SetupAction extends _$SetupAction {
 
   Duration get lastPushDuration => _lastPushDuration;
 
+  bool _resetBackoffOnNextPush = false;
+
   bool get _isRunning => _startTime != null && _startTime!.isBeforeNow;
 
   @override
@@ -188,13 +190,8 @@ class SetupAction extends _$SetupAction {
       // Turning the connection on is the user asking to use it: a gateway
       // the core gave up on earlier is tried again at once. The core
       // process can outlive a stop/start, and with it the give-up state.
-      // Deferred: _startTime is set below, and refreshDeviceAuth checks it.
-      if (running) {
-        Future<void>.delayed(const Duration(seconds: 1), () {
-          if (!ref.mounted) return null;
-          return refreshDeviceAuth(resetBackoff: true);
-        });
-      }
+      // The next device-auth push (the start's config push) carries it.
+      if (running) _resetBackoffOnNextPush = true;
     }
     if (!running) {
       _startTime = null;
@@ -1157,6 +1154,8 @@ class SetupAction extends _$SetupAction {
     bool resetBackoff = false,
     bool force = false,
   }) async {
+    final reset = resetBackoff || _resetBackoffOnNextPush;
+    _resetBackoffOnNextPush = false;
     try {
       final certificate = await _ensureGatewayCertificate();
       if (certificate == null) return;
@@ -1164,7 +1163,7 @@ class SetupAction extends _$SetupAction {
         certificate.pem.trim(),
         for (final ca in certificate.ca) ca.trim(),
       ].join('\n');
-      if (!force && !resetBackoff && chain == _pushedDeviceAuthChain) return;
+      if (!force && !reset && chain == _pushedDeviceAuthChain) return;
       final keyProvider = ref.read(deviceKeyProvider);
       // A hardware keystore cannot export its scalar: the core signs through
       // the platform signer registered for this alias.
@@ -1172,7 +1171,7 @@ class SetupAction extends _$SetupAction {
         await _core.setDeviceAuth(
           certChainPem: chain,
           keyAlias: keyProvider.alias,
-          resetBackoff: resetBackoff,
+          resetBackoff: reset,
         );
         _pushedDeviceAuthChain = chain;
         return;
@@ -1184,7 +1183,7 @@ class SetupAction extends _$SetupAction {
       await _core.setDeviceAuth(
         certChainPem: chain,
         privateKey: base64Encode(scalar),
-        resetBackoff: resetBackoff,
+        resetBackoff: reset,
       );
       _pushedDeviceAuthChain = chain;
     } catch (error) {
