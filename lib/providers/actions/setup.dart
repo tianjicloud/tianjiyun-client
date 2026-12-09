@@ -86,6 +86,7 @@ class SetupAction extends _$SetupAction {
   ({String deviceId, DateTime until})? _certificateRefused;
   String? _pushedDeviceAuthChain;
   DateTime? _lastForegroundAssuredRetry;
+  String? _lastCertificateOutcome;
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -964,6 +965,38 @@ class SetupAction extends _$SetupAction {
     await refreshDeviceAuth(resetBackoff: true);
   }
 
+  /// One line for the log bundle, the same fields on every platform: device
+  /// binding, the gateway certificate and the assured line's state.
+  Future<String> assuredDiagnostics() async {
+    final parts = <String>[];
+    try {
+      final deviceId = await preferences.getBoundDeviceId();
+      final bound = deviceId != null && deviceId.isNotEmpty;
+      parts.add('bound=$bound');
+      if (bound) parts.add('device=$deviceId');
+      parts.add('keyProvider=${ref.read(deviceKeyProvider).runtimeType}');
+      final cert = await ref.read(gatewayCertificateServiceProvider).current();
+      if (cert == null) {
+        parts.add('cert=none');
+      } else {
+        parts.add('cert=${cert.deviceId == deviceId ? 'current' : 'stale'}');
+        parts.add('certNotAfter=${cert.notAfter.toUtc().toIso8601String()}');
+      }
+      parts.add('lastObtain=${_lastCertificateOutcome ?? 'none'}');
+      final refused = _certificateRefused;
+      if (refused != null) {
+        parts.add('refusedUntil=${refused.until.toUtc().toIso8601String()}');
+      }
+      parts.add('pushed=${_pushedDeviceAuthChain != null}');
+      if (_isRunning) {
+        parts.add('unavailable=${await _core.deviceAuthUnavailable()}');
+      }
+    } catch (error) {
+      parts.add('error=${compactError(error)}');
+    }
+    return parts.join(' ');
+  }
+
   /// Tells the user an assured line stopped retrying: an in-app banner, and
   /// a system notification when the app is not in front (Android
   /// notification shade; tray notification on Windows, macOS and Linux).
@@ -1054,6 +1087,8 @@ class SetupAction extends _$SetupAction {
       return usable;
     }
     final result = await service.obtain(deviceId: deviceId);
+    _lastCertificateOutcome =
+        '${result.outcome.name}${result.code == null ? '' : '/${result.code}'}';
     if (result.outcome == GatewayCertificateOutcome.issued) {
       _certificateRefused = null;
       return result.certificate;
