@@ -210,6 +210,14 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  /// Whether an assured gateway has stopped retrying this device.
+  Future<bool> deviceAuthUnavailable() {
+    return _query(
+      CoreMethod.deviceAuthStatus,
+      (data) => _json(data)['unavailable'] == true,
+    );
+  }
+
   Future<SealedBeginResult> sealedBegin() {
     return _query(
       CoreMethod.sealedBegin,

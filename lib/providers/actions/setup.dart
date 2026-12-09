@@ -926,6 +926,38 @@ class SetupAction extends _$SetupAction {
     }
   }
 
+  /// On app foreground: if an assured line stopped retrying while the app was
+  /// away, say so before trying it once more.
+  Future<void> checkAssuredLineOnForeground() async {
+    if (!_isRunning) return;
+    final profile = ref.read(currentProfileProvider);
+    if (profile?.sealed != true) return;
+    var unavailable = false;
+    try {
+      unavailable = await _core.deviceAuthUnavailable();
+    } catch (error) {
+      commonPrint.log('[ASSURED] status failed: $error');
+    }
+    if (unavailable) showAssuredUnavailableBanner();
+    await refreshDeviceAuth(resetBackoff: true);
+  }
+
+  void showAssuredUnavailableBanner() {
+    commonPrint.log('[ASSURED] unavailable, prompting to switch node');
+    throttler.call(
+      FunctionTag.deviceAuthNotifier,
+      () => dialogs.showBanner(
+        currentAppLocalizations.assuredLineUnavailable,
+        level: BannerLevel.error,
+        onTap: () => ref
+            .read(currentPageLabelProvider.notifier)
+            .toPage(PageLabel.proxies),
+      ),
+      duration: const Duration(seconds: 30),
+      fire: true,
+    );
+  }
+
   /// Renews the gateway certificate when due and hands it to the core; the
   /// running config is not reapplied. Safe to call at any time.
   /// [resetBackoff] lets a gateway that refused this device be tried again at

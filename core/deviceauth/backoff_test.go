@@ -49,9 +49,14 @@ func TestBackoffDoublesThenGivesUp(t *testing.T) {
 func TestBackoffSuccessEndsStreak(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	b := Backoff{now: func() time.Time { return now }}
+	if b.Succeed() {
+		t.Fatal("a success with no streak reports no recovery")
+	}
 	b.Fail()
 	now = now.Add(time.Second)
-	b.Succeed()
+	if !b.Succeed() {
+		t.Fatal("a success after a refusal reports recovery")
+	}
 	if ev := b.Fail(); ev != BackoffStarted {
 		t.Fatalf("after success a failure starts a new streak, got %v", ev)
 	}

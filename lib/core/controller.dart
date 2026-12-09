@@ -184,6 +184,8 @@ extension type CoreController._(CoreHandlerInterface _interface)
     );
   }
 
+  Future<bool> deviceAuthUnavailable() => _interface.deviceAuthUnavailable();
+
   Future<void> setupConfig({
     required SetupParams params,
     Future<void> Function()? preloadInvoke,

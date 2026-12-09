@@ -9,6 +9,8 @@ const maxLogBundleBytes = 2 * 1024 * 1024;
 const maxLogBodyBytes = 700 * 1024;
 
 const _eventMarkers = [
+  'banner',
+  'assured',
   'boot',
   'launch',
   'startcore',

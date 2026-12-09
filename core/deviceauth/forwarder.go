@@ -40,6 +40,9 @@ type Forwarder struct {
 // ResetBackoff lets the next connection try the gateway again at once.
 func (f *Forwarder) ResetBackoff() { f.backoff.Reset() }
 
+// Unavailable reports whether retries to the gateway have stopped.
+func (f *Forwarder) Unavailable() bool { return f.backoff.GaveUp() }
+
 func NewForwarder(gateAddr string, cfg Config) (*Forwarder, error) {
 	return NewForwarderWithSource(gateAddr, cfg, func() (Config, bool) { return cfg, true })
 }
@@ -127,7 +130,9 @@ func (f *Forwarder) handle(local net.Conn) {
 			f.fail()
 			return
 		}
-		f.backoff.Succeed()
+		if f.backoff.Succeed() && f.OnBackoff != nil {
+			f.OnBackoff(BackoffRecovered)
+		}
 		if _, werr := local.Write(first[:n]); werr != nil {
 			return
 		}

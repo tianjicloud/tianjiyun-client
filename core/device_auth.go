@@ -139,10 +139,32 @@ func resetDeviceAuthBackoff() {
 func notifyDeviceAuthBackoff(event deviceauth.BackoffEvent) {
 	switch event {
 	case deviceauth.BackoffStarted:
+		log.Warnln("[DeviceAuth] assured gateway refused this device, backing off")
 		sendMessage(DeviceAuthMessage, "failing")
 	case deviceauth.BackoffGaveUp:
+		log.Warnln("[DeviceAuth] assured gateway kept refusing for %s, retries stopped", deviceauth.BackoffGiveUp)
 		sendMessage(DeviceAuthMessage, "unavailable")
+	case deviceauth.BackoffRecovered:
+		log.Warnln("[DeviceAuth] assured gateway accepted this device again")
+		sendMessage(DeviceAuthMessage, "recovered")
 	}
+}
+
+type DeviceAuthStatus struct {
+	// Unavailable: some assured gateway stopped retrying; the app shows the
+	// switch-node prompt and the next reset tries again.
+	Unavailable bool `json:"unavailable"`
+}
+
+func handleDeviceAuthStatus() DeviceAuthStatus {
+	deviceAuthReg.Lock()
+	defer deviceAuthReg.Unlock()
+	for _, fwd := range deviceAuthReg.forwarders {
+		if fwd.Unavailable() {
+			return DeviceAuthStatus{Unavailable: true}
+		}
+	}
+	return DeviceAuthStatus{}
 }
 
 func decodeScalar(s string) ([]byte, error) {

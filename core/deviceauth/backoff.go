@@ -35,6 +35,8 @@ const (
 	BackoffStarted
 	// BackoffGaveUp: GiveUp elapsed; retries stop until Reset.
 	BackoffGaveUp
+	// BackoffRecovered: the gateway accepted the device after a streak.
+	BackoffRecovered
 )
 
 func (b *Backoff) clock() time.Time {
@@ -84,8 +86,17 @@ func (b *Backoff) Fail() BackoffEvent {
 	return event
 }
 
-// Succeed ends a failure streak.
-func (b *Backoff) Succeed() { b.Reset() }
+// Succeed ends a failure streak and reports whether there was one.
+func (b *Backoff) Succeed() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	had := b.failures > 0 || b.gaveUp
+	b.failures = 0
+	b.firstFail = time.Time{}
+	b.next = time.Time{}
+	b.gaveUp = false
+	return had
+}
 
 // Reset clears the streak, including a give-up.
 func (b *Backoff) Reset() {
