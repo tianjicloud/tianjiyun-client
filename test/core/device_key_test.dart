@@ -210,6 +210,21 @@ void main() {
     expect(await file.readAsString(), '{not json');
   });
 
+  test('exportPrivateScalar returns the stored 32-byte scalar', () async {
+    final tempDir = await Directory.current.createTemp('oc_export_scalar_');
+    addTearDown(() => tempDir.delete(recursive: true));
+    final store = FileSoftwareKeyStore(rootDirectory: () async => tempDir.path);
+    final provider = SoftwareDeviceKeyProvider(store: store);
+
+    expect(await provider.exportPrivateScalar(), isNull);
+
+    await provider.ensureKey(attestationChallenge: Uint8List(32));
+    final scalar = await provider.exportPrivateScalar();
+    expect(scalar, isNotNull);
+    expect(scalar!.length, 32);
+    expect(scalar, base64Decode((await store.read())!['d']!));
+  });
+
   test('android provider maps the reported protection level', () async {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
