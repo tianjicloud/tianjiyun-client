@@ -68,6 +68,7 @@ var deviceAuthReg = &deviceAuthState{
 }
 
 func init() {
+	deviceauth.Logf = log.Warnln
 	deviceauth.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
 		return dialer.DialContext(ctx, network, address)
 	}

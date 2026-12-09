@@ -58,6 +58,9 @@ type Forwarder struct {
 	queued  int
 
 	netFail networkFailures
+	stats   lineStats
+	// logSink overrides Logf for one forwarder (tests).
+	logSink func(format string, args ...any)
 }
 
 // networkFailures tracks consecutive network-level failures (dial errors,
@@ -190,8 +193,14 @@ func isDeviceRejection(err error) bool {
 	return false
 }
 
-func (f *Forwarder) fail() {
-	if event := f.backoff.Fail(); event != BackoffNone && f.OnBackoff != nil {
+// fail backs the whole device off; reason goes to the log so a refusal can be
+// told apart from a congested line.
+func (f *Forwarder) fail(reason string) {
+	event := f.backoff.Fail()
+	if event == BackoffStarted {
+		f.logf("[DeviceAuth] assured line backing off: %s", reason)
+	}
+	if event != BackoffNone && f.OnBackoff != nil {
 		f.OnBackoff(event)
 	}
 }
@@ -210,11 +219,13 @@ func (f *Forwarder) acquireSlot() bool {
 	f.queueMu.Lock()
 	if f.queued >= maxQueuedAssured {
 		f.queueMu.Unlock()
+		f.note(func(s *lineStats) { s.queueFull++ })
 		return false
 	}
 	f.queued++
 	f.queueMu.Unlock()
 
+	start := time.Now()
 	timer := time.NewTimer(queueWait)
 	defer timer.Stop()
 	select {
@@ -222,11 +233,19 @@ func (f *Forwarder) acquireSlot() bool {
 		f.queueMu.Lock()
 		f.queued--
 		f.queueMu.Unlock()
+		waited := time.Since(start)
+		f.note(func(s *lineStats) {
+			s.queued++
+			if waited > s.maxWait {
+				s.maxWait = waited
+			}
+		})
 		return true
 	case <-timer.C:
 		f.queueMu.Lock()
 		f.queued--
 		f.queueMu.Unlock()
+		f.note(func(s *lineStats) { s.queueTimeouts++ })
 		return false
 	}
 }
@@ -290,13 +309,20 @@ func (f *Forwarder) handle(local net.Conn) {
 			upstream = conn
 			break
 		}
-		if isDeviceRejection(err) || f.netFail.failed() {
-			f.fail()
+		if isDeviceRejection(err) {
+			f.fail("gateway rejected the device certificate: " + err.Error())
 			return
 		}
+		if f.netFail.failed() {
+			f.fail("gateway unreachable, no session for a while: " + err.Error())
+			return
+		}
+		msg := err.Error()
 		if attempt >= len(assuredNetworkRetryDelays) {
+			f.note(func(s *lineStats) { s.retryGiveUps++; s.lastErr = msg })
 			return
 		}
+		f.note(func(s *lineStats) { s.retries++; s.lastErr = msg })
 		time.Sleep(assuredNetworkRetryDelays[attempt])
 		if !f.awaitAllowed() {
 			return
@@ -317,7 +343,7 @@ func (f *Forwarder) handle(local net.Conn) {
 			return
 		}
 		if bytes.HasPrefix(first[:n], refusedPrefix) {
-			f.fail()
+			f.fail("gateway refused the device (decoy reply)")
 			return
 		}
 		f.netFail.succeeded()
