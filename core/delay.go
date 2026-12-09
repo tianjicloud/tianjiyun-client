@@ -73,6 +73,9 @@ func reportMissingDelayTestProxy(name string) {
 
 // A nil answer means the test never got a slot, which says nothing about the proxy.
 func handleTestDelay(params *TestDelayParams) *Delay {
+	// A test the user asked for retries an assured line that backed off or
+	// gave up; mihomo's own health checks do not come through here.
+	resetDeviceAuthBackoff()
 	url := params.TestUrl
 	if url == "" {
 		url = currentTestURL()

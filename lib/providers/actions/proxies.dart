@@ -799,8 +799,7 @@ class ProxiesAction extends _$ProxiesAction {
     if (targets.isEmpty) {
       return;
     }
-    // A test the user asked for retries an assured line that gave up.
-    await _wakeAssuredLine();
+    // The core lifts an assured line's backoff for a requested test itself.
     final pending = ref.read(pendingDelayTestsProvider.notifier);
     final job = _DelayTestJob(
       targets.map((target) => target.key),
