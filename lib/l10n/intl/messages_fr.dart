@@ -624,6 +624,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Appliqué"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Appliquer maintenant"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "Cet appareil ne peut pas encore utiliser la ligne garantie : dissociez-le, puis associez-le à nouveau.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "La ligne garantie est indisponible pour le moment. Touchez pour changer de nœud.",
     ),

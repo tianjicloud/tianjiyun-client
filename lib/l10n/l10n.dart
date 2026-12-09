@@ -17033,6 +17033,16 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `This device cannot use the assured line yet: unbind it, then bind it again.`
+  String get assuredDeviceRebind {
+    return Intl.message(
+      'This device cannot use the assured line yet: unbind it, then bind it again.',
+      name: 'assuredDeviceRebind',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {
