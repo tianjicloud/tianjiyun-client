@@ -131,9 +131,13 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ResultCode: Integer;
 begin
   if CurStep = ssPostInstall then
   begin
+    if not Exec(ExpandConstant('{app}\TianjiCloudCore.exe'), 'device-key provision', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+      Log(Format('Device key provision returned %d', [ResultCode]));
     ClearStaleProxy;
   end;
 end;
