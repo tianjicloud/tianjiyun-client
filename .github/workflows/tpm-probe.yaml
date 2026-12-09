@@ -25,25 +25,26 @@ jobs:
       - name: Probe
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
           "== OS"; [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE
           "== Get-Tpm"; try { Get-Tpm | Format-List TpmPresent,TpmReady,TpmEnabled,ManufacturerIdTxt,ManufacturerVersion } catch { "Get-Tpm failed: $_" }
           "== Win32_Tpm"; try { Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm | Format-List SpecVersion,IsActivated_InitialValue } catch { "no Win32_Tpm: $_" }
           $pw = 'Tj!' + [guid]::NewGuid().ToString('N').Substring(0,12)
           net user tjtest $pw /add | Out-Null
           $cred = New-Object pscredential('tjtest', (ConvertTo-SecureString $pw -AsPlainText -Force))
-          function AsSystem($label, $args) {
+          function AsSystem($label, $a) {
             $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
-            schtasks /create /tn $label /ru SYSTEM /sc once /st 23:59 /tr "cmd /c C:\tp\probe.exe $args > $out 2>&1" /f | Out-Null
+            schtasks /create /tn $label /ru SYSTEM /sc once /st 23:59 /tr "cmd /c C:\tp\probe.exe $a > $out 2>&1" /f | Out-Null
             schtasks /run /tn $label | Out-Null
             for ($i=0; $i -lt 60 -and -not ((Test-Path $out) -and (Select-String -Path $out -Pattern '^(OK|ERROR)' -Quiet)); $i++) { Start-Sleep 1 }
-            "== SYSTEM: $args"; Get-Content $out -ErrorAction SilentlyContinue
+            "== SYSTEM: $a"; Get-Content $out -ErrorAction SilentlyContinue
           }
-          function AsAdmin($args) { "== ADMIN($env:USERNAME): $args"; & C:\tp\probe.exe $args.Split(' ') 2>&1 }
-          function AsUser($label, $args) {
+          function AsAdmin($a) { "== ADMIN($env:USERNAME): $a"; & C:\tp\probe.exe $a.Split(' ') 2>&1 }
+          function AsUser($label, $a) {
             $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
-            "== USER tjtest: $args"
+            "== USER tjtest: $a"
             try {
-              Start-Process C:\tp\probe.exe -ArgumentList $args -Credential $cred -WorkingDirectory C:\tp -RedirectStandardOutput $out -Wait -NoNewWindow -ErrorAction Stop
+              Start-Process C:\tp\probe.exe -ArgumentList $a -Credential $cred -WorkingDirectory C:\tp -RedirectStandardOutput $out -Wait -NoNewWindow -ErrorAction Stop
               Get-Content $out
             } catch { "Start-Process -Credential failed: $_" }
           }
@@ -61,3 +62,4 @@ jobs:
             AsAdmin "create $p tj-am-$p machine"
             AsSystem "s-sign-am-$p" "sign $p tj-am-$p machine"
           }
+          exit 0
