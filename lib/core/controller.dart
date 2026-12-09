@@ -172,13 +172,19 @@ extension type CoreController._(CoreHandlerInterface _interface)
 
   Future<void> setDeviceAuth({
     required String certChainPem,
-    required String privateKey,
+    String? privateKey,
+    String? keyAlias,
+    bool resetBackoff = false,
   }) {
     return _interface.setDeviceAuth(
       certChainPem: certChainPem,
       privateKey: privateKey,
+      keyAlias: keyAlias,
+      resetBackoff: resetBackoff,
     );
   }
+
+  Future<bool> deviceAuthUnavailable() => _interface.deviceAuthUnavailable();
 
   Future<void> setupConfig({
     required SetupParams params,

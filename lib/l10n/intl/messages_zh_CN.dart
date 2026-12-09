@@ -510,6 +510,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
     "arguments": MessageLookupByLibrary.simpleMessage("参数"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "使用专线需要一次管理员授权：请重新绑定此设备，并在系统弹窗中允许。",
+    ),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "本机暂时无法使用专线：请先「解除绑定」，再「绑定此设备」",
+    ),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "专线暂时不可用，请先切换到其他节点使用（点此切换）",
+    ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "请先切换到其他节点使用，点此打开节点列表",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage("专线暂时不可用"),
     "authentication": MessageLookupByLibrary.simpleMessage("认证"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "认证启用时，系统代理不生效。",
@@ -2797,6 +2810,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "script": MessageLookupByLibrary.simpleMessage("脚本"),
     "scriptModeDesc": MessageLookupByLibrary.simpleMessage("脚本模式，使用扩展脚本改写整个配置"),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("滚动到已选"),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "设备验证未通过，请重新绑定设备后再试",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "服务暂时繁忙，请稍后重试",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "手机时间不准确，请开启「自动设置时间」后重试",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "这台设备的绑定已失效，请重新绑定设备后再更新",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("搜索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
     "secondsCount": m142,

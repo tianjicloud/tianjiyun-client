@@ -53,7 +53,32 @@ void main() {
     });
     final result = await service.$1.obtain(deviceId: 'device-xyz');
     expect(result.outcome, GatewayCertificateOutcome.issued);
-    expect(await service.$2.read(), isNotNull);
+    final stored = await service.$2.read();
+    expect(stored, isNotNull);
+    // A rebind gets a new device ID; the stored cert must say whose it is.
+    expect(stored!.deviceId, 'device-xyz');
+  });
+
+  test('a hardware key is read, not regenerated, for the CSR', () async {
+    final keys = _BoundHardwareKeyProvider();
+    final service = _service((method, endpoint, headers, body) async {
+      return DeviceHttpResponse(
+        statusCode: 200,
+        body: json.encode({
+          'certificate':
+              '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n',
+          'not_after': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 24))
+              .toIso8601String(),
+          'ca': [],
+        }),
+      );
+    }, keyProvider: keys);
+    final result = await service.$1.obtain(deviceId: 'device-xyz');
+    expect(result.outcome, GatewayCertificateOutcome.issued);
+    expect(keys.ensureKeyCalls, 0);
+    expect(keys.publicKeyCalls, 1);
   });
 
   test('a base64url certificate body becomes standard-base64 PEM', () async {
@@ -155,8 +180,9 @@ void main() {
     Map<String, String>,
     List<int>?,
   )
-  handler,
-) {
+  handler, {
+  DeviceKeyProvider? keyProvider,
+}) {
   final dir = Directory.systemTemp.createTempSync('cert_svc');
   final tempStore = GatewayCertificateStore(
     rootDirectory: () async => dir.path,
@@ -168,7 +194,7 @@ void main() {
   );
   final service = GatewayCertificateService(
     bindingClient: client,
-    keyProvider: _FixedKeyProvider(),
+    keyProvider: keyProvider ?? _FixedKeyProvider(),
     store: tempStore,
     hostCandidates: const ['bslvn.divinations.top'],
   );
@@ -210,6 +236,26 @@ class _FixedKeyProvider implements DeviceKeyProvider {
   @override
   Future<Uint8List> signMessageSha256(Uint8List message) async =>
       Uint8List.fromList(List<int>.filled(70, 1));
+}
+
+class _BoundHardwareKeyProvider extends _FixedKeyProvider
+    implements BoundKeyReader {
+  var ensureKeyCalls = 0;
+  var publicKeyCalls = 0;
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) {
+    ensureKeyCalls++;
+    return super.ensureKey(attestationChallenge: attestationChallenge);
+  }
+
+  @override
+  Future<Uint8List> publicKeySpki() async {
+    publicKeyCalls++;
+    return Uint8List.fromList(List<int>.filled(91, 7));
+  }
 }
 
 const _goVerifier = r'''

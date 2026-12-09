@@ -611,6 +611,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Применено"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Применить сейчас"),
     "arguments": MessageLookupByLibrary.simpleMessage("Аргументы"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Для выделенной линии нужно один раз подтвердить права администратора. Привяжите это устройство снова и разрешите запрос.",
+    ),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "Это устройство пока не может использовать выделенную линию: отвяжите его и привяжите снова.",
+    ),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Выделенная линия сейчас недоступна. Нажмите, чтобы выбрать другой узел.",
+    ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Пока выберите другой узел. Нажмите, чтобы открыть список узлов.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Выделенная линия недоступна",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Аутентификация"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Пока включена аутентификация, системный прокси не применяется.",
@@ -3852,6 +3867,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Прокрутить к выбранному",
+    ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "Проверка устройства не пройдена. Привяжите его снова и повторите попытку.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "Сервис занят. Повторите попытку позже.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "Время на устройстве неверно. Включите автоматическое время и повторите попытку.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Это устройство больше не привязано. Привяжите его снова и обновите.",
     ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("секунд"),

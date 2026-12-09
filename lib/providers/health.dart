@@ -449,6 +449,14 @@ class HealthService extends Notifier<HealthServiceState> {
     return snapshot;
   }
 
+  Future<String> _assuredDiagnostics() async {
+    try {
+      return await ref.read(setupActionProvider.notifier).assuredDiagnostics();
+    } catch (error) {
+      return 'error=$error';
+    }
+  }
+
   Future<LogBundleHeader> _logHeader() async {
     return LogBundleHeader(
       version: _appVersion(),
@@ -458,7 +466,10 @@ class HealthService extends Notifier<HealthServiceState> {
       lineName: _currentLineName(),
       coreStatus: ref.read(coreStatusProvider).name,
       lastError: ref.read(coreStartupErrorProvider),
-      diagnostics: _runtimeDiagnostics(),
+      diagnostics: {
+        ..._runtimeDiagnostics(),
+        'Assured line': await _assuredDiagnostics(),
+      },
     );
   }
 

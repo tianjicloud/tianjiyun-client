@@ -166,6 +166,10 @@ class ApplicationState extends ConsumerState<Application>
       unawaited(
         ref.read(remoteConfigProvider.notifier).maybeRefreshOnForeground(),
       );
+      // Doze can hold back the hourly check past the certificate's expiry.
+      unawaited(
+        ref.read(setupActionProvider.notifier).checkAssuredLineOnForeground(),
+      );
     }
   }
 
@@ -175,6 +179,11 @@ class ApplicationState extends ConsumerState<Application>
     commonPrint.log('connectivityChanged ${results.toString()}');
     unawaited(systemDnsCoordinator?.resync() ?? Future.value());
     unawaited(ref.read(systemActionProvider.notifier).updateLocalIp());
+    unawaited(
+      ref
+          .read(setupActionProvider.notifier)
+          .refreshDeviceAuth(resetBackoff: true),
+    );
     final hasVpn = results.contains(ConnectivityResult.vpn);
     final networkChanged = _preHasVpn == hasVpn;
     if (networkChanged) {

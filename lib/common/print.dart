@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/report_redaction.dart';
+import 'package:fl_clash/core/health/log_bundle.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -12,7 +13,10 @@ import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
 const _maxPendingLogs = 256;
-const _maxDiagnosticLogs = 1500;
+const _maxDiagnosticLogs = 3000;
+// Core warnings come in bursts (every refused connection logs one); they get
+// a share of the history so they cannot push out the app's own events.
+const _maxCoreDiagnosticLogs = 800;
 const _maxPreviousSessionLines = 300;
 const _maxDiagnosticFileBytes = 256 * 1024;
 const _flushInterval = Duration(milliseconds: 500);
@@ -39,7 +43,8 @@ class CommonPrint {
   static CommonPrint? _instance;
 
   final Queue<Log> _pendingLogs = Queue<Log>();
-  final Queue<Log> _diagnosticHistory = Queue<Log>();
+  final List<Log> _diagnosticHistory = <Log>[];
+  int _coreDiagnosticCount = 0;
   final List<String> _diskBuffer = <String>[];
   File? _diagnosticFile;
   Timer? _flushTimer;
@@ -109,9 +114,13 @@ class CommonPrint {
           ..clear()
           ..addAll(previous)
           ..addAll(current);
-        while (_diagnosticHistory.length > _maxDiagnosticLogs) {
-          _diagnosticHistory.removeFirst();
+        if (_diagnosticHistory.length > _maxDiagnosticLogs) {
+          _diagnosticHistory.removeRange(
+            0,
+            _diagnosticHistory.length - _maxDiagnosticLogs,
+          );
         }
+        _coreDiagnosticCount = _diagnosticHistory.where(_isCoreEntry).length;
       }
       _diagnosticFile = file;
       for (final entry in _diagnosticHistory) {
@@ -128,10 +137,23 @@ class CommonPrint {
   }
 
   void _recordDiagnostic(Log entry) {
-    if (_diagnosticHistory.length >= _maxDiagnosticLogs) {
-      _diagnosticHistory.removeFirst();
+    // Lines the bundle would drop must not push out ones it keeps: on the
+    // Mac a busy stretch evicted the moment of an assured-line notification.
+    if (!keepInLogBundle(entry)) return;
+    final core = _isCoreEntry(entry);
+    if (core && _coreDiagnosticCount >= _maxCoreDiagnosticLogs) {
+      final oldest = _diagnosticHistory.indexWhere(_isCoreEntry);
+      if (oldest >= 0) {
+        _diagnosticHistory.removeAt(oldest);
+        _coreDiagnosticCount--;
+      }
     }
-    _diagnosticHistory.addLast(entry);
+    if (_diagnosticHistory.length >= _maxDiagnosticLogs) {
+      if (_isCoreEntry(_diagnosticHistory.first)) _coreDiagnosticCount--;
+      _diagnosticHistory.removeAt(0);
+    }
+    _diagnosticHistory.add(entry);
+    if (core) _coreDiagnosticCount++;
     if (_diagnosticFile != null) {
       _diskBuffer.add(
         redactReport(
@@ -141,6 +163,8 @@ class CommonPrint {
       _scheduleFlush();
     }
   }
+
+  static bool _isCoreEntry(Log entry) => entry.payload.startsWith('[CORE] ');
 
   void _scheduleFlush() {
     if (_flushTimer != null || _diskBuffer.isEmpty || _diagnosticFile == null) {

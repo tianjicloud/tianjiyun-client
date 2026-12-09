@@ -1,30 +1,57 @@
 package core
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"math/big"
 	"net"
 	"strconv"
 	"sync"
+	"sync/atomic"
 
 	"core/deviceauth"
 
+	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/log"
 )
 
 const deviceAuthField = "tianji-device-auth"
 
-// DeviceAuthSetParams carries the device certificate and, where the key is
-// exportable, the raw P-256 scalar the outer mTLS layer signs with; an empty
-// cert clears the state. A hardware key's signing callback is not yet wired.
+// DeviceAuthSetParams carries the device certificate and its key: either the
+// raw P-256 scalar of an exportable key, or the alias of a platform keystore
+// key the registered DeviceSigner signs with. An empty cert clears the state.
 type DeviceAuthSetParams struct {
 	CertChainPem string `json:"certChainPem"`
 	PrivateKey   string `json:"privateKey"`
+	KeyAlias     string `json:"keyAlias"`
+	// ResetBackoff lets a refused gateway be tried again at once (network
+	// change, app foreground, a manual node test). A changed certificate
+	// resets it regardless.
+	ResetBackoff bool `json:"resetBackoff"`
+}
+
+// DeviceSigner signs a TLS 1.3 CertificateVerify digest with a platform key
+// that never leaves its keystore (Android Keystore): the digest arrives
+// already hashed and must be signed as-is, returning an ASN.1 DER signature.
+type DeviceSigner interface {
+	SignDigest(alias string, digest []byte) ([]byte, error)
+}
+
+var platformSigner atomic.Pointer[DeviceSigner]
+
+// SetDeviceSigner registers the platform signer; nil unregisters it.
+func SetDeviceSigner(s DeviceSigner) {
+	if s == nil {
+		platformSigner.Store(nil)
+		return
+	}
+	platformSigner.Store(&s)
 }
 
 type deviceAuthState struct {
@@ -40,30 +67,116 @@ var deviceAuthReg = &deviceAuthState{
 	locals:     map[string]string{},
 }
 
+func init() {
+	deviceauth.Logf = log.Warnln
+	deviceauth.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+		return dialer.DialContext(ctx, network, address)
+	}
+}
+
 func handleSetDeviceAuth(params DeviceAuthSetParams) error {
 	if params.CertChainPem == "" {
 		deviceAuthReg.clear()
 		return nil
 	}
-	raw, err := decodeScalar(params.PrivateKey)
-	if err != nil {
-		return &MethodError{Code: "invalid_arguments", Message: "private key must be a base64 P-256 scalar"}
+	var bindCertificate func(string, []byte) error
+	var sign deviceauth.Signer
+	switch {
+	case params.PrivateKey != "":
+		raw, err := decodeScalar(params.PrivateKey)
+		if err != nil {
+			return &MethodError{Code: "invalid_arguments", Message: "private key must be a base64 P-256 scalar"}
+		}
+		priv := new(ecdsa.PrivateKey)
+		priv.Curve = elliptic.P256()
+		priv.D = new(big.Int).SetBytes(raw)
+		priv.X, priv.Y = priv.Curve.ScalarBaseMult(raw)
+		sign = func(digest []byte) ([]byte, error) { return ecdsa.SignASN1(rand.Reader, priv, digest) }
+	case params.KeyAlias != "":
+		signer := platformSigner.Load()
+		if signer == nil {
+			return &MethodError{Code: "signer_unavailable", Message: "no platform signer registered"}
+		}
+		if binder, ok := (*signer).(interface{ BindCertificate(string, []byte) error }); ok {
+			bindCertificate = binder.BindCertificate
+		}
+		alias := params.KeyAlias
+		sign = func(digest []byte) ([]byte, error) {
+			current := platformSigner.Load()
+			if current == nil {
+				return nil, errors.New("deviceauth: platform signer unregistered")
+			}
+			return (*current).SignDigest(alias, digest)
+		}
+	default:
+		return &MethodError{Code: "invalid_arguments", Message: "privateKey or keyAlias is required"}
 	}
-	priv := new(ecdsa.PrivateKey)
-	priv.Curve = elliptic.P256()
-	priv.D = new(big.Int).SetBytes(raw)
-	priv.X, priv.Y = priv.Curve.ScalarBaseMult(raw)
-	sign := func(digest []byte) ([]byte, error) { return ecdsa.SignASN1(rand.Reader, priv, digest) }
 
 	cfg := deviceauth.Config{CertChainPEM: []byte(params.CertChainPem), Sign: sign}
-	if _, err := cfg.TLSConfig(); err != nil {
+	tlsConfig, err := cfg.TLSConfig()
+	if err != nil {
 		return &MethodError{Code: "invalid_arguments", Message: "device certificate: " + err.Error()}
 	}
 	deviceAuthReg.Lock()
+	if bindCertificate != nil {
+		if err := bindCertificate(params.KeyAlias, tlsConfig.Certificates[0].Leaf.RawSubjectPublicKeyInfo); err != nil {
+			deviceAuthReg.Unlock()
+			return &MethodError{Code: "device_key_invalid", Message: err.Error()}
+		}
+	}
+	changed := string(deviceAuthReg.certChainPEM) != params.CertChainPem
 	deviceAuthReg.certChainPEM = []byte(params.CertChainPem)
 	deviceAuthReg.sign = sign
+	if changed || params.ResetBackoff {
+		for _, fwd := range deviceAuthReg.forwarders {
+			fwd.ResetBackoff()
+		}
+	}
 	deviceAuthReg.Unlock()
 	return nil
+}
+
+// resetDeviceAuthBackoff lets every assured gateway be tried again at once.
+func resetDeviceAuthBackoff() {
+	deviceAuthReg.Lock()
+	defer deviceAuthReg.Unlock()
+	for _, fwd := range deviceAuthReg.forwarders {
+		fwd.ResetBackoff()
+	}
+}
+
+// notifyDeviceAuthBackoff tells the app an assured gateway keeps refusing
+// ("failing": check the certificate) or that retries stopped ("unavailable":
+// ask the user to switch nodes).
+func notifyDeviceAuthBackoff(event deviceauth.BackoffEvent) {
+	switch event {
+	case deviceauth.BackoffStarted:
+		log.Warnln("[DeviceAuth] assured gateway refused this device, backing off")
+		sendMessage(DeviceAuthMessage, "failing")
+	case deviceauth.BackoffGaveUp:
+		log.Warnln("[DeviceAuth] assured gateway kept refusing for %s, retries stopped", deviceauth.BackoffGiveUp)
+		sendMessage(DeviceAuthMessage, "unavailable")
+	case deviceauth.BackoffRecovered:
+		log.Warnln("[DeviceAuth] assured gateway accepted this device again")
+		sendMessage(DeviceAuthMessage, "recovered")
+	}
+}
+
+type DeviceAuthStatus struct {
+	// Unavailable: some assured gateway stopped retrying; the app shows the
+	// switch-node prompt and the next reset tries again.
+	Unavailable bool `json:"unavailable"`
+}
+
+func handleDeviceAuthStatus() DeviceAuthStatus {
+	deviceAuthReg.Lock()
+	defer deviceAuthReg.Unlock()
+	for _, fwd := range deviceAuthReg.forwarders {
+		if fwd.Unavailable() {
+			return DeviceAuthStatus{Unavailable: true}
+		}
+	}
+	return DeviceAuthStatus{}
 }
 
 func decodeScalar(s string) ([]byte, error) {
@@ -85,6 +198,11 @@ func (s *deviceAuthState) config() (deviceauth.Config, bool) {
 func (s *deviceAuthState) clear() {
 	s.Lock()
 	defer s.Unlock()
+	if signer := platformSigner.Load(); signer != nil {
+		if closer, ok := (*signer).(interface{ Close() }); ok {
+			closer.Close()
+		}
+	}
 	s.certChainPEM = nil
 	s.sign = nil
 	s.closeLocked(nil)
@@ -109,10 +227,11 @@ func (s *deviceAuthState) localFor(gateway string, cfg deviceauth.Config) (strin
 	if local, ok := s.locals[gateway]; ok {
 		return local, nil
 	}
-	fwd, err := deviceauth.NewForwarder(gateway, cfg)
+	fwd, err := deviceauth.NewForwarderWithSource(gateway, cfg, s.config)
 	if err != nil {
 		return "", err
 	}
+	fwd.OnBackoff = notifyDeviceAuthBackoff
 	s.forwarders[gateway] = fwd
 	s.locals[gateway] = fwd.Addr()
 	return fwd.Addr(), nil

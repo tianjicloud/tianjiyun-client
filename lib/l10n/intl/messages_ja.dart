@@ -522,6 +522,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),
     "arguments": MessageLookupByLibrary.simpleMessage("引数"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "専用回線を使うには管理者の承認が一度必要です。この端末を再度紐付け、確認画面で許可してください。",
+    ),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "この端末はまだ専用回線を使えません。紐付けを解除してから、もう一度紐付けてください。",
+    ),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
+    ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "ひとまず他のノードに切り替えてください。タップでノード一覧を開きます。",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage("専用回線が利用できません"),
     "authentication": MessageLookupByLibrary.simpleMessage("認証"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "認証が有効な間、システムプロキシは適用されません。",
@@ -3137,6 +3150,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "スクリプトモード：拡張スクリプトでプロファイル全体を書き換えます",
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "端末の認証に失敗しました。再度バインドしてからお試しください。",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "サービスが混み合っています。しばらくしてから再試行してください。",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "端末の時刻がずれています。時刻の自動設定をオンにして再試行してください。",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "この端末のバインドは無効になりました。再度バインドしてから更新してください。",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
     "secondsCount": m142,

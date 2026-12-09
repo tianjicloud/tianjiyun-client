@@ -620,6 +620,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Aplicado"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Aplicar ahora"),
     "arguments": MessageLookupByLibrary.simpleMessage("Argumentos"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Usar la línea garantizada requiere una autorización de administrador. Vuelve a vincular este dispositivo y permite el aviso.",
+    ),
+    "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
+      "Este dispositivo aún no puede usar la línea garantizada: desvincúlalo y vuelve a vincularlo.",
+    ),
+    "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
+      "La línea garantizada no está disponible por ahora. Toca para cambiar a otro nodo.",
+    ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Cambia a otro nodo por ahora. Toca para abrir la lista de nodos.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Línea garantizada no disponible",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Autenticación"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "El proxy del sistema no se aplica mientras la autenticación esté activada.",
@@ -3915,6 +3930,18 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Ir a la selección",
+    ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "La verificación del dispositivo falló. Vincúlalo de nuevo e inténtalo otra vez.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "El servicio está ocupado. Inténtalo más tarde.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "La hora del dispositivo no es correcta. Activa la hora automática e inténtalo de nuevo.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Este dispositivo ya no está vinculado. Vincúlalo de nuevo y vuelve a actualizar.",
     ),
     "search": MessageLookupByLibrary.simpleMessage("Buscar"),
     "seconds": MessageLookupByLibrary.simpleMessage("segundos"),
