@@ -190,10 +190,10 @@ class SetupAction extends _$SetupAction {
       // process can outlive a stop/start, and with it the give-up state.
       // Deferred: _startTime is set below, and refreshDeviceAuth checks it.
       if (running) {
-        Future<void>.delayed(
-          const Duration(seconds: 1),
-          () => refreshDeviceAuth(resetBackoff: true),
-        );
+        Future<void>.delayed(const Duration(seconds: 1), () {
+          if (!ref.mounted) return null;
+          return refreshDeviceAuth(resetBackoff: true);
+        });
       }
     }
     if (!running) {
