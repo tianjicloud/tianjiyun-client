@@ -29,6 +29,33 @@ var (
 	assuredNetworkFailureLimit = 8
 )
 
+// One device runs one core process, and every forwarder on it shares the same
+// gateway cap: the gateway limits the device, not each gateway address. The
+// slots and queue are therefore package-level, not per Forwarder.
+var assuredLimits struct {
+	sync.Mutex
+	slots  chan struct{}
+	queued int
+}
+
+func assuredSlotChannel() chan struct{} {
+	assuredLimits.Lock()
+	defer assuredLimits.Unlock()
+	if assuredLimits.slots == nil {
+		assuredLimits.slots = make(chan struct{}, maxConcurrentAssured)
+	}
+	return assuredLimits.slots
+}
+
+// resetAssuredLimits drops the shared slots and queue; tests call it so one
+// case's limits and waiters never leak into the next.
+func resetAssuredLimits() {
+	assuredLimits.Lock()
+	assuredLimits.slots = nil
+	assuredLimits.queued = 0
+	assuredLimits.Unlock()
+}
+
 // DialContext opens the raw connection to the gateway. The core points it at
 // mihomo's dialer so the socket is protected from the Android VPN; a plain
 // dialer would loop the gateway connection back into the core's own TUN.
@@ -53,10 +80,6 @@ type Forwarder struct {
 	backoff Backoff
 	// OnBackoff, when set, hears a failure streak start or give up.
 	OnBackoff func(BackoffEvent)
-
-	slots   chan struct{}
-	queueMu sync.Mutex
-	queued  int
 
 	netFail networkFailures
 	stats   lineStats
@@ -135,7 +158,6 @@ func NewForwarderWithSource(gateAddr string, initial Config, source ConfigSource
 		gateAddr: gateAddr,
 		source:   source,
 		ln:       ln,
-		slots:    make(chan struct{}, maxConcurrentAssured),
 	}
 	go f.serve()
 	return f, nil
@@ -220,29 +242,30 @@ func (f *Forwarder) fail(reason string) {
 // a connection beyond both limits is refused locally without failing the
 // whole device.
 func (f *Forwarder) acquireSlot() bool {
+	slots := assuredSlotChannel()
 	select {
-	case f.slots <- struct{}{}:
+	case slots <- struct{}{}:
 		return true
 	default:
 	}
 
-	f.queueMu.Lock()
-	if f.queued >= maxQueuedAssured {
-		f.queueMu.Unlock()
+	assuredLimits.Lock()
+	if assuredLimits.queued >= maxQueuedAssured {
+		assuredLimits.Unlock()
 		f.note(func(s *lineStats) { s.queueFull++ })
 		return false
 	}
-	f.queued++
-	f.queueMu.Unlock()
+	assuredLimits.queued++
+	assuredLimits.Unlock()
 
 	start := time.Now()
 	timer := time.NewTimer(queueWait)
 	defer timer.Stop()
 	select {
-	case f.slots <- struct{}{}:
-		f.queueMu.Lock()
-		f.queued--
-		f.queueMu.Unlock()
+	case slots <- struct{}{}:
+		assuredLimits.Lock()
+		assuredLimits.queued--
+		assuredLimits.Unlock()
 		waited := time.Since(start)
 		f.note(func(s *lineStats) {
 			s.queued++

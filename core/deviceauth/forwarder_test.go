@@ -390,6 +390,8 @@ func (g gatewayPKI) forwarderConfig() Config {
 // 600 local connections against a slow gateway: at most maxConcurrentAssured
 // reach the gateway at once and the rest wait their turn instead of failing.
 func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
+	resetAssuredLimits()
+	t.Cleanup(resetAssuredLimits)
 	pki := newGatewayPKI(t)
 	gate, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

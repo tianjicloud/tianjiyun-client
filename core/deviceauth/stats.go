@@ -51,7 +51,7 @@ func (f *Forwarder) note(update func(s *lineStats)) {
 		s.mu.Unlock()
 		return
 	}
-	line := []any{len(f.slots), f.waiting(), s.queued, s.maxWait.Round(time.Millisecond),
+	line := []any{len(assuredSlotChannel()), assuredWaiting(), s.queued, s.maxWait.Round(time.Millisecond),
 		s.queueTimeouts, s.queueFull, s.retries, s.retryGiveUps, s.lastErr}
 	s.queued, s.maxWait, s.queueTimeouts, s.queueFull = 0, 0, 0, 0
 	s.retries, s.retryGiveUps, s.lastErr = 0, 0, ""
@@ -61,8 +61,8 @@ func (f *Forwarder) note(update func(s *lineStats)) {
 		"queue-timeouts=%d queue-full=%d handshake-retries=%d handshake-gave-up=%d last-error=%q", line...)
 }
 
-func (f *Forwarder) waiting() int {
-	f.queueMu.Lock()
-	defer f.queueMu.Unlock()
-	return f.queued
+func assuredWaiting() int {
+	assuredLimits.Lock()
+	defer assuredLimits.Unlock()
+	return assuredLimits.queued
 }

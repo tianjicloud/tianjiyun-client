@@ -12,7 +12,7 @@ import (
 
 func TestLineStatsSummaryIsThrottled(t *testing.T) {
 	var lines []string
-	f := &Forwarder{slots: make(chan struct{}, 4)}
+	f := &Forwarder{}
 	f.logSink = func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
 	f.note(func(s *lineStats) { s.queued++; s.maxWait = 1500 * time.Millisecond })
 	f.note(func(s *lineStats) { s.retries++; s.lastErr = "connection reset" })
@@ -26,7 +26,7 @@ func TestLineStatsSummaryIsThrottled(t *testing.T) {
 
 func TestFailLogsReasonOnce(t *testing.T) {
 	var lines []string
-	f := &Forwarder{slots: make(chan struct{}, 1)}
+	f := &Forwarder{}
 	f.logSink = func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
 	f.fail("gateway refused the device (decoy reply)")
 	f.fail("gateway refused the device (decoy reply)")
