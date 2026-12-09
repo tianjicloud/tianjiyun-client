@@ -597,6 +597,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "The assured line is unavailable for now. Tap to switch to another node.",
     ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "Switch to another node for now. Tap to open the node list.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "Assured line unavailable",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("Authentication"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "The system proxy is not applied while authentication is on.",

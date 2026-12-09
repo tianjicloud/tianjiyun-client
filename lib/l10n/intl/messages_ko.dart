@@ -532,6 +532,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "전용 회선을 지금 사용할 수 없습니다. 눌러서 다른 노드로 전환하세요.",
     ),
+    "assuredNoticeBody": MessageLookupByLibrary.simpleMessage(
+      "우선 다른 노드로 전환하세요. 눌러서 노드 목록을 엽니다.",
+    ),
+    "assuredNoticeTitle": MessageLookupByLibrary.simpleMessage(
+      "전용 회선을 사용할 수 없음",
+    ),
     "authentication": MessageLookupByLibrary.simpleMessage("인증"),
     "authenticationSystemProxyDesc": MessageLookupByLibrary.simpleMessage(
       "인증이 켜져 있는 동안에는 시스템 프록시가 적용되지 않습니다.",

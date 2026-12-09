@@ -366,12 +366,26 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
-            .setContentIntent(routePendingIntent(route, if (kind == "residentialFailure") 510 else 520))
+            .setContentIntent(
+                routePendingIntent(
+                    route,
+                    when (kind) {
+                        "residentialFailure" -> 510
+                        "assuredUnavailable" -> 530
+                        else -> 520
+                    },
+                ),
+            )
         if (kind == "residentialFailure") {
             notification.addAction(0, call.argument<String>("changeText") ?: "Choose another", routePendingIntent("residential", 511))
             notification.addAction(0, call.argument<String>("retryText") ?: "Retry", routePendingIntent("residentialRetry", 512))
         }
-        NotificationManagerCompat.from(context).notify(if (kind == "residentialFailure") 7101 else 7102, notification.build())
+        val id = when (kind) {
+            "residentialFailure" -> 7101
+            "assuredUnavailable" -> 7103
+            else -> 7102
+        }
+        NotificationManagerCompat.from(context).notify(id, notification.build())
         result.success(true)
     }
 
