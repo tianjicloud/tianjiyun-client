@@ -16963,6 +16963,46 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `This device is no longer bound. Bind it again, then update.`
+  String get sealedProfileRevokedError {
+    return Intl.message(
+      'This device is no longer bound. Bind it again, then update.',
+      name: 'sealedProfileRevokedError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device verification failed. Bind the device again and retry.`
+  String get sealedProfileAuthError {
+    return Intl.message(
+      'Device verification failed. Bind the device again and retry.',
+      name: 'sealedProfileAuthError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your device clock is off. Turn on automatic time and retry.`
+  String get sealedProfileClockError {
+    return Intl.message(
+      'Your device clock is off. Turn on automatic time and retry.',
+      name: 'sealedProfileClockError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The service is busy. Please try again later.`
+  String get sealedProfileBusyError {
+    return Intl.message(
+      'The service is busy. Please try again later.',
+      name: 'sealedProfileBusyError',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

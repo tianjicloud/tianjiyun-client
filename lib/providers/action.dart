@@ -23,6 +23,7 @@ import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/gateway_certificate.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/database/database.dart';

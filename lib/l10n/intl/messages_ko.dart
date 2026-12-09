@@ -3096,6 +3096,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "스크립트 모드: 확장 스크립트로 프로필 전체를 다시 작성합니다",
     ),
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("선택 항목으로 스크롤"),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "기기 인증에 실패했습니다. 다시 바인딩한 뒤 시도하세요.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "서비스가 혼잡합니다. 잠시 후 다시 시도하세요.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "기기 시간이 맞지 않습니다. 자동 시간 설정을 켠 뒤 다시 시도하세요.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "이 기기의 바인딩이 해제되었습니다. 다시 바인딩한 뒤 업데이트하세요.",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("검색"),
     "seconds": MessageLookupByLibrary.simpleMessage("초"),
     "secondsCount": m142,

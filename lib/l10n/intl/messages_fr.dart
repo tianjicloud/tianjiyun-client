@@ -3923,6 +3923,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Défiler jusqu’à la sélection",
     ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "La vérification de l’appareil a échoué. Liez-le à nouveau et réessayez.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "Le service est occupé. Réessayez plus tard.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "L’horloge de l’appareil est décalée. Activez l’heure automatique et réessayez.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Cet appareil n’est plus lié. Liez-le à nouveau, puis mettez à jour.",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("Rechercher"),
     "seconds": MessageLookupByLibrary.simpleMessage("secondes"),
     "secondsCount": m142,

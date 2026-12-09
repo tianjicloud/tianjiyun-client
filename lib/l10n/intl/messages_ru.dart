@@ -3853,6 +3853,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage(
       "Прокрутить к выбранному",
     ),
+    "sealedProfileAuthError": MessageLookupByLibrary.simpleMessage(
+      "Проверка устройства не пройдена. Привяжите его снова и повторите попытку.",
+    ),
+    "sealedProfileBusyError": MessageLookupByLibrary.simpleMessage(
+      "Сервис занят. Повторите попытку позже.",
+    ),
+    "sealedProfileClockError": MessageLookupByLibrary.simpleMessage(
+      "Время на устройстве неверно. Включите автоматическое время и повторите попытку.",
+    ),
+    "sealedProfileRevokedError": MessageLookupByLibrary.simpleMessage(
+      "Это устройство больше не привязано. Привяжите его снова и обновите.",
+    ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("секунд"),
     "secondsCount": m142,
