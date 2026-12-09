@@ -315,4 +315,36 @@ void main() {
       );
     });
   });
+
+  test('relays the one-shot app channel calls to Android', () async {
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          return switch (call.method) {
+            'takeInitialRoute' => '/dashboard',
+            'getChinaPackageNames' => '',
+            _ => true,
+          };
+        });
+
+    final app = App();
+    expect(await app.moveTaskToBack(), isTrue);
+    expect(await app.takeInitialRoute(), '/dashboard');
+    expect(
+      await app.sendEventNotification(
+        kind: 'alert',
+        title: 't',
+        body: 'b',
+        channelName: 'c',
+        route: '/r',
+      ),
+      isTrue,
+    );
+    expect(await app.isInstalledAppsPermissionGranted(), isTrue);
+    expect(await app.requestInstalledAppsPermission(), isTrue);
+    expect(await app.requestLocalNetworkPermission(), isTrue);
+    expect(await app.getChinaPackageNames(), isEmpty);
+    expect(calls, contains('moveTaskToBack'));
+  });
 }
