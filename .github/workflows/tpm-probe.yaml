@@ -30,8 +30,8 @@ jobs:
           "== Get-Tpm"; try { Get-Tpm | Format-List TpmPresent,TpmReady,TpmEnabled,ManufacturerIdTxt,ManufacturerVersion } catch { "Get-Tpm failed: $_" }
           "== Win32_Tpm"; try { Get-CimInstance -Namespace root/cimv2/security/microsofttpm -ClassName Win32_Tpm | Format-List SpecVersion,IsActivated_InitialValue } catch { "no Win32_Tpm: $_" }
           $pw = 'Tj!' + [guid]::NewGuid().ToString('N').Substring(0,12)
-          net user tjtest $pw /add | Out-Null
-          $cred = New-Object pscredential('tjtest', (ConvertTo-SecureString $pw -AsPlainText -Force))
+          net user tjtest $pw /add; net localgroup Users tjtest /add 2>$null
+          $cred = New-Object pscredential("$env:COMPUTERNAME\tjtest", (ConvertTo-SecureString $pw -AsPlainText -Force))
           function AsSystem($label, $a) {
             $out = "C:\tp\$label.txt"; Remove-Item $out -ErrorAction SilentlyContinue
             schtasks /create /tn $label /ru SYSTEM /sc once /st 23:59 /tr "cmd /c C:\tp\probe.exe $a > $out 2>&1" /f | Out-Null
