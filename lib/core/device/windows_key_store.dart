@@ -156,8 +156,9 @@ class WindowsDeviceKeyProvider
 
   String? _sid;
   String _modeLabel = 'unknown';
+  bool _fileFallback = false;
 
-  /// legacy-file, ksp or ksp-missing, for the diagnostic line.
+  /// legacy-file, file-fallback, ksp or ksp-missing, for the diagnostic line.
   String get modeLabel => _modeLabel;
 
   String get _ownerSid {
@@ -187,7 +188,8 @@ class WindowsDeviceKeyProvider
 
   _WindowsKeyMode _record(_WindowsKeyMode mode) {
     _modeLabel = switch (mode) {
-      _WindowsKeyMode.legacyFile => 'legacy-file',
+      _WindowsKeyMode.legacyFile =>
+        _fileFallback ? 'file-fallback' : 'legacy-file',
       _WindowsKeyMode.ksp => 'ksp',
       _WindowsKeyMode.missing => 'ksp-missing',
     };
@@ -222,25 +224,55 @@ class WindowsDeviceKeyProvider
     // first; certificate requests read the bound key). A legacy file left by
     // an older build — even one whose binding never completed — must not be
     // bound again: the server would record software_file.
-    var mode = await _resolveMode();
-    if (mode == _WindowsKeyMode.legacyFile) {
-      await _fileStore.clear();
+    _WindowsKeyMode mode;
+    try {
       mode = await _resolveMode();
+      if (mode == _WindowsKeyMode.legacyFile) {
+        await _fileStore.clear();
+        mode = await _resolveMode();
+      }
+    } catch (error) {
+      // KSP lookups fail outright when ncrypt is unreachable; a file key still
+      // lets the binding succeed, so take the same fallback as a failed
+      // provision.
+      return _fallbackToFileKey(error, attestationChallenge);
     }
     final replace = await _replaceFlag.isSet();
     if (mode == _WindowsKeyMode.ksp && !replace) return _kspMaterial();
-    final sid = _ownerSid;
-    await _provisioner.provision(sid, replace: replace);
-    if (!await _ksStore.contains('$windowsDeviceKeyPrefix$sid')) {
-      _record(_WindowsKeyMode.missing);
-      throw const DeviceBindingException(
-        kind: DeviceBindingErrorKind.adminRequired,
-        message: 'the device key was not created',
-      );
+    try {
+      final sid = _ownerSid;
+      await _provisioner.provision(sid, replace: replace);
+      if (!await _ksStore.contains('$windowsDeviceKeyPrefix$sid')) {
+        throw const DeviceBindingException(
+          kind: DeviceBindingErrorKind.adminRequired,
+          message: 'the device key was not created',
+        );
+      }
+    } catch (error) {
+      // The KSP key is an upgrade, not a requirement: a portable build, a
+      // declined UAC prompt, a timeout or an unreachable ncrypt must never
+      // fail the binding. Fall back to the file key (software_file) so the
+      // user still binds and only loses the dedicated-line capability.
+      return _fallbackToFileKey(error, attestationChallenge);
     }
     await _replaceFlag.clear();
+    _fileFallback = false;
     _record(_WindowsKeyMode.ksp);
     return _kspMaterial();
+  }
+
+  Future<DeviceKeyMaterial> _fallbackToFileKey(
+    Object error,
+    Uint8List attestationChallenge,
+  ) async {
+    final reason = error is DeviceBindingException ? error.message : '$error';
+    commonPrint.log(
+      'device key provision failed, falling back to the file key: $reason',
+      logLevel: LogLevel.warning,
+    );
+    _fileFallback = true;
+    _record(_WindowsKeyMode.legacyFile);
+    return _file.ensureKey(attestationChallenge: attestationChallenge);
   }
 
   @override
