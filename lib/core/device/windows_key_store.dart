@@ -314,7 +314,7 @@ class NcryptWindowsKsStore implements WindowsKsStore {
   @override
   Future<Uint8List> signDigest(String alias, Uint8List digest) async {
     if (digest.length != 32) {
-      throw const ArgumentError('the KSP signs SHA-256 digests only');
+      throw ArgumentError('the KSP signs SHA-256 digests only');
     }
     return _withKey(alias, 'sign digest', (key) {
       final hash = calloc<Uint8>(32);
