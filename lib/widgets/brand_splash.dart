@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/dialog.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -38,10 +39,12 @@ class _BrandSplashGateState extends State<BrandSplashGate>
       return;
     }
     _started = true;
+    dialogs.holdBanners();
     _controller.duration = context.disableAnimations
         ? _reducedSplashDuration
         : _splashDuration;
     _controller.forward().whenComplete(() {
+      dialogs.releaseBanners();
       if (mounted) {
         setState(() => _done = true);
       }
@@ -50,6 +53,7 @@ class _BrandSplashGateState extends State<BrandSplashGate>
 
   @override
   void dispose() {
+    dialogs.releaseBanners();
     _controller.dispose();
     super.dispose();
   }

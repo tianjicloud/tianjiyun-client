@@ -9,6 +9,48 @@ import 'package:url_launcher/url_launcher.dart';
 class Dialogs {
   Dialogs._();
 
+  // Held while the launch splash plays, then replayed over the home it reveals;
+  // afterLaunchSplash lets startup work wait so nothing pops over the entrance.
+  bool _bannersHeld = false;
+  final _heldBanners =
+      <({String text, BannerLevel level, VoidCallback? onTap})>[];
+  Completer<void>? _splashGate;
+
+  @visibleForTesting
+  bool get bannersHeld => _bannersHeld;
+
+  @visibleForTesting
+  int get heldBannerCount => _heldBanners.length;
+
+  Future<void> get afterLaunchSplash {
+    final gate = _splashGate;
+    return gate != null && !gate.isCompleted
+        ? gate.future
+        : Future<void>.value();
+  }
+
+  void holdBanners() {
+    _bannersHeld = true;
+    _splashGate ??= Completer<void>();
+  }
+
+  void releaseBanners() {
+    final gate = _splashGate;
+    _splashGate = null;
+    if (gate != null && !gate.isCompleted) {
+      gate.complete();
+    }
+    if (!_bannersHeld) {
+      return;
+    }
+    _bannersHeld = false;
+    final held = List.of(_heldBanners);
+    _heldBanners.clear();
+    for (final banner in held) {
+      showBanner(banner.text, level: banner.level, onTap: banner.onTap);
+    }
+  }
+
   // Focus sits in the route the user acts in, so an alert raised from a form
   // sheet, or a page pushed inside one, opens over it, beside the navigation
   // as the sheet sits.
@@ -244,6 +286,10 @@ class Dialogs {
     VoidCallback? onTap,
   }) {
     if (text.isEmpty) {
+      return;
+    }
+    if (_bannersHeld) {
+      _heldBanners.add((text: text, level: level, onTap: onTap));
       return;
     }
     commonPrint.log('banner: $text');
