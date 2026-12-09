@@ -99,7 +99,7 @@ void main() {
   );
 
   test(
-    'legacy file key keeps signing with the file without a KSP alias',
+    'a bound legacy file key keeps signing until a new binding replaces it',
     () async {
       final file = _MemorySoftwareKeyStore();
       final fileProvider = SoftwareDeviceKeyProvider(store: file);
@@ -115,12 +115,7 @@ void main() {
       );
 
       expect(await provider.platformKeyAlias(), isNull);
-      expect(
-        (await provider.ensureKey(attestationChallenge: Uint8List(32))).spkiDer,
-        material.spkiDer,
-      );
       expect(await provider.publicKeySpki(), material.spkiDer);
-
       final message = Uint8List.fromList([1, 2, 3]);
       expect(
         await provider.signMessageSha256(message),
@@ -130,16 +125,14 @@ void main() {
       expect(provider.modeLabel, 'legacy-file');
       expect(provisioner.calls, isEmpty);
 
-      await provider.deleteKey();
-      expect(await file.read(), isNull);
-
-      // After the legacy file is gone, ensureKey provisions the KSP key. The
-      // explicit delete asks for a fresh key, so the provision is a replace.
-      final afterDelete = await provider.ensureKey(
+      // A new binding never reuses the file key, even one an older build
+      // left behind without completing its binding.
+      final fresh = await provider.ensureKey(
         attestationChallenge: Uint8List(32),
       );
-      expect(afterDelete.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
-      expect(provisioner.calls.single.replace, isTrue);
+      expect(await file.read(), isNull);
+      expect(fresh.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+      expect(provisioner.calls, hasLength(1));
       expect(await provider.platformKeyAlias(), _alias);
     },
   );

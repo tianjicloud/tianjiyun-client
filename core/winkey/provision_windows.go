@@ -194,7 +194,7 @@ func run(args []string) (string, []byte, error) {
 			return "", nil, err
 		}
 		sid = user.User.Sid.String()
-	case len(args) == 3 && args[1] == "--owner-sid" && validSID(args[2]):
+	case len(args) == 3 && args[1] == "--owner-sid" && userSID(args[2]):
 		sid = args[2]
 	default:
 		return "", nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
@@ -267,4 +267,11 @@ func writeNewFile(path string, data []byte) error {
 		return err
 	}
 	return f.Close()
+}
+
+// userSID accepts only a local/domain account (S-1-5-21-…) or an Entra ID
+// account (S-1-12-1-…): a group or well-known SID (Everyone, Users) must
+// never become the owner the key is granted to.
+func userSID(s string) bool {
+	return validSID(s) && (strings.HasPrefix(s, "S-1-5-21-") || strings.HasPrefix(s, "S-1-12-1-"))
 }

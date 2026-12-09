@@ -59,8 +59,14 @@ func (s *Signer) BindCertificate(alias string, spki []byte) error {
 func (s *Signer) SignDigest(alias string, digest []byte) ([]byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.key == 0 || s.alias != alias || len(digest) != 32 {
+	if s.alias == "" || s.alias != alias || len(digest) != 32 {
 		return nil, errors.New("expected bound KSP alias and SHA-256 digest")
+	}
+	// An earlier reopen failed: try again with the bound alias and key.
+	if s.key == 0 {
+		if err := s.bind(alias, s.spki); err != nil {
+			return nil, err
+		}
 	}
 	sig, err := s.key.sign(digest)
 	if !errors.Is(err, syscall.Errno(windows.NTE_INVALID_HANDLE)) && !errors.Is(err, windows.ERROR_INVALID_HANDLE) {

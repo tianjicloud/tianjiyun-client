@@ -20,7 +20,10 @@ final _sidPattern = RegExp(r'^S-\d+(?:-\d+)+$');
 /// instead of the token APIs so the value stays a string the Go side and the
 /// DACL both accept verbatim.
 String currentWindowsUserSid() {
-  final result = Process.runSync('whoami', const [
+  // Full path: a bare name would search the app and current directories
+  // first, where a planted whoami.exe could hand back any SID.
+  final systemRoot = Platform.environment['SystemRoot'] ?? r'C:\Windows';
+  final result = Process.runSync('$systemRoot\\System32\\whoami.exe', const [
     '/user',
     '/fo',
     'csv',
@@ -170,9 +173,14 @@ class WindowsDeviceKeyProvider
   Future<DeviceKeyMaterial> ensureKey({
     required Uint8List attestationChallenge,
   }) async {
-    final mode = await _resolveMode();
+    // ensureKey runs only for a new binding (an existing one is released
+    // first; certificate requests read the bound key). A legacy file left by
+    // an older build — even one whose binding never completed — must not be
+    // bound again: the server would record software_file.
+    var mode = await _resolveMode();
     if (mode == _WindowsKeyMode.legacyFile) {
-      return _file.ensureKey(attestationChallenge: attestationChallenge);
+      await _fileStore.clear();
+      mode = await _resolveMode();
     }
     final replace = _replaceOnProvision;
     if (mode == _WindowsKeyMode.ksp && !replace) return _kspMaterial();
@@ -439,7 +447,13 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
     final deadline = DateTime.now().add(timeout);
     while (DateTime.now().isBefore(deadline)) {
       if (await statusFile.exists()) {
+        // The elevated process may have created the file but not finished
+        // writing it: wait for a complete line before deciding.
         final raw = await statusFile.readAsString();
+        if (!raw.endsWith('\n')) {
+          await Future.delayed(const Duration(milliseconds: 100));
+          continue;
+        }
         try {
           await statusFile.delete();
         } catch (_) {}
