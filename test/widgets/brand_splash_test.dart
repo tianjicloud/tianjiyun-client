@@ -65,6 +65,17 @@ void main() {
     expect(dialogs.heldBannerCount, 0);
   });
 
+  test('afterLaunchSplash completes only once the splash releases', () async {
+    dialogs.holdBanners();
+    var done = false;
+    final settled = dialogs.afterLaunchSplash.then((_) => done = true);
+    await pumpEventQueue();
+    expect(done, isFalse);
+    dialogs.releaseBanners();
+    await settled;
+    expect(done, isTrue);
+  });
+
   testWidgets('an enabled gate plays the splash then dissolves to the child', (
     tester,
   ) async {
