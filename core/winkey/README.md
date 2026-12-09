@@ -74,3 +74,19 @@ flutter build windows --dart-define=TJ_WINDOWS_TPM=true
 
 构建后的包在首次绑定（或触发 replace）时会以提权子命令传入 `--provider tpm`；
 若本机没有可用 TPM，会按上面的规则回落到 KSP，绑定仍能完成。
+
+## Measured DACL (2026-12-10, GitHub windows-latest x64 and windows-11-arm, build 26100)
+
+Created with `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GR;;;<owner>)`, the KSP stores:
+
+| SID | mask |
+|---|---|
+| S-1-5-18 (SYSTEM) | `0xd01f01ff` |
+| S-1-5-32-544 (Administrators) | `0xd01f01ff` |
+| owner | `0x80120089` (GENERIC_READ, READ_CONTROL, SYNCHRONIZE, 0x89) |
+
+The owner mask carries none of `ownerForbiddenMask` (DELETE, WRITE_DAC, WRITE_OWNER,
+GENERIC_ALL, GENERIC_WRITE), so `validateDACL` accepts it. Provision, replace and a
+second provision that reuses the key all succeeded. The runners have no TPM:
+`--provider tpm` fell back to KSP with
+`fallback_reason: open_provider: The device that is required by this cryptographic provider is not ready for use.`
