@@ -450,10 +450,7 @@ class NcryptWindowsKsStore implements WindowsKsStore {
   ) {
     final keyName = alias.toNativeUtf16();
     try {
-      for (final kind in const [
-        WindowsKsProvider.tpm,
-        WindowsKsProvider.ksp,
-      ]) {
+      for (final kind in const [WindowsKsProvider.tpm, WindowsKsProvider.ksp]) {
         final provider = calloc<IntPtr>();
         final providerName = _providerNames[kind]!.toNativeUtf16();
         var keep = false;
