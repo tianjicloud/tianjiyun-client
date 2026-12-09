@@ -65,11 +65,7 @@ class _FakeKsStore implements WindowsKsStore {
 }
 
 class _FakeProvisioner implements WindowsDeviceKeyProvisioner {
-  _FakeProvisioner({
-    required this.store,
-    required this.spki,
-    this.error,
-  });
+  _FakeProvisioner({required this.store, required this.spki, this.error});
 
   final _FakeKsStore store;
   final Uint8List spki;
@@ -102,48 +98,51 @@ void main() {
     List<int>.filled(32, 2),
   );
 
-  test('legacy file key keeps signing with the file without a KSP alias', () async {
-    final file = _MemorySoftwareKeyStore();
-    final fileProvider = SoftwareDeviceKeyProvider(store: file);
-    final material = await fileProvider.ensureKey(
-      attestationChallenge: Uint8List(32),
-    );
-    final store = _FakeKsStore();
-    final provisioner = _FakeProvisioner(store: store, spki: spki);
-    final provider = _provider(
-      file: file,
-      store: store,
-      provisioner: provisioner,
-    );
+  test(
+    'legacy file key keeps signing with the file without a KSP alias',
+    () async {
+      final file = _MemorySoftwareKeyStore();
+      final fileProvider = SoftwareDeviceKeyProvider(store: file);
+      final material = await fileProvider.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      final store = _FakeKsStore();
+      final provisioner = _FakeProvisioner(store: store, spki: spki);
+      final provider = _provider(
+        file: file,
+        store: store,
+        provisioner: provisioner,
+      );
 
-    expect(await provider.platformKeyAlias(), isNull);
-    expect(
-      (await provider.ensureKey(attestationChallenge: Uint8List(32))).spkiDer,
-      material.spkiDer,
-    );
-    expect(await provider.publicKeySpki(), material.spkiDer);
+      expect(await provider.platformKeyAlias(), isNull);
+      expect(
+        (await provider.ensureKey(attestationChallenge: Uint8List(32))).spkiDer,
+        material.spkiDer,
+      );
+      expect(await provider.publicKeySpki(), material.spkiDer);
 
-    final message = Uint8List.fromList([1, 2, 3]);
-    expect(
-      await provider.signMessageSha256(message),
-      await fileProvider.signMessageSha256(message),
-    );
-    expect(await provider.exportPrivateScalar(), isNotNull);
-    expect(provider.modeLabel, 'legacy-file');
-    expect(provisioner.calls, isEmpty);
+      final message = Uint8List.fromList([1, 2, 3]);
+      expect(
+        await provider.signMessageSha256(message),
+        await fileProvider.signMessageSha256(message),
+      );
+      expect(await provider.exportPrivateScalar(), isNotNull);
+      expect(provider.modeLabel, 'legacy-file');
+      expect(provisioner.calls, isEmpty);
 
-    await provider.deleteKey();
-    expect(await file.read(), isNull);
+      await provider.deleteKey();
+      expect(await file.read(), isNull);
 
-    // After the legacy file is gone, ensureKey provisions the KSP key. The
-    // explicit delete asks for a fresh key, so the provision is a replace.
-    final afterDelete = await provider.ensureKey(
-      attestationChallenge: Uint8List(32),
-    );
-    expect(afterDelete.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
-    expect(provisioner.calls.single.replace, isTrue);
-    expect(await provider.platformKeyAlias(), _alias);
-  });
+      // After the legacy file is gone, ensureKey provisions the KSP key. The
+      // explicit delete asks for a fresh key, so the provision is a replace.
+      final afterDelete = await provider.ensureKey(
+        attestationChallenge: Uint8List(32),
+      );
+      expect(afterDelete.protectionLevel, DeviceKeyProtectionLevel.osKeystore);
+      expect(provisioner.calls.single.replace, isTrue);
+      expect(await provider.platformKeyAlias(), _alias);
+    },
+  );
 
   test('deleteKey never removes a KSP key', () async {
     final file = _MemorySoftwareKeyStore();
@@ -270,7 +269,10 @@ void main() {
       ),
       throwsFormatException,
     );
-    expect(() => ecPublicBlobToSpki(blob.sublist(0, 40)), throwsFormatException);
+    expect(
+      () => ecPublicBlobToSpki(blob.sublist(0, 40)),
+      throwsFormatException,
+    );
   });
 
   test('raw r||s pads a high-bit integer to positive DER', () {
