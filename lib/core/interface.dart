@@ -190,6 +190,16 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  Future<void> setDeviceAuth({
+    required String certChainPem,
+    required String privateKey,
+  }) {
+    return _command(
+      CoreMethod.deviceAuthSet,
+      arguments: {'certChainPem': certChainPem, 'privateKey': privateKey},
+    );
+  }
+
   Future<SealedBeginResult> sealedBegin() {
     return _query(
       CoreMethod.sealedBegin,
@@ -503,6 +513,8 @@ String _loggableArguments(CoreMethod method, Object? arguments) {
     case CoreMethod.sealedBegin:
     case CoreMethod.sealedOpen:
       return '<sealed>';
+    case CoreMethod.deviceAuthSet:
+      return '<device-auth>';
     case CoreMethod.configSetup:
       if (arguments is Map) {
         return 'selected=${(arguments['selected-map'] as Map?)?.length ?? 0} '

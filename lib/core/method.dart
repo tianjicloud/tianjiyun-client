@@ -22,6 +22,7 @@ enum CoreMethod {
   sealedSetCacheKey('sealed.setCacheKey'),
   sealedBegin('sealed.begin'),
   sealedOpen('sealed.open'),
+  deviceAuthSet('deviceAuth.set'),
   proxyList('proxy.list'),
   proxySelect('proxy.select'),
   proxyDefinition('proxy.definition'),
