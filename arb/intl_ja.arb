@@ -2189,6 +2189,7 @@
   "bindNetworkError": "ネットワークエラーです。接続を確認して再試行してください。",
   "bindExistingNeedsUnbindError": "この端末は既にバインドされています。先に現在のバインドを解除し、ネットワークを確認してから再試行してください。",
   "assuredLineUnavailable": "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
+  "assuredDeviceAdminRequired": "専用回線を使うには管理者の承認が一度必要です。この端末を再度紐付け、確認画面で許可してください。",
   "assuredDeviceRebind": "この端末はまだ専用回線を使えません。紐付けを解除してから、もう一度紐付けてください。",
   "assuredNoticeTitle": "専用回線が利用できません",
   "assuredNoticeBody": "ひとまず他のノードに切り替えてください。タップでノード一覧を開きます。",

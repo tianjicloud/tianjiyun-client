@@ -611,6 +611,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Применено"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Применить сейчас"),
     "arguments": MessageLookupByLibrary.simpleMessage("Аргументы"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Для выделенной линии нужно один раз подтвердить права администратора. Привяжите это устройство снова и разрешите запрос.",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "Это устройство пока не может использовать выделенную линию: отвяжите его и привяжите снова.",
     ),

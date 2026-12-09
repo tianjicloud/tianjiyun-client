@@ -510,6 +510,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
     "arguments": MessageLookupByLibrary.simpleMessage("参数"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "使用专线需要一次管理员授权：请重新绑定此设备，并在系统弹窗中允许。",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "本机暂时无法使用专线：请先「解除绑定」，再「绑定此设备」",
     ),

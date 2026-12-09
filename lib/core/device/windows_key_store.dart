@@ -1,0 +1,592 @@
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' as crypto_hash;
+import 'package:ffi/ffi.dart';
+import 'package:fl_clash/common/path.dart';
+import 'package:fl_clash/common/print.dart';
+import 'package:fl_clash/common/system.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/software_key_store.dart';
+import 'package:fl_clash/enum/enum.dart';
+
+const windowsDeviceKeyPrefix = 'TianjiCloud-device-';
+
+final _sidPattern = RegExp(r'^S-\d+(?:-\d+)+$');
+
+/// The SID of the user that owns the current process. `whoami /user` is used
+/// instead of the token APIs so the value stays a string the Go side and the
+/// DACL both accept verbatim.
+String currentWindowsUserSid() {
+  final result = Process.runSync('whoami', const [
+    '/user',
+    '/fo',
+    'csv',
+    '/nh',
+  ]);
+  final line = (result.stdout as String).trim().split(RegExp(r'\r?\n')).first;
+  final match = RegExp(r'"(S-\d+(?:-\d+)+)"').firstMatch(line);
+  final sid = match?.group(1);
+  if (result.exitCode != 0 || sid == null || !_sidPattern.hasMatch(sid)) {
+    throw const DeviceBindingException(
+      kind: DeviceBindingErrorKind.unknown,
+      message: 'could not read the Windows user SID',
+    );
+  }
+  return sid;
+}
+
+/// The KSP operations the Windows provider needs. The real implementation is
+/// `NcryptWindowsKsStore`; tests inject a fake so no ncrypt.dll is touched.
+abstract interface class WindowsKsStore {
+  Future<bool> contains(String alias);
+
+  /// The subject public key info (DER) of the persisted key.
+  Future<Uint8List> publicKeySpki(String alias);
+
+  /// Signs an already-hashed 32-byte digest and returns the raw 64-byte r||s.
+  Future<Uint8List> signDigest(String alias, Uint8List digest);
+}
+
+/// Creates the machine-scoped key under elevation, once per user.
+abstract interface class WindowsDeviceKeyProvisioner {
+  Future<void> provision(String sid, {bool replace = false});
+}
+
+/// Converts the CNG `ECCPUBLICBLOB` (magic, key size, X, Y) into the P-256
+/// SubjectPublicKeyInfo the server expects.
+Uint8List ecPublicBlobToSpki(Uint8List blob) {
+  if (blob.length != 72) {
+    throw const FormatException('ECCPUBLICBLOB must be 72 bytes');
+  }
+  if (blob[0] != 0x45 ||
+      blob[1] != 0x43 ||
+      blob[2] != 0x53 ||
+      blob[3] != 0x31) {
+    throw const FormatException('ECCPUBLICBLOB has the wrong magic');
+  }
+  final size = blob[4] | (blob[5] << 8) | (blob[6] << 16) | (blob[7] << 24);
+  if (size != 32) {
+    throw const FormatException('ECCPUBLICBLOB is not a P-256 key');
+  }
+  return encodeP256SpkiDer(blob.sublist(8, 40), blob.sublist(40, 72));
+}
+
+/// The Windows device key: Microsoft Software KSP, machine scope, ECDSA P-256,
+/// non-exportable.
+///
+/// A device bound before this build has its key in the 0600 file; it keeps
+/// signing with that file (the server records software_file and the gateway
+/// asks for a rebind), so the upgrade never locks a user out. `deleteKey`
+/// removes that file, after which the next `ensureKey` provisions the KSP key.
+class WindowsDeviceKeyProvider
+    implements
+        DeviceKeyProvider,
+        ExportableDeviceKey,
+        BoundKeyReader,
+        AliasSignedDeviceKey {
+  WindowsDeviceKeyProvider({
+    SoftwareKeyStore? fileStore,
+    WindowsKsStore? ksStore,
+    WindowsDeviceKeyProvisioner? provisioner,
+    String Function()? sidResolver,
+  }) : _fileStore = fileStore ?? FileSoftwareKeyStore(),
+       _ksStore = ksStore ?? NcryptWindowsKsStore(),
+       _provisioner = provisioner ?? CoreDeviceKeyProvisioner(),
+       _sidResolver = sidResolver ?? currentWindowsUserSid;
+
+  final SoftwareKeyStore _fileStore;
+  final WindowsKsStore _ksStore;
+  final WindowsDeviceKeyProvisioner _provisioner;
+  final String Function() _sidResolver;
+  late final _file = SoftwareDeviceKeyProvider(store: _fileStore);
+
+  String? _sid;
+  String _modeLabel = 'unknown';
+  // A deleted binding asks the next provision to mint a fresh key instead of
+  // reusing the one the server may still recognise as the old device.
+  bool _replaceOnProvision = false;
+
+  /// legacy-file, ksp or ksp-missing, for the diagnostic line.
+  String get modeLabel => _modeLabel;
+
+  String get _ownerSid {
+    final cached = _sid;
+    if (cached != null) return cached;
+    final sid = _sidResolver();
+    if (!_sidPattern.hasMatch(sid)) {
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.unknown,
+        message: 'could not read the Windows user SID',
+      );
+    }
+    return _sid = sid;
+  }
+
+  String get _kspAlias => '$windowsDeviceKeyPrefix$_ownerSid';
+
+  Future<_WindowsKeyMode> _resolveMode() async {
+    if (await _fileStore.read() != null) {
+      return _record(_WindowsKeyMode.legacyFile);
+    }
+    if (await _ksStore.contains(_kspAlias)) {
+      return _record(_WindowsKeyMode.ksp);
+    }
+    return _record(_WindowsKeyMode.missing);
+  }
+
+  _WindowsKeyMode _record(_WindowsKeyMode mode) {
+    _modeLabel = switch (mode) {
+      _WindowsKeyMode.legacyFile => 'legacy-file',
+      _WindowsKeyMode.ksp => 'ksp',
+      _WindowsKeyMode.missing => 'ksp-missing',
+    };
+    return mode;
+  }
+
+  DeviceBindingException get _noBoundKey => const DeviceBindingException(
+    kind: DeviceBindingErrorKind.unknown,
+    message: 'no bound device key could be read',
+  );
+
+  Future<DeviceKeyMaterial> _kspMaterial() async => DeviceKeyMaterial(
+    spkiDer: await _ksStore.publicKeySpki(_kspAlias),
+    attestationChainDer: const [],
+    protectionLevel: DeviceKeyProtectionLevel.osKeystore,
+  );
+
+  @override
+  Future<bool> hasKey() async {
+    try {
+      return await _resolveMode() != _WindowsKeyMode.missing;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) async {
+    final mode = await _resolveMode();
+    if (mode == _WindowsKeyMode.legacyFile) {
+      return _file.ensureKey(attestationChallenge: attestationChallenge);
+    }
+    final replace = _replaceOnProvision;
+    if (mode == _WindowsKeyMode.ksp && !replace) return _kspMaterial();
+    final sid = _ownerSid;
+    await _provisioner.provision(sid, replace: replace);
+    if (!await _ksStore.contains('$windowsDeviceKeyPrefix$sid')) {
+      _record(_WindowsKeyMode.missing);
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.adminRequired,
+        message: 'the device key was not created',
+      );
+    }
+    _replaceOnProvision = false;
+    _record(_WindowsKeyMode.ksp);
+    return _kspMaterial();
+  }
+
+  @override
+  Future<Uint8List> signMessageSha256(Uint8List message) async {
+    final mode = await _resolveMode();
+    if (mode == _WindowsKeyMode.legacyFile) {
+      return _file.signMessageSha256(message);
+    }
+    if (mode == _WindowsKeyMode.missing) throw _noBoundKey;
+    final digest = crypto_hash.sha256.convert(message).bytes;
+    final raw = await _ksStore.signDigest(
+      _kspAlias,
+      Uint8List.fromList(digest),
+    );
+    return encodeEcdsaDerSignature(raw);
+  }
+
+  @override
+  Future<Uint8List> publicKeySpki() async {
+    final mode = await _resolveMode();
+    if (mode == _WindowsKeyMode.legacyFile) return _file.publicKeySpki();
+    if (mode == _WindowsKeyMode.missing) throw _noBoundKey;
+    return _ksStore.publicKeySpki(_kspAlias);
+  }
+
+  @override
+  Future<Uint8List?> exportPrivateScalar() async {
+    final mode = await _resolveMode();
+    if (mode != _WindowsKeyMode.legacyFile) return null;
+    return _file.exportPrivateScalar();
+  }
+
+  @override
+  Future<void> deleteKey() async {
+    _replaceOnProvision = true;
+    await _fileStore.clear();
+  }
+
+  /// The alias the core signs with, or null when the bound key is still the
+  /// legacy file key (then the scalar is exported instead).
+  @override
+  Future<String?> platformKeyAlias() async =>
+      await _resolveMode() == _WindowsKeyMode.ksp ? _kspAlias : null;
+
+  @override
+  String toString() => 'WindowsDeviceKeyProvider($_modeLabel)';
+}
+
+enum _WindowsKeyMode { legacyFile, ksp, missing }
+
+class NcryptWindowsKsStore implements WindowsKsStore {
+  static const _providerName = 'Microsoft Software Key Storage Provider';
+  static const _machineKeyFlag = 0x20;
+  static const _silentFlag = 0x40;
+  static const _nteBadKeyset = 0x80090016;
+
+  late final _Ncrypt _ncrypt = _Ncrypt.open();
+
+  @override
+  Future<bool> contains(String alias) async {
+    final provider = calloc<IntPtr>();
+    final key = calloc<IntPtr>();
+    final providerName = _providerName.toNativeUtf16();
+    final keyName = alias.toNativeUtf16();
+    try {
+      _check(_ncrypt.openProvider(provider, providerName, 0), 'open provider');
+      final status = _unsigned(
+        _ncrypt.openKey(
+          provider.value,
+          key,
+          keyName,
+          0,
+          _machineKeyFlag | _silentFlag,
+        ),
+      );
+      if (status == _nteBadKeyset) return false;
+      _checkStatus(status, 'open key');
+      return true;
+    } finally {
+      if (key.value != 0) _ncrypt.freeObject(key.value);
+      if (provider.value != 0) _ncrypt.freeObject(provider.value);
+      calloc.free(keyName);
+      calloc.free(providerName);
+      calloc.free(provider);
+      calloc.free(key);
+    }
+  }
+
+  @override
+  Future<Uint8List> publicKeySpki(String alias) async {
+    return _withKey(alias, 'export public key', (key) {
+      final blobType = 'ECCPUBLICBLOB'.toNativeUtf16();
+      final blob = calloc<Uint8>(72);
+      final size = calloc<Uint32>();
+      try {
+        _check(
+          _ncrypt.exportKey(
+            key,
+            0,
+            blobType,
+            nullptr,
+            blob,
+            72,
+            size,
+            _silentFlag,
+          ),
+          'export public key',
+        );
+        if (size.value != 72) {
+          throw const DeviceBindingException(
+            kind: DeviceBindingErrorKind.unknown,
+            message: 'the KSP returned an unexpected public key size',
+          );
+        }
+        return ecPublicBlobToSpki(blob.asTypedList(72));
+      } finally {
+        calloc.free(blobType);
+        calloc.free(blob);
+        calloc.free(size);
+      }
+    });
+  }
+
+  @override
+  Future<Uint8List> signDigest(String alias, Uint8List digest) async {
+    if (digest.length != 32) {
+      throw const ArgumentError('the KSP signs SHA-256 digests only');
+    }
+    return _withKey(alias, 'sign digest', (key) {
+      final hash = calloc<Uint8>(32);
+      final signature = calloc<Uint8>(64);
+      final size = calloc<Uint32>();
+      try {
+        hash.asTypedList(32).setAll(0, digest);
+        _check(
+          _ncrypt.signHash(
+            key,
+            nullptr,
+            hash,
+            32,
+            signature,
+            64,
+            size,
+            _silentFlag,
+          ),
+          'sign digest',
+        );
+        if (size.value != 64) {
+          throw const DeviceBindingException(
+            kind: DeviceBindingErrorKind.unknown,
+            message: 'the KSP returned an unexpected signature size',
+          );
+        }
+        return Uint8List.fromList(signature.asTypedList(64));
+      } finally {
+        calloc.free(hash);
+        calloc.free(signature);
+        calloc.free(size);
+      }
+    });
+  }
+
+  T _withKey<T>(String alias, String operation, T Function(int key) body) {
+    final provider = calloc<IntPtr>();
+    final key = calloc<IntPtr>();
+    final providerName = _providerName.toNativeUtf16();
+    final keyName = alias.toNativeUtf16();
+    try {
+      _check(_ncrypt.openProvider(provider, providerName, 0), operation);
+      _check(
+        _ncrypt.openKey(
+          provider.value,
+          key,
+          keyName,
+          0,
+          _machineKeyFlag | _silentFlag,
+        ),
+        operation,
+      );
+      return body(key.value);
+    } finally {
+      if (key.value != 0) _ncrypt.freeObject(key.value);
+      if (provider.value != 0) _ncrypt.freeObject(provider.value);
+      calloc.free(keyName);
+      calloc.free(providerName);
+      calloc.free(provider);
+      calloc.free(key);
+    }
+  }
+
+  static int _unsigned(int status) => status & 0xffffffff;
+
+  static void _check(int status, String operation) =>
+      _checkStatus(_unsigned(status), operation);
+
+  static void _checkStatus(int status, String operation) {
+    if (status == 0) return;
+    throw DeviceBindingException(
+      kind: DeviceBindingErrorKind.unknown,
+      message:
+          '$operation failed (0x${status.toRadixString(16).padLeft(8, '0')})',
+      statusCode: status,
+    );
+  }
+}
+
+class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
+  CoreDeviceKeyProvisioner({
+    String? executable,
+    bool Function(String command, String arguments)? runAs,
+    Future<String> Function()? statusPath,
+    this.timeout = const Duration(seconds: 45),
+  }) : _executable = executable ?? appPath.corePath,
+       _runAs =
+           runAs ??
+           ((command, arguments) =>
+               Windows().runas(command, arguments, showWindow: false)),
+       _statusPath =
+           statusPath ??
+           (() async => '${await appPath.tempFilePath}.device-key.json');
+
+  final String _executable;
+  final bool Function(String command, String arguments) _runAs;
+  final Future<String> Function() _statusPath;
+  final Duration timeout;
+
+  @override
+  Future<void> provision(String sid, {bool replace = false}) async {
+    final statusPath = await _statusPath();
+    final statusFile = File(statusPath);
+    try {
+      if (await statusFile.exists()) await statusFile.delete();
+    } catch (_) {}
+    final command = replace ? 'replace' : 'provision';
+    final launched = _runAs(
+      _executable,
+      'device-key $command --owner-sid $sid --status-file "$statusPath"',
+    );
+    if (!launched) {
+      commonPrint.log(
+        'device key provision: administrator approval declined (0x800704C7)',
+        logLevel: LogLevel.warning,
+      );
+      throw const DeviceBindingException(
+        kind: DeviceBindingErrorKind.adminRequired,
+        message: 'administrator approval was declined',
+      );
+    }
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      if (await statusFile.exists()) {
+        final raw = await statusFile.readAsString();
+        try {
+          await statusFile.delete();
+        } catch (_) {}
+        _handleStatus(raw);
+        return;
+      }
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    try {
+      if (await statusFile.exists()) await statusFile.delete();
+    } catch (_) {}
+    commonPrint.log(
+      'device key provision: no status before timeout',
+      logLevel: LogLevel.warning,
+    );
+    throw const DeviceBindingException(
+      kind: DeviceBindingErrorKind.adminRequired,
+      message: 'creating the device key did not finish',
+    );
+  }
+
+  void _handleStatus(String raw) {
+    Object? decoded;
+    try {
+      decoded = json.decode(raw);
+    } catch (_) {
+      decoded = null;
+    }
+    if (decoded is Map && decoded['ok'] == true) return;
+    final code = decoded is Map ? decoded['code']?.toString() : null;
+    final status = decoded is Map ? decoded['status']?.toString() : null;
+    commonPrint.log(
+      'device key provision failed: ${code ?? 'unknown'} '
+      '${status ?? ''}',
+      logLevel: LogLevel.warning,
+    );
+    throw DeviceBindingException(
+      kind: code == 'elevation_required'
+          ? DeviceBindingErrorKind.adminRequired
+          : DeviceBindingErrorKind.unknown,
+      message:
+          'creating the device key failed'
+          '${code == null ? '' : ' ($code${status == null ? '' : ' $status'})'}',
+    );
+  }
+}
+
+class _Ncrypt {
+  _Ncrypt._(DynamicLibrary library)
+    : openProvider = library.lookupFunction<_OpenProviderC, _OpenProviderD>(
+        'NCryptOpenStorageProvider',
+      ),
+      openKey = library.lookupFunction<_OpenKeyC, _OpenKeyD>('NCryptOpenKey'),
+      exportKey = library.lookupFunction<_ExportKeyC, _ExportKeyD>(
+        'NCryptExportKey',
+      ),
+      signHash = library.lookupFunction<_SignHashC, _SignHashD>(
+        'NCryptSignHash',
+      ),
+      freeObject = library.lookupFunction<_FreeObjectC, _FreeObjectD>(
+        'NCryptFreeObject',
+      );
+
+  factory _Ncrypt.open() => _Ncrypt._(DynamicLibrary.open('ncrypt.dll'));
+
+  final _OpenProviderD openProvider;
+  final _OpenKeyD openKey;
+  final _ExportKeyD exportKey;
+  final _SignHashD signHash;
+  final _FreeObjectD freeObject;
+}
+
+typedef _OpenProviderC =
+    Int32 Function(
+      Pointer<IntPtr> phProvider,
+      Pointer<Utf16> pszProviderName,
+      Uint32 dwFlags,
+    );
+typedef _OpenProviderD =
+    int Function(
+      Pointer<IntPtr> phProvider,
+      Pointer<Utf16> pszProviderName,
+      int dwFlags,
+    );
+
+typedef _OpenKeyC =
+    Int32 Function(
+      IntPtr hProvider,
+      Pointer<IntPtr> phKey,
+      Pointer<Utf16> pszKeyName,
+      Uint32 dwLegacyKeySpec,
+      Uint32 dwFlags,
+    );
+typedef _OpenKeyD =
+    int Function(
+      int hProvider,
+      Pointer<IntPtr> phKey,
+      Pointer<Utf16> pszKeyName,
+      int dwLegacyKeySpec,
+      int dwFlags,
+    );
+
+typedef _ExportKeyC =
+    Int32 Function(
+      IntPtr hKey,
+      IntPtr hExportKey,
+      Pointer<Utf16> pszBlobType,
+      Pointer<Void> pParameterList,
+      Pointer<Uint8> pbOutput,
+      Uint32 cbOutput,
+      Pointer<Uint32> pcbResult,
+      Uint32 dwFlags,
+    );
+typedef _ExportKeyD =
+    int Function(
+      int hKey,
+      int hExportKey,
+      Pointer<Utf16> pszBlobType,
+      Pointer<Void> pParameterList,
+      Pointer<Uint8> pbOutput,
+      int cbOutput,
+      Pointer<Uint32> pcbResult,
+      int dwFlags,
+    );
+
+typedef _SignHashC =
+    Int32 Function(
+      IntPtr hKey,
+      Pointer<Void> pPaddingInfo,
+      Pointer<Uint8> pbHashValue,
+      Uint32 cbHashValue,
+      Pointer<Uint8> pbSignature,
+      Uint32 cbSignature,
+      Pointer<Uint32> pcbResult,
+      Uint32 dwFlags,
+    );
+typedef _SignHashD =
+    int Function(
+      int hKey,
+      Pointer<Void> pPaddingInfo,
+      Pointer<Uint8> pbHashValue,
+      int cbHashValue,
+      Pointer<Uint8> pbSignature,
+      int cbSignature,
+      Pointer<Uint32> pcbResult,
+      int dwFlags,
+    );
+
+typedef _FreeObjectC = Int32 Function(IntPtr hObject);
+typedef _FreeObjectD = int Function(int hObject);

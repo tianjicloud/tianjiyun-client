@@ -409,8 +409,16 @@ abstract interface class BoundKeyReader {
   Future<Uint8List> publicKeySpki();
 }
 
+/// A provider whose device-auth signing goes through a platform keystore
+/// alias instead of an exported scalar. Windows returns null while the bound
+/// key is still the legacy file key, because the core then signs with the
+/// exported scalar.
+abstract interface class AliasSignedDeviceKey {
+  Future<String?> platformKeyAlias();
+}
+
 class AndroidKeystoreDeviceKeyProvider
-    implements DeviceKeyProvider, BoundKeyReader {
+    implements DeviceKeyProvider, BoundKeyReader, AliasSignedDeviceKey {
   AndroidKeystoreDeviceKeyProvider({
     MethodChannel? channel,
     this.alias = 'tianji_device_auth_p256',
@@ -488,6 +496,9 @@ class AndroidKeystoreDeviceKeyProvider
     }
     return spki;
   }
+
+  @override
+  Future<String?> platformKeyAlias() async => alias;
 }
 
 enum DeviceBindingErrorKind {
@@ -498,6 +509,7 @@ enum DeviceBindingErrorKind {
   deviceRevoked,
   replay,
   network,
+  adminRequired,
   unknown,
 }
 

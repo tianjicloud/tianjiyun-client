@@ -17034,6 +17034,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Using the assured line needs administrator approval once. Bind this device again and allow the prompt.`
+  String get assuredDeviceAdminRequired {
+    return Intl.message(
+      'Using the assured line needs administrator approval once. Bind this device again and allow the prompt.',
+      name: 'assuredDeviceAdminRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This device cannot use the assured line yet: unbind it, then bind it again.`
   String get assuredDeviceRebind {
     return Intl.message(

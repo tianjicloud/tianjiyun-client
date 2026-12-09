@@ -522,6 +522,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),
     "arguments": MessageLookupByLibrary.simpleMessage("引数"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "専用回線を使うには管理者の承認が一度必要です。この端末を再度紐付け、確認画面で許可してください。",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "この端末はまだ専用回線を使えません。紐付けを解除してから、もう一度紐付けてください。",
     ),

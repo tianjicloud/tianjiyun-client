@@ -594,6 +594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Applied"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Apply now"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Using the assured line needs administrator approval once. Bind this device again and allow the prompt.",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "This device cannot use the assured line yet: unbind it, then bind it again.",
     ),

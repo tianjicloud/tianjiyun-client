@@ -66,6 +66,10 @@ func (s *Signer) SignDigest(alias string, digest []byte) ([]byte, error) {
 	if !errors.Is(err, syscall.Errno(windows.NTE_INVALID_HANDLE)) && !errors.Is(err, windows.ERROR_INVALID_HANDLE) {
 		return sig, err
 	}
+	// A stale handle is dropped before rebinding; if the reopen fails, the
+	// next call must not try to sign with the same invalid handle again.
+	s.key.close()
+	s.key = 0
 	if err := s.bind(alias, s.spki); err != nil {
 		return nil, err
 	}

@@ -2189,6 +2189,7 @@
   "bindNetworkError": "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
   "bindExistingNeedsUnbindError": "Este dispositivo ya está vinculado. Desvincula primero el dispositivo actual, comprueba tu red e inténtalo de nuevo.",
   "assuredLineUnavailable": "La línea garantizada no está disponible por ahora. Toca para cambiar a otro nodo.",
+  "assuredDeviceAdminRequired": "Usar la línea garantizada requiere una autorización de administrador. Vuelve a vincular este dispositivo y permite el aviso.",
   "assuredDeviceRebind": "Este dispositivo aún no puede usar la línea garantizada: desvincúlalo y vuelve a vincularlo.",
   "assuredNoticeTitle": "Línea garantizada no disponible",
   "assuredNoticeBody": "Cambia a otro nodo por ahora. Toca para abrir la lista de nodos.",

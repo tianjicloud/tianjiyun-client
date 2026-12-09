@@ -624,6 +624,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("Appliqué"),
     "applyNow": MessageLookupByLibrary.simpleMessage("Appliquer maintenant"),
     "arguments": MessageLookupByLibrary.simpleMessage("Arguments"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "Utiliser la ligne garantie nécessite une autorisation administrateur. Associez à nouveau cet appareil et acceptez l’invite.",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "Cet appareil ne peut pas encore utiliser la ligne garantie : dissociez-le, puis associez-le à nouveau.",
     ),

@@ -529,6 +529,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),
     "arguments": MessageLookupByLibrary.simpleMessage("인수"),
+    "assuredDeviceAdminRequired": MessageLookupByLibrary.simpleMessage(
+      "전용 회선을 사용하려면 관리자 승인이 한 번 필요합니다. 이 기기를 다시 연결하고 권한 요청을 허용하세요.",
+    ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "이 기기는 아직 전용 회선을 사용할 수 없습니다. 연결을 해제한 뒤 다시 연결하세요.",
     ),
