@@ -110,7 +110,7 @@ func run(args []string) (string, []byte, error) {
 			return "", nil, err
 		}
 		sid = user.User.Sid.String()
-	case len(args) == 3 && args[1] == "--owner-sid" && userSID(args[2]):
+	case len(args) == 3 && args[1] == "--owner-sid" && validSID(args[2]):
 		sid = args[2]
 	default:
 		return "", nil, fmt.Errorf("invalid_arguments: %w", windows.ERROR_INVALID_PARAMETER)
