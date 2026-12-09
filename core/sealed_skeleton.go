@@ -235,6 +235,9 @@ func loadSealedConfig(configPath, sealedSource string) (*config.Config, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := rewriteDeviceAuthProxies(raw); err != nil {
+		return nil, err
+	}
 	cfg, err := config.ParseRawConfig(raw)
 	if err != nil {
 		return nil, err
