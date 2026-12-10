@@ -4,7 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart'
-    show defaultBusinessDashboardCards, platformDefaultDashboardWidgets;
+    show platformDefaultBusinessDashboardCards, platformDefaultDashboardWidgets;
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -45,13 +45,17 @@ class BusinessDashboardEditor extends ConsumerWidget {
 
   bool get _isAndroid => android ?? system.isAndroid;
 
-  void _save(WidgetRef ref, List<BusinessDashboardCard> next) {
+  void _save(
+    WidgetRef ref,
+    List<BusinessDashboardCard> next, {
+    bool preserveHidden = true,
+  }) {
     final saved = ref.read(appSettingProvider).businessDashboardCards;
     ref
         .read(appSettingProvider.notifier)
         .update(
           (state) => state.copyWith(
-            businessDashboardCards: _isAndroid
+            businessDashboardCards: _isAndroid && preserveHidden
                 ? _restoreHiddenCard(saved, next)
                 : next,
           ),
@@ -186,7 +190,11 @@ class BusinessDashboardEditor extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TjButton.secondary(
                   label: strings.reset,
-                  onPressed: () => _save(ref, defaultBusinessDashboardCards),
+                  onPressed: () => _save(
+                    ref,
+                    platformDefaultBusinessDashboardCards,
+                    preserveHidden: false,
+                  ),
                 ),
               ),
           ],

@@ -1047,7 +1047,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "本设备流量统计 · 不计入订阅用量",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage("接管所有应用流量"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("网卡名称"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("排除的路由"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),
@@ -1069,7 +1068,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "虚拟网卡接管所有应用（包括终端、游戏、不认系统代理的软件）。需要「系统服务」以管理员权限运行。",
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage("接管方式"),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage("虚拟网卡（TUN）"),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡未授权",
     ),
@@ -1087,7 +1085,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "首次连接需要允许 VPN 权限",
     ),
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage("WebDAV 备份"),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("将使用"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("排除域名"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "排除域名仅在系统代理启用时生效。",

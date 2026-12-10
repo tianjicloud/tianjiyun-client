@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "이 기기 통계 · 구독 사용량에 포함되지 않음",
   "businessResidentialBroadband": "가정용 광대역",
-  "businessTunTitle": "가상 네트워크 인터페이스(TUN)",
   "businessAiServiceLabel": "AI 서비스",
   "businessOutboundLabel": "아웃바운드",
   "businessSubscriptionDetails": "구독 세부정보",
   "businessUsagePercent": "{percent}% 사용",
-  "businessTunCaption": "모든 앱 트래픽 처리",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "연결 안 됨",
   "businessTapToConnect": "탭하여 연결",
   "businessConnectVia": "“{line}”을(를) 통해 나갑니다",
-  "businessWillUseLine": "사용할 회선",
   "businessStartingService": "서비스 시작 중…",
   "businessVpnPermission": "처음 연결할 때 VPN 권한을 허용해야 합니다",
   "businessMonthUsed": "이번 달 사용량",

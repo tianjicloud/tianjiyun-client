@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "この端末の統計 · サブスクリプション使用量には含まれません",
   "businessResidentialBroadband": "住宅用ブロードバンド",
-  "businessTunTitle": "仮想ネットワークインターフェイス（TUN）",
   "businessAiServiceLabel": "AI サービス",
   "businessOutboundLabel": "出力",
   "businessSubscriptionDetails": "サブスクリプションの詳細",
   "businessUsagePercent": "{percent}% 使用済み",
-  "businessTunCaption": "すべてのアプリ通信を処理",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "未接続",
   "businessTapToConnect": "タップして接続",
   "businessConnectVia": "「{line}」経由で接続します",
-  "businessWillUseLine": "使用する回線",
   "businessStartingService": "サービスを起動中…",
   "businessVpnPermission": "初回接続時に VPN の許可が必要です",
   "businessMonthUsed": "今月の使用量",

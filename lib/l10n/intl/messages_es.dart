@@ -1418,9 +1418,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Solo este dispositivo · No cuenta para la cuota",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
-      "Enrutar el tráfico de todas las aplicaciones",
-    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage(
       "Nombre del adaptador",
     ),
@@ -1448,9 +1445,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Captura del tráfico",
     ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "Interfaz de red virtual (TUN)",
-    ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Adaptador virtual sin autorizar",
     ),
@@ -1476,7 +1470,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "Copia de seguridad WebDAV",
     ),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("Se usará"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("Dominios excluidos"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "Los dominios excluidos solo se aplican mientras el proxy del sistema esté activado.",

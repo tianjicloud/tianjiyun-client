@@ -157,7 +157,7 @@ void main() {
     test('business dashboard cards default for old data and round trip', () {
       expect(
         AppSettingProps.fromJson({}).businessDashboardCards,
-        defaultBusinessDashboardCards,
+        platformDefaultBusinessDashboardCards,
       );
       const cards = [
         BusinessDashboardCard.subscription,
@@ -176,6 +176,34 @@ void main() {
         }).businessDashboardCards,
         [BusinessDashboardCard.networkSpeed],
       );
+    });
+
+    test('the old default business cards become the platform defaults', () {
+      final restored = businessDashboardCardsFromJson([
+        'residentialLines',
+        'monthlyTraffic',
+        'subscription',
+        'networkTakeover',
+        'aiAvailability',
+      ]);
+
+      expect(restored, platformDefaultBusinessDashboardCards);
+    });
+
+    test('a customized business card list is kept as it was', () {
+      final restored = businessDashboardCardsFromJson([
+        'residentialLines',
+        'monthlyTraffic',
+        'subscription',
+        'networkTakeover',
+      ]);
+
+      expect(restored, [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.monthlyTraffic,
+        BusinessDashboardCard.subscription,
+        BusinessDashboardCard.networkTakeover,
+      ]);
     });
 
     test(

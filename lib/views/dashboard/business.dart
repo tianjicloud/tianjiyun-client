@@ -13,7 +13,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
-import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -26,20 +25,18 @@ import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
 import 'package:fl_clash/views/dashboard/widgets/current_outbound.dart';
 import 'package:fl_clash/views/dashboard/widgets/intranet_ip.dart';
-import 'package:fl_clash/views/diagnostics.dart';
-import 'package:fl_clash/views/dashboard/widgets/network_takeover.dart';
 import 'package:fl_clash/views/dashboard/widgets/outbound_mode.dart';
 import 'package:fl_clash/views/dashboard/widgets/profile_detail.dart';
 import 'package:fl_clash/views/dashboard/widgets/profiles.dart';
 import 'package:fl_clash/views/dashboard/widgets/proxy_groups.dart';
 import 'package:fl_clash/views/dashboard/widgets/quick_lines.dart';
 import 'package:fl_clash/views/dashboard/widgets/scene_bar.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/traffic_savings.dart';
 import 'package:fl_clash/views/dashboard/widgets/traffic.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,13 +67,8 @@ class BusinessDashboardView extends ConsumerWidget {
                   style: TjText.title1(context),
                 ),
           actions: [
-            if (mobile) ...[
-              const _MobileNotice(),
-              const UpdateStatusButton(),
-            ] else ...[
-              const DesktopBarStatus(),
-              const UpdateStatusButton(),
-            ],
+            if (mobile) const _MobileNotice(),
+            const UpdateStatusButton(),
           ],
           body: LayoutBuilder(
             builder: (context, constraints) {
@@ -156,7 +148,12 @@ class _BusinessBody extends ConsumerWidget {
     );
     final hasMobileMetrics =
         subInfo != null && subInfo.total > 0 && subInfo.expire > 0;
-    final isDefaultLayout = listEquals(cards, defaultBusinessDashboardCards);
+    final isDefaultLayout = listEquals(
+      cards,
+      platformDefaultBusinessDashboardCards,
+    );
+    final desktopPlatform = !android;
+    final sceneAvailable = ref.watch(scenePolicyProvider).available;
     final scale = DashboardDensityScope.scaleOf(context);
     final mobile = !density.isDesktop;
     final gap = mobile
@@ -178,7 +175,7 @@ class _BusinessBody extends ConsumerWidget {
     );
     Widget configuredCard(BusinessDashboardCard card) => switch (card) {
       BusinessDashboardCard.residentialLines =>
-        mobile ? const QuickLines() : const BusinessLineCard(),
+        android ? const QuickLines() : const BusinessLineCard(),
       BusinessDashboardCard.monthlyTraffic =>
         mobile && hasMobileMetrics
             ? const MobileUsageCard()
@@ -186,10 +183,7 @@ class _BusinessBody extends ConsumerWidget {
       BusinessDashboardCard.subscription => ProfilesCard(
         title: context.appLocalizations.subscriptionInfo,
       ),
-      BusinessDashboardCard.networkTakeover => _TakeoverRow(
-        platform: platform,
-        density: density,
-      ),
+      BusinessDashboardCard.networkTakeover => const SizedBox.shrink(),
       BusinessDashboardCard.aiAvailability => const BusinessAIStatusCard(),
       BusinessDashboardCard.networkSpeed => const NetworkSpeedCard(),
       BusinessDashboardCard.trafficSavings => const TrafficSavingsCard(),
@@ -201,13 +195,100 @@ class _BusinessBody extends ConsumerWidget {
       BusinessDashboardCard.intranetIp => const IntranetIpCard(),
     };
 
-    final controlBar = _ControlBar(
-      platform: platform,
-      showNetworkTakeover: cards.contains(
-        BusinessDashboardCard.networkTakeover,
+    void retry() => ref.read(outboundIpProbeProvider.notifier).refresh(const [
+      routedOutbound,
+    ]);
+    Future<void> authorize() async {
+      try {
+        await ref.read(setupActionProvider.notifier).applyProfile(force: true);
+      } catch (error) {
+        dialogs.showBanner(error.toString(), level: BannerLevel.error);
+      }
+    }
+
+    final mainCard = RepaintBoundary(
+      child: CurrentOutboundCard(
+        mobileTrafficUnproxied: mobileTrafficUnproxied,
+        onRetry: retry,
+        onAuthorize: () => unawaited(authorize()),
       ),
-      showAiAvailability: cards.contains(BusinessDashboardCard.aiAvailability),
     );
+
+    final sections = <Widget>[
+      if (mobileTrafficUnproxied) const _MobileTrafficNotice(),
+      mainCard,
+      if (desktopPlatform)
+        _ControlBar(
+          platform: platform,
+          showNetworkTakeover: cards.contains(
+            BusinessDashboardCard.networkTakeover,
+          ),
+        )
+      else if (sceneAvailable)
+        density.isDesktop
+            ? SizedBox(
+                height: MacOSMetrics.dashboardSceneHeight(
+                  context,
+                  fallback: 60 * scale,
+                ),
+                child: const SceneBar(),
+              )
+            : const SceneBar()
+      else if (density.isDesktop)
+        const _OutboundModeFallback(),
+      if (isDefaultLayout) ...[
+        if (desktopPlatform)
+          const QuickLines()
+        else ...[
+          const QuickLines(),
+          if (needsTakeover)
+            Text(
+              context.appLocalizations.residentialCaptureOff,
+              style: DashboardText.label(
+                context,
+              ).copyWith(color: DashboardColors.of(context).warn),
+            ),
+          if (hasMobileMetrics)
+            const RepaintBoundary(child: MobileUsageCard())
+          else
+            RepaintBoundary(
+              child: ProfilesCard(
+                title: context.appLocalizations.subscriptionInfo,
+              ),
+            ),
+        ],
+      ] else if (desktopPlatform)
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final room = constraints.maxWidth / scale;
+            final columns = room < 760 ? 1 : (room < 1020 ? 2 : 3);
+            final width =
+                (constraints.maxWidth - gap * (columns - 1)) / columns;
+            final gridCards = cards
+                .where((card) => card != BusinessDashboardCard.networkTakeover)
+                .toList();
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final card in gridCards)
+                  SizedBox(
+                    width: width,
+                    height: 260 * scale,
+                    child: configuredCard(card),
+                  ),
+              ],
+            );
+          },
+        )
+      else
+        for (final card in cards)
+          if (card != BusinessDashboardCard.networkTakeover)
+            Padding(
+              padding: EdgeInsets.only(bottom: gap),
+              child: configuredCard(card),
+            ),
+    ];
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -219,241 +300,20 @@ class _BusinessBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!MacOSStyle.of(context))
-                _ExitWarningToast(
-                  kind: warningKind,
-                  onRetry: () => ref
-                      .read(outboundIpProbeProvider.notifier)
-                      .refresh(const [routedOutbound]),
-                  onAuthorize: () async {
-                    try {
-                      await ref
-                          .read(setupActionProvider.notifier)
-                          .applyProfile(force: true);
-                    } catch (error) {
-                      dialogs.showBanner(
-                        error.toString(),
-                        level: BannerLevel.error,
-                      );
-                    }
-                  },
-                ),
+              _ExitWarningToast(
+                kind: warningKind,
+                onRetry: retry,
+                onAuthorize: () => unawaited(authorize()),
+              ),
               const RemoteNoticeBanner(),
               if (mobile && platform == SupportPlatform.Android)
                 const BusinessOutboundModeWarning(),
-              if (isDefaultLayout && density.isDesktop)
+              if (isDefaultLayout && desktopPlatform)
                 _TakeoverWarningToast(active: needsTakeover),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
-                children: [
-                  if (mobileTrafficUnproxied) const _MobileTrafficNotice(),
-                  if (density.isDesktop)
-                    MacOSStyle.of(context)
-                        ? RepaintBoundary(
-                            child: CurrentOutboundCard(
-                              onRetry: () => ref
-                                  .read(outboundIpProbeProvider.notifier)
-                                  .refresh(const [routedOutbound]),
-                              onAuthorize: () async {
-                                try {
-                                  await ref
-                                      .read(setupActionProvider.notifier)
-                                      .applyProfile(force: true);
-                                } catch (error) {
-                                  dialogs.showBanner(
-                                    error.toString(),
-                                    level: BannerLevel.error,
-                                  );
-                                }
-                              },
-                            ),
-                          )
-                        : SizedBox(
-                            height: 206 * scale,
-                            child: RepaintBoundary(
-                              child: CurrentOutboundCard(
-                                mobileTrafficUnproxied: mobileTrafficUnproxied,
-                              ),
-                            ),
-                          )
-                  else
-                    RepaintBoundary(
-                      child: CurrentOutboundCard(
-                        mobileTrafficUnproxied: mobileTrafficUnproxied,
-                      ),
-                    ),
-                  if (ref.watch(scenePolicyProvider).available)
-                    density.isDesktop
-                        ? SizedBox(
-                            height: MacOSMetrics.dashboardSceneHeight(
-                              context,
-                              fallback: 60 * scale,
-                            ),
-                            child: const SceneBar(),
-                          )
-                        : const SceneBar()
-                  else if (density.isDesktop)
-                    const _OutboundModeFallback(),
-                  if (isDefaultLayout && !density.isDesktop) const QuickLines(),
-                  if (MacOSStyle.of(context) &&
-                      cards.contains(BusinessDashboardCard.residentialLines))
-                    const QuickLines(),
-                  if (isDefaultLayout && density.isDesktop) ...[
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final profileCard = _CardMinHeight(
-                          minHeight: MacOSMetrics.dashboardSummaryCardHeight(
-                            context,
-                            fallback: 214 * scale,
-                          ),
-                          child: ProfilesCard(
-                            title: context.appLocalizations.subscriptionInfo,
-                          ),
-                        );
-                        if (MacOSStyle.of(context)) {
-                          return _EqualHeightRow(
-                            spacing: gap,
-                            flexes: const [1, 1],
-                            children: [
-                              profileCard,
-                              _CardMinHeight(
-                                minHeight:
-                                    MacOSMetrics.dashboardSummaryCardHeight(
-                                      context,
-                                      fallback: 214 * scale,
-                                    ),
-                                child: controlBar,
-                              ),
-                            ],
-                          );
-                        }
-                        final lineCard = _CardMinHeight(
-                          minHeight: MacOSMetrics.dashboardSummaryCardHeight(
-                            context,
-                            fallback: 214 * scale,
-                          ),
-                          child: const BusinessLineCard(),
-                        );
-                        if (constraints.maxWidth / scale < 600) {
-                          return Column(
-                            spacing: gap,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [lineCard, profileCard],
-                          );
-                        }
-                        return _EqualHeightRow(
-                          spacing: gap,
-                          flexes: const [1, 1],
-                          children: [lineCard, profileCard],
-                        );
-                      },
-                    ),
-                    if (!MacOSStyle.of(context))
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: MacOSMetrics.dashboardControlHeight(
-                            context,
-                            fallback: 72 * scale,
-                          ),
-                        ),
-                        child: controlBar,
-                      ),
-                  ] else if (isDefaultLayout && !density.isDesktop) ...[
-                    if (needsTakeover)
-                      Text(
-                        context.appLocalizations.residentialCaptureOff,
-                        style: DashboardText.label(
-                          context,
-                        ).copyWith(color: DashboardColors.of(context).warn),
-                      ),
-                    if (hasMobileMetrics)
-                      const RepaintBoundary(child: MobileUsageCard())
-                    else
-                      RepaintBoundary(
-                        child: ProfilesCard(
-                          title: context.appLocalizations.subscriptionInfo,
-                        ),
-                      ),
-                  ],
-                  if (!isDefaultLayout) ...[
-                    if (density.isDesktop)
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final columns = constraints.maxWidth / scale < 820
-                              ? 2
-                              : 3;
-                          final width =
-                              (constraints.maxWidth - gap * (columns - 1)) /
-                              columns;
-                          final gridCards = cards
-                              .where(
-                                (card) =>
-                                    card !=
-                                        BusinessDashboardCard.networkTakeover &&
-                                    card !=
-                                        BusinessDashboardCard.aiAvailability &&
-                                    (!MacOSStyle.of(context) ||
-                                        card !=
-                                            BusinessDashboardCard
-                                                .residentialLines),
-                              )
-                              .toList();
-                          return Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
-                            children: [
-                              for (final card in gridCards)
-                                SizedBox(
-                                  width: width,
-                                  height: 260 * scale,
-                                  child: Visibility(
-                                    visible:
-                                        !MacOSStyle.of(context) ||
-                                        coreConnected ||
-                                        !{
-                                          BusinessDashboardCard.networkSpeed,
-                                          BusinessDashboardCard.connectionStats,
-                                        }.contains(card),
-                                    maintainAnimation: true,
-                                    maintainState: true,
-                                    maintainSize: true,
-                                    child: configuredCard(card),
-                                  ),
-                                ),
-                            ],
-                          );
-                        },
-                      )
-                    else
-                      for (final card in cards)
-                        if (card != BusinessDashboardCard.aiAvailability &&
-                            !(android &&
-                                card == BusinessDashboardCard.networkTakeover))
-                          Padding(
-                            padding: EdgeInsets.only(bottom: gap),
-                            child: configuredCard(card),
-                          ),
-                    if (density.isDesktop &&
-                        (cards.contains(
-                              BusinessDashboardCard.networkTakeover,
-                            ) ||
-                            cards.contains(
-                              BusinessDashboardCard.aiAvailability,
-                            )))
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: MacOSMetrics.dashboardControlHeight(
-                            context,
-                            fallback: 72 * scale,
-                          ),
-                        ),
-                        child: controlBar,
-                      ),
-                  ],
-                  if (isDefaultLayout && !density.isDesktop && !android)
-                    _TakeoverRow(platform: platform, density: density),
-                ],
+                children: sections,
               ),
             ],
           ),
@@ -515,142 +375,6 @@ class _MobileBrandTitle extends StatelessWidget {
                 leading: 22,
                 weight: FontWeight.w700,
               ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The bar's real state on desktop: the subscription's own update time and
-/// the run state, as the design's top row shows them.
-@visibleForTesting
-class DesktopBarStatus extends ConsumerWidget {
-  const DesktopBarStatus();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(currentProfileProvider);
-    final updated = profile?.lastUpdateDate;
-    final running = ref.watch(isStartProvider);
-    final suspended = ref.watch(suspendProvider);
-    final connecting = ref.watch(coreStatusProvider) == CoreStatus.connecting;
-    final entry = ref.watch(
-      outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
-    );
-    final route = ref.watch(routeTrackerProvider);
-    final captured =
-        ref.watch(systemProxyActiveProvider) ||
-        ref.watch(patchClashConfigProvider.select((value) => value.tun.enable));
-    final verified = isVerifiedOutbound(
-      active: running && !suspended,
-      captured: captured,
-      phase: entry.phase,
-      info: entry.value,
-      stamp: entry.stamp,
-      route: route,
-      verdict: ref.watch(selectionCheckProvider),
-    );
-    final strings = context.appLocalizations;
-    final tone = connecting || suspended
-        ? DashboardColors.of(context).warn
-        : verified
-        ? DashboardColors.of(context).ok
-        : context.colorScheme.onSurfaceVariant;
-    final dashboardColors = DashboardColors.of(context);
-    final statusLabels = [
-      strings.connecting,
-      strings.running,
-      strings.notRunning,
-      strings.suspended,
-      strings.businessExitVerified,
-    ];
-    final statusStyle = TjText.caption(context);
-    final statusWidth = statusLabels
-        .map((label) {
-          final painter = TextPainter(
-            text: TextSpan(text: label, style: statusStyle),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: 1,
-          )..layout();
-          final width = painter.width;
-          painter.dispose();
-          return width;
-        })
-        .reduce((a, b) => a > b ? a : b);
-    final status = verified
-        ? strings.businessExitVerified
-        : connecting
-        ? strings.connecting
-        : suspended
-        ? strings.suspended
-        : running
-        ? strings.running
-        : strings.notRunning;
-    final pillBackground = verified
-        ? dashboardColors.ok.withValues(alpha: 0.12)
-        : connecting || suspended
-        ? dashboardColors.warn.withValues(alpha: 0.12)
-        : Colors.transparent;
-    final plain = !verified && !connecting && !suspended;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 12,
-      children: [
-        if (updated != null)
-          Text(
-            strings.businessSubscriptionUpdatedAt(
-              updated.getLastUpdateTimeDesc(context),
-            ),
-            style: BusinessText.quickMetaMobile(
-              context,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
-          ),
-        SizedBox(
-          width: statusWidth + 36,
-          child: Container(
-            key: const ValueKey('desktop-bar-status-pill'),
-            height: TjChip.height,
-            padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
-            decoration: ShapeDecoration(
-              color: pillBackground,
-              shape: AppShape.full,
-            ),
-            child: Row(
-              // With no fill to center in, the text sits against the edge.
-              mainAxisAlignment: plain
-                  ? MainAxisAlignment.end
-                  : MainAxisAlignment.center,
-              spacing: 6,
-              children: [
-                SizedBox.square(
-                  dimension: 6,
-                  child: verified
-                      ? Container(
-                          decoration: ShapeDecoration(
-                            color: dashboardColors.ok,
-                            shape: AppShape.circle,
-                          ),
-                        )
-                      : null,
-                ),
-                AnimatedSwitcher(
-                  duration: context.motionDuration(commonDuration),
-                  layoutBuilder: (current, previous) => Stack(
-                    alignment: Alignment.center,
-                    children: [...previous, ?current],
-                  ),
-                  child: Text(
-                    status,
-                    key: ValueKey(status),
-                    style: statusStyle.copyWith(color: tone),
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                ),
-              ],
             ),
           ),
         ),
@@ -751,42 +475,6 @@ class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
   }
 }
 
-class _TakeoverRow extends StatelessWidget {
-  const _TakeoverRow({required this.platform, required this.density});
-
-  final SupportPlatform platform;
-  final DashboardDensity density;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasTakeover = DashboardWidget.networkTakeover.platforms.contains(
-      platform,
-    );
-    if (!hasTakeover) return const SizedBox.shrink();
-    if (!density.isDesktop) {
-      return const TjSection(
-        first: true,
-        gutter: 0,
-        children: [
-          NetworkTakeoverToggle(TakeoverSwitch.systemProxy),
-          NetworkTakeoverToggle(TakeoverSwitch.tun),
-        ],
-      );
-    }
-    return SizedBox(
-      height: (density.isCompact ? 56 : 64),
-      child: const Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          Expanded(child: NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
-          Expanded(child: NetworkTakeoverTile(TakeoverSwitch.tun)),
-        ],
-      ),
-    );
-  }
-}
-
 class BusinessOutboundModeWarning extends ConsumerStatefulWidget {
   const BusinessOutboundModeWarning({super.key});
 
@@ -831,122 +519,149 @@ class _BusinessOutboundModeWarningState
   }
 }
 
-/// The desktop home's bottom strip: the takeover switches, AI service status
-/// and diagnostics in one card, so the page ends with a single control
-/// surface instead of a row of separate cards.
-class _ControlBar extends StatelessWidget {
-  const _ControlBar({
-    required this.platform,
-    this.showNetworkTakeover = true,
-    this.showAiAvailability = true,
-  });
+/// The desktop home's single control surface: outbound mode on the left,
+/// network takeover on the right. Both are segmented choices so the card has
+/// one row of controls, or two rows when the window is too narrow.
+class _ControlBar extends ConsumerWidget {
+  const _ControlBar({required this.platform, this.showNetworkTakeover = true});
 
   final SupportPlatform platform;
   final bool showNetworkTakeover;
-  final bool showAiAvailability;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final density = DashboardDensityScope.of(context);
+    final scale = DashboardDensityScope.scaleOf(context);
     final hasTakeover =
         showNetworkTakeover &&
         DashboardWidget.networkTakeover.platforms.contains(platform);
-    final blocks = hasTakeover
-        ? const <Widget>[
-            NetworkTakeoverBlock(TakeoverSwitch.systemProxy, showIcon: false),
-            NetworkTakeoverBlock(TakeoverSwitch.tun, showIcon: false),
-          ]
-        : const <Widget>[];
-    final strings = context.appLocalizations;
+    final left = ref.watch(scenePolicyProvider).available
+        ? const SceneBar(embedded: true)
+        : const _OutboundModeGroup();
+    final right = hasTakeover ? const _TakeoverGroup() : null;
     return DashboardCard(
-      semanticLabel: strings.serviceStatus,
+      semanticLabel: context.appLocalizations.networkTakeover,
       radius: TjRadius.card,
-      padding: EdgeInsets.symmetric(
-        horizontal: density.isCompact ? 14 : 18,
-        vertical: MacOSStyle.of(context) ? 4 : 12,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        density.isCompact ? 14 : 18,
+        MacOSStyle.of(context) ? 8 : 12,
+        density.isCompact ? 14 : 18,
+        MacOSStyle.of(context) ? 8 : 12,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final blockWidgets = [...blocks];
-          final diagnostics = TjButton.secondary(
-            label: strings.diagnosticsTitle,
-            size: TjButtonSize.small,
-            onPressed: () => Navigator.of(context).push(
-              MacOSPagedSheetRoute(
-                macOS: MacOSStyle.of(context),
-                reducedMotion: context.disableAnimations,
-                builder: (_) => const DiagnosticsView(),
-              ),
+      child: right == null
+          ? left
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth / scale >= 900) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    spacing: 20,
+                    children: [
+                      Expanded(child: left),
+                      const _VerticalControlDivider(),
+                      Expanded(child: right),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [left, const _HorizontalControlDivider(), right],
+                );
+              },
             ),
-          );
-          final aiServices = Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 14,
-            children: [
-              Flexible(
-                child: Text(
-                  strings.businessAiServiceLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BusinessText.toggleTitle(context),
-                ),
-              ),
-              const Flexible(child: BusinessAIStatusStrip()),
-            ],
-          );
-          if (constraints.maxWidth / DashboardDensityScope.scaleOf(context) >=
-              950) {
-            return SizedBox(
-              width: constraints.maxWidth,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (hasTakeover) ...[
-                    blockWidgets[0],
-                    const SizedBox(width: 22),
-                    _controlDivider(context),
-                    const SizedBox(width: 22),
-                    blockWidgets[1],
-                    const SizedBox(width: 22),
-                    _controlDivider(context),
-                    const SizedBox(width: 22),
-                  ] else if (blocks.isNotEmpty) ...[
-                    ...blockWidgets,
-                    if (showAiAvailability) const SizedBox(width: 22),
-                  ],
-                  if (showAiAvailability)
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: aiServices,
-                      ),
-                    ),
-                  diagnostics,
-                ],
-              ),
-            );
-          }
-          return Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...blockWidgets,
-              if (showAiAvailability) aiServices,
-              diagnostics,
-            ],
-          );
-        },
-      ),
     );
   }
 }
 
-Widget _controlDivider(BuildContext context) => SizedBox(
-  width: 1,
-  height: 28,
-  child: ColoredBox(color: Divider.colorOf(context)),
-);
+class _OutboundModeGroup extends StatelessWidget {
+  const _OutboundModeGroup();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      _ControlLabel(context.appLocalizations.outboundMode),
+      const OutboundModeInline(),
+    ],
+  );
+}
+
+class _TakeoverGroup extends ConsumerWidget {
+  const _TakeoverGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.appLocalizations;
+    final density = DashboardDensityScope.of(context);
+    final takeover = ref.watch(desktopTakeoverProvider);
+    void select(DesktopTakeover value) =>
+        ref.read(systemActionProvider.notifier).setTakeover(value);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        _ControlLabel(strings.networkTakeover),
+        BusinessSegmented<DesktopTakeover>(
+          items: [
+            BusinessSegment(
+              value: DesktopTakeover.systemProxy,
+              label: strings.systemProxy,
+            ),
+            BusinessSegment(value: DesktopTakeover.tun, label: strings.tun),
+            BusinessSegment(
+              value: DesktopTakeover.none,
+              label: strings.disabled,
+            ),
+          ],
+          selected: takeover,
+          onSelected: select,
+          height: density.isDesktop ? 30 : 34,
+          expand: true,
+          mobile: !density.isDesktop,
+        ),
+      ],
+    );
+  }
+}
+
+class _ControlLabel extends StatelessWidget {
+  const _ControlLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: BusinessText.controlLabel(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant),
+  );
+}
+
+class _VerticalControlDivider extends StatelessWidget {
+  const _VerticalControlDivider();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 1,
+    height: 28,
+    child: ColoredBox(color: Divider.colorOf(context)),
+  );
+}
+
+class _HorizontalControlDivider extends StatelessWidget {
+  const _HorizontalControlDivider();
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: 1, child: ColoredBox(color: Divider.colorOf(context)));
+}
 
 class BusinessLineCard extends ConsumerWidget {
   const BusinessLineCard({super.key});
@@ -1636,169 +1351,6 @@ String? _substitutedCategoriesText(
 String _cleanResidentialName(String value) => value
     .replaceAll(RegExp(r'\s*\d+(?:\.\d+)?x\b', caseSensitive: false), '')
     .trim();
-
-class _CardMinHeight extends StatelessWidget {
-  const _CardMinHeight({required this.minHeight, required this.child});
-
-  final double minHeight;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: minHeight),
-      child: child,
-    );
-  }
-}
-
-class _EqualHeightRow extends MultiChildRenderObjectWidget {
-  const _EqualHeightRow({
-    required this.spacing,
-    required this.flexes,
-    required super.children,
-  });
-
-  final double spacing;
-  final List<int> flexes;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderEqualHeightRow(spacing: spacing, flexes: flexes);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderEqualHeightRow renderObject,
-  ) {
-    renderObject
-      ..spacing = spacing
-      ..flexes = flexes;
-  }
-}
-
-class _EqualHeightRowParentData extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderEqualHeightRow extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _EqualHeightRowParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _EqualHeightRowParentData> {
-  _RenderEqualHeightRow({required double spacing, required List<int> flexes})
-    : _spacing = spacing,
-      _flexes = flexes;
-
-  double _spacing;
-  List<int> _flexes;
-
-  double get spacing => _spacing;
-
-  set spacing(double value) {
-    if (_spacing == value) return;
-    _spacing = value;
-    markNeedsLayout();
-  }
-
-  List<int> get flexes => _flexes;
-
-  set flexes(List<int> value) {
-    if (_flexes == value) return;
-    _flexes = value;
-    markNeedsLayout();
-  }
-
-  List<double> _widthsFor(double maxWidth, int count) {
-    final available = math.max(0.0, maxWidth - _spacing * (count - 1));
-    var totalFlex = 0;
-    for (var i = 0; i < count; i++) {
-      totalFlex += i < _flexes.length ? _flexes[i] : 1;
-    }
-    return [
-      for (var i = 0; i < count; i++)
-        totalFlex == 0
-            ? available / count
-            : available * (i < _flexes.length ? _flexes[i] : 1) / totalFlex,
-    ];
-  }
-
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _EqualHeightRowParentData) {
-      child.parentData = _EqualHeightRowParentData();
-    }
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) {
-    final count = childCount;
-    if (count == 0 || !constraints.hasBoundedWidth) {
-      return constraints.smallest;
-    }
-    final widths = _widthsFor(constraints.maxWidth, count);
-    var maxHeight = 0.0;
-    var child = firstChild;
-    var index = 0;
-    while (child != null) {
-      final childSize = child.getDryLayout(
-        BoxConstraints(minWidth: widths[index], maxWidth: widths[index]),
-      );
-      maxHeight = math.max(maxHeight, childSize.height);
-      child = childAfter(child);
-      index++;
-    }
-    final height = maxHeight
-        .clamp(constraints.minHeight, constraints.maxHeight)
-        .toDouble();
-    return Size(constraints.maxWidth, height);
-  }
-
-  @override
-  void performLayout() {
-    final count = childCount;
-    if (count == 0) {
-      size = constraints.smallest;
-      return;
-    }
-    final widths = _widthsFor(constraints.maxWidth, count);
-    var maxHeight = 0.0;
-    var child = firstChild;
-    var index = 0;
-    while (child != null) {
-      child.layout(
-        BoxConstraints(minWidth: widths[index], maxWidth: widths[index]),
-        parentUsesSize: true,
-      );
-      maxHeight = math.max(maxHeight, child.size.height);
-      child = childAfter(child);
-      index++;
-    }
-    final height = maxHeight
-        .clamp(constraints.minHeight, constraints.maxHeight)
-        .toDouble();
-    child = firstChild;
-    index = 0;
-    var x = 0.0;
-    while (child != null) {
-      child.layout(
-        BoxConstraints.tightFor(width: widths[index], height: height),
-        parentUsesSize: true,
-      );
-      (child.parentData! as _EqualHeightRowParentData).offset = Offset(x, 0);
-      x += widths[index] + _spacing;
-      child = childAfter(child);
-      index++;
-    }
-    size = Size(constraints.maxWidth, height);
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    defaultPaint(context, offset);
-  }
-}
 
 void _showFloatingBanner(
   BuildContext context,

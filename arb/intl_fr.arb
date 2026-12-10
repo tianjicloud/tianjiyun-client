@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "Statistiques locales · Non comptabilisé dans le forfait",
   "businessResidentialBroadband": "Haut débit résidentiel",
-  "businessTunTitle": "Interface réseau virtuelle (TUN)",
   "businessAiServiceLabel": "Services IA",
   "businessOutboundLabel": "Sortie",
   "businessSubscriptionDetails": "Détails de l’abonnement",
   "businessUsagePercent": "{percent} % utilisé",
-  "businessTunCaption": "Acheminer le trafic de toutes les applications",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "Non connecté",
   "businessTapToConnect": "Touchez pour vous connecter",
   "businessConnectVia": "Le trafic passera par « {line} »",
-  "businessWillUseLine": "Utilisera",
   "businessStartingService": "Démarrage du service…",
   "businessVpnPermission": "Autorisez le VPN lors de la première connexion",
   "businessMonthUsed": "Utilisé ce mois-ci",

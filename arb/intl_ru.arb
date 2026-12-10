@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "Только это устройство · Не входит в лимит подписки",
   "businessResidentialBroadband": "Домашний широкополосный доступ",
-  "businessTunTitle": "Виртуальный сетевой интерфейс (TUN)",
   "businessAiServiceLabel": "Сервисы ИИ",
   "businessOutboundLabel": "Выход",
   "businessSubscriptionDetails": "Сведения о подписке",
   "businessUsagePercent": "Использовано {percent}%",
-  "businessTunCaption": "Маршрутизировать трафик всех приложений",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "Не подключено",
   "businessTapToConnect": "Нажмите, чтобы подключиться",
   "businessConnectVia": "Трафик пойдёт через «{line}»",
-  "businessWillUseLine": "Будет использоваться",
   "businessStartingService": "Запуск службы…",
   "businessVpnPermission": "При первом подключении разрешите VPN",
   "businessMonthUsed": "Использовано за месяц",

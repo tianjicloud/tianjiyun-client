@@ -126,18 +126,49 @@ const List<DashboardWidget> defaultDashboardWidgets = [
 
 const defaultBusinessDashboardCards = [
   BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.networkTakeover,
+];
+
+const _preSimplifiedBusinessDashboardCards = [
+  BusinessDashboardCard.residentialLines,
   BusinessDashboardCard.monthlyTraffic,
   BusinessDashboardCard.subscription,
   BusinessDashboardCard.networkTakeover,
   BusinessDashboardCard.aiAvailability,
 ];
 
+/// A phone starts with the traffic card where the desktop starts with the
+/// takeover card. The field default keeps the shared list because it must be
+/// const.
+final List<BusinessDashboardCard> platformDefaultBusinessDashboardCards =
+    system.isAndroid
+    ? const [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.monthlyTraffic,
+      ]
+    : defaultBusinessDashboardCards;
+
+bool _sameBusinessCards(
+  List<BusinessDashboardCard> left,
+  List<BusinessDashboardCard> right,
+) {
+  if (left.length != right.length) return false;
+  for (var index = 0; index < left.length; index++) {
+    if (left[index] != right[index]) return false;
+  }
+  return true;
+}
+
 List<BusinessDashboardCard> businessDashboardCardsFromJson(
   List<dynamic>? cards,
 ) {
-  if (cards == null) return defaultBusinessDashboardCards;
+  if (cards == null) return platformDefaultBusinessDashboardCards;
   final byName = BusinessDashboardCard.values.asNameMap();
-  return cards.map((item) => byName[item]).nonNulls.toSet().toList();
+  final parsed = cards.map((item) => byName[item]).nonNulls.toSet().toList();
+  if (_sameBusinessCards(parsed, _preSimplifiedBusinessDashboardCards)) {
+    return platformDefaultBusinessDashboardCards;
+  }
+  return parsed;
 }
 
 /// A phone starts without the VPN switch and the diagnostic cards, which stay
@@ -650,6 +681,7 @@ abstract class Config with _$Config {
         hotKeyActions: defaultHotKeyActions,
         appSettingProps: AppSettingProps(
           dashboardWidgets: platformDefaultDashboardWidgets,
+          businessDashboardCards: platformDefaultBusinessDashboardCards,
         ),
       );
     }

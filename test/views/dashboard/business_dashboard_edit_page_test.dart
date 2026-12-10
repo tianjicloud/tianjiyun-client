@@ -1,6 +1,5 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
@@ -81,7 +80,11 @@ void main() {
     tester,
   ) async {
     await preferences.mockPreferences();
-    const cards = defaultBusinessDashboardCards;
+    const cards = [
+      BusinessDashboardCard.residentialLines,
+      BusinessDashboardCard.monthlyTraffic,
+      BusinessDashboardCard.subscription,
+    ];
     await tester.pumpWidget(
       const TestApp(
         locale: Locale('zh', 'CN'),
@@ -93,6 +96,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(BusinessDashboardView)),
     );
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(businessDashboardCards: cards));
+    await tester.pump();
     Navigator.of(
       tester.element(find.byType(BusinessDashboardView)),
     ).push(HostPageRoute(builder: (_) => const BusinessDashboardEditPage()));
