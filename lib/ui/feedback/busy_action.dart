@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:fl_clash/ui/feedback/busy_controller.dart';
 import 'package:fl_clash/ui/feedback/busy_icon.dart';
 import 'package:fl_clash/ui/feedback/feedback_tokens.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -47,72 +46,33 @@ class BusyAction extends StatefulWidget {
 }
 
 class _BusyActionState extends State<BusyAction> {
-  BusyPhase _phase = BusyPhase.idle;
-  Timer? _resultTimer;
-  Timer? _minimumTimer;
-  Completer<void>? _minimumDone;
-  var _running = false;
+  late final _controller = BusyController(
+    minimum: widget.minimum,
+    hold: widget.hold,
+  );
 
-  bool get _blocked => _running || widget.busy;
+  bool get _blocked => widget.busy || _controller.phase == BusyPhase.busy;
 
   Future<void> _run() async {
     if (_blocked) return;
-    final reduced = context.disableAnimations;
-    final watch = Stopwatch()..start();
-    setState(() => _running = true);
-    var success = false;
-    try {
-      success = await widget.action();
-    } catch (_) {
-      success = false;
-    } finally {
-      final remaining = widget.minimum - watch.elapsed;
-      if (!reduced && remaining > Duration.zero) {
-        await _waitMinimum(remaining);
-      }
-    }
-    if (!mounted) return;
-    setState(() {
-      _phase = success ? BusyPhase.success : BusyPhase.failure;
-      _running = false;
-    });
-    _resultTimer?.cancel();
-    _resultTimer = Timer(widget.hold, () {
-      if (!mounted) return;
-      setState(() => _phase = BusyPhase.idle);
-    });
-  }
-
-  Future<void> _waitMinimum(Duration remaining) {
-    final completer = Completer<void>();
-    _minimumDone = completer;
-    _minimumTimer = Timer(remaining, () {
-      if (!completer.isCompleted) {
-        completer.complete();
-      }
-    });
-    return completer.future;
+    await _controller.run(widget.action, reduced: context.disableAnimations);
   }
 
   @override
   void dispose() {
-    _resultTimer?.cancel();
-    _minimumTimer?.cancel();
-    final minimum = _minimumDone;
-    if (minimum != null && !minimum.isCompleted) {
-      minimum.complete();
-    }
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final phase = widget.busy
-        ? BusyPhase.busy
-        : _running
-        ? BusyPhase.busy
-        : _phase;
-    return widget.builder(context, phase, _blocked ? null : _run);
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final phase = widget.busy ? BusyPhase.busy : _controller.phase;
+        return widget.builder(context, phase, _blocked ? null : _run);
+      },
+    );
   }
 }
 
@@ -154,63 +114,20 @@ class FeedbackIconButton extends StatefulWidget {
 }
 
 class _FeedbackIconButtonState extends State<FeedbackIconButton> {
-  final _phase = ValueNotifier(BusyPhase.idle);
-  Timer? _resultTimer;
-  Timer? _minimumTimer;
-  Completer<void>? _minimumDone;
-  var _working = false;
+  late final _controller = BusyController();
 
   Future<void> _run() async {
-    if (_working || (!widget.repeatable && _phase.value != BusyPhase.idle)) {
+    if (widget.busy ||
+        _controller.working ||
+        (!widget.repeatable && _controller.phase != BusyPhase.idle)) {
       return;
     }
-    final reduced = context.disableAnimations;
-    final watch = Stopwatch()..start();
-    _resultTimer?.cancel();
-    _working = true;
-    _phase.value = BusyPhase.busy;
-    var success = false;
-    try {
-      success = await widget.action!();
-    } catch (_) {
-      success = false;
-    } finally {
-      _working = false;
-      final remaining = FeedbackTokens.busyMin - watch.elapsed;
-      if (!reduced && remaining > Duration.zero) {
-        await _waitMinimum(remaining);
-      }
-    }
-    if (!mounted) return;
-    _phase.value = success ? BusyPhase.success : BusyPhase.failure;
-    _resultTimer?.cancel();
-    _resultTimer = Timer(FeedbackTokens.resultHold, () {
-      if (mounted) {
-        _phase.value = BusyPhase.idle;
-      }
-    });
-  }
-
-  Future<void> _waitMinimum(Duration remaining) {
-    final completer = Completer<void>();
-    _minimumDone = completer;
-    _minimumTimer = Timer(remaining, () {
-      if (!completer.isCompleted) {
-        completer.complete();
-      }
-    });
-    return completer.future;
+    await _controller.run(widget.action!, reduced: context.disableAnimations);
   }
 
   @override
   void dispose() {
-    _resultTimer?.cancel();
-    _minimumTimer?.cancel();
-    final minimum = _minimumDone;
-    if (minimum != null && !minimum.isCompleted) {
-      minimum.complete();
-    }
-    _phase.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -229,10 +146,10 @@ class _FeedbackIconButtonState extends State<FeedbackIconButton> {
       tooltip: widget.tooltip,
       style: widget.style,
       onPressed: widget.busy ? null : _run,
-      icon: ValueListenableBuilder<BusyPhase>(
-        valueListenable: _phase,
-        builder: (context, phase, _) => BusyIcon(
-          phase: widget.busy ? BusyPhase.busy : phase,
+      icon: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => BusyIcon(
+          phase: widget.busy ? BusyPhase.busy : _controller.phase,
           glyph: widget.glyph,
           failureGlyph: widget.failureGlyph,
           size: widget.size ?? 18,

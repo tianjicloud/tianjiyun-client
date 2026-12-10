@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_clash/ui/feedback/feedback_tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
@@ -12,6 +14,7 @@ class DrawnCheck extends StatefulWidget {
     this.size = FeedbackTokens.checkSize,
     this.color,
     this.strokeWidth = FeedbackTokens.checkStroke,
+    this.circled = false,
     this.semanticLabel,
   });
 
@@ -19,6 +22,11 @@ class DrawnCheck extends StatefulWidget {
   final double size;
   final Color? color;
   final double strokeWidth;
+
+  /// Draws a ring around the check, for a state mark that is not a row's
+  /// selection. The ring is part of the same path animation.
+  final bool circled;
+
   final String? semanticLabel;
 
   @override
@@ -91,6 +99,7 @@ class _DrawnCheckState extends State<DrawnCheck>
                   progress: progress,
                   color: color,
                   strokeWidth: widget.strokeWidth,
+                  circled: widget.circled,
                 ),
               ),
             ),
@@ -107,11 +116,13 @@ class DrawnCheckPainter extends CustomPainter {
     required this.progress,
     required this.color,
     required this.strokeWidth,
+    this.circled = false,
   });
 
   final double progress;
   final Color color;
   final double strokeWidth;
+  final bool circled;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,7 +133,8 @@ class DrawnCheckPainter extends CustomPainter {
       ..lineTo(9.6, 17.3)
       ..lineTo(19.4, 6.7);
     final metric = path.computeMetrics().first;
-    final drawn = metric.extractPath(0, metric.length * progress.clamp(0, 1));
+    final checked = ((progress - 0.25) / 0.75).clamp(0.0, 1.0);
+    final drawn = metric.extractPath(0, metric.length * checked);
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -131,14 +143,27 @@ class DrawnCheckPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas
       ..save()
-      ..scale(scale)
-      ..drawPath(drawn, paint)
-      ..restore();
+      ..scale(scale);
+    if (circled) {
+      final ring = (progress / 0.5).clamp(0.0, 1.0);
+      canvas.drawArc(
+        Rect.fromCircle(center: const Offset(12, 12), radius: 10.2),
+        -math.pi / 2,
+        math.pi * 2 * ring,
+        false,
+        paint,
+      );
+    }
+    if (checked > 0) {
+      canvas.drawPath(drawn, paint);
+    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant DrawnCheckPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.color != color ||
-      oldDelegate.strokeWidth != strokeWidth;
+      oldDelegate.strokeWidth != strokeWidth ||
+      oldDelegate.circled != circled;
 }
