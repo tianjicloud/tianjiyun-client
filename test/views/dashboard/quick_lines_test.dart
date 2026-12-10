@@ -6,6 +6,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
+import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/quick_lines.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:flutter/widgets.dart';
@@ -232,4 +233,63 @@ void main() {
       }
     });
   }
+
+  testWidgets('desktop quick lines keep the rate and align delay to the edge', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const first = '🇯🇵 东京 · 1.50x';
+    const second = '🇸🇬 新加坡 · 2.00x';
+    container.read(groupsProvider.notifier).value = const [
+      Group(
+        name: '线路',
+        type: GroupType.Selector,
+        hidden: false,
+        all: [
+          Proxy(name: first, type: 'URLTest'),
+          Proxy(name: second, type: 'URLTest'),
+        ],
+      ),
+    ];
+    final testUrl = container.read(realTestUrlProvider());
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(Delay(name: first, url: testUrl, value: 42));
+    container
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(Delay(name: second, url: testUrl, value: 84));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('zh', 'CN'),
+          child: HostScaffold(
+            body: SizedBox(
+              width: 900,
+              child: DashboardDensityScope(
+                density: DashboardDensity.standard,
+                scale: 1,
+                child: QuickLines(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('URLTEST'), findsNothing);
+    expect(find.text('倍率 1.50x'), findsOneWidget);
+    expect(find.text('倍率 2.00x'), findsOneWidget);
+    final delay = find.text('42 ms', findRichText: true);
+    expect(delay, findsOneWidget);
+    final card = find.ancestor(of: delay, matching: find.byType(DashboardCard));
+    expect(
+      tester.getRect(delay).right,
+      moreOrLessEquals(tester.getRect(card).right - 16, epsilon: 1),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

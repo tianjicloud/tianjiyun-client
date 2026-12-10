@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
+import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
@@ -42,6 +43,41 @@ void main() {
       await _disposeTestApp(tester);
     });
   }
+
+  testWidgets('fixed rows style the docked label and keep one copy', (
+    tester,
+  ) async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    await preferences.mockPreferences();
+    await tester.pumpWidget(
+      const TestApp(
+        locale: Locale('zh', 'CN'),
+        wrapInProviderScope: true,
+        child: BusinessDashboardEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final docked = find.descendant(
+      of: find.byType(BusinessDashboardEditor),
+      matching: find.text('固定'),
+    );
+    expect(docked, findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(BusinessDashboardEditor),
+        matching: find.text('常用线路'),
+      ),
+      findsOneWidget,
+    );
+    for (final element in docked.evaluate()) {
+      final text = element.widget as Text;
+      expect(text.style, isNotNull);
+      expect(text.style!.decoration, isNot(TextDecoration.underline));
+    }
+    debugDefaultTargetPlatformOverride = previousPlatform;
+    await _disposeTestApp(tester);
+  });
 
   testWidgets('removing and adding a card updates its configured order', (
     tester,

@@ -648,6 +648,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessChangeLine": MessageLookupByLibrary.simpleMessage("회선 변경"),
     "businessCheckedAt": m10,
     "businessChooseLine": MessageLookupByLibrary.simpleMessage("회선 변경"),
+    "businessClickToConnect": MessageLookupByLibrary.simpleMessage("클릭하여 연결"),
     "businessClientVersion": MessageLookupByLibrary.simpleMessage("클라이언트 버전"),
     "businessClientVersionDesc": MessageLookupByLibrary.simpleMessage(
       "현재 설치된 클라이언트 버전",

@@ -1338,6 +1338,7 @@
   },
   "businessNotConnected": "Not connected",
   "businessTapToConnect": "Tap to connect",
+  "businessClickToConnect": "Click to connect",
   "businessConnectVia": "Traffic will exit through “{line}”",
   "businessStartingService": "Starting service…",
   "businessVpnPermission": "Allow VPN permission on first connection",
