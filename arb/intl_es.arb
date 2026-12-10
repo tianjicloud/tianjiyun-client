@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "Enruta HTTP mediante el proxy del sistema.",
   "businessAllowBypassDescription": "Permite que ciertas apps no usen la VPN.",
-  "businessSubscriptionOverridesDescription": "Ajustes DNS proporcionados por esta suscripción.",
   "businessNetworkStack": "Pila de red",
   "businessSystemProxyHttp": "Proxy del sistema (HTTP)",
   "businessOnboardingFailedExpiredTitle": "Esta suscripción ha caducado",

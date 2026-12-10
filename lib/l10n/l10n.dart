@@ -13393,16 +13393,6 @@ class AppLocalizations {
     );
   }
 
-  /// `DNS settings supplied by this subscription.`
-  String get businessSubscriptionOverridesDescription {
-    return Intl.message(
-      'DNS settings supplied by this subscription.',
-      name: 'businessSubscriptionOverridesDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Network stack`
   String get businessNetworkStack {
     return Intl.message(

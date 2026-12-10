@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "HTTP 通信をシステムプロキシ経由にします。",
   "businessAllowBypassDescription": "選択したアプリを VPN の対象外にします。",
-  "businessSubscriptionOverridesDescription": "このサブスクリプションが提供する DNS 設定。",
   "businessNetworkStack": "ネットワークスタック",
   "businessSystemProxyHttp": "システムプロキシ（HTTP）",
   "businessOnboardingFailedExpiredTitle": "このサブスクリプションは有効期限切れです",

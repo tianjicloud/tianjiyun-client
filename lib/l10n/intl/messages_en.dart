@@ -1296,10 +1296,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "Subscription details",
     ),
-    "businessSubscriptionOverridesDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "DNS settings supplied by this subscription.",
-        ),
     "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage(
       "Subscriptions",

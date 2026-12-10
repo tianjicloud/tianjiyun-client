@@ -1110,8 +1110,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションの詳細",
     ),
-    "businessSubscriptionOverridesDescription":
-        MessageLookupByLibrary.simpleMessage("このサブスクリプションが提供する DNS 設定。"),
     "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("サブスクリプション"),
     "businessSubstitutedCategories": m27,

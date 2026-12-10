@@ -1004,8 +1004,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "线路变动后无需手动刷新",
     ),
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage("订阅详情"),
-    "businessSubscriptionOverridesDescription":
-        MessageLookupByLibrary.simpleMessage("此订阅下发的 DNS 设置。"),
     "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("订阅"),
     "businessSubstitutedCategories": m27,

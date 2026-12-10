@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "Acheminer HTTP via le proxy système.",
   "businessAllowBypassDescription": "Autoriser certaines apps hors VPN.",
-  "businessSubscriptionOverridesDescription": "Paramètres DNS fournis par cet abonnement.",
   "businessNetworkStack": "Pile réseau",
   "businessSystemProxyHttp": "Proxy système (HTTP)",
   "businessOnboardingFailedExpiredTitle": "Cet abonnement a expiré",

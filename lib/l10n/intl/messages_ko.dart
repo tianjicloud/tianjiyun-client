@@ -1099,8 +1099,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "구독 세부정보",
     ),
-    "businessSubscriptionOverridesDescription":
-        MessageLookupByLibrary.simpleMessage("이 구독에서 제공한 DNS 설정입니다."),
     "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("구독"),
     "businessSubstitutedCategories": m27,

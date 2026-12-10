@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "Направлять HTTP через системный прокси.",
   "businessAllowBypassDescription": "Разрешить выбранным приложениям обходить VPN.",
-  "businessSubscriptionOverridesDescription": "Настройки DNS из этой подписки.",
   "businessNetworkStack": "Сетевой стек",
   "businessSystemProxyHttp": "Системный прокси (HTTP)",
   "businessOnboardingFailedExpiredTitle": "Срок действия подписки истёк",

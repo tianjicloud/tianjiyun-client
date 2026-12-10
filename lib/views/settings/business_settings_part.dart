@@ -479,12 +479,6 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
               .read(vpnSettingProvider.notifier)
               .update((state) => state.copyWith(ipv6: value)),
         ),
-        if (isAndroid)
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.appsList),
-            title: l10n.appAccessControl,
-            onTap: () => BaseNavigator.push(context, const AccessView()),
-          ),
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.wifi),
           title: l10n.businessToolsLocalDirect,
@@ -729,14 +723,6 @@ List<Widget> _advancedSections(
           title: 'DNS',
           onTap: () => BaseNavigator.push(context, const DnsView()),
         ),
-        if (profile != null)
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.dns),
-            title: l10n.businessOverrideSettings,
-            subtitle: l10n.businessSubscriptionOverridesDescription,
-            onTap: () =>
-                BaseNavigator.push(context, DnsView.profile(profile.id)),
-          ),
         if (profile != null)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.target),
