@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "通过系统代理转发 HTTP 流量。",
   "businessAllowBypassDescription": "允许指定应用绕过 VPN。",
-  "businessSubscriptionOverridesDescription": "此订阅下发的 DNS 设置。",
   "businessNetworkStack": "网络栈",
   "businessSystemProxyHttp": "系统代理（HTTP）",
   "businessOnboardingFailedExpiredTitle": "这个订阅已经过期",

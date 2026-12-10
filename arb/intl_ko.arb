@@ -1703,7 +1703,6 @@
   "businessVpn": "VPN",
   "businessSystemProxyDescription": "HTTP 트래픽을 시스템 프록시로 전달합니다.",
   "businessAllowBypassDescription": "선택한 앱을 VPN에서 제외합니다.",
-  "businessSubscriptionOverridesDescription": "이 구독에서 제공한 DNS 설정입니다.",
   "businessNetworkStack": "네트워크 스택",
   "businessSystemProxyHttp": "시스템 프록시(HTTP)",
   "businessOnboardingFailedExpiredTitle": "이 구독은 만료되었습니다",
