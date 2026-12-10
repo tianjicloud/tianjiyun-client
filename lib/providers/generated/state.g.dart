@@ -3317,7 +3317,7 @@ final class CurrentNavigationItemsStateProvider
 }
 
 String _$currentNavigationItemsStateHash() =>
-    r'bdac8dc888730d04510a06b2a64d5c53c0b5112c';
+    r'801dd0a7642eabe7a37ea3035e1eef30facee7ce';
 
 @ProviderFor(shownPageLabel)
 final shownPageLabelProvider = ShownPageLabelProvider._();

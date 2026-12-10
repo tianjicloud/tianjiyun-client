@@ -421,6 +421,23 @@ void main() {
     });
   });
 
+  group('ProxiesStyleProps line sort', () {
+    test('starts sorted by delay, even over a saved old sort', () {
+      expect(const ProxiesStyleProps().sortType, ProxiesSortType.delay);
+      expect(
+        ProxiesStyleProps.fromJson({'sortType': 'none'}).sortType,
+        ProxiesSortType.delay,
+      );
+    });
+
+    test('keeps the sort a user picks afterwards', () {
+      final json = const ProxiesStyleProps(
+        sortType: ProxiesSortType.none,
+      ).toJson();
+      expect(ProxiesStyleProps.fromJson(json).sortType, ProxiesSortType.none);
+    });
+  });
+
   group('WindowProps JSON round-trip', () {
     test('default values', () {
       const props = WindowProps();
@@ -887,7 +904,7 @@ void main() {
     test('default values', () {
       const props = ProxiesStyleProps();
       expect(props.type, ProxiesType.list);
-      expect(props.sortType, ProxiesSortType.none);
+      expect(props.sortType, ProxiesSortType.delay);
       expect(props.layout, ProxiesLayout.standard);
       expect(props.businessProxiesView, BusinessProxiesView.cards);
     });
