@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
@@ -158,14 +157,15 @@ class SceneBar extends ConsumerWidget {
       },
     );
     if (embedded) return content;
+    final macOSCompact = MacOSStyle.of(context) && !BusinessTheme.of(context);
     return DashboardCard(
       semanticLabel: context.appLocalizations.scene,
       radius: TjRadius.card,
       padding: EdgeInsetsDirectional.fromSTEB(
-        MacOSStyle.of(context) ? 12 : 18,
-        MacOSStyle.of(context) ? 6 : 13,
-        MacOSStyle.of(context) ? 12 : 18,
-        MacOSStyle.of(context) ? 6 : 13,
+        macOSCompact ? 12 : 18,
+        macOSCompact ? 6 : 13,
+        macOSCompact ? 12 : 18,
+        macOSCompact ? 6 : 13,
       ),
       child: content,
     );

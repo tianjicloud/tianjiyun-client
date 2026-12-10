@@ -279,9 +279,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           ? appLocalizations.mobileTrafficNotProxiedTitle
           : statusText;
       final shownStatusTone = mobileTrafficUnproxied ? colors.warn : statusTone;
-      final toggleSize = density.isDesktop
-          ? MacOSMetrics.dashboardPowerSize(context, fallback: 184)
-          : 60.0;
+      final toggleSize = density.isDesktop ? 184.0 : 60.0;
       final desktopCaption =
           (connectingStatus || (MacOSStyle.of(context) && macConnecting))
           ? appLocalizations.connecting
@@ -335,7 +333,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                         height: 96 * DashboardDensityScope.scaleOf(context),
                         color: colorScheme.outlineVariant,
                       ),
-                      SizedBox(width: MacOSStyle.of(context) ? 14 : 22),
+                      const SizedBox(width: 22),
                       Expanded(
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
@@ -470,12 +468,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           : appLocalizations.status;
       final mobile = !density.isDesktop;
       final cardPadding = density.isDesktop
-          ? EdgeInsetsDirectional.fromSTEB(
-              MacOSStyle.of(context) ? 16 : 24,
-              MacOSStyle.of(context) ? 8 : 10,
-              MacOSStyle.of(context) ? 16 : 24,
-              MacOSStyle.of(context) ? 8 : 10,
-            )
+          ? const EdgeInsetsDirectional.fromSTEB(24, 10, 24, 10)
           : const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 12);
       if (mobile && !_heroHasBackdrop(context)) {
         return Semantics(

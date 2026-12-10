@@ -4,6 +4,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:flutter/widgets.dart';
@@ -284,8 +285,10 @@ class VpnCard extends ConsumerWidget {
             DashboardDensityScope.of(context),
             context: context,
           ).copyWith(
-            top: MacOSStyle.of(context) ? 12 : 16,
-            bottom: MacOSStyle.of(context) ? 12 : 16,
+            top: MacOSStyle.of(context) && !BusinessTheme.of(context) ? 12 : 16,
+            bottom: MacOSStyle.of(context) && !BusinessTheme.of(context)
+                ? 12
+                : 16,
           ),
       onTap: () => change(!enabled),
       child: Row(

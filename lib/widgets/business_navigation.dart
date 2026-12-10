@@ -62,11 +62,7 @@ class BusinessNavigationSidebar extends ConsumerWidget {
     final macOS = MacOSStyle.of(context);
     final hasWallpaper = AppBackgroundScope.hasImage(context);
     final width = expanded ? _expandedSidebarWidth : _compactSidebarWidth;
-    final horizontalInset = macOS && expanded
-        ? 10.0
-        : expanded
-        ? 12.5
-        : 8.0;
+    final horizontalInset = expanded ? 12.5 : 8.0;
     void openAccount() {
       final accountIndex = items.indexWhere(
         (item) => item.label == PageLabel.account,
@@ -82,8 +78,6 @@ class BusinessNavigationSidebar extends ConsumerWidget {
               ? Colors.transparent
               : dark
               ? context.colorScheme.surfaceContainerLow
-              : macOS
-              ? null
               : BusinessPalette.sidebarLight,
           gradient: null,
           shape: const RoundedSuperellipseBorder(),
@@ -91,7 +85,7 @@ class BusinessNavigationSidebar extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             horizontalInset,
-            macOS ? 14 : 18,
+            18,
             horizontalInset,
             18,
           ),
@@ -100,10 +94,8 @@ class BusinessNavigationSidebar extends ConsumerWidget {
             children: [
               SizedBox(height: macOS ? 38 : windowControls.height),
               if (expanded) ...[
-                if (!macOS) ...[
-                  _BusinessBrand(brandName: context.appLocalizations.brandName),
-                  const SizedBox(height: 22),
-                ],
+                _BusinessBrand(brandName: context.appLocalizations.brandName),
+                const SizedBox(height: 22),
                 Expanded(
                   child: FocusTraversalGroup(
                     child: Shortcuts(
@@ -129,16 +121,7 @@ class BusinessNavigationSidebar extends ConsumerWidget {
                     ),
                   ),
                 ),
-                if (macOS) ...[
-                  SizedBox(
-                    height: MacOSMetrics.sidebarSectionGap(
-                      context,
-                      fallback: 4,
-                    ),
-                  ),
-                  const _MacSidebarFooter(),
-                ],
-                _ExpiryHint(
+                _SubscriptionSummary(
                   profile: profile,
                   expanded: true,
                   onTap: openAccount,
@@ -169,7 +152,7 @@ class BusinessNavigationSidebar extends ConsumerWidget {
                     ),
                   ),
                 ),
-                _ExpiryHint(
+                _SubscriptionSummary(
                   profile: profile,
                   expanded: false,
                   onTap: openAccount,
@@ -231,38 +214,8 @@ class _BusinessBrand extends StatelessWidget {
   }
 }
 
-class _MacSidebarFooter extends StatelessWidget {
-  const _MacSidebarFooter();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        10,
-        MacOSMetrics.sidebarSectionGap(context, fallback: 4),
-        2,
-        0,
-      ),
-      child: Row(
-        children: [
-          const BusinessBrandMark(size: 28),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              context.appLocalizations.brandName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: BusinessText.sidebarBrand(context),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExpiryHint extends StatelessWidget {
-  const _ExpiryHint({
+class _SubscriptionSummary extends StatelessWidget {
+  const _SubscriptionSummary({
     required this.profile,
     required this.expanded,
     required this.onTap,
@@ -274,69 +227,134 @@ class _ExpiryHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = profileExpiryStatus(profile);
-    final daysLeft = status.daysLeft;
-    if (!profileExpiryDue(profile)) {
+    final profile = this.profile;
+    final info = profile?.subscriptionInfo;
+    final usage = info?.usage;
+    if (profile == null || info == null || info.expire <= 0 || usage == null) {
       return const SizedBox.shrink();
     }
     final l10n = context.appLocalizations;
-    final label = status.expired
-        ? l10n.expiredStatus
-        : l10n.profileDaysLeft(daysLeft!);
     final dark = context.colorScheme.brightness == Brightness.dark;
-    final color = status.expired
+    final status = profileExpiryStatus(profile);
+    final due = profileExpiryDue(profile);
+    final label = status.expired
+        ? '${l10n.expiredStatus} · ${l10n.renew}'
+        : '${l10n.profileDaysLeft(status.daysLeft ?? 0)} · '
+              '${l10n.businessUsagePercent((usage * 100).round())}';
+    final stateColor = status.expired
         ? context.colorScheme.error
+        : due
+        ? dark
+              ? BusinessPalette.warningTextDark
+              : BusinessPalette.warningText
         : dark
-        ? BusinessPalette.warningTextDark
-        : BusinessPalette.warningText;
-    final shape = TjRadius.highlightShape;
+        ? BusinessPalette.sidebarDarkSecondary
+        : context.colorScheme.onSurfaceVariant;
+    final semanticLabel = '${profile.realLabel} · $label';
+    final rowShape = TjRadius.highlightShape;
+    if (!expanded) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Semantics(
+          button: true,
+          label: semanticLabel,
+          child: Tooltip(
+            message: semanticLabel,
+            child: FocusRing(
+              shape: rowShape,
+              child: PressRegion(
+                onTap: onTap,
+                shape: rowShape,
+                overlay: PressRegion.hoverOverlay,
+                child: SizedBox(
+                  height: 38,
+                  child: Center(
+                    child: IconTheme.merge(
+                      data: IconThemeData(size: 18, color: stateColor),
+                      child: const GlyphIcon(AppGlyphs.clock),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final shape = AppShape.all(BusinessPalette.cardRadius);
+    final trackColor = context.colorScheme.primary.opacity15;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 8),
       child: Semantics(
         button: true,
-        label: label,
-        child: Tooltip(
-          message: label,
-          child: FocusRing(
+        label: semanticLabel,
+        child: FocusRing(
+          shape: shape,
+          child: PressRegion(
+            onTap: onTap,
             shape: shape,
-            child: PressRegion(
-              onTap: onTap,
-              shape: shape,
-              overlay: PressRegion.hoverOverlay,
-              child: SizedBox(
-                height: 38,
+            overlay: PressRegion.hoverOverlay,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: dark
+                    ? BusinessPalette.sidebarDarkBackground
+                    : BusinessPalette.sidebarSelection,
+                shape: shape,
+                shadows: TjElevation.card(context),
+              ),
+              child: Tooltip(
+                message: semanticLabel,
                 child: Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: expanded ? 10 : 0,
-                    end: expanded ? 8 : 0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: expanded
-                        ? MainAxisAlignment.start
-                        : MainAxisAlignment.center,
-                    children: [
-                      IconTheme.merge(
-                        data: IconThemeData(size: 18, color: color),
-                        child: GlyphIcon(
-                          status.expired
-                              ? AppGlyphs.warningCircle
-                              : AppGlyphs.clock,
+                  padding: const EdgeInsets.all(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 66),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          profile.realLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: BusinessText.sidebarAccount(context).copyWith(
+                            color: dark
+                                ? BusinessPalette.sidebarDarkSelected
+                                : context.colorScheme.onSurface,
+                          ),
                         ),
-                      ),
-                      if (expanded) ...[
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: BusinessText.sidebarAccountSub(
-                              context,
-                            ).copyWith(color: color),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: BusinessText.sidebarAccountSub(
+                            context,
+                          ).copyWith(color: stateColor),
+                        ),
+                        SizedBox(
+                          height: 8,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: trackColor,
+                              shape: AppShape.full,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: FractionallySizedBox(
+                                widthFactor: usage,
+                                heightFactor: 1,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: context.colorScheme.primary,
+                                    shape: AppShape.full,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -370,7 +388,7 @@ class _BusinessSidebarItem extends StatelessWidget {
         ? context.colorScheme.onSurface
         : context.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: EdgeInsets.only(bottom: macOS ? 2 : 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         button: true,
         selected: selected,
@@ -386,10 +404,7 @@ class _BusinessSidebarItem extends StatelessWidget {
               mouseCursor: macOS ? SystemMouseCursors.basic : null,
               child: SizedBox(
                 key: ValueKey('business-sidebar-${item.label.name}'),
-                height: MacOSMetrics.sidebarRowHeight(
-                  context,
-                  fallback: macOS ? 32 : 38,
-                ),
+                height: 38,
                 child: Stack(
                   alignment: AlignmentDirectional.centerStart,
                   children: [
@@ -400,14 +415,12 @@ class _BusinessSidebarItem extends StatelessWidget {
                             : Duration.zero,
                         decoration: ShapeDecoration(
                           color: selected
-                              ? macOS && !dark
-                                    ? context.colorScheme.surfaceContainerLow
-                                    : dark
+                              ? dark
                                     ? BusinessPalette.sidebarDarkBackground
                                     : BusinessPalette.sidebarSelection
                               : Colors.transparent,
                           shape: rowShape,
-                          shadows: selected && !macOS
+                          shadows: selected
                               ? TjElevation.control(context)
                               : const [],
                         ),
@@ -425,10 +438,7 @@ class _BusinessSidebarItem extends StatelessWidget {
                         children: [
                           IconTheme.merge(
                             data: IconThemeData(
-                              size: MacOSMetrics.sidebarIconSize(
-                                context,
-                                fallback: 20,
-                              ),
+                              size: 20,
                               color: selected
                                   ? context.colorScheme.primary
                                   : foreground,
@@ -455,20 +465,6 @@ class _BusinessSidebarItem extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (selected && macOS)
-                      PositionedDirectional(
-                        start: 2,
-                        child: SizedBox(
-                          width: 2,
-                          height: 14,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: context.colorScheme.primary,
-                              shape: AppShape.full,
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               ),

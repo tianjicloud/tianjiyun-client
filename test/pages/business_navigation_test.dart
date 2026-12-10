@@ -1,11 +1,13 @@
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
+import 'package:fl_clash/common/layout.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/app_background.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
@@ -202,56 +204,92 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sidebar expiry hint stays hidden eight days out', (
+  Finder planCardFinder() => find.byWidgetPredicate(
+    (widget) => widget is Tooltip && widget.message.contains('Tianji Plan'),
+  );
+
+  Finder usageLabel(int percent) => find.byWidgetPredicate(
+    (widget) =>
+        widget is Text &&
+        widget.data?.contains(
+              currentAppLocalizations.businessUsagePercent(percent),
+            ) ==
+            true,
+  );
+
+  testWidgets('sidebar plan card shows the remaining days and usage', (
     tester,
   ) async {
     await _pumpSidebar(
       tester,
-      _profile(business: true, expiry: const Duration(days: 8, hours: 1)),
+      _profile(business: true, expiry: const Duration(days: 30)),
     );
-    final l = currentAppLocalizations;
-    expect(find.text(l.profileDaysLeft(8)), findsNothing);
-    expect(find.byTooltip(l.profileDaysLeft(8)), findsNothing);
-    expect(find.text(l.expiredStatus), findsNothing);
+    expect(find.text('Tianji Plan'), findsOneWidget);
+    expect(usageLabel(25), findsOneWidget);
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    expect(
+      tester.widget<Text>(usageLabel(25)).style?.color,
+      dark
+          ? BusinessPalette.sidebarDarkSecondary
+          : context.colorScheme.onSurfaceVariant,
+    );
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sidebar expiry hint shows at seven days and opens account', (
+  testWidgets('sidebar plan card turns orange when renewal is due', (
     tester,
   ) async {
-    final container = await _pumpSidebar(
+    await _pumpSidebar(
       tester,
       _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
     );
-    final label = currentAppLocalizations.profileDaysLeft(7);
-    expect(find.text(label), findsOneWidget);
-    await tester.tap(find.text(label));
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    expect(
+      tester.widget<Text>(usageLabel(25)).style?.color,
+      dark ? BusinessPalette.warningTextDark : BusinessPalette.warningText,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card turns red and offers renewal when expired', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: -1)),
+    );
+    final l = currentAppLocalizations;
+    final label = find.text('${l.expiredStatus} \u00b7 ${l.renew}');
+    expect(label, findsOneWidget);
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    expect(tester.widget<Text>(label).style?.color, context.colorScheme.error);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card stays hidden without subscription data', (
+    tester,
+  ) async {
+    await _pumpSidebar(tester, _profile(business: true, hasExpiry: false));
+    expect(find.text('Tianji Plan'), findsNothing);
+    expect(find.textContaining('%'), findsNothing);
+    expect(planCardFinder(), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card opens the account page', (tester) async {
+    final container = await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 30)),
+    );
+    await tester.tap(find.text('Tianji Plan'));
     await tester.pumpAndSettle();
     expect(container.read(currentPageLabelProvider), PageLabel.account);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sidebar expiry hint shows the expired status', (tester) async {
-    await _pumpSidebar(
-      tester,
-      _profile(business: true, expiry: const Duration(days: -1)),
-    );
-    final label = currentAppLocalizations.expiredStatus;
-    expect(find.text(label), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('sidebar expiry hint stays hidden without an expiry date', (
-    tester,
-  ) async {
-    await _pumpSidebar(tester, _profile(business: true, hasExpiry: false));
-    final l = currentAppLocalizations;
-    expect(find.text(l.expiredStatus), findsNothing);
-    expect(find.byTooltip(l.expiredStatus), findsNothing);
-    expect(find.textContaining('days'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('collapsed sidebar shows the expiry hint as a tooltip icon', (
+  testWidgets('collapsed sidebar shows the plan card as a tooltip icon', (
     tester,
   ) async {
     await _pumpSidebar(
@@ -259,28 +297,59 @@ void main() {
       _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
       size: const Size(800, 800),
     );
-    final label = currentAppLocalizations.profileDaysLeft(7);
     expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 56);
-    expect(find.text(label), findsNothing);
-    expect(find.byTooltip(label), findsOneWidget);
+    expect(find.text('Tianji Plan'), findsNothing);
+    expect(planCardFinder(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('macOS footer keeps the brand and drops the settings gear', (
+  testWidgets('macOS sidebar uses the Windows rows and top brand', (
     tester,
   ) async {
-    await _pumpSidebar(tester, _profile(business: true), macOS: true);
-    final sidebar = find.byType(BusinessNavigationSidebar);
-    final l = currentAppLocalizations;
-    expect(
-      find.descendant(of: sidebar, matching: find.text(l.brandName)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: sidebar, matching: find.byTooltip(l.settings)),
-      findsOneWidget,
-    );
-    expect(find.textContaining('days'), findsNothing);
+    Future<
+      ({double rowHeight, double brandTop, double sidebarTop, Rect planCard})
+    >
+    measure(bool macOS) async {
+      await _pumpSidebar(
+        tester,
+        _profile(business: true),
+        size: const Size(1280, 800),
+        macOS: macOS,
+      );
+      final l = currentAppLocalizations;
+      final sidebar = find.byType(BusinessNavigationSidebar);
+      final row = find.byKey(const ValueKey('business-sidebar-dashboard'));
+      final brand = find.descendant(
+        of: sidebar,
+        matching: find.text(l.brandName),
+      );
+      expect(brand, findsOneWidget);
+      final sidebarTop = tester.getTopLeft(sidebar).dy;
+      final brandTop = tester.getTopLeft(brand).dy;
+      expect(brandTop, lessThan(tester.getTopLeft(row).dy));
+      expect(brandTop, lessThan(sidebarTop + 80));
+      if (macOS) {
+        expect(
+          brandTop,
+          greaterThanOrEqualTo(sidebarTop + macOSTrafficLightsArea.height),
+        );
+      }
+      final result = (
+        rowHeight: tester.getSize(row).height,
+        brandTop: brandTop,
+        sidebarTop: sidebarTop,
+        planCard: tester.getRect(planCardFinder()),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      return result;
+    }
+
+    final windows = await measure(false);
+    final macos = await measure(true);
+    expect(windows.rowHeight, 38);
+    expect(macos.rowHeight, windows.rowHeight);
+    expect(macos.planCard, windows.planCard);
     expect(tester.takeException(), isNull);
   });
 
