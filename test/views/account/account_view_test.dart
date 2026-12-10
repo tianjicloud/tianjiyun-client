@@ -402,9 +402,7 @@ void main() {
     await _settle(tester);
   });
 
-  testWidgets('desktop about subpage clears the floating title bar', (
-    tester,
-  ) async {
+  testWidgets('desktop help keeps support and log upload rows', (tester) async {
     await _pumpAccount(
       tester,
       width: 1200,
@@ -415,14 +413,31 @@ void main() {
       ),
     );
     final l10n = currentAppLocalizations;
-    await tester.tap(find.text(l10n.businessSettingsAbout));
-    await tester.pumpAndSettle();
+    expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
+    expect(find.text(l10n.businessContactSupport), findsOneWidget);
+    expect(find.text(l10n.serviceStatus), findsOneWidget);
+    expect(find.text(l10n.logUploadFeedbackTitle), findsOneWidget);
+    expect(find.text(l10n.logUploadRecords), findsOneWidget);
+    expect(find.text(l10n.businessVersion), findsNothing);
+    expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
+    expect(find.text(l10n.businessSettingsAbout), findsNothing);
+    await _settle(tester);
+  });
 
-    final titleRect = tester.getRect(find.text(l10n.businessSettingsAbout));
-    final firstCard = tester.getRect(
-      find.ancestor(of: find.text(appName), matching: find.byType(TjSection)),
+  testWidgets('mobile help keeps runtime logs and the about section', (
+    tester,
+  ) async {
+    await _pumpAccount(
+      tester,
+      profile: _profile(
+        expiresIn: const Duration(days: 30),
+        total: 100 * _gigabyte,
+      ),
     );
-    expect(firstCard.top, greaterThanOrEqualTo(titleRect.bottom));
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.businessToolsRuntimeLogs), findsOneWidget);
+    expect(find.text(l10n.businessVersion), findsOneWidget);
+    expect(find.text(l10n.businessSettingsAbout), findsOneWidget);
     await _settle(tester);
   });
 }

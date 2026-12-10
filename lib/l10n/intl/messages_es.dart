@@ -1346,6 +1346,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage(
       "Acerca de Tianji Cloud",
     ),
+    "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
+      "Acerca de y actualizaciones",
+    ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage(
       "Avanzado",
     ),

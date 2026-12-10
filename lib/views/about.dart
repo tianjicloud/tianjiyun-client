@@ -28,9 +28,14 @@ class Contributor {
 }
 
 class AboutView extends ConsumerWidget {
-  const AboutView({super.key, this.business = false});
+  const AboutView({
+    super.key,
+    this.business = false,
+    this.showCheckUpdate = true,
+  });
 
   final bool business;
+  final bool showCheckUpdate;
 
   static const _contributors = [
     Contributor(avatar: 'assets/images/avatar/june2.jpg', name: 'June2'),
@@ -156,14 +161,16 @@ class AboutView extends ConsumerWidget {
                 TjSection(
                   first: true,
                   title: appLocalizations.about,
-                  trailing: TjButton.secondary(
-                    label: appLocalizations.checkUpdate,
-                    size: TjButtonSize.small,
-                    busy: isLoading,
-                    onPressed: isLoading
-                        ? null
-                        : () => _checkUpdate(context, ref),
-                  ),
+                  trailing: showCheckUpdate
+                      ? TjButton.secondary(
+                          label: appLocalizations.checkUpdate,
+                          size: TjButtonSize.small,
+                          busy: isLoading,
+                          onPressed: isLoading
+                              ? null
+                              : () => _checkUpdate(context, ref),
+                        )
+                      : null,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(TjSpace.md),

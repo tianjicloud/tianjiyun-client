@@ -12578,6 +12578,16 @@ class AppLocalizations {
     );
   }
 
+  /// `About & Updates`
+  String get businessSettingsAboutAndUpdate {
+    return Intl.message(
+      'About & Updates',
+      name: 'businessSettingsAboutAndUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Run in the background after signing in to Windows`
   String get businessAutoLaunchDesc {
     return Intl.message(

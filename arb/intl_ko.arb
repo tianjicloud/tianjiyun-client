@@ -1567,6 +1567,7 @@
   "businessSettingsRules": "규칙 및 재정의",
   "businessSettingsIconsUa": "아이콘 및 UA",
   "businessSettingsAbout": "Tianji Cloud 정보",
+  "businessSettingsAboutAndUpdate": "정보 및 업데이트",
   "businessAutoLaunchDesc": "Windows 로그인 후 백그라운드에서 실행",
   "businessAutoRunDesc": "이전 회선 및 모드 사용",
   "businessMinimizeDesc": "트레이 아이콘에 연결 상태가 계속 표시됩니다",

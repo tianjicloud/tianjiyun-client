@@ -1567,6 +1567,7 @@
   "businessSettingsRules": "Reglas y sobrescrituras",
   "businessSettingsIconsUa": "Iconos y UA",
   "businessSettingsAbout": "Acerca de Tianji Cloud",
+  "businessSettingsAboutAndUpdate": "Acerca de y actualizaciones",
   "businessAutoLaunchDesc": "Se ejecuta en segundo plano al iniciar sesión en Windows",
   "businessAutoRunDesc": "Usar la línea y el modo anteriores",
   "businessMinimizeDesc": "El icono de la bandeja siempre muestra el estado de conexión",

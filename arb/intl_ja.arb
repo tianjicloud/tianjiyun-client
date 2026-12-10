@@ -1567,6 +1567,7 @@
   "businessSettingsRules": "ルールと上書き",
   "businessSettingsIconsUa": "アイコンと UA",
   "businessSettingsAbout": "天机云について",
+  "businessSettingsAboutAndUpdate": "情報とアップデート",
   "businessAutoLaunchDesc": "Windows へのサインイン後、バックグラウンドで実行",
   "businessAutoRunDesc": "前回の回線とモードを使用",
   "businessMinimizeDesc": "トレイアイコンに接続状態を常に表示",
