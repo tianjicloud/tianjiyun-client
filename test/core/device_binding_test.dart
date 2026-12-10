@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/device_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _MemorySoftwareKeyStore implements SoftwareKeyStore {
@@ -265,6 +266,114 @@ void main() {
           ),
         ),
       );
+    },
+  );
+
+  test(
+    'reportDeviceInfo PUTs the versioned body and treats 429 as failure',
+    () async {
+      String? method;
+      Uri? endpoint;
+      Map<String, dynamic>? sentBody;
+      var status = HttpStatus.ok;
+      final client = DeviceBindingClient(
+        transport: _FakeDeviceTransport((m, e, headers, body) async {
+          method = m;
+          endpoint = e;
+          sentBody = json.decode(utf8.decode(body!)) as Map<String, dynamic>;
+          return DeviceHttpResponse(
+            statusCode: status,
+            body: status == HttpStatus.ok
+                ? json.encode({'ok': true})
+                : json.encode({'status': 'fail'}),
+          );
+        }),
+      );
+      final keyProvider = _LevelKeyProvider(DeviceKeyProtectionLevel.tee);
+
+      final reported = await client.reportDeviceInfo(
+        deviceId: 'dv_123',
+        keyProvider: keyProvider,
+        deviceInfo: const DeviceInfo(model: '23127PN0CC', os: 'android'),
+        hostCandidates: const ['bslvn.divinations.top'],
+      );
+      expect(reported, isTrue);
+      expect(method, 'PUT');
+      expect(endpoint?.path, deviceSelfInfoPath);
+      expect(sentBody?['v'], 1);
+      expect(sentBody?['device_info'], {
+        'model': '23127PN0CC',
+        'os': 'android',
+      });
+
+      status = HttpStatus.tooManyRequests;
+      final rateLimited = await client.reportDeviceInfo(
+        deviceId: 'dv_123',
+        keyProvider: keyProvider,
+        deviceInfo: const DeviceInfo(model: '23127PN0CC', os: 'android'),
+        hostCandidates: const ['bslvn.divinations.top'],
+      );
+      expect(rateLimited, isFalse);
+    },
+  );
+
+  test(
+    'bind sends device_info only when at least one field is present',
+    () async {
+      Map<String, dynamic>? sentBody;
+      final client = DeviceBindingClient(
+        transport: _FakeDeviceTransport((
+          method,
+          endpoint,
+          headers,
+          body,
+        ) async {
+          sentBody = json.decode(utf8.decode(body!)) as Map<String, dynamic>;
+          return DeviceHttpResponse(
+            statusCode: HttpStatus.ok,
+            body: json.encode({
+              'device_id': 'dv_test_1',
+              'subscription_url':
+                  'https://bslvn.divinations.top/s/subToken12345',
+              'limit': 6,
+              'used': 2,
+            }),
+          );
+        }),
+      );
+
+      Future<void> bindWith(DeviceInfo? deviceInfo) async {
+        await client.bind(
+          rawCode: 'abcd-efgh',
+          platform: 'android',
+          deviceName: 'Phone',
+          appVersion: '0.9.90',
+          keyProvider: _LevelKeyProvider(DeviceKeyProtectionLevel.tee),
+          hostCandidates: const ['bslvn.divinations.top'],
+          deviceInfo: deviceInfo,
+        );
+      }
+
+      await bindWith(
+        const DeviceInfo(
+          manufacturer: 'Xiaomi',
+          model: '23127PN0CC',
+          os: 'android',
+          osVersion: '15 (SDK 35)',
+        ),
+      );
+      expect(sentBody?['device_info'], {
+        'manufacturer': 'Xiaomi',
+        'model': '23127PN0CC',
+        'os': 'android',
+        'os_version': '15 (SDK 35)',
+      });
+
+      await bindWith(null);
+      expect(sentBody?.containsKey('device_info'), isFalse);
+
+      await bindWith(const DeviceInfo());
+      expect(sentBody?.containsKey('device_info'), isFalse);
     },
   );
 
