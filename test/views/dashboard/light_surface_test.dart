@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 
 import 'package:fl_clash/views/dashboard/business_theme.dart';
@@ -85,8 +86,12 @@ void main() {
           .map((widget) => widget.decoration)
           .whereType<ShapeDecoration>()
           .first;
+      expect(
+        decoration.shadows,
+        TjElevation.card(tester.element(find.byType(DashboardCard))),
+      );
       if (brightness == Brightness.light) {
-        expect(decoration.shadows, isEmpty);
+        expect(decoration.shadows!.where((s) => s.blurRadius > 0), isNotEmpty);
         final foreground = colors.onOkContainer.computeLuminance();
         final background = colors.okContainer.computeLuminance();
         expect(
@@ -95,7 +100,8 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       } else {
-        expect(decoration.shadows, isEmpty);
+        // A lit edge, not a shadow that would not show.
+        expect(decoration.shadows!.every((s) => s.blurRadius == 0), isTrue);
         expect(colors.card, const Color(0xFF131A22));
       }
       expect(decoration.color, SurfaceLevel.card.colorOf(scheme));

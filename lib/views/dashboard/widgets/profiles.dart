@@ -216,10 +216,19 @@ class ProfilesCard extends ConsumerWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TjButton.plain(
-                      label: appLocalizations.businessSubscriptionDetails,
-                      size: TjButtonSize.small,
-                      onPressed: () => _openProfile(context, profile),
+                    // The label, not its hover pill, lines up with the card.
+                    child: Transform.translate(
+                      offset: Offset(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? TjButton.smallPadding
+                            : -TjButton.smallPadding,
+                        0,
+                      ),
+                      child: TjButton.plain(
+                        label: appLocalizations.businessSubscriptionDetails,
+                        size: TjButtonSize.small,
+                        onPressed: () => _openProfile(context, profile),
+                      ),
                     ),
                   ),
                 ),

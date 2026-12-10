@@ -492,7 +492,11 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         return Semantics(
           container: true,
           label: semanticLabel,
-          child: Padding(padding: cardPadding, child: content),
+          // With no card around it the hero lines up with the cards below.
+          child: Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 12),
+            child: content,
+          ),
         );
       }
       return DashboardCard(
@@ -1271,7 +1275,9 @@ class _MobileMetric extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: BusinessText.mobileMetricLabel(context),
+        style: BusinessText.mobileMetricLabel(
+          context,
+        ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
       FittedBox(
         fit: BoxFit.scaleDown,
@@ -2246,38 +2252,51 @@ class _StartToggleState extends ConsumerState<_StartToggle>
             ? colorScheme.primary.withValues(alpha: 0.16)
             : widget.running
             ? activeFill
-            : SurfaceLevel.inset.colorOf(colorScheme);
+            : SurfaceLevel.card.colorOf(colorScheme);
         final iconColor = !enabled
             ? colorScheme.onSurfaceVariant.withValues(alpha: 0.45)
             : busy
             ? colorScheme.primary
             : widget.running
-            ? colorScheme.onPrimary
+            ? activeFill == colorScheme.primary
+                  ? colorScheme.onPrimary
+                  : onPrimaryFor(activeFill)
             : colorScheme.primary;
+        final lit = enabled && !busy && widget.running;
         return Tooltip(
           message: label,
           child: Semantics(
             button: true,
             enabled: enabled,
             label: label,
-            child: PressRegion(
-              onTap: enabled && !busy ? _toggle : null,
-              shape: AppShape.circle,
-              fill: fill,
-              overlay: PressRegion.pressOverlay,
-              onFocusChange: (value) => setState(() => _focused = value),
-              child: SizedBox.square(
-                dimension: size,
-                child: Center(
-                  child: busy
-                      ? ActivityIndicator(size: size * 0.36, color: iconColor)
-                      : GlyphIcon(
-                          widget.suspended
-                              ? AppGlyphs.wifiOff
-                              : AppGlyphs.power,
-                          size: size * 0.42,
-                          color: iconColor,
-                        ),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: AppShape.circle,
+                shadows: lit
+                    ? DashboardShadows.accentGlow(color: activeFill)
+                    : busy
+                    ? null
+                    : TjElevation.card(context),
+              ),
+              child: PressRegion(
+                onTap: enabled && !busy ? _toggle : null,
+                shape: AppShape.circle,
+                fill: fill,
+                overlay: PressRegion.pressOverlay,
+                onFocusChange: (value) => setState(() => _focused = value),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Center(
+                    child: busy
+                        ? ActivityIndicator(size: size * 0.36, color: iconColor)
+                        : GlyphIcon(
+                            widget.suspended
+                                ? AppGlyphs.wifiOff
+                                : AppGlyphs.power,
+                            size: size * 0.42,
+                            color: iconColor,
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -2425,7 +2444,10 @@ class _StartToggleState extends ConsumerState<_StartToggle>
             ),
           );
           final labelColor = widget.running && !widget.abnormal
-              ? (widget.ringColor ?? colorScheme.primary)
+              ? switch (widget.ringColor) {
+                  final ring? when ring != colorScheme.primary => ring,
+                  _ => accentInkOf(colorScheme),
+                }
               : widget.abnormal
               ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
               : context.colorScheme.onSurfaceVariant;

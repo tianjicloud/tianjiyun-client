@@ -209,9 +209,58 @@ Color onPrimaryFor(Color primary) {
   return light >= dark ? _contrastLight : _contrastDark;
 }
 
-/// Every accent ends with an on-primary color a filled button can read.
-ColorScheme readablePrimaryScheme(ColorScheme scheme) =>
-    scheme.copyWith(onPrimary: onPrimaryFor(scheme.primary));
+/// White stays the label of any accent it nearly reads on, an orange included;
+/// below this, deepening would turn a yellow into a brown.
+const _minWhiteContrast = 2.75;
+
+/// Every accent ends with a label a filled button can read. A saturated accent
+/// keeps a white label and deepens just enough for it, since black on red or
+/// blue looks like a mistake; only a light accent, a yellow or a pastel, takes
+/// dark ink, its own hue's where that reads.
+ColorScheme readablePrimaryScheme(ColorScheme scheme) {
+  var primary = scheme.primary;
+  if (contrastRatio(primary, _contrastLight) < _minWhiteContrast) {
+    final ink = scheme.onPrimary;
+    return scheme.copyWith(
+      onPrimary: contrastRatio(primary, ink) >= _minPrimaryContrast
+          ? ink
+          : onPrimaryFor(primary),
+    );
+  }
+  for (
+    var step = 1;
+    contrastRatio(primary, _contrastLight) < _minPrimaryContrast;
+    step++
+  ) {
+    primary = Color.lerp(scheme.primary, _contrastDark, step / 100)!;
+  }
+  return scheme.copyWith(
+    primary: primary,
+    onPrimary: _contrastLight,
+    surfaceTint: primary,
+  );
+}
+
+/// The accent as text or a small icon. A fill deep enough for a white label is
+/// too dark to read as text on a dark card, so this moves the accent away from
+/// the surface until it reads, its own selection tint included.
+Color accentInkOf(ColorScheme scheme) {
+  final dark = scheme.brightness == Brightness.dark;
+  final surface = Color.alphaBlend(
+    scheme.primary.withValues(alpha: dark ? 0.2 : 0.12),
+    SurfaceLevel.card.colorOf(scheme),
+  );
+  final away = dark ? _contrastLight : _contrastDark;
+  var ink = scheme.primary;
+  for (
+    var step = 1;
+    step <= 100 && contrastRatio(ink, surface) < _minPrimaryContrast;
+    step++
+  ) {
+    ink = Color.lerp(scheme.primary, away, step / 100)!;
+  }
+  return ink;
+}
 
 abstract final class BusinessShadow {
   static BoxShadow selectedLine(Color color) => BoxShadow(

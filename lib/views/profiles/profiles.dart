@@ -1038,6 +1038,7 @@ class _BusinessImportHintCard extends StatelessWidget {
       decoration: ShapeDecoration(
         color: context.raisedSurfaceLevel.colorOf(colorScheme),
         shape: TjRadius.cardShape,
+        shadows: TjElevation.card(context),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
@@ -2177,6 +2178,7 @@ class _ReorderableProfilesSheetState
             decoration: ShapeDecoration(
               color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
               shape: TjRadius.cardShape,
+              shadows: TjElevation.card(context),
             ),
             child: SizedBox(
               height: 56,

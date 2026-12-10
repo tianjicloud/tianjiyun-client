@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -664,7 +665,7 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
             title: spec.target.addEntry(appLocalizations),
-            titleStyle: TextStyle(color: context.colorScheme.primary),
+            titleStyle: TextStyle(color: accentInkOf(context.colorScheme)),
             onPressed: handleAdd,
           ),
       ],

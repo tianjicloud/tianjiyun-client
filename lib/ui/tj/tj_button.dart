@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -69,6 +70,8 @@ class TjButton extends StatelessWidget {
          kind: _TjButtonKind.plain,
        );
 
+  static const smallPadding = TjSpace.sm + 2;
+
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
@@ -82,7 +85,7 @@ class TjButton extends StatelessWidget {
   };
 
   double get _horizontalPadding =>
-      size == TjButtonSize.regular ? TjSpace.lg : TjSpace.sm + 2;
+      size == TjButtonSize.regular ? TjSpace.lg : smallPadding;
 
   Color _fillOf(BuildContext context) => switch (_kind) {
     _TjButtonKind.primary => context.colorScheme.primary,
@@ -92,10 +95,20 @@ class TjButton extends StatelessWidget {
     _TjButtonKind.plain => Colors.transparent,
   };
 
+  /// A filled action glows, and a light button on a bare page is raised like
+  /// the cards around it. Inside a card it is a flat well.
+  List<BoxShadow>? _shadowsOf(BuildContext context) => switch (_kind) {
+    _ when onPressed == null => null,
+    _TjButtonKind.primary => TjElevation.accent(context.colorScheme.primary),
+    _TjButtonKind.secondary when context.surfaceLevel == SurfaceLevel.page =>
+      TjElevation.control(context),
+    _ => null,
+  };
+
   Color _foregroundOf(ColorScheme scheme) => switch (_kind) {
     _TjButtonKind.primary => scheme.onPrimary,
     _TjButtonKind.secondary => scheme.onSurface,
-    _TjButtonKind.plain => scheme.primary,
+    _TjButtonKind.plain => accentInkOf(scheme),
   };
 
   @override
@@ -146,16 +159,22 @@ class TjButton extends StatelessWidget {
     );
     final button = SizedBox(
       height: _heightOf(context),
-      child: PressSurface(
-        fill: _fillOf(context),
-        shape: TjRadius.buttonShape,
-        foreground: foreground,
-        textStyle: style,
-        padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
-        onPressed: busy ? null : onPressed,
-        look: PressLook.tint,
-        childFills: true,
-        child: content,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: TjRadius.buttonShape,
+          shadows: _shadowsOf(context),
+        ),
+        child: PressSurface(
+          fill: _fillOf(context),
+          shape: TjRadius.buttonShape,
+          foreground: foreground,
+          textStyle: style,
+          padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+          onPressed: busy ? null : onPressed,
+          look: PressLook.tint,
+          childFills: true,
+          child: content,
+        ),
       ),
     );
     return onPressed == null ? Opacity(opacity: 0.38, child: button) : button;

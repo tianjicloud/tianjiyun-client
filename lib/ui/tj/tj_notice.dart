@@ -37,7 +37,7 @@ class TjNotice extends StatelessWidget {
   };
 
   Color _accentOf(ColorScheme scheme) => switch (level) {
-    TjNoticeLevel.info => scheme.primary,
+    TjNoticeLevel.info => accentInkOf(scheme),
     TjNoticeLevel.warn => BusinessPalette.warningForegroundFor(
       scheme.brightness,
     ),

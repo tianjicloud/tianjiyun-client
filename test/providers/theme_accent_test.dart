@@ -57,6 +57,47 @@ void main() {
     }
   });
 
+  test('every curated accent takes a white label', () {
+    for (final color in curatedAccentColors) {
+      for (final brightness in Brightness.values) {
+        expect(
+          scheme(color, brightness).onPrimary,
+          const Color(0xFFFFFFFF),
+          reason: '0x${color.toRadixString(16)} in ${brightness.name}',
+        );
+      }
+    }
+  });
+
+  test('a yellow keeps its color and takes dark ink', () {
+    final yellow = scheme(0xFFFFD60A, Brightness.dark);
+    expect(contrastRatio(yellow.primary, const Color(0xFFFFFFFF)), lessThan(3));
+    expect(
+      contrastRatio(yellow.primary, yellow.onPrimary),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
+
+  test('the accent reads as text on a card and on its own tint', () {
+    for (final color in curatedAccentColors) {
+      for (final brightness in Brightness.values) {
+        final colorScheme = scheme(color, brightness);
+        final card = SurfaceLevel.card.colorOf(colorScheme);
+        final tint = Color.alphaBlend(
+          colorScheme.primary.withValues(alpha: 0.12),
+          card,
+        );
+        for (final surface in [card, tint]) {
+          expect(
+            contrastRatio(accentInkOf(colorScheme), surface),
+            greaterThanOrEqualTo(4.5),
+            reason: '0x${color.toRadixString(16)} in ${brightness.name}',
+          );
+        }
+      }
+    }
+  });
+
   test('a chosen accent is the primary of the generated scheme', () {
     final colorScheme = scheme(curatedAccentColors[1], Brightness.light);
     expect(colorScheme.primary, isNot(const Color(defaultPrimaryColor)));

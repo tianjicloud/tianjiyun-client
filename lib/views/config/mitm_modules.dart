@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
@@ -360,7 +361,7 @@ class _MitmModuleRow extends ConsumerWidget {
                         dimension: 40,
                         child: Center(child: ActivityIndicator(size: 20)),
                       )
-                    : Switch(
+                    : TjSwitch(
                         value: module.enabled,
                         onChanged: (value) =>
                             setMitmModuleEnabled(ref, module, value),

@@ -81,7 +81,7 @@ class BusinessNavigationSidebar extends ConsumerWidget {
           color: hasWallpaper || macOS
               ? Colors.transparent
               : dark
-              ? BusinessPalette.sidebarDarkOverlay
+              ? context.colorScheme.surfaceContainerLow
               : macOS
               ? null
               : BusinessPalette.sidebarLight,
@@ -367,12 +367,8 @@ class _BusinessSidebarItem extends StatelessWidget {
     final macOS = MacOSStyle.of(context);
     final rowShape = TjRadius.highlightShape;
     final foreground = selected
-        ? (dark
-              ? BusinessPalette.sidebarDarkSelected
-              : context.colorScheme.onSurface)
-        : (dark
-              ? BusinessPalette.sidebarDarkSecondary
-              : context.colorScheme.onSurfaceVariant);
+        ? context.colorScheme.onSurface
+        : context.colorScheme.onSurfaceVariant;
     return Padding(
       padding: EdgeInsets.only(bottom: macOS ? 2 : 4),
       child: Semantics(
@@ -411,15 +407,8 @@ class _BusinessSidebarItem extends StatelessWidget {
                                     : BusinessPalette.sidebarSelection
                               : Colors.transparent,
                           shape: rowShape,
-                          shadows: selected && !dark && !macOS
-                              ? const [
-                                  BoxShadow(
-                                    color:
-                                        BusinessPalette.sidebarSelectionShadow,
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ]
+                          shadows: selected && !macOS
+                              ? TjElevation.control(context)
                               : const [],
                         ),
                       ),
@@ -554,13 +543,10 @@ class _BusinessDockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = context.colorScheme.brightness == Brightness.dark;
+    final primary = context.colorScheme.primary;
     final color = selected
-        ? (dark
-              ? BusinessPalette.sidebarDarkSelectedAccent
-              : context.colorScheme.primary)
-        : (dark
-              ? BusinessPalette.sidebarDarkMuted
-              : context.colorScheme.onSurfaceVariant);
+        ? accentInkOf(context.colorScheme)
+        : context.colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: selected,
@@ -576,22 +562,13 @@ class _BusinessDockItem extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconTheme.merge(
-                  data: IconThemeData(
-                    size: 20,
-                    color: selected
-                        ? (dark
-                              ? BusinessPalette.sidebarDarkSelectedAccent
-                              : context.colorScheme.primary)
-                        : color,
-                  ),
+                  data: IconThemeData(size: 20, color: color),
                   child: Container(
                     width: 56,
                     height: 30,
                     decoration: ShapeDecoration(
                       color: selected
-                          ? dark
-                                ? BusinessPalette.sidebarDarkSelectedBackground
-                                : BusinessPalette.residentialChip
+                          ? primary.withValues(alpha: dark ? 0.2 : 0.1)
                           : Colors.transparent,
                       shape: AppShape.full,
                     ),
