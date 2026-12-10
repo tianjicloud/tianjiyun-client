@@ -15,6 +15,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';

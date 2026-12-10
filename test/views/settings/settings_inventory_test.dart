@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
@@ -169,6 +170,7 @@ void main() {
         l.autoCloseConnections,
         l.onlyStatisticsProxy,
         l.businessSettingsIconsUa,
+        l.businessActivity,
         l.systemService,
         l.developerMode,
         l.advancedConfig,
@@ -217,6 +219,33 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text(l.businessSettingsRules), findsOneWidget);
+  });
+
+  testWidgets('network activity opens from advanced and returns', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.advanced);
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.businessActivity));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(ActivityView), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ActivityView),
+        matching: find.text(l.businessActivity),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(ActivityView), findsNothing);
+    expect(find.text(l.businessActivity), findsOneWidget);
   });
 
   testWidgets('the mobile entry exposes all four categories', (tester) async {

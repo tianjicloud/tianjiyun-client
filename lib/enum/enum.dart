@@ -559,7 +559,6 @@ enum PageLabel {
   dns,
   residential,
   account,
-  activity,
 }
 
 enum ActivityTab { connections, logs, dns }

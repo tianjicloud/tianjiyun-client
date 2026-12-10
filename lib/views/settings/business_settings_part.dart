@@ -840,6 +840,12 @@ List<Widget> _advancedSections(
     TjSection(
       title: l10n.system,
       children: [
+        if (system.isDesktop)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.requests),
+            title: l10n.businessActivity,
+            onTap: () => BaseNavigator.push(context, const ActivityView()),
+          ),
         if (system.hasHelperService)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.settings),
