@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/subscription_expiry.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -129,12 +129,8 @@ class _AccountCard extends ConsumerWidget {
       );
     }
     final info = profile.subscriptionInfo;
-    final now = DateTime.now();
-    final expiry = info?.expireDate;
-    final expired = expiry != null && expiry.isBefore(now);
-    final daysLeft = expiry == null
-        ? null
-        : math.max(0, expiry.difference(now).inDays);
+    final expiry = profileExpiryOf(profile);
+    final (:expired, :daysLeft) = profileExpiryStatus(profile);
     final status = _statusOf(context, expired: expired, daysLeft: daysLeft);
     final updating = ref.watch(isUpdatingProvider(profile.updatingKey));
     final used = info == null ? null : (info.upload + info.download);

@@ -1,6 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/subscription_expiry.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/models/profile.dart';
@@ -11,8 +10,6 @@ import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/macos_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/dashboard/style.dart';
-import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +36,6 @@ String _navigationLabel(
     PageLabel.dns => l10n.dnsResourcesDesktop,
     PageLabel.residential => l10n.residentialTitle,
     PageLabel.account => mobile ? l10n.businessMine : l10n.businessAccount,
-    PageLabel.activity => l10n.businessActivity,
   };
 }
 
@@ -62,7 +58,6 @@ class BusinessNavigationSidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider);
-    final mobile = ref.watch(isMobileViewProvider);
     final dark = context.colorScheme.brightness == Brightness.dark;
     final macOS = MacOSStyle.of(context);
     final hasWallpaper = AppBackgroundScope.hasImage(context);
@@ -72,6 +67,13 @@ class BusinessNavigationSidebar extends ConsumerWidget {
         : expanded
         ? 12.5
         : 8.0;
+    void openAccount() {
+      final accountIndex = items.indexWhere(
+        (item) => item.label == PageLabel.account,
+      );
+      if (accountIndex >= 0) onSelected(accountIndex);
+    }
+
     return SizedBox(
       width: width,
       child: DecoratedBox(
@@ -134,17 +136,13 @@ class BusinessNavigationSidebar extends ConsumerWidget {
                       fallback: 4,
                     ),
                   ),
-                  _MacSidebarFooter(
-                    profile: profile,
-                    onSettings: () {
-                      final settingsIndex = items.indexWhere(
-                        (item) => item.label == PageLabel.tools,
-                      );
-                      if (settingsIndex >= 0) onSelected(settingsIndex);
-                    },
-                  ),
-                ] else if (profile != null)
-                  _SubscriptionSummary(profile: profile, mobile: mobile),
+                  const _MacSidebarFooter(),
+                ],
+                _ExpiryHint(
+                  profile: profile,
+                  expanded: true,
+                  onTap: openAccount,
+                ),
               ] else ...[
                 Expanded(
                   child: FocusTraversalGroup(
@@ -170,6 +168,11 @@ class BusinessNavigationSidebar extends ConsumerWidget {
                       ),
                     ),
                   ),
+                ),
+                _ExpiryHint(
+                  profile: profile,
+                  expanded: false,
+                  onTap: openAccount,
                 ),
               ],
             ],
@@ -229,19 +232,10 @@ class _BusinessBrand extends StatelessWidget {
 }
 
 class _MacSidebarFooter extends StatelessWidget {
-  const _MacSidebarFooter({required this.profile, required this.onSettings});
-
-  final Profile? profile;
-  final VoidCallback onSettings;
+  const _MacSidebarFooter();
 
   @override
   Widget build(BuildContext context) {
-    final expiry = profile?.subscriptionInfo?.expireDate;
-    final remaining = expiry == null
-        ? context.appLocalizations.unknown
-        : context.appLocalizations.profileDaysLeft(
-            math.max(0, expiry.difference(DateTime.now()).inDays),
-          );
     return Padding(
       padding: EdgeInsets.fromLTRB(
         10,
@@ -254,36 +248,101 @@ class _MacSidebarFooter extends StatelessWidget {
           const BusinessBrandMark(size: 28),
           const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.appLocalizations.brandName,
-                  style: BusinessText.sidebarBrand(context),
-                ),
-                Text(
-                  remaining,
-                  style: BusinessText.sidebarAccountSub(
-                    context,
-                  ).copyWith(color: context.colorScheme.onSurfaceVariant),
-                ),
-              ],
+            child: Text(
+              context.appLocalizations.brandName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: BusinessText.sidebarBrand(context),
             ),
-          ),
-          IconButton(
-            tooltip: context.appLocalizations.settings,
-            onPressed: onSettings,
-            style: const ButtonStyle(
-              fixedSize: Size(28, 28),
-              minimumSize: Size(28, 28),
-              maximumSize: Size(28, 28),
-              padding: EdgeInsets.zero,
-              shape: AppShape.md,
-              tapTargetSize: TapTargetSize.shrinkWrap,
-            ),
-            icon: const GlyphIcon(AppGlyphs.settings),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ExpiryHint extends StatelessWidget {
+  const _ExpiryHint({
+    required this.profile,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final Profile? profile;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = profileExpiryStatus(profile);
+    final daysLeft = status.daysLeft;
+    if (!status.expired && (daysLeft == null || daysLeft > 7)) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.appLocalizations;
+    final label = status.expired
+        ? l10n.expiredStatus
+        : l10n.profileDaysLeft(daysLeft!);
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    final color = status.expired
+        ? context.colorScheme.error
+        : dark
+        ? BusinessPalette.warningTextDark
+        : BusinessPalette.warningText;
+    final shape = TjRadius.highlightShape;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Tooltip(
+          message: label,
+          child: FocusRing(
+            shape: shape,
+            child: PressRegion(
+              onTap: onTap,
+              shape: shape,
+              overlay: PressRegion.hoverOverlay,
+              child: SizedBox(
+                height: 38,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: expanded ? 10 : 0,
+                    end: expanded ? 8 : 0,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: expanded
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.center,
+                    children: [
+                      IconTheme.merge(
+                        data: IconThemeData(size: 18, color: color),
+                        child: GlyphIcon(
+                          status.expired
+                              ? AppGlyphs.warningCircle
+                              : AppGlyphs.clock,
+                        ),
+                      ),
+                      if (expanded) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: BusinessText.sidebarAccountSub(
+                              context,
+                            ).copyWith(color: color),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -413,97 +472,6 @@ class _BusinessSidebarItem extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SubscriptionSummary extends StatelessWidget {
-  const _SubscriptionSummary({required this.profile, required this.mobile});
-
-  final Profile profile;
-  final bool mobile;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = context.colorScheme.brightness == Brightness.dark;
-    final info = profile.subscriptionInfo;
-    final expiry = info?.expireDate;
-    final usage = info?.usage;
-    final daysLeft = expiry == null
-        ? null
-        : math.max(0, expiry.difference(DateTime.now()).inDays);
-    final remaining = daysLeft == null
-        ? context.appLocalizations.unknown
-        : context.appLocalizations.profileDaysLeft(daysLeft);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: dark
-            ? BusinessPalette.sidebarDarkBackground
-            : BusinessPalette.sidebarSelection,
-        shape: AppShape.all(BusinessPalette.cardRadius),
-        shadows: TjElevation.card(context),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Tooltip(
-          message: '${profile.realLabel} · $remaining',
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 66),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                MarqueeText(
-                  profile.realLabel,
-                  scrollWhen: !mobile,
-                  hoverToScroll: !mobile,
-                  style: BusinessText.sidebarAccount(context).copyWith(
-                    color: dark
-                        ? BusinessPalette.sidebarDarkSelected
-                        : context.colorScheme.onSurface,
-                  ),
-                ),
-                MarqueeText(
-                  usage == null
-                      ? remaining
-                      : '$remaining · ${context.appLocalizations.businessUsagePercent((usage * 100).round())}',
-                  style: BusinessText.sidebarAccountSub(context).copyWith(
-                    color: dark
-                        ? BusinessPalette.sidebarDarkSecondary
-                        : context.colorScheme.onSurfaceVariant,
-                  ),
-                  scrollWhen: !mobile,
-                  hoverToScroll: !mobile,
-                ),
-                if (usage != null)
-                  SizedBox(
-                    height: 8,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: DashboardColors.of(context).track,
-                        shape: AppShape.full,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FractionallySizedBox(
-                          widthFactor: usage,
-                          heightFactor: 1,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: context.colorScheme.primary,
-                              shape: AppShape.full,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
             ),
           ),
         ),
