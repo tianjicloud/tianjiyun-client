@@ -93,7 +93,12 @@ class AboutView extends ConsumerWidget {
     final upToDate = ref.watch(updateCheckResultProvider) == true;
     final hasUpdate =
         updateTag != null &&
-        compareVersions(updateTag.replaceFirst(RegExp(r'^v'), ''), version) > 0;
+        (parsePreviewTag(updateTag) != null ||
+            compareVersions(
+                  updateTag.replaceFirst(RegExp(r'^v'), ''),
+                  version,
+                ) >
+                0);
     final platform = Platform.isWindows ? 'Windows' : Platform.operatingSystem;
     final architecture = Abi.current()
         .toString()

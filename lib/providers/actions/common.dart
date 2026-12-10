@@ -152,7 +152,7 @@ class CommonAction extends _$CommonAction {
       return;
     }
     final release = await globalState.loadingRun(
-      request.latestRelease,
+      globalState.isPreview ? request.previewRelease : request.latestRelease,
       title: currentAppLocalizations.updateDownloadTest,
       tag: LoadingTag.checkUpdate,
     );

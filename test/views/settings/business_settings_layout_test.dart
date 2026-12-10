@@ -153,4 +153,24 @@ void main() {
       expect(container.read(networkSettingProvider).antiLeakMode, isFalse);
     },
   );
+
+  testWidgets('a preview build shows its build number beside the version', (
+    tester,
+  ) async {
+    globalState.appEnv = 'preview';
+    globalState.previewBuild = 2026121101;
+    addTearDown(() {
+      globalState.appEnv = 'dev';
+      globalState.previewBuild = 0;
+    });
+
+    final container = await _pumpDesktop(tester, const Size(1280, 2000));
+    container
+        .read(macOSSettingsSelectionProvider.notifier)
+        .select(BusinessSettingsCategory.update.name);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('0.9.10'), findsWidgets);
+    expect(find.textContaining('2026121101'), findsOneWidget);
+  });
 }

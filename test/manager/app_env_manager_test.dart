@@ -31,6 +31,16 @@ void main() {
     expect(find.byType(Banner), findsNothing);
   });
 
+  testWidgets('a preview build carries no channel banner', (tester) async {
+    globalState.appEnv = 'preview';
+    addTearDown(() => globalState.appEnv = 'stable');
+
+    await pump(tester, safeMode: false);
+
+    expect(find.byKey(const Key('child')), findsOneWidget);
+    expect(find.byType(Banner), findsNothing);
+  });
+
   testWidgets('a safe mode build is bannered on any channel', (tester) async {
     await pump(tester, safeMode: true);
 

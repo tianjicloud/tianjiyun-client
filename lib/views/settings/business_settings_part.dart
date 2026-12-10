@@ -606,9 +606,12 @@ class _BusinessVersionRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 120),
+            constraints: const BoxConstraints(maxWidth: 220),
             child: Text(
-              appVersionLabel(globalState.packageInfo.version),
+              globalState.isPreview
+                  ? '${appVersionLabel(globalState.packageInfo.version)} '
+                        '${l10n.preview} ${globalState.previewBuild}'
+                  : appVersionLabel(globalState.packageInfo.version),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TjText.footnote(context),

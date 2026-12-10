@@ -12,12 +12,17 @@ on:
         description: Publish preview packages to GitHub Releases
         type: boolean
         default: false
+      preview_notes:
+        description: Release notes for the preview build (Chinese)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
+# A preview run publishes into a shared slot, so only one may run at a time.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.publish_preview && 'preview' || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -69,9 +74,50 @@ jobs:
       - name: Run tests
         run: dart run tool/test.dart
 
-  android:
+  # One preview number for every leg, above the pubspec build and every preview
+  # already published; a failed listing or a full day stops the run here.
+  preview:
+    name: Prepare preview
     needs: checks
-    if: github.repository == 'tianjicloud/tianjiyun-client'
+    if: >-
+      github.repository == 'tianjicloud/tianjiyun-client' &&
+      github.event_name == 'workflow_dispatch' && inputs.publish_preview
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.next.outputs.build }}
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Allocate the preview build
+        id: next
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          pubspec_build=$(sed -n 's/^version: *[^+]*+\([0-9]*\).*/\1/p' pubspec.yaml)
+          gh api --paginate --slurp \
+            "/repos/tianjicloud/tianjiyun-releases/releases?per_page=100" \
+            > releases.json
+          build=$(dart tool/preview_release.dart next-build \
+            --date "$(date -u +%Y%m%d)" \
+            --pubspec-build "$pubspec_build" \
+            --releases releases.json)
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}-preview.${build}" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: [checks, preview]
+    if: >-
+      always() && github.repository == 'tianjicloud/tianjiyun-client' &&
+      needs.checks.result == 'success' &&
+      (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - name: Free disk space
@@ -165,10 +211,23 @@ jobs:
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
+      - name: Pin the preview build number
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
+        run: dart tool/preview_release.dart pin-build --build ${{ needs.preview.outputs.build }}
+
       - name: Build
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
-        run: dart setup.dart android ${{ github.ref_type == 'tag' && '--env stable' || '' }} -v
+          PREVIEW_BUILD: ${{ needs.preview.outputs.build }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            env_args="--env stable"
+          elif [ -n "$PREVIEW_BUILD" ]; then
+            env_args="--env preview --preview-build $PREVIEW_BUILD"
+          else
+            env_args=""
+          fi
+          dart setup.dart android $env_args -v
 
       - name: Verify package id and signature
         run: |
@@ -212,8 +271,11 @@ jobs:
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
-    needs: checks
-    if: github.repository == 'tianjicloud/tianjiyun-client'
+    needs: [checks, preview]
+    if: >-
+      always() && github.repository == 'tianjicloud/tianjiyun-client' &&
+      needs.checks.result == 'success' &&
+      (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -312,8 +374,23 @@ jobs:
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
+      - name: Pin the preview build number
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
+        run: dart tool/preview_release.dart pin-build --build ${{ needs.preview.outputs.build }}
+
       - name: Build packages
-        run: dart setup.dart ${{ matrix.platform }} --targets ${{ matrix.targets }} ${{ github.ref_type == 'tag' && '--env stable' || '' }} -v
+        shell: bash
+        env:
+          PREVIEW_BUILD: ${{ needs.preview.outputs.build }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            env_args="--env stable"
+          elif [ -n "$PREVIEW_BUILD" ]; then
+            env_args="--env preview --preview-build $PREVIEW_BUILD"
+          else
+            env_args=""
+          fi
+          dart setup.dart ${{ matrix.platform }} --targets ${{ matrix.targets }} $env_args -v
 
       - name: Verify packages and generate SHA256SUMS
         shell: bash
@@ -340,14 +417,15 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [android, desktop]
+    needs: [android, desktop, preview]
     # Tags with a suffix (v1.0.0-rc.1) cannot be compared as versions by the app.
     # A desktop leg that fails or never gets a runner (macOS arm64 queues for
     # minutes) must not hold back the rest; re-running this job after that leg
     # succeeds adds its package to the same release.
     if: >-
-      !cancelled() && needs.android.result == 'success' &&
-      ((github.ref_type == 'tag' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.publish_preview))
+      always() && needs.android.result == 'success' &&
+      ((github.ref_type == 'tag' && !contains(github.ref_name, '-')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_preview && needs.preview.result == 'success'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -389,12 +467,43 @@ jobs:
           sparse-checkout: |
             RELEASE_NOTES.md
             tool/release_notes.sh
+            tool/preview_release.dart
+            tool/src/preview_release/
+
+      - name: Setup Dart
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      # The download service finds the stable release among the ten newest
+      # releases, so old previews must not crowd them out. Keeping two here
+      # leaves three once the new preview below is published.
+      - name: Trim old previews
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
+        run: |
+          gh api --paginate --slurp \
+            "/repos/tianjicloud/tianjiyun-releases/releases?per_page=100" \
+            > releases.json
+          dart source/tool/preview_release.dart select-deletions \
+            --keep 2 --releases releases.json > deletions.tsv
+          while IFS=$'\t' read -r id tag; do
+            test -n "$id" || continue
+            gh api -X DELETE "/repos/tianjicloud/tianjiyun-releases/releases/$id"
+            gh api -X DELETE "/repos/tianjicloud/tianjiyun-releases/git/refs/tags/$tag"
+          done < deletions.tsv
 
       - name: Render release notes
+        env:
+          PREVIEW_NOTES: ${{ inputs.preview_notes }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             bash source/tool/release_notes.sh check "$GITHUB_REF_NAME"
             bash source/tool/release_notes.sh extract "$GITHUB_REF_NAME" > release-notes.md
+          elif [ -n "$PREVIEW_NOTES" ]; then
+            printf '%s\n' "$PREVIEW_NOTES" > release-notes.md
           else
             echo '内部预览版，仅供测试。' > release-notes.md
           fi
@@ -406,9 +515,9 @@ jobs:
           body_path: release-notes.md
           repository: tianjicloud/tianjiyun-releases
           token: ${{ secrets.PUBLIC_RELEASE_TOKEN }}
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('preview-{0}', github.run_id) || github.ref_name }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_preview && needs.preview.outputs.tag || github.ref_name }}
           target_commitish: main
-          name: ${{ github.event_name == 'workflow_dispatch' && format('天机云预览版 {0}', github.run_number) || github.ref_name }}
+          name: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_preview && format('天机云预览版 {0}', needs.preview.outputs.build) || github.ref_name }}
           prerelease: ${{ github.event_name == 'workflow_dispatch' }}
           make_latest: ${{ github.event_name == 'workflow_dispatch' && 'false' || 'legacy' }}
           files: dist/*
