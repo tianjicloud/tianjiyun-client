@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/clash_config.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -110,7 +111,7 @@ class _RulePresetSheetState extends State<RulePresetSheet> {
               title: Text(preset.label(appLocalizations)),
               subtitle: _PresetSubtitle(preset),
               isSelected: isSelected,
-              trailing: isSelected ? const SelectionCheck() : null,
+              trailing: isSelected ? const DrawnCheck(size: 24) : null,
               onPressed: () => _handleToggle(preset),
             ),
           );

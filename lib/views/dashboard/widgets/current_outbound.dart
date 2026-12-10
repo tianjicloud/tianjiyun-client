@@ -15,6 +15,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -974,10 +975,8 @@ class _HeroStats extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
           style: DashboardText.label(context),
         ),
-        Text(
-          active ? entry.value : '—',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        RollingNumber(
+          value: active ? entry.value : '—',
           style: _cellStyle(context).copyWith(
             color: active
                 ? entry.color ?? colorScheme.onSurface
@@ -1086,9 +1085,8 @@ class _MobileMetric extends StatelessWidget {
       ),
       FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(
-          active && value != null ? '$value$suffix' : '—',
-          maxLines: 1,
+        child: RollingNumber(
+          value: active && value != null ? '$value$suffix' : '—',
           style: BusinessText.mobileMetric(context).copyWith(
             color: active
                 ? color ?? context.colorScheme.onSurface

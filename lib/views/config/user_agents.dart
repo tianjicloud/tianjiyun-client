@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -225,7 +226,7 @@ class _UserAgentItem extends StatelessWidget {
       ),
       leading: SizedBox.square(
         dimension: 24,
-        child: isSelected ? const Center(child: SelectionCheck()) : null,
+        child: isSelected ? const Center(child: DrawnCheck(size: 24)) : null,
       ),
       title: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
       trailing: trailing,
