@@ -5,6 +5,20 @@ import 'package:prism_ui/prism_ui.dart';
 import 'fonts.dart';
 
 abstract final class BusinessPalette {
+  /// The one colour for a plan's remaining time, wherever it is shown.
+  static Color expiryTone(
+    ColorScheme scheme, {
+    required bool expired,
+    required bool due,
+    required Color normal,
+  }) => expired
+      ? scheme.error
+      : due
+      ? scheme.brightness == Brightness.dark
+            ? warningTextDark
+            : warningText
+      : normal;
+
   static const blue = Color(0xFF0A55F5);
   static const onBlue = Color(0xFFFFFFFF);
   static const accent = blue;

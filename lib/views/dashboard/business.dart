@@ -153,7 +153,6 @@ class _BusinessBody extends ConsumerWidget {
       platformDefaultBusinessDashboardCards,
     );
     final desktopPlatform = !android;
-    final sceneAvailable = ref.watch(scenePolicyProvider).available;
     final scale = DashboardDensityScope.scaleOf(context);
     final mobile = !density.isDesktop;
     final gap = mobile
@@ -222,12 +221,8 @@ class _BusinessBody extends ConsumerWidget {
             BusinessDashboardCard.networkTakeover,
           ),
         )
-      else if (sceneAvailable)
-        density.isDesktop
-            ? SizedBox(height: 60 * scale, child: const SceneBar())
-            : const SceneBar()
-      else if (density.isDesktop)
-        const _OutboundModeFallback(),
+      else
+        _ControlBar(platform: platform, showNetworkTakeover: false),
       if (isDefaultLayout) ...[
         if (desktopPlatform)
           const QuickLines()
@@ -313,28 +308,6 @@ class _BusinessBody extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _OutboundModeFallback extends StatelessWidget {
-  const _OutboundModeFallback();
-
-  @override
-  Widget build(BuildContext context) => DashboardCard(
-    semanticLabel: context.appLocalizations.outboundMode,
-    padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8,
-      children: [
-        Text(
-          context.appLocalizations.outboundMode,
-          style: DashboardText.cardTitle(context),
-        ),
-        const OutboundModeInline(),
-      ],
-    ),
-  );
 }
 
 DashboardDensity _businessDensityOf(Size size) {
