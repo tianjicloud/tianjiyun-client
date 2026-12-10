@@ -57,12 +57,12 @@ class QuickLines extends ConsumerWidget {
                   context.appLocalizations.businessAllLines,
                   style: BusinessText.quickMetaMobile(
                     context,
-                  ).copyWith(color: context.colorScheme.primary),
+                  ).copyWith(color: accentInkOf(context.colorScheme)),
                 ),
                 GlyphIcon(
                   AppGlyphs.chevronForward,
                   size: 14,
-                  color: context.colorScheme.primary,
+                  color: accentInkOf(context.colorScheme),
                 ),
               ],
             ),
@@ -199,7 +199,7 @@ class _QuickLineCard extends StatelessWidget {
               ? MainAxisAlignment.center
               : MainAxisAlignment.start,
           spacing: mobile
-              ? 2
+              ? 4
               : compact
               ? 4
               : 5,
@@ -274,7 +274,7 @@ class _QuickLineCard extends StatelessWidget {
                 spacing: 6,
                 children: [
                   SizedBox(
-                    width: 72,
+                    width: 64,
                     child: delay != null && delay >= 0
                         ? Text.rich(
                             TextSpan(
@@ -317,9 +317,12 @@ class _QuickLineCard extends StatelessWidget {
                         meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: BusinessText.quickMetaMobile(
-                          context,
-                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                        textAlign: TextAlign.end,
+                        style: BusinessText.quickMetaMobile(context).copyWith(
+                          color: line.current
+                              ? accentInkOf(colorScheme)
+                              : colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                 ],

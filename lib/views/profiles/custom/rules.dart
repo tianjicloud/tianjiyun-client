@@ -756,7 +756,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
     // The core turns no-resolve on with src, so the switch cannot disagree.
     return _buildItem(
       title: appLocalizations.noResolveHostname,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: noResolve || src,
         onChanged: src
             ? null
@@ -773,7 +773,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
     final appLocalizations = context.appLocalizations;
     return _buildItem(
       title: appLocalizations.matchSourceIp,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: src,
         onChanged: (value) {
           ref

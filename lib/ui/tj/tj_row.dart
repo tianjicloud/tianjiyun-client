@@ -2,6 +2,8 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'tj_row_surface.dart';
+import 'tj_switch.dart';
 import 'tokens.dart';
 
 class TjRow extends StatelessWidget {
@@ -54,7 +56,7 @@ class TjRow extends StatelessWidget {
     leading: leading,
     title: title,
     subtitle: subtitle,
-    trailing: Switch(value: value, onChanged: onChanged),
+    trailing: TjSwitch(value: value, onChanged: onChanged),
     onTap: onChanged == null ? null : () => onChanged(!value),
     destructive: destructive,
     subtitleMaxLines: subtitleMaxLines,
@@ -119,20 +121,6 @@ class TjRow extends StatelessWidget {
   /// Lets the title wrap without a line cap or ellipsis, for long option names.
   final bool wrapTitle;
 
-  OutlinedBorder _shapeOf(ItemPosition? position) {
-    if (position == null) {
-      return TjRadius.highlightShape;
-    }
-    final first =
-        position == ItemPosition.start || position == ItemPosition.startAndEnd;
-    final last =
-        position == ItemPosition.end || position == ItemPosition.startAndEnd;
-    return AppShape.vertical(
-      top: first ? TjRadius.card : AppCorner.none,
-      bottom: last ? TjRadius.card : AppCorner.none,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
@@ -148,12 +136,16 @@ class TjRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: titleStyle,
           );
+    final onTap = this.onTap;
+    final inset = onTap == null ? 0.0 : TjRowSurface.insetOf(context);
     final row = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: subtitle == null ? 52 : 64),
+      constraints: BoxConstraints(
+        minHeight: (subtitle == null ? 52 : 64) - inset * 2,
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TjSpace.md,
-          vertical: TjSpace.xs,
+        padding: EdgeInsets.symmetric(
+          horizontal: TjSpace.md - inset,
+          vertical: TjSpace.xs - inset,
         ),
         child: Row(
           children: [
@@ -191,18 +183,10 @@ class TjRow extends StatelessWidget {
         ),
       ),
     );
-    final onTap = this.onTap;
     if (onTap == null) {
       return row;
     }
-    return PressSurface(
-      fill: highlighted
-          ? scheme.primary.withValues(alpha: 0.08)
-          : Colors.transparent,
-      shape: _shapeOf(ItemPositionProvider.of(context)?.position),
-      onPressed: onTap,
-      child: row,
-    );
+    return TjRowSurface(selected: highlighted, onTap: onTap, child: row);
   }
 }
 

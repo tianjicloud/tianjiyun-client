@@ -1080,7 +1080,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
       title: context.appLocalizations.hashByInUser,
       leading: leading,
       onPressed: handleChangeHashKey,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: value,
         onChanged: (_) {
           handleChangeHashKey();
@@ -1209,7 +1209,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
       title: appLocalizations.hideFromList,
       leading: leading,
       onPressed: handleChangeHidden,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: hidden ?? false,
         onChanged: (_) {
           handleChangeHidden();
@@ -1232,7 +1232,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
       title: appLocalizations.testWhenUsed,
       leading: leading,
       onPressed: handleChangeLazy,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: value,
         onChanged: (_) {
           handleChangeLazy();
@@ -1255,7 +1255,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
       title: appLocalizations.disableUDP,
       leading: leading,
       onPressed: handleChangeDisableUDP,
-      trailing: Switch(
+      trailing: TjSwitch(
         value: disableUDP ?? false,
         onChanged: (_) {
           handleChangeDisableUDP();
@@ -1559,7 +1559,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
             title: appLocalizations.addSettingEntry,
-            titleStyle: TextStyle(color: context.colorScheme.primary),
+            titleStyle: TextStyle(color: accentInkOf(context.colorScheme)),
             onPressed: handleAdd,
           ),
       ],

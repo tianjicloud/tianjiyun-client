@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -303,7 +304,7 @@ class _AppearanceCard extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TjText.footnote(context).copyWith(
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                color: selected ? accentInkOf(scheme) : scheme.onSurfaceVariant,
               ),
             ),
           ],

@@ -310,6 +310,7 @@ class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip> {
         for (final target in shown)
           _AIStatusPill(
             target: target,
+            peers: shown,
             service: _ServiceView(
               target,
               state.entryOf(target),
@@ -322,9 +323,16 @@ class _BusinessAIStatusStripState extends ConsumerState<BusinessAIStatusStrip> {
 }
 
 class _AIStatusPill extends ConsumerWidget {
-  const _AIStatusPill({required this.target, required this.service});
+  const _AIStatusPill({
+    required this.target,
+    required this.peers,
+    required this.service,
+  });
 
   final ServiceTarget target;
+
+  /// Every pill shown, which all take the width of the longest name.
+  final Iterable<ServiceTarget> peers;
   final _ServiceView service;
 
   @override
@@ -376,13 +384,18 @@ class _AIStatusPill extends ConsumerWidget {
               return width;
             })
             .reduce((a, b) => a > b ? a : b);
-        final targetPainter = TextPainter(
-          text: TextSpan(text: target.label, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        final targetWidth = targetPainter.width;
-        targetPainter.dispose();
+        final targetWidth = peers
+            .map((peer) {
+              final painter = TextPainter(
+                text: TextSpan(text: peer.label, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout();
+              final width = painter.width;
+              painter.dispose();
+              return width;
+            })
+            .reduce((a, b) => a > b ? a : b);
         final naturalWidth = labelWidth + targetWidth + 31;
         final width = naturalWidth.clamp(0, constraints.maxWidth);
         final actualLabelWidth = (width - targetWidth - 31).clamp(
@@ -409,7 +422,7 @@ class _AIStatusPill extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.max,
                   spacing: 5,
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Text(
                         target.label,
                         maxLines: 1,
@@ -422,7 +435,7 @@ class _AIStatusPill extends ConsumerWidget {
                       child: AnimatedSwitcher(
                         duration: context.motionDuration(commonDuration),
                         layoutBuilder: (current, previous) => Stack(
-                          alignment: AlignmentDirectional.centerStart,
+                          alignment: AlignmentDirectional.centerEnd,
                           children: [...previous, ?current],
                         ),
                         child: Text(
@@ -1146,7 +1159,7 @@ class _ServiceManageItem extends StatelessWidget {
             subtitle: shown
                 ? Text(context.appLocalizations.serviceShownOnDashboard)
                 : null,
-            trailing: Switch(value: enabled, onChanged: onChanged),
+            trailing: TjSwitch(value: enabled, onChanged: onChanged),
           ),
         ),
       ),

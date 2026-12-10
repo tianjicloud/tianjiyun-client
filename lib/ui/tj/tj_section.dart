@@ -13,9 +13,11 @@ class TjSectionDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
     return SizedBox(
-      height: 0.5 / devicePixelRatio,
+      // A column centers its children, which left the line no width at all.
+      width: double.infinity,
+      height: 1 / devicePixelRatio,
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: startInset),
+        padding: EdgeInsetsDirectional.only(start: startInset, end: TjSpace.md),
         child: ColoredBox(color: Divider.colorOf(context)),
       ),
     );
@@ -129,6 +131,7 @@ class TjSection extends StatelessWidget {
                 decoration: ShapeDecoration(
                   color: level.colorOf(scheme),
                   shape: TjRadius.cardShape,
+                  shadows: TjElevation.card(context),
                 ),
                 child: SurfaceScope(
                   level: level,

@@ -689,7 +689,7 @@ class _ProxyProviderOptionsViewState
       title: option.label(context.appLocalizations),
       leading: leading,
       onPressed: () => onChanged(!value),
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: TjSwitch(value: value, onChanged: onChanged),
     );
   }
 
@@ -860,7 +860,7 @@ class _ProxyProviderOptionsViewState
                         leading: EntryButton.add(onPressed: handleAdd),
                         title: appLocalizations.addSettingEntry,
                         titleStyle: TextStyle(
-                          color: context.colorScheme.primary,
+                          color: accentInkOf(context.colorScheme),
                         ),
                         onPressed: handleAdd,
                       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -259,7 +260,7 @@ class _OnboardingStep extends StatelessWidget {
     final foreground = done
         ? scheme.onPrimary
         : selected
-        ? scheme.primary
+        ? accentInkOf(scheme)
         : scheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
