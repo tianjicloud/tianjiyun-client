@@ -4,15 +4,40 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/models/models.dart';
 
-/// Off in every release build until residential exits, scenes, multi-exit
-/// app routes and scripts can act on a profile the app cannot read; a joint
-/// test build passes `--dart-define=TJ_SEALED_PROFILE=true`.
-const sealedProfileEnabled = bool.fromEnvironment('TJ_SEALED_PROFILE');
+/// A build can leave the assured line out with
+/// `--dart-define=TJ_SEALED_PROFILE=false`.
+const sealedProfileEnabled = bool.fromEnvironment(
+  'TJ_SEALED_PROFILE',
+  defaultValue: true,
+);
+
+/// How long an account without the assured line waits to learn that.
+const sealedProbeTimeout = Duration(seconds: 8);
+
+/// The sealed metadata to switch [profileSealed]'s profile to, or null to
+/// update it the ordinary way. Residential exits and scenes cannot fully act on
+/// a profile the app cannot read, so only an account with the assured line
+/// moves to one, and for any other account a failed probe is no failure.
+Future<SealedProfileMetadata?> probeSealedProfile({
+  required bool profileSealed,
+  required Future<SealedProfileMetadata> Function() fetch,
+  Duration timeout = sealedProbeTimeout,
+}) async {
+  if (profileSealed) return fetch();
+  try {
+    final metadata = await fetch().timeout(timeout);
+    return metadata.entitlement == 'assured' ? metadata : null;
+  } catch (error) {
+    commonPrint.log('[ASSURED] sealed probe failed, ordinary update: $error');
+    return null;
+  }
+}
 
 enum SealedProfileErrorKind {
   auth,

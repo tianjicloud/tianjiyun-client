@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -91,6 +92,63 @@ Map<String, dynamic> _loadVector() =>
         as Map<String, dynamic>;
 
 void main() {
+  group('probeSealedProfile', () {
+    SealedProfileMetadata metadata(String entitlement) => SealedProfileMetadata(
+      entitlement: entitlement,
+      subscriptionUserinfo: '',
+      refreshAfterSeconds: 3600,
+      issuedAt: 0,
+    );
+
+    test('only an assured account moves to a sealed profile', () async {
+      final assured = await probeSealedProfile(
+        profileSealed: false,
+        fetch: () async => metadata('assured'),
+      );
+      final ordinary = await probeSealedProfile(
+        profileSealed: false,
+        fetch: () async => metadata('ordinary'),
+      );
+      expect(assured, isNotNull);
+      expect(ordinary, isNull);
+    });
+
+    test('a failed or stuck probe leaves the ordinary update alone', () async {
+      expect(
+        await probeSealedProfile(
+          profileSealed: false,
+          fetch: () async => throw StateError('down'),
+        ),
+        isNull,
+      );
+      expect(
+        await probeSealedProfile(
+          profileSealed: false,
+          fetch: () => Completer<SealedProfileMetadata>().future,
+          timeout: const Duration(milliseconds: 10),
+        ),
+        isNull,
+      );
+    });
+
+    test('a sealed profile stays sealed and reports its failures', () async {
+      expect(
+        await probeSealedProfile(
+          profileSealed: true,
+          fetch: () async => metadata('ordinary'),
+        ),
+        isNotNull,
+      );
+      await expectLater(
+        probeSealedProfile(
+          profileSealed: true,
+          fetch: () async => throw StateError('down'),
+        ),
+        throwsStateError,
+      );
+    });
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('sealed signing input matches the Core vector byte-for-byte', () {

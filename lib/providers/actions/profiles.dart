@@ -32,27 +32,32 @@ final profileDownloaderProvider = Provider<ProfileDownloader>((ref) {
           message: 'device is not bound',
         );
       }
-      final metadata = await ref
-          .read(sealedProfileServiceProvider)
-          .fetch(profileId: profile.id.toString(), deviceId: boundDeviceId);
-      final hours = metadata.refreshInterval == null
-          ? null
-          : ((metadata.refreshInterval!.inSeconds + 3599) ~/ 3600)
-                .clamp(1, 48)
-                .toInt();
-      if (hours != null) {
-        await preferences.saveSubscriptionUpdateIntervalHours(
-          profile.id.toString(),
-          hours,
+      final metadata = await probeSealedProfile(
+        profileSealed: profile.sealed,
+        fetch: () => ref
+            .read(sealedProfileServiceProvider)
+            .fetch(profileId: profile.id.toString(), deviceId: boundDeviceId),
+      );
+      if (metadata != null) {
+        final hours = metadata.refreshInterval == null
+            ? null
+            : ((metadata.refreshInterval!.inSeconds + 3599) ~/ 3600)
+                  .clamp(1, 48)
+                  .toInt();
+        if (hours != null) {
+          await preferences.saveSubscriptionUpdateIntervalHours(
+            profile.id.toString(),
+            hours,
+          );
+        }
+        return profile.copyWith(
+          sealed: true,
+          subscriptionInfo: SubscriptionInfo.formHString(
+            metadata.subscriptionUserinfo,
+          ),
+          lastUpdateDate: DateTime.now(),
         );
       }
-      return profile.copyWith(
-        sealed: true,
-        subscriptionInfo: SubscriptionInfo.formHString(
-          metadata.subscriptionUserinfo,
-        ),
-        lastUpdateDate: DateTime.now(),
-      );
     }
     return profile.update(
       validate: ref.read(coreHandlerProvider).validateProfile,
