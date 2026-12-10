@@ -1402,9 +1402,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Statistiques locales · Non comptabilisé dans le forfait",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
-      "Acheminer le trafic de toutes les applications",
-    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage(
       "Nom de l’adaptateur",
     ),
@@ -1431,9 +1428,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Prise en charge du trafic",
-    ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "Interface réseau virtuelle (TUN)",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Adaptateur virtuel non autorisé",
@@ -1464,7 +1458,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "Sauvegarde WebDAV",
     ),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("Utilisera"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("Domaines contournés"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "Les domaines contournés ne s’appliquent que si le proxy système est activé.",

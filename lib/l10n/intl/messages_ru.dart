@@ -1386,9 +1386,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Только это устройство · Не входит в лимит подписки",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
-      "Маршрутизировать трафик всех приложений",
-    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("Имя адаптера"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage(
       "Исключённые маршруты",
@@ -1413,9 +1410,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Перехват трафика",
-    ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "Виртуальный сетевой интерфейс (TUN)",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Виртуальный адаптер не авторизован",
@@ -1443,9 +1437,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "Резервная копия WebDAV",
-    ),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage(
-      "Будет использоваться",
     ),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("Исключённые домены"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(

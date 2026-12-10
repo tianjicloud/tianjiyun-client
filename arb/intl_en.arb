@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "This device only · Not counted toward subscription quota",
   "businessResidentialBroadband": "Residential broadband",
-  "businessTunTitle": "Virtual network interface (TUN)",
   "businessAiServiceLabel": "AI services",
   "businessOutboundLabel": "Outbound",
   "businessSubscriptionDetails": "Subscription details",
   "businessUsagePercent": "{percent}% used",
-  "businessTunCaption": "Route all app traffic",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "Not connected",
   "businessTapToConnect": "Tap to connect",
   "businessConnectVia": "Traffic will exit through “{line}”",
-  "businessWillUseLine": "Will use",
   "businessStartingService": "Starting service…",
   "businessVpnPermission": "Allow VPN permission on first connection",
   "businessMonthUsed": "Used this month",

@@ -1131,7 +1131,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "이 기기 통계 · 구독 사용량에 포함되지 않음",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage("모든 앱 트래픽 처리"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("어댑터 이름"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("제외된 경로"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),
@@ -1155,9 +1154,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "트래픽 처리 방식",
     ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "가상 네트워크 인터페이스(TUN)",
-    ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "가상 어댑터 미승인",
     ),
@@ -1177,7 +1173,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "처음 연결할 때 VPN 권한을 허용해야 합니다",
     ),
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage("WebDAV 백업"),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("사용할 회선"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("우회 도메인"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "우회 도메인은 시스템 프록시가 켜져 있을 때만 적용됩니다.",

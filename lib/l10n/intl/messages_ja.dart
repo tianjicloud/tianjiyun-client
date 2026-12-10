@@ -1144,7 +1144,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "この端末の統計 · サブスクリプション使用量には含まれません",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage("すべてのアプリ通信を処理"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("アダプター名"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("除外ルート"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),
@@ -1168,9 +1167,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "通信の引き継ぎ方法",
     ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "仮想ネットワークインターフェイス（TUN）",
-    ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "仮想アダプター未承認",
     ),
@@ -1192,7 +1188,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "WebDAV バックアップ",
     ),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("使用する回線"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("除外ドメイン"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "除外ドメインはシステムプロキシが有効な場合のみ適用されます。",

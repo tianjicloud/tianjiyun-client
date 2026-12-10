@@ -11053,16 +11053,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual network interface (TUN)`
-  String get businessTunTitle {
-    return Intl.message(
-      'Virtual network interface (TUN)',
-      name: 'businessTunTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `AI services`
   String get businessAiServiceLabel {
     return Intl.message(
@@ -11103,16 +11093,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Route all app traffic`
-  String get businessTunCaption {
-    return Intl.message(
-      'Route all app traffic',
-      name: 'businessTunCaption',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Not connected`
   String get businessNotConnected {
     return Intl.message(
@@ -11140,16 +11120,6 @@ class AppLocalizations {
       name: 'businessConnectVia',
       desc: '',
       args: [line],
-    );
-  }
-
-  /// `Will use`
-  String get businessWillUseLine {
-    return Intl.message(
-      'Will use',
-      name: 'businessWillUseLine',
-      desc: '',
-      args: [],
     );
   }
 

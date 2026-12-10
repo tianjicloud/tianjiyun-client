@@ -16,7 +16,6 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
@@ -313,61 +312,37 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         exitName: optimisticExit,
         showSelection: showBusinessSelection,
       );
-      final content = density.isDesktop && MacOSStyle.of(context)
-          ? _MacOSBusinessHero(
-              statusText: shownStatusText,
-              warning: exitWarning,
-              connecting: macConnecting,
-              running: isStart,
-              toggle: toggle,
-              info: ipInfo,
-              quality: quality,
-              line: line,
-              exitName: optimisticExit,
-              delay: delay,
-              runTime: ref.watch(runTimeProvider),
-              onRetry: widget.onRetry,
-              onAuthorize: widget.onAuthorize,
-            )
-          : density.isDesktop
-          ? ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MacOSMetrics.dashboardHeroMinHeight(
-                  context,
-                  fallback: 184 + (showBusinessSelection ? 84 : 0),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(child: details),
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      end: MacOSStyle.of(context) ? 12 : 22,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Center(
-                          child: SizedBox.square(
-                            dimension: toggleSize * 1.3 + 4,
-                            child: Center(child: toggle),
-                          ),
-                        ),
-                        Container(
-                          width: 1,
-                          height: MacOSStyle.of(context) ? 112 : 132,
-                          margin: EdgeInsets.symmetric(
-                            horizontal: MacOSStyle.of(context) ? 14 : 24,
-                          ),
-                          color: colorScheme.outlineVariant,
-                        ),
-                        _HeroSpeeds(active: active, vertical: true),
-                      ],
-                    ),
+      final content = density.isDesktop
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: details),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: MacOSStyle.of(context) ? 12 : 22,
                   ),
-                ],
-              ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(
+                        child: SizedBox.square(
+                          dimension: toggleSize * 1.3 + 4,
+                          child: Center(child: toggle),
+                        ),
+                      ),
+                      Container(
+                        width: 1,
+                        height: MacOSStyle.of(context) ? 112 : 132,
+                        margin: EdgeInsets.symmetric(
+                          horizontal: MacOSStyle.of(context) ? 14 : 24,
+                        ),
+                        color: colorScheme.outlineVariant,
+                      ),
+                      _HeroSpeeds(active: active, vertical: true),
+                    ],
+                  ),
+                ),
+              ],
             )
           : SizedBox(
               height: 134 * DashboardDensityScope.scaleOf(context),
@@ -859,223 +834,6 @@ class _BusinessIdlePrompt extends ConsumerWidget {
             context,
           ).copyWith(color: context.colorScheme.onSurfaceVariant),
         ),
-      ],
-    );
-  }
-}
-
-class _MacOSBusinessHero extends StatelessWidget {
-  const _MacOSBusinessHero({
-    required this.statusText,
-    required this.warning,
-    required this.connecting,
-    required this.running,
-    required this.toggle,
-    required this.info,
-    required this.quality,
-    required this.line,
-    required this.exitName,
-    required this.delay,
-    required this.runTime,
-    required this.onRetry,
-    required this.onAuthorize,
-  });
-
-  final String statusText;
-  final BusinessExitWarningKind? warning;
-  final bool connecting;
-  final bool running;
-  final Widget toggle;
-  final IpInfo? info;
-  final IpQuality? quality;
-  final DashboardLine? line;
-  final String? exitName;
-  final int? delay;
-  final int? runTime;
-  final VoidCallback? onRetry;
-  final VoidCallback? onAuthorize;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.appLocalizations;
-    final abnormal = warning != null;
-    final title = switch (warning) {
-      BusinessExitWarningKind.probeFailed =>
-        strings.businessExitProbeUnavailable,
-      BusinessExitWarningKind.tunUnauthorized =>
-        strings.businessTunUnauthorizedTitle,
-      null when connecting => strings.connecting,
-      null when running => strings.connected,
-      null => strings.businessNotConnected,
-    };
-    final subtitle = switch (warning) {
-      BusinessExitWarningKind.probeFailed =>
-        strings.businessExitProbeDescription,
-      BusinessExitWarningKind.tunUnauthorized =>
-        strings.businessExitTunDescription,
-      null when connecting => statusText,
-      null when running => [
-        if ((exitName ?? line?.displayName) case final label?
-            when label.isNotEmpty)
-          Text(
-            label,
-            style: BusinessText.heroIp(
-              context,
-              size: 20,
-            ).copyWith(color: context.colorScheme.onSurface),
-          ),
-        if ((info?.countryCode ?? line?.countryCode) case final code?
-            when code.isNotEmpty)
-          RegionCodeBadge(code: code),
-        if (info?.fromTianji == true)
-          DashboardChip(label: strings.businessOrdinaryWebExit, large: false),
-        if (quality?.type == IpType.residential)
-          DashboardChip(
-            label: businessResidentialLabel(strings, desktop: true),
-            tone: DashboardChipTone.residential,
-            large: false,
-          ),
-        if ((exitName ?? line?.displayName) case final value?) ...[
-          Text(strings.businessCurrentLine),
-          MarqueeText(value, scrollWhen: true),
-        ],
-      ],
-      null => [
-        Text(strings.businessWillUseLine),
-        MarqueeText(
-          line?.displayName ?? strings.businessSmartRouting,
-          scrollWhen: true,
-        ),
-      ],
-    };
-    final subtitleWidget = subtitle is List<Widget>
-        ? Wrap(
-            spacing: 10,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: subtitle,
-          )
-        : subtitle is Widget
-        ? subtitle
-        : Text(subtitle as String, style: BusinessText.metaLabel(context));
-    final action = switch (warning) {
-      BusinessExitWarningKind.probeFailed => onRetry,
-      BusinessExitWarningKind.tunUnauthorized => onAuthorize,
-      null => null,
-    };
-    final actionLabel = switch (warning) {
-      BusinessExitWarningKind.probeFailed => strings.selectionRecheck,
-      BusinessExitWarningKind.tunUnauthorized => strings.businessAuthorizeTun,
-      null => null,
-    };
-    return SizedBox(
-      height: 300,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(26, 24, 26, 24),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AnimatedSwitcher(
-                    duration: context.motionDuration(commonDuration),
-                    child: Text(
-                      title,
-                      key: ValueKey(title),
-                      style: AppTextStyle.largeTitle.of(
-                        context,
-                        emphasized: true,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  DefaultTextStyle(
-                    style: AppTextStyle.body
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
-                    child: subtitleWidget,
-                  ),
-                  const SizedBox(height: 20),
-                  // Both states keep their size so the centred column does
-                  // not jump as the card moves between them.
-                  Stack(
-                    alignment: AlignmentDirectional.centerStart,
-                    children: [
-                      Visibility.maintain(
-                        visible: running && !connecting && !abnormal,
-                        child: _MacOSMetricRow(delay: delay, runTime: runTime),
-                      ),
-                      Visibility.maintain(
-                        visible: abnormal && action != null,
-                        child: FilledButton(
-                          onPressed: abnormal ? action : null,
-                          child: Text(
-                            actionLabel ?? strings.businessAuthorizeTun,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 28),
-            RepaintBoundary(child: toggle),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MacOSMetricRow extends ConsumerWidget {
-  const _MacOSMetricRow({required this.delay, required this.runTime});
-
-  final int? delay;
-  final int? runTime;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final speed = ref.watch(
-      trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
-    );
-    final metrics = <(String, String)>[
-      (
-        context.appLocalizations.download,
-        '${speed.down.traffic.value} ${speed.down.traffic.unit}/s',
-      ),
-      (
-        context.appLocalizations.upload,
-        '${speed.up.traffic.value} ${speed.up.traffic.unit}/s',
-      ),
-      (context.appLocalizations.delay, delay == null ? '—' : '$delay ms'),
-      (
-        context.appLocalizations.runTime,
-        runTime == null ? '—' : getTimeText(runTime!),
-      ),
-    ];
-    return Row(
-      children: [
-        for (final (label, amount) in metrics)
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text(label, style: DashboardText.label(context)),
-                Text(
-                  amount,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DashboardText.unit(context).copyWith(
-                    color: context.colorScheme.onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }

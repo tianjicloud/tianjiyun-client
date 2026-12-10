@@ -1335,9 +1335,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "This device only · Not counted toward subscription quota",
     ),
     "businessTrafficTotal": m27,
-    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
-      "Route all app traffic",
-    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("Adapter name"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage(
       "Excluded routes",
@@ -1362,9 +1359,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Traffic takeover",
-    ),
-    "businessTunTitle": MessageLookupByLibrary.simpleMessage(
-      "Virtual network interface (TUN)",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Virtual adapter not authorized",
@@ -1393,7 +1387,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessWebDavBackup": MessageLookupByLibrary.simpleMessage(
       "WebDAV backup",
     ),
-    "businessWillUseLine": MessageLookupByLibrary.simpleMessage("Will use"),
     "bypassDomain": MessageLookupByLibrary.simpleMessage("Bypass domains"),
     "bypassDomainDesc": MessageLookupByLibrary.simpleMessage(
       "Bypass domains apply only while the system proxy is on.",

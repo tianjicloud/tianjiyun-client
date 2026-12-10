@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "本设备流量统计 · 不计入订阅用量",
   "businessResidentialBroadband": "住宅宽带",
-  "businessTunTitle": "虚拟网卡（TUN）",
   "businessAiServiceLabel": "AI 服务",
   "businessOutboundLabel": "出站",
   "businessSubscriptionDetails": "订阅详情",
   "businessUsagePercent": "已用 {percent}%",
-  "businessTunCaption": "接管所有应用流量",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "未连接",
   "businessTapToConnect": "轻点连接",
   "businessConnectVia": "将从「{line}」出去",
-  "businessWillUseLine": "将使用",
   "businessStartingService": "正在启动服务…",
   "businessVpnPermission": "首次连接需要允许 VPN 权限",
   "businessMonthUsed": "本月已用",

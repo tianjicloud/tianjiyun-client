@@ -39,7 +39,11 @@ String sceneNoteFor(
 }
 
 class SceneBar extends ConsumerWidget {
-  const SceneBar({super.key});
+  const SceneBar({super.key, this.embedded = false});
+
+  /// Renders the controls without their own card, for a card that combines
+  /// them with another group.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,7 +72,7 @@ class SceneBar extends ConsumerWidget {
             suspended: false,
             unconfirmed: policy.unconfirmed,
           );
-    if (mobile) {
+    if (mobile && !embedded) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
@@ -104,80 +108,66 @@ class SceneBar extends ConsumerWidget {
         ],
       );
     }
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final noteText = Text(
+          note,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.start,
+          style: BusinessText.sceneNote(context).copyWith(
+            color: failed
+                ? context.colorScheme.error
+                : context.colorScheme.onSurfaceVariant,
+          ),
+        );
+        if (constraints.maxWidth / DashboardDensityScope.scaleOf(context) <
+            950) {
+          return Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              label,
+              SizedBox(width: 156 * scale, child: segment),
+              outboundLabel,
+              SizedBox(width: 170 * scale, child: const OutboundModeInline()),
+              SizedBox(
+                width: constraints.maxWidth,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: 38 * scale),
+                  child: noteText,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            label,
+            const SizedBox(width: 14),
+            SizedBox(width: 156 * scale, child: segment),
+            const SizedBox(width: 14),
+            Expanded(child: noteText),
+            const SizedBox(width: 14),
+            outboundLabel,
+            const SizedBox(width: 14),
+            SizedBox(width: 170 * scale, child: const OutboundModeInline()),
+          ],
+        );
+      },
+    );
+    if (embedded) return content;
     return DashboardCard(
       semanticLabel: context.appLocalizations.scene,
       radius: TjRadius.card,
       padding: EdgeInsetsDirectional.fromSTEB(
-        mobile
-            ? 14
-            : MacOSStyle.of(context)
-            ? 12
-            : 18,
-        mobile
-            ? 11
-            : MacOSStyle.of(context)
-            ? 6
-            : 13,
-        mobile
-            ? 14
-            : MacOSStyle.of(context)
-            ? 12
-            : 18,
-        mobile
-            ? 11
-            : MacOSStyle.of(context)
-            ? 6
-            : 13,
+        MacOSStyle.of(context) ? 12 : 18,
+        MacOSStyle.of(context) ? 6 : 13,
+        MacOSStyle.of(context) ? 12 : 18,
+        MacOSStyle.of(context) ? 6 : 13,
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final noteText = Text(
-            note,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.start,
-            style: BusinessText.sceneNote(context).copyWith(
-              color: failed
-                  ? context.colorScheme.error
-                  : context.colorScheme.onSurfaceVariant,
-            ),
-          );
-          if (constraints.maxWidth / DashboardDensityScope.scaleOf(context) <
-              950) {
-            return Wrap(
-              spacing: 14,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                label,
-                SizedBox(width: 156 * scale, child: segment),
-                outboundLabel,
-                SizedBox(width: 170 * scale, child: const OutboundModeInline()),
-                SizedBox(
-                  width: constraints.maxWidth,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: 38 * scale),
-                    child: noteText,
-                  ),
-                ),
-              ],
-            );
-          }
-          return Row(
-            children: [
-              label,
-              const SizedBox(width: 14),
-              SizedBox(width: 156 * scale, child: segment),
-              const SizedBox(width: 14),
-              Expanded(child: noteText),
-              const SizedBox(width: 14),
-              outboundLabel,
-              const SizedBox(width: 14),
-              SizedBox(width: 170 * scale, child: const OutboundModeInline()),
-            ],
-          );
-        },
-      ),
+      child: content,
     );
   }
 

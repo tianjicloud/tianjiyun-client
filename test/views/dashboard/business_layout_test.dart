@@ -23,7 +23,6 @@ import 'package:fl_clash/ui/macos_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
-import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/views/dashboard/widgets/network_takeover.dart';
 import 'package:fl_clash/views/dashboard/widgets/outbound_mode.dart';
@@ -38,6 +37,8 @@ import 'package:fl_clash/views/dashboard/widgets/quick_lines.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/scene_bar.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
+import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
@@ -282,8 +283,6 @@ void main() {
           find.byType(CoreStatusButton),
           find.byType(MemoryInfo),
           find.byType(ServiceStatusCard),
-          if (platform != SupportPlatform.Android)
-            find.textContaining('Subscription updated', findRichText: true),
         ])
           for (final element in finder.evaluate())
             if (element.renderObject case final RenderBox box)
@@ -306,21 +305,6 @@ void main() {
 
       final initial = dashboardRects();
       expect(initial, isNotEmpty);
-      Rect? subscriptionRect;
-      if (platform != SupportPlatform.Android) {
-        final subscription = find.textContaining(
-          'Subscription updated',
-          findRichText: true,
-        );
-        expect(subscription, findsOneWidget);
-        subscriptionRect = tester.getRect(subscription);
-        void expectSubscriptionRect() {
-          expect(subscription, findsOneWidget);
-          expect(tester.getRect(subscription), subscriptionRect);
-        }
-
-        expectSubscriptionRect();
-      }
       dashboard.read(sceneActionProvider.notifier).state =
           const SceneApplyState(profileId: 1, applying: true);
       await tester.pump();
@@ -329,14 +313,6 @@ void main() {
           const SceneApplyState(profileId: 1);
       await tester.pump();
       expect(dashboardRects(), initial);
-      if (platform != SupportPlatform.Android) {
-        final subscription = find.textContaining(
-          'Subscription updated',
-          findRichText: true,
-        );
-        expect(subscription, findsOneWidget);
-        expect(tester.getRect(subscription), subscriptionRect);
-      }
 
       dashboard
           .read(trafficsProvider.notifier)
@@ -375,26 +351,10 @@ void main() {
       dashboard.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
       await tester.pump();
       expect(dashboardRects(), initial);
-      if (platform != SupportPlatform.Android) {
-        final subscription = find.textContaining(
-          'Subscription updated',
-          findRichText: true,
-        );
-        expect(subscription, findsOneWidget);
-        expect(tester.getRect(subscription), subscriptionRect);
-      }
 
       dashboard.read(coreStatusProvider.notifier).value = CoreStatus.connected;
       await tester.pump();
       expect(dashboardRects(), initial);
-      if (platform != SupportPlatform.Android) {
-        final subscription = find.textContaining(
-          'Subscription updated',
-          findRichText: true,
-        );
-        expect(subscription, findsOneWidget);
-        expect(tester.getRect(subscription), subscriptionRect);
-      }
 
       dashboard.read(runTimeProvider.notifier).value = 1000;
       await tester.pump();
@@ -408,14 +368,6 @@ void main() {
           CoreStatus.disconnected;
       await tester.pump();
       expect(dashboardRects(), initial);
-      if (platform != SupportPlatform.Android) {
-        final subscription = find.textContaining(
-          'Subscription updated',
-          findRichText: true,
-        );
-        expect(subscription, findsOneWidget);
-        expect(tester.getRect(subscription), subscriptionRect);
-      }
 
       dashboard
           .read(outboundIpProbeProvider.notifier)
@@ -451,121 +403,6 @@ void main() {
     addTearDown(tester.view.reset);
   });
 
-  testWidgets('desktop status capsule keeps its rect in English and Russian', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1200, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    container.read(coreStatusProvider.notifier).value = CoreStatus.disconnected;
-    container.read(runTimeProvider.notifier).value = null;
-    for (final locale in [const Locale('en'), const Locale('ru')]) {
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            locale: locale,
-            child: const SizedBox(
-              width: 520,
-              child: DashboardDensityScope(
-                density: DashboardDensity.standard,
-                scale: 1,
-                child: DesktopBarStatus(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      Rect capsuleRect() =>
-          tester.getRect(find.byKey(const ValueKey('desktop-bar-status-pill')));
-      final initial = capsuleRect();
-      container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
-      await tester.pump();
-      expect(capsuleRect(), initial);
-      container.read(runTimeProvider.notifier).value = 1;
-      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
-      await tester.pump();
-      expect(capsuleRect(), initial);
-      container.read(networkSettingProvider.notifier).value =
-          const NetworkProps(systemProxy: true);
-      container.read(routeTrackerProvider.notifier).state = const RouteState(
-        coreEpoch: 1,
-        routeVersion: 1,
-        hostEpoch: 1,
-        proxied: true,
-        synced: true,
-        live: true,
-      );
-      container.read(selectionCheckProvider.notifier).state =
-          SelectionVerdict.consistent;
-      container
-          .read(outboundIpProbeProvider.notifier)
-          .state = const RoutedProbeState({
-        routedOutbound: ProbeEntry(
-          phase: ProbePhase.fresh,
-          value: IpInfo(ip: '203.0.113.1', countryCode: 'US'),
-        ),
-      });
-      await tester.pump();
-      expect(capsuleRect(), initial);
-      container.read(coreStatusProvider.notifier).value =
-          CoreStatus.disconnected;
-      container.read(runTimeProvider.notifier).value = null;
-      await tester.pump();
-      expect(capsuleRect(), initial);
-      expect(tester.takeException(), isNull);
-    }
-  });
-
-  testWidgets('verified dashboard pill keeps the connected label', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1200, 3000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final verifiedContainer = ProviderContainer(
-      parent: container,
-      overrides: [
-        runTimeProvider.overrideWithBuild((_, _) => 1),
-        isStartProvider.overrideWithValue(true),
-        networkSettingProvider.overrideWithBuild(
-          (_, _) => const NetworkProps(systemProxy: true),
-        ),
-        routeTrackerProvider.overrideWithBuild(
-          (_, _) => const RouteState(
-            coreEpoch: 1,
-            routeVersion: 1,
-            hostEpoch: 1,
-            proxied: true,
-            synced: true,
-            live: true,
-          ),
-        ),
-        selectionCheckProvider.overrideWithBuild(
-          (_, _) => SelectionVerdict.consistent,
-        ),
-        outboundIpProbeProvider.overrideWith(_VerifiedIpProbe.new),
-        ipQualityProvider.overrideWith((_, _) => Completer<IpQuality>().future),
-      ],
-    );
-    addTearDown(verifiedContainer.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: verifiedContainer,
-        child: const TestApp(
-          locale: Locale('zh', 'CN'),
-          child: BusinessDashboardView(platform: SupportPlatform.Windows),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('已连接 · 出口已校验'), findsOneWidget);
-    expect(find.text('出口校验通过'), findsNothing);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
-  });
-
   testWidgets('macOS disconnected home keeps quick lines and settings cards', (
     tester,
   ) async {
@@ -591,14 +428,15 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('未连接'), findsOneWidget);
+    expect(find.text('当前线路'), findsOneWidget);
     expect(find.byType(QuickLines), findsOneWidget);
     expect(find.text('URLTEST'), findsNothing);
     expect(find.byType(BusinessExitWarningBanner), findsNothing);
     expect(find.byType(TrafficSavingsCard), findsNothing);
-    expect(find.byType(ProfilesCard), findsOneWidget);
-    expect(find.byType(NetworkTakeoverBlock), findsWidgets);
-    expect(find.text('下载').hitTestable(), findsNothing);
+    expect(find.byType(ProfilesCard), findsNothing);
+    expect(find.text('下载'), findsOneWidget);
+    expect(find.text('上传'), findsOneWidget);
+    expect(find.text('运行时长'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -609,27 +447,21 @@ void main() {
       started: true,
       status: CoreStatus.connecting,
       probe: _IdleIpProbe.new,
-      title: '连接中…',
       action: '连接中…',
-      subtitle: '正在启动服务…',
     ),
     (
       name: 'connected',
       started: true,
       status: CoreStatus.connected,
       probe: _VerifiedIpProbe.new,
-      title: '已连接',
       action: '断开连接',
-      subtitle: '下载',
     ),
     (
       name: 'connected with failed probe',
       started: true,
       status: CoreStatus.connected,
       probe: _FailedIpProbe.new,
-      title: '已连接',
       action: '断开连接',
-      subtitle: '下载',
     ),
   ]) {
     testWidgets('macOS ${scenario.name} home shows its state and action', (
@@ -667,25 +499,16 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(
-        find.text(scenario.title),
-        scenario.name == 'connecting' ? findsWidgets : findsOneWidget,
-      );
       expect(find.text(scenario.action), findsWidgets);
-      expect(find.text(scenario.subtitle), findsWidgets);
       expect(find.byType(BusinessExitWarningBanner), findsNothing);
       expect(find.text('URLTEST'), findsNothing);
-      if (scenario.name == 'connected') {
-        expect(find.text('203.0.113.42'), findsNothing);
-        expect(find.text('下载'), findsOneWidget);
-        expect(find.text('上传'), findsOneWidget);
-        expect(find.text('本月流量'), findsNothing);
-        expect(find.text('运行时长'), findsOneWidget);
-      } else if (scenario.name == 'connected with failed probe') {
-        expect(find.text('暂时无法确认出口'), findsNothing);
-        expect(find.text('下载'), findsOneWidget);
+      expect(find.text('下载'), findsOneWidget);
+      expect(find.text('上传'), findsOneWidget);
+      expect(find.text('运行时长'), findsOneWidget);
+      if (scenario.name == 'connecting') {
+        expect(find.text('正在启动服务…'), findsWidgets);
       } else {
-        expect(find.text('下载').hitTestable(), findsNothing);
+        expect(find.text('当前线路'), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -712,9 +535,11 @@ void main() {
       container.read(appSettingProvider).businessDashboardCards,
       defaultBusinessDashboardCards,
     );
-    expect(find.byType(BusinessLineCard), findsOneWidget);
+    expect(find.byType(CurrentOutboundCard), findsOneWidget);
+    expect(find.text('网络接管'), findsOneWidget);
+    expect(find.byType(BusinessLineCard), findsNothing);
     expect(find.byType(TrafficSavingsCard), findsNothing);
-    expect(find.byType(ProfilesCard), findsOneWidget);
+    expect(find.byType(ProfilesCard), findsNothing);
 
     container
         .read(appSettingProvider.notifier)
@@ -738,6 +563,174 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 5));
   });
+
+  for (final (platform, targetPlatform) in [
+    (SupportPlatform.Windows, TargetPlatform.windows),
+    (SupportPlatform.MacOS, TargetPlatform.macOS),
+  ]) {
+    testWidgets('$platform default home shows the same three blocks', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('zh', 'CN'),
+            theme: ThemeData(platform: targetPlatform),
+            child: BusinessDashboardView(platform: platform),
+          ),
+        ),
+      );
+      await tester.pump();
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BusinessDashboardView)),
+      );
+      expect(find.byType(CurrentOutboundCard), findsOneWidget);
+      expect(find.text(l.outboundMode), findsOneWidget);
+      expect(find.text(l.networkTakeover), findsOneWidget);
+      expect(find.byType(QuickLines), findsOneWidget);
+      expect(find.byType(BusinessLineCard), findsNothing);
+      expect(find.byType(ProfilesCard), findsNothing);
+      expect(find.byType(TrafficSavingsCard), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('$platform default home names the line once', (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      container.read(runTimeProvider.notifier).value = null;
+      final profile = container.read(currentProfileProvider)!;
+      container
+          .read(profilesProvider.notifier)
+          .put(
+            profile.copyWith(
+              selectedMap: {tianjiResidentialRootName: '🇯🇵 东京家宽 · 01'},
+              currentGroupName: tianjiResidentialRootName,
+            ),
+          );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('zh', 'CN'),
+            theme: ThemeData(platform: targetPlatform),
+            child: BusinessDashboardView(platform: platform),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is MarqueeText && widget.text.contains('东京家宽'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(BusinessLineCard), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('the control card shows and switches every takeover state', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: false));
+    container
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: false));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('zh', 'CN'),
+          child: BusinessDashboardView(platform: SupportPlatform.Windows),
+        ),
+      ),
+    );
+    await tester.pump();
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    BusinessSegmented<DesktopTakeover> segments() =>
+        tester.widget<BusinessSegmented<DesktopTakeover>>(
+          find.byType(BusinessSegmented<DesktopTakeover>),
+        );
+    expect(segments().selected, DesktopTakeover.none);
+
+    await tester.tap(find.text(l.systemProxy));
+    await tester.pump();
+    expect(segments().selected, DesktopTakeover.systemProxy);
+    expect(
+      container.read(desktopTakeoverProvider),
+      DesktopTakeover.systemProxy,
+    );
+
+    await tester.tap(find.text(l.tun));
+    await tester.pump();
+    expect(segments().selected, DesktopTakeover.tun);
+    expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+
+    await tester.tap(find.text(l.disabled));
+    await tester.pump();
+    expect(segments().selected, DesktopTakeover.none);
+    expect(container.read(desktopTakeoverProvider), DesktopTakeover.none);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  for (final (platform, targetPlatform) in [
+    (SupportPlatform.Windows, TargetPlatform.windows),
+    (SupportPlatform.MacOS, TargetPlatform.macOS),
+  ]) {
+    for (final brightness in Brightness.values) {
+      for (final width in [760.0, 960.0, 1280.0]) {
+        testWidgets(
+          '$platform default home fits $width at 1.3x in $brightness',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 900);
+            tester.view.devicePixelRatio = 1;
+            tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+            addTearDown(tester.view.reset);
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            container.read(viewSizeProvider.notifier).value = Size(width, 900);
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: TestApp(
+                  theme: ThemeData(
+                    platform: targetPlatform,
+                    colorScheme: seededColorScheme(
+                      seedColor: BusinessPalette.blue,
+                      brightness: brightness,
+                    ),
+                  ),
+                  locale: const Locale('zh', 'CN'),
+                  child: BusinessDashboardView(platform: platform),
+                ),
+              ),
+            );
+            await tester.pump();
+            expect(find.byType(CurrentOutboundCard), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 5));
+          },
+        );
+      }
+    }
+  }
 
   testWidgets('business dashboard editor adds, removes, reorders, and resets', (
     tester,
@@ -944,16 +937,11 @@ void main() {
             ),
           );
           await tester.pump();
-          final mobile = width / scale < 640;
-          if (mobile) {
-            expect(find.byType(OutboundModeInline), findsNothing);
-            expect(find.byType(OutboundModeCard), findsNothing);
-            expect(find.byType(MobileUsageCard), findsOneWidget);
-            expect(find.byType(BusinessAIStatusCard), findsNothing);
-          } else {
-            expect(find.byType(OutboundModeInline), findsOneWidget);
-            expect(find.byType(TrafficSavingsCard), findsNothing);
-          }
+          expect(find.byType(OutboundModeInline), findsOneWidget);
+          expect(find.byType(OutboundModeCard), findsNothing);
+          expect(find.byType(MobileUsageCard), findsNothing);
+          expect(find.byType(BusinessAIStatusCard), findsNothing);
+          expect(find.byType(TrafficSavingsCard), findsNothing);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 5));
@@ -1129,27 +1117,11 @@ void main() {
           await tester.pump();
 
           expect(find.byType(ResidentialExitCard), findsNothing);
-          if (width == 1024 && scale == 1.25 && residential) {
-            expect(
-              tester.getSize(find.byType(BusinessLineCard)).width,
-              moreOrLessEquals(
-                tester.getSize(find.byType(ProfilesCard)).width,
-                epsilon: 1,
-              ),
-            );
-          }
-          if (width >= 1200 && scale == 1 && !captureOff) {
-            await tester.scrollUntilVisible(
-              find.byType(NetworkTakeoverBlock).last,
-              200,
-            );
-            expect(
-              tester.getBottomRight(find.byType(NetworkTakeoverBlock).last).dy,
-              lessThanOrEqualTo(700),
-            );
-          }
-          if (!residential && width / scale >= 640) {
-            expect(find.byType(BusinessLineCard), findsOneWidget);
+          expect(find.byType(BusinessLineCard), findsNothing);
+          expect(find.byType(ProfilesCard), findsNothing);
+          expect(find.byType(OutboundModeInline), findsOneWidget);
+          if (width / scale >= 640) {
+            expect(find.text('网络接管'), findsOneWidget);
           }
           expect(
             find.text('尚未接管电脑流量，请开启下方的系统代理或 TUN 模式。'),
@@ -1299,7 +1271,6 @@ void main() {
         tester.element(find.byType(BusinessDashboardView)),
       );
       expect(find.text(l.networkTakeover), findsNothing);
-      expect(find.byType(NetworkTakeoverBlock), findsNothing);
       expect(find.byType(ProfilesCard), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));

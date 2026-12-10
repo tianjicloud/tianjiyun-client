@@ -1325,12 +1325,10 @@
   },
   "businessTrafficScope": "Solo este dispositivo · No cuenta para la cuota",
   "businessResidentialBroadband": "Banda ancha residencial",
-  "businessTunTitle": "Interfaz de red virtual (TUN)",
   "businessAiServiceLabel": "Servicios de IA",
   "businessOutboundLabel": "Salida",
   "businessSubscriptionDetails": "Detalles de la suscripción",
   "businessUsagePercent": "{percent} % usado",
-  "businessTunCaption": "Enrutar el tráfico de todas las aplicaciones",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {
@@ -1341,7 +1339,6 @@
   "businessNotConnected": "Sin conexión",
   "businessTapToConnect": "Toca para conectar",
   "businessConnectVia": "El tráfico saldrá por «{line}»",
-  "businessWillUseLine": "Se usará",
   "businessStartingService": "Iniciando el servicio…",
   "businessVpnPermission": "Permite el acceso a VPN al conectarte por primera vez",
   "businessMonthUsed": "Usado este mes",
