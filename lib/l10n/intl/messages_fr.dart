@@ -628,7 +628,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Utiliser la ligne garantie nécessite une autorisation administrateur. Associez à nouveau cet appareil et acceptez l’invite.",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "Cet appareil ne peut pas encore utiliser la ligne garantie : dissociez-le, puis associez-le à nouveau.",
+      "Cet appareil ne peut pas encore utiliser la ligne garantie : obtenez un nouveau code dans les appareils du panneau web, puis choisissez « Saisir le code de liaison » dans le menu d’ajout de la page des profils.",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "La ligne garantie est indisponible pour le moment. Touchez pour changer de nœud.",

@@ -293,6 +293,47 @@ void main() {
       expect(ran, isFalse);
     });
 
+    for (final (name, location, executable, elevates) in [
+      (
+        'elevates a core in the folder the installer recorded',
+        'E:\\TianjiCloud\\',
+        r'e:\tianjicloud\TianjiCloudCore.exe',
+        true,
+      ),
+      (
+        'does not elevate a portable copy beside an installed one',
+        'E:\\TianjiCloud\\',
+        r'E:\TianjiCloud2\TianjiCloudCore.exe',
+        false,
+      ),
+      (
+        'does not elevate when the installer recorded nothing',
+        '',
+        r'E:\TianjiCloud\TianjiCloudCore.exe',
+        false,
+      ),
+    ]) {
+      test(name, () async {
+        var ran = false;
+        final provisioner = CoreDeviceKeyProvisioner(
+          executable: executable,
+          environment: installRoots,
+          installedLocation: () => location,
+          runAs: (_, _) {
+            ran = true;
+            return false;
+          },
+          statusPath: () async =>
+              '${Directory.systemTemp.path}/tj-missing-${DateTime.now().microsecondsSinceEpoch}',
+        );
+        await expectLater(
+          provisioner.provision(_sid),
+          throwsA(isA<DeviceBindingException>()),
+        );
+        expect(ran, elevates);
+      });
+    }
+
     test('elevates a core under Program Files', () async {
       var ran = false;
       final provisioner = CoreDeviceKeyProvisioner(

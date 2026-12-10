@@ -598,7 +598,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Using the assured line needs administrator approval once. Bind this device again and allow the prompt.",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "This device cannot use the assured line yet: unbind it, then bind it again.",
+      "This device cannot use the assured line yet: get a new code under My devices in the web panel, then choose Enter binding code in the add menu on the Profiles page.",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "The assured line is unavailable for now. Tap to switch to another node.",

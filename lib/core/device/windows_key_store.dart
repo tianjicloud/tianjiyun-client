@@ -12,6 +12,7 @@ import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:path/path.dart' as p;
+import 'package:win32_registry/win32_registry.dart';
 
 const windowsDeviceKeyPrefix = 'TianjiCloud-device-';
 const _deviceKeyReplaceFlagName = 'device-key-replace.flag';
@@ -531,6 +532,26 @@ const _protectedInstallRootKeys = [
   'ProgramW6432',
 ];
 
+/// Written by the installer (windows/packaging/exe, `app_id`) under HKLM, so
+/// only an administrator can claim a folder as the installed one.
+const _uninstallKey =
+    r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+    r'\30364F38-3054-472B-BDD8-2522A0CF06CF_is1';
+
+String? _readInstalledLocation() {
+  if (!Platform.isWindows) return null;
+  try {
+    final key = LOCAL_MACHINE.open(_uninstallKey);
+    try {
+      return key.getString('InstallLocation');
+    } finally {
+      key.close();
+    }
+  } catch (_) {
+    return null;
+  }
+}
+
 String? _environmentValue(Map<String, String> environment, String key) {
   for (final entry in environment.entries) {
     if (entry.key.toLowerCase() == key.toLowerCase()) return entry.value;
@@ -538,7 +559,8 @@ String? _environmentValue(Map<String, String> environment, String key) {
   return null;
 }
 
-/// Whether [executable] lives under a protected install root. A portable build
+/// Whether [executable] lives under an install root: Program Files, or the
+/// folder the installer recorded when the user chose another. A portable build
 /// runs from an arbitrary, user-writable folder, so elevating its own core to
 /// create the device key would let the user swap the binary behind the prompt.
 bool isProtectedInstallPath(String executable, Iterable<String> roots) {
@@ -568,10 +590,12 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
     Future<String> Function()? statusPath,
     Map<String, String>? environment,
     bool? tpmEnabled,
+    String? Function()? installedLocation,
     this.timeout = const Duration(seconds: 45),
   }) : _executable = executable ?? appPath.corePath,
        _environment = environment ?? Platform.environment,
        _tpmEnabled = tpmEnabled ?? windowsTpmKeyEnabled,
+       _installedLocation = installedLocation ?? _readInstalledLocation,
        _runAs =
            runAs ??
            ((command, arguments) =>
@@ -585,6 +609,7 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
   final bool Function(String command, String arguments) _runAs;
   final Future<String> Function() _statusPath;
   final bool _tpmEnabled;
+  final String? Function() _installedLocation;
   final Duration timeout;
 
   List<String> get _protectedRoots {
@@ -593,6 +618,8 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
       final value = _environmentValue(_environment, key)?.trim() ?? '';
       if (value.isNotEmpty) roots.add(value);
     }
+    final installed = _installedLocation()?.trim() ?? '';
+    if (installed.isNotEmpty) roots.add(installed);
     return roots;
   }
 
@@ -668,7 +695,15 @@ class CoreDeviceKeyProvisioner implements WindowsDeviceKeyProvisioner {
     } catch (_) {
       decoded = null;
     }
-    if (decoded is Map && decoded['ok'] == true) return;
+    if (decoded is Map && decoded['ok'] == true) {
+      final reason = decoded['fallback_reason'];
+      commonPrint.log(
+        'device key provision: provider=${decoded['provider']}'
+        '${reason == null ? '' : ' fallback=$reason'}',
+        logLevel: reason == null ? LogLevel.info : LogLevel.warning,
+      );
+      return;
+    }
     final code = decoded is Map ? decoded['code']?.toString() : null;
     final status = decoded is Map ? decoded['status']?.toString() : null;
     commonPrint.log(
