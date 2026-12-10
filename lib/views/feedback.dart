@@ -202,7 +202,9 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(top: TjSpace.md),
+              padding: EdgeInsets.only(
+                top: context.contentTopPadding + TjSpace.md,
+              ),
               children: [
                 if (error != null)
                   Padding(
@@ -313,7 +315,9 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(top: TjSpace.md),
+              padding: EdgeInsets.only(
+                top: context.contentTopPadding + TjSpace.md,
+              ),
               children: [
                 TjSection(
                   first: true,

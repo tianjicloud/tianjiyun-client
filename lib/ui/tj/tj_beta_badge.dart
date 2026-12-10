@@ -7,19 +7,24 @@ class TjBetaBadge extends StatelessWidget {
 
   static const _label = 'Beta';
 
+  // A corner mark has to stay well under the logo it sits on, which the
+  // smallest type step alone does not.
+  static const _scale = 0.72;
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     return DecoratedBox(
       decoration: ShapeDecoration(color: scheme.error, shape: AppShape.full),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: Text(
           _label,
           maxLines: 1,
+          textScaler: const TextScaler.linear(_scale),
           style: AppTextStyle.caption2
               .of(context, emphasized: true)
-              .copyWith(color: scheme.onError),
+              .copyWith(color: scheme.onError, height: 1.2),
         ),
       ),
     );
@@ -43,8 +48,8 @@ class TjBetaLogo extends StatelessWidget {
         logo,
         if (stage.isNotEmpty)
           const PositionedDirectional(
-            end: -4,
-            bottom: -4,
+            end: -6,
+            bottom: -3,
             child: TjBetaBadge(),
           ),
       ],
