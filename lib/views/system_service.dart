@@ -134,11 +134,17 @@ class _SystemServiceViewState extends ConsumerState<SystemServiceView> {
         brightness,
       ),
     };
+    final page = BusinessPageStyle.useToolbar(context);
+    final gutter = page ? TjSpace.pageGutter(context) : 0.0;
     return Align(
       alignment: AlignmentDirectional.topStart,
       child: Padding(
         padding: EdgeInsets.only(
-          top: math.max(12.0, context.sectionsTopPadding),
+          left: gutter,
+          right: gutter,
+          top: page
+              ? context.contentTopPadding
+              : math.max(12.0, context.sectionsTopPadding),
           bottom: 24,
         ),
         child: DecoratedBox(

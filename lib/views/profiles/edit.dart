@@ -490,6 +490,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     final businessEdit =
         (system.isDesktop || mobileView) &&
         isTianjiSubscriptionProfile(widget.profile);
+    final standardHeader = BusinessPageStyle.useToolbar(context);
     return FocusTraversalGroup(
       policy: PageTraversalPolicy(),
       child: PageFocusScope(
@@ -501,8 +502,10 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                   return false;
                 },
           child: Scaffold(
-            title: businessEdit ? null : appLocalizations.edit,
-            titleWidget: businessEdit
+            title: businessEdit
+                ? appLocalizations.businessProfileEditTitle
+                : appLocalizations.edit,
+            titleWidget: businessEdit && !standardHeader
                 ? mobileView
                       ? Text(
                           appLocalizations.businessProfileEditTitle,
@@ -560,7 +563,11 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                         ]
                 : null,
             businessTitleInset: businessEdit && !mobileView,
-            showLeading: !businessEdit || mobileView || MacOSStyle.of(context),
+            showLeading:
+                standardHeader ||
+                !businessEdit ||
+                mobileView ||
+                MacOSStyle.of(context),
             backAction: businessEdit && !mobileView && MacOSStyle.of(context)
                 ? () => Navigator.of(context).maybePop()
                 : null,

@@ -694,12 +694,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("Body rewrite"),
     "brandName": MessageLookupByLibrary.simpleMessage("Tianji Cloud"),
     "brightness": MessageLookupByLibrary.simpleMessage("Brightness"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage(
-      "About and backup",
-    ),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage(
-      "User panel and renewal",
-    ),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("Accent color"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("Account"),
     "businessActivity": MessageLookupByLibrary.simpleMessage("Activity"),
@@ -1234,9 +1228,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelected": MessageLookupByLibrary.simpleMessage("Selected"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "The subscription or mode changed. Reopen line selection.",
-    ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage(
-      "No login required",
     ),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "About & Updates",

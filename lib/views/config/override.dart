@@ -9,6 +9,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -636,9 +637,11 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
     required this.spec,
     this.items = const [],
     this.footer = const [],
+    this.card = false,
   });
 
-  final String title;
+  final String? title;
+  final bool card;
   final OverrideSpec<K, M> spec;
 
   /// Keyed, since the section animates its rows in and out.
@@ -654,13 +657,18 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
         if (picked.contains(key)) key,
     ];
     void handleAdd() => showOverrideAddSheet(context, ref, spec);
-    return generateAnimatedSection(
-      title: title,
-      items: [
-        ...items,
-        for (final key in listed)
-          OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
-        if (listed.length < spec.values.length)
+    final rows = <Widget>[
+      ...items,
+      for (final key in listed)
+        OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
+      if (listed.length < spec.values.length)
+        if (card)
+          TjRow(
+            leading: EntryButton.add(onPressed: handleAdd),
+            title: spec.target.addEntry(appLocalizations),
+            onTap: handleAdd,
+          )
+        else
           FormRow(
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
@@ -668,13 +676,15 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
             titleStyle: TextStyle(color: accentInkOf(context.colorScheme)),
             onPressed: handleAdd,
           ),
-      ],
-      footer: [
-        ...footer,
-        spec.target.description(appLocalizations),
-        ?spec.footerOf(listed, appLocalizations),
-      ].join('\n'),
-    );
+    ];
+    final note = [
+      ...footer,
+      spec.target.description(appLocalizations),
+      ?spec.footerOf(listed, appLocalizations),
+    ].join('\n');
+    return card
+        ? TjSection(title: title, gutter: 0, footer: note, children: rows)
+        : generateAnimatedSection(title: title, footer: note, items: rows);
   }
 }
 

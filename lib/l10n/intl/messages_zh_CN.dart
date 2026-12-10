@@ -581,8 +581,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("Body 重写"),
     "brandName": MessageLookupByLibrary.simpleMessage("天机云"),
     "brightness": MessageLookupByLibrary.simpleMessage("亮度"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage("关于与备份"),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage("用户面板与续费"),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("强调色"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("账户"),
     "businessActivity": MessageLookupByLibrary.simpleMessage("网络活动"),
@@ -972,7 +970,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "订阅或模式已变化，请重新打开线路选择。",
     ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("无需登录"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "关于与更新",
     ),

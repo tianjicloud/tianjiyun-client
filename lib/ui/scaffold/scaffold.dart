@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/tj/tj_page_header.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/common/window_drag_area.dart';
 
 import 'package:flutter/foundation.dart';
@@ -475,6 +477,9 @@ class ScaffoldState extends State<Scaffold>
     required bool useCloseIcon,
     required VoidCallback onPressed,
   }) {
+    if (BusinessPageStyle.useToolbar(context)) {
+      return TjBackButton(onPressed: onPressed);
+    }
     final localizations = UiLocalizations.of(context);
     return AppBarActionButton(
       data: useCloseIcon
@@ -577,7 +582,10 @@ class ScaffoldState extends State<Scaffold>
               ));
     return BarItemPresence.title(
       child:
-          !widget.businessTitleInset || compact || ViewScope.isMobileOf(context)
+          !widget.businessTitleInset ||
+              compact ||
+              BusinessPageStyle.useToolbar(context) ||
+              ViewScope.isMobileOf(context)
           ? title
           : Padding(
               padding: const EdgeInsetsDirectional.only(start: 13),
@@ -592,7 +600,7 @@ class ScaffoldState extends State<Scaffold>
     _SheetForm form,
   ) {
     if (_sorting) {
-      return genActions([
+      return [
         if (widget.canSort)
           ElasticPress(
             child: AppBarActionButton(
@@ -603,7 +611,7 @@ class ScaffoldState extends State<Scaffold>
               ),
             ),
           ),
-      ], edge: AppBarActionEdge.container);
+      ];
     }
     final lead = hasSearch && !form.hasDockedSearch
         ? IconButtonData(
@@ -671,7 +679,7 @@ class ScaffoldState extends State<Scaffold>
         ),
       );
     }
-    return genActions(actions, edge: AppBarActionEdge.container);
+    return actions;
   }
 
   Widget _buildBarSearch({required bool fills}) {
@@ -778,6 +786,13 @@ class ScaffoldState extends State<Scaffold>
   }
 
   PreferredSizeWidget _buildAppBar(VoidCallback? backAction, _SheetForm form) {
+    final business = BusinessPageStyle.useToolbar(context);
+    final top = business
+        ? math.max(
+            0.0,
+            TjPageToolbar.topOf(context) - MediaQuery.paddingOf(context).top,
+          )
+        : 0.0;
     final isCompact = form.isCompact;
     final isMobileView = ViewScope.isMobileOf(context);
     final pushed =
@@ -823,62 +838,74 @@ class ScaffoldState extends State<Scaffold>
                 ),
               )
             : leading;
-        final appBar = AppBar(
-          clipBehavior: Clip.none,
-          toolbarHeight: isCompact
-              ? sheetToolbarHeight
-              : MacOSStyle.of(context)
-              ? MacOSMetrics.pageHeaderHeight(context, fallback: 56)
-              : null,
-          centerTitle: isCompact,
-          titleTextStyle: compactTitle
-              ? AppTextStyle.headline.of(context)
-              : AppTextStyle.pageTitle.of(context),
-          leading: hidesBar
-              ? null
-              : underField(searchLeading, _leadingUnderSearch),
-          // The leading slot already trails its button by a margin.
-          titleSpacing: leading == null ? null : 0,
-          title: hidesBar
-              ? null
-              : underField(
-                  leading == null || isCompact
-                      ? _dragTitle(
-                          _buildTitle(compact: compactTitle),
-                          compact: compactTitle,
-                        )
-                      : Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            end: titleEndInset,
-                          ),
-                          child: _dragTitle(
-                            _buildTitle(compact: compactTitle),
-                            compact: compactTitle,
-                          ),
-                        ),
-                  _titleUnderSearch,
-                ),
-          actions: [
-            if (!covered)
-              for (final action in _buildActions(
-                searchState != null,
-                widget.primaryAction,
-                form,
-              ))
-                _presentAction(
-                  FadeTransition(
-                    opacity: uncovered,
-                    child: underSearch(
-                      action,
-                      action.key == _searchButtonKey
-                          ? _leadUnderSearch
-                          : _actionsUnderSearch,
-                    ),
+        final actions = <Widget>[
+          if (!covered)
+            for (final action in _buildActions(
+              searchState != null,
+              widget.primaryAction,
+              form,
+            ))
+              _presentAction(
+                FadeTransition(
+                  opacity: uncovered,
+                  child: underSearch(
+                    action,
+                    action.key == _searchButtonKey
+                        ? _leadUnderSearch
+                        : _actionsUnderSearch,
                   ),
-                  gap: action is SizedBox || action is ActionEdgeGap,
                 ),
-          ],
-        );
+                gap: action is SizedBox || action is ActionEdgeGap,
+              ),
+        ];
+        final title = _buildTitle(compact: compactTitle);
+        final visibleLeading = hidesBar
+            ? null
+            : underField(searchLeading, _leadingUnderSearch);
+        final appBar = business
+            ? SafeArea(
+                bottom: false,
+                child: SizedBox(
+                  height: top + TjPageToolbar.barHeight,
+                  child: TjPageToolbar(
+                    leading: visibleLeading,
+                    title: hidesBar
+                        ? const SizedBox.shrink()
+                        : underField(title, _titleUnderSearch)!,
+                    actions: actions,
+                    top: top,
+                  ),
+                ),
+              )
+            : AppBar(
+                clipBehavior: Clip.none,
+                toolbarHeight: isCompact
+                    ? sheetToolbarHeight
+                    : MacOSStyle.of(context)
+                    ? MacOSMetrics.pageHeaderHeight(context, fallback: 56)
+                    : null,
+                centerTitle: isCompact,
+                titleTextStyle: compactTitle
+                    ? AppTextStyle.headline.of(context)
+                    : AppTextStyle.pageTitle.of(context),
+                leading: visibleLeading,
+                // The leading slot already trails its button by a margin.
+                titleSpacing: leading == null ? null : 0,
+                title: hidesBar
+                    ? null
+                    : underField(
+                        leading == null || isCompact
+                            ? _dragTitle(title, compact: compactTitle)
+                            : Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  end: titleEndInset,
+                                ),
+                                child: _dragTitle(title, compact: compactTitle),
+                              ),
+                        _titleUnderSearch,
+                      ),
+                actions: genActions(actions, edge: AppBarActionEdge.container),
+              );
         final maxWidth = widget.headerMaxWidth;
         final header = maxWidth == null
             ? appBar
@@ -888,7 +915,7 @@ class ScaffoldState extends State<Scaffold>
                   child: appBar,
                 ),
               );
-        final pageHeader = MacOSStyle.of(context) && !isCompact
+        final pageHeader = !business && MacOSStyle.of(context) && !isCompact
             ? Padding(
                 padding: EdgeInsets.only(
                   top: MacOSMetrics.pageHeaderTopInset(context, fallback: 0),
@@ -900,7 +927,9 @@ class ScaffoldState extends State<Scaffold>
       },
     );
     final preferredSize = Size.fromHeight(
-      MacOSStyle.of(context) && !isCompact
+      business
+          ? top + TjPageToolbar.barHeight
+          : MacOSStyle.of(context) && !isCompact
           ? MacOSMetrics.pageHeaderTopInset(context, fallback: 0) +
                 MacOSMetrics.pageHeaderHeight(
                   context,

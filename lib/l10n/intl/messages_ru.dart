@@ -719,12 +719,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("Перезапись тела"),
     "brandName": MessageLookupByLibrary.simpleMessage("Tianji Cloud"),
     "brightness": MessageLookupByLibrary.simpleMessage("Яркость"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage(
-      "О приложении и резервных копиях",
-    ),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage(
-      "Панель пользователя и продление",
-    ),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("Цвет акцента"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("Аккаунт"),
     "businessActivity": MessageLookupByLibrary.simpleMessage("Активность"),
@@ -1283,9 +1277,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelected": MessageLookupByLibrary.simpleMessage("Выбрано"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "Подписка или режим изменились. Откройте выбор линии заново.",
-    ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage(
-      "Вход не требуется",
     ),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "О приложении и обновлениях",

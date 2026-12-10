@@ -603,10 +603,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("ボディ書き換え"),
     "brandName": MessageLookupByLibrary.simpleMessage("天機クラウド"),
     "brightness": MessageLookupByLibrary.simpleMessage("明度"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage(
-      "アプリ情報とバックアップ",
-    ),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage("ユーザーパネルと更新"),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("アクセントカラー"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("アカウント"),
     "businessActivity": MessageLookupByLibrary.simpleMessage("アクティビティ"),
@@ -1072,7 +1068,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションまたはモードが変わりました。回線選択を開き直してください。",
     ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("ログイン不要"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "情報とアップデート",
     ),

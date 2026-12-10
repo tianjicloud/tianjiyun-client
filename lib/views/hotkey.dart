@@ -110,7 +110,8 @@ class HotKeyView extends StatelessWidget {
     if (business) {
       return ListView(
         padding: EdgeInsets.only(
-          left: 40,
+          left: TjSpace.pageGutter(context),
+          right: TjSpace.pageGutter(context),
           top: context.sectionsTopPadding,
           bottom: context.bottomInset + 20,
         ),
