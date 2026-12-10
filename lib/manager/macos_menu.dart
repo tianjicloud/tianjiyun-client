@@ -1,10 +1,9 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
-import 'package:fl_clash/ui/macos_style.dart';
-import 'package:fl_clash/views/diagnostics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,16 +192,7 @@ class MacOSMenuBar extends ConsumerWidget {
               'mailto:${ref.read(remoteSupportLinksProvider).email}',
             ),
           ),
-          _item(
-            strings.diagnosticsTitle,
-            () => Navigator.of(context).push(
-              MacOSPagedSheetRoute<void>(
-                macOS: true,
-                reducedMotion: MediaQuery.disableAnimationsOf(context),
-                builder: (_) => const DiagnosticsView(),
-              ),
-            ),
-          ),
+          _item(strings.diagnosticsTitle, openDiagnostics),
         ],
       ),
     ];

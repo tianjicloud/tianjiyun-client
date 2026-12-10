@@ -153,6 +153,32 @@ void main() {
     await resetApp(tester);
   });
 
+  testWidgets('a logs notification replaces an open diagnostics page', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: TrayManager(child: SizedBox.shrink())),
+      ),
+    );
+    await tester.runAsync(updateTray);
+    await selectMenuItem(currentAppLocalizations.diagnosticsTitle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(DiagnosticsView), findsOneWidget);
+
+    await sendPlatformCall('onNotificationClicked', {'route': 'logs'});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(container.read(activityTabProvider), ActivityTab.logs);
+    expect(find.byType(ActivityView), findsOneWidget);
+    expect(find.byType(DiagnosticsView), findsNothing);
+    await resetApp(tester);
+  });
+
   testWidgets('a logs notification opens activity on the logs tab', (
     tester,
   ) async {
