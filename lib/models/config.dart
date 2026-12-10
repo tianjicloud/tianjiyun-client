@@ -557,7 +557,10 @@ ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) {
 abstract class ProxiesStyleProps with _$ProxiesStyleProps {
   const factory ProxiesStyleProps({
     @Default(ProxiesType.list) ProxiesType type,
-    @Default(ProxiesSortType.none) ProxiesSortType sortType,
+    // A new key, so every install starts sorted by delay once.
+    @Default(ProxiesSortType.delay)
+    @JsonKey(name: 'lineSortType')
+    ProxiesSortType sortType,
     @Default(ProxiesLayout.standard) ProxiesLayout layout,
     @Default(BusinessProxiesView.cards) BusinessProxiesView businessProxiesView,
     @Default(ProxiesIconStyle.filled)
