@@ -1338,6 +1338,7 @@
   },
   "businessNotConnected": "未接続",
   "businessTapToConnect": "タップして接続",
+  "businessClickToConnect": "クリックして接続",
   "businessConnectVia": "「{line}」経由で接続します",
   "businessStartingService": "サービスを起動中…",
   "businessVpnPermission": "初回接続時に VPN の許可が必要です",

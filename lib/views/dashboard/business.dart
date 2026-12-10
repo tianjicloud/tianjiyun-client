@@ -215,7 +215,11 @@ class _BusinessBody extends ConsumerWidget {
     );
 
     final sections = <Widget>[
-      if (mobileTrafficUnproxied) const _MobileTrafficNotice(),
+      if (mobileTrafficUnproxied)
+        const Padding(
+          padding: EdgeInsets.only(top: 12),
+          child: _MobileTrafficNotice(),
+        ),
       mainCard,
       if (desktopPlatform)
         _ControlBar(
@@ -614,7 +618,7 @@ class _TakeoverGroup extends ConsumerWidget {
             BusinessSegment(value: DesktopTakeover.tun, label: strings.tun),
             BusinessSegment(
               value: DesktopTakeover.none,
-              label: strings.disabled,
+              label: strings.turnOff,
             ),
           ],
           selected: takeover,

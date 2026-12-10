@@ -140,7 +140,7 @@ const _preSimplifiedBusinessDashboardCards = [
 /// A phone starts with the traffic card where the desktop starts with the
 /// takeover card. The field default keeps the shared list because it must be
 /// const.
-final List<BusinessDashboardCard> platformDefaultBusinessDashboardCards =
+List<BusinessDashboardCard> get platformDefaultBusinessDashboardCards =>
     system.isAndroid
     ? const [
         BusinessDashboardCard.residentialLines,

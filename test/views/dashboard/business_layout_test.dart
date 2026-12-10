@@ -4,6 +4,7 @@ import 'package:prism_ui/prism_ui.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/common/app_update.dart';
 import 'package:fl_clash/core/traffic/model.dart';
 import 'package:fl_clash/core/residential.dart';
@@ -454,14 +455,14 @@ void main() {
       started: true,
       status: CoreStatus.connected,
       probe: _VerifiedIpProbe.new,
-      action: '断开连接',
+      action: '已连接 · 点击断开',
     ),
     (
       name: 'connected with failed probe',
       started: true,
       status: CoreStatus.connected,
       probe: _FailedIpProbe.new,
-      action: '断开连接',
+      action: '已连接 · 点击断开',
     ),
   ]) {
     testWidgets('macOS ${scenario.name} home shows its state and action', (
@@ -506,7 +507,7 @@ void main() {
       expect(find.text('上传'), findsOneWidget);
       expect(find.text('运行时长'), findsOneWidget);
       if (scenario.name == 'connecting') {
-        expect(find.text('正在启动服务…'), findsWidgets);
+        expect(find.text('连接中…'), findsWidgets);
       } else {
         expect(find.text('当前线路'), findsOneWidget);
       }
@@ -680,7 +681,7 @@ void main() {
     expect(segments().selected, DesktopTakeover.tun);
     expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
 
-    await tester.tap(find.text(l.disabled));
+    await tester.tap(find.text(l.turnOff));
     await tester.pump();
     expect(segments().selected, DesktopTakeover.none);
     expect(container.read(desktopTakeoverProvider), DesktopTakeover.none);
@@ -693,13 +694,18 @@ void main() {
     (SupportPlatform.MacOS, TargetPlatform.macOS),
   ]) {
     for (final brightness in Brightness.values) {
-      for (final width in [760.0, 960.0, 1280.0]) {
+      for (final (width, scale) in [
+        (760.0, 1.0),
+        (760.0, 1.3),
+        (960.0, 1.3),
+        (1280.0, 1.3),
+      ]) {
         testWidgets(
-          '$platform default home fits $width at 1.3x in $brightness',
+          '$platform default home fits $width at ${scale}x in $brightness',
           (tester) async {
             tester.view.physicalSize = Size(width, 900);
             tester.view.devicePixelRatio = 1;
-            tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
             addTearDown(tester.view.reset);
             addTearDown(
               tester.platformDispatcher.clearTextScaleFactorTestValue,
@@ -1249,6 +1255,51 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));
     }
+  });
+
+  testWidgets('android default home compares against the phone card list', (
+    tester,
+  ) async {
+    system.isAndroidOverride = true;
+    addTearDown(() => system.isAndroidOverride = null);
+    expect(platformDefaultBusinessDashboardCards, const [
+      BusinessDashboardCard.residentialLines,
+      BusinessDashboardCard.monthlyTraffic,
+    ]);
+    final profile = container.read(currentProfileProvider)!;
+    container
+        .read(profilesProvider.notifier)
+        .put(
+          profile.copyWith(
+            subscriptionInfo: SubscriptionInfo(
+              upload: 0,
+              download: 1024,
+              total: 2048,
+              expire: DateTime.now().millisecondsSinceEpoch ~/ 1000 + 86400,
+            ),
+          ),
+        );
+    final scope = ProviderContainer(
+      parent: container,
+      overrides: [
+        appSettingProvider.overrideWithBuild(
+          (_, _) => AppSettingProps(
+            businessDashboardCards: platformDefaultBusinessDashboardCards,
+          ),
+        ),
+        vpnSettingProvider.overrideWithBuild(
+          (_, _) => const VpnProps(enable: true),
+        ),
+      ],
+    );
+    addTearDown(scope.dispose);
+    await pumpHome(tester, scope);
+    expect(find.byType(MobileUsageCard), findsOneWidget);
+    expect(find.byType(ProfilesCard), findsNothing);
+    expect(find.byType(QuickLines), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('a saved network takeover card is skipped on Android', (

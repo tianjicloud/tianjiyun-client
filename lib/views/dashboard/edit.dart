@@ -216,46 +216,52 @@ class _BusinessFixedRow extends StatelessWidget {
   final Glyph icon;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: SurfaceLevel.card.colorOf(context.colorScheme),
-      shape: TjRadius.cardShape,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        spacing: 12,
-        children: [
-          GlyphIcon(icon, size: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TjText.bodyStrong(context)),
-                Text(description, style: TjText.footnote(context)),
-              ],
-            ),
-          ),
-          if (MacOSStyle.of(context))
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.colorScheme.surfaceContainerHighest,
-                shape: AppShape.full,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                child: Text(
-                  context.appLocalizations.docked,
-                  style: TjText.caption(context),
-                ),
-              ),
-            )
-          else
-            Text(context.appLocalizations.docked),
-        ],
+  Widget build(BuildContext context) {
+    final docked = context.appLocalizations.docked;
+    // A subtitle that already says the card is docked does not repeat it.
+    final showDocked = description != docked;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.card.colorOf(context.colorScheme),
+        shape: TjRadius.cardShape,
       ),
-    ),
-  );
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          spacing: 12,
+          children: [
+            GlyphIcon(icon, size: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TjText.bodyStrong(context)),
+                  Text(description, style: TjText.footnote(context)),
+                ],
+              ),
+            ),
+            if (showDocked)
+              if (MacOSStyle.of(context))
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.colorScheme.surfaceContainerHighest,
+                    shape: AppShape.full,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Text(docked, style: TjText.caption(context)),
+                  ),
+                )
+              else
+                Text(docked, style: TjText.caption(context)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _BusinessEditableCardRow extends StatelessWidget {

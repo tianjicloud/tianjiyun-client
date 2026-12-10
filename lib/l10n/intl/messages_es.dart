@@ -779,6 +779,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessChangeLine": MessageLookupByLibrary.simpleMessage("Cambiar línea"),
     "businessCheckedAt": m10,
     "businessChooseLine": MessageLookupByLibrary.simpleMessage("Cambiar línea"),
+    "businessClickToConnect": MessageLookupByLibrary.simpleMessage(
+      "Haz clic para conectar",
+    ),
     "businessClientVersion": MessageLookupByLibrary.simpleMessage(
       "Versión del cliente",
     ),

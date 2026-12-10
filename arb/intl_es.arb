@@ -1338,6 +1338,7 @@
   },
   "businessNotConnected": "Sin conexión",
   "businessTapToConnect": "Toca para conectar",
+  "businessClickToConnect": "Haz clic para conectar",
   "businessConnectVia": "El tráfico saldrá por «{line}»",
   "businessStartingService": "Iniciando el servicio…",
   "businessVpnPermission": "Permite el acceso a VPN al conectarte por primera vez",

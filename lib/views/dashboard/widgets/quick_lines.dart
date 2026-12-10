@@ -154,10 +154,6 @@ class _QuickLineCard extends StatelessWidget {
       name: parsedRegion.name,
     );
     final meta = [
-      if (!mobile &&
-          !(MacOSStyle.of(context) &&
-              {'urltest', 'url-test'}.contains(line.type.toLowerCase())))
-        line.type.toUpperCase(),
       if (line.rate case final rate?)
         mobile
             ? '${rate.toStringAsFixed(1)}×'
@@ -229,42 +225,45 @@ class _QuickLineCard extends StatelessWidget {
                 if (!mobile)
                   SizedBox(
                     width: 72,
-                    child: delay != null && delay >= 0
-                        ? Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '$delay',
-                                  style: BusinessText.quickDelay(
-                                    context,
-                                    mobile: mobile,
-                                    compact: compact,
-                                  ).copyWith(color: delayColor),
-                                ),
-                                TextSpan(
-                                  text: ' ms',
-                                  style:
-                                      BusinessText.quickUnit(
-                                        context,
-                                        mobile: mobile,
-                                        compact: compact,
-                                      ).copyWith(
-                                        color: context
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                            ),
-                            maxLines: 1,
-                          )
-                        : delay != null
-                        ? GlyphIcon(
-                            AppGlyphs.warning,
-                            size: 14,
-                            color: colorScheme.error,
-                          )
-                        : const SizedBox.shrink(),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: delay != null && delay >= 0
+                          ? Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '$delay',
+                                    style: BusinessText.quickDelay(
+                                      context,
+                                      mobile: mobile,
+                                      compact: compact,
+                                    ).copyWith(color: delayColor),
+                                  ),
+                                  TextSpan(
+                                    text: ' ms',
+                                    style:
+                                        BusinessText.quickUnit(
+                                          context,
+                                          mobile: mobile,
+                                          compact: compact,
+                                        ).copyWith(
+                                          color: context
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              maxLines: 1,
+                            )
+                          : delay != null
+                          ? GlyphIcon(
+                              AppGlyphs.warning,
+                              size: 14,
+                              color: colorScheme.error,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ),
               ],
             ),

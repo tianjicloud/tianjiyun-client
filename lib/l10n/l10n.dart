@@ -11113,6 +11113,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Click to connect`
+  String get businessClickToConnect {
+    return Intl.message(
+      'Click to connect',
+      name: 'businessClickToConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Traffic will exit through “{line}”`
   String businessConnectVia(Object line) {
     return Intl.message(

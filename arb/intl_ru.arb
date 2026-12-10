@@ -1338,6 +1338,7 @@
   },
   "businessNotConnected": "Не подключено",
   "businessTapToConnect": "Нажмите, чтобы подключиться",
+  "businessClickToConnect": "Нажмите для подключения",
   "businessConnectVia": "Трафик пойдёт через «{line}»",
   "businessStartingService": "Запуск службы…",
   "businessVpnPermission": "При первом подключении разрешите VPN",

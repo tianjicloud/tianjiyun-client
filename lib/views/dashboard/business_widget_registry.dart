@@ -20,7 +20,7 @@ extension BusinessDashboardCardView on BusinessDashboardCard {
   String label(BuildContext context) {
     final strings = context.appLocalizations;
     return switch (this) {
-      BusinessDashboardCard.residentialLines => strings.businessLineTitle,
+      BusinessDashboardCard.residentialLines => strings.quickLines,
       BusinessDashboardCard.monthlyTraffic => strings.businessMonthUsed,
       BusinessDashboardCard.subscription => strings.businessSubscriptions,
       BusinessDashboardCard.networkTakeover => strings.networkTakeover,

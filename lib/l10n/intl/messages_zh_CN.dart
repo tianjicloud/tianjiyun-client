@@ -604,6 +604,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessChangeLine": MessageLookupByLibrary.simpleMessage("换线路"),
     "businessCheckedAt": m10,
     "businessChooseLine": MessageLookupByLibrary.simpleMessage("更换线路"),
+    "businessClickToConnect": MessageLookupByLibrary.simpleMessage("点击连接"),
     "businessClientVersion": MessageLookupByLibrary.simpleMessage("客户端版本"),
     "businessClientVersionDesc": MessageLookupByLibrary.simpleMessage(
       "当前安装的客户端版本",

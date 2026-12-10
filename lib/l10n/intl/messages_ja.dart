@@ -628,6 +628,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessChangeLine": MessageLookupByLibrary.simpleMessage("回線を変更"),
     "businessCheckedAt": m10,
     "businessChooseLine": MessageLookupByLibrary.simpleMessage("回線を変更"),
+    "businessClickToConnect": MessageLookupByLibrary.simpleMessage("クリックして接続"),
     "businessClientVersion": MessageLookupByLibrary.simpleMessage(
       "クライアントバージョン",
     ),
