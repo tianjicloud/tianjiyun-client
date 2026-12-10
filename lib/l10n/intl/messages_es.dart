@@ -719,12 +719,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "brandName": MessageLookupByLibrary.simpleMessage("Tianji Cloud"),
     "brightness": MessageLookupByLibrary.simpleMessage("Brillo"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage(
-      "Acerca de y copias de seguridad",
-    ),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage(
-      "Panel de usuario y renovación",
-    ),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage(
       "Color de énfasis",
     ),
@@ -1285,9 +1279,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelected": MessageLookupByLibrary.simpleMessage("Seleccionado"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "La suscripción o el modo cambió. Abre de nuevo la selección.",
-    ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage(
-      "No requiere inicio de sesión",
     ),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "Acerca de y actualizaciones",

@@ -63,9 +63,8 @@ class AccountView extends ConsumerWidget {
                           const SizedBox(width: TjSpace.lg),
                           const Expanded(
                             flex: 10,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [_HelpSection(first: true, gutter: 0)],
+                            child: TjSectionColumn(
+                              child: _HelpSection(first: true, gutter: 0),
                             ),
                           ),
                         ],

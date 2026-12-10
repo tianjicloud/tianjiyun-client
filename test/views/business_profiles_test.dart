@@ -361,6 +361,11 @@ void main() {
 
   testWidgets('Windows subscription content geometry', (tester) async {
     await _pumpBusinessProfiles(tester, const Size(1280, 900));
+    final title = find.text('Plan', findRichText: true);
+    final visible = tester.getRect(title);
+    final fontSize = tester.widget<RichText>(title).text.style!.fontSize!;
+    expect(visible.height, greaterThanOrEqualTo(fontSize));
+    expect(visible.width, greaterThan(0));
     final geometry = _subscriptionContentGeometry(tester, macOS: false);
     expect(geometry.left[1], closeTo(geometry.left[0], 0.5));
     expect(geometry.left[2], closeTo(geometry.left[0], 0.5));

@@ -139,7 +139,7 @@ class _LogsViewState extends ConsumerState<LogsView>
           keywords: pinned ? null : _filters.keywordsOf(pinned: false),
           menuItems: _filters.menuItems(context, pinned: pinned),
           searchState: AppBarSearchState(onSearch: _listController.search),
-          title: context.appLocalizations.logsAndDiagnostics,
+          title: context.appLocalizations.businessToolsRuntimeLogs,
           body: body!,
         );
       },

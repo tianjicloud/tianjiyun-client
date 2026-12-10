@@ -22,19 +22,6 @@ void _openBody(BuildContext context, String title, Widget body) {
   BaseNavigator.push(context, BaseScaffold(title: title, body: body));
 }
 
-void _openTheme(BuildContext context) {
-  final l10n = context.appLocalizations;
-  if (context.isMobileView) {
-    BaseNavigator.push(context, const ThemeView(business: true));
-    return;
-  }
-  _openBody(
-    context,
-    l10n.businessToolsAppearanceLanguage,
-    const ThemeView(business: true),
-  );
-}
-
 Future<void> _showLanguageSheet(BuildContext context, WidgetRef ref) {
   final l10n = context.appLocalizations;
   final current = ref.read(appSettingProvider).locale;
@@ -74,19 +61,6 @@ Future<void> _showLanguageSheet(BuildContext context, WidgetRef ref) {
   );
 }
 
-void _openAbout(BuildContext context) {
-  final l10n = context.appLocalizations;
-  if (context.isMobileView) {
-    BaseNavigator.push(context, const AboutView(business: true));
-    return;
-  }
-  _openBody(
-    context,
-    l10n.about,
-    const AboutView(business: true, showCheckUpdate: false),
-  );
-}
-
 class BusinessSettingsDesktopView extends ConsumerWidget {
   const BusinessSettingsDesktopView({super.key, required this.developerMode});
 
@@ -122,7 +96,7 @@ class BusinessSettingsDesktopView extends ConsumerWidget {
                     children: [
                       TjSection(
                         first: true,
-                        gutter: TjSpace.xs,
+                        gutter: 0,
                         children: [
                           for (final category
                               in BusinessSettingsCategory.values)
@@ -139,22 +113,24 @@ class BusinessSettingsDesktopView extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: TjSpace.md),
+                const SizedBox(width: TjSpace.lg),
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.topStart,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 720),
-                      child: ListView(
-                        padding: EdgeInsets.only(
-                          top: TjSpace.xs,
-                          bottom: context.bottomInset + TjSpace.xxl,
-                        ),
-                        children: _sectionsFor(
-                          context,
-                          ref,
-                          selected,
-                          developerMode,
+                      child: TjSectionColumn(
+                        child: ListView(
+                          padding: EdgeInsets.only(
+                            top: TjSpace.xs,
+                            bottom: context.bottomInset + TjSpace.xxl,
+                          ),
+                          children: _sectionsFor(
+                            context,
+                            ref,
+                            selected,
+                            developerMode,
+                          ),
                         ),
                       ),
                     ),
@@ -310,7 +286,8 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           leading: const GlyphIcon(AppGlyphs.paintbrush),
           title: l10n.businessToolsAppearance,
           value: themeLabel,
-          onTap: () => _openTheme(context),
+          onTap: () =>
+              BaseNavigator.push(context, const ThemeView(business: true)),
         ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.language),
@@ -558,7 +535,10 @@ List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.info),
           title: l10n.about,
-          onTap: () => _openAbout(context),
+          onTap: () => BaseNavigator.push(
+            context,
+            const AboutView(business: true, showCheckUpdate: false),
+          ),
         ),
       ],
     ),
@@ -684,19 +664,22 @@ List<Widget> _advancedSections(
   );
   final gutter = TjSpace.pageGutter(context) + TjSpace.md;
   return [
-    Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        gutter,
-        TjSpace.md,
-        gutter,
-        TjSpace.xs,
+    if (mobile)
+      Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          gutter,
+          TjSpace.md,
+          gutter,
+          TjSpace.xs,
+        ),
+        child: Text(
+          l10n.businessAdvancedFootnote,
+          style: TjText.footnote(context),
+        ),
       ),
-      child: Text(
-        l10n.businessAdvancedFootnote,
-        style: TjText.footnote(context),
-      ),
-    ),
     TjSection(
+      first: true,
+      footer: mobile ? null : l10n.businessAdvancedFootnote,
       title: l10n.connection,
       children: [
         TjRow.nav(
@@ -971,7 +954,9 @@ class _BusinessTakeoverSection extends ConsumerWidget {
         TjRow.check(
           leading: const GlyphIcon(AppGlyphs.vpn),
           title: l10n.tun,
-          subtitle: l10n.businessTunTakeoverDescription,
+          subtitle: system.hasHelperService
+              ? l10n.businessTunTakeoverDescription
+              : l10n.businessTunCaption,
           selected: takeover == DesktopTakeover.tun,
           onTap: () => select(DesktopTakeover.tun),
         ),
