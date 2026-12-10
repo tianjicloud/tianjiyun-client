@@ -2876,7 +2876,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceComingSoon": MessageLookupByLibrary.simpleMessage("即将上线"),
     "serviceDisallowedIsp": MessageLookupByLibrary.simpleMessage("不允许的 ISP"),
     "serviceFailed": MessageLookupByLibrary.simpleMessage("检测失败"),
-    "serviceManage": MessageLookupByLibrary.simpleMessage("管理服务"),
+    "serviceManage": MessageLookupByLibrary.simpleMessage("AI 检测项目"),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("服务内存"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage("仅限自制内容"),
     "servicePending": MessageLookupByLibrary.simpleMessage("待检测"),

@@ -3218,7 +3218,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "許可されていない ISP",
     ),
     "serviceFailed": MessageLookupByLibrary.simpleMessage("検出に失敗しました"),
-    "serviceManage": MessageLookupByLibrary.simpleMessage("サービスを管理"),
+    "serviceManage": MessageLookupByLibrary.simpleMessage("AI 検出項目"),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("サービスのメモリ"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage("オリジナル作品のみ"),
     "servicePending": MessageLookupByLibrary.simpleMessage("未検査"),

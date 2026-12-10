@@ -3772,7 +3772,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Disallowed ISP",
     ),
     "serviceFailed": MessageLookupByLibrary.simpleMessage("Check failed"),
-    "serviceManage": MessageLookupByLibrary.simpleMessage("Manage services"),
+    "serviceManage": MessageLookupByLibrary.simpleMessage("AI check items"),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("Service memory"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage(
       "Originals only",

@@ -98,6 +98,7 @@ void main() {
       containsAll(<String>[
         l.businessToolsAppearance,
         l.language,
+        l.serviceManage,
         l.profileExpiryNotifications,
         l.antiLeakMode,
         l.healthTelemetryTitle,
@@ -169,7 +170,6 @@ void main() {
         l.onlyStatisticsProxy,
         l.businessSettingsIconsUa,
         l.systemService,
-        l.serviceManage,
         l.developerMode,
         l.advancedConfig,
       ]),
@@ -202,6 +202,21 @@ void main() {
     expect(find.text(l.port), findsWidgets);
     expect(find.text('Hosts'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the rules row opens the rules page', (tester) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.advanced);
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.businessSettingsRules));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.businessOverrideSettings), findsWidgets);
+    expect(find.text(l.ruleProviders), findsWidgets);
+    expect(find.text(l.systemService), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text(l.businessSettingsRules), findsOneWidget);
   });
 
   testWidgets('the mobile entry exposes all four categories', (tester) async {

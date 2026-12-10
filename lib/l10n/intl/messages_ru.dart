@@ -3950,7 +3950,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "serviceFailed": MessageLookupByLibrary.simpleMessage("Ошибка проверки"),
     "serviceManage": MessageLookupByLibrary.simpleMessage(
-      "Управление сервисами",
+      "Элементы проверки ИИ",
     ),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("Память службы"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage(

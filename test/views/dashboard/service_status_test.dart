@@ -621,7 +621,7 @@ void main() {
       ),
     );
     expect(list.itemCount, ServiceTarget.values.length);
-    for (final tooltip in ['Check all', 'Manage services']) {
+    for (final tooltip in ['Check all', 'AI check items']) {
       expect(
         find.ancestor(
           of: find.byTooltip(tooltip),
@@ -817,7 +817,7 @@ void main() {
   Future<void> openManage(WidgetTester tester) async {
     await tester.tap(find.byType(ServiceStatusCard));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Manage services'));
+    await tester.tap(find.byTooltip('AI check items'));
     await tester.pumpAndSettle();
   }
 
@@ -879,7 +879,7 @@ void main() {
     await tester.pumpAndSettle();
     await openManage(tester);
 
-    expect(find.text('Manage services'), findsOneWidget);
+    expect(find.text('AI check items'), findsOneWidget);
     expect(find.byType(ServiceStatusSheet), findsNothing);
     await tester.tap(switchOf(ServiceTarget.youtube));
     await tester.pumpAndSettle();
@@ -941,7 +941,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Service status'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Manage services'));
+    await tester.tap(find.byTooltip('AI check items'));
     await tester.pumpAndSettle();
     final marked = find.text('Shown on the dashboard');
     expect(marked, findsNWidgets(4));
