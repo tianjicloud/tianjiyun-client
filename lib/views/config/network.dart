@@ -384,7 +384,10 @@ class _NumberItem extends ConsumerWidget {
 
 // Android's VPN service starts from these rows; the desktop TUN takes the
 // same keys as overrides, so a profile's own values apply unless picked.
-List<Widget> tunItems({required bool isMipsStack}) {
+List<Widget> tunItems({
+  required bool isMipsStack,
+  bool showBypassPrivateRoute = true,
+}) {
   return [
     _NumberItem(
       title: (l) => 'MTU',
@@ -405,7 +408,7 @@ List<Widget> tunItems({required bool isMipsStack}) {
           (state, value) => state.copyWith.tun(congestionController: value),
         ),
       ),
-    const BypassPrivateRouteItem(),
+    if (showBypassPrivateRoute) const BypassPrivateRouteItem(),
     const RouteAddressItem(),
     ConfigListEditItem(
       title: (l) => l.routeExcludeAddress,

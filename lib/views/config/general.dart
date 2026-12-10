@@ -360,7 +360,6 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final mobile = context.isMobileView;
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -537,7 +536,7 @@ class GeneralView extends ConsumerWidget {
             gutter: 0,
             title: l10n.advancedConfig,
             children: [
-              if (!advancedOnly || mobile || !system.isDesktop) ...[
+              if (!advancedOnly || system.isAndroid) ...[
                 if (system.isDesktop)
                   _toggle(
                     title: (l) => l.silentLaunch,
@@ -558,14 +557,16 @@ class GeneralView extends ConsumerWidget {
                         state.copyWith(showNotificationStopAction: value),
                   ),
                 ],
-                const UaItem(),
-                _toggle(
-                  title: (l) => l.checkCertificate,
-                  select: (state) => state.checkCertificate,
-                  update: (state, value) =>
-                      state.copyWith(checkCertificate: value),
-                ),
-                ..._connectionItems(),
+                if (!advancedOnly) ...[
+                  const UaItem(),
+                  _toggle(
+                    title: (l) => l.checkCertificate,
+                    select: (state) => state.checkCertificate,
+                    update: (state, value) =>
+                        state.copyWith(checkCertificate: value),
+                  ),
+                  ..._connectionItems(),
+                ],
                 ..._inboundItems(
                   authentication: authentication,
                   externalController: externalController,

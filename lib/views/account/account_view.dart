@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/subscription_expiry.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -11,16 +10,12 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/about.dart';
-import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/log_records.dart';
 import 'package:fl_clash/views/log_upload.dart';
-import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
-import 'package:fl_clash/views/tools.dart'
-    show BusinessMobileDnsResourcesView, BusinessMobileSettingsView;
+import 'package:fl_clash/views/tools.dart' show BusinessMobileSettingsView;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,13 +65,7 @@ class AccountView extends ConsumerWidget {
                             flex: 10,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _HelpSection(
-                                  mobile: false,
-                                  first: true,
-                                  gutter: 0,
-                                ),
-                              ],
+                              children: [_HelpSection(first: true, gutter: 0)],
                             ),
                           ),
                         ],
@@ -88,9 +77,8 @@ class AccountView extends ConsumerWidget {
                       children: [
                         _AccountCard(profile: profile),
                         _SubscriptionSection(profile: profile),
-                        _HelpSection(mobile: mobile),
+                        const _HelpSection(),
                         if (mobile) const _SettingsSection(),
-                        if (mobile) const _AboutSection(),
                       ],
                     ),
                 ],
@@ -357,9 +345,8 @@ class _SubscriptionSection extends ConsumerWidget {
 }
 
 class _HelpSection extends ConsumerWidget {
-  const _HelpSection({required this.mobile, this.first = false, this.gutter});
+  const _HelpSection({this.first = false, this.gutter});
 
-  final bool mobile;
   final bool first;
   final double? gutter;
 
@@ -393,38 +380,16 @@ class _HelpSection extends ConsumerWidget {
           title: l10n.serviceStatus,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
-        if (!mobile) ...[
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.upload),
-            title: l10n.logUploadFeedbackTitle,
-            onTap: () => showLogUploadSheet(context: context, ref: ref),
-          ),
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.logs),
-            title: l10n.logUploadRecords,
-            onTap: () => BaseNavigator.push(context, const LogRecordsView()),
-          ),
-        ],
-        if (mobile) ...[
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.logs),
-            title: l10n.businessToolsRuntimeLogs,
-            onTap: () => BaseNavigator.push(context, const LogsView()),
-          ),
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.connections),
-            title: l10n.businessToolsConnectionRequests,
-            onTap: () => BaseNavigator.push(context, const RequestsView()),
-          ),
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.dns),
-            title: l10n.businessSettingsDnsResources,
-            onTap: () => BaseNavigator.push(
-              context,
-              const BusinessMobileDnsResourcesView(),
-            ),
-          ),
-        ],
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.upload),
+          title: l10n.logUploadFeedbackTitle,
+          onTap: () => showLogUploadSheet(context: context, ref: ref),
+        ),
+        TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.logs),
+          title: l10n.logUploadRecords,
+          onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+        ),
       ],
     );
   }
@@ -437,83 +402,12 @@ class _SettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     return TjSection(
-      title: l10n.settings,
       children: [
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.settings),
           title: l10n.settings,
           onTap: () =>
               BaseNavigator.push(context, const BusinessMobileSettingsView()),
-        ),
-      ],
-    );
-  }
-}
-
-class _AboutSection extends ConsumerWidget {
-  const _AboutSection();
-
-  Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
-    if (ref.read(loadingProvider(LoadingTag.checkUpdate))) {
-      return;
-    }
-    final commonAction = ref.read(commonActionProvider.notifier);
-    final result = await globalState.loadingRun(
-      () async => (release: await request.checkForUpdate()),
-      title: context.appLocalizations.checkUpdate,
-      tag: LoadingTag.checkUpdate,
-    );
-    if (result == null) {
-      return;
-    }
-    ref.read(updateCheckResultProvider.notifier).record(result.release == null);
-    unawaited(
-      commonAction.checkUpdateResultHandle(data: result.release, isUser: true),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.appLocalizations;
-    final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
-    final narrow = MediaQuery.sizeOf(context).width < 360;
-    return TjSection(
-      children: [
-        TjRow(
-          leading: const GlyphIcon(AppGlyphs.cloudSync),
-          title: l10n.businessVersion,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                globalState.packageInfo.version,
-                style: TjText.footnote(context),
-              ),
-              const SizedBox(width: TjSpace.xs),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: narrow ? 104 : 148),
-                child: TjButton.plain(
-                  label: l10n.checkUpdate,
-                  size: TjButtonSize.small,
-                  busy: loading,
-                  onPressed: loading ? null : () => _checkUpdate(context, ref),
-                ),
-              ),
-            ],
-          ),
-        ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.info),
-          title: l10n.businessSettingsAbout,
-          onTap: () => BaseNavigator.push(
-            context,
-            context.isMobileView
-                ? const AboutView(business: true)
-                : BaseScaffold(
-                    title: l10n.businessSettingsAbout,
-                    body: const AboutView(business: true),
-                  ),
-          ),
         ),
       ],
     );

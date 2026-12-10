@@ -12,7 +12,6 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -44,95 +43,6 @@ class ResourcesView extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<ResourcesView> createState() => _ResourcesViewState();
-}
-
-class BusinessResourcesPreview extends ConsumerWidget {
-  const BusinessResourcesPreview({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final providers = ref.watch(clashProvidersProvider).value ?? const [];
-    final provider = providers.where((item) => item.isRemote).firstOrNull;
-    return FutureBuilder<List<FileInfo?>>(
-      future: Future.wait([
-        _geoFileInfo(GeoResource.GEOIP),
-        _geoFileInfo(GeoResource.GEOSITE),
-        if (provider != null) provider.fileInfo,
-      ]),
-      builder: (context, snapshot) {
-        final infos = snapshot.data ?? const <FileInfo?>[];
-        final geoInfo = [
-          if (infos.isNotEmpty) infos[0],
-          if (infos.length > 1) infos[1],
-        ].whereType<FileInfo>().toList();
-        final providerInfo = provider != null && infos.length > 2
-            ? infos[2]
-            : null;
-        if (snapshot.connectionState != ConnectionState.done ||
-            (geoInfo.isEmpty && provider == null)) {
-          return const SizedBox.shrink();
-        }
-        final lastUpdate = geoInfo
-            .map((info) => info.lastModified)
-            .whereType<DateTime>()
-            .fold<DateTime?>(
-              null,
-              (latest, date) =>
-                  latest == null || date.isAfter(latest) ? date : latest,
-            );
-        final l10n = context.appLocalizations;
-        return DecoratedBox(
-          decoration: ShapeDecoration(
-            color: context.colorScheme.surface,
-            shape: AppShape.all(16),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.businessDnsResourcePreview,
-                  style: BusinessText.dnsPreviewTitle(context),
-                ),
-                if (geoInfo.isNotEmpty)
-                  ListItem(
-                    padding: EdgeInsets.zero,
-                    title: const Text('GeoIP · GeoSite'),
-                    subtitle: lastUpdate == null
-                        ? null
-                        : Text(lastUpdate.getLastUpdateTimeDesc(context)),
-                    trailing: TextButton(
-                      onPressed: () => globalState.safeRun(() async {
-                        await ref
-                            .read(geoResourceActionProvider.notifier)
-                            .updateGeoResource(GeoResource.GEOIP);
-                        await ref
-                            .read(geoResourceActionProvider.notifier)
-                            .updateGeoResource(GeoResource.GEOSITE);
-                      }),
-                      child: Text(l10n.update),
-                    ),
-                  ),
-                if (provider != null)
-                  ListItem(
-                    padding: EdgeInsets.zero,
-                    title: Text(provider.label),
-                    subtitle: providerInfo?.lastModified == null
-                        ? Text(l10n.ruleProviders)
-                        : Text(
-                            providerInfo!.lastModified!.getLastUpdateTimeDesc(
-                              context,
-                            ),
-                          ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
 }
 
 class DesktopResourceItems extends ConsumerWidget {

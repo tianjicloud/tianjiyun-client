@@ -162,7 +162,7 @@ void main() {
   ) async {
     await _pumpCategory(tester, BusinessSettingsCategory.update);
     final l = currentAppLocalizations;
-    expect(find.text(l.businessSettingsAboutAndUpdate), findsOneWidget);
+    expect(find.text(l.businessSettingsAboutAndUpdate), findsWidgets);
     expect(
       _rowTitles(tester),
       containsAll(<String>[
@@ -199,11 +199,10 @@ void main() {
         l.businessCloseWindow,
         l.hotkeyManagement,
         l.businessOnDemandConnection,
-        l.about,
-        l.logUploadFeedbackTitle,
-        l.logUploadRecords,
       ]),
     );
+    expect(find.text(l.about), findsNothing);
+    expect(find.text(l.businessHelp), findsNothing);
 
     await _pumpCategory(
       tester,
@@ -215,12 +214,12 @@ void main() {
       containsAll(<String>[
         l.systemProxy,
         l.tun,
-        l.customRoutingTitle,
         'IPv6',
         l.businessToolsLocalDirect,
         l.backgroundResidentialCheck,
       ]),
     );
+    expect(find.text(l.customRoutingTitle), findsNothing);
     expect(find.text(l.tianjiLineTitle), findsNothing);
 
     await _pumpCategory(
@@ -228,25 +227,47 @@ void main() {
       BusinessSettingsCategory.update,
       mode: ViewMode.mobile,
     );
+    expect(find.text(l.businessSettingsAboutAndUpdate), findsOneWidget);
     expect(
       _rowTitles(tester),
       containsAll(<String>[
         l.autoCheckUpdate,
         l.businessVersion,
         l.businessSubscriptionAutoUpdate,
+        l.about,
       ]),
     );
-    expect(find.text(l.about), findsNothing);
-    expect(find.text(l.businessSettingsAboutAndUpdate), findsNothing);
-    expect(find.text(l.tianjiLineTitle), findsOneWidget);
+    expect(find.text(l.tianjiLineTitle), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a narrow desktop window still reaches the moved rows', (
+  testWidgets('mobile advanced groups activity and keeps one entry per row', (
     tester,
   ) async {
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.advanced,
+      mode: ViewMode.mobile,
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.businessActivity), findsOneWidget);
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.businessToolsRuntimeLogs,
+        l.businessToolsConnectionRequests,
+        l.dnsQueries,
+      ]),
+    );
+    expect(find.byType(ActivityView), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a narrow desktop window keeps the desktop rows', (tester) async {
     await _pumpCategory(
       tester,
       BusinessSettingsCategory.general,
@@ -254,9 +275,10 @@ void main() {
       size: const Size(390, 3000),
     );
     final l = currentAppLocalizations;
-    expect(find.text(l.logUploadFeedbackTitle), findsOneWidget);
-    expect(find.text(l.logUploadRecords), findsOneWidget);
-    expect(find.text(l.about), findsOneWidget);
+    expect(find.text(l.logUploadFeedbackTitle), findsNothing);
+    expect(find.text(l.logUploadRecords), findsNothing);
+    expect(find.text(l.about), findsNothing);
+    expect(find.text(l.serviceManage), findsOneWidget);
 
     await _pumpCategory(
       tester,
@@ -265,6 +287,7 @@ void main() {
       size: const Size(390, 3000),
     );
     expect(find.text(l.checkUpdate), findsOneWidget);
+    expect(find.text(l.about), findsOneWidget);
 
     await _pumpCategory(
       tester,
@@ -272,7 +295,7 @@ void main() {
       mode: ViewMode.mobile,
       size: const Size(390, 3000),
     );
-    expect(find.text(l.customRoutingTitle), findsOneWidget);
+    expect(find.text(l.customRoutingTitle), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
@@ -306,6 +329,92 @@ void main() {
         l.advancedConfig,
       ]),
     );
+  });
+
+  testWidgets('android advanced exposes proxy connection and writes the vpn', (
+    tester,
+  ) async {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = true;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+    final container = await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.advanced,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.proxyConnectionTitle), findsOneWidget);
+    final before = container.read(vpnSettingProvider).enable;
+
+    await tester.tap(find.text(l.proxyConnectionTitle));
+    await tester.pump();
+    expect(container.read(vpnSettingProvider).enable, !before);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('android advanced config keeps the inbound and auth rows', (
+    tester,
+  ) async {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = true;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.advanced,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.advancedConfig));
+    await tester.pumpAndSettle();
+    expect(find.text(l.port), findsWidgets);
+    expect(find.text(l.allowLan), findsWidgets);
+    expect(find.text(l.externalController), findsWidgets);
+    expect(find.text(l.authentication), findsWidgets);
+    expect(find.text(l.exclude), findsOneWidget);
+    expect(find.text(l.showNotificationStopAction), findsOneWidget);
+    expect(find.text(l.userAgent), findsNothing);
+    expect(find.text(l.checkCertificate), findsNothing);
+    expect(find.text(l.delayTestTimeout), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('android TUN page drops the duplicate bypass row', (
+    tester,
+  ) async {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = true;
+    system.hasHelperServiceOverride = false;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.advanced,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    final l = currentAppLocalizations;
+
+    await tester.tap(find.text(l.businessSettingsTun));
+    await tester.pumpAndSettle();
+    expect(find.text(l.bypassPrivateRoute), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('advanced subpages keep the old professional settings', (
@@ -449,7 +558,7 @@ void main() {
       containsAll(<String>[
         l.businessToolsGeneral,
         l.network,
-        l.update,
+        l.businessSettingsAboutAndUpdate,
         l.businessSettingsAdvanced,
       ]),
     );

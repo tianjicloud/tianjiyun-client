@@ -7,7 +7,6 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/account/account_view.dart';
 import 'package:fl_clash/views/diagnostics.dart';
-import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
 import 'package:fl_clash/views/tools.dart';
@@ -358,11 +357,6 @@ void main() {
     );
     await _expectPushAndReturn(
       tester,
-      target: find.text(l10n.businessToolsRuntimeLogs),
-      page: find.byType(LogsView),
-    );
-    await _expectPushAndReturn(
-      tester,
       target: find.text(l10n.settings).last,
       page: find.byType(BusinessMobileSettingsView),
     );
@@ -420,13 +414,10 @@ void main() {
     expect(find.text(l10n.logUploadRecords), findsOneWidget);
     expect(find.text(l10n.businessVersion), findsNothing);
     expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
-    expect(find.text(l10n.businessSettingsAbout), findsNothing);
     await _settle(tester);
   });
 
-  testWidgets('mobile help keeps runtime logs and the about section', (
-    tester,
-  ) async {
+  testWidgets('mobile account lists one row per entry', (tester) async {
     await _pumpAccount(
       tester,
       profile: _profile(
@@ -435,9 +426,44 @@ void main() {
       ),
     );
     final l10n = currentAppLocalizations;
-    expect(find.text(l10n.businessToolsRuntimeLogs), findsOneWidget);
-    expect(find.text(l10n.businessVersion), findsOneWidget);
-    expect(find.text(l10n.businessSettingsAbout), findsOneWidget);
+    final titles = [
+      for (final row in tester.widgetList<TjRow>(find.byType(TjRow))) row.title,
+    ];
+    expect(
+      titles,
+      containsAll(<String>[
+        l10n.residentialManageSubscription,
+        l10n.diagnosticsTitle,
+        l10n.businessContactSupport,
+        l10n.serviceStatus,
+        l10n.logUploadFeedbackTitle,
+        l10n.logUploadRecords,
+        l10n.settings,
+      ]),
+    );
+    expect(titles, isNot(contains(l10n.businessToolsRuntimeLogs)));
+    expect(titles, isNot(contains(l10n.businessToolsConnectionRequests)));
+    expect(titles, isNot(contains(l10n.businessVersion)));
+    await _settle(tester);
+  });
+
+  testWidgets('mobile help matches the desktop support rows', (tester) async {
+    await _pumpAccount(
+      tester,
+      profile: _profile(
+        expiresIn: const Duration(days: 30),
+        total: 100 * _gigabyte,
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
+    expect(find.text(l10n.businessContactSupport), findsOneWidget);
+    expect(find.text(l10n.serviceStatus), findsOneWidget);
+    expect(find.text(l10n.logUploadFeedbackTitle), findsOneWidget);
+    expect(find.text(l10n.logUploadRecords), findsOneWidget);
+    expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
+    expect(find.text(l10n.businessToolsConnectionRequests), findsNothing);
+    expect(find.text(l10n.businessVersion), findsNothing);
     await _settle(tester);
   });
 }
