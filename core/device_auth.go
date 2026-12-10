@@ -184,11 +184,26 @@ func heldFallbacks() []*outboundgroup.Fallback {
 // next periodic test: the forwarder accepts every local dial, so the group
 // itself never sees one fail.
 func testAssuredFallbacks() {
-	for _, group := range heldFallbacks() {
+	testFallbacks(heldFallbacks())
+}
+
+func testFallbacks(groups []*outboundgroup.Fallback) {
+	for _, group := range groups {
 		for _, pd := range group.Providers() {
 			pd.HealthCheck()
 		}
 	}
+}
+
+// forgetAssuredFailures lets the assured lines be judged on a new network and
+// returns their groups.
+func forgetAssuredFailures() []*outboundgroup.Fallback {
+	resetDeviceAuthBackoff()
+	groups := heldFallbacks()
+	for _, group := range groups {
+		group.NetworkChanged()
+	}
+	return groups
 }
 
 func assuredOnBackup() bool {

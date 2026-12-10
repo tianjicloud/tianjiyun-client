@@ -262,6 +262,26 @@ void main() {
       verify(() => core.setupConfig(any())).called(1);
     });
 
+    test('a Core that restarted mid-setup is given the key again', () async {
+      var hasKey = false;
+      var reads = 0;
+      when(() => core.setSealedCacheKey(any())).thenAnswer((_) async {
+        hasKey = true;
+      });
+      when(() => core.getProfileSkeleton(any())).thenAnswer((_) async {
+        // The check passes, then the Core is replaced by one without the key.
+        if (++reads == 2) hasKey = false;
+        if (hasKey) return yaml.encode(_config());
+        throw const CoreMethodException(
+          code: 'core_error',
+          message: 'sealed config: cache key is not set',
+        );
+      });
+      expect(await setup.applyProfile(force: true, silence: true), isTrue);
+      expect(reads, 3);
+      expect(profiles.updates, 0);
+    });
+
     test('a cache that does not open is fetched until it does', () async {
       opens = false;
       profiles.onUpdate = () async {

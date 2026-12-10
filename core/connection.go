@@ -166,10 +166,13 @@ func handleClearDnsCache() {
 // handleNetworkChanged is how the desktop host reports a new network, which
 // Android's NetworkObserver reports through handleResetNetwork.
 func handleNetworkChanged() {
+	// First: the steps below ask groups what they use, which can switch them.
+	assured := forgetAssuredFailures()
 	handleClearDnsCache()
 	resetProxyNetworks()
 	bumpRouteEpoch()
 	rewarmActiveURLTestGroups()
+	go testFallbacks(assured)
 }
 
 // A connection that went out over a network the device has left hangs until

@@ -792,6 +792,12 @@ class SetupAction extends _$SetupAction {
   Future<Map<String, dynamic>> _readSealedSkeleton(int profileId) async {
     try {
       return await _core.getProfileSkeleton(profileId);
+    } on CoreMethodException {
+      // A Core that restarted since the last check has no key yet.
+    }
+    try {
+      await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+      return await _core.getProfileSkeleton(profileId);
     } on CoreMethodException catch (error) {
       commonPrint.log(
         'sealed profile $profileId is unreadable: ${error.message}',
