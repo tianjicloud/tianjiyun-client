@@ -115,7 +115,7 @@ jobs:
   android:
     needs: [checks, preview]
     if: >-
-      always() && github.repository == 'tianjicloud/tianjiyun-client' &&
+      !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' &&
       needs.checks.result == 'success' &&
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ubuntu-latest
@@ -273,7 +273,7 @@ jobs:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
     needs: [checks, preview]
     if: >-
-      always() && github.repository == 'tianjicloud/tianjiyun-client' &&
+      !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' &&
       needs.checks.result == 'success' &&
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ${{ matrix.os }}
@@ -423,7 +423,7 @@ jobs:
     # minutes) must not hold back the rest; re-running this job after that leg
     # succeeds adds its package to the same release.
     if: >-
-      always() && needs.android.result == 'success' &&
+      !cancelled() && needs.android.result == 'success' &&
       ((github.ref_type == 'tag' && !contains(github.ref_name, '-')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_preview && needs.preview.result == 'success'))
     runs-on: ubuntu-latest
