@@ -624,17 +624,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCloseWindow": MessageLookupByLibrary.simpleMessage("关闭窗口时"),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "已连接 · 有异常",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "已连接 · 点击断开",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "已连接 · 出口检测失败",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "已连接 · 出口未通过校验",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("联系客服"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("复制错误信息"),
@@ -678,17 +669,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "出口类型与所选线路不一致",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "实际出口与所选线路不一致",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "出口检测没有返回结果，代理可能仍在工作。可以重新检测，或运行诊断查看原因。",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "暂时无法确认出口",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "虚拟网卡还没有授权，终端和部分应用没有经过代理，它们看到的是你的本地 IP。授权一次即可修复。",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage("已连接 · 出口已校验"),
     "businessExitVerifiedDetail": m15,
@@ -2499,9 +2484,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "大流量绕行未确认；视频和下载可能占家宽流量。",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "尚未接管电脑流量，请开启下方的系统代理或 TUN 模式。",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage("更换线路"),
     "residentialChoose": MessageLookupByLibrary.simpleMessage("选择家宽"),
     "residentialExitLocked": MessageLookupByLibrary.simpleMessage(
@@ -3009,6 +2991,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡授权失败，已关闭。",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "未获得虚拟网卡授权，暂用系统代理。",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage("虚拟网卡仅在管理员模式生效。"),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(

@@ -544,11 +544,6 @@ class _TunSettingsView extends ConsumerWidget {
     final tunEnabled = system.isDesktop
         ? ref.watch(desktopTakeoverProvider) == DesktopTakeover.tun
         : ref.watch(vpnSettingProvider.select((state) => state.enable));
-    final authorization = ref.watch(authorizedTunEnableProvider);
-    final isUnauthorized =
-        system.isDesktop &&
-        tunEnabled &&
-        authorization != TunAuthorizationState.authorized;
     final isMipsStack = ref.watch(
       patchClashConfigProvider.select(
         (state) => state.tun.stack == TunStack.mips,
@@ -670,19 +665,6 @@ class _TunSettingsView extends ConsumerWidget {
           first: true,
           gutter: 0,
           children: [TjRow.value(title: l10n.status, value: tunStatusLabel)],
-        ),
-        _TunUnauthorizedToast(
-          key: const ValueKey('tun-unauthorized-slot'),
-          active: isUnauthorized,
-          onAuthorize: () async {
-            try {
-              await ref
-                  .read(setupActionProvider.notifier)
-                  .applyProfile(force: true);
-            } catch (error) {
-              dialogs.showBanner(error.toString(), level: BannerLevel.error);
-            }
-          },
         ),
         TjSection(
           first: true,
@@ -1030,62 +1012,4 @@ class _DeveloperItem extends StatelessWidget {
       widget: const DeveloperView(),
     );
   }
-}
-
-class _TunUnauthorizedToast extends StatefulWidget {
-  const _TunUnauthorizedToast({
-    super.key,
-    required this.active,
-    required this.onAuthorize,
-  });
-
-  final bool active;
-  final VoidCallback onAuthorize;
-
-  @override
-  State<_TunUnauthorizedToast> createState() => _TunUnauthorizedToastState();
-}
-
-class _TunUnauthorizedToastState extends State<_TunUnauthorizedToast> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeShow(widget.active);
-  }
-
-  @override
-  void didUpdateWidget(_TunUnauthorizedToast oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.active != widget.active) {
-      _maybeShow(widget.active);
-    }
-  }
-
-  void _maybeShow(bool active) {
-    if (!active) {
-      _shown = false;
-      return;
-    }
-    if (_shown) return;
-    _shown = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !widget.active) return;
-      final text = context.appLocalizations.businessExitMismatch;
-      final host = BannerHost.maybeOf(context);
-      if (host != null) {
-        host.show(text, level: BannerLevel.warning, onTap: widget.onAuthorize);
-      } else {
-        dialogs.showBanner(
-          text,
-          level: BannerLevel.warning,
-          onTap: widget.onAuthorize,
-        );
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
 }

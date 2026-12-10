@@ -389,7 +389,9 @@ Map<String, Object?> buildCloudBackupData({
     path: '.clash_config',
   );
   final sanitizedNetwork = _stripUrls(
-    _toPlainJsonMap(networkSetting.toJson())..remove('authentication'),
+    _toPlainJsonMap(networkSetting.toJson())
+      ..remove('authentication')
+      ..remove('tunAuthorizationDeclined'),
   );
   final sanitizedVpn = _stripUrls(_toPlainJsonMap(vpnSetting.toJson()));
   final sanitizedTheme = _stripUrls(_toPlainJsonMap(themeSetting.toJson()));

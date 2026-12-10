@@ -12,12 +12,11 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
-import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
+import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -108,41 +107,11 @@ class _BusinessBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final started = ref.watch(isStartProvider);
     final android = platform == SupportPlatform.Android;
     final vpnEnabled = ref.watch(
       vpnSettingProvider.select((state) => state.enable),
     );
     final mobileTrafficUnproxied = android && !vpnEnabled;
-    final coreConnected = ref.watch(coreStatusProvider) == CoreStatus.connected;
-    final outboundEntry = ref.watch(
-      outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
-    );
-    final tunEnabled = ref.watch(
-      patchClashConfigProvider.select((state) => state.tun.enable),
-    );
-    final tunAuthorized =
-        ref.watch(authorizedTunEnableProvider) ==
-        TunAuthorizationState.authorized;
-    final tunStartFailed = ref.watch(tunStartFailedProvider);
-    final tunEffective = tunEnabled && tunAuthorized && !tunStartFailed;
-    final warningKind = businessExitWarningKind(
-      active: started,
-      coreConnected: coreConnected,
-      probeFailed:
-          outboundEntry.phase == ProbePhase.failed &&
-          outboundEntry.value == null,
-      // A failed start already has its own fallback banner, not the
-      // authorization one this warning drives.
-      tunEnabled: tunEnabled && !tunStartFailed,
-      tunAuthorized: tunAuthorized,
-    );
-    final needsTakeover =
-        DashboardWidget.networkTakeover.platforms.contains(platform) &&
-        ref.watch(isStartProvider) &&
-        !ref.watch(suspendProvider) &&
-        !ref.watch(systemProxyActiveProvider) &&
-        !tunEffective;
     final subInfo = ref.watch(
       currentProfileProvider.select((profile) => profile?.subscriptionInfo),
     );
@@ -188,32 +157,19 @@ class _BusinessBody extends ConsumerWidget {
       BusinessDashboardCard.intranetIp => const IntranetIpCard(),
     };
 
-    void retry() => ref.read(outboundIpProbeProvider.notifier).refresh(const [
-      routedOutbound,
-    ]);
-    Future<void> authorize() async {
-      try {
-        await ref.read(setupActionProvider.notifier).applyProfile(force: true);
-      } catch (error) {
-        dialogs.showBanner(error.toString(), level: BannerLevel.error);
-      }
-    }
-
-    final mainCard = RepaintBoundary(
-      child: CurrentOutboundCard(
-        mobileTrafficUnproxied: mobileTrafficUnproxied,
-        onRetry: retry,
-        onAuthorize: () => unawaited(authorize()),
-      ),
-    );
-
     final sections = <Widget>[
       if (mobileTrafficUnproxied)
         const Padding(
           padding: EdgeInsets.only(top: 12),
           child: _MobileTrafficNotice(),
         ),
-      mainCard,
+      RepaintBoundary(
+        child: CurrentOutboundCard(
+          mobileTrafficUnproxied: mobileTrafficUnproxied,
+        ),
+      ),
+      if (!android && ref.watch(showTunFallbackNoticeProvider))
+        const TunFallbackNotice(),
       if (desktopPlatform)
         _ControlBar(
           platform: platform,
@@ -228,13 +184,6 @@ class _BusinessBody extends ConsumerWidget {
           const QuickLines()
         else ...[
           const QuickLines(),
-          if (needsTakeover)
-            Text(
-              context.appLocalizations.residentialCaptureOff,
-              style: DashboardText.label(
-                context,
-              ).copyWith(color: DashboardColors.of(context).warn),
-            ),
           if (hasMobileMetrics)
             const RepaintBoundary(child: MobileUsageCard())
           else
@@ -287,16 +236,9 @@ class _BusinessBody extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _ExitWarningToast(
-                kind: warningKind,
-                onRetry: retry,
-                onAuthorize: () => unawaited(authorize()),
-              ),
               const RemoteNoticeBanner(),
               if (mobile && platform == SupportPlatform.Android)
                 const BusinessOutboundModeWarning(),
-              if (isDefaultLayout && desktopPlatform)
-                _TakeoverWarningToast(active: needsTakeover),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
@@ -577,10 +519,6 @@ class _TakeoverGroup extends ConsumerWidget {
               label: strings.systemProxy,
             ),
             BusinessSegment(value: DesktopTakeover.tun, label: strings.tun),
-            BusinessSegment(
-              value: DesktopTakeover.none,
-              label: strings.turnOff,
-            ),
           ],
           selected: takeover,
           onSelected: select,
@@ -1325,110 +1263,4 @@ void _showFloatingBanner(
     return;
   }
   dialogs.showBanner(text, level: level, onTap: onTap);
-}
-
-class _TakeoverWarningToast extends StatefulWidget {
-  const _TakeoverWarningToast({required this.active});
-
-  final bool active;
-
-  @override
-  State<_TakeoverWarningToast> createState() => _TakeoverWarningToastState();
-}
-
-class _TakeoverWarningToastState extends State<_TakeoverWarningToast> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeShow(widget.active);
-  }
-
-  @override
-  void didUpdateWidget(_TakeoverWarningToast oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.active != widget.active) {
-      _maybeShow(widget.active);
-    }
-  }
-
-  void _maybeShow(bool active) {
-    if (!active) {
-      _shown = false;
-      return;
-    }
-    if (_shown) return;
-    _shown = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !widget.active) return;
-      _showFloatingBanner(
-        context,
-        context.appLocalizations.residentialCaptureOff,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-class _ExitWarningToast extends StatefulWidget {
-  const _ExitWarningToast({
-    required this.kind,
-    required this.onRetry,
-    required this.onAuthorize,
-  });
-
-  final BusinessExitWarningKind? kind;
-  final VoidCallback onRetry;
-  final VoidCallback onAuthorize;
-
-  @override
-  State<_ExitWarningToast> createState() => _ExitWarningToastState();
-}
-
-class _ExitWarningToastState extends State<_ExitWarningToast> {
-  BusinessExitWarningKind? _lastShown;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeShow(widget.kind);
-  }
-
-  @override
-  void didUpdateWidget(_ExitWarningToast oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.kind != widget.kind) {
-      _maybeShow(widget.kind);
-    }
-  }
-
-  void _maybeShow(BusinessExitWarningKind? kind) {
-    if (kind == null) {
-      _lastShown = null;
-      return;
-    }
-    if (kind == _lastShown) return;
-    _lastShown = kind;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.kind != kind) return;
-      final strings = context.appLocalizations;
-      final (title, action) = switch (kind) {
-        BusinessExitWarningKind.probeFailed => (
-          strings.businessExitProbeUnavailable,
-          widget.onRetry,
-        ),
-        BusinessExitWarningKind.tunUnauthorized => (
-          strings.businessAuthorizeTun,
-          widget.onAuthorize,
-        ),
-      };
-      _showFloatingBanner(context, title, onTap: action);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
 }

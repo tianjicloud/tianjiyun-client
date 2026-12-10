@@ -657,17 +657,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCloseWindow": MessageLookupByLibrary.simpleMessage("창을 닫을 때"),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "연결됨 · 문제가 있습니다",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "연결됨 · 클릭하여 연결 해제",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "연결됨 · 출구 확인 실패",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "연결됨 · 출구 확인 안 됨",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("고객 지원 문의"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("오류 정보 복사"),
@@ -719,17 +710,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "출구 유형이 선택한 회선과 일치하지 않습니다",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "실제 출구가 선택한 회선과 일치하지 않습니다",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "출구 확인 결과가 없습니다. 프록시는 계속 작동 중일 수 있습니다. 다시 확인하거나 진단을 실행해 보세요.",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "출구를 확인할 수 없습니다",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "가상 어댑터가 아직 승인되지 않았습니다. 터미널과 일부 앱은 프록시를 거치지 않아 로컬 IP가 표시됩니다. 한 번 승인하면 해결됩니다.",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "연결됨 · 출구 검증됨",
@@ -2766,9 +2751,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "대용량 우회가 확인되지 않았습니다. 영상과 다운로드가 가정용 트래픽을 쓸 수 있습니다.",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "컴퓨터 트래픽을 처리하고 있지 않습니다. 아래에서 시스템 프록시 또는 TUN을 켜세요.",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage("출구 변경"),
     "residentialChoose": MessageLookupByLibrary.simpleMessage("출구 선택"),
     "residentialExitLocked": MessageLookupByLibrary.simpleMessage(
@@ -3352,6 +3334,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN 권한을 얻지 못해 끄기로 되돌렸습니다.",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "가상 어댑터 권한을 허용할 때까지 시스템 프록시를 사용합니다.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage("TUN은 관리자 모드에서만 작동합니다."),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(

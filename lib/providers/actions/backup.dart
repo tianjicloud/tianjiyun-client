@@ -153,6 +153,9 @@ class BackupAction extends _$BackupAction {
       );
       ref.read(networkSettingProvider.notifier).value = parsed.copyWith(
         authentication: current.authentication,
+        tunAuthorizationDeclined:
+            ref.read(patchClashConfigProvider).tun.enable &&
+            current.tunAuthorizationDeclined,
       );
     }
     if (data['vpn_setting'] case final Map rawVpn) {

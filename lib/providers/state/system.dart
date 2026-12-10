@@ -110,13 +110,7 @@ DesktopTakeover desktopTakeover(Ref ref) {
   final tunEnable = ref.watch(
     patchClashConfigProvider.select((state) => state.tun.enable),
   );
-  if (tunEnable) {
-    return DesktopTakeover.tun;
-  }
-  final systemProxy = ref.watch(
-    networkSettingProvider.select((state) => state.systemProxy),
-  );
-  return systemProxy ? DesktopTakeover.systemProxy : DesktopTakeover.none;
+  return tunEnable ? DesktopTakeover.tun : DesktopTakeover.systemProxy;
 }
 
 @riverpod
@@ -159,7 +153,6 @@ bool systemProxyActive(Ref ref) {
   }
   final takeover = ref.watch(desktopTakeoverProvider);
   return switch (takeover) {
-    DesktopTakeover.none => false,
     DesktopTakeover.systemProxy => true,
     DesktopTakeover.tun =>
       ref.watch(tunAwaitingAuthorizationProvider) ||

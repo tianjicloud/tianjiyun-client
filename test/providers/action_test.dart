@@ -936,36 +936,40 @@ void main() {
       expect(await first, isFalse);
     });
 
-    test('a failed authorization leaves tun and system DNS off', () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      await AppLocalizations.load(const Locale('en'));
-      late _AuthorizationSetupAction setupAction;
-      final container = ProviderContainer(
-        overrides: [
-          setupActionProvider.overrideWith(() {
-            setupAction = _AuthorizationSetupAction([AuthorizeCode.error]);
-            return setupAction;
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith.tun(enable: true));
-      container.read(setupActionProvider);
+    test(
+      'a refused authorization keeps the TUN intent and system DNS off',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        await AppLocalizations.load(const Locale('en'));
+        late _AuthorizationSetupAction setupAction;
+        final container = ProviderContainer(
+          overrides: [
+            setupActionProvider.overrideWith(() {
+              setupAction = _AuthorizationSetupAction([AuthorizeCode.error]);
+              return setupAction;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith.tun(enable: true));
+        container.read(setupActionProvider);
 
-      expect(await setupAction.requestAdmin(true), isTrue);
+        expect(await setupAction.requestAdmin(true), isTrue);
 
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(container.read(shouldPatchSystemDnsProvider), isFalse);
-      expect(
-        await setupAction.requestAdmin(
-          container.read(patchClashConfigProvider).tun.enable,
-        ),
-        isTrue,
-      );
-      expect(setupAction.authorizationRequestCount, 1);
-    });
+        expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+        expect(container.read(systemProxyActiveProvider), isTrue);
+        expect(container.read(shouldPatchSystemDnsProvider), isFalse);
+        expect(
+          await setupAction.requestAdmin(
+            container.read(patchClashConfigProvider).tun.enable,
+          ),
+          isTrue,
+        );
+        expect(setupAction.authorizationRequestCount, 1);
+      },
+    );
   });
 }
 

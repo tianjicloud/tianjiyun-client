@@ -1,4 +1,8 @@
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
+import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,37 +93,25 @@ void main() {
     expect(find.text('Unable to confirm exit for now'), findsNothing);
     expect(tester.getSize(find.byType(BusinessExitWarningBanner)).height, 0);
   });
-
-  test('probe failure does not warn; TUN authorization still warns', () {
-    expect(
-      businessExitWarningKind(
-        active: true,
-        coreConnected: true,
-        probeFailed: true,
-        tunEnabled: false,
-        tunAuthorized: true,
-      ),
-      isNull,
-    );
-    expect(
-      businessExitWarningKind(
-        active: true,
-        coreConnected: true,
-        probeFailed: true,
-        tunEnabled: true,
-        tunAuthorized: false,
-      ),
-      BusinessExitWarningKind.tunUnauthorized,
-    );
-    expect(
-      businessExitWarningKind(
-        active: false,
-        coreConnected: true,
-        probeFailed: false,
-        tunEnabled: true,
-        tunAuthorized: false,
-      ),
-      isNull,
-    );
-  });
+  test(
+    'the takeover notice follows TUN fallback independently of exit checks',
+    () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final takeover = container.read(systemActionProvider.notifier);
+      takeover.setTakeover(DesktopTakeover.systemProxy);
+      expect(container.read(showTunFallbackNoticeProvider), isFalse);
+      takeover.setTakeover(DesktopTakeover.tun);
+      expect(container.read(showTunFallbackNoticeProvider), isTrue);
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+      expect(container.read(showTunFallbackNoticeProvider), isFalse);
+      container
+          .read(tunStartFailedProvider.notifier)
+          .record(requested: true, running: false);
+      expect(container.read(showTunFallbackNoticeProvider), isTrue);
+      takeover.setTakeover(DesktopTakeover.systemProxy);
+      expect(container.read(showTunFallbackNoticeProvider), isFalse);
+    },
+  );
 }

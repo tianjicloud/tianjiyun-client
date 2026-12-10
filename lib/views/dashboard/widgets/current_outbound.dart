@@ -20,7 +20,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/line_data.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -84,15 +83,8 @@ bool isVerifiedOutbound({
 
 /// The address the proxied traffic leaves by, next to the start button.
 class CurrentOutboundCard extends ConsumerStatefulWidget {
-  const CurrentOutboundCard({
-    super.key,
-    this.onRetry,
-    this.onAuthorize,
-    this.mobileTrafficUnproxied = false,
-  });
+  const CurrentOutboundCard({super.key, this.mobileTrafficUnproxied = false});
 
-  final VoidCallback? onRetry;
-  final VoidCallback? onAuthorize;
   final bool mobileTrafficUnproxied;
 
   @override
@@ -192,22 +184,9 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final tunEnabled = ref.watch(
         patchClashConfigProvider.select((value) => value.tun.enable),
       );
-      final tunAuthorized =
-          ref.watch(authorizedTunEnableProvider) ==
-          TunAuthorizationState.authorized;
-      final tunStartFailed = ref.watch(tunStartFailedProvider);
       final captured = ref.watch(systemProxyActiveProvider) || tunEnabled;
       final route = ref.watch(routeTrackerProvider);
       final stamp = entry.stamp;
-      final exitWarning = businessExitWarningKind(
-        active: isStart,
-        coreConnected: coreStatus == CoreStatus.connected,
-        probeFailed: failed,
-        tunEnabled: tunEnabled && !tunStartFailed,
-        tunAuthorized: tunAuthorized,
-      );
-      final exitAbnormal = exitWarning != null;
-      final showBusinessSelection = showSelection && !exitAbnormal;
       final verifiedExit = isVerifiedOutbound(
         active: active,
         captured: captured,
@@ -238,9 +217,6 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         _ when connectingStatus || (MacOSStyle.of(context) && macConnecting) =>
           colorScheme.primary,
         _ when !isStart => const Color(0xFF98A2AD),
-        _ when exitAbnormal => BusinessPalette.exitWarningForegroundFor(
-          colorScheme.brightness,
-        ),
         _ when suspended => colors.warn,
         _ when verifiedExit || coreStatus == CoreStatus.connected => colors.ok,
         _ => colorScheme.primary,
@@ -248,19 +224,9 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final statusText = MacOSStyle.of(context) && macConnecting
           ? appLocalizations.businessStartingService
           : density.isDesktop
-          ? switch (exitWarning) {
-              BusinessExitWarningKind.probeFailed =>
-                appLocalizations.businessConnectedProbeFailed,
-              BusinessExitWarningKind.tunUnauthorized =>
-                appLocalizations.businessConnectedUnverified,
-              _ => appLocalizations.businessCurrentLine,
-            }
+          ? appLocalizations.businessCurrentLine
           : connectingStatus
           ? appLocalizations.connecting
-          : exitWarning == BusinessExitWarningKind.probeFailed
-          ? appLocalizations.businessConnectedProbeFailed
-          : exitWarning == BusinessExitWarningKind.tunUnauthorized
-          ? appLocalizations.businessConnectedUnverified
           : suspended
           ? appLocalizations.suspended
           : verifiedExit
@@ -268,26 +234,16 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           : isStart
           ? appLocalizations.running
           : appLocalizations.businessNotConnected;
-      final statusTone = exitAbnormal
-          ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
-          : connectingStatus || suspended
-          ? colors.warn
-          : verifiedExit || (isStart && coreStatus == CoreStatus.connected)
-          ? colors.ok
-          : colorScheme.onSurfaceVariant;
       final mobileTrafficUnproxied = widget.mobileTrafficUnproxied && isStart;
       final shownStatusText = mobileTrafficUnproxied
           ? appLocalizations.mobileTrafficNotProxiedTitle
           : statusText;
-      final shownStatusTone = mobileTrafficUnproxied ? colors.warn : statusTone;
       final toggleSize = density.isDesktop ? 184.0 : 60.0;
       final desktopCaption =
           (connectingStatus || (MacOSStyle.of(context) && macConnecting))
           ? appLocalizations.connecting
           : suspended
           ? appLocalizations.suspended
-          : exitAbnormal
-          ? statusText
           : isStart
           ? appLocalizations.businessConnectedDisconnect
           : appLocalizations.businessClickToConnect;
@@ -299,8 +255,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         connecting: MacOSStyle.of(context) ? macConnecting : null,
         pulseEnabled: density.isDesktop,
         flat: !density.isDesktop,
-        ringColor: exitAbnormal ? null : ringColor,
-        abnormal: exitAbnormal,
+        ringColor: ringColor,
         showLabel: density.isDesktop,
         caption: density.isDesktop ? desktopCaption : null,
         idleLabel: density.isDesktop
@@ -313,7 +268,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         info: ipInfo,
         quality: quality,
         active: active,
-        showSelection: showBusinessSelection,
+        showSelection: showSelection,
       );
       final stats = _HeroStats(active: active, delay: delay);
       final content = density.isDesktop
@@ -364,9 +319,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                           children: [
                             _BusinessStatusLine(
                               text: shownStatusText,
-                              tone: shownStatusTone,
                               checking: checking && connectingStatus,
-                              centered: false,
                             ),
                             SizedBox(
                               height:
@@ -447,7 +400,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                       duration: context.motionDuration(
                         const Duration(milliseconds: 200),
                       ),
-                      child: showBusinessSelection
+                      child: showSelection
                           ? const ClipRect(
                               key: ValueKey('selection-notice'),
                               child: SingleChildScrollView(
@@ -706,93 +659,25 @@ class _OutboundMetrics {
 }
 
 class _BusinessStatusLine extends StatelessWidget {
-  const _BusinessStatusLine({
-    required this.text,
-    required this.tone,
-    required this.checking,
-    required this.centered,
-  });
+  const _BusinessStatusLine({required this.text, required this.checking});
 
   final String text;
-  final Color tone;
   final bool checking;
-  final bool centered;
 
   @override
   Widget build(BuildContext context) {
-    final label = checking
-        ? '$text · ${context.appLocalizations.checkingExit}'
-        : text;
-    final warning =
-        text == context.appLocalizations.businessConnectedProbeFailed ||
-        text == context.appLocalizations.businessConnectedUnverified;
-    final status = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: centered
-          ? MainAxisAlignment.center
-          : MainAxisAlignment.start,
-      spacing: 8,
-      children: [
-        if (centered || warning)
-          Container(
-            width: 8,
-            height: 8,
-            decoration: ShapeDecoration(
-              color: warning
-                  ? BusinessPalette.exitWarningForegroundFor(
-                      context.colorScheme.brightness,
-                    )
-                  : text == context.appLocalizations.businessNotConnected
-                  ? BusinessPalette.disconnectedForegroundFor(
-                      context.colorScheme.brightness,
-                    )
-                  : tone,
-              shape: AppShape.circle,
-            ),
-          ),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BusinessText.heroStatus(context).copyWith(
-              color: warning
-                  ? BusinessPalette.exitWarningForegroundFor(
-                      context.colorScheme.brightness,
-                    )
-                  : text == context.appLocalizations.businessNotConnected
-                  ? BusinessPalette.disconnectedForegroundFor(
-                      context.colorScheme.brightness,
-                    )
-                  : centered
-                  ? BusinessPalette.connectedForegroundFor(
-                      context.colorScheme.brightness,
-                    )
-                  : context.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    );
-    if (!centered && !warning) return status;
-    final connected = text != context.appLocalizations.businessNotConnected;
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(11, 4, 11, 4),
-      decoration: ShapeDecoration(
-        color: warning
-            ? BusinessPalette.warningContainerFor(
+    final strings = context.appLocalizations;
+    return Text(
+      checking ? '$text · ${strings.checkingExit}' : text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: BusinessText.heroStatus(context).copyWith(
+        color: text == strings.businessNotConnected
+            ? BusinessPalette.disconnectedForegroundFor(
                 context.colorScheme.brightness,
               )
-            : connected
-            ? BusinessPalette.connectedContainerFor(
-                context.colorScheme.brightness,
-              )
-            : BusinessPalette.disconnectedContainerFor(
-                context.colorScheme.brightness,
-              ),
-        shape: AppShape.full,
+            : context.colorScheme.onSurfaceVariant,
       ),
-      child: status,
     );
   }
 }
@@ -1763,7 +1648,6 @@ class _StartToggle extends ConsumerStatefulWidget {
     required this.suspended,
     this.connecting,
     this.ringColor,
-    this.abnormal = false,
     this.pulseEnabled = true,
     this.flat = false,
     this.showLabel = true,
@@ -1777,7 +1661,6 @@ class _StartToggle extends ConsumerStatefulWidget {
   final bool suspended;
   final bool? connecting;
   final Color? ringColor;
-  final bool abnormal;
   final bool pulseEnabled;
   final bool flat;
   final bool showLabel;
@@ -1961,8 +1844,6 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           ? BusinessPalette.secondary
           : connecting || widget.suspended
           ? BusinessPalette.warning
-          : widget.abnormal
-          ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
           : colorScheme.primary;
       final label = connecting
           ? appLocalizations.connecting
@@ -1970,8 +1851,6 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           ? appLocalizations.trayDisconnect
           : MacOSStyle.of(context) && !widget.running
           ? appLocalizations.connection
-          : widget.abnormal
-          ? appLocalizations.businessConnectedAbnormal
           : widget.running && !widget.suspended
           ? appLocalizations.businessConnectedDisconnect
           : !widget.running && !widget.suspended && widget.idleLabel != null
@@ -1979,9 +1858,7 @@ class _StartToggleState extends ConsumerState<_StartToggle>
           : tooltip;
       if (widget.flat) {
         final busy = connecting || _pendingToggle;
-        final activeFill = widget.abnormal
-            ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
-            : widget.ringColor ?? color;
+        final activeFill = widget.ringColor ?? color;
         final fill = !enabled
             ? SurfaceLevel.inset.colorOf(colorScheme)
             : busy
@@ -2096,83 +1973,82 @@ class _StartToggleState extends ConsumerState<_StartToggle>
                         child: TweenAnimationBuilder<Color?>(
                           tween: ColorTween(end: color),
                           duration: context.motionDuration(_morphDuration),
-                          builder: (context, animatedColor, _) => AnimatedBuilder(
-                            animation: _pulseController,
-                            builder: (context, _) => AnimatedBuilder(
-                              animation: Listenable.merge([
-                                _progress,
-                                _ignitionController,
-                              ]),
-                              builder: (context, _) => CustomPaint(
-                                painter: OrbitPainter(
-                                  color:
-                                      widget.ringColor ??
-                                      animatedColor ??
-                                      color,
-                                  primary: colorScheme.primary,
-                                  idleCore:
-                                      MacOSStyle.of(context) && !widget.running
-                                      ? colorScheme.primary
-                                      : DashboardColors.of(context).card,
-                                  idleStroke: colorScheme.outlineVariant
-                                      .withValues(alpha: 0.65),
-                                  idleShadow: colorScheme.shadow.withValues(
-                                    alpha: 0.12,
-                                  ),
-                                  idlePlate: BusinessPalette.idleOrbitPlateFor(
-                                    colorScheme.brightness,
-                                  ),
-                                  focused: _focused,
-                                  running: widget.running && !widget.abnormal,
-                                  includePulseOverflow: includePulseOverflow,
-                                  loadingProgress: connecting
-                                      ? _pulseController.value
-                                      : null,
-                                  pulse:
-                                      !connecting &&
-                                          widget.pulseEnabled &&
-                                          _pulseController.isAnimating
-                                      ? _pulseController.value
-                                      : null,
-                                  progress: widget.abnormal
-                                      ? 0.0
-                                      : _progress.value,
-                                  ignitionWave: _ignitionController.isAnimating
-                                      ? _ignitionController.value
-                                      : null,
-                                ),
-                                child: SizedBox.square(
-                                  dimension: paintSize,
-                                  child: Center(
+                          builder: (context, animatedColor, _) =>
+                              AnimatedBuilder(
+                                animation: _pulseController,
+                                builder: (context, _) => AnimatedBuilder(
+                                  animation: Listenable.merge([
+                                    _progress,
+                                    _ignitionController,
+                                  ]),
+                                  builder: (context, _) => CustomPaint(
+                                    painter: OrbitPainter(
+                                      color:
+                                          widget.ringColor ??
+                                          animatedColor ??
+                                          color,
+                                      primary: colorScheme.primary,
+                                      idleCore:
+                                          MacOSStyle.of(context) &&
+                                              !widget.running
+                                          ? colorScheme.primary
+                                          : DashboardColors.of(context).card,
+                                      idleStroke: colorScheme.outlineVariant
+                                          .withValues(alpha: 0.65),
+                                      idleShadow: colorScheme.shadow.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                      idlePlate:
+                                          BusinessPalette.idleOrbitPlateFor(
+                                            colorScheme.brightness,
+                                          ),
+                                      focused: _focused,
+                                      running: widget.running,
+                                      includePulseOverflow:
+                                          includePulseOverflow,
+                                      loadingProgress: connecting
+                                          ? _pulseController.value
+                                          : null,
+                                      pulse:
+                                          !connecting &&
+                                              widget.pulseEnabled &&
+                                              _pulseController.isAnimating
+                                          ? _pulseController.value
+                                          : null,
+                                      progress: _progress.value,
+                                      ignitionWave:
+                                          _ignitionController.isAnimating
+                                          ? _ignitionController.value
+                                          : null,
+                                    ),
                                     child: SizedBox.square(
-                                      dimension: orbitSize,
+                                      dimension: paintSize,
                                       child: Center(
-                                        child: GlyphIcon(
-                                          widget.suspended
-                                              ? AppGlyphs.wifiOff
-                                              : AppGlyphs.power,
-                                          size: orbitSize * 0.22,
-                                          color:
-                                              MacOSStyle.of(context) &&
-                                                  (!widget.running ||
-                                                      connecting)
-                                              ? colorScheme.onPrimary
-                                              : widget.abnormal
-                                              ? BusinessPalette.exitWarningForegroundFor(
-                                                  colorScheme.brightness,
-                                                )
-                                              : widget.running
-                                              ? colorScheme.onPrimary
-                                              : colorScheme.primary,
-                                          fill: 0,
+                                        child: SizedBox.square(
+                                          dimension: orbitSize,
+                                          child: Center(
+                                            child: GlyphIcon(
+                                              widget.suspended
+                                                  ? AppGlyphs.wifiOff
+                                                  : AppGlyphs.power,
+                                              size: orbitSize * 0.22,
+                                              color:
+                                                  MacOSStyle.of(context) &&
+                                                      (!widget.running ||
+                                                          connecting)
+                                                  ? colorScheme.onPrimary
+                                                  : widget.running
+                                                  ? colorScheme.onPrimary
+                                                  : colorScheme.primary,
+                                              fill: 0,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
                         ),
                       ),
                     ),
@@ -2181,13 +2057,11 @@ class _StartToggleState extends ConsumerState<_StartToggle>
               ),
             ),
           );
-          final labelColor = widget.running && !widget.abnormal
+          final labelColor = widget.running
               ? switch (widget.ringColor) {
                   final ring? when ring != colorScheme.primary => ring,
                   _ => accentInkOf(colorScheme),
                 }
-              : widget.abnormal
-              ? BusinessPalette.exitWarningForegroundFor(colorScheme.brightness)
               : context.colorScheme.onSurfaceVariant;
           final labelWidget = AnimatedDefaultTextStyle(
             duration: context.motionDuration(_morphDuration),

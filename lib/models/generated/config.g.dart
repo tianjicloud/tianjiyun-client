@@ -329,6 +329,7 @@ _NetworkProps _$NetworkPropsFromJson(
   Map<String, dynamic> json,
 ) => _NetworkProps(
   systemProxy: json['systemProxy'] as bool? ?? true,
+  tunAuthorizationDeclined: json['tunAuthorizationDeclined'] as bool? ?? false,
   bypassDomain:
       (json['bypassDomain'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -365,6 +366,7 @@ _NetworkProps _$NetworkPropsFromJson(
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
     <String, dynamic>{
       'systemProxy': instance.systemProxy,
+      'tunAuthorizationDeclined': instance.tunAuthorizationDeclined,
       'bypassDomain': instance.bypassDomain,
       'bypassPrivateRoute': instance.bypassPrivateRoute,
       'autoSetSystemDns': instance.autoSetSystemDns,

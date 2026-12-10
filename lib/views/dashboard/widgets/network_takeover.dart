@@ -49,8 +49,6 @@ _RowMetrics _tileMetricsOf(DashboardDensity density, BuildContext context) =>
         subtitle: true,
       );
 
-enum TakeoverSwitch { systemProxy, tun }
-
 class _TakeoverRow extends ConsumerWidget {
   const _TakeoverRow({
     required this.kind,
@@ -59,7 +57,7 @@ class _TakeoverRow extends ConsumerWidget {
     this.color,
   });
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
   final _RowMetrics metrics;
   final bool showIcon;
   final Color? color;
@@ -67,12 +65,9 @@ class _TakeoverRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final takeover = systemProxy
-        ? DesktopTakeover.systemProxy
-        : DesktopTakeover.tun;
+    final systemProxy = kind == DesktopTakeover.systemProxy;
     final title = _titleOf(context, kind);
-    final value = ref.watch(desktopTakeoverProvider) == takeover;
+    final value = ref.watch(desktopTakeoverProvider) == kind;
     final on = systemProxy
         ? appLocalizations.portValue(
             ref.watch(
@@ -82,7 +77,7 @@ class _TakeoverRow extends ConsumerWidget {
         : appLocalizations.enabled;
     void change(bool value) => ref
         .read(systemActionProvider.notifier)
-        .setTakeover(value ? takeover : DesktopTakeover.none);
+        .setTakeover(value ? kind : kind.other);
     return DashboardSwitchRow(
       glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
       title: title,
@@ -105,9 +100,9 @@ class _TakeoverRow extends ConsumerWidget {
   }
 }
 
-String _titleOf(BuildContext context, TakeoverSwitch kind) => switch (kind) {
-  TakeoverSwitch.systemProxy => context.appLocalizations.systemProxy,
-  TakeoverSwitch.tun => context.appLocalizations.tun,
+String _titleOf(BuildContext context, DesktopTakeover kind) => switch (kind) {
+  DesktopTakeover.systemProxy => context.appLocalizations.systemProxy,
+  DesktopTakeover.tun => context.appLocalizations.tun,
 };
 
 /// Both switches in one card, for the card list of a narrow window.
@@ -137,14 +132,14 @@ class NetworkTakeoverCard extends StatelessWidget {
                 iconSize: metrics.icon,
                 padding: metrics.padding,
                 titles: [
-                  for (final kind in TakeoverSwitch.values)
+                  for (final kind in DesktopTakeover.values)
                     _titleOf(context, kind),
                 ],
               );
               return Column(
                 spacing: 8,
                 children: [
-                  for (final kind in TakeoverSwitch.values)
+                  for (final kind in DesktopTakeover.values)
                     _TakeoverRow(
                       kind: kind,
                       metrics: metrics,
@@ -164,7 +159,7 @@ class NetworkTakeoverCard extends StatelessWidget {
 class NetworkTakeoverTile extends StatelessWidget {
   const NetworkTakeoverTile(this.kind, {super.key});
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +177,8 @@ class NetworkTakeoverTile extends StatelessWidget {
             iconSize: metrics.icon,
             padding: metrics.padding,
             titles: [
-              for (final kind in TakeoverSwitch.values) _titleOf(context, kind),
+              for (final kind in DesktopTakeover.values)
+                _titleOf(context, kind),
             ],
           ),
         ),
@@ -195,16 +191,13 @@ class NetworkTakeoverTile extends StatelessWidget {
 class NetworkTakeoverToggle extends ConsumerWidget {
   const NetworkTakeoverToggle(this.kind, {super.key});
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final takeover = systemProxy
-        ? DesktopTakeover.systemProxy
-        : DesktopTakeover.tun;
-    final value = ref.watch(desktopTakeoverProvider) == takeover;
+    final systemProxy = kind == DesktopTakeover.systemProxy;
+    final value = ref.watch(desktopTakeoverProvider) == kind;
     final subtitle = !value
         ? appLocalizations.disabled
         : systemProxy
@@ -216,7 +209,7 @@ class NetworkTakeoverToggle extends ConsumerWidget {
         : appLocalizations.enabled;
     void change(bool next) => ref
         .read(systemActionProvider.notifier)
-        .setTakeover(next ? takeover : DesktopTakeover.none);
+        .setTakeover(next ? kind : kind.other);
     return TjRow.toggle(
       leading: GlyphIcon(systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn),
       title: _titleOf(context, kind),

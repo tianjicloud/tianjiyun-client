@@ -46,7 +46,7 @@ Finder _portField(String label) => find.descendant(
 );
 
 void main() {
-  testWidgets('TUN unauthorized banner animates its gap into place', (
+  testWidgets('TUN settings leave the authorization prompt on the dashboard', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1400, 1000);
@@ -87,18 +87,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(currentAppLocalizations.businessSettingsTun));
     await tester.pumpAndSettle();
-    final bannerSlot = find.byKey(const ValueKey('tun-unauthorized-slot'));
-    expect(bannerSlot, findsOneWidget);
-    expect(tester.getRect(bannerSlot).height, 0);
     container.read(patchClashConfigProvider.notifier).state =
         const PatchClashConfig(tun: Tun(enable: true));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(bannerSlot, findsOneWidget);
-    expect(tester.getRect(bannerSlot).height, 0);
     expect(
-      find.text(currentAppLocalizations.businessExitMismatch),
-      findsOneWidget,
+      find.text(currentAppLocalizations.businessAuthorizeTun),
+      findsNothing,
     );
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);

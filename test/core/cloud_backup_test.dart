@@ -306,6 +306,7 @@ void main() {
           secret: 'ctrl-secret-123',
         ),
         networkSetting: const NetworkProps().copyWith(
+          tunAuthorizationDeclined: true,
           authentication: const AuthenticationProps(
             enable: true,
             username: 'u',
@@ -322,6 +323,7 @@ void main() {
       expect(encoded, isNot(contains(subToken)));
       expect(encoded, isNot(contains('/s/')));
       expect(encoded, isNot(contains('ctrl-secret-123')));
+      expect(encoded, isNot(contains('tunAuthorizationDeclined')));
       expect(encoded, isNot(contains('p-secret')));
       expect(encoded, isNot(contains('AGE-SECRET-KEY')));
       expect(encoded, contains('JP-01'));

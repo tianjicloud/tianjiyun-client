@@ -19,6 +19,7 @@ import 'style.dart';
 import 'widget_registry.dart';
 import 'widgets/core_status_button.dart';
 import 'widgets/widgets.dart';
+import 'widgets/tun_fallback_notice.dart';
 
 // Narrower columns leave a pair of service cells too tight for a status, so
 // the grid stacks them in one.
@@ -90,28 +91,37 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ),
       ],
       // The providers learn a resize a frame late, too late for the cards.
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final room = constraints.biggest / scale;
-          final layout = DashboardDensity.of(room);
-          return DashboardDensityScope(
-            density: layout,
-            scale: scale,
-            child: layout.isDesktop
-                ? _DesktopDashboard(
-                    platform: platform,
-                    columns: dashboardColumnsOf(room.width),
-                    gap: gap,
-                  )
-                : _MobileDashboard(
-                    platform: platform,
-                    gap: gap,
-                    editing: editing,
-                    cardKeyOf: _cardKeyOf,
-                    onDone: () => _setEditing(false),
-                  ),
-          );
-        },
+      body: Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final room = constraints.biggest / scale;
+                final layout = DashboardDensity.of(room);
+                return DashboardDensityScope(
+                  density: layout,
+                  scale: scale,
+                  child: layout.isDesktop
+                      ? _DesktopDashboard(
+                          platform: platform,
+                          columns: dashboardColumnsOf(room.width),
+                          gap: gap,
+                        )
+                      : _MobileDashboard(
+                          platform: platform,
+                          gap: gap,
+                          editing: editing,
+                          cardKeyOf: _cardKeyOf,
+                          onDone: () => _setEditing(false),
+                        ),
+                );
+              },
+            ),
+          ),
+          if (platform != SupportPlatform.Android &&
+              ref.watch(showTunFallbackNoticeProvider))
+            const TunFallbackNotice(),
+        ],
       ),
     );
   }
@@ -174,8 +184,8 @@ class _DesktopDashboard extends StatelessWidget {
         final switches =
             DashboardWidget.networkTakeover.platforms.contains(platform)
             ? const [
-                (1, NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
-                (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
+                (1, NetworkTakeoverTile(DesktopTakeover.systemProxy)),
+                (1, NetworkTakeoverTile(DesktopTakeover.tun)),
               ]
             : const [(2, VpnTile())];
         final half = columns ~/ 2;

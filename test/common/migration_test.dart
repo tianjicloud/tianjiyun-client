@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/migration.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,42 @@ import 'package:prism_ui/prism_ui.dart';
 
 void main() {
   group('Migration', () {
+    test(
+      'upgrade 10 moves only both-off desktop configs to system proxy, once',
+      () async {
+        addTearDown(() => system.isDesktopOverride = null);
+        for (final desktop in [true, false]) {
+          system.isDesktopOverride = desktop;
+          for (final tun in [false, true]) {
+            for (final proxy in [false, true]) {
+              final config = Config(
+                themeProps: defaultThemeProps,
+                patchClashConfig: PatchClashConfig(tun: Tun(enable: tun)),
+                networkProps: NetworkProps(systemProxy: proxy),
+                vpnProps: const VpnProps(enable: false, systemProxy: false),
+              );
+              final store = _FakeMigrationStore(
+                configMap: jsonDecode(jsonEncode(config)),
+                version: Migration.currentVersion,
+                upgradeVersion: 9,
+              );
+              final migration = Migration(store: store);
+              final migrated = await migration.run();
+              final changed = desktop && !tun && !proxy;
+              expect(migrated.networkProps.systemProxy, proxy || changed);
+              expect(migrated.patchClashConfig.tun.enable, tun);
+              expect(migrated.vpnProps, config.vpnProps);
+              expect(store.events.contains('saveConfig'), changed);
+              expect(store.upgradeVersion, Migration.upgradeVersion);
+              store.events.clear();
+              await migration.run();
+              expect(store.events, ['getConfigMap', 'getVersion']);
+            }
+          }
+        }
+      },
+    );
+
     test('returns current config without rewriting storage', () async {
       final configMap = _createConfigMap(
         davProps: const DAVProps(

@@ -757,17 +757,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "Connected · Issue detected",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "Connected · Click to disconnect",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "Connected · Exit check failed",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "Connected · Exit not verified",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage(
       "Contact support",
@@ -831,17 +822,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "The exit type does not match the selected line",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "Your selected line does not match the actual exit",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "The exit check returned no result. The proxy may still be working. Retry or run diagnostics to see why.",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Unable to confirm exit for now",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "Connected · Exit verified",
@@ -3292,9 +3277,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Bulk bypass not confirmed; video and downloads may use residential traffic.",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "Computer traffic is not being captured. Enable System proxy or TUN below.",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage("Change exit"),
     "residentialChoose": MessageLookupByLibrary.simpleMessage("Choose exit"),
     "residentialExitLocked": MessageLookupByLibrary.simpleMessage(
@@ -3968,6 +3950,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN could not be authorized, so it was turned off.",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter permission is needed. Using the system proxy for now.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "TUN works only in administrator mode.",
