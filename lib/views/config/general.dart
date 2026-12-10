@@ -537,7 +537,7 @@ class GeneralView extends ConsumerWidget {
             gutter: 0,
             title: l10n.advancedConfig,
             children: [
-              if (!(advancedOnly && !mobile)) ...[
+              if (!advancedOnly || mobile || !system.isDesktop) ...[
                 if (system.isDesktop)
                   _toggle(
                     title: (l) => l.silentLaunch,

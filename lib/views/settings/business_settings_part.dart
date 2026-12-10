@@ -871,7 +871,7 @@ List<Widget> _advancedSections(
     TjSection(
       title: l10n.system,
       children: [
-        if (system.isDesktop)
+        if (system.isDesktop || !context.isMobileView)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.requests),
             title: l10n.businessActivity,
