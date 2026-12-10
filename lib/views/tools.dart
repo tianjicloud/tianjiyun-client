@@ -731,36 +731,12 @@ class _NetworkSettingsView extends ConsumerWidget {
                   .read(patchClashConfigProvider.notifier)
                   .update((state) => state.copyWith(allowLan: value)),
             ),
-            _BusinessManageRow(
-              title: 'IPv6',
-              subtitle: l10n.ipv6Desc,
-              page: const BaseScaffold(
-                title: 'IPv6',
-                body: GeneralOverridesView(),
-              ),
-            ),
-            ConfigToggleItem(
-              title: (l) => l.findProcessMode,
-              selector: patchClashConfigProvider.select(
-                (state) => state.findProcessMode == FindProcessMode.always,
-              ),
-              onChanged: (ref, value) => ref
-                  .read(patchClashConfigProvider.notifier)
-                  .update(
-                    (state) => state.copyWith(
-                      findProcessMode: value
-                          ? FindProcessMode.always
-                          : FindProcessMode.off,
-                    ),
-                  ),
-            ),
           ],
         ),
         TjSection(
           gutter: 0,
           title: l10n.systemProxy,
           children: [
-            const SystemProxyItem(),
             const _BusinessBypassDomainsRow(),
             if (system.isWindows) const LoopbackItem(),
           ],
@@ -793,13 +769,6 @@ class _NetworkSettingsView extends ConsumerWidget {
               AuthenticationAccountItem(),
               AuthenticationPasswordItem(),
             ],
-            for (final item in navigation.where(
-              (item) => item.label == PageLabel.requests,
-            ))
-              _BusinessManageRow(
-                title: item.label.label,
-                page: item.builder(context),
-              ),
           ],
         ),
       ],
@@ -1454,6 +1423,7 @@ class _TunSettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
+    final mobile = context.isMobileView;
     final tunEnabled = system.isDesktop
         ? ref.watch(desktopTakeoverProvider) == DesktopTakeover.tun
         : ref.watch(vpnSettingProvider.select((state) => state.enable));
@@ -1504,6 +1474,10 @@ class _TunSettingsView extends ConsumerWidget {
     final tun = ref.watch(
       patchClashConfigProvider.select((state) => state.tun),
     );
+    final tunStartFailed = ref.watch(tunStartFailedProvider);
+    final tunStatusLabel = tunEnabled && !tunStartFailed
+        ? l10n.enabled
+        : l10n.disabled;
     final helperReadiness = system.hasHelperService
         ? ref.watch(systemServiceReadinessProvider)
         : null;
@@ -1518,7 +1492,6 @@ class _TunSettingsView extends ConsumerWidget {
       HelperServiceStatus.abnormal => l10n.systemServiceAbnormal,
       null => l10n.loading,
     };
-    final mobile = context.isMobileView;
     return ListView(
       padding: EdgeInsets.only(
         left: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
@@ -1583,19 +1556,13 @@ class _TunSettingsView extends ConsumerWidget {
               Expanded(child: Text(l10n.tun, style: TjText.title1(context))),
               SizedBox(
                 width: 190,
-                child: system.isDesktop
-                    ? ConfigToggleItem(
-                        title: (l) => tunEnabled ? l.enabled : l.disabled,
-                        selector: desktopTakeoverProvider.select(
-                          (value) => value == DesktopTakeover.tun,
+                child: !mobile
+                    ? Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          tunStatusLabel,
+                          style: TjText.body(context),
                         ),
-                        onChanged: (ref, value) => ref
-                            .read(systemActionProvider.notifier)
-                            .setTakeover(
-                              value
-                                  ? DesktopTakeover.tun
-                                  : DesktopTakeover.none,
-                            ),
                       )
                     : ConfigToggleItem(
                         title: (l) => tunEnabled ? l.enabled : l.disabled,
@@ -1637,7 +1604,7 @@ class _TunSettingsView extends ConsumerWidget {
                 TunStack.mips => l.businessTunStackMipsDescription,
               },
             ),
-            if (system.isDesktop)
+            if (system.isDesktop && mobile)
               BypassPrivateRouteItem(
                 subtitle: (l) => l.businessTunBypassPrivateDescription,
               ),
