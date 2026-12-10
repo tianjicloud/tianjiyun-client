@@ -120,6 +120,12 @@ class SetupAction extends _$SetupAction {
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
   final Set<int> _sealedRefreshed = {};
+  Timer? _sealedRetryTimer;
+  var _sealedRetryDelay = _sealedRetryMin;
+  String? _sealedRefreshError;
+
+  static const _sealedRetryMin = Duration(seconds: 2);
+  static const _sealedRetryMax = Duration(seconds: 15);
 
   Duration get lastPushDuration => _lastPushDuration;
 
@@ -131,6 +137,7 @@ class SetupAction extends _$SetupAction {
   void build() {
     ref.onDispose(_stopRuntimeTicker);
     ref.onDispose(() => _syncDeviceAuthTimer(false));
+    ref.onDispose(() => _sealedRetryTimer?.cancel());
     ref.listen(appVisibleProvider, (_, _) => _syncRuntimeTicker());
     ref.listen(
       appSettingProvider.select((state) => state.showTrayTitle),
@@ -712,7 +719,7 @@ class SetupAction extends _$SetupAction {
             ),
           }
         : sealed
-        ? await _core.getProfileSkeleton(profileId)
+        ? await _readSealedSkeleton(profileId)
         : profileBase?.base.config ?? await _core.readConfig(profileId);
     final proxyGroups = isCustom ? setupState.proxyGroups : <ProxyGroup>[];
     final rules = isCustom ? setupState.rules : <Rule>[];
@@ -779,6 +786,21 @@ class SetupAction extends _$SetupAction {
       sceneUnconfirmed: res.sceneUnconfirmed,
       base: SetupBase(path: path, overlay: res.yaml),
     );
+  }
+
+  /// The Core's reason is for the log; what stopped the fetch is for the user.
+  Future<Map<String, dynamic>> _readSealedSkeleton(int profileId) async {
+    try {
+      return await _core.getProfileSkeleton(profileId);
+    } on CoreMethodException catch (error) {
+      commonPrint.log(
+        'sealed profile $profileId is unreadable: ${error.message}',
+        logLevel: LogLevel.warning,
+      );
+      throw MessageException(
+        _sealedRefreshError ?? currentAppLocalizations.bindNetworkError,
+      );
+    }
   }
 
   /// Only what the custom profile actually references is injected, so an
@@ -952,25 +974,60 @@ class SetupAction extends _$SetupAction {
     return fallback;
   }
 
-  /// Desktop keeps the cache key only in memory, so a profile sealed by an
-  /// earlier launch cannot be opened now. Fetching once per process is the
-  /// normal path, not an error, and the fetch rewrites the `.tjs`.
-  Future<void> _refreshSealedProfileIfNeeded(Profile? profile) async {
-    if (profile == null ||
-        !profile.sealed ||
-        system.isAndroid ||
-        !_sealedRefreshed.add(profile.id)) {
+  /// A cached sealed profile that opens is used as it is, online or not. One
+  /// that does not (its key is gone) is fetched again, and an update that
+  /// succeeds applies the profile itself.
+  Future<void> _ensureSealedProfileOpens(Profile? profile) async {
+    if (profile == null || !profile.sealed || system.isAndroid) return;
+    try {
+      await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+      await _core.getProfileSkeleton(profile.id);
       return;
+    } catch (error) {
+      commonPrint.log(
+        'sealed profile ${profile.id} does not open, fetching it: '
+        '${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
     }
+    await _refreshSealedProfile(profile);
+  }
+
+  Future<void> _refreshSealedProfile(Profile profile) async {
+    if (!ref.mounted || !_sealedRefreshed.add(profile.id)) return;
+    _sealedRetryTimer?.cancel();
     try {
       await ref.read(profilesActionProvider.notifier).updateProfile(profile);
+      _sealedRetryDelay = _sealedRetryMin;
+      _sealedRefreshError = null;
     } catch (error) {
       _sealedRefreshed.remove(profile.id);
+      _sealedRefreshError = error is SealedProfileException
+          ? error.message
+          : null;
       commonPrint.log(
         'sealed profile ${profile.id} refresh failed: $error',
         logLevel: LogLevel.warning,
       );
+      if (error is SealedProfileException &&
+          error.kind == SealedProfileErrorKind.auth) {
+        return;
+      }
+      _retrySealedRefresh(profile.id);
     }
+  }
+
+  /// At login the app can be up before the network is.
+  void _retrySealedRefresh(int profileId) {
+    if (!ref.mounted) return;
+    _sealedRetryTimer = Timer(_sealedRetryDelay, () {
+      if (!ref.mounted) return;
+      final profile = ref.read(currentProfileProvider);
+      if (profile?.id != profileId || !profile!.sealed) return;
+      unawaited(_refreshSealedProfile(profile));
+    });
+    final next = _sealedRetryDelay * 2;
+    _sealedRetryDelay = next > _sealedRetryMax ? _sealedRetryMax : next;
   }
 
   /// On app foreground: if an assured line stopped retrying while the app was
@@ -1222,7 +1279,7 @@ class SetupAction extends _$SetupAction {
       return _SetupTaskResult.completed;
     }
     var profile = ref.read(currentProfileProvider) ?? recoverMissingProfile();
-    await _refreshSealedProfileIfNeeded(profile);
+    await _ensureSealedProfileOpens(profile);
     if (!ref.mounted) return _SetupTaskResult.failed;
     profile = ref.read(currentProfileProvider) ?? profile;
     final refreshKey = _profileBuildKey(profile);
@@ -1287,6 +1344,10 @@ class SetupAction extends _$SetupAction {
         );
     if (profileFailed && residentialActive) {
       await _failClosedResidential();
+      return _SetupTaskResult.failed;
+    }
+    // The Core would refuse the same unreadable cache and keep what it runs.
+    if (profileFailed && profile?.sealed == true && preloadInvoke == null) {
       return _SetupTaskResult.failed;
     }
     final setupParams = _setupParams.copyWith(

@@ -21,13 +21,17 @@ class CoreAction extends _$CoreAction {
       await ref.read(proxiesActionProvider.notifier).updateGroups();
       await ref.read(providersProvider.notifier).syncProviders();
     }
-    try {
-      await ref.read(sealedProfileServiceProvider).ensureCacheKey();
-    } catch (error) {
-      commonPrint.log(
-        'install sealed cache key failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
+    // Reading the key can make macOS ask for the keychain, so an account
+    // without a sealed profile is left alone.
+    if (ref.read(profilesProvider).any((profile) => profile.sealed)) {
+      try {
+        await ref.read(sealedProfileServiceProvider).ensureCacheKey();
+      } catch (error) {
+        commonPrint.log(
+          'install sealed cache key failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+      }
     }
     commonPrint.log(
       '[CORE] initCore done (${watch.elapsedMilliseconds}ms, isInit=$isInit)',

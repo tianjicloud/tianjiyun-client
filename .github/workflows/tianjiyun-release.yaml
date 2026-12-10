@@ -282,6 +282,10 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
 
+      - name: Test the profile cache key against Windows itself
+        if: matrix.platform == 'windows'
+        run: flutter test test/core/sealed_profile_test.dart
+
       - name: Disable Impeller on Intel macOS
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist

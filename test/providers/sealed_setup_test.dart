@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/controller.dart';
+import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/interface.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -38,6 +40,9 @@ class _Groups extends ProxiesAction {
 }
 
 class _Profiles extends ProfilesAction {
+  var updates = 0;
+  Future<void> Function()? onUpdate;
+
   @override
   void build() {}
 
@@ -46,7 +51,10 @@ class _Profiles extends ProfilesAction {
     Profile profile, {
     bool showLoading = false,
     bool showAllEntriesFailedDialog = true,
-  }) async {}
+  }) async {
+    updates++;
+    await onUpdate?.call();
+  }
 }
 
 const _profile = Profile(
@@ -228,5 +236,62 @@ void main() {
     expect((written['proxy-groups'] as List).last['proxies'], ['Tokyo']);
     verifyNever(() => core.readConfig(any()));
     verifyNever(() => core.getProfileBase(any()));
+  });
+
+  group('after a restart', () {
+    late _Profiles profiles;
+    var opens = true;
+
+    setUp(() {
+      opens = true;
+      profiles = container.read(profilesActionProvider.notifier) as _Profiles;
+      when(() => core.getProfileSkeleton(any())).thenAnswer(
+        (_) async => opens
+            ? yaml.encode(_config())
+            : throw const CoreMethodException(
+                code: 'core_error',
+                message: 'sealed config: decryption failed: cached profile',
+              ),
+      );
+    });
+
+    test('a cache that opens is applied without the network', () async {
+      profiles.onUpdate = () => throw const SocketException('offline');
+      expect(await setup.applyProfile(force: true, silence: true), isTrue);
+      expect(profiles.updates, 0);
+      verify(() => core.setupConfig(any())).called(1);
+    });
+
+    test('a cache that does not open is fetched until it does', () async {
+      opens = false;
+      profiles.onUpdate = () async {
+        if (profiles.updates == 1) {
+          throw const SealedProfileException(
+            kind: SealedProfileErrorKind.network,
+            message: 'offline',
+          );
+        }
+        opens = true;
+      };
+      expect(await setup.applyProfile(force: true, silence: true), isFalse);
+      expect(profiles.updates, 1);
+      verifyNever(() => core.setupConfig(any()));
+
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(profiles.updates, 2);
+      expect(await setup.applyProfile(force: true, silence: true), isTrue);
+      expect(profiles.updates, 2);
+    });
+
+    test('a revoked device is not asked for again and again', () async {
+      opens = false;
+      profiles.onUpdate = () => throw const SealedProfileException(
+        kind: SealedProfileErrorKind.auth,
+        message: 'revoked',
+      );
+      expect(await setup.applyProfile(force: true, silence: true), isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 2300));
+      expect(profiles.updates, 1);
+    });
   });
 }
