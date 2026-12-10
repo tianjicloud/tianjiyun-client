@@ -581,7 +581,10 @@ abstract interface class DeviceBindingTransport {
 }
 
 class HttpDeviceBindingTransport implements DeviceBindingTransport {
-  const HttpDeviceBindingTransport();
+  const HttpDeviceBindingTransport({this.direct = false});
+
+  /// Skips the app's own proxy port even while it is connected.
+  final bool direct;
 
   @override
   Future<DeviceHttpResponse> send({
@@ -592,6 +595,7 @@ class HttpDeviceBindingTransport implements DeviceBindingTransport {
     required Duration timeout,
   }) async {
     final client = HttpClient()..connectionTimeout = timeout;
+    if (direct) client.findProxy = (_) => 'DIRECT';
     try {
       final request = await client.openUrl(method, endpoint).timeout(timeout);
       request.followRedirects = false;

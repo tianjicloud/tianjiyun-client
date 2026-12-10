@@ -18,6 +18,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,13 +48,15 @@ final deviceKeyProvider = Provider<DeviceKeyProvider>((ref) {
 });
 
 final sealedCacheKeyProvider = Provider<SealedCacheKeyProvider>(
-  (ref) => createSealedCacheKeyProvider(),
+  (ref) => createSealedCacheKeyProvider(ref.read(deviceKeyProvider)),
 );
 
 final sealedProfileServiceProvider = Provider<SealedProfileService>(
   (ref) => SealedProfileService(
     core: CoreSealedAdapter(ref.read(coreHandlerProvider)),
     transport: const HttpDeviceBindingTransport(),
+    directTransport: const HttpDeviceBindingTransport(direct: true),
+    proxied: () => ref.read(isStartProvider),
     keyProvider: ref.read(deviceKeyProvider),
     cacheKeyProvider: ref.read(sealedCacheKeyProvider),
   ),

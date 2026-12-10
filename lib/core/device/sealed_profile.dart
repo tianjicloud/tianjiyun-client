@@ -123,12 +123,16 @@ class SealedProfileService {
     required DeviceBindingTransport transport,
     required DeviceKeyProvider keyProvider,
     required SealedCacheKeyProvider cacheKeyProvider,
+    DeviceBindingTransport? directTransport,
+    bool Function()? proxied,
     this.hostCandidates,
     DateTime Function()? clock,
     Uint8List Function()? nonceGenerator,
     this.timeout = const Duration(seconds: 15),
   }) : _core = core,
        _transport = transport,
+       _directTransport = directTransport,
+       _proxied = proxied,
        _keyProvider = keyProvider,
        _cacheKeyProvider = cacheKeyProvider,
        _clock = clock ?? DateTime.now,
@@ -136,6 +140,8 @@ class SealedProfileService {
 
   final SealedCore _core;
   final DeviceBindingTransport _transport;
+  final DeviceBindingTransport? _directTransport;
+  final bool Function()? _proxied;
   final DeviceKeyProvider _keyProvider;
   final SealedCacheKeyProvider _cacheKeyProvider;
   final List<String>? hostCandidates;
@@ -164,20 +170,26 @@ class SealedProfileService {
     await ensureCacheKey();
     final candidates = resolveDeviceHostCandidates(hosts ?? hostCandidates);
     Object? lastError;
+    // Connected without a working config, the app's own port answers nothing,
+    // and this request is what would bring the config.
+    final direct = _directTransport;
+    final transports = [
+      _transport,
+      if (direct != null && (_proxied?.call() ?? false)) direct,
+    ];
     for (final candidate in candidates) {
-      final host = candidate.toLowerCase();
-      try {
-        return await _attemptWithReplayRetry(
-          host: host,
-          profileId: profileId,
-          deviceId: deviceId,
-        );
-      } on SealedProfileException catch (error) {
-        if (error.kind == SealedProfileErrorKind.network) {
+      for (final transport in transports) {
+        try {
+          return await _attemptWithReplayRetry(
+            transport: transport,
+            host: candidate.toLowerCase(),
+            profileId: profileId,
+            deviceId: deviceId,
+          );
+        } on SealedProfileException catch (error) {
+          if (error.kind != SealedProfileErrorKind.network) rethrow;
           lastError = error;
-          continue;
         }
-        rethrow;
       }
     }
     throw SealedProfileException(
@@ -187,15 +199,16 @@ class SealedProfileService {
   }
 
   Future<SealedProfileMetadata> _attemptWithReplayRetry({
+    required DeviceBindingTransport transport,
     required String host,
     required String profileId,
     required String deviceId,
   }) async {
     try {
-      return await _attempt(host, profileId, deviceId);
+      return await _attempt(transport, host, profileId, deviceId);
     } on _SealedReplay {
       try {
-        return await _attempt(host, profileId, deviceId);
+        return await _attempt(transport, host, profileId, deviceId);
       } on _SealedReplay {
         throw const SealedProfileException(
           kind: SealedProfileErrorKind.replay,
@@ -207,6 +220,7 @@ class SealedProfileService {
   }
 
   Future<SealedProfileMetadata> _attempt(
+    DeviceBindingTransport transport,
     String host,
     String profileId,
     String deviceId,
@@ -228,7 +242,7 @@ class SealedProfileService {
 
     final DeviceHttpResponse response;
     try {
-      response = await _transport.send(
+      response = await transport.send(
         method: 'GET',
         endpoint: Uri(scheme: 'https', host: host, path: sealedProfilePath),
         headers: {

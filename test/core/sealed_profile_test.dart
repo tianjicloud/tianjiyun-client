@@ -367,22 +367,137 @@ void main() {
     expect(tried, ['first.example.com', 'second.example.com']);
   });
 
-  test('the desktop cache key stays in memory and writes no file', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'sealed_cache_key_test_',
-    );
-    addTearDown(() => directory.delete(recursive: true));
+  group('connected without a working config', () {
+    Future<List<String>> tried({required bool proxied}) async {
+      final tried = <String>[];
+      final service = SealedProfileService(
+        core: _FakeSealedCore(pub: 'pub', opened: _emptyOpen),
+        transport: _FakeTransport((method, endpoint, headers, body) async {
+          tried.add('proxy ${endpoint.host}');
+          throw const SocketException('Connection refused');
+        }),
+        directTransport: _FakeTransport((
+          method,
+          endpoint,
+          headers,
+          body,
+        ) async {
+          tried.add('direct ${endpoint.host}');
+          return DeviceHttpResponse(
+            statusCode: HttpStatus.ok,
+            body: '',
+            bodyBytes: _envelope,
+          );
+        }),
+        proxied: () => proxied,
+        keyProvider: _FixedDeviceKey(Uint8List(8)),
+        cacheKeyProvider: MemorySealedCacheKeyProvider(),
+        hostCandidates: const ['first.example.com', 'second.example.com'],
+      );
+      try {
+        await service.fetch(profileId: '7', deviceId: 'dv_1');
+      } on SealedProfileException catch (error) {
+        tried.add(error.kind.name);
+      }
+      return tried;
+    }
 
-    final provider = MemorySealedCacheKeyProvider();
-    final first = await provider.obtainKey();
-    final second = await provider.obtainKey();
-    expect(first.length, sealedCacheKeyLength);
-    expect(second, same(first));
-    expect(directory.listSync(), isEmpty);
+    test('the fetch goes around the app own proxy port', () async {
+      expect(await tried(proxied: true), [
+        'proxy first.example.com',
+        'direct first.example.com',
+      ]);
+    });
 
-    final other = MemorySealedCacheKeyProvider();
-    expect(await other.obtainKey(), isNot(equals(first)));
+    test('a disconnected app is direct already and asks once', () async {
+      expect(await tried(proxied: false), [
+        'proxy first.example.com',
+        'proxy second.example.com',
+        'network',
+      ]);
+    });
   });
+
+  group('the cache key after a restart', () {
+    test('is the same while the device key is', () async {
+      final key = _ExportableKey(Uint8List.fromList(List.filled(32, 7)));
+      final first = await DerivedSealedCacheKeyProvider(key).obtainKey();
+      expect(first.length, sealedCacheKeyLength);
+      expect(first, isNot(equals(key.scalar)));
+      expect(await DerivedSealedCacheKeyProvider(key).obtainKey(), first);
+
+      final rebound = _ExportableKey(Uint8List.fromList(List.filled(32, 8)));
+      expect(
+        await DerivedSealedCacheKeyProvider(rebound).obtainKey(),
+        isNot(equals(first)),
+      );
+    });
+
+    test('a refused keychain keeps one key for the whole process', () async {
+      final key = _ExportableKey(Uint8List(32))..refuse = true;
+      final provider = DerivedSealedCacheKeyProvider(key);
+      final first = await provider.obtainKey();
+      key.refuse = false;
+      expect(await provider.obtainKey(), first);
+    });
+
+    test('Windows reads it back from the protected file', () async {
+      final directory = await Directory.systemTemp.createTemp('sealed_key_');
+      addTearDown(() => directory.delete(recursive: true));
+      SealedCacheKeyProvider provider(int user) =>
+          ProtectedFileSealedCacheKeyProvider(
+            protector: _XorProtector(user),
+            rootDirectory: () async => directory.path,
+          );
+
+      final first = await provider(1).obtainKey();
+      expect(first.length, sealedCacheKeyLength);
+      final file = directory.listSync(recursive: true).whereType<File>().single;
+      expect(_hex(file.readAsBytesSync()), isNot(contains(_hex(first))));
+      expect(await provider(1).obtainKey(), first);
+
+      // Another user cannot open it and gets a working key of its own.
+      final other = await provider(2).obtainKey();
+      expect(other, isNot(equals(first)));
+      expect(await provider(2).obtainKey(), other);
+    });
+
+    test('DPAPI opens what it protected', () {
+      const protector = DpapiProtector();
+      final data = Uint8List.fromList(List.generate(32, (i) => i));
+      final sealed = protector.protect(data);
+      expect(_hex(sealed), isNot(contains(_hex(data))));
+      expect(protector.unprotect(sealed), data);
+      sealed[sealed.length - 1] ^= 1;
+      expect(protector.unprotect(sealed), isNull);
+    }, skip: Platform.isWindows ? false : 'needs Windows');
+  });
+}
+
+class _ExportableKey implements ExportableDeviceKey {
+  _ExportableKey(this.scalar);
+
+  final Uint8List scalar;
+  bool refuse = false;
+
+  @override
+  Future<Uint8List?> exportPrivateScalar() async =>
+      refuse ? throw StateError('denied') : scalar;
+}
+
+class _XorProtector implements UserDataProtector {
+  const _XorProtector(this.user);
+
+  final int user;
+
+  @override
+  Uint8List protect(Uint8List data) =>
+      Uint8List.fromList([user, ...data.map((byte) => byte ^ 0x5a)]);
+
+  @override
+  Uint8List? unprotect(Uint8List data) => data.first != user
+      ? null
+      : Uint8List.fromList([...data.skip(1).map((byte) => byte ^ 0x5a)]);
 }
 
 const _emptyOpen = SealedOpenResult(
