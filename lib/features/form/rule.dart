@@ -1,5 +1,6 @@
 library;
 
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/clash_config.dart';
@@ -235,7 +236,7 @@ class RuleStatusItem extends StatelessWidget {
           style: AppTextStyle.subheadline.of(context).toJetBrainsMono,
         ),
       ),
-      trailing: Switch(value: status, onChanged: onChange),
+      trailing: TjSwitch(value: status, onChanged: onChange),
       onPressed: () {
         onChange(!status);
       },
@@ -337,7 +338,7 @@ class _RuleFormState extends State<RuleForm> {
     return FormRow(
       title: title,
       onPressed: () => onChanged(!value),
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: TjSwitch(value: value, onChanged: onChanged),
     );
   }
 

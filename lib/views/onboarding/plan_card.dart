@@ -21,6 +21,7 @@ class OnboardingPlanCard extends StatelessWidget {
       decoration: ShapeDecoration(
         color: SurfaceLevel.card.colorOf(colorScheme),
         shape: TjRadius.cardShape,
+        shadows: TjElevation.card(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

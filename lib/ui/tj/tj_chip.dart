@@ -25,41 +25,49 @@ class TjChoiceChip extends StatelessWidget {
     final scheme = context.colorScheme;
     final foreground = selected ? scheme.primary : scheme.onSurface;
     final count = this.count;
-    return PressSurface(
-      fill: selected
-          ? scheme.primary.withValues(alpha: 0.12)
-          : context.raisedSurfaceLevel.colorOf(scheme),
-      shape: AppShape.full,
-      onPressed: onTap,
-      child: SizedBox(
-        height: 32,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style:
-                      (selected
-                              ? TjText.footnoteStrong(context)
-                              : TjText.footnote(context))
-                          .copyWith(color: foreground),
-                ),
-              ),
-              if (count != null) ...[
-                const SizedBox(width: TjSpace.xxs),
-                Text(
-                  '$count',
-                  style: TjText.caption(context).copyWith(
-                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: AppShape.full,
+        shadows: selected ? null : TjElevation.control(context),
+      ),
+      child: PressSurface(
+        fill: selected
+            ? scheme.primary.withValues(alpha: 0.12)
+            : context.raisedSurfaceLevel.colorOf(scheme),
+        shape: AppShape.full,
+        onPressed: onTap,
+        child: SizedBox(
+          height: 32,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (selected
+                                ? TjText.footnoteStrong(context)
+                                : TjText.footnote(context))
+                            .copyWith(color: foreground),
                   ),
                 ),
+                if (count != null) ...[
+                  const SizedBox(width: TjSpace.xxs),
+                  Text(
+                    '$count',
+                    style: TjText.caption(context).copyWith(
+                      color: selected
+                          ? accentInkOf(scheme)
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -856,40 +856,24 @@ class _LineCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final proxy = this.proxy;
     if (proxy == null) return const SizedBox.shrink();
-    final level = context.raisedSurfaceLevel;
-    final scheme = context.colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: level.colorOf(scheme),
-        shape: AppShape.vertical(
-          top: first ? TjRadius.card : AppCorner.none,
-          bottom: last ? TjRadius.card : AppCorner.none,
-        ),
-      ),
-      child: SurfaceScope(
-        level: level,
-        child: ItemPositionProvider(
-          position: _position,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _LineRow(
-                group: group,
-                proxy: proxy,
-                residential: residential,
-                rowHeight: rowHeight,
-                compact: compact,
-                narrow: narrow,
-              ),
-              if (!last)
-                TjSectionDivider(
-                  startInset: narrow
-                      ? TjSpace.xs
-                      : TjSpace.sm + 34 + TjSpace.sm,
-                ),
-            ],
+    return TjRunCard(
+      position: _position,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _LineRow(
+            group: group,
+            proxy: proxy,
+            residential: residential,
+            rowHeight: rowHeight,
+            compact: compact,
+            narrow: narrow,
           ),
-        ),
+          if (!last)
+            TjSectionDivider(
+              startInset: narrow ? TjSpace.xs : TjSpace.sm + 34 + TjSpace.sm,
+            ),
+        ],
       ),
     );
   }

@@ -351,7 +351,7 @@ class _BusinessExtendRow extends StatelessWidget {
             child: Text(type, style: BusinessText.proxyProtocol(context)),
           ),
         ),
-        Switch(value: enabled, onChanged: onToggle),
+        TjSwitch(value: enabled, onChanged: onToggle),
         TjButton.secondary(
           label: context.appLocalizations.edit,
           size: TjButtonSize.small,

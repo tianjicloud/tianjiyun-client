@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/ip_quality.dart';
 import 'package:fl_clash/models/models.dart';
@@ -60,7 +61,7 @@ class _HideIpItem extends ConsumerWidget {
     return DecorationListItem(
       title: Text(context.appLocalizations.hideIp),
       onPressed: () => update(!hideIp),
-      trailing: Switch(value: hideIp, onChanged: update),
+      trailing: TjSwitch(value: hideIp, onChanged: update),
     );
   }
 }

@@ -408,14 +408,14 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             FormRow(
               title: appLocalizations.autoUpdate,
               onPressed: () => _setAutoUpdate(!_autoUpdate),
-              trailing: Switch(value: _autoUpdate, onChanged: _setAutoUpdate),
+              trailing: TjSwitch(value: _autoUpdate, onChanged: _setAutoUpdate),
             ),
             FormRow(
               title: appLocalizations.profileShowPlanInfo,
               onPressed: () => setState(
                 () => _showSubscriptionInfo = !_showSubscriptionInfo,
               ),
-              trailing: Switch(
+              trailing: TjSwitch(
                 value: _showSubscriptionInfo,
                 onChanged: (value) =>
                     setState(() => _showSubscriptionInfo = value),
@@ -427,7 +427,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                 () => _subscriptionExpiryNotifications =
                     !_subscriptionExpiryNotifications,
               ),
-              trailing: Switch(
+              trailing: TjSwitch(
                 value: _subscriptionExpiryNotifications,
                 onChanged: (value) =>
                     setState(() => _subscriptionExpiryNotifications = value),
@@ -922,7 +922,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             children: [
               ListItem(
                 title: Text(l10n.profileShowPlanInfo),
-                trailing: Switch(
+                trailing: TjSwitch(
                   value: _showSubscriptionInfo,
                   onChanged: (value) =>
                       setState(() => _showSubscriptionInfo = value),
@@ -933,7 +933,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               ),
               ListItem(
                 title: Text(l10n.profileExpiryNotifications),
-                trailing: Switch(
+                trailing: TjSwitch(
                   value: _subscriptionExpiryNotifications,
                   onChanged: (value) =>
                       setState(() => _subscriptionExpiryNotifications = value),
@@ -1043,6 +1043,7 @@ class _EditorSurface extends StatelessWidget {
       decoration: ShapeDecoration(
         color: level.colorOf(context.colorScheme),
         shape: TjRadius.cardShape,
+        shadows: TjElevation.card(context),
       ),
       child: SurfaceScope(
         level: level,

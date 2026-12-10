@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:flutter/widgets.dart';
@@ -59,8 +60,10 @@ class BusinessSegmented<T> extends StatelessWidget {
             : 2,
       ),
       decoration: ShapeDecoration(
-        color: colors.tone2,
-        shape: AppShape.all(BusinessRadius.navItem),
+        color: context.colorScheme.brightness == Brightness.dark
+            ? colors.tone
+            : colors.tone2,
+        shape: AppShape.full,
       ),
       child: row,
     );
@@ -89,17 +92,17 @@ class BusinessSegmented<T> extends StatelessWidget {
           horizontal: segmentPadding ?? (mobile ? 7 : 9),
         ),
         decoration: ShapeDecoration(
-          color: isSelected ? context.colorScheme.surface : null,
+          color: !isSelected
+              ? null
+              : context.colorScheme.brightness == Brightness.dark
+              ? Color.lerp(
+                  context.colorScheme.surfaceBright,
+                  context.colorScheme.onSurface,
+                  0.08,
+                )
+              : SurfaceLevel.card.colorOf(context.colorScheme),
           shape: AppShape.full,
-          shadows: isSelected
-              ? const [
-                  BoxShadow(
-                    color: Color(0x1F000000),
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ]
-              : const [],
+          shadows: isSelected ? TjElevation.control(context) : null,
         ),
         child: Center(
           child: Row(

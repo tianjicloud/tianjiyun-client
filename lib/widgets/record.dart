@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -70,22 +71,28 @@ class RecordListItem extends StatelessWidget {
     final level = context.raisedSurfaceLevel;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: PressSurface(
-        fill: level.colorOf(context.colorScheme),
-        shape: AppShape.xl,
-        onPressed: onTap,
-        child: SurfaceScope(
-          level: level,
-          child: ListRow(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            minVerticalPadding: 0,
-            minHeight: 0,
-            horizontalTitleGap: 12,
-            alignment: ListRowAlignment.top,
-            title: header,
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: body,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: AppShape.xl,
+          shadows: TjElevation.edge(context),
+        ),
+        child: PressSurface(
+          fill: level.colorOf(context.colorScheme),
+          shape: AppShape.xl,
+          onPressed: onTap,
+          child: SurfaceScope(
+            level: level,
+            child: ListRow(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              minVerticalPadding: 0,
+              minHeight: 0,
+              horizontalTitleGap: 12,
+              alignment: ListRowAlignment.top,
+              title: header,
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: body,
+              ),
             ),
           ),
         ),

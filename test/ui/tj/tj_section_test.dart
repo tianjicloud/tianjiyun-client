@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 import 'harness.dart';
 
@@ -22,6 +23,58 @@ void main() {
       ),
     );
     expect(find.byType(TjSectionDivider), findsNWidgets(2));
+    final line = find.descendant(
+      of: find.byType(TjSectionDivider).first,
+      matching: find.byType(ColoredBox),
+    );
+    expect(
+      tester.getSize(line).width,
+      greaterThan(tester.getSize(find.byType(TjRow).first).width / 2),
+    );
+  });
+
+  testWidgets('a selected row insets its fill and keeps its size', (
+    tester,
+  ) async {
+    var taps = 0;
+    Future<(Size, Offset)> pump({required bool tappable}) async {
+      await tester.pumpWidget(
+        tjHarness(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 390,
+              child: TjSection(
+                children: [
+                  TjRow(
+                    title: 'One',
+                    highlighted: tappable,
+                    onTap: tappable ? () => taps++ : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getSize(find.byType(TjRow)),
+        tester.getTopLeft(find.text('One')),
+      );
+    }
+
+    final plain = await pump(tappable: false);
+    expect(await pump(tappable: true), plain);
+    final row = tester.getRect(find.byType(TjRow));
+    expect(
+      tester.getRect(find.byType(PressSurface)),
+      row.deflate(TjRadius.rowInset),
+    );
+    await tester.tapAt(row.topCenter + const Offset(0, 1));
+    expect(taps, 1);
+    await tester.tapAt(row.center);
+    await tester.pumpAndSettle();
+    expect(taps, 2);
   });
 
   testWidgets('an untitled section keeps a top gap unless it leads the list', (

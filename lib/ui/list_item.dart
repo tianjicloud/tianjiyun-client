@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fl_clash/ui/macos_style.dart';
@@ -431,7 +432,7 @@ class ListItem<T> extends StatelessWidget {
                       fallback: Switch.trackWidth,
                     ) /
                     Switch.trackWidth,
-                child: Switch(
+                child: TjSwitch(
                   value: toggleAction.value,
                   onChanged: toggleAction.onChanged,
                 ),
