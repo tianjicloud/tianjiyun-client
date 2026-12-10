@@ -486,6 +486,7 @@ abstract class NetworkProps with _$NetworkProps {
   @JsonSerializable(explicitToJson: true)
   const factory NetworkProps({
     @Default(true) bool systemProxy,
+    @Default(false) bool tunAuthorizationDeclined,
     @Default(defaultBypassDomain) List<String> bypassDomain,
     @Default(true) bool bypassPrivateRoute,
     @Default(true) bool autoSetSystemDns,
@@ -678,6 +679,7 @@ abstract class Config with _$Config {
     if (json == null) {
       return Config(
         themeProps: defaultThemeProps,
+        networkProps: NetworkProps(systemProxy: !system.isDesktop),
         patchClashConfig: system.isDesktop
             ? defaultClashConfig.copyWith.tun(enable: true)
             : defaultClashConfig,

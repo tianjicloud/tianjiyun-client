@@ -261,7 +261,7 @@ final class DesktopTakeoverProvider
   }
 }
 
-String _$desktopTakeoverHash() => r'c7c9ead17928578b051d85621e4dfc0c8800fb8e';
+String _$desktopTakeoverHash() => r'cf6761e445408fccde7ca0d73bc3ac819be719cc';
 
 @ProviderFor(tunAwaitingAuthorization)
 final tunAwaitingAuthorizationProvider = TunAwaitingAuthorizationProvider._();
@@ -417,7 +417,7 @@ final class SystemProxyActiveProvider
   }
 }
 
-String _$systemProxyActiveHash() => r'463eab1a17b28cbc82487c0d5ed33c88556dd526';
+String _$systemProxyActiveHash() => r'42303fc978cfc16f88b576ba13401d8b2a6527f1';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();

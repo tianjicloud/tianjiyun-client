@@ -1142,7 +1142,10 @@ void main() {
       container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith.tun(enable: false));
-      expect(container.read(desktopTakeoverProvider), DesktopTakeover.none);
+      expect(
+        container.read(desktopTakeoverProvider),
+        DesktopTakeover.systemProxy,
+      );
     });
 
     test('both stored true means TUN once it is authorized', () {
@@ -1162,7 +1165,7 @@ void main() {
       expect(container.read(proxyStateProvider).systemProxy, isFalse);
     });
 
-    test('the tray checks at most one takeover', () {
+    test('the tray always checks exactly one takeover', () {
       container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith.tun(enable: true));
@@ -1188,7 +1191,7 @@ void main() {
           .update((state) => state.copyWith(systemProxy: false));
       tray = container.read(trayStateProvider);
       expect(tray.tunEnable, isFalse);
-      expect(tray.systemProxy, isFalse);
+      expect(tray.systemProxy, isTrue);
     });
 
     test('a failed TUN start falls back without rewriting the takeover', () {
@@ -1216,20 +1219,23 @@ void main() {
       expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
     });
 
-    test('a failed start does not open a proxy for none', () {
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith.tun(enable: false));
-      container
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(systemProxy: false));
+    test(
+      'an old both-off config uses system proxy even after a stale TUN failure',
+      () {
+        container
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith.tun(enable: false));
+        container
+            .read(networkSettingProvider.notifier)
+            .update((state) => state.copyWith(systemProxy: false));
 
-      final failed = container.read(tunStartFailedProvider.notifier);
-      failed.record(requested: true, running: false);
+        final failed = container.read(tunStartFailedProvider.notifier);
+        failed.record(requested: true, running: false);
 
-      expect(container.read(tunStartFailedProvider), isTrue);
-      expect(container.read(systemProxyActiveProvider), isFalse);
-    });
+        expect(container.read(tunStartFailedProvider), isTrue);
+        expect(container.read(systemProxyActiveProvider), isTrue);
+      },
+    );
 
     test('the next successful start only clears a repeated failure', () {
       final failed = container.read(tunStartFailedProvider.notifier);

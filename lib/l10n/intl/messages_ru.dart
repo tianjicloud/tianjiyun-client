@@ -769,17 +769,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "Подключено · Есть проблема",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "Подключено · нажмите для отключения",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "Подключено · Не удалось проверить выход",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "Подключено · Выход не проверен",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage(
       "Связаться с поддержкой",
@@ -845,17 +836,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "Тип выхода не совпадает с выбранной линией",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "Фактический выход не совпадает с выбранной линией",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "Проверка выхода не вернула результат. Прокси может продолжать работать. Повторите проверку или запустите диагностику.",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Не удалось подтвердить выход",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "Виртуальный адаптер не авторизован. Терминал и некоторые приложения обходят прокси и видят ваш локальный IP. Авторизуйте его один раз, чтобы исправить это.",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "Подключено · Выход проверен",
@@ -3438,9 +3423,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Обход больших загрузок не подтверждён; видео и загрузки могут расходовать домашний трафик.",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "Трафик компьютера не перехватывается. Включите системный прокси или TUN ниже.",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage("Изменить выход"),
     "residentialChoose": MessageLookupByLibrary.simpleMessage("Выбрать выход"),
     "residentialExitLocked": MessageLookupByLibrary.simpleMessage(
@@ -4132,6 +4114,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось получить права для TUN, поэтому он выключен.",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "До получения разрешения для виртуального адаптера используется системный прокси.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "TUN работает только в режиме администратора.",

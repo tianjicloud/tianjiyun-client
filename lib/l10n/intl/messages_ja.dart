@@ -637,17 +637,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCloseWindow": MessageLookupByLibrary.simpleMessage("ウィンドウを閉じるとき"),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "接続済み · 異常があります",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "接続中 · クリックして切断",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "接続済み · 出口の確認に失敗",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "接続済み · 出口未検証",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("サポートに連絡"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("エラー情報をコピー"),
@@ -701,17 +692,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "出口の種類が選択した回線と一致しません",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "実際の出口が選択した回線と一致しません",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "出口チェックの結果がありません。プロキシは動作中の可能性があります。再確認するか、診断を実行してください。",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "出口を確認できません",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "仮想アダプターが未承認です。ターミナルや一部のアプリはプロキシを経由せず、ローカル IP が表示されます。一度承認すると解決します。",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "接続済み · 出口検証済み",
@@ -2778,9 +2763,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "大容量通信の迂回が未確認です。動画やダウンロードが住宅回線を使う場合があります。",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "パソコンの通信はまだ取り込まれていません。下のシステムプロキシまたは TUN を有効にしてください。",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage("出口を変更"),
     "residentialChoose": MessageLookupByLibrary.simpleMessage("出口を選択"),
     "residentialExitLocked": MessageLookupByLibrary.simpleMessage(
@@ -3358,6 +3340,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN の権限を取得できなかったため、オフにしました。",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "仮想アダプターの使用が許可されるまで、システムプロキシを使用します。",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage("TUN は管理者モードでのみ有効です。"),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(

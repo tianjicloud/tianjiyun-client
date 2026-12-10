@@ -320,53 +320,21 @@ void main() {
 
     tearDown(() => container.dispose());
 
-    test('updateTun flips the patched Core tun flag', () {
-      final before = container.read(patchClashConfigProvider).tun.enable;
-
-      container.read(systemActionProvider.notifier).updateTun();
-
-      expect(container.read(patchClashConfigProvider).tun.enable, !before);
-    });
-
-    test('updateSystemProxy selects then clears the takeover', () {
+    test('selecting either takeover repeatedly leaves exactly one active', () {
       final action = container.read(systemActionProvider.notifier);
-      expect(container.read(networkSettingProvider).systemProxy, isTrue);
-
-      action.updateSystemProxy();
-      expect(container.read(networkSettingProvider).systemProxy, isFalse);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-
-      action.updateSystemProxy();
-      expect(container.read(networkSettingProvider).systemProxy, isTrue);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-    });
-
-    test('updateTun again clears the takeover', () {
-      final action = container.read(systemActionProvider.notifier);
-
-      action.updateTun();
-      expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
-      expect(container.read(networkSettingProvider).systemProxy, isFalse);
-
-      action.updateTun();
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(container.read(networkSettingProvider).systemProxy, isFalse);
-    });
-
-    test('setTakeover writes each mode exclusively', () {
-      final action = container.read(systemActionProvider.notifier);
-
-      action.setTakeover(DesktopTakeover.tun);
-      expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
-      expect(container.read(networkSettingProvider).systemProxy, isFalse);
-
-      action.setTakeover(DesktopTakeover.systemProxy);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(container.read(networkSettingProvider).systemProxy, isTrue);
-
-      action.setTakeover(DesktopTakeover.none);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+      for (final mode in DesktopTakeover.values) {
+        for (var tap = 0; tap < 2; tap++) {
+          action.setTakeover(mode);
+          expect(
+            container.read(patchClashConfigProvider).tun.enable,
+            mode == DesktopTakeover.tun,
+          );
+          expect(
+            container.read(networkSettingProvider).systemProxy,
+            mode == DesktopTakeover.systemProxy,
+          );
+        }
+      }
     });
 
     test('updateAutoLaunch flips the auto launch flag', () {

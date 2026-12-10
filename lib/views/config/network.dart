@@ -94,7 +94,9 @@ class TUNItem extends ConsumerWidget {
       ),
       onChanged: (ref, value) => ref
           .read(systemActionProvider.notifier)
-          .setTakeover(value ? DesktopTakeover.tun : DesktopTakeover.none),
+          .setTakeover(
+            value ? DesktopTakeover.tun : DesktopTakeover.systemProxy,
+          ),
     );
   }
 }
@@ -138,7 +140,7 @@ class SystemProxyItem extends ConsumerWidget {
       onChanged: (ref, value) => ref
           .read(systemActionProvider.notifier)
           .setTakeover(
-            value ? DesktopTakeover.systemProxy : DesktopTakeover.none,
+            value ? DesktopTakeover.systemProxy : DesktopTakeover.tun,
           ),
     );
   }

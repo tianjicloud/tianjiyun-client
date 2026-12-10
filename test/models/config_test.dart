@@ -1348,6 +1348,18 @@ void main() {
       },
     );
 
+    test('only fresh desktop installs select TUN exclusively', () {
+      addTearDown(() => system.isDesktopOverride = null);
+      for (final desktop in [true, false]) {
+        system.isDesktopOverride = desktop;
+        final fresh = Config.realFromJson(null);
+        expect(fresh.patchClashConfig.tun.enable, desktop);
+        expect(fresh.networkProps.systemProxy, !desktop);
+        expect(fresh.vpnProps, defaultVpnProps);
+        expect(Config.realFromJson({}).networkProps.systemProxy, isTrue);
+      }
+    });
+
     test('a fresh config ships valid, distinct default hotkeys', () {
       final defaults = Config.realFromJson(null).hotKeyActions;
 

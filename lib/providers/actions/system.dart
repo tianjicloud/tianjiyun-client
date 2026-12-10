@@ -135,27 +135,12 @@ class SystemAction extends _$SystemAction {
     ref
         .read(networkSettingProvider.notifier)
         .update(
-          (state) =>
-              state.copyWith(systemProxy: value == DesktopTakeover.systemProxy),
+          (state) => state.copyWith(
+            systemProxy: value == DesktopTakeover.systemProxy,
+            tunAuthorizationDeclined:
+                value == DesktopTakeover.tun && state.tunAuthorizationDeclined,
+          ),
         );
-  }
-
-  void updateTun() {
-    final current = ref.read(desktopTakeoverProvider);
-    setTakeover(
-      current == DesktopTakeover.tun
-          ? DesktopTakeover.none
-          : DesktopTakeover.tun,
-    );
-  }
-
-  void updateSystemProxy() {
-    final current = ref.read(desktopTakeoverProvider);
-    setTakeover(
-      current == DesktopTakeover.systemProxy
-          ? DesktopTakeover.none
-          : DesktopTakeover.systemProxy,
-    );
   }
 
   Future<void> copyProxyEnv() async {

@@ -405,7 +405,9 @@ class _CoreContainerState extends ConsumerState<CoreManager>
     final becameFailed = ref
         .read(tunStartFailedProvider.notifier)
         .record(requested: requested, running: running);
-    if (becameFailed && mounted) {
+    if (becameFailed &&
+        mounted &&
+        ref.read(currentPageLabelProvider) != PageLabel.dashboard) {
       dialogs.showBanner(
         currentAppLocalizations.tunStartFailedFallback,
         level: BannerLevel.warning,

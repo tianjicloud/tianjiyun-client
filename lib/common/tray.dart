@@ -222,13 +222,14 @@ class AppTray implements TrayPort {
           label: appLocalizations.tun,
           checked: trayState.tunEnable,
           detail: shortcut(HotAction.tun),
-          onSelected: systemAction.updateTun,
+          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
         ),
         TrayMenuCheckbox(
           label: appLocalizations.systemProxy,
           checked: trayState.systemProxy,
           detail: shortcut(HotAction.proxy),
-          onSelected: systemAction.updateSystemProxy,
+          onSelected: () =>
+              systemAction.setTakeover(DesktopTakeover.systemProxy),
         ),
         const TrayMenuSeparator(),
       ],
@@ -475,7 +476,8 @@ class AppTray implements TrayPort {
           label: l10n.systemProxy,
           checked: trayState.systemProxy,
           detail: shortcut(HotAction.proxy),
-          onSelected: systemAction.updateSystemProxy,
+          onSelected: () =>
+              systemAction.setTakeover(DesktopTakeover.systemProxy),
         ),
       );
       menu.add(
@@ -483,7 +485,7 @@ class AppTray implements TrayPort {
           label: l10n.trayTun,
           checked: trayState.tunEnable,
           detail: shortcut(HotAction.tun),
-          onSelected: systemAction.updateTun,
+          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
         ),
       );
       if (connected && lines.isNotEmpty) {

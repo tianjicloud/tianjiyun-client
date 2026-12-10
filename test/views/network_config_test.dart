@@ -84,6 +84,9 @@ void main() {
       overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
     globalState.container = container;
+    container
+      ..listen(patchClashConfigProvider, (_, _) {})
+      ..listen(networkSettingProvider, (_, _) {});
     container.read(viewSizeProvider.notifier).value = const Size(1200, 1000);
   });
 

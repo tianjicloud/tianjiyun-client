@@ -109,6 +109,30 @@ class _UpdateAction extends CommonAction {
   }
 }
 
+class _TunRetrySetupAction extends SetupAction {
+  int requests = 0;
+  int applications = 0;
+
+  @override
+  Future<AuthorizeCode> authorizeCore() async {
+    requests++;
+    return AuthorizeCode.none;
+  }
+
+  @override
+  Future<bool> applyProfile({
+    bool silence = false,
+    bool force = false,
+    Future<void> Function()? preloadInvoke,
+  }) async {
+    applications++;
+    ref
+        .read(tunStartFailedProvider.notifier)
+        .record(requested: true, running: true);
+    return true;
+  }
+}
+
 class _FakeSetupAction extends SetupAction {
   int restarts = 0;
   Exception? error;
@@ -130,6 +154,7 @@ void main() {
   late ProviderContainer container;
   late TrafficAccountingService stats;
   late _UpdateAction updateAction;
+  late SetupAction setupAction;
 
   setUp(() async {
     await mockPreferences();
@@ -140,6 +165,7 @@ void main() {
       buildNumber: '1',
     );
     updateAction = _UpdateAction();
+    setupAction = SetupAction();
     stats = TrafficAccountingService(
       store: MemoryTrafficStatsStore(),
       readSnapshot: () async => const TrafficSnapshot(
@@ -154,6 +180,7 @@ void main() {
       overrides: [
         tianjiApiEnabledProvider.overrideWithValue(false),
         commonActionProvider.overrideWith(() => updateAction),
+        setupActionProvider.overrideWith(() => setupAction),
         profilesProvider.overrideWith(
           () => TestProfiles([
             Profile(
@@ -715,6 +742,53 @@ void main() {
     });
   }
 
+  testWidgets(
+    'the desktop home keeps one retry row through refusal and TUN start failure',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final setup = _TunRetrySetupAction();
+      setupAction = setup;
+      container.read(runTimeProvider.notifier).value = 1000;
+      container
+          .read(systemActionProvider.notifier)
+          .setTakeover(DesktopTakeover.tun);
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(tunAuthorizationDeclined: true));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(
+            locale: Locale('en'),
+            child: BusinessDashboardView(platform: SupportPlatform.Windows),
+          ),
+        ),
+      );
+      await tester.pump();
+      final l = AppLocalizations.current;
+      expect(find.text(l.tunAuthorizationFallback), findsOneWidget);
+      expect(find.byType(BusinessExitWarningBanner), findsOneWidget);
+      expect(setup.requests, 0);
+      await tester.tap(find.text(l.businessAuthorizeTun));
+      await tester.pump();
+      expect(setup.requests, 1);
+      expect(find.byType(BusinessExitWarningBanner), findsNothing);
+      container
+          .read(tunStartFailedProvider.notifier)
+          .record(requested: true, running: false);
+      await tester.pump();
+      expect(find.text(l.tunStartFailedFallback), findsOneWidget);
+      await tester.tap(find.text(l.retry));
+      await tester.pump();
+      expect(setup.requests, 2);
+      expect(setup.applications, 2);
+      expect(find.byType(BusinessExitWarningBanner), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('the control card shows and switches every takeover state', (
     tester,
   ) async {
@@ -744,7 +818,7 @@ void main() {
         tester.widget<BusinessSegmented<DesktopTakeover>>(
           find.byType(BusinessSegmented<DesktopTakeover>),
         );
-    expect(segments().selected, DesktopTakeover.none);
+    expect(segments().selected, DesktopTakeover.systemProxy);
 
     await tester.tap(find.text(l.systemProxy));
     await tester.pump();
@@ -759,10 +833,8 @@ void main() {
     expect(segments().selected, DesktopTakeover.tun);
     expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
 
-    await tester.tap(find.text(l.turnOff));
-    await tester.pump();
-    expect(segments().selected, DesktopTakeover.none);
-    expect(container.read(desktopTakeoverProvider), DesktopTakeover.none);
+    expect(find.text(l.turnOff), findsNothing);
+    expect(segments().items, hasLength(2));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -1207,10 +1279,7 @@ void main() {
           if (width / scale >= 640) {
             expect(find.text('网络接管'), findsOneWidget);
           }
-          expect(
-            find.text('尚未接管电脑流量，请开启下方的系统代理或 TUN 模式。'),
-            captureOff ? findsOneWidget : findsNothing,
-          );
+          expect(find.text('尚未接管电脑流量，请开启下方的系统代理或 TUN 模式。'), findsNothing);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 5));

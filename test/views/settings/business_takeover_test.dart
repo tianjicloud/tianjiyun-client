@@ -120,7 +120,9 @@ void main() {
     expect(_row(tester, l.tun).highlighted, isTrue);
   });
 
-  testWidgets('no takeover leaves both rows unselected', (tester) async {
+  testWidgets('old both-off settings select only the system proxy', (
+    tester,
+  ) async {
     final container = await _pumpTakeover(tester);
     final l = currentAppLocalizations;
     container
@@ -131,7 +133,7 @@ void main() {
         .update((state) => state.copyWith(systemProxy: false));
     await tester.pump();
 
-    expect(_row(tester, l.systemProxy).highlighted, isFalse);
+    expect(_row(tester, l.systemProxy).highlighted, isTrue);
     expect(_row(tester, l.tun).highlighted, isFalse);
   });
 
@@ -155,7 +157,7 @@ void main() {
     await tester.pump();
 
     expect(container.read(networkSettingProvider).systemProxy, isFalse);
-    expect(_row(tester, l.systemProxy).highlighted, isFalse);
+    expect(_row(tester, l.systemProxy).highlighted, isTrue);
     expect(_row(tester, l.tun).highlighted, isFalse);
   });
 }

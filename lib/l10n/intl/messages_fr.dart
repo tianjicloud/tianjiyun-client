@@ -790,17 +790,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessConfigCount": m11,
     "businessConnectVia": m12,
-    "businessConnectedAbnormal": MessageLookupByLibrary.simpleMessage(
-      "Connecté · Anomalie détectée",
-    ),
     "businessConnectedDisconnect": MessageLookupByLibrary.simpleMessage(
       "Connecté · cliquer pour déconnecter",
-    ),
-    "businessConnectedProbeFailed": MessageLookupByLibrary.simpleMessage(
-      "Connecté · Vérification de la sortie échouée",
-    ),
-    "businessConnectedUnverified": MessageLookupByLibrary.simpleMessage(
-      "Connecté · Sortie non vérifiée",
     ),
     "businessContactSupport": MessageLookupByLibrary.simpleMessage(
       "Contacter le support",
@@ -870,17 +861,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "Le type de sortie ne correspond pas à la ligne choisie",
     ),
-    "businessExitMismatch": MessageLookupByLibrary.simpleMessage(
-      "La sortie réelle ne correspond pas à la ligne choisie",
-    ),
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "La vérification de la sortie n’a rien renvoyé. Le proxy fonctionne peut-être toujours. Réessayez ou lancez le diagnostic.",
     ),
     "businessExitProbeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Impossible de confirmer la sortie",
-    ),
-    "businessExitTunDescription": MessageLookupByLibrary.simpleMessage(
-      "L’adaptateur virtuel n’est pas autorisé. Le terminal et certaines applications contournent le proxy et voient votre IP locale. Autorisez-le une fois pour corriger cela.",
     ),
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "Connecté · Sortie vérifiée",
@@ -3498,9 +3483,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialBulkUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Contournement des gros transferts non confirmé ; vidéos et téléchargements peuvent utiliser le trafic résidentiel.",
     ),
-    "residentialCaptureOff": MessageLookupByLibrary.simpleMessage(
-      "Le trafic de l’ordinateur n’est pas pris en charge. Activez le proxy système ou TUN ci-dessous.",
-    ),
     "residentialChange": MessageLookupByLibrary.simpleMessage(
       "Changer de sortie",
     ),
@@ -4214,6 +4196,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
       "TUN n’a pas pu être autorisé et a donc été désactivé.",
+    ),
+    "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
+      "En attendant l’autorisation pour l’adaptateur virtuel, le proxy système prend le relais.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "TUN ne fonctionne qu’en mode administrateur.",

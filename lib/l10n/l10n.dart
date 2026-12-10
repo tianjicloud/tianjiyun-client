@@ -4891,6 +4891,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Virtual adapter permission is needed. Using the system proxy for now.`
+  String get tunAuthorizationFallback {
+    return Intl.message(
+      'Virtual adapter permission is needed. Using the system proxy for now.',
+      name: 'tunAuthorizationFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `The virtual network adapter failed to start, so the system proxy is used temporarily.`
   String get tunStartFailedFallback {
     return Intl.message(
@@ -10168,16 +10178,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Computer traffic is not being captured. Enable System proxy or TUN below.`
-  String get residentialCaptureOff {
-    return Intl.message(
-      'Computer traffic is not being captured. Enable System proxy or TUN below.',
-      name: 'residentialCaptureOff',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Default line`
   String get businessLineTitle {
     return Intl.message(
@@ -10903,26 +10903,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Your selected line does not match the actual exit`
-  String get businessExitMismatch {
-    return Intl.message(
-      'Your selected line does not match the actual exit',
-      name: 'businessExitMismatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.`
-  String get businessExitTunDescription {
-    return Intl.message(
-      'The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.',
-      name: 'businessExitTunDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Authorize virtual adapter`
   String get businessAuthorizeTun {
     return Intl.message(
@@ -10948,36 +10928,6 @@ class AppLocalizations {
     return Intl.message(
       'View diagnostics',
       name: 'businessViewDiagnostics',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Exit not verified`
-  String get businessConnectedUnverified {
-    return Intl.message(
-      'Connected · Exit not verified',
-      name: 'businessConnectedUnverified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Issue detected`
-  String get businessConnectedAbnormal {
-    return Intl.message(
-      'Connected · Issue detected',
-      name: 'businessConnectedAbnormal',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Exit check failed`
-  String get businessConnectedProbeFailed {
-    return Intl.message(
-      'Connected · Exit check failed',
-      name: 'businessConnectedProbeFailed',
       desc: '',
       args: [],
     );
