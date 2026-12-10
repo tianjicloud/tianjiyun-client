@@ -624,6 +624,7 @@
   "inputProxyGroupName": "Introduce el nombre del grupo de proxies",
   "helperCorruptTip": "El servicio auxiliar (Helper) no está disponible; no se puede activar el modo TUN. Reinstala 天机云 para restaurarlo.",
   "tunAuthorizationFailed": "No se pudo autorizar TUN, por lo que se desactivó.",
+  "tunStartFailedFallback": "No se pudo iniciar el adaptador de red virtual, así que se usa el proxy del sistema temporalmente.",
   "sudoPasswordTitle": "Introduce tu contraseña para sudo",
   "coreBlockedByPolicyTip": "Windows se negó a ejecutar TianjiCloudCore.exe (error {code}). Una directiva de control de aplicaciones, como Smart App Control o AppLocker, bloquea los programas sin firmar; permite 天机云 en esa directiva o desactívala e inténtalo de nuevo.",
   "coreBlockedBySmartAppControlTip": "Smart App Control de Windows bloqueó TianjiCloudCore.exe porque no está firmado. Abre Seguridad de Windows → Control de aplicaciones y navegador → Configuración de Smart App Control, elige Desactivado y vuelve a iniciar 天机云. Smart App Control no se puede volver a activar sin reinstalar Windows.",

@@ -464,6 +464,7 @@ const _$CoreEventTypeEnumMap = {
   CoreEventType.crash: 'crash',
   CoreEventType.geoUpdate: 'geoUpdate',
   CoreEventType.routeChanged: 'routeChanged',
+  CoreEventType.tunState: 'tunState',
   CoreEventType.dialerLoop: 'dialerLoop',
   CoreEventType.deviceAuth: 'deviceAuth',
 };

@@ -4891,6 +4891,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The virtual network adapter failed to start, so the system proxy is used temporarily.`
+  String get tunStartFailedFallback {
+    return Intl.message(
+      'The virtual network adapter failed to start, so the system proxy is used temporarily.',
+      name: 'tunStartFailedFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Enter your password for sudo`
   String get sudoPasswordTitle {
     return Intl.message(

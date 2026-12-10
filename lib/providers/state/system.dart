@@ -127,9 +127,29 @@ bool tunAwaitingAuthorization(Ref ref) {
           TunAuthorizationState.authorized;
 }
 
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+@Riverpod(keepAlive: true)
+class TunStartFailed extends _$TunStartFailed {
+  @override
+  bool build() => false;
+
+  /// Returns true only for the transition into a failed start.
+  bool record({required bool requested, required bool running}) {
+    final next = requested && !running;
+    final becameFailed = next && !state;
+    state = next;
+    return becameFailed;
+  }
+
+  void reset() {
+    state = false;
+  }
+}
+
 /// The system proxy the Core actually owns right now. On desktop a stored
 /// system proxy only applies when it is the selected takeover, and while TUN
-/// waits for its authorization it stands in for TUN.
+/// waits for its authorization or has failed to start it stands in for TUN.
 @riverpod
 bool systemProxyActive(Ref ref) {
   if (!system.isDesktop) {
@@ -137,8 +157,14 @@ bool systemProxyActive(Ref ref) {
       networkSettingProvider.select((state) => state.systemProxy),
     );
   }
-  return ref.watch(desktopTakeoverProvider) == DesktopTakeover.systemProxy ||
-      ref.watch(tunAwaitingAuthorizationProvider);
+  final takeover = ref.watch(desktopTakeoverProvider);
+  return switch (takeover) {
+    DesktopTakeover.none => false,
+    DesktopTakeover.systemProxy => true,
+    DesktopTakeover.tun =>
+      ref.watch(tunAwaitingAuthorizationProvider) ||
+          ref.watch(tunStartFailedProvider),
+  };
 }
 
 @riverpod
@@ -274,7 +300,8 @@ bool shouldPatchSystemDns(Ref ref) {
   final authorizationState = ref.watch(authorizedTunEnableProvider);
   return isStart &&
       tunEnable &&
-      authorizationState == TunAuthorizationState.authorized;
+      authorizationState == TunAuthorizationState.authorized &&
+      !ref.watch(tunStartFailedProvider);
 }
 
 @riverpod

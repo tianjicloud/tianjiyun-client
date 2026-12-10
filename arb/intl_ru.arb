@@ -624,6 +624,7 @@
   "inputProxyGroupName": "Введите название группы прокси",
   "helperCorruptTip": "Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите 天机云.",
   "tunAuthorizationFailed": "Не удалось получить права для TUN, поэтому он выключен.",
+  "tunStartFailedFallback": "Виртуальный сетевой адаптер не запустился, поэтому временно используется системный прокси.",
   "sudoPasswordTitle": "Введите пароль для sudo",
   "coreBlockedByPolicyTip": "Windows отказалась запускать TianjiCloudCore.exe (ошибка {code}). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите 天机云 в этой политике или отключите её и повторите попытку.",
   "coreBlockedBySmartAppControlTip": "Smart App Control в Windows заблокировал неподписанный TianjiCloudCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите 天机云. Повторно включить Smart App Control без переустановки Windows нельзя.",

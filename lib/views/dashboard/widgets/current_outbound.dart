@@ -188,6 +188,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final tunAuthorized =
           ref.watch(authorizedTunEnableProvider) ==
           TunAuthorizationState.authorized;
+      final tunStartFailed = ref.watch(tunStartFailedProvider);
       final captured = ref.watch(systemProxyActiveProvider) || tunEnabled;
       final route = ref.watch(routeTrackerProvider);
       final stamp = entry.stamp;
@@ -195,7 +196,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
         active: isStart,
         coreConnected: coreStatus == CoreStatus.connected,
         probeFailed: failed,
-        tunEnabled: tunEnabled,
+        tunEnabled: tunEnabled && !tunStartFailed,
         tunAuthorized: tunAuthorized,
       );
       final exitAbnormal = exitWarning != null;

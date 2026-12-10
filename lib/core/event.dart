@@ -45,6 +45,8 @@ abstract mixin class CoreEventListener {
 
   void onRouteChanged(RouteSnapshot snapshot) {}
 
+  void onTunState(bool requested, bool running) {}
+
   void onDialerLoop(String proxyName) {}
 
   /// An assured gateway keeps refusing this device: `failing` on the first
@@ -100,6 +102,16 @@ class CoreEventManager {
               listener.onRouteChanged(
                 RouteSnapshot.fromJson(Map<String, Object?>.from(event.data)),
               );
+              break;
+            case CoreEventType.tunState:
+              final data = event.data;
+              if (data is Map) {
+                final requested = data['requested'];
+                final running = data['running'];
+                if (requested is bool && running is bool) {
+                  listener.onTunState(requested, running);
+                }
+              }
               break;
             case CoreEventType.dialerLoop:
               listener.onDialerLoop(event.data as String);

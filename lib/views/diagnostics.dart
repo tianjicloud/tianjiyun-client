@@ -231,7 +231,8 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         (system.isAndroid
             ? ref.watch(vpnSettingProvider).enable
             : ref.watch(authorizedTunEnableProvider) ==
-                  TunAuthorizationState.authorized);
+                      TunAuthorizationState.authorized &&
+                  !ref.watch(tunStartFailedProvider));
     final mainlandPolicy = dns.nameserverPolicy.entries.any((entry) {
       final key = entry.key.toLowerCase();
       final server = entry.value;
