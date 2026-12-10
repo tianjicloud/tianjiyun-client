@@ -513,7 +513,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "使用专线需要一次管理员授权：请重新绑定此设备，并在系统弹窗中允许。",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "本机暂时无法使用专线：请先「解除绑定」，再「绑定此设备」",
+      "本机暂时无法使用专线：请在网页面板「我的设备」获取新的绑定码，再到 App「配置」页的添加菜单选择「输入绑定码」",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "专线暂时不可用，请先切换到其他节点使用（点此切换）",

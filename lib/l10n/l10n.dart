@@ -690,10 +690,10 @@ class AppLocalizations {
     return Intl.message('QR code', name: 'qrcode', desc: '', args: []);
   }
 
-  /// `Scan the binding QR code`
+  /// `Scan a QR code to obtain a profile`
   String get qrcodeDesc {
     return Intl.message(
-      'Scan the binding QR code',
+      'Scan a QR code to obtain a profile',
       name: 'qrcodeDesc',
       desc: '',
       args: [],
@@ -6339,10 +6339,10 @@ class AppLocalizations {
     return Intl.message('Retry', name: 'retry', desc: '', args: []);
   }
 
-  /// `This QR code has no binding code`
+  /// `This QR code doesn't contain a profile link`
   String get invalidProfileQrcode {
     return Intl.message(
-      'This QR code has no binding code',
+      'This QR code doesn\'t contain a profile link',
       name: 'invalidProfileQrcode',
       desc: '',
       args: [],
@@ -8483,6 +8483,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Current exit IP`
+  String get businessCurrentExitIp {
+    return Intl.message(
+      'Current exit IP',
+      name: 'businessCurrentExitIp',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Current line`
   String get businessCurrentLine {
     return Intl.message(
@@ -9368,20 +9378,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Bind this device to get started`
+  /// `Import a subscription to get started`
   String get onboardingTitle {
     return Intl.message(
-      'Bind this device to get started',
+      'Import a subscription to get started',
       name: 'onboardingTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `In the user panel, open “我的设备” (My devices) and choose “添加设备” (Add device) to get a QR code and binding code.`
+  /// `Paste or scan your subscription link from the panel, then connect in a few steps.`
   String get onboardingDescription {
     return Intl.message(
-      'In the user panel, open “我的设备” (My devices) and choose “添加设备” (Add device) to get a QR code and binding code.',
+      'Paste or scan your subscription link from the panel, then connect in a few steps.',
       name: 'onboardingDescription',
       desc: '',
       args: [],
@@ -9418,10 +9428,10 @@ class AppLocalizations {
     );
   }
 
-  /// `No binding code yet? Open the user panel ›`
+  /// `No subscription address yet? Open your user panel to copy it ›`
   String get onboardingNoSubscription {
     return Intl.message(
-      'No binding code yet? Open the user panel ›',
+      'No subscription address yet? Open your user panel to copy it ›',
       name: 'onboardingNoSubscription',
       desc: '',
       args: [],
@@ -9438,10 +9448,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Get your routes`
+  /// `Tianji Cloud subscription`
   String get onboardingConfirmTitle {
     return Intl.message(
-      'Get your routes',
+      'Tianji Cloud subscription',
       name: 'onboardingConfirmTitle',
       desc: '',
       args: [],
@@ -11508,10 +11518,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Add a device to get your routes`
+  /// `Import your subscription configuration`
   String get businessOnboardingFactImport {
     return Intl.message(
-      'Add a device to get your routes',
+      'Import your subscription configuration',
       name: 'businessOnboardingFactImport',
       desc: '',
       args: [],
@@ -11673,10 +11683,10 @@ class AppLocalizations {
     return Intl.message('Update all', name: 'updateAll', desc: '', args: []);
   }
 
-  /// `Bind a device`
+  /// `Import subscription`
   String get importSubscription {
     return Intl.message(
-      'Bind a device',
+      'Import subscription',
       name: 'importSubscription',
       desc: '',
       args: [],
@@ -11863,10 +11873,10 @@ class AppLocalizations {
     );
   }
 
-  /// `You can also open a {scheme} binding link in a browser to bind this device.`
+  /// `You can also paste a link from clipboard, choose a local YAML file, or open {scheme} in a browser to import a link.`
   String zzProfileImportHint(Object scheme) {
     return Intl.message(
-      'You can also open a $scheme binding link in a browser to bind this device.',
+      'You can also paste a link from clipboard, choose a local YAML file, or open $scheme in a browser to import a link.',
       name: 'zzProfileImportHint',
       desc: '',
       args: [scheme],
@@ -13338,10 +13348,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Place the binding QR code inside the frame`
+  /// `Place the subscription QR code inside the frame`
   String get businessScanPrompt {
     return Intl.message(
-      'Place the binding QR code inside the frame',
+      'Place the subscription QR code inside the frame',
       name: 'businessScanPrompt',
       desc: '',
       args: [],
@@ -15288,10 +15298,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Bind this device first.`
+  /// `Import or check your subscription.`
   String get diagnosticsImportSubscription {
     return Intl.message(
-      'Bind this device first.',
+      'Import or check your subscription.',
       name: 'diagnosticsImportSubscription',
       desc: '',
       args: [],
@@ -15478,10 +15488,10 @@ class AppLocalizations {
     );
   }
 
-  /// `No device bound yet`
+  /// `No subscription imported yet`
   String get businessNoSubscription {
     return Intl.message(
-      'No device bound yet',
+      'No subscription imported yet',
       name: 'businessNoSubscription',
       desc: '',
       args: [],
@@ -16424,16 +16434,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Choose a QR code image`
-  String get bindFromQrImage {
-    return Intl.message(
-      'Choose a QR code image',
-      name: 'bindFromQrImage',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Enter binding code`
   String get enterBindCode {
     return Intl.message(
@@ -16534,10 +16534,10 @@ class AppLocalizations {
     );
   }
 
-  /// `This device cannot use the assured line yet: unbind it, then bind it again.`
+  /// `This device cannot use the assured line yet: get a new code under My devices in the web panel, then choose Enter binding code in the add menu on the Profiles page.`
   String get assuredDeviceRebind {
     return Intl.message(
-      'This device cannot use the assured line yet: unbind it, then bind it again.',
+      'This device cannot use the assured line yet: get a new code under My devices in the web panel, then choose Enter binding code in the add menu on the Profiles page.',
       name: 'assuredDeviceRebind',
       desc: '',
       args: [],

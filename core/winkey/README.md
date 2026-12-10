@@ -98,3 +98,13 @@ and reuses that key, so a `--provider tpm` request on a machine that already hol
 returns the KSP key instead of minting a second one the signer would never open. Measured:
 provision, provision again and `provision --provider tpm` returned the same SPKI;
 `replace --provider tpm` and `replace` each produced a new one.
+
+## Install folder and TPM (2026-12-10)
+
+- The app elevates the core when it lives under Program Files or in the folder the installer
+  recorded (`HKLM\...\Uninstall\30364F38-..._is1`, `InstallLocation`). Measured with `/DIR=` on
+  windows-latest. Any other folder counts as portable and falls back to the file key.
+- Windows 11 build 26200 with a real TPM: `device-key replace --provider tpm` returned
+  `provider: tpm` with no fallback.
+- The installer provisions before the app runs, and an existing key is reused. A TPM release
+  must therefore pass `--provider tpm` in `inno_setup.iss` as well as set `TJ_WINDOWS_TPM`.

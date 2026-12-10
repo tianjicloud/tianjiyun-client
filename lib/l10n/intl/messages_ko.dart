@@ -532,7 +532,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "전용 회선을 사용하려면 관리자 승인이 한 번 필요합니다. 이 기기를 다시 연결하고 권한 요청을 허용하세요.",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "이 기기는 아직 전용 회선을 사용할 수 없습니다. 연결을 해제한 뒤 다시 연결하세요.",
+      "이 기기는 아직 전용 회선을 사용할 수 없습니다. 웹 패널의 내 기기에서 새 코드를 받은 뒤 프로필 화면의 추가 메뉴에서 바인딩 코드 입력을 선택하세요.",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "전용 회선을 지금 사용할 수 없습니다. 눌러서 다른 노드로 전환하세요.",
