@@ -442,6 +442,84 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('macOS business home matches the Windows proportions', (
+    tester,
+  ) async {
+    container.read(groupsProvider.notifier).value = const [
+      Group(
+        name: tianjiResidentialRootName,
+        type: GroupType.Selector,
+        hidden: false,
+        all: [
+          Proxy(name: '🇯🇵 东京家宽 · 01', type: 'URLTest'),
+          Proxy(name: '🇸🇬 新加坡家宽 · 02', type: 'ss'),
+        ],
+      ),
+      Group(
+        name: '🇯🇵 东京家宽 · 01',
+        type: GroupType.URLTest,
+        hidden: false,
+        all: [Proxy(name: 'home-a', type: 'ss')],
+      ),
+    ];
+    Future<({Size power, double segment, double quickCard})> measure(
+      SupportPlatform platform,
+      TargetPlatform target,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            locale: const Locale('zh', 'CN'),
+            theme: ThemeData(platform: target),
+            child: BusinessDashboardView(platform: platform),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final power = tester.getSize(
+        find.byWidgetPredicate(
+          (widget) => widget is CustomPaint && widget.painter is OrbitPainter,
+        ),
+      );
+      final segment = tester.getSize(
+        find.byType(BusinessSegmented<DesktopTakeover>),
+      );
+      final quickCard = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(QuickLines),
+              matching: find.byType(DashboardCard),
+            )
+            .first,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      return (
+        power: power,
+        segment: segment.height,
+        quickCard: quickCard.height,
+      );
+    }
+
+    addTearDown(tester.view.reset);
+    final windows = await measure(
+      SupportPlatform.Windows,
+      TargetPlatform.windows,
+    );
+    final macos = await measure(SupportPlatform.MacOS, TargetPlatform.macOS);
+    expect(windows.power.width, closeTo(184 * 1.3 + 4, 0.1));
+    expect(macos.power, windows.power);
+    expect(windows.segment, 34);
+    expect(macos.segment, windows.segment);
+    expect(windows.quickCard, 76);
+    expect(macos.quickCard, windows.quickCard);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final scenario in [
     (
       name: 'connecting',

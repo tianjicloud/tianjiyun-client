@@ -163,13 +163,7 @@ class _BusinessBody extends ConsumerWidget {
         : 14.0;
     final padding = EdgeInsetsDirectional.fromSTEB(
       mobile ? TjSpace.pageGutter(context) : 29,
-      mobile
-          ? context.appBarInset - 23
-          : MacOSMetrics.dashboardTopPadding(
-              context,
-              appBarInset: context.appBarInset,
-              fallback: context.appBarInset - 2,
-            ),
+      mobile ? context.appBarInset - 23 : context.appBarInset - 2,
       mobile ? TjSpace.pageGutter(context) : 29,
       (mobile ? 18 : 24) + context.bottomInset,
     );
@@ -230,13 +224,7 @@ class _BusinessBody extends ConsumerWidget {
         )
       else if (sceneAvailable)
         density.isDesktop
-            ? SizedBox(
-                height: MacOSMetrics.dashboardSceneHeight(
-                  context,
-                  fallback: 60 * scale,
-                ),
-                child: const SceneBar(),
-              )
+            ? SizedBox(height: 60 * scale, child: const SceneBar())
             : const SceneBar()
       else if (density.isDesktop)
         const _OutboundModeFallback(),
@@ -548,9 +536,9 @@ class _ControlBar extends ConsumerWidget {
       radius: TjRadius.card,
       padding: EdgeInsetsDirectional.fromSTEB(
         density.isCompact ? 14 : 18,
-        MacOSStyle.of(context) ? 8 : 12,
+        12,
         density.isCompact ? 14 : 18,
-        MacOSStyle.of(context) ? 8 : 12,
+        12,
       ),
       child: right == null
           ? left
@@ -1129,11 +1117,7 @@ class ResidentialExitCard extends ConsumerWidget {
             if (policy.active && !missing) ...[
               if (BusinessTheme.of(context) && constraints.hasBoundedHeight)
                 const Spacer(),
-              SizedBox(
-                height: BusinessTheme.of(context)
-                    ? (MacOSStyle.of(context) ? 12 : 4)
-                    : 14,
-              ),
+              SizedBox(height: BusinessTheme.of(context) ? 4 : 14),
               _ExitActions(
                 applying: applying,
                 onChoose: () => showResidentialExitSheet(context),
