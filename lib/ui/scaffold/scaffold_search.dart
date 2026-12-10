@@ -632,7 +632,10 @@ class _BarSearch extends StatelessWidget {
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
     final cancel = this.cancel;
-    final inset = appBarActionInset(cancel != null);
+    final business = BusinessPageStyle.useToolbar(context);
+    final inset = business
+        ? TjSpace.pageGutter(context)
+        : appBarActionInset(cancel != null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final height = TonalButtonSize.bar.button;
     final glyph = GlyphIcon(
@@ -649,7 +652,12 @@ class _BarSearch extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final top =
-                constraints.maxHeight - (pageToolbarHeight + height) / 2;
+                constraints.maxHeight -
+                ((business
+                            ? TjPageToolbar.barHeight + TjSpace.xs
+                            : pageToolbarHeight) +
+                        height) /
+                    2;
             final start = (rtl ? padding.right : padding.left) + inset;
             final end = width - (rtl ? padding.left : padding.right) - inset;
             final actionsRoom = actionsWidth > 0

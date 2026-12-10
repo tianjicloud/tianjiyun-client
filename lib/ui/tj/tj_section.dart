@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import 'tj_row.dart';
+import 'tj_page_header.dart';
 import 'tokens.dart';
 
 class TjSectionDivider extends StatelessWidget {
@@ -69,6 +70,13 @@ class TjSectionHeader extends StatelessWidget {
   }
 }
 
+class TjSectionColumn extends InheritedWidget {
+  const TjSectionColumn({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(TjSectionColumn oldWidget) => false;
+}
+
 class TjSection extends StatelessWidget {
   const TjSection({
     super.key,
@@ -86,6 +94,10 @@ class TjSection extends StatelessWidget {
   final bool first;
   final double? gutter;
   final List<Widget> children;
+
+  static bool containsRow(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SectionRows>()?.enabled ??
+      false;
 
   static double _textStartOf(Widget child) =>
       child is TjRow && child.leading != null
@@ -110,15 +122,22 @@ class TjSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = this.gutter ?? TjSpace.pageGutter(context);
+    final inColumn =
+        context.dependOnInheritedWidgetOfExactType<TjSectionColumn>() != null;
+    final gutter =
+        this.gutter ?? (inColumn ? 0.0 : TjSpace.pageGutter(context));
+    final title = this.title;
+    final insetTitle = inColumn && first && title != null;
+    final styleRows =
+        BusinessPageStyle.enabledOf(context) &&
+        !ScaffoldSurface.of(context).isModal;
     final level = context.raisedSurfaceLevel;
     final scheme = context.colorScheme;
-    final title = this.title;
     final footer = this.footer;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title != null)
+        if (title != null && !insetTitle)
           TjSectionHeader(title: title, trailing: trailing, gutter: gutter),
         if (children.isNotEmpty)
           Padding(
@@ -135,7 +154,21 @@ class TjSection extends StatelessWidget {
                 ),
                 child: SurfaceScope(
                   level: level,
-                  child: Column(children: _rows()),
+                  child: _SectionRows(
+                    enabled: styleRows,
+                    child: Column(
+                      children: [
+                        if (insetTitle)
+                          TjSectionHeader(
+                            title: title,
+                            trailing: trailing,
+                            gutter: 0,
+                            top: TjSpace.sm,
+                          ),
+                        ..._rows(),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -152,4 +185,14 @@ class TjSection extends StatelessWidget {
       ],
     );
   }
+}
+
+class _SectionRows extends InheritedWidget {
+  const _SectionRows({required this.enabled, required super.child});
+
+  final bool enabled;
+
+  @override
+  bool updateShouldNotify(_SectionRows oldWidget) =>
+      enabled != oldWidget.enabled;
 }

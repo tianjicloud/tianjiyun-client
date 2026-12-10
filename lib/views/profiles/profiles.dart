@@ -1459,6 +1459,7 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required int? serverHours,
   }) {
     final l10n = context.appLocalizations;
+    final titleStyle = TjText.title2(context);
     final expire = info?.expireDate;
     final url = Uri.tryParse(profile.url);
     final maskedUrl = url != null && url.hasAuthority
@@ -1493,12 +1494,16 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                           ? FlexFit.tight
                           : FlexFit.loose,
                       child: SizedBox(
-                        height: TjText.title2(context).height,
+                        height:
+                            MediaQuery.textScalerOf(
+                              context,
+                            ).scale(titleStyle.fontSize!) *
+                            titleStyle.height!,
                         child: MarqueeText(
                           profile.realLabel,
                           scrollWhen: true,
                           hoverToScroll: true,
-                          style: TjText.title2(context),
+                          style: titleStyle,
                         ),
                       ),
                     ),

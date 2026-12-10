@@ -196,8 +196,6 @@ class _RuleSettingsView extends ConsumerWidget {
     );
     return ListView(
       padding: EdgeInsets.only(
-        left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 40),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -241,14 +239,9 @@ class _RuleSettingsView extends ConsumerWidget {
               title: l10n.general,
               page: BaseScaffold(
                 title: l10n.general,
-                body: const GeneralOverridesView(),
+                body: const GeneralOverridesView(showTitle: false),
               ),
             ),
-          ],
-        ),
-        TjSection(
-          title: l10n.script,
-          children: [
             _BusinessManageRow(
               title: l10n.script,
               subtitle: scripts.isEmpty
@@ -256,11 +249,6 @@ class _RuleSettingsView extends ConsumerWidget {
                   : l10n.itemsCount(scripts.length),
               page: const ScriptsView(),
             ),
-          ],
-        ),
-        TjSection(
-          title: l10n.ruleProviders,
-          children: [
             _BusinessManageRow(
               title: l10n.ruleProviders,
               subtitle: ruleProviders.isEmpty
@@ -268,11 +256,6 @@ class _RuleSettingsView extends ConsumerWidget {
                   : l10n.itemsCount(ruleProviders.length),
               page: const ClashProvidersView(),
             ),
-          ],
-        ),
-        TjSection(
-          title: l10n.filters,
-          children: [
             _BusinessManageRow(
               title: l10n.filters,
               subtitle: filters.isEmpty
@@ -319,16 +302,7 @@ class _BusinessManageRow extends StatelessWidget {
       );
     }
 
-    return TjRow(
-      title: title,
-      subtitle: subtitle,
-      trailing: TjButton.secondary(
-        label: context.appLocalizations.businessManage,
-        size: TjButtonSize.small,
-        onPressed: open,
-      ),
-      onTap: open,
-    );
+    return TjRow.nav(title: title, subtitle: subtitle, onTap: open);
   }
 }
 
@@ -423,8 +397,8 @@ class _NetworkSettingsView extends ConsumerWidget {
     );
     return ListView(
       padding: EdgeInsets.only(
-        left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 40),
+        left: TjSpace.pageGutter(context),
+        right: TjSpace.pageGutter(context),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
@@ -567,13 +541,12 @@ class _TunSettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final mobile = context.isMobileView;
     final tunEnabled = system.isDesktop
         ? ref.watch(desktopTakeoverProvider) == DesktopTakeover.tun
         : ref.watch(vpnSettingProvider.select((state) => state.enable));
     final authorization = ref.watch(authorizedTunEnableProvider);
     final isUnauthorized =
-        system.isDesktop &&
+        system.hasHelperService &&
         tunEnabled &&
         authorization != TunAuthorizationState.authorized;
     final isMipsStack = ref.watch(
@@ -638,9 +611,9 @@ class _TunSettingsView extends ConsumerWidget {
     };
     return ListView(
       padding: EdgeInsets.only(
-        left: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
-        right: mobile ? 16 : MacOSMetrics.pageMargin(context, fallback: 40),
-        top: context.sectionsTopPadding,
+        left: TjSpace.pageGutter(context),
+        right: TjSpace.pageGutter(context),
+        top: context.contentTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
@@ -693,20 +666,10 @@ class _TunSettingsView extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
         ],
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(
-            children: [
-              Expanded(child: Text(l10n.tun, style: TjText.title1(context))),
-              SizedBox(
-                width: 190,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(tunStatusLabel, style: TjText.body(context)),
-                ),
-              ),
-            ],
-          ),
+        TjSection(
+          first: true,
+          gutter: 0,
+          children: [TjRow.value(title: l10n.status, value: tunStatusLabel)],
         ),
         _TunUnauthorizedToast(
           key: const ValueKey('tun-unauthorized-slot'),
@@ -815,45 +778,28 @@ class _IconAndUaSettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final iconSets = ref.watch(iconSetsProvider).value ?? const <IconSet>[];
-    final savedUserAgents = ref.watch(
-      appSettingProvider.select((state) => state.userAgents),
-    );
     final selectedUserAgent = ref.watch(
       patchClashConfigProvider.select((state) => state.globalUa),
     );
     return ListView(
       padding: EdgeInsets.only(
-        left: MacOSMetrics.pageMargin(context, fallback: 40),
-        right: MacOSMetrics.pageMargin(context, fallback: 40),
+        left: TjSpace.pageGutter(context),
+        right: TjSpace.pageGutter(context),
         top: context.sectionsTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Text(
-            l10n.businessSettingsIconsUa,
-            style: TjText.title1(context),
-          ),
-        ),
         TjSection(
           first: true,
           gutter: 0,
-          title: l10n.iconSets,
-          trailing: TjButton.secondary(
-            label: l10n.businessManage,
-            size: TjButtonSize.small,
-            onPressed: () => BaseNavigator.push(context, const IconSetsView()),
-          ),
           children: [
-            if (iconSets.isEmpty)
-              ListItem(title: Text(l10n.iconSets), subtitle: Text(l10n.none))
-            else
-              for (final iconSet in iconSets)
-                ListItem(
-                  title: Text(iconSet.name),
-                  subtitle: Text(l10n.itemsCount(iconSet.icons.length)),
-                ),
+            TjRow.nav(
+              title: l10n.iconSets,
+              value: iconSets.isEmpty
+                  ? l10n.none
+                  : l10n.itemsCount(iconSets.length),
+              onTap: () => BaseNavigator.push(context, const IconSetsView()),
+            ),
           ],
         ),
         if (iconSets.isNotEmpty)
@@ -863,21 +809,11 @@ class _IconAndUaSettingsView extends ConsumerWidget {
           ),
         TjSection(
           gutter: 0,
-          title: l10n.userAgent,
-          trailing: TjButton.secondary(
-            label: l10n.businessManage,
-            size: TjButtonSize.small,
-            onPressed: () =>
-                BaseNavigator.push(context, const UserAgentsView()),
-          ),
           children: [
-            ListItem(
-              title: Text(selectedUserAgent ?? l10n.defaultText),
-              subtitle: Text(
-                selectedUserAgent == null
-                    ? l10n.defaultText
-                    : l10n.itemsCount(savedUserAgents.length),
-              ),
+            TjRow.nav(
+              title: l10n.userAgent,
+              value: selectedUserAgent ?? l10n.defaultText,
+              onTap: () => BaseNavigator.push(context, const UserAgentsView()),
             ),
           ],
         ),

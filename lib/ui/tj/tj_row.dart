@@ -136,7 +136,46 @@ class TjRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: titleStyle,
           );
-    final onTap = this.onTap;
+    return TjRowContent(
+      leading: leading == null ? null : _LeadingWell(leading!),
+      title: titleTooltip
+          ? Tooltip(message: title, child: titleText)
+          : titleText,
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle,
+              maxLines: subtitleMaxLines,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.footnote(context),
+            ),
+      trailing: trailing,
+      onTap: onTap,
+      highlighted: highlighted,
+    );
+  }
+}
+
+class TjRowContent extends StatelessWidget {
+  const TjRowContent({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.highlighted = false,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
     final inset = onTap == null ? 0.0 : TjRowSurface.insetOf(context);
     final row = ConstrainedBox(
       constraints: BoxConstraints(
@@ -150,7 +189,7 @@ class TjRow extends StatelessWidget {
         child: Row(
           children: [
             if (leading case final leading?) ...[
-              _LeadingWell(leading),
+              leading,
               const SizedBox(width: TjSpace.sm),
             ],
             Expanded(
@@ -158,19 +197,11 @@ class TjRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (titleTooltip)
-                    Tooltip(message: title, child: titleText)
-                  else
-                    titleText,
-                  if (subtitle != null)
+                  title,
+                  if (subtitle case final subtitle?)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        subtitle,
-                        maxLines: subtitleMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: TjText.footnote(context),
-                      ),
+                      child: subtitle,
                     ),
                 ],
               ),

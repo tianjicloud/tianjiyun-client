@@ -12948,16 +12948,6 @@ class AppLocalizations {
     );
   }
 
-  /// `User panel and renewal`
-  String get businessAboutPanel {
-    return Intl.message(
-      'User panel and renewal',
-      name: 'businessAboutPanel',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `MITM decrypts HTTPS traffic for matching domains. Enable it only for modules you trust.`
   String get businessMitmWarning {
     return Intl.message(
@@ -13633,16 +13623,6 @@ class AppLocalizations {
     );
   }
 
-  /// `About and backup`
-  String get businessAboutBackupTitle {
-    return Intl.message(
-      'About and backup',
-      name: 'businessAboutBackupTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Version`
   String get businessVersion {
     return Intl.message('Version', name: 'businessVersion', desc: '', args: []);
@@ -13683,16 +13663,6 @@ class AppLocalizations {
     return Intl.message(
       'Based on FlClash · GPL-3.0',
       name: 'businessOpenSourceDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No login required`
-  String get businessServiceNoLogin {
-    return Intl.message(
-      'No login required',
-      name: 'businessServiceNoLogin',
       desc: '',
       args: [],
     );

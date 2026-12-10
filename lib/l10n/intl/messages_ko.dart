@@ -608,8 +608,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "bodyRewrite": MessageLookupByLibrary.simpleMessage("본문 재작성"),
     "brandName": MessageLookupByLibrary.simpleMessage("Tianji Cloud"),
     "brightness": MessageLookupByLibrary.simpleMessage("밝기"),
-    "businessAboutBackupTitle": MessageLookupByLibrary.simpleMessage("정보 및 백업"),
-    "businessAboutPanel": MessageLookupByLibrary.simpleMessage("사용자 패널 및 갱신"),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("강조 색상"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("계정"),
     "businessActivity": MessageLookupByLibrary.simpleMessage("활동"),
@@ -1064,7 +1062,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "구독 또는 모드가 변경되었습니다. 회선 선택을 다시 여세요.",
     ),
-    "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("로그인 불필요"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "정보 및 업데이트",
     ),
