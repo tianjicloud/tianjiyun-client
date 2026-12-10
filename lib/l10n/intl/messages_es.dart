@@ -624,7 +624,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Usar la línea garantizada requiere una autorización de administrador. Vuelve a vincular este dispositivo y permite el aviso.",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "Este dispositivo aún no puede usar la línea garantizada: desvincúlalo y vuelve a vincularlo.",
+      "Este dispositivo aún no puede usar la línea garantizada: obtén un código nuevo en los dispositivos del panel web y elige «Ingresar código de vinculación» en el menú de añadir de la página de perfiles.",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "La línea garantizada no está disponible por ahora. Toca para cambiar a otro nodo.",

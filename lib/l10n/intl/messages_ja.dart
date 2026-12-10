@@ -526,7 +526,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "専用回線を使うには管理者の承認が一度必要です。この端末を再度紐付け、確認画面で許可してください。",
     ),
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
-      "この端末はまだ専用回線を使えません。紐付けを解除してから、もう一度紐付けてください。",
+      "この端末はまだ専用回線を使えません。Web パネルの端末一覧で新しいコードを取得し、プロファイル画面の追加メニューから「バインドコードを入力」を選んでください。",
     ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
