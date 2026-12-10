@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
@@ -256,7 +257,7 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
         subtitle: subtitle != null ? TooltipLabel(subtitle) : null,
         title: widget.titleBuilder?.call(item, title) ?? title,
         isSelected: isSelected,
-        trailing: isSelected ? const SelectionCheck() : null,
+        trailing: isSelected ? const DrawnCheck(size: 24) : null,
       ),
     );
     if (!widget.removeOnSelect) {

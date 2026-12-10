@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -247,6 +248,8 @@ class _LeadingWell extends StatelessWidget {
   }
 }
 
+const _checkSize = 24.0;
+
 class _CheckTrailing extends StatelessWidget {
   const _CheckTrailing({required this.value, required this.selected});
 
@@ -264,9 +267,9 @@ class _CheckTrailing extends StatelessWidget {
           const SizedBox(width: TjSpace.xs),
         ],
         if (selected)
-          const SelectionCheck()
+          DrawnCheck(size: _checkSize, color: context.colorScheme.primary)
         else
-          const SizedBox(width: SelectionCheck.size),
+          const SizedBox(width: _checkSize),
       ],
     );
   }

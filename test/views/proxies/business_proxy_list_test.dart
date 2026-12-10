@@ -112,7 +112,7 @@ void main() {
           .read(delayDataSourceProvider.notifier)
           .setDelay(const Delay(name: 'Tokyo', url: '', value: 85));
       await tester.pump();
-      expect(find.text('85 ms'), findsOneWidget);
+      expect(find.text('85'), findsOneWidget);
       expect(tester.getRect(row), rect);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

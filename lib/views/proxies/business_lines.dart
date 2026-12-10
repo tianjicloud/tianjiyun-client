@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/providers.dart';
@@ -386,9 +387,7 @@ class _DelayTestButton extends ConsumerWidget {
                 .read(proxiesActionProvider.notifier)
                 .delayTestPageGroup(groupName),
       style: style,
-      icon: testing
-          ? ActivityIndicator(size: 12, color: context.colorScheme.primary)
-          : const GlyphIcon(AppGlyphs.bolt),
+      icon: TestingBolt(testing: testing, size: 12),
     );
   }
 }

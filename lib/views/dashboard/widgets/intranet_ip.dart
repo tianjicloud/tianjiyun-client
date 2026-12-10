@@ -1,9 +1,11 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
@@ -86,12 +88,29 @@ class IntranetIpCard extends ConsumerWidget {
             trailing: [
               Transform.translate(
                 offset: const Offset(8, 0),
-                child: DashboardIconButton(
-                  glyph: AppGlyphs.copy,
-                  tooltip: appLocalizations.copy,
-                  onPressed: address == null
-                      ? null
-                      : () => copyToClipboard(context, address),
+                child: SizedBox.square(
+                  dimension: DashboardIconButton.size,
+                  child: OverflowBox(
+                    fit: OverflowBoxFit.deferToChild,
+                    minHeight: DashboardIconButton.size,
+                    maxHeight: DashboardIconButton.size,
+                    child: address == null
+                        ? DashboardIconButton(
+                            glyph: AppGlyphs.copy,
+                            tooltip: appLocalizations.copy,
+                            onPressed: null,
+                          )
+                        : FeedbackIconButton(
+                            glyph: AppGlyphs.copy,
+                            tooltip: appLocalizations.copy,
+                            size: DashboardIconButton.glyphSize,
+                            repeatable: true,
+                            action: () async {
+                              await copyToClipboard(context, address);
+                              return true;
+                            },
+                          ),
+                  ),
                 ),
               ),
             ],

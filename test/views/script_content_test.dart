@@ -4,6 +4,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/profiles/extend/script.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -138,7 +139,7 @@ void main() {
 
     Finder checkIn(String label) => find.descendant(
       of: find.widgetWithText(DecorationListItem, label),
-      matching: find.byType(SelectionCheck),
+      matching: find.byType(DrawnCheck),
     );
     expect(checkIn('beta'), findsOneWidget);
     expect(checkIn('alpha'), findsNothing);

@@ -53,7 +53,7 @@ void main() {
       _line(const TjLineRow(regionCode: 'HK', name: 'One', delayMs: 149)),
     );
     expect(
-      _colorOf(tester, '149 ms'),
+      _colorOf(tester, '149'),
       BusinessPalette.connectedForegroundFor(Brightness.light),
     );
 
@@ -61,7 +61,7 @@ void main() {
       _line(const TjLineRow(regionCode: 'HK', name: 'Two', delayMs: 299)),
     );
     expect(
-      _colorOf(tester, '299 ms'),
+      _colorOf(tester, '299'),
       BusinessPalette.warningForegroundFor(Brightness.light),
     );
 
@@ -69,7 +69,7 @@ void main() {
       _line(const TjLineRow(regionCode: 'HK', name: 'Three', delayMs: 300)),
     );
     expect(
-      _colorOf(tester, '300 ms'),
+      _colorOf(tester, '300'),
       BusinessPalette.errorForegroundFor(Brightness.light),
     );
   });

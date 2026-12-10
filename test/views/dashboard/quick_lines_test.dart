@@ -283,11 +283,13 @@ void main() {
     expect(find.text('URLTEST'), findsNothing);
     expect(find.text('倍率 1.50x'), findsOneWidget);
     expect(find.text('倍率 2.00x'), findsOneWidget);
-    final delay = find.text('42 ms', findRichText: true);
+    final delay = find.text('42');
     expect(delay, findsOneWidget);
     final card = find.ancestor(of: delay, matching: find.byType(DashboardCard));
+    final unit = find.descendant(of: card, matching: find.text(' ms'));
+    expect(unit, findsOneWidget);
     expect(
-      tester.getRect(delay).right,
+      tester.getRect(unit).right,
       moreOrLessEquals(tester.getRect(card).right - 16, epsilon: 1),
     );
     expect(tester.takeException(), isNull);
