@@ -378,8 +378,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m164(count) => "サブスクリプションリンク · ${count}日前に期限切れ";
 
-  static String m165(scheme) =>
-      "クリップボードからリンクを貼り付けるか、ローカル YAML ファイルを選択するか、ブラウザーで ${scheme} を開いてリンクをインポートできます。";
+  static String m165(scheme) => "ブラウザーで ${scheme} のバインドリンクを開いてバインドすることもできます。";
 
   static String m166(date) => "ローカルファイル · ${date}にインポート";
 
@@ -861,7 +860,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("ネットワークスタック"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("出口情報なし"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションがまだインポートされていません",
+      "まだデバイスがバインドされていません",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("未接続"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
@@ -874,7 +873,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ダッシュボードで接続統計を確認",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプション設定をインポート",
+      "デバイスを追加して回線を取得",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "回線の接続状態を確認",
@@ -1117,7 +1116,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessRuleProviders": MessageLookupByLibrary.simpleMessage("ルールセット"),
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションの QR コードを枠内に入れてください",
+      "バインド用 QR コードを枠内に入れてください",
     ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage("回線名または地域を検索"),
     "businessSelected": MessageLookupByLibrary.simpleMessage("選択中"),
@@ -1626,7 +1625,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("TUNを有効にする"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("未合格"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションを読み込むか確認してください。",
+      "先にこの端末をバインドしてください。",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -2032,7 +2031,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("ファイルからインポート"),
     "importFromLink": MessageLookupByLibrary.simpleMessage("リンクからインポート"),
-    "importSubscription": MessageLookupByLibrary.simpleMessage("サブスクリプションを追加"),
+    "importSubscription": MessageLookupByLibrary.simpleMessage("デバイスをバインド"),
     "importUrl": MessageLookupByLibrary.simpleMessage("URLからインポート"),
     "inProgress": MessageLookupByLibrary.simpleMessage("進行中"),
     "inUse": MessageLookupByLibrary.simpleMessage("使用中"),
@@ -2109,7 +2108,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "443 や 8000-9000 のようなポートまたは範囲を入力してください",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "このQRコードにはプロファイルのリンクが含まれていません",
+      "この QR コードにはバインドコードがありません",
     ),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
@@ -2537,9 +2536,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingConfirmNote": MessageLookupByLibrary.simpleMessage(
       "上のサブスクリプションリンク全体を確認してからインポートしてください。",
     ),
-    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Tianji Cloud のサブスクリプション",
-    ),
+    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage("回線を取得"),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("接続"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
       "接続できませんでした。後でもう一度お試しください。",
@@ -2800,9 +2797,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("ピュアブラックモード"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QRコード"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "QRコードをスキャンしてプロファイルを取得します",
-    ),
+    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("バインド用 QR コードをスキャン"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。",
     ),
