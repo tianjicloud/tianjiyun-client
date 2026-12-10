@@ -136,7 +136,7 @@ var
 begin
   if CurStep = ssPostInstall then
   begin
-    if not Exec(ExpandConstant('{app}\TianjiCloudCore.exe'), 'device-key provision', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    if not Exec(ExpandConstant('{app}\TianjiCloudCore.exe'), 'device-key provision --provider tpm', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
       Log(Format('Device key provision returned %d', [ResultCode]));
     ClearStaleProxy;
   end;
