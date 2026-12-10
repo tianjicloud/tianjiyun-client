@@ -9,6 +9,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -143,6 +144,13 @@ void main() {
 
     expect(find.byType(BusinessNavigationSidebar), findsOneWidget);
     expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 220);
+    expect(
+      find.descendant(
+        of: find.byType(BusinessNavigationSidebar),
+        matching: find.byType(TjBetaBadge),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Orders'), findsNothing);
 
     const labels = ['Home', 'Lines', 'Account', 'Settings'];
@@ -299,6 +307,13 @@ void main() {
     );
     expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 56);
     expect(find.text('Tianji Plan'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(BusinessNavigationSidebar),
+        matching: find.byType(TjBetaBadge),
+      ),
+      findsOneWidget,
+    );
     expect(planCardFinder(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

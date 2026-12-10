@@ -605,9 +605,14 @@ class _BusinessVersionRow extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            globalState.packageInfo.version,
-            style: TjText.footnote(context),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              appVersionLabel(globalState.packageInfo.version),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.footnote(context),
+            ),
           ),
           const SizedBox(width: TjSpace.xs),
           SizedBox(

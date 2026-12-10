@@ -37,7 +37,7 @@ import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/log_records.dart';
-import 'package:fl_clash/views/log_upload.dart';
+import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -73,8 +73,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       items: [
         ListItem(
           leading: const GlyphIcon(AppGlyphs.upload),
-          title: Text(context.appLocalizations.logUploadFeedbackTitle),
-          onTap: () => showLogUploadSheet(context: context, ref: ref),
+          title: Text(context.appLocalizations.feedbackTitle),
+          onTap: () => showFeedbackSheet(context: context),
         ),
         ListItem.open(
           leading: const GlyphIcon(AppGlyphs.logs),

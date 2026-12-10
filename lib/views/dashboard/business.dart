@@ -268,7 +268,10 @@ class _MobileBrandTitle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 9,
       children: [
-        const BusinessBrandMark(size: 32),
+        const TjBetaLogo(
+          stage: appReleaseStage,
+          logo: BusinessBrandMark(size: 32),
+        ),
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
