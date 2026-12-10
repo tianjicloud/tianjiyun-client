@@ -7,34 +7,47 @@ import 'package:fl_clash/views/diagnostics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-bool _rootPageOpen = false;
+enum _RootPage { diagnostics, activity }
 
-Future<void> _openRootPage(Widget page) async {
-  if (_rootPageOpen) {
+_RootPage? _openRootPageKind;
+Route<void>? _openRootRoute;
+
+Future<void> _openRootPage(_RootPage kind, Widget page) async {
+  if (_openRootPageKind == kind) {
     return;
   }
+  final navigator = rootNavigatorKey.currentState;
   final context = rootNavigatorKey.currentContext;
-  if (context == null || !context.mounted) {
+  if (navigator == null || context == null || !context.mounted) {
     return;
   }
-  _rootPageOpen = true;
+  final previous = _openRootRoute;
+  _openRootRoute = null;
+  _openRootPageKind = kind;
+  if (previous != null) {
+    navigator.removeRoute(previous);
+  }
+  final route = MacOSPagedSheetRoute<void>(
+    macOS: MacOSStyle.of(context),
+    reducedMotion: MediaQuery.disableAnimationsOf(context),
+    builder: (_) => page,
+  );
+  _openRootRoute = route;
   try {
-    await Navigator.of(context).push(
-      MacOSPagedSheetRoute<void>(
-        macOS: MacOSStyle.of(context),
-        reducedMotion: MediaQuery.disableAnimationsOf(context),
-        builder: (_) => page,
-      ),
-    );
+    await navigator.push(route);
   } finally {
-    _rootPageOpen = false;
+    if (identical(_openRootRoute, route)) {
+      _openRootRoute = null;
+      _openRootPageKind = null;
+    }
   }
 }
 
-Future<void> openDiagnostics() => _openRootPage(const DiagnosticsView());
+Future<void> openDiagnostics() =>
+    _openRootPage(_RootPage.diagnostics, const DiagnosticsView());
 
 Future<void> openActivityLogs(ProviderReader read) {
   read(activityTabProvider.notifier).select(ActivityTab.logs);
   read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
-  return _openRootPage(const ActivityView());
+  return _openRootPage(_RootPage.activity, const ActivityView());
 }
