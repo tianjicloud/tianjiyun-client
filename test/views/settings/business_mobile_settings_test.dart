@@ -67,7 +67,7 @@ void main() {
     final categories = <String>[
       l.businessToolsGeneral,
       l.network,
-      l.update,
+      l.businessSettingsAboutAndUpdate,
       l.businessSettingsAdvanced,
     ];
     for (final title in categories) {

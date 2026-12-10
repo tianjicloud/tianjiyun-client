@@ -168,4 +168,59 @@ void main() {
     expect(find.text(l10n.checkCertificate), findsNothing);
     expect(find.text(l10n.port), findsNothing);
   });
+  testWidgets('desktop advanced-only stays trimmed in a narrow window', (
+    tester,
+  ) async {
+    const size = Size(390, 3000);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    container.read(viewSizeProvider.notifier).value = size;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: GeneralView(advancedOnly: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.userAgent), findsNothing);
+    expect(find.text(l10n.checkCertificate), findsNothing);
+    expect(find.text(l10n.port), findsNothing);
+    expect(find.text(l10n.mixedPort), findsNothing);
+  });
+
+  testWidgets('android advanced-only keeps inbound and drops app settings', (
+    tester,
+  ) async {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = true;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+    tester.view.physicalSize = const Size(390, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    container.read(viewSizeProvider.notifier).value = const Size(390, 3000);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: GeneralView(advancedOnly: true)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.port), findsOneWidget);
+    expect(find.text(l10n.allowLan), findsOneWidget);
+    expect(find.text(l10n.externalController), findsOneWidget);
+    expect(find.text(l10n.authentication), findsOneWidget);
+    expect(find.text(l10n.userAgent), findsNothing);
+    expect(find.text(l10n.checkCertificate), findsNothing);
+    expect(find.text(l10n.delayTestTimeout), findsNothing);
+  });
 }

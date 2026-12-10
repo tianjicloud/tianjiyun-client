@@ -12568,16 +12568,6 @@ class AppLocalizations {
     );
   }
 
-  /// `About Tianji Cloud`
-  String get businessSettingsAbout {
-    return Intl.message(
-      'About Tianji Cloud',
-      name: 'businessSettingsAbout',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `About & Updates`
   String get businessSettingsAboutAndUpdate {
     return Intl.message(
@@ -12958,26 +12948,6 @@ class AppLocalizations {
     );
   }
 
-  /// `DNS servers`
-  String get businessDnsServers {
-    return Intl.message(
-      'DNS servers',
-      name: 'businessDnsServers',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No DNS upstream overrides are configured.`
-  String get businessDnsNoUpstream {
-    return Intl.message(
-      'No DNS upstream overrides are configured.',
-      name: 'businessDnsNoUpstream',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Subscription overrides`
   String get businessOverrideSettings {
     return Intl.message(
@@ -13178,16 +13148,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Browse`
-  String get businessToolsBrowse {
-    return Intl.message(
-      'Browse',
-      name: 'businessToolsBrowse',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Connections and requests`
   String get businessToolsConnectionRequests {
     return Intl.message(
@@ -13238,16 +13198,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Routing resources`
-  String get businessToolsRoutingResources {
-    return Intl.message(
-      'Routing resources',
-      name: 'businessToolsRoutingResources',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Per-app proxy`
   String get businessToolsPerAppProxy {
     return Intl.message(
@@ -13275,36 +13225,6 @@ class AppLocalizations {
       name: 'businessToolsSimplifiedChinese',
       desc: '',
       args: [],
-    );
-  }
-
-  /// `{count} requests`
-  String businessToolsRequestCount(int count) {
-    return Intl.message(
-      '$count requests',
-      name: 'businessToolsRequestCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count} passed`
-  String businessToolsPassedCount(int count) {
-    return Intl.message(
-      '$count passed',
-      name: 'businessToolsPassedCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count} apps`
-  String businessToolsApplicationCount(int count) {
-    return Intl.message(
-      '$count apps',
-      name: 'businessToolsApplicationCount',
-      desc: '',
-      args: [count],
     );
   }
 
@@ -13428,36 +13348,6 @@ class AppLocalizations {
     );
   }
 
-  /// `DNS and resources`
-  String get businessSettingsDnsResources {
-    return Intl.message(
-      'DNS and resources',
-      name: 'businessSettingsDnsResources',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Advanced Network Settings`
-  String get businessAdvancedNetworkSettings {
-    return Intl.message(
-      'Advanced Network Settings',
-      name: 'businessAdvancedNetworkSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `DNS and Sniffing`
-  String get businessDnsAndSniffing {
-    return Intl.message(
-      'DNS and Sniffing',
-      name: 'businessDnsAndSniffing',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Mixed`
   String get businessTunStackMixed {
     return Intl.message(
@@ -13478,39 +13368,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Routing resource preview`
-  String get businessDnsResourcePreview {
-    return Intl.message(
-      'Routing resource preview',
-      name: 'businessDnsResourcePreview',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Wi-Fi rules {count} items`
-  String businessWifiRulesCount(int count) {
-    return Intl.message(
-      'Wi-Fi rules $count items',
-      name: 'businessWifiRulesCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
   /// `VPN`
   String get businessVpn {
     return Intl.message('VPN', name: 'businessVpn', desc: '', args: []);
-  }
-
-  /// `Choose the network stack used by the VPN.`
-  String get businessStackModeDescription {
-    return Intl.message(
-      'Choose the network stack used by the VPN.',
-      name: 'businessStackModeDescription',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Route HTTP traffic through the system proxy.`
@@ -13533,51 +13393,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Read hostnames from supported network traffic.`
-  String get businessDomainSniffingDescription {
-    return Intl.message(
-      'Read hostnames from supported network traffic.',
-      name: 'businessDomainSniffingDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `DNS settings supplied by this subscription.`
   String get businessSubscriptionOverridesDescription {
     return Intl.message(
       'DNS settings supplied by this subscription.',
       name: 'businessSubscriptionOverridesDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage routing rules and provider overrides.`
-  String get businessRuleOverrideDescription {
-    return Intl.message(
-      'Manage routing rules and provider overrides.',
-      name: 'businessRuleOverrideDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Inspect HTTPS traffic with the local certificate.`
-  String get businessMitmDescription {
-    return Intl.message(
-      'Inspect HTTPS traffic with the local certificate.',
-      name: 'businessMitmDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open diagnostics and advanced developer tools.`
-  String get businessDeveloperDescription {
-    return Intl.message(
-      'Open diagnostics and advanced developer tools.',
-      name: 'businessDeveloperDescription',
       desc: '',
       args: [],
     );
@@ -13598,36 +13418,6 @@ class AppLocalizations {
     return Intl.message(
       'System proxy (HTTP)',
       name: 'businessSystemProxyHttp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose how DNS answers are generated.`
-  String get businessDnsModeDescription {
-    return Intl.message(
-      'Choose how DNS answers are generated.',
-      name: 'businessDnsModeDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `More VPN settings`
-  String get businessMoreVpnSettings {
-    return Intl.message(
-      'More VPN settings',
-      name: 'businessMoreVpnSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open remaining VPN interface options.`
-  String get businessMoreVpnDescription {
-    return Intl.message(
-      'Open remaining VPN interface options.',
-      name: 'businessMoreVpnDescription',
       desc: '',
       args: [],
     );
@@ -13998,16 +13788,6 @@ class AppLocalizations {
     return Intl.message(
       'TCP and UDP use the mipstack user-space network stack',
       name: 'businessTunStackMipsDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Access printers, NAS devices, and other LAN devices directly`
-  String get businessTunBypassPrivateDescription {
-    return Intl.message(
-      'Access printers, NAS devices, and other LAN devices directly',
-      name: 'businessTunBypassPrivateDescription',
       desc: '',
       args: [],
     );
@@ -15965,16 +15745,6 @@ class AppLocalizations {
     return Intl.message(
       'Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.',
       name: 'antiLeakModeBoundaryNote',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.`
-  String get appProxyDesc {
-    return Intl.message(
-      'Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.',
-      name: 'appProxyDesc',
       desc: '',
       args: [],
     );

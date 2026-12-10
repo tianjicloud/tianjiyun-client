@@ -32,6 +32,7 @@ ProviderContainer _container(
   Profile profile,
   List<Group> groups, {
   List<Override> extra = const [],
+  Mode mode = Mode.rule,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -41,7 +42,7 @@ ProviderContainer _container(
       groupsProvider.overrideWithValue(groups),
       currentGroupsStateProvider.overrideWithValue(GroupsState(value: groups)),
       patchClashConfigProvider.overrideWithBuild(
-        (_, _) => const PatchClashConfig(testUrl: ''),
+        (_, _) => PatchClashConfig(testUrl: '', mode: mode),
       ),
       ...extra,
     ],
@@ -106,6 +107,32 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('mobile lines show the routing card without any groups', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final mode in [Mode.rule, Mode.global, Mode.direct]) {
+      final container = _container(_profile(), const [], mode: mode);
+      addTearDown(container.dispose);
+      await _pumpPage(tester, container);
+      expect(
+        find.byType(CustomRoutingEntryCard),
+        findsOneWidget,
+        reason: mode.name,
+      );
+      expect(
+        find.text(currentAppLocalizations.customRoutingTitle),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    }
   });
 
   testWidgets('desktop lines page at 1280 keeps two columns', (tester) async {
