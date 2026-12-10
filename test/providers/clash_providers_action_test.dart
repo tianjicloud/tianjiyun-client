@@ -573,6 +573,15 @@ void main() {
       await pumpEventQueue();
     }
 
+    /// The action clears the cache without waiting for it.
+    Future<void> expectCleared(String path) async {
+      final waited = Stopwatch()..start();
+      while (File(path).existsSync() && waited.elapsed.inSeconds < 5) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(File(path).existsSync(), isFalse);
+    }
+
     test('stays deleted, its cache too', () async {
       action().delProvider(saved);
       await pumpEventQueue();
@@ -580,7 +589,7 @@ void main() {
       await download();
 
       expect(await testDatabase.clashProvidersDao.query().get(), isEmpty);
-      expect(File(await saved.path).existsSync(), isFalse);
+      await expectCleared(await saved.path);
       expect(setup.forced, [true]);
     });
 
@@ -604,7 +613,7 @@ void main() {
       await download();
 
       expect((await stored(remote.id)).url, moved.url);
-      expect(File(await saved.path).existsSync(), isFalse);
+      await expectCleared(await saved.path);
     });
   });
 

@@ -41,6 +41,15 @@ void main() {
     test('accepts a path that is already gone', () async {
       await expectLater(safeDeletePath(join(root.path, 'missing')), completes);
     });
+
+    test('two deletes of one file both complete', () async {
+      final path = join(root.path, 'config.yaml');
+      File(path).writeAsStringSync('mixed-port: 7890');
+
+      await Future.wait([safeDeletePath(path), safeDeletePath(path)]);
+
+      expect(File(path).existsSync(), isFalse);
+    });
   });
 
   group('writeAsStringAtomically', () {
