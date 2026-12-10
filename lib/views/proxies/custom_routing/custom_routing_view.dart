@@ -508,7 +508,7 @@ class SiteRulesSection extends StatelessWidget {
                   ? data.presets[rule.match.value] ?? rule.match.value
                   : rule.match.value,
               subtitle: _siteTargetName(data, rule.target, l10n),
-              trailing: Switch(
+              trailing: TjSwitch(
                 value: rule.enabled,
                 onChanged: onRuleEnabled == null
                     ? null

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
@@ -92,7 +93,7 @@ class _EditorTabButton extends StatelessWidget {
                           selected: false,
                         ).copyWith(
                           color: selected
-                              ? context.colorScheme.primary
+                              ? accentInkOf(context.colorScheme)
                               : context.colorScheme.onSurfaceVariant,
                         ),
                   ),

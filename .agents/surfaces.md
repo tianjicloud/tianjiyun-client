@@ -39,7 +39,8 @@ nothing nests below it, so a design that needs a fifth level needs fewer contain
 - What floats over content, dialogs, menus, popups, the mobile dock, toasts, takes `SurfaceLevel.floatingOf`: `card`
   in light, `block` in dark. A shadow does not show on a dark page, so a float has to come out lighter than the cards
   it covers, and its content scopes to that level so a block inside still steps away from it.
-- Shadows mark what floats, plus the dashboard cards. Cards in a scrolling list have none; a grid of proxies with a
+- Shadows mark what floats, plus the dashboard and `TjSection` cards, through `TjElevation`. Cards repeated down a
+  scrolling list take its unblurred `edge` at most; a grid of proxies with a
   blurred shadow each costs raster time for no extra layering. A render object that paints a shadow itself draws it
   with `drawRSuperellipse`, as `ShapeDecoration` does: Impeller blurs a superellipse in one analytic pass, but a path
   through an offscreen Gaussian blur on every frame, which made the shadows the largest raster cost of an opening menu.
@@ -80,6 +81,10 @@ tertiary, which the app barely shows, so most of them looked alike once surfaces
   its system colors, within 50 to 75, and puts dark text on it above 60. Material sets primary at tone 40 and 80 for
   any seed, which turned iOS blue into navy in light and a pastel in dark. `soft` and `monochrome` keep Material's
   primary, since moving away from the seed is what they are for.
+- **The app then fixes the label.** `readablePrimaryScheme` deepens a saturated primary until white reads on it at
+  4.5:1, because black on red or blue looked like a mistake; only a light primary keeps dark ink. Text and small icons
+  in the accent take `accentInkOf`, since that deeper fill is too dark to read on a dark card. Under `vivid` the app
+  also replaces the neutrals with one tuned set for every accent.
 - **Dark spreads its levels and lifts its titles.** `surfaceContainer`, `surfaceContainerHigh`, and
   `surfaceContainerHighest` sit at tones 15, 21, and 27, not Material's 12, 17, and 22, for the steps under Levels.
   `onSurface` sits at 97, not 90, which left a dark title about an eighth weaker than a light one; iOS 27 gives `label`

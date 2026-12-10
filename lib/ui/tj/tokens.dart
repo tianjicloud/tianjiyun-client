@@ -88,6 +88,11 @@ abstract final class TjText {
 abstract final class TjRadius {
   static const card = AppCorner.lg;
   static const highlight = 14.0;
+
+  /// How far a row's fill sits inside its card, and the corner that keeps it
+  /// concentric with the card's.
+  static const rowInset = 4.0;
+  static const row = card - rowInset;
   static const button = 14.0;
   static const chip = AppCorner.sm;
   static const field = 12.0;
@@ -98,9 +103,85 @@ abstract final class TjRadius {
   static RoundedSuperellipseBorder get highlightShape =>
       AppShape.all(highlight);
 
+  static RoundedSuperellipseBorder get rowShape => AppShape.all(row);
+
   static RoundedSuperellipseBorder get buttonShape => AppShape.all(button);
 
   static RoundedSuperellipseBorder get fieldShape => AppShape.all(field);
+}
+
+/// Depth for what rests on a page. Light mode casts a contact shadow and a soft
+/// ambient one over a faint edge; a shadow does not show on a dark page, so
+/// dark mode lights the edge instead.
+abstract final class TjElevation {
+  static List<BoxShadow> card(BuildContext context) =>
+      _dark(context) ? _cardDark : _cardLight;
+
+  /// The edge of [card] alone, for what repeats down a scrolling list: a blur
+  /// for each item costs raster time on every frame.
+  static List<BoxShadow> edge(BuildContext context) =>
+      _dark(context) ? _cardDark : _edgeLight;
+
+  /// [edge] with a shadow below only, for the end of a card that runs through
+  /// a list: one that showed at the sides would stop short at the row above.
+  static List<BoxShadow> runEnd(BuildContext context) =>
+      _dark(context) ? _cardDark : _runEndLight;
+
+  /// A small raised control: a selected segment, a chip, a secondary button.
+  static List<BoxShadow> control(BuildContext context) =>
+      _dark(context) ? _controlDark : _controlLight;
+
+  /// The glow under the one filled action of a page.
+  static List<BoxShadow> accent(Color color) => [
+    BoxShadow(
+      color: color.withValues(alpha: 0.28),
+      offset: const Offset(0, 4),
+      blurRadius: 12,
+      spreadRadius: -4,
+    ),
+  ];
+
+  static bool _dark(BuildContext context) =>
+      context.colorScheme.brightness == Brightness.dark;
+
+  static const _edgeLight = [
+    BoxShadow(color: Color(0x0D0E1726), spreadRadius: 0.5),
+  ];
+
+  static const _cardLight = [
+    ..._edgeLight,
+    BoxShadow(color: Color(0x0A0E1726), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(
+      color: Color(0x140E1726),
+      offset: Offset(0, 6),
+      blurRadius: 18,
+      spreadRadius: -8,
+    ),
+  ];
+
+  static const _runEndLight = [
+    ..._edgeLight,
+    BoxShadow(
+      color: Color(0x1A0E1726),
+      offset: Offset(0, 14),
+      blurRadius: 14,
+      spreadRadius: -16,
+    ),
+  ];
+
+  static const _cardDark = [
+    BoxShadow(color: Color(0x12FFFFFF), spreadRadius: 0.75),
+  ];
+
+  static const _controlLight = [
+    BoxShadow(color: Color(0x0F0E1726), spreadRadius: 0.5),
+    BoxShadow(color: Color(0x1A0E1726), offset: Offset(0, 1), blurRadius: 3),
+  ];
+
+  static const _controlDark = [
+    BoxShadow(color: Color(0x14FFFFFF), spreadRadius: 0.5),
+    BoxShadow(color: Color(0x40000000), offset: Offset(0, 1), blurRadius: 3),
+  ];
 }
 
 abstract final class TjMotion {

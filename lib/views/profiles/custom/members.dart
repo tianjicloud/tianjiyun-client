@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -539,7 +540,7 @@ class _MembersSliverState<M> extends ConsumerState<_MembersSliver<M>>
             child: FormRow(
               leading: EntryButton.add(onPressed: _handleToPicker),
               title: _host.addLabel(appLocalizations),
-              titleStyle: TextStyle(color: context.colorScheme.primary),
+              titleStyle: TextStyle(color: accentInkOf(context.colorScheme)),
               onPressed: _handleToPicker,
             ),
           ),
