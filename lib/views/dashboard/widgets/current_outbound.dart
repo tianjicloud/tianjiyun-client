@@ -287,6 +287,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           ? appLocalizations.connecting
           : suspended
           ? appLocalizations.suspended
+          : exitAbnormal
+          ? statusText
           : isStart
           ? appLocalizations.businessConnectedDisconnect
           : appLocalizations.businessClickToConnect;
@@ -408,8 +410,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                                                   centered: false,
                                                   active: active,
                                                   fallbackLabel:
-                                                      exitName ??
-                                                      line?.displayName,
+                                                      line?.displayName ??
+                                                      exitName,
                                                   onRefresh: () =>
                                                       _refresh(ipInfo?.ip),
                                                 ),
@@ -1140,8 +1142,8 @@ class _BusinessIp extends StatelessWidget {
             scrollWhen: true,
             style: BusinessText.heroFallbackLabel(
               context,
-              size: size * 0.62,
-              leading: size * 0.62,
+              size: size * 0.85,
+              leading: size * 0.85,
             ).copyWith(color: style.color),
           ),
         ),
