@@ -117,7 +117,7 @@ void main() {
     );
     expect(find.text(l.businessHelp), findsNothing);
     expect(find.text(l.about), findsNothing);
-    expect(find.text(l.logUploadFeedbackTitle), findsNothing);
+    expect(find.text(l.feedbackTitle), findsNothing);
     expect(find.text(l.logUploadRecords), findsNothing);
   });
 
@@ -173,6 +173,10 @@ void main() {
       ]),
     );
     expect(find.text(l.tianjiLineTitle), findsNothing);
+    expect(
+      find.text(appVersionLabel(globalState.packageInfo.version)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('mobile layout keeps the general, network and update rows', (
@@ -275,7 +279,7 @@ void main() {
       size: const Size(390, 3000),
     );
     final l = currentAppLocalizations;
-    expect(find.text(l.logUploadFeedbackTitle), findsNothing);
+    expect(find.text(l.feedbackTitle), findsNothing);
     expect(find.text(l.logUploadRecords), findsNothing);
     expect(find.text(l.about), findsNothing);
     expect(find.text(l.serviceManage), findsOneWidget);

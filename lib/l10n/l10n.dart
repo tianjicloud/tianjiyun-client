@@ -15470,11 +15470,156 @@ class AppLocalizations {
     );
   }
 
-  /// `Report a problem`
-  String get logUploadFeedbackTitle {
+  /// `Feedback & suggestions`
+  String get feedbackTitle {
     return Intl.message(
-      'Report a problem',
-      name: 'logUploadFeedbackTitle',
+      'Feedback & suggestions',
+      name: 'feedbackTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Type`
+  String get feedbackType {
+    return Intl.message('Type', name: 'feedbackType', desc: '', args: []);
+  }
+
+  /// `Something's wrong`
+  String get feedbackIssue {
+    return Intl.message(
+      'Something\'s wrong',
+      name: 'feedbackIssue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Feature suggestion`
+  String get feedbackIdea {
+    return Intl.message(
+      'Feature suggestion',
+      name: 'feedbackIdea',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Details`
+  String get feedbackContent {
+    return Intl.message('Details', name: 'feedbackContent', desc: '', args: []);
+  }
+
+  /// `Describe the problem or the feature you would like to see`
+  String get feedbackContentHint {
+    return Intl.message(
+      'Describe the problem or the feature you would like to see',
+      name: 'feedbackContentHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Also upload logs`
+  String get feedbackUploadLogs {
+    return Intl.message(
+      'Also upload logs',
+      name: 'feedbackUploadLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Logs help us find the cause`
+  String get feedbackUploadLogsDesc {
+    return Intl.message(
+      'Logs help us find the cause',
+      name: 'feedbackUploadLogsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit`
+  String get feedbackSubmit {
+    return Intl.message('Submit', name: 'feedbackSubmit', desc: '', args: []);
+  }
+
+  /// `Received. We'll get back to you soon.`
+  String get feedbackSuccess {
+    return Intl.message(
+      'Received. We\'ll get back to you soon.',
+      name: 'feedbackSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View reply`
+  String get feedbackViewReply {
+    return Intl.message(
+      'View reply',
+      name: 'feedbackViewReply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many submissions. Try again later.`
+  String get feedbackTooFrequent {
+    return Intl.message(
+      'Too many submissions. Try again later.',
+      name: 'feedbackTooFrequent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many submissions. Try again in about {minutes} minutes.`
+  String feedbackTooFrequentMinutes(Object minutes) {
+    return Intl.message(
+      'Too many submissions. Try again in about $minutes minutes.',
+      name: 'feedbackTooFrequentMinutes',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `Can't submit right now. Try again later.`
+  String get feedbackUnavailable {
+    return Intl.message(
+      'Can\'t submit right now. Try again later.',
+      name: 'feedbackUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your feedback.`
+  String get feedbackTextRequired {
+    return Intl.message(
+      'Enter your feedback.',
+      name: 'feedbackTextRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The text is invalid or too long. Please adjust it and try again.`
+  String get feedbackTextInvalid {
+    return Intl.message(
+      'The text is invalid or too long. Please adjust it and try again.',
+      name: 'feedbackTextInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't submit. Try again later.`
+  String get feedbackSubmitFailed {
+    return Intl.message(
+      'Couldn\'t submit. Try again later.',
+      name: 'feedbackSubmitFailed',
       desc: '',
       args: [],
     );

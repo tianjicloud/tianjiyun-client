@@ -606,9 +606,9 @@ class GeneralView extends ConsumerWidget {
 
   String _clientVersion() {
     const buildVersion = String.fromEnvironment('FLUTTER_BUILD_NAME');
-    return buildVersion.isNotEmpty
-        ? buildVersion
-        : globalState.packageInfo.version;
+    return appVersionLabel(
+      buildVersion.isNotEmpty ? buildVersion : globalState.packageInfo.version,
+    );
   }
 }
 

@@ -87,6 +87,7 @@ class AboutView extends ConsumerWidget {
     bool isLoading,
   ) {
     final version = globalState.packageInfo.version;
+    final versionLabel = appVersionLabel(version);
     final download = ref.watch(updateDownloadStateProvider);
     final updateTag = download?.tag;
     final upToDate = ref.watch(updateCheckResultProvider) == true;
@@ -185,7 +186,7 @@ class AboutView extends ConsumerWidget {
                     ),
                     TjRow.value(
                       title: appLocalizations.businessClientVersion,
-                      value: '$version · $platform $architecture',
+                      value: '$versionLabel · $platform $architecture',
                     ),
                     if (upToDate)
                       TjRow(
@@ -236,7 +237,7 @@ class AboutView extends ConsumerWidget {
                   bodyContext,
                   ref,
                   appLocalizations,
-                  globalState.packageInfo.version,
+                  appVersionLabel(globalState.packageInfo.version),
                   isLoading,
                 )
               : _buildBusinessPage(
@@ -588,7 +589,7 @@ class _AboutHero extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             _Pill(
-              label: 'v${globalState.packageInfo.version}',
+              label: 'v${appVersionLabel(globalState.packageInfo.version)}',
               color: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
             ),
