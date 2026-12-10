@@ -18,58 +18,64 @@ class ActivityView extends ConsumerWidget {
     final selected = ref.watch(activityTabProvider);
     final l10n = context.appLocalizations;
     final gutter = TjSpace.pageGutter(context);
-    return Column(
-      children: [
-        TjPageHeader(title: l10n.businessActivity),
-        const SizedBox(height: TjSpace.xxs),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: BusinessSegmented<ActivityTab>(
-              items: [
-                BusinessSegment(
-                  value: ActivityTab.connections,
-                  label: l10n.connections,
-                ),
-                BusinessSegment(value: ActivityTab.logs, label: l10n.logs),
-                BusinessSegment(value: ActivityTab.dns, label: l10n.dnsQueries),
-              ],
-              selected: selected,
-              height: 30,
-              segmentPadding: 16,
-              onSelected: (tab) =>
-                  ref.read(activityTabProvider.notifier).select(tab),
-            ),
-          ),
-        ),
-        const SizedBox(height: TjSpace.xs),
-        Expanded(
-          child: TopInsetScope(
-            inset: 0,
-            child: FloatingBarScope(
-              inset: 0,
-              child: IndexedStack(
-                index: selected.index,
-                children: [
-                  TickerMode(
-                    enabled: selected == ActivityTab.connections,
-                    child: const RequestsView(embedded: true),
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        children: [
+          TjPageHeader(title: l10n.businessActivity),
+          const SizedBox(height: TjSpace.xxs),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BusinessSegmented<ActivityTab>(
+                items: [
+                  BusinessSegment(
+                    value: ActivityTab.connections,
+                    label: l10n.connections,
                   ),
-                  TickerMode(
-                    enabled: selected == ActivityTab.logs,
-                    child: const LogsView(embedded: true),
-                  ),
-                  TickerMode(
-                    enabled: selected == ActivityTab.dns,
-                    child: const DnsQueriesView(embedded: true),
+                  BusinessSegment(value: ActivityTab.logs, label: l10n.logs),
+                  BusinessSegment(
+                    value: ActivityTab.dns,
+                    label: l10n.dnsQueries,
                   ),
                 ],
+                selected: selected,
+                height: 30,
+                segmentPadding: 16,
+                onSelected: (tab) =>
+                    ref.read(activityTabProvider.notifier).select(tab),
               ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: TjSpace.xs),
+          Expanded(
+            child: TopInsetScope(
+              inset: 0,
+              child: FloatingBarScope(
+                inset: 0,
+                child: IndexedStack(
+                  index: selected.index,
+                  children: [
+                    TickerMode(
+                      enabled: selected == ActivityTab.connections,
+                      child: const RequestsView(embedded: true),
+                    ),
+                    TickerMode(
+                      enabled: selected == ActivityTab.logs,
+                      child: const LogsView(embedded: true),
+                    ),
+                    TickerMode(
+                      enabled: selected == ActivityTab.dns,
+                      child: const DnsQueriesView(embedded: true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

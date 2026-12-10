@@ -16,7 +16,7 @@ PageLabel? businessNotificationRoutePage(
   if (!business) return null;
   return switch (route) {
     'subscription' => PageLabel.account,
-    'logs' => PageLabel.activity,
+    'logs' => PageLabel.tools,
     _ => notificationRoutePage(route),
   };
 }

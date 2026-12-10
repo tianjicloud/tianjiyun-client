@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/num.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/models/models.dart';
@@ -434,8 +437,8 @@ class AppTray implements TrayPort {
         TrayMenuAction(
           label: l10n.diagnosticsTitle,
           onSelected: () {
-            read(activityTabProvider.notifier).select(ActivityTab.logs);
-            read(currentPageLabelProvider.notifier).toPage(PageLabel.activity);
+            window?.show();
+            unawaited(openDiagnostics());
           },
         ),
       );
