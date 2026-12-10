@@ -205,7 +205,7 @@ class _OnboardingBrandPanel extends StatelessWidget {
             const Spacer(),
             TjButton.plain(
               label: l10n.onboardingNoSubscription,
-              onPressed: () => dialogs.openUrl(userPanelUrl),
+              onPressed: () => dialogs.openUrl(userDevicesUrl),
             ),
           ],
         ),
@@ -446,7 +446,7 @@ class _WelcomeView extends ConsumerWidget {
         const SizedBox(height: TjSpace.xl),
         TjButton.plain(
           label: appLocalizations.onboardingNoSubscription,
-          onPressed: () => dialogs.openUrl(userPanelUrl),
+          onPressed: () => dialogs.openUrl(userDevicesUrl),
         ),
       ],
     );

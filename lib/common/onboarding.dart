@@ -6,6 +6,7 @@ import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/models/profile.dart';
 
 const userPanelUrl = 'https://panel.tianjiyun.org';
+const userDevicesUrl = '$userPanelUrl/devices';
 const statusPageUrl = 'https://status.tianjiyun.org';
 const supportEmail = 'business@tianjiyun.org';
 
