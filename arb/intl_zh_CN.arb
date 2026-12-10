@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "出站",
   "businessSubscriptionDetails": "订阅详情",
   "businessUsagePercent": "已用 {percent}%",
+  "businessTunCaption": "接管所有应用流量",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

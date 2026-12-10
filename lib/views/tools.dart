@@ -546,7 +546,7 @@ class _TunSettingsView extends ConsumerWidget {
         : ref.watch(vpnSettingProvider.select((state) => state.enable));
     final authorization = ref.watch(authorizedTunEnableProvider);
     final isUnauthorized =
-        system.hasHelperService &&
+        system.isDesktop &&
         tunEnabled &&
         authorization != TunAuthorizationState.authorized;
     final isMipsStack = ref.watch(

@@ -1397,6 +1397,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Solo este dispositivo · No cuenta para la cuota",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
+      "Enrutar el tráfico de todas las aplicaciones",
+    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage(
       "Nombre del adaptador",
     ),

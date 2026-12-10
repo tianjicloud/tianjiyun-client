@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "出力",
   "businessSubscriptionDetails": "サブスクリプションの詳細",
   "businessUsagePercent": "{percent}% 使用済み",
+  "businessTunCaption": "すべてのアプリ通信を処理",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

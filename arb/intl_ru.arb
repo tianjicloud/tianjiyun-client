@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "Выход",
   "businessSubscriptionDetails": "Сведения о подписке",
   "businessUsagePercent": "Использовано {percent}%",
+  "businessTunCaption": "Маршрутизировать трафик всех приложений",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

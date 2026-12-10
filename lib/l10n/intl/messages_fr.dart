@@ -1396,6 +1396,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Statistiques locales · Non comptabilisé dans le forfait",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
+      "Acheminer le trafic de toutes les applications",
+    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage(
       "Nom de l’adaptateur",
     ),
