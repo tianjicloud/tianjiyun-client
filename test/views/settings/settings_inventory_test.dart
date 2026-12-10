@@ -9,6 +9,7 @@ import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -25,19 +26,23 @@ Future<ProviderContainer> _pumpCategory(
   WidgetTester tester,
   BusinessSettingsCategory category, {
   Size size = const Size(1400, 3000),
+  ViewMode mode = ViewMode.desktop,
+  Profile? profile,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final profile = _profile();
+  final currentProfile = profile ?? _profile();
   final container = ProviderContainer(
     overrides: [
       idleTrafficStatsOverride(),
-      viewModeProvider.overrideWithValue(ViewMode.desktop),
-      profilesProvider.overrideWith(() => TestProfiles([profile])),
-      currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
+      viewModeProvider.overrideWithValue(mode),
+      profilesProvider.overrideWith(() => TestProfiles([currentProfile])),
+      currentProfileIdProvider.overrideWithBuild((_, _) => currentProfile.id),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
@@ -89,10 +94,94 @@ void main() {
     system.hasHelperServiceOverride = null;
   });
 
-  testWidgets('通用 keeps every setting the old general surface had', (
+  testWidgets('通用 keeps its settings and drops about and help', (tester) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.general);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.businessToolsAppearance,
+        l.language,
+        l.serviceManage,
+        l.profileExpiryNotifications,
+        l.antiLeakMode,
+        l.healthTelemetryTitle,
+        l.businessAutoLaunchTitle,
+        l.silentLaunch,
+        l.businessAutoRunTitle,
+        l.businessCloseWindow,
+        l.hotkeyManagement,
+        l.businessOnDemandConnection,
+      ]),
+    );
+    expect(find.text(l.businessHelp), findsNothing);
+    expect(find.text(l.about), findsNothing);
+    expect(find.text(l.logUploadFeedbackTitle), findsNothing);
+    expect(find.text(l.logUploadRecords), findsNothing);
+  });
+
+  testWidgets('网络 keeps its settings and drops custom routing', (tester) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.network);
+    final l = currentAppLocalizations;
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.systemProxy,
+        l.tun,
+        'IPv6',
+        l.businessToolsLocalDirect,
+        l.backgroundResidentialCheck,
+      ]),
+    );
+    expect(find.text(l.customRoutingTitle), findsNothing);
+    expect(find.text(l.tianjiLineTitle), findsNothing);
+  });
+
+  testWidgets('the line section appears in network on the backup line', (
     tester,
   ) async {
-    await _pumpCategory(tester, BusinessSettingsCategory.general);
+    final profile = _profile();
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.network,
+      profile: profile,
+      overrides: [
+        tianjiIpNodesActiveSinceProvider(
+          profile.id,
+        ).overrideWith((ref) async => DateTime.now()),
+      ],
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.tianjiLineTitle), findsOneWidget);
+    expect(find.text(l.tianjiSwitchToRegularLine), findsOneWidget);
+  });
+
+  testWidgets('关于与更新 keeps update, version and about in one place', (
+    tester,
+  ) async {
+    await _pumpCategory(tester, BusinessSettingsCategory.update);
+    final l = currentAppLocalizations;
+    expect(find.text(l.businessSettingsAboutAndUpdate), findsOneWidget);
+    expect(
+      _rowTitles(tester),
+      containsAll(<String>[
+        l.autoCheckUpdate,
+        l.businessVersion,
+        l.businessSubscriptionAutoUpdate,
+        l.about,
+      ]),
+    );
+    expect(find.text(l.tianjiLineTitle), findsNothing);
+  });
+
+  testWidgets('mobile layout keeps the general, network and update rows', (
+    tester,
+  ) async {
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.general,
+      mode: ViewMode.mobile,
+    );
     final l = currentAppLocalizations;
     expect(
       _rowTitles(tester),
@@ -114,30 +203,30 @@ void main() {
         l.logUploadRecords,
       ]),
     );
-  });
 
-  testWidgets('网络 keeps every setting the old network surface had', (
-    tester,
-  ) async {
-    await _pumpCategory(tester, BusinessSettingsCategory.network);
-    final l = currentAppLocalizations;
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.network,
+      mode: ViewMode.mobile,
+    );
     expect(
       _rowTitles(tester),
       containsAll(<String>[
         l.systemProxy,
         l.tun,
+        l.customRoutingTitle,
         'IPv6',
         l.businessToolsLocalDirect,
         l.backgroundResidentialCheck,
       ]),
     );
-  });
+    expect(find.text(l.tianjiLineTitle), findsNothing);
 
-  testWidgets('更新 keeps every setting the old update surface had', (
-    tester,
-  ) async {
-    await _pumpCategory(tester, BusinessSettingsCategory.update);
-    final l = currentAppLocalizations;
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.update,
+      mode: ViewMode.mobile,
+    );
     expect(
       _rowTitles(tester),
       containsAll(<String>[
@@ -146,6 +235,46 @@ void main() {
         l.businessSubscriptionAutoUpdate,
       ]),
     );
+    expect(find.text(l.about), findsNothing);
+    expect(find.text(l.businessSettingsAboutAndUpdate), findsNothing);
+    expect(find.text(l.tianjiLineTitle), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a narrow desktop window still reaches the moved rows', (
+    tester,
+  ) async {
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.general,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.logUploadFeedbackTitle), findsOneWidget);
+    expect(find.text(l.logUploadRecords), findsOneWidget);
+    expect(find.text(l.about), findsOneWidget);
+
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.update,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    expect(find.text(l.checkUpdate), findsOneWidget);
+
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.network,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    expect(find.text(l.customRoutingTitle), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('高级 keeps every setting the old advanced surface had', (

@@ -1567,6 +1567,7 @@
   "businessSettingsRules": "规则与覆写",
   "businessSettingsIconsUa": "图标与 UA",
   "businessSettingsAbout": "关于天机云",
+  "businessSettingsAboutAndUpdate": "关于与更新",
   "businessAutoLaunchDesc": "登录 Windows 后在后台运行",
   "businessAutoRunDesc": "使用上次的线路与模式",
   "businessMinimizeDesc": "托盘图标会一直显示连接状态",

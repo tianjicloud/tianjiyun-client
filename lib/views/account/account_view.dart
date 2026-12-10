@@ -14,6 +14,8 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/diagnostics.dart';
+import 'package:fl_clash/views/log_records.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
@@ -69,8 +71,11 @@ class AccountView extends ConsumerWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _AboutSection(first: true, gutter: 0),
-                                _HelpSection(mobile: false, gutter: 0),
+                                _HelpSection(
+                                  mobile: false,
+                                  first: true,
+                                  gutter: 0,
+                                ),
                               ],
                             ),
                           ),
@@ -85,7 +90,7 @@ class AccountView extends ConsumerWidget {
                         _SubscriptionSection(profile: profile),
                         _HelpSection(mobile: mobile),
                         if (mobile) const _SettingsSection(),
-                        const _AboutSection(),
+                        if (mobile) const _AboutSection(),
                       ],
                     ),
                 ],
@@ -352,9 +357,10 @@ class _SubscriptionSection extends ConsumerWidget {
 }
 
 class _HelpSection extends ConsumerWidget {
-  const _HelpSection({required this.mobile, this.gutter});
+  const _HelpSection({required this.mobile, this.first = false, this.gutter});
 
   final bool mobile;
+  final bool first;
   final double? gutter;
 
   @override
@@ -363,6 +369,7 @@ class _HelpSection extends ConsumerWidget {
     final supportLinks = ref.watch(remoteSupportLinksProvider);
     return TjSection(
       title: l10n.businessHelp,
+      first: first,
       gutter: gutter,
       children: [
         TjRow.nav(
@@ -386,18 +393,29 @@ class _HelpSection extends ConsumerWidget {
           title: l10n.serviceStatus,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.logs),
-          title: l10n.businessToolsRuntimeLogs,
-          onTap: () => BaseNavigator.push(context, const LogsView()),
-        ),
-        if (mobile)
+        if (!mobile) ...[
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.upload),
+            title: l10n.logUploadFeedbackTitle,
+            onTap: () => showLogUploadSheet(context: context, ref: ref),
+          ),
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.logs),
+            title: l10n.logUploadRecords,
+            onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+          ),
+        ],
+        if (mobile) ...[
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.logs),
+            title: l10n.businessToolsRuntimeLogs,
+            onTap: () => BaseNavigator.push(context, const LogsView()),
+          ),
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.connections),
             title: l10n.businessToolsConnectionRequests,
             onTap: () => BaseNavigator.push(context, const RequestsView()),
           ),
-        if (mobile)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.dns),
             title: l10n.businessSettingsDnsResources,
@@ -406,6 +424,7 @@ class _HelpSection extends ConsumerWidget {
               const BusinessMobileDnsResourcesView(),
             ),
           ),
+        ],
       ],
     );
   }
@@ -432,10 +451,7 @@ class _SettingsSection extends StatelessWidget {
 }
 
 class _AboutSection extends ConsumerWidget {
-  const _AboutSection({this.first = false, this.gutter});
-
-  final bool first;
-  final double? gutter;
+  const _AboutSection();
 
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
     if (ref.read(loadingProvider(LoadingTag.checkUpdate))) {
@@ -462,8 +478,6 @@ class _AboutSection extends ConsumerWidget {
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
     final narrow = MediaQuery.sizeOf(context).width < 360;
     return TjSection(
-      first: first,
-      gutter: gutter,
       children: [
         TjRow(
           leading: const GlyphIcon(AppGlyphs.cloudSync),

@@ -1023,6 +1023,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessServiceNoLogin": MessageLookupByLibrary.simpleMessage("无需登录"),
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage("关于天机云"),
+    "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
+      "关于与更新",
+    ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("高级"),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("外观"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("行为"),

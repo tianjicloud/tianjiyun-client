@@ -1118,6 +1118,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAbout": MessageLookupByLibrary.simpleMessage(
       "Tianji Cloud 정보",
     ),
+    "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
+      "정보 및 업데이트",
+    ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("고급"),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("모양"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("동작"),
