@@ -1556,7 +1556,7 @@ class _TunSettingsView extends ConsumerWidget {
               Expanded(child: Text(l10n.tun, style: TjText.title1(context))),
               SizedBox(
                 width: 190,
-                child: system.isDesktop && !mobile
+                child: system.isDesktop
                     ? Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: Text(
