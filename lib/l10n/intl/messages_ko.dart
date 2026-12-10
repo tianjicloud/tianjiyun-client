@@ -3154,7 +3154,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceComingSoon": MessageLookupByLibrary.simpleMessage("출시 예정"),
     "serviceDisallowedIsp": MessageLookupByLibrary.simpleMessage("허용되지 않는 ISP"),
     "serviceFailed": MessageLookupByLibrary.simpleMessage("확인 실패"),
-    "serviceManage": MessageLookupByLibrary.simpleMessage("서비스 관리"),
+    "serviceManage": MessageLookupByLibrary.simpleMessage("AI 검사 항목"),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("서비스 메모리"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage("오리지널 콘텐츠만"),
     "servicePending": MessageLookupByLibrary.simpleMessage("확인 전"),

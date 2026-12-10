@@ -302,6 +302,12 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           onTap: () =>
               BaseNavigator.push(context, const BusinessDashboardEditPage()),
         ),
+        if (system.isDesktop)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: l10n.serviceManage,
+            onTap: () => BaseNavigator.push(context, const ServiceManageView()),
+          ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.paintbrush),
           title: l10n.businessToolsAppearance,
@@ -737,8 +743,11 @@ List<Widget> _advancedSections(
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.rules),
           title: l10n.businessSettingsRules,
-          onTap: () =>
-              _openBody(context, l10n.systemService, const SystemServiceView()),
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsRules,
+            const _RuleSettingsView(),
+          ),
         ),
         if (mitmFeature)
           TjRow.nav(
@@ -841,11 +850,12 @@ List<Widget> _advancedSections(
               const SystemServiceView(),
             ),
           ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.sliders),
-          title: l10n.serviceManage,
-          onTap: () => BaseNavigator.push(context, const ServiceManageView()),
-        ),
+        if (!system.isDesktop)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.sliders),
+            title: l10n.serviceManage,
+            onTap: () => BaseNavigator.push(context, const ServiceManageView()),
+          ),
         if (developerMode)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.cpu),

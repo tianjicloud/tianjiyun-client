@@ -3992,7 +3992,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Error en la comprobación",
     ),
     "serviceManage": MessageLookupByLibrary.simpleMessage(
-      "Gestionar servicios",
+      "Elementos de detección de IA",
     ),
     "serviceMemory": MessageLookupByLibrary.simpleMessage(
       "Memoria del servicio",

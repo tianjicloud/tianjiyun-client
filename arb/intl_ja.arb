@@ -25,7 +25,7 @@
   "serviceOriginalsOnly": "オリジナル作品のみ",
   "serviceComingSoon": "近日提供予定",
   "servicePending": "未検査",
-  "serviceManage": "サービスを管理",
+  "serviceManage": "AI 検出項目",
   "serviceCheckAll": "すべて検査",
   "upload": "アップロード",
   "download": "ダウンロード",

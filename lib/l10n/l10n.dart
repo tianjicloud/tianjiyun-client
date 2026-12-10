@@ -250,10 +250,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Manage services`
+  /// `AI check items`
   String get serviceManage {
     return Intl.message(
-      'Manage services',
+      'AI check items',
       name: 'serviceManage',
       desc: '',
       args: [],

@@ -4000,7 +4000,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceFailed": MessageLookupByLibrary.simpleMessage(
       "Échec de la vérification",
     ),
-    "serviceManage": MessageLookupByLibrary.simpleMessage("Gérer les services"),
+    "serviceManage": MessageLookupByLibrary.simpleMessage(
+      "Éléments de détection IA",
+    ),
     "serviceMemory": MessageLookupByLibrary.simpleMessage("Mémoire du service"),
     "serviceOriginalsOnly": MessageLookupByLibrary.simpleMessage(
       "Contenus originaux uniquement",
