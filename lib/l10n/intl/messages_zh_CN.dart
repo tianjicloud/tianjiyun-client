@@ -372,8 +372,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m164(count) => "订阅链接 · 已过期 ${count} 天";
 
-  static String m165(scheme) =>
-      "还可以：从剪贴板粘贴链接、选择本地 YAML 文件，或在浏览器打开 ${scheme} 导入链接";
+  static String m165(scheme) => "也可以在浏览器打开 ${scheme} 绑定链接来绑定设备";
 
   static String m166(date) => "本地文件 · ${date} 导入";
 
@@ -804,7 +803,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMultiplier": m19,
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("网络栈"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("无出口资料"),
-    "businessNoSubscription": MessageLookupByLibrary.simpleMessage("还没有导入订阅"),
+    "businessNoSubscription": MessageLookupByLibrary.simpleMessage("还没有绑定设备"),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("未连接"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage("按需连接"),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
@@ -814,7 +813,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "在仪表盘查看连接统计",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "导入订阅配置",
+      "添加设备，获取线路",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "查看线路连接状态",
@@ -1016,7 +1015,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "管理规则与规则集提供者。",
     ),
     "businessRuleProviders": MessageLookupByLibrary.simpleMessage("规则集"),
-    "businessScanPrompt": MessageLookupByLibrary.simpleMessage("把订阅二维码放进框里"),
+    "businessScanPrompt": MessageLookupByLibrary.simpleMessage("把绑定码二维码放进框里"),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage("搜索线路名或地区"),
     "businessSelected": MessageLookupByLibrary.simpleMessage("已选"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
@@ -1448,7 +1447,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("开启 TUN"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("未通过"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "请导入或检查订阅。",
+      "请先绑定设备。",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -1810,7 +1809,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("通过文件导入"),
     "importFromLink": MessageLookupByLibrary.simpleMessage("从链接导入"),
-    "importSubscription": MessageLookupByLibrary.simpleMessage("导入订阅"),
+    "importSubscription": MessageLookupByLibrary.simpleMessage("绑定设备"),
     "importUrl": MessageLookupByLibrary.simpleMessage("通过URL导入"),
     "inProgress": MessageLookupByLibrary.simpleMessage("进行中"),
     "inUse": MessageLookupByLibrary.simpleMessage("使用中"),
@@ -1878,9 +1877,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "请输入端口或范围，如 443 或 8000-9000",
     ),
-    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "该二维码不包含配置文件链接",
-    ),
+    "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage("这个二维码里没有绑定码"),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
@@ -2263,7 +2260,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingConfirmNote": MessageLookupByLibrary.simpleMessage(
       "请核对上方完整订阅链接，确认无误后导入。",
     ),
-    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage("天机云订阅"),
+    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage("获取线路"),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("连接"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
       "连接没有成功，请稍后再试。",
@@ -2506,7 +2503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage("仅深色模式生效，OLED 屏幕更省电"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("纯黑模式"),
     "qrcode": MessageLookupByLibrary.simpleMessage("二维码"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("扫描二维码获取配置文件"),
+    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("扫描绑定码二维码"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "链接过长，无法生成二维码，请改用“复制链接”。",
     ),

@@ -439,7 +439,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Lien d’abonnement · expiré depuis ${count} jours";
 
   static String m165(scheme) =>
-      "Vous pouvez aussi coller un lien du presse-papiers, choisir un fichier YAML local ou ouvrir ${scheme} dans un navigateur pour importer un lien.";
+      "Vous pouvez aussi ouvrir un lien de liaison ${scheme} dans un navigateur pour lier l’appareil.";
 
   static String m166(date) => "Fichier local · importé le ${date}";
 
@@ -1068,7 +1068,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Aucune donnée de sortie",
     ),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Aucun abonnement importé",
+      "Aucun appareil lié pour l’instant",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage(
       "Non connecté",
@@ -1083,7 +1083,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Consultez les statistiques sur le tableau de bord",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "Importez la configuration de votre abonnement",
+      "Ajoutez un appareil et obtenez vos lignes",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "Consultez l’état de connexion des lignes",
@@ -1341,7 +1341,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ensembles de règles",
     ),
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
-      "Placez le QR code de l’abonnement dans le cadre",
+      "Placez le QR de liaison dans le cadre",
     ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "Rechercher un nom ou une région",
@@ -2024,7 +2024,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("Activer TUN"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Non réussi"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "Importez ou vérifiez votre abonnement.",
+      "Liez d’abord cet appareil.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -2547,7 +2547,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Importer depuis un lien",
     ),
     "importSubscription": MessageLookupByLibrary.simpleMessage(
-      "Importer un abonnement",
+      "Lier un appareil",
     ),
     "importUrl": MessageLookupByLibrary.simpleMessage(
       "Importer depuis une URL",
@@ -2648,7 +2648,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Saisissez un port ou une plage, par exemple 443 ou 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "Ce code QR ne contient pas de lien de profil",
+      "Ce QR ne contient aucun code de liaison",
     ),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
@@ -3183,7 +3183,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Vérifiez le lien d’abonnement complet ci-dessus avant de l’importer.",
     ),
     "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Abonnement Tianji Cloud",
+      "Obtenir les lignes",
     ),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("Se connecter"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
@@ -3511,7 +3511,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Mode noir pur"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Code QR"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Scannez un code QR pour obtenir un profil",
+      "Scannez le QR de liaison",
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ce lien est trop long pour un code QR. Utilisez Copier le lien.",

@@ -421,7 +421,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m164(count) => "Subscription link · expired ${count} days ago";
 
   static String m165(scheme) =>
-      "You can also paste a link from clipboard, choose a local YAML file, or open ${scheme} in a browser to import a link.";
+      "You can also open a ${scheme} binding link in a browser to bind this device.";
 
   static String m166(date) => "Local file · imported ${date}";
 
@@ -1006,7 +1006,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("No exit data"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "No subscription imported yet",
+      "No device bound yet",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage(
       "Not connected",
@@ -1021,7 +1021,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "View connection statistics on the dashboard",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "Import your subscription configuration",
+      "Add a device to get your routes",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "Check line connection status",
@@ -1278,7 +1278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessRuleProviders": MessageLookupByLibrary.simpleMessage("Rule sets"),
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
-      "Place the subscription QR code inside the frame",
+      "Place the binding QR code inside the frame",
     ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "Search line name or region",
@@ -1915,7 +1915,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("Enable TUN"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Not passed"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "Import or check your subscription.",
+      "Bind this device first.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -2401,9 +2401,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("Import from file"),
     "importFromLink": MessageLookupByLibrary.simpleMessage("Import from link"),
-    "importSubscription": MessageLookupByLibrary.simpleMessage(
-      "Import subscription",
-    ),
+    "importSubscription": MessageLookupByLibrary.simpleMessage("Bind a device"),
     "importUrl": MessageLookupByLibrary.simpleMessage("Import from URL"),
     "inProgress": MessageLookupByLibrary.simpleMessage("In progress"),
     "inUse": MessageLookupByLibrary.simpleMessage("In use"),
@@ -2495,7 +2493,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enter a port or a range such as 443 or 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "This QR code doesn\'t contain a profile link",
+      "This QR code has no binding code",
     ),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
@@ -2994,7 +2992,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Check the full subscription link above before importing.",
     ),
     "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Tianji Cloud subscription",
+      "Get your routes",
     ),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("Connect"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
@@ -3294,7 +3292,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Pure black mode"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR code"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Scan a QR code to obtain a profile",
+      "Scan the binding QR code",
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "This link is too long for a QR code. Use Copy link instead.",
