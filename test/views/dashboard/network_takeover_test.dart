@@ -210,4 +210,28 @@ void main() {
     await pumpTile(200, TakeoverSwitch.tun);
     expect(find.byType(ShapeBadge), findsNothing);
   });
+
+  testWidgets('both stored on shows only TUN, and a second tap clears it', (
+    tester,
+  ) async {
+    await pumpCard(tester, const NetworkTakeoverCard());
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: true));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<DashboardSwitch>(switchOf(_rowCases[0])).value,
+      isFalse,
+    );
+    expect(
+      tester.widget<DashboardSwitch>(switchOf(_rowCases[1])).value,
+      isTrue,
+    );
+
+    await tester.tap(switchOf(_rowCases[1]));
+    await tester.pumpAndSettle();
+    expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+    expect(container.read(networkSettingProvider).systemProxy, isFalse);
+  });
 }

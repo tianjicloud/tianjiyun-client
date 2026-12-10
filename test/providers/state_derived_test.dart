@@ -1121,6 +1121,76 @@ void main() {
       );
     },
   );
+
+  group('desktop takeover', () {
+    test('the stored switches derive one takeover', () {
+      expect(
+        container.read(desktopTakeoverProvider),
+        DesktopTakeover.systemProxy,
+      );
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: false));
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.none);
+    });
+
+    test('both stored true means TUN once it is authorized', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: true));
+
+      expect(container.read(tunAwaitingAuthorizationProvider), isTrue);
+      expect(container.read(proxyStateProvider).systemProxy, isTrue);
+
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+      expect(container.read(tunAwaitingAuthorizationProvider), isFalse);
+      expect(container.read(proxyStateProvider).systemProxy, isFalse);
+    });
+
+    test('the tray checks at most one takeover', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: true));
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+
+      var tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isTrue);
+      expect(tray.systemProxy, isFalse);
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: false));
+      tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isFalse);
+      expect(tray.systemProxy, isTrue);
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
+      tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isFalse);
+      expect(tray.systemProxy, isFalse);
+    });
+  });
 }
 
 TestProfiles _profiles(ProviderContainer container) {

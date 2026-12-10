@@ -188,11 +188,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final tunAuthorized =
           ref.watch(authorizedTunEnableProvider) ==
           TunAuthorizationState.authorized;
-      final captured =
-          ref.watch(
-            networkSettingProvider.select((value) => value.systemProxy),
-          ) ||
-          tunEnabled;
+      final captured = ref.watch(systemProxyActiveProvider) || tunEnabled;
       final route = ref.watch(routeTrackerProvider);
       final stamp = entry.stamp;
       final exitWarning = businessExitWarningKind(

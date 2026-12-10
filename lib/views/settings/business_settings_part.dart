@@ -913,74 +913,15 @@ class _BusinessDelayTestTimeoutPage extends StatelessWidget {
   }
 }
 
-class _BusinessTakeoverSection extends ConsumerStatefulWidget {
+class _BusinessTakeoverSection extends ConsumerWidget {
   const _BusinessTakeoverSection();
 
   @override
-  ConsumerState<_BusinessTakeoverSection> createState() =>
-      _BusinessTakeoverSectionState();
-}
-
-class _BusinessTakeoverSectionState
-    extends ConsumerState<_BusinessTakeoverSection> {
-  bool _pendingProxyOff = false;
-  bool _previousProxy = false;
-
-  void _selectTun() {
-    final systemProxy = ref.read(networkSettingProvider).systemProxy;
-    final authorization = ref.read(authorizedTunEnableProvider);
-    _previousProxy = systemProxy;
-    _pendingProxyOff =
-        systemProxy && authorization != TunAuthorizationState.authorized;
-    ref
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith.tun(enable: true));
-    ref
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(systemProxy: false));
-  }
-
-  void _selectProxy() {
-    _pendingProxyOff = false;
-    ref
-        .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith.tun(enable: false));
-    ref
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(systemProxy: true));
-  }
-
-  void _restoreProxy() {
-    if (!_previousProxy) {
-      return;
-    }
-    ref
-        .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(systemProxy: true));
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final tunEnabled = ref.watch(
-      patchClashConfigProvider.select((state) => state.tun.enable),
-    );
-    ref.listen(patchClashConfigProvider.select((state) => state.tun.enable), (
-      previous,
-      next,
-    ) {
-      if (_pendingProxyOff &&
-          !next &&
-          ref.read(authorizedTunEnableProvider) == TunAuthorizationState.none) {
-        _pendingProxyOff = false;
-        _restoreProxy();
-      }
-    });
-    ref.listen(authorizedTunEnableProvider, (previous, next) {
-      if (next == TunAuthorizationState.authorized && _pendingProxyOff) {
-        _pendingProxyOff = false;
-      }
-    });
+    final takeover = ref.watch(desktopTakeoverProvider);
+    void select(DesktopTakeover value) =>
+        ref.read(systemActionProvider.notifier).setTakeover(value);
     return TjSection(
       first: true,
       title: l10n.networkTakeover,
@@ -989,15 +930,15 @@ class _BusinessTakeoverSectionState
           leading: const GlyphIcon(AppGlyphs.wifi),
           title: l10n.systemProxy,
           subtitle: l10n.businessSystemProxyDescription,
-          selected: !tunEnabled,
-          onTap: _selectProxy,
+          selected: takeover == DesktopTakeover.systemProxy,
+          onTap: () => select(DesktopTakeover.systemProxy),
         ),
         TjRow.check(
           leading: const GlyphIcon(AppGlyphs.vpn),
           title: l10n.tun,
           subtitle: l10n.businessTunTakeoverDescription,
-          selected: tunEnabled,
-          onTap: _selectTun,
+          selected: takeover == DesktopTakeover.tun,
+          onTap: () => select(DesktopTakeover.tun),
         ),
       ],
     );

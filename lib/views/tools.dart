@@ -1453,11 +1453,9 @@ class _TunSettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final tunEnabled = ref.watch(
-      system.isDesktop
-          ? patchClashConfigProvider.select((state) => state.tun.enable)
-          : vpnSettingProvider.select((state) => state.enable),
-    );
+    final tunEnabled = system.isDesktop
+        ? ref.watch(desktopTakeoverProvider) == DesktopTakeover.tun
+        : ref.watch(vpnSettingProvider.select((state) => state.enable));
     final authorization = ref.watch(authorizedTunEnableProvider);
     final isUnauthorized =
         system.isDesktop &&
@@ -1587,13 +1585,15 @@ class _TunSettingsView extends ConsumerWidget {
                 child: system.isDesktop
                     ? ConfigToggleItem(
                         title: (l) => tunEnabled ? l.enabled : l.disabled,
-                        selector: patchClashConfigProvider.select(
-                          (state) => state.tun.enable,
+                        selector: desktopTakeoverProvider.select(
+                          (value) => value == DesktopTakeover.tun,
                         ),
                         onChanged: (ref, value) => ref
-                            .read(patchClashConfigProvider.notifier)
-                            .update(
-                              (state) => state.copyWith.tun(enable: value),
+                            .read(systemActionProvider.notifier)
+                            .setTakeover(
+                              value
+                                  ? DesktopTakeover.tun
+                                  : DesktopTakeover.none,
                             ),
                       )
                     : ConfigToggleItem(

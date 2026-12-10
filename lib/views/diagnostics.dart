@@ -223,7 +223,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     final safeMode = ref.watch(safeModeProvider);
     final systemProxy = system.isAndroid
         ? ref.watch(vpnSettingProvider).systemProxy
-        : ref.watch(networkSettingProvider).systemProxy;
+        : ref.watch(systemProxyActiveProvider);
     final tunActive =
         running &&
         tunConfigured &&

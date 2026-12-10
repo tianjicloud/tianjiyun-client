@@ -388,10 +388,7 @@ class HealthService extends Notifier<HealthServiceState> {
           'tunPerm=${ref.read(authorizedTunEnableProvider).name} '
           'stack=${ref.read(patchClashConfigProvider).tun.stack.name}',
     );
-    capture(
-      'System proxy',
-      () => '${ref.read(networkSettingProvider).systemProxy}',
-    );
+    capture('System proxy', () => '${ref.read(systemProxyActiveProvider)}');
     capture(
       'App settings',
       () =>
