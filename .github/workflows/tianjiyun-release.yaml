@@ -106,7 +106,7 @@ jobs:
             "/repos/tianjicloud/tianjiyun-releases/releases?per_page=100" \
             > releases.json
           build=$(dart tool/preview_release.dart next-build \
-            --date "$(date -u +%Y%m%d)" \
+            --date "$(TZ=Asia/Tokyo date +%Y%m%d)" \
             --pubspec-build "$pubspec_build" \
             --releases releases.json)
           echo "build=$build" >> "$GITHUB_OUTPUT"
