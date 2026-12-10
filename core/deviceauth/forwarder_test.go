@@ -481,6 +481,88 @@ func TestForwarderQueuesBeyondConcurrencyCap(t *testing.T) {
 	}
 }
 
+// A TPM signs one digest at a time, so a burst of connections must not pile up
+// past the gateway's limit of 32 handshakes in flight from one IP.
+func TestForwarderCapsHandshakesForSlowSigner(t *testing.T) {
+	resetAssuredLimits()
+	t.Cleanup(resetAssuredLimits)
+	const gatewayLimit, total = 32, 100
+	pki := newGatewayPKI(t)
+	gate, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gate.Close()
+
+	var inFlight, refused atomic.Int64
+	go func() {
+		for {
+			raw, aerr := gate.Accept()
+			if aerr != nil {
+				return
+			}
+			if inFlight.Add(1) > gatewayLimit {
+				inFlight.Add(-1)
+				refused.Add(1)
+				_ = raw.Close()
+				continue
+			}
+			go func() {
+				srv := tls.Server(raw, pki.serverTLS())
+				defer srv.Close()
+				herr := srv.Handshake()
+				inFlight.Add(-1)
+				if herr == nil {
+					_, _ = io.Copy(srv, srv)
+				}
+			}()
+		}
+	}()
+
+	cfg := pki.forwarderConfig()
+	var tpm sync.Mutex
+	sign := cfg.Sign
+	cfg.Sign = func(d []byte) ([]byte, error) {
+		tpm.Lock()
+		defer tpm.Unlock()
+		time.Sleep(15 * time.Millisecond)
+		return sign(d)
+	}
+	fwd, err := NewForwarder(gate.Addr().String(), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fwd.Close()
+
+	var wg sync.WaitGroup
+	var failed atomic.Int64
+	for i := 0; i < total; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			conn, derr := net.DialTimeout("tcp", fwd.Addr(), 10*time.Second)
+			if derr != nil {
+				failed.Add(1)
+				return
+			}
+			defer conn.Close()
+			_ = conn.SetDeadline(time.Now().Add(20 * time.Second))
+			b := []byte{42}
+			if _, werr := conn.Write(b); werr != nil {
+				failed.Add(1)
+				return
+			}
+			if _, rerr := io.ReadFull(conn, b); rerr != nil {
+				failed.Add(1)
+			}
+		}()
+	}
+	wg.Wait()
+	if f, r := failed.Load(), refused.Load(); f != 0 || r != 0 {
+		t.Fatalf("failed=%d refused by the gateway=%d, want 0 and 0", f, r)
+	}
+}
+
 // A success that lands after an outage verdict was read must invalidate it, so
 // a connection that just recovered the line is not backed off by a stale one.
 func TestNetworkFailuresSuccessInvalidatesOutage(t *testing.T) {
