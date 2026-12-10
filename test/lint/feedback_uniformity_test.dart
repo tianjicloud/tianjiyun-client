@@ -21,12 +21,7 @@ const _allowedCheckFiles = {
   'lib/views/profiles/edit.dart': 'save confirmation action',
   'lib/views/profiles/profiles.dart': 'save sort order action',
   'lib/views/theme.dart': 'confirm custom color action',
-  'lib/views/about.dart': 'a check-circle marks an already installed version',
-  'lib/views/dashboard/widgets/update_status.dart':
-      'a check-circle marks a downloaded update as ready',
   'lib/views/proxies/card.dart': 'a check-circle is the select menu item glyph',
-  'lib/widgets/update_release_dialog.dart':
-      'a check-circle marks the current release',
   'lib/ui/icons/app_glyphs.dart': 'defines the shared check glyphs',
 };
 

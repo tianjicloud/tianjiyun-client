@@ -74,6 +74,13 @@ void main() {
       expect(_checkPainter(tester).progress, 1);
     });
 
+    testWidgets('circled draws a ring around the check', (tester) async {
+      await _pump(tester, const DrawnCheck(circled: true), reducedMotion: true);
+      final painter = _checkPainter(tester);
+      expect(painter.circled, isTrue);
+      expect(painter.progress, 1);
+    });
+
     testWidgets('appears when it becomes visible and hides when it leaves', (
       tester,
     ) async {
