@@ -19,6 +19,9 @@ Future<void> _pump(
   FeedbackLogUploader? upload,
   FeedbackIssueFallback? fallback,
 }) async {
+  tester.view.physicalSize = const Size(800, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       child: TestApp(
