@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -52,7 +53,9 @@ class PreviewChoiceGroup<T> extends StatelessWidget {
                 leading: ExcludeSemantics(child: choice.pictogram),
                 title: Text(choice.label),
                 isSelected: choice.value == value,
-                trailing: choice.value == value ? const SelectionCheck() : null,
+                trailing: choice.value == value
+                    ? const DrawnCheck(size: 24)
+                    : null,
                 onPressed: () => onChanged(choice.value),
               ),
           ]),

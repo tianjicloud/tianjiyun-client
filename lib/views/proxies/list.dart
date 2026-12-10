@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -867,9 +868,7 @@ class _GroupActions extends StatelessWidget {
                 IconButton(
                   tooltip: context.appLocalizations.delayTest,
                   onPressed: isDelayTesting ? null : onDelayTest,
-                  icon: isDelayTesting
-                      ? const ActivityIndicator(size: 24)
-                      : const GlyphIcon(AppGlyphs.bolt),
+                  icon: TestingBolt(testing: isDelayTesting, size: 20),
                 ),
               ],
             )

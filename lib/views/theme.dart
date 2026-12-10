@@ -8,6 +8,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/app_background.dart';
@@ -1216,19 +1217,13 @@ class _ColorSwatch extends StatelessWidget {
                   child: _EyedropperBadge(size: _badge),
                 ),
               if (MacOSStyle.of(context)) ...[
-                if (selected)
-                  GlyphIcon(AppGlyphs.check, size: 18, fill: 1, color: check),
+                if (selected) DrawnCheck(size: 18, color: check),
               ] else ...[
                 AnimatedScale(
                   scale: selected ? 1 : 0,
                   duration: _duration,
                   curve: Curves.easeOutBack,
-                  child: GlyphIcon(
-                    AppGlyphs.check,
-                    size: 18,
-                    fill: 1,
-                    color: check,
-                  ),
+                  child: DrawnCheck(size: 18, color: check),
                 ),
               ],
             ],

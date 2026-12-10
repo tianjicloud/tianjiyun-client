@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -228,33 +229,33 @@ class _QuickLineCard extends StatelessWidget {
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: delay != null && delay >= 0
-                          ? Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '$delay',
-                                    style: BusinessText.quickDelay(
-                                      context,
-                                      mobile: mobile,
-                                      compact: compact,
-                                    ).copyWith(color: delayColor),
-                                  ),
-                                  TextSpan(
-                                    text: ' ms',
-                                    style:
-                                        BusinessText.quickUnit(
-                                          context,
-                                          mobile: mobile,
-                                          compact: compact,
-                                        ).copyWith(
-                                          color: context
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                              maxLines: 1,
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                RollingNumber(
+                                  value: '$delay',
+                                  style: BusinessText.quickDelay(
+                                    context,
+                                    mobile: mobile,
+                                    compact: compact,
+                                  ).copyWith(color: delayColor),
+                                ),
+                                Text(
+                                  ' ms',
+                                  style:
+                                      BusinessText.quickUnit(
+                                        context,
+                                        mobile: mobile,
+                                        compact: compact,
+                                      ).copyWith(
+                                        color: context
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
                             )
                           : delay != null
                           ? GlyphIcon(
@@ -275,26 +276,26 @@ class _QuickLineCard extends StatelessWidget {
                   SizedBox(
                     width: 64,
                     child: delay != null && delay >= 0
-                        ? Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '$delay',
-                                  style: BusinessText.quickLineDelay(
-                                    context,
-                                  ).copyWith(color: delayColor),
-                                ),
-                                TextSpan(
-                                  text: ' ms',
-                                  style: BusinessText.quickLineDelay(context)
-                                      .copyWith(
-                                        color: context
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                            ),
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              RollingNumber(
+                                value: '$delay',
+                                style: BusinessText.quickLineDelay(
+                                  context,
+                                ).copyWith(color: delayColor),
+                              ),
+                              Text(
+                                ' ms',
+                                style: BusinessText.quickLineDelay(context)
+                                    .copyWith(
+                                      color:
+                                          context.colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
                           )
                         : delay != null
                         ? GlyphIcon(

@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -408,11 +409,19 @@ class _ErrorPageBodyState extends State<ErrorPageBody> {
                                           onPressed: _copyDetails,
                                         )
                                       else
-                                        TjButton.primary(
-                                          label: appLocalizations
-                                              .businessCopyErrorInfo,
-                                          icon: const GlyphIcon(AppGlyphs.copy),
-                                          onPressed: _copyDetails,
+                                        BusyAction(
+                                          action: () async {
+                                            await _copyDetails();
+                                            return true;
+                                          },
+                                          builder:
+                                              (context, phase, onPressed) =>
+                                                  TjButton.primary(
+                                                    label: appLocalizations
+                                                        .businessCopyErrorInfo,
+                                                    phase: phase,
+                                                    onPressed: onPressed,
+                                                  ),
                                         ),
                                       if (widget.onExit != null)
                                         TjButton.secondary(

@@ -11,6 +11,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -144,11 +145,12 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     setState(() => _resources = _readResources());
   }
 
-  Future<void> _updateAll() async {
+  Future<bool> _updateAll() async {
     final failures = await ref
         .read(resourcesActionProvider.notifier)
         .updateAll();
     dialogs.showFailures(failures);
+    return failures.isEmpty;
   }
 
   Future<void> _updateInterval() async {
@@ -219,7 +221,6 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     final isUpdating = ref.watch(
       updatingKeysProvider.select((keys) => resourceKeys.any(keys.contains)),
     );
-
     final body = NullStatusSwitcher(
       isLoading: resources == null,
       loadingStatus: const NullStatus(
@@ -304,12 +305,13 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     }
     return Scaffold(
       title: appLocalizations.resources,
-      iconActions: [
-        IconButtonData(
+      actions: [
+        FeedbackIconButton(
           glyph: AppGlyphs.sync,
           tooltip: appLocalizations.update,
-          isLoading: isUpdating,
-          onPressed: _updateAll,
+          size: 24,
+          busy: isUpdating,
+          action: _updateAll,
         ),
       ],
       body: body,
@@ -411,19 +413,34 @@ class _ResourceItem extends StatelessWidget {
                     lastUpdateDate: date,
                     style: context.listCaptionStyle,
                   ),
-                OutlinedButton(
-                  onPressed: () => globalState.safeRun<void>(
-                    onSync,
-                    title: title,
-                    silence: false,
+                BusyAction(
+                  action: () async {
+                    final result = await globalState.safeRun<bool>(
+                      () async {
+                        await onSync();
+                        return true;
+                      },
+                      title: title,
+                      silence: false,
+                    );
+                    return result == true;
+                  },
+                  builder: (context, phase, onPressed) => OutlinedButton(
+                    onPressed: onPressed,
+                    style: const ButtonStyle(
+                      minimumSize: Size(64, 24),
+                      fixedSize: Size(64, 24),
+                      padding: EdgeInsets.zero,
+                      shape: AppShape.sm,
+                    ),
+                    child: phase == BusyPhase.idle
+                        ? Text(context.appLocalizations.update)
+                        : BusyIcon(
+                            phase: phase,
+                            glyph: AppGlyphs.sync,
+                            size: 16,
+                          ),
                   ),
-                  style: const ButtonStyle(
-                    minimumSize: Size(64, 24),
-                    fixedSize: Size(64, 24),
-                    padding: EdgeInsets.zero,
-                    shape: AppShape.sm,
-                  ),
-                  child: Text(context.appLocalizations.update),
                 ),
               ],
             )

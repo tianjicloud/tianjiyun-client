@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
@@ -14,6 +15,7 @@ class TjStat extends StatelessWidget {
     this.valueColor,
     this.size = TjStatSize.regular,
     this.minWidth,
+    this.roll = false,
   });
 
   final String label;
@@ -23,6 +25,10 @@ class TjStat extends StatelessWidget {
   final Color? valueColor;
   final TjStatSize size;
   final double? minWidth;
+
+  /// Rolls a value that changes while the page stays up, such as a traffic
+  /// counter; a date or a label stays a plain text.
+  final bool roll;
 
   @override
   Widget build(BuildContext context) {
@@ -46,13 +52,16 @@ class TjStat extends StatelessWidget {
           constraints: BoxConstraints(minWidth: minWidth ?? 0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final valueText = Text(
-                value,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: TjText.number(valueStyle).copyWith(color: color),
-              );
+              final style = TjText.number(valueStyle).copyWith(color: color);
+              final valueText = roll
+                  ? RollingNumber(value: value, style: style)
+                  : Text(
+                      value,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    );
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.baseline,

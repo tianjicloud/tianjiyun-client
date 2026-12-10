@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/list.dart';
 import 'package:fl_clash/widgets/widgets.dart' hide ListHeader;
@@ -355,10 +356,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.descendant(
-        of: headerOf('G0'),
-        matching: find.byType(ActivityIndicator),
-      ),
+      find.descendant(of: headerOf('G0'), matching: find.byType(TestingBolt)),
       findsOneWidget,
     );
     await tester.tap(actionOf('G0', 'Delay test'), warnIfMissed: false);

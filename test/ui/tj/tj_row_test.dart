@@ -1,8 +1,8 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 import 'harness.dart';
 
@@ -51,12 +51,12 @@ void main() {
     await tester.pumpWidget(
       _row(TjRow.check(title: 'Selected', selected: true)),
     );
-    expect(find.byType(SelectionCheck), findsOneWidget);
+    expect(find.byType(DrawnCheck), findsOneWidget);
 
     await tester.pumpWidget(
       _row(TjRow.check(title: 'Selected', selected: false)),
     );
-    expect(find.byType(SelectionCheck), findsNothing);
+    expect(find.byType(DrawnCheck), findsNothing);
   });
 
   testWidgets('a check row shows its value beside the check', (tester) async {
@@ -64,7 +64,7 @@ void main() {
       _row(TjRow.check(title: 'Line', value: '12', selected: true)),
     );
     expect(find.text('12'), findsOneWidget);
-    expect(find.byType(SelectionCheck), findsOneWidget);
+    expect(find.byType(DrawnCheck), findsOneWidget);
   });
 
   testWidgets('a press does not change the row size', (tester) async {

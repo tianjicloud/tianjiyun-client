@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -155,6 +156,7 @@ class _AccountCard extends ConsumerWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final remaining = TjStat(
+                    roll: true,
                     label: context.appLocalizations.businessRemainingLabel,
                     value: daysLeft?.toString() ?? '—',
                     unit: daysLeft == null
@@ -164,6 +166,7 @@ class _AccountCard extends ConsumerWidget {
                   final usedShow = used?.traffic;
                   final totalShow = total?.traffic;
                   final usageStat = TjStat(
+                    roll: true,
                     label: context.appLocalizations.currentUsage,
                     value: usedShow?.value ?? '—',
                     unit: usedShow?.unit,
@@ -220,17 +223,26 @@ class _AccountCard extends ConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child: TjButton.secondary(
-                      label: context.appLocalizations.immediateUpdate,
+                    child: BusyAction(
                       busy: updating,
-                      onPressed: () => unawaited(
-                        globalState.safeRun(
-                          () => ref
-                              .read(profilesActionProvider.notifier)
-                              .updateProfile(profile, showLoading: true),
+                      action: () async {
+                        final result = await globalState.safeRun<bool>(
+                          () async {
+                            await ref
+                                .read(profilesActionProvider.notifier)
+                                .updateProfile(profile, showLoading: true);
+                            return true;
+                          },
                           title: context.appLocalizations.immediateUpdate,
-                        ),
-                      ),
+                        );
+                        return result == true;
+                      },
+                      builder: (context, phase, onPressed) =>
+                          TjButton.secondary(
+                            label: context.appLocalizations.immediateUpdate,
+                            phase: phase,
+                            onPressed: onPressed,
+                          ),
                     ),
                   ),
                 ],

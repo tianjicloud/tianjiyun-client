@@ -168,7 +168,7 @@ void main() {
         .read(delayDataSourceProvider.notifier)
         .setDelay(Delay(name: _exit, url: testUrl, value: 123));
     await tester.pump();
-    expect(find.text('123 ms'), findsOneWidget);
+    expect(find.text('123'), findsOneWidget);
     expectRowRect();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

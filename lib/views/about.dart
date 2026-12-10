@@ -8,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -188,7 +189,11 @@ class AboutView extends ConsumerWidget {
                     ),
                     if (upToDate)
                       TjRow(
-                        leading: const GlyphIcon(AppGlyphs.checkCircle),
+                        leading: DrawnCheck(
+                          circled: true,
+                          size: 18,
+                          color: FeedbackTokens.success(context),
+                        ),
                         title: appLocalizations.alreadyLatest,
                       ),
                   ],

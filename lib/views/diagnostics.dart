@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/providers/service_status.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/log_upload.dart';
@@ -606,9 +607,12 @@ class _DiagnosticRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
     final glyph = switch (check.result) {
-      DiagnosticResult.passed => AppGlyphs.check,
-      DiagnosticResult.failed => AppGlyphs.close,
-      DiagnosticResult.unverified => AppGlyphs.remove,
+      DiagnosticResult.passed => DrawnCheck(
+        size: 18,
+        color: FeedbackTokens.success(context),
+      ),
+      DiagnosticResult.failed => const GlyphIcon(AppGlyphs.close),
+      DiagnosticResult.unverified => const GlyphIcon(AppGlyphs.remove),
     };
     final status = switch (check.result) {
       DiagnosticResult.passed => strings.diagnosticsPassed,
@@ -622,7 +626,7 @@ class _DiagnosticRow extends StatelessWidget {
     };
     final action = check.onAction;
     return TjRow(
-      leading: GlyphIcon(glyph),
+      leading: glyph,
       title: check.title,
       subtitle: _rowDetail(check, status, strings),
       subtitleMaxLines: 1,
