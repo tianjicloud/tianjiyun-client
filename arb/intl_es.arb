@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "Salida",
   "businessSubscriptionDetails": "Detalles de la suscripción",
   "businessUsagePercent": "{percent} % usado",
+  "businessTunCaption": "Enrutar el tráfico de todas las aplicaciones",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

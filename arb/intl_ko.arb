@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "아웃바운드",
   "businessSubscriptionDetails": "구독 세부정보",
   "businessUsagePercent": "{percent}% 사용",
+  "businessTunCaption": "모든 앱 트래픽 처리",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

@@ -1344,6 +1344,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "This device only · Not counted toward subscription quota",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
+      "Route all app traffic",
+    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("Adapter name"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage(
       "Excluded routes",

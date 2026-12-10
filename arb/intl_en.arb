@@ -1329,6 +1329,7 @@
   "businessOutboundLabel": "Outbound",
   "businessSubscriptionDetails": "Subscription details",
   "businessUsagePercent": "{percent}% used",
+  "businessTunCaption": "Route all app traffic",
   "@businessUsagePercent": {
     "placeholders": {
       "percent": {

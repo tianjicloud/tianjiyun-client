@@ -1045,6 +1045,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本设备流量统计 · 不计入订阅用量",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage("接管所有应用流量"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("网卡名称"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("排除的路由"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),

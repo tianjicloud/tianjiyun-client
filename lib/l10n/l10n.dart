@@ -11093,6 +11093,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Route all app traffic`
+  String get businessTunCaption {
+    return Intl.message(
+      'Route all app traffic',
+      name: 'businessTunCaption',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Not connected`
   String get businessNotConnected {
     return Intl.message(

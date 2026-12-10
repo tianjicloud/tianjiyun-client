@@ -1153,6 +1153,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "この端末の統計 · サブスクリプション使用量には含まれません",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage("すべてのアプリ通信を処理"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("アダプター名"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("除外ルート"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),

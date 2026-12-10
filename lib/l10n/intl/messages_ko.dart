@@ -1144,6 +1144,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "이 기기 통계 · 구독 사용량에 포함되지 않음",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage("모든 앱 트래픽 처리"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("어댑터 이름"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("제외된 경로"),
     "businessTunMtu": MessageLookupByLibrary.simpleMessage("MTU"),

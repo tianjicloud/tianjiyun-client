@@ -1395,6 +1395,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Только это устройство · Не входит в лимит подписки",
     ),
     "businessTrafficTotal": m27,
+    "businessTunCaption": MessageLookupByLibrary.simpleMessage(
+      "Маршрутизировать трафик всех приложений",
+    ),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("Имя адаптера"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage(
       "Исключённые маршруты",
