@@ -720,6 +720,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "Cet appareil est déjà lié. Déliez d’abord l’appareil actuel, vérifiez votre réseau et réessayez.",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage(
+      "Choisir une image de QR code",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Erreur réseau. Vérifiez votre connexion et réessayez.",
     ),
@@ -831,9 +834,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Copier les informations d’erreur",
     ),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("Actuel"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage(
-      "IP de sortie actuel",
-    ),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage(
       "Ligne actuelle",
     ),
@@ -3184,7 +3184,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("Continuer"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "Collez ou scannez le lien d’abonnement du panneau, puis connectez-vous en quelques étapes.",
+      "Dans le panneau utilisateur, ouvrez « 我的设备 » puis « 添加设备 » pour obtenir un QR code et un code de liaison.",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("Sortie"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("Expire le"),
@@ -3231,7 +3231,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Accès internet · vérifié",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Pas encore d’adresse d’abonnement ? Ouvrez votre panneau utilisateur pour la copier ›",
+      "Pas encore de code de liaison ? Ouvrir le panneau utilisateur ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Le nœud actuel est peut-être temporairement indisponible. Changer de nœud résout généralement le problème.",
@@ -3259,7 +3259,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Changer de nœud",
     ),
     "onboardingTitle": MessageLookupByLibrary.simpleMessage(
-      "Importez un abonnement pour commencer",
+      "Liez cet appareil pour commencer",
     ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage(
       "Voir l’adresse de secours",

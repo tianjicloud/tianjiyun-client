@@ -707,6 +707,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "Это устройство уже привязано. Сначала отвяжите текущее устройство, проверьте сеть и повторите попытку.",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage(
+      "Выбрать изображение QR-кода",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Ошибка сети. Проверьте подключение и повторите попытку.",
     ),
@@ -810,9 +813,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Скопировать сведения об ошибке",
     ),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("Текущий"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage(
-      "Текущий внешний IP",
-    ),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage(
       "Текущий маршрут",
     ),
@@ -3140,7 +3140,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("Продолжить"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "Вставьте или отсканируйте ссылку на подписку из панели и подключитесь за несколько шагов.",
+      "В панели пользователя откройте «我的设备» и нажмите «添加设备», чтобы получить QR-код и код привязки.",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("Выход"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("Истекает"),
@@ -3185,7 +3185,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Доступ в интернет · проверено",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Ещё нет адреса подписки? Откройте панель пользователя, чтобы скопировать его ›",
+      "Ещё нет кода привязки? Открыть панель пользователя ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Текущий узел может быть временно недоступен. Обычно помогает смена узла.",
@@ -3213,7 +3213,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сменить узел",
     ),
     "onboardingTitle": MessageLookupByLibrary.simpleMessage(
-      "Импортируйте подписку, чтобы начать",
+      "Привяжите устройство, чтобы начать",
     ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage(
       "Посмотреть резервный адрес",

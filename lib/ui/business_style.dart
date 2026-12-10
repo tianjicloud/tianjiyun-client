@@ -223,10 +223,13 @@ abstract final class BusinessShadow {
 }
 
 Color businessDelayColor(ColorScheme colorScheme, int? delay) {
-  if (delay == null) return colorScheme.onSurfaceVariant;
-  return delay >= 0 && delay < 80
-      ? BusinessPalette.connectedForegroundFor(colorScheme.brightness)
-      : BusinessPalette.warningForegroundFor(colorScheme.brightness);
+  final brightness = colorScheme.brightness;
+  return switch (delay) {
+    null => colorScheme.onSurfaceVariant,
+    >= 0 && < 150 => BusinessPalette.connectedForegroundFor(brightness),
+    >= 150 && < 300 => BusinessPalette.warningForegroundFor(brightness),
+    _ => BusinessPalette.errorForegroundFor(brightness),
+  };
 }
 
 /// The business home's off-scale type roles. The Dynamic Type steps are close but

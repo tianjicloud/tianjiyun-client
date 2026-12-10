@@ -67,7 +67,7 @@ class BusinessDashboardView extends ConsumerWidget {
           titleWidget: mobile
               ? const _MobileBrandTitle()
               : Text(
-                  appLocalizations.dashboard,
+                  appLocalizations.businessHome,
                   style: BusinessText.pageTitle(context),
                 ),
           actions: [

@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/list_item.dart';
 import 'package:fl_clash/ui/tj/tj.dart' show TjButton;
+import 'package:fl_clash/views/profiles/add.dart' show scanBindLabel;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -498,7 +499,7 @@ void main() {
 
     await tester.tap(find.text('＋ ${l10n.importSubscription}'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.scanBindQr), findsOneWidget);
+    expect(find.text(scanBindLabel(l10n)), findsOneWidget);
     expect(find.text(l10n.enterBindCode), findsOneWidget);
     for (final removed in [
       l10n.businessProfileAddLinkDescription,
