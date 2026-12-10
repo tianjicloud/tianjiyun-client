@@ -785,7 +785,7 @@ class _IconAndUaSettingsView extends ConsumerWidget {
       padding: EdgeInsets.only(
         left: TjSpace.pageGutter(context),
         right: TjSpace.pageGutter(context),
-        top: context.sectionsTopPadding,
+        top: context.contentTopPadding,
         bottom: context.bottomInset + 20,
       ),
       children: [
