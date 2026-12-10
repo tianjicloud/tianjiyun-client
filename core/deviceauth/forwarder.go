@@ -24,6 +24,10 @@ var (
 	maxQueuedAssured     = 512
 	queueWait            = 30 * time.Second
 
+	// The gateway closes handshakes past 32 in flight from one IP. A TPM signs
+	// one at a time (about 15 ms each), so a burst piles up without this cap.
+	maxAssuredHandshakes = 24
+
 	assuredNetworkRetryDelays  = []time.Duration{300 * time.Millisecond, 600 * time.Millisecond, 1200 * time.Millisecond}
 	assuredNetworkFailureAfter = 10 * time.Second
 	assuredNetworkFailureLimit = 8
@@ -34,8 +38,9 @@ var (
 // slots and queue are therefore package-level, not per Forwarder.
 var assuredLimits struct {
 	sync.Mutex
-	slots  chan struct{}
-	queued int
+	slots      chan struct{}
+	handshakes chan struct{}
+	queued     int
 }
 
 func assuredSlotChannel() chan struct{} {
@@ -47,11 +52,31 @@ func assuredSlotChannel() chan struct{} {
 	return assuredLimits.slots
 }
 
+// acquireHandshake claims a handshake turn and returns its release, or nil
+// when none freed within queueWait.
+func acquireHandshake() func() {
+	assuredLimits.Lock()
+	if assuredLimits.handshakes == nil {
+		assuredLimits.handshakes = make(chan struct{}, maxAssuredHandshakes)
+	}
+	turns := assuredLimits.handshakes
+	assuredLimits.Unlock()
+	timer := time.NewTimer(queueWait)
+	defer timer.Stop()
+	select {
+	case turns <- struct{}{}:
+		return func() { <-turns }
+	case <-timer.C:
+		return nil
+	}
+}
+
 // resetAssuredLimits drops the shared slots and queue; tests call it so one
 // case's limits and waiters never leak into the next.
 func resetAssuredLimits() {
 	assuredLimits.Lock()
 	assuredLimits.slots = nil
+	assuredLimits.handshakes = nil
 	assuredLimits.queued = 0
 	assuredLimits.Unlock()
 }
@@ -253,12 +278,13 @@ func (f *Forwarder) fail(reason string) {
 // acquireSlot claims one of the concurrent gateway slots, waiting up to
 // queueWait for one to free. Only actual waiters count against the queue cap;
 // a connection beyond both limits is refused locally without failing the
-// whole device.
-func (f *Forwarder) acquireSlot() bool {
+// whole device. It returns the slot's release, or nil when refused.
+func (f *Forwarder) acquireSlot() func() {
 	slots := assuredSlotChannel()
+	release := func() { <-slots }
 	select {
 	case slots <- struct{}{}:
-		return true
+		return release
 	default:
 	}
 
@@ -266,7 +292,7 @@ func (f *Forwarder) acquireSlot() bool {
 	if assuredLimits.queued >= maxQueuedAssured {
 		assuredLimits.Unlock()
 		f.note(func(s *lineStats) { s.queueFull++ })
-		return false
+		return nil
 	}
 	assuredLimits.queued++
 	assuredLimits.Unlock()
@@ -286,17 +312,15 @@ func (f *Forwarder) acquireSlot() bool {
 				s.maxWait = waited
 			}
 		})
-		return true
+		return release
 	case <-timer.C:
 		assuredLimits.Lock()
 		assuredLimits.queued--
 		assuredLimits.Unlock()
 		f.note(func(s *lineStats) { s.queueTimeouts++ })
-		return false
+		return nil
 	}
 }
-
-func (f *Forwarder) releaseSlot() { <-assuredSlotChannel() }
 
 // awaitAllowed waits out a backoff cooldown, up to queueWait, before letting a
 // connection try. A gateway that gave up is closed at once; there is no point
@@ -336,10 +360,11 @@ func (f *Forwarder) handle(local net.Conn) {
 	defer local.Close()
 	// The slot comes first so waiting out a cooldown is bounded by the same
 	// concurrency and queue caps.
-	if !f.acquireSlot() {
+	releaseSlot := f.acquireSlot()
+	if releaseSlot == nil {
 		return
 	}
-	defer f.releaseSlot()
+	defer releaseSlot()
 	if !f.awaitAllowed() {
 		return
 	}
@@ -348,13 +373,20 @@ func (f *Forwarder) handle(local net.Conn) {
 	// yet, so a retry can never duplicate a request.
 	var upstream net.Conn
 	for attempt := 0; ; attempt++ {
+		release := acquireHandshake()
+		if release == nil {
+			f.note(func(s *lineStats) { s.queueTimeouts++ })
+			return
+		}
 		// Read the credentials per attempt: a renewal while this connection
 		// waited must not be answered with the old certificate.
 		cfg, ok := f.source()
 		if !ok {
+			release()
 			return
 		}
 		conn, err := f.connect(cfg)
+		release()
 		if err == nil {
 			upstream = conn
 			break
