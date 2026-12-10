@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/device/app_integrity.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/device/device_info.dart';
 import 'package:fl_clash/core/device/mac_keychain_key_store.dart';
 import 'package:fl_clash/core/device/sealed_cache_key.dart';
 import 'package:fl_clash/core/device/gateway_certificate.dart';
@@ -11,6 +13,7 @@ import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/device/secret_service_key_store.dart';
 import 'package:fl_clash/core/device/software_key_store.dart';
 import 'package:fl_clash/core/device/windows_key_store.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/core.dart';
@@ -72,6 +75,12 @@ final deviceBindingControllerProvider = Provider<DeviceBindingController>(
   (ref) => DeviceBindingController(ref),
 );
 
+typedef DeviceInfoCollector = Future<DeviceInfo> Function();
+
+final deviceInfoCollectorProvider = Provider<DeviceInfoCollector>(
+  (ref) => collectDeviceInfo,
+);
+
 String deviceBindingErrorMessage(
   DeviceBindingException error,
   AppLocalizations l10n,
@@ -118,6 +127,10 @@ class DeviceBindingController {
     }
   }
 
+  Future<DeviceInfo> _collectDeviceInfo() async {
+    return _ref.read(deviceInfoCollectorProvider)();
+  }
+
   Future<void> _releaseExistingBinding(
     DeviceBindingClient client,
     DeviceKeyProvider keyProvider,
@@ -154,6 +167,7 @@ class DeviceBindingController {
     final client = _ref.read(deviceBindingClientProvider);
     final keyProvider = _ref.read(deviceKeyProvider);
     await _releaseExistingBinding(client, keyProvider, l10n);
+    final deviceInfo = await _collectDeviceInfo();
     final DeviceBindResult result;
     try {
       result = await client.bind(
@@ -162,11 +176,13 @@ class DeviceBindingController {
         deviceName: _deviceName(),
         appVersion: _appVersion(),
         keyProvider: keyProvider,
+        deviceInfo: deviceInfo,
       );
     } on DeviceBindingException catch (error) {
       throw MessageException(deviceBindingErrorMessage(error, l10n));
     }
     await preferences.setBoundDeviceId(result.deviceId);
+    await preferences.setReportedDeviceInfo(json.encode(deviceInfo.toJson()));
     _ref.invalidate(boundDeviceIdProvider);
 
     final importError = await _ref
@@ -176,6 +192,41 @@ class DeviceBindingController {
       throw MessageException(importError);
     }
     return result;
+  }
+
+  /// Runs once at launch for a bound device: reports the current fields only
+  /// when they differ from the last value the server accepted, and records them
+  /// only after a 200. Any failure, including 429, is silent to the user.
+  Future<void> syncDeviceInfo() async {
+    try {
+      final deviceId = await preferences.getBoundDeviceId();
+      if (deviceId == null || deviceId.isEmpty) return;
+      final deviceInfo = await _collectDeviceInfo();
+      final info = deviceInfo.toJson();
+      if (info.isEmpty) return;
+      final encoded = json.encode(info);
+      if (await preferences.getReportedDeviceInfo() == encoded) return;
+      final reported = await _ref
+          .read(deviceBindingClientProvider)
+          .reportDeviceInfo(
+            deviceId: deviceId,
+            keyProvider: _ref.read(deviceKeyProvider),
+            deviceInfo: deviceInfo,
+          );
+      if (reported) {
+        await preferences.setReportedDeviceInfo(encoded);
+      } else {
+        commonPrint.log(
+          'device info report not applied (HTTP non-200)',
+          logLevel: LogLevel.debug,
+        );
+      }
+    } catch (error) {
+      commonPrint.log(
+        'device info report failed: ${compactError(error)}',
+        logLevel: LogLevel.debug,
+      );
+    }
   }
 
   Future<void> unbindCurrentDevice() async {

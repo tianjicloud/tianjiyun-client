@@ -100,6 +100,19 @@ class Preferences {
     }
   }
 
+  Future<String?> getReportedDeviceInfo() async =>
+      (await _store.value)?.getString('reportedDeviceInfo');
+
+  Future<void> setReportedDeviceInfo(String? value) async {
+    final store = await _store.value;
+    if (store == null) return;
+    if (value == null || value.isEmpty) {
+      await store.remove('reportedDeviceInfo');
+    } else {
+      await store.setString('reportedDeviceInfo', value);
+    }
+  }
+
   Future<Map<String, String>?> getSoftwareDeviceKey() async {
     final raw = (await _store.value)?.getString('softwareDeviceKey');
     if (raw == null || raw.isEmpty) return null;
