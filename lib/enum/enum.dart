@@ -201,6 +201,7 @@ enum CoreEventType {
   crash,
   geoUpdate,
   routeChanged,
+  tunState,
   dialerLoop,
 }
 

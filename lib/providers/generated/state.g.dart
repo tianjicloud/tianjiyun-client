@@ -305,23 +305,85 @@ final class TunAwaitingAuthorizationProvider
 String _$tunAwaitingAuthorizationHash() =>
     r'eae64b484d8aa11984efa5df0a1552e74f8b9e4c';
 
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+
+@ProviderFor(TunStartFailed)
+final tunStartFailedProvider = TunStartFailedProvider._();
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+final class TunStartFailedProvider
+    extends $NotifierProvider<TunStartFailed, bool> {
+  /// Set from the Core's `tunState` event. Memory only: the saved takeover is
+  /// never rewritten, so the next successful TUN start drops the fallback.
+  TunStartFailedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunStartFailedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunStartFailedHash();
+
+  @$internal
+  @override
+  TunStartFailed create() => TunStartFailed();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunStartFailedHash() => r'96faa3cdd3601da87221cc4be1328b7a87d7cb26';
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+
+abstract class _$TunStartFailed extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The system proxy the Core actually owns right now. On desktop a stored
 /// system proxy only applies when it is the selected takeover, and while TUN
-/// waits for its authorization it stands in for TUN.
+/// waits for its authorization or has failed to start it stands in for TUN.
 
 @ProviderFor(systemProxyActive)
 final systemProxyActiveProvider = SystemProxyActiveProvider._();
 
 /// The system proxy the Core actually owns right now. On desktop a stored
 /// system proxy only applies when it is the selected takeover, and while TUN
-/// waits for its authorization it stands in for TUN.
+/// waits for its authorization or has failed to start it stands in for TUN.
 
 final class SystemProxyActiveProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
   /// The system proxy the Core actually owns right now. On desktop a stored
   /// system proxy only applies when it is the selected takeover, and while TUN
-  /// waits for its authorization it stands in for TUN.
+  /// waits for its authorization or has failed to start it stands in for TUN.
   SystemProxyActiveProvider._()
     : super(
         from: null,
@@ -355,7 +417,7 @@ final class SystemProxyActiveProvider
   }
 }
 
-String _$systemProxyActiveHash() => r'214afd78405dd1c7e7ff100a01dedebc3c0a627e';
+String _$systemProxyActiveHash() => r'463eab1a17b28cbc82487c0d5ed33c88556dd526';
 
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
@@ -613,7 +675,7 @@ final class ShouldPatchSystemDnsProvider
 }
 
 String _$shouldPatchSystemDnsHash() =>
-    r'f74bcdbae504e9528b2e960b8620d097c27f3ca9';
+    r'99da812a48f9e29c7c5a3ba35b6ea5bc76e607f8';
 
 @ProviderFor(sharedState)
 final sharedStateProvider = SharedStateProvider._();

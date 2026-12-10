@@ -128,13 +128,17 @@ class _BusinessBody extends ConsumerWidget {
     final tunAuthorized =
         ref.watch(authorizedTunEnableProvider) ==
         TunAuthorizationState.authorized;
+    final tunStartFailed = ref.watch(tunStartFailedProvider);
+    final tunEffective = tunEnabled && tunAuthorized && !tunStartFailed;
     final warningKind = businessExitWarningKind(
       active: started,
       coreConnected: coreConnected,
       probeFailed:
           outboundEntry.phase == ProbePhase.failed &&
           outboundEntry.value == null,
-      tunEnabled: tunEnabled,
+      // A failed start already has its own fallback banner, not the
+      // authorization one this warning drives.
+      tunEnabled: tunEnabled && !tunStartFailed,
       tunAuthorized: tunAuthorized,
     );
     final needsTakeover =
@@ -142,11 +146,7 @@ class _BusinessBody extends ConsumerWidget {
         ref.watch(isStartProvider) &&
         !ref.watch(suspendProvider) &&
         !ref.watch(systemProxyActiveProvider) &&
-        !(ref.watch(
-              patchClashConfigProvider.select((state) => state.tun.enable),
-            ) &&
-            ref.watch(authorizedTunEnableProvider) ==
-                TunAuthorizationState.authorized);
+        !tunEffective;
     final subInfo = ref.watch(
       currentProfileProvider.select((profile) => profile?.subscriptionInfo),
     );

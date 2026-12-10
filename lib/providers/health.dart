@@ -386,6 +386,7 @@ class HealthService extends Notifier<HealthServiceState> {
       () =>
           'enabled=${ref.read(patchClashConfigProvider).tun.enable} '
           'tunPerm=${ref.read(authorizedTunEnableProvider).name} '
+          'startFailed=${ref.read(tunStartFailedProvider)} '
           'stack=${ref.read(patchClashConfigProvider).tun.stack.name}',
     );
     capture('System proxy', () => '${ref.read(systemProxyActiveProvider)}');

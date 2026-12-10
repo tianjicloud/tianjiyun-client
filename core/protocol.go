@@ -105,6 +105,7 @@ const (
 	GeoUpdateMessage MessageType = "geoUpdate"
 	// Named after the Dart enum value, which is how CoreEvent.fromJson decodes it.
 	RouteChangedMessage   MessageType = "routeChanged"
+	TunStateMessage       MessageType = "tunState"
 	DialerLoopMessage     MessageType = "dialerLoop"
 	RequestTrafficMessage MessageType = "requestTraffic"
 )
@@ -277,6 +278,13 @@ type RouteState struct {
 	CoreEpoch    uint64 `json:"core-epoch"`
 	RouteVersion uint64 `json:"route-version"`
 	Running      bool   `json:"running"`
+}
+
+// TunState reports whether the listeners asked for the TUN and whether one
+// actually came up; ReCreateTun clears its stored Enable when it fails.
+type TunState struct {
+	Requested bool `json:"requested"`
+	Running   bool `json:"running"`
 }
 
 type TestDelayParams struct {
