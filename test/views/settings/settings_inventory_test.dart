@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/activity/activity_view.dart';
+import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
@@ -317,8 +318,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.mixedPort), findsWidgets);
     expect(find.text(l.allowLan), findsWidgets);
-    expect(find.text(l.systemProxy), findsWidgets);
-    expect(find.text(l.findProcessMode), findsWidgets);
+    expect(find.byType(SystemProxyItem), findsNothing);
+    expect(find.text(l.findProcessMode), findsNothing);
+    expect(find.text('IPv6'), findsNothing);
+    expect(find.text(l.businessToolsConnectionRequests), findsNothing);
     expect(find.text(l.externalController), findsWidgets);
     expect(find.text(l.authentication), findsWidgets);
     expect(find.text(l.bypassDomain), findsWidgets);
@@ -329,10 +332,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.logLevel), findsWidgets);
     expect(find.text(l.logcat), findsWidgets);
-    expect(find.text(l.checkCertificate), findsWidgets);
-    expect(find.text(l.port), findsWidgets);
     expect(find.text('Hosts'), findsWidgets);
+    expect(find.text(l.checkCertificate), findsNothing);
+    expect(find.text(l.port), findsNothing);
+    expect(find.text(l.userAgent), findsNothing);
+    expect(find.text(l.mixedPort), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TUN shows a read-only status and drops the bypass row', (
+    tester,
+  ) async {
+    final container = await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.advanced,
+    );
+    final l = currentAppLocalizations;
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update(
+          (state) => state.copyWith(tun: state.tun.copyWith(enable: true)),
+        );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l.businessSettingsTun));
+    await tester.pumpAndSettle();
+    expect(find.text(l.enabled), findsOneWidget);
+    expect(find.text(l.bypassPrivateRoute), findsNothing);
+
+    container
+        .read(tunStartFailedProvider.notifier)
+        .record(requested: true, running: false);
+    await tester.pumpAndSettle();
+    expect(find.text(l.enabled), findsNothing);
+    expect(find.text(l.disabled), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('the rules row opens the rules page', (tester) async {

@@ -138,7 +138,7 @@ void main() {
         container: container,
         child: TestApp(
           theme: ThemeData(platform: TargetPlatform.macOS),
-          child: const GeneralView(advancedOnly: true),
+          child: const GeneralView(),
         ),
       ),
     );
@@ -150,5 +150,22 @@ void main() {
     await tester.tap(find.text(l10n.checkCertificate));
     await tester.pumpAndSettle();
     expect(container.read(appSettingProvider).checkCertificate, !before);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          theme: ThemeData(platform: TargetPlatform.macOS),
+          child: const GeneralView(advancedOnly: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.logLevel), findsOneWidget);
+    expect(find.text(l10n.logcat), findsOneWidget);
+    expect(find.text('Hosts'), findsOneWidget);
+    expect(find.text(l10n.userAgent), findsNothing);
+    expect(find.text(l10n.checkCertificate), findsNothing);
+    expect(find.text(l10n.port), findsNothing);
   });
 }

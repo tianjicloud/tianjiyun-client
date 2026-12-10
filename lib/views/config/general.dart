@@ -360,6 +360,7 @@ class GeneralView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
+    final mobile = context.isMobileView;
     final authentication = ref.watch(
       networkSettingProvider.select((state) => state.authentication.enable),
     );
@@ -536,37 +537,40 @@ class GeneralView extends ConsumerWidget {
             gutter: 0,
             title: l10n.advancedConfig,
             children: [
-              if (system.isDesktop)
+              if (!(advancedOnly && !mobile)) ...[
+                if (system.isDesktop)
+                  _toggle(
+                    title: (l) => l.silentLaunch,
+                    select: (state) => state.silentLaunch,
+                    update: (state, value) =>
+                        state.copyWith(silentLaunch: value),
+                  ),
+                if (system.isAndroid) ...[
+                  _toggle(
+                    title: (l) => l.exclude,
+                    select: (state) => state.hidden,
+                    update: (state, value) => state.copyWith(hidden: value),
+                  ),
+                  _toggle(
+                    title: (l) => l.showNotificationStopAction,
+                    select: (state) => state.showNotificationStopAction,
+                    update: (state, value) =>
+                        state.copyWith(showNotificationStopAction: value),
+                  ),
+                ],
+                const UaItem(),
                 _toggle(
-                  title: (l) => l.silentLaunch,
-                  select: (state) => state.silentLaunch,
-                  update: (state, value) => state.copyWith(silentLaunch: value),
-                ),
-              if (system.isAndroid) ...[
-                _toggle(
-                  title: (l) => l.exclude,
-                  select: (state) => state.hidden,
-                  update: (state, value) => state.copyWith(hidden: value),
-                ),
-                _toggle(
-                  title: (l) => l.showNotificationStopAction,
-                  select: (state) => state.showNotificationStopAction,
+                  title: (l) => l.checkCertificate,
+                  select: (state) => state.checkCertificate,
                   update: (state, value) =>
-                      state.copyWith(showNotificationStopAction: value),
+                      state.copyWith(checkCertificate: value),
+                ),
+                ..._connectionItems(),
+                ..._inboundItems(
+                  authentication: authentication,
+                  externalController: externalController,
                 ),
               ],
-              const UaItem(),
-              _toggle(
-                title: (l) => l.checkCertificate,
-                select: (state) => state.checkCertificate,
-                update: (state, value) =>
-                    state.copyWith(checkCertificate: value),
-              ),
-              ..._connectionItems(),
-              ..._inboundItems(
-                authentication: authentication,
-                externalController: externalController,
-              ),
               OverrideSection(
                 title: l10n.core,
                 spec: _generalOverrideSpec,
