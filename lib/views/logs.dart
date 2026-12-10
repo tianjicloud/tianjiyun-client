@@ -427,7 +427,7 @@ class LogItem extends StatelessWidget {
         ? BusinessPalette.warningForegroundFor(brightness)
         : error
         ? context.colorScheme.error
-        : BusinessPalette.residentialChipText;
+        : context.colorScheme.primary;
     final level = switch (log.logLevel) {
       LogLevel.warning => 'WARN',
       _ => log.logLevel.name.toUpperCase(),

@@ -57,12 +57,12 @@ class QuickLines extends ConsumerWidget {
                   context.appLocalizations.businessAllLines,
                   style: BusinessText.quickMetaMobile(
                     context,
-                  ).copyWith(color: BusinessPalette.residentialChipText),
+                  ).copyWith(color: context.colorScheme.primary),
                 ),
-                const GlyphIcon(
+                GlyphIcon(
                   AppGlyphs.chevronForward,
                   size: 14,
-                  color: BusinessPalette.residentialChipText,
+                  color: context.colorScheme.primary,
                 ),
               ],
             ),
@@ -160,13 +160,13 @@ class _QuickLineCard extends StatelessWidget {
         line.type.toUpperCase(),
       if (line.rate case final rate?)
         mobile
-            ? '· ${rate.toStringAsFixed(1)}×'
+            ? '${rate.toStringAsFixed(1)}×'
             : '${context.appLocalizations.lineRate} ${rate.toStringAsFixed(2)}x',
       if (mobile && line.current)
         connected
-            ? '· ${context.appLocalizations.businessCurrent}'
-            : '· ${context.appLocalizations.businessSelected}',
-    ].join(mobile ? ' ' : ' · ');
+            ? context.appLocalizations.businessCurrent
+            : context.appLocalizations.businessSelected,
+    ].join(' · ');
     final compact = density.isCompact;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final cardHeight = mobile

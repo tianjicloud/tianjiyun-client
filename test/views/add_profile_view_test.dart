@@ -36,7 +36,7 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.scanBindQr), findsOneWidget);
+    expect(find.text(scanBindLabel(l10n)), findsOneWidget);
     expect(find.text(l10n.enterBindCode), findsOneWidget);
     expect(find.text(l10n.batchImport), findsNothing);
     expect(find.text(l10n.customProfile), findsNothing);

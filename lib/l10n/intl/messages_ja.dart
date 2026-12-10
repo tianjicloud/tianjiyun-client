@@ -608,6 +608,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "この端末は既にバインドされています。先に現在のバインドを解除し、ネットワークを確認してから再試行してください。",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage("QRコード画像を選択"),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "ネットワークエラーです。接続を確認して再試行してください。",
     ),
@@ -687,7 +688,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("サポートに連絡"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("エラー情報をコピー"),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("現在"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage("現在の出口 IP"),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("現在のノード"),
@@ -2554,7 +2554,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("続ける"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "パネルのサブスクリプションリンクを貼り付けるかスキャンして、数ステップで接続できます。",
+      "ユーザーパネルの「我的设备」で「添加设备」を選ぶと、QRコードとバインドコードが表示されます。",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("出口"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("有効期限"),
@@ -2600,7 +2600,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "インターネットアクセス · 確認済み",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションのアドレスがまだありませんか？ユーザーパネルを開いてコピー ›",
+      "バインドコードがまだありませんか？ユーザーパネルを開く ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "現在のノードが一時的に利用できない可能性があります。ノードを切り替えると解決することがほとんどです。",
@@ -2619,9 +2619,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "パネルの QR コードをスキャン",
     ),
     "onboardingSwitchNode": MessageLookupByLibrary.simpleMessage("ノードを切り替える"),
-    "onboardingTitle": MessageLookupByLibrary.simpleMessage(
-      "サブスクリプションをインポートして開始",
-    ),
+    "onboardingTitle": MessageLookupByLibrary.simpleMessage("この端末をバインドして開始"),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage("予備アドレスを見る"),
     "onboardingVpnDescription": MessageLookupByLibrary.simpleMessage(
       "次に、Tianji Cloud が VPN 接続を作成してよいかシステムが確認します。「OK」を押してください。許可が必要なのは今回だけです。",

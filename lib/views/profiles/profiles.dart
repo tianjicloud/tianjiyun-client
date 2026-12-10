@@ -11,7 +11,7 @@ import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/views/profiles/add.dart'
-    show AddProfileMenu, scanAndBindDevice, showBindCodeDialog;
+    show AddProfileMenu, scanAndBindDevice, scanBindLabel, showBindCodeDialog;
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -1185,7 +1185,7 @@ class _MobileQuickImports extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final items = <(Glyph, String, VoidCallback)>[
-      if (!system.isTV) (AppGlyphs.qrCode, l10n.scanBindQr, onScan),
+      if (!system.isTV) (AppGlyphs.qrCode, scanBindLabel(l10n), onScan),
       (AppGlyphs.key, l10n.enterBindCode, onEnterCode),
     ];
     return Row(

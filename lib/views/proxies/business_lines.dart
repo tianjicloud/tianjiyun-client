@@ -151,12 +151,22 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           ],
         ),
         Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: TjSpace.pageGutter(context),
+          padding: EdgeInsets.fromLTRB(
+            TjSpace.pageGutter(context),
+            TjSpace.xxs,
+            TjSpace.pageGutter(context),
+            TjSpace.xs,
           ),
-          child: CustomRoutingEntryCard(
-            network: ref.watch(networkSettingProvider),
-            onTap: () => BaseNavigator.push(context, const CustomRoutingView()),
+          child: TjSection(
+            first: true,
+            gutter: 0,
+            children: [
+              CustomRoutingEntryCard(
+                network: ref.watch(networkSettingProvider),
+                onTap: () =>
+                    BaseNavigator.push(context, const CustomRoutingView()),
+              ),
+            ],
           ),
         ),
         AnimatedSize(
@@ -215,14 +225,13 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: 248,
+                      width: 236 + TjSpace.pageGutter(context),
                       child: _GroupPanel(
                         groups: allGroups,
                         selected: selected,
                         onSelect: _selectGroup,
                       ),
                     ),
-                    const SizedBox(width: TjSpace.md),
                     Expanded(child: content),
                   ],
                 );
@@ -667,24 +676,34 @@ class _GroupPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        top: TjSpace.xs,
+      padding: EdgeInsetsDirectional.only(
+        start: TjSpace.pageGutter(context),
         bottom: context.bottomInset + TjSpace.xxl,
       ),
-      child: TjSection(
-        first: true,
-        title: context.appLocalizations.businessGroupHeader,
-        gutter: TjSpace.sm,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final group in groups)
-            TjRow.check(
-              title: _cleanGroupName(group.name),
-              value: '${group.all.length}',
-              selected: group.name == selected.name,
-              onTap: () => onSelect(group.name),
-              titleMaxLines: 1,
-              titleTooltip: true,
-            ),
+          TjSectionHeader(
+            title: context.appLocalizations.businessGroupHeader,
+            gutter: 0,
+            top: TjSpace.md,
+            trailing: const SizedBox(height: 40),
+          ),
+          TjSection(
+            first: true,
+            gutter: 0,
+            children: [
+              for (final group in groups)
+                TjRow.check(
+                  title: _cleanGroupName(group.name),
+                  value: '${group.all.length}',
+                  selected: group.name == selected.name,
+                  onTap: () => onSelect(group.name),
+                  titleMaxLines: 1,
+                  titleTooltip: true,
+                ),
+            ],
+          ),
         ],
       ),
     );

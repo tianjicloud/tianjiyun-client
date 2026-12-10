@@ -335,12 +335,7 @@ class _MetricBar extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         widthFactor: fraction.clamp(0.0, 1.0),
         child: Container(
-          decoration: ShapeDecoration(
-            gradient: LinearGradient(
-              colors: [primary, BusinessPalette.connected],
-            ),
-            shape: AppShape.full,
-          ),
+          decoration: ShapeDecoration(color: primary, shape: AppShape.full),
         ),
       ),
     );

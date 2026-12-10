@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/pages/scan.dart';
@@ -26,7 +27,7 @@ class AddProfileMenu extends ConsumerWidget {
           if (!system.isTV)
             PopupMenuItem(
               glyph: AppGlyphs.qrCode,
-              label: l10n.scanBindQr,
+              label: scanBindLabel(l10n),
               onPressed: () => scanAndBindDevice(context, ref),
             ),
           PopupMenuItem(
@@ -39,6 +40,10 @@ class AddProfileMenu extends ConsumerWidget {
     );
   }
 }
+
+/// Desktop has no camera page; its scan reads a saved QR image.
+String scanBindLabel(AppLocalizations l10n) =>
+    system.isDesktop ? l10n.bindFromQrImage : l10n.scanBindQr;
 
 Future<bool> scanAndBindDevice(BuildContext context, WidgetRef ref) async {
   String? scanned;

@@ -737,6 +737,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "Este dispositivo ya está vinculado. Desvincula primero el dispositivo actual, comprueba tu red e inténtalo de nuevo.",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage(
+      "Elegir una imagen de código QR",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
     ),
@@ -846,9 +849,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Copiar información del error",
     ),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("Actual"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage(
-      "IP de salida actual",
-    ),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage("Línea actual"),
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("Nodo actual"),
@@ -3196,7 +3196,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("Continuar"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "Pega o escanea el enlace de suscripción del panel y conéctate en unos pasos.",
+      "En el panel de usuario, abre «我的设备» y pulsa «添加设备» para obtener un código QR y un código de vinculación.",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("Salida"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("Caduca"),
@@ -3243,7 +3243,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Acceso a internet · verificado",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "¿Aún no tienes dirección de suscripción? Abre tu panel de usuario para copiarla ›",
+      "¿Aún no tienes código de vinculación? Abrir el panel de usuario ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "El nodo actual puede no estar disponible temporalmente. Cambiar de nodo suele resolverlo.",
@@ -3271,7 +3271,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cambiar de nodo",
     ),
     "onboardingTitle": MessageLookupByLibrary.simpleMessage(
-      "Importa una suscripción para empezar",
+      "Vincula este dispositivo para empezar",
     ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage(
       "Ver dirección alternativa",

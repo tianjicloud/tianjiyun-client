@@ -249,7 +249,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                 appLocalizations.businessConnectedProbeFailed,
               BusinessExitWarningKind.tunUnauthorized =>
                 appLocalizations.businessConnectedUnverified,
-              _ => appLocalizations.businessCurrentExitIp,
+              _ => appLocalizations.businessCurrentLine,
             }
           : connectingStatus
           ? appLocalizations.connecting
@@ -1170,17 +1170,6 @@ class _BusinessHeroDetails extends ConsumerWidget {
             builder: (context, constraints) {
               final cells = [
                 _Cell(
-                  label: context.appLocalizations.businessCurrentLine,
-                  value: switch (exitName ?? line?.displayName) {
-                    final exit? => MarqueeText(
-                      exit,
-                      scrollWhen: true,
-                      style: BusinessText.heroMetaValue(context),
-                    ),
-                    _ => const _Placeholder(),
-                  },
-                ),
-                _Cell(
                   label: context.appLocalizations.runTime,
                   value: active
                       ? _CellText(getTimeText(runTime))
@@ -1188,7 +1177,7 @@ class _BusinessHeroDetails extends ConsumerWidget {
                 ),
                 _Cell(
                   label: context.appLocalizations.delay,
-                  value: delay != null
+                  value: active && delay != null
                       ? _CellText(
                           '$delay ms',
                           color: businessDelayColor(context.colorScheme, delay),

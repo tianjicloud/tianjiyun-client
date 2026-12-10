@@ -29,7 +29,7 @@ String _navigationLabel(
 }) {
   final l10n = context.appLocalizations;
   return switch (page) {
-    PageLabel.dashboard => mobile ? l10n.businessHome : l10n.dashboard,
+    PageLabel.dashboard => l10n.businessHome,
     PageLabel.proxies => l10n.businessLines,
     PageLabel.profiles => l10n.businessSubscriptions,
     PageLabel.requests => l10n.connections,

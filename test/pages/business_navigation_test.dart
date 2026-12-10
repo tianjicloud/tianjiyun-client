@@ -119,23 +119,11 @@ void main() {
     expect(find.textContaining('days'), findsOneWidget);
     expect(find.text('Orders'), findsNothing);
 
-    for (final label in [
-      'Dashboard',
-      'Lines',
-      'Account',
-      'Activity',
-      'Settings',
-    ]) {
+    for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings']) {
       expect(find.text(label), findsOneWidget);
     }
     final labelTops = [
-      for (final label in [
-        'Dashboard',
-        'Lines',
-        'Account',
-        'Activity',
-        'Settings',
-      ])
+      for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings'])
         tester.getTopLeft(find.text(label)).dy,
     ];
     for (var index = 1; index < labelTops.length; index++) {
@@ -152,12 +140,9 @@ void main() {
       ),
     );
     expect(tester.getCenter(dashboardGlyph).dy, moreOrLessEquals(rowCenter));
-    expect(
-      tester.getCenter(find.text('Dashboard')).dy,
-      moreOrLessEquals(rowCenter),
-    );
+    expect(tester.getCenter(find.text('Home')).dy, moreOrLessEquals(rowCenter));
 
-    final dashboardLabel = find.text('Dashboard');
+    final dashboardLabel = find.text('Home');
     final proxiesLabel = find.text('Lines');
     bool navigationItemHasFocus(Finder label) {
       final focus = FocusManager.instance.primaryFocus;
@@ -187,7 +172,7 @@ void main() {
     expect(find.text('proxy route'), findsOneWidget);
     expect(navigationItemHasFocus(proxiesLabel), isTrue);
 
-    await tester.tap(find.text('Dashboard'));
+    await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
     expect(tester.takeException(), isNull);

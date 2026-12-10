@@ -42,7 +42,7 @@ void main() {
         ),
       ),
     );
-    final text = tester.widget<Text>(find.text('Dashboard'));
+    final text = tester.widget<Text>(find.text('Home'));
     expect(text.style!.color, scheme.onSurface);
     final backgrounds = tester
         .widgetList<DecoratedBox>(find.byType(DecoratedBox))
@@ -99,6 +99,7 @@ void main() {
         expect(colors.card, const Color(0xFF131A22));
       }
       expect(decoration.color, SurfaceLevel.card.colorOf(scheme));
+      expect(tester.element(find.text('Card')).surfaceLevel, SurfaceLevel.card);
     });
   }
 }

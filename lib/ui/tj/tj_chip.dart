@@ -28,7 +28,7 @@ class TjChoiceChip extends StatelessWidget {
     return PressSurface(
       fill: selected
           ? scheme.primary.withValues(alpha: 0.12)
-          : SurfaceLevel.block.colorOf(scheme),
+          : context.raisedSurfaceLevel.colorOf(scheme),
       shape: AppShape.full,
       onPressed: onTap,
       child: SizedBox(
