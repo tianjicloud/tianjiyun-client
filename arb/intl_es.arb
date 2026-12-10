@@ -2193,6 +2193,8 @@
   "assuredDeviceRebind": "Este dispositivo aún no puede usar la línea garantizada: obtén un código nuevo en los dispositivos del panel web y elige «Ingresar código de vinculación» en el menú de añadir de la página de perfiles.",
   "assuredNoticeTitle": "Línea garantizada no disponible",
   "assuredNoticeBody": "Cambia a otro nodo por ahora. Toca para abrir la lista de nodos.",
+  "assuredFallbackActive": "La línea garantizada no está activa. Se usa una línea normal por ahora.",
+  "assuredFallbackRestored": "La línea garantizada se ha recuperado. Las conexiones nuevas vuelven a usarla.",
   "sealedProfileRevokedError": "Este dispositivo ya no está vinculado. Vincúlalo de nuevo y vuelve a actualizar.",
   "sealedProfileAuthError": "La verificación del dispositivo falló. Vincúlalo de nuevo e inténtalo otra vez.",
   "sealedProfileClockError": "La hora del dispositivo no es correcta. Activa la hora automática e inténtalo de nuevo.",

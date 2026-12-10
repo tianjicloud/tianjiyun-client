@@ -617,6 +617,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "Это устройство пока не может использовать выделенную линию: получите новый код в разделе устройств веб-панели и выберите «Ввести код привязки» в меню добавления на странице профилей.",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "Выделенная линия не работает, сейчас используется обычная.",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "Выделенная линия восстановлена, новые подключения снова идут через неё.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "Выделенная линия сейчас недоступна. Нажмите, чтобы выбрать другой узел.",
     ),

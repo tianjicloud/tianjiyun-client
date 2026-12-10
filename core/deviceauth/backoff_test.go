@@ -36,6 +36,19 @@ func TestBackoffDoublesThenGivesUp(t *testing.T) {
 	if ev := b.Fail(); ev != BackoffGaveUp {
 		t.Fatalf("after five minutes = %v, want gave up", ev)
 	}
+	if _, ok := b.RetryAfter(); ok {
+		t.Fatal("a trial went through right after giving up")
+	}
+	now = now.Add(backoffMax)
+	if _, ok := b.RetryAfter(); !ok {
+		t.Fatal("no trial a full cooldown after giving up")
+	}
+	if _, ok := b.RetryAfter(); ok {
+		t.Fatal("a second connection joined the trial")
+	}
+	if ev := b.Fail(); ev != BackoffNone {
+		t.Fatalf("a failed trial = %v, want no event", ev)
+	}
 	now = now.Add(time.Hour)
 	if b.Allow() || !b.GaveUp() {
 		t.Fatal("a backoff that gave up must stay stopped until reset")

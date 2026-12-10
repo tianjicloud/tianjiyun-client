@@ -8,6 +8,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"errors"
 	"io"
 	"math/big"
 	"net"
@@ -643,5 +644,61 @@ func TestForwarderFailsAfterPersistentNetworkErrors(t *testing.T) {
 			t.Fatal("a persistent network failure streak must cool down")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestForwarderSuspectsAStalledHandshake(t *testing.T) {
+	pki := newGatewayPKI(t)
+	gate, err := tls.Listen("tcp", "127.0.0.1:0", pki.serverTLS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gate.Close()
+	go func() {
+		for {
+			conn, err := gate.Accept()
+			if err != nil {
+				return
+			}
+			go func() { _, _ = io.Copy(io.Discard, conn); conn.Close() }()
+		}
+	}()
+
+	stalled := make(chan struct{})
+	cfg := pki.forwarderConfig()
+	cfg.Sign = func([]byte) ([]byte, error) { <-stalled; return nil, errors.New("released") }
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	suspects := make(chan struct{}, 8)
+	// Built by hand so OnSuspect is in place before the listener starts.
+	fwd := &Forwarder{
+		gateAddr:  gate.Addr().String(),
+		source:    func() (Config, bool) { return cfg, true },
+		ln:        ln,
+		OnSuspect: func() { suspects <- struct{}{} },
+	}
+	go fwd.serve()
+	defer fwd.Close()
+	for i := 0; i < 4; i++ {
+		conn, err := net.Dial("tcp", fwd.Addr())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+	}
+	select {
+	case <-suspects:
+	case <-time.After(suspectAfter + 5*time.Second):
+		t.Error("a handshake that never finished raised no suspicion")
+	}
+	time.Sleep(200 * time.Millisecond)
+	if len(suspects) != 0 {
+		t.Errorf("%d more within suspectEvery, want one for the whole burst", len(suspects))
+	}
+	close(stalled)
+	for len(assuredSlotChannel()) != 0 {
+		time.Sleep(5 * time.Millisecond)
 	}
 }

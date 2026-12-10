@@ -600,6 +600,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "This device cannot use the assured line yet: get a new code under My devices in the web panel, then choose Enter binding code in the add menu on the Profiles page.",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "The assured line is not running. Using an ordinary line for now.",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "The assured line is back. New connections use it again.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "The assured line is unavailable for now. Tap to switch to another node.",
     ),

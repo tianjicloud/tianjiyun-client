@@ -527,6 +527,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "この端末はまだ専用回線を使えません。Web パネルの端末一覧で新しいコードを取得し、プロファイル画面の追加メニューから「バインドコードを入力」を選んでください。",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "専用回線が停止中のため、通常回線を使用しています。",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "専用回線が復旧しました。新しい接続は専用回線を使用します。",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "専用回線は現在利用できません。タップして他のノードに切り替えてください。",
     ),

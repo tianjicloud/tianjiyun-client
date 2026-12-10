@@ -6,10 +6,12 @@ import (
 )
 
 // Backoff limits retries to a gateway that keeps refusing: cooldowns of 1, 2,
-// 4 … 64 seconds, and after GiveUpAfter of continuous failure it stops trying
-// until Reset (network change, app foreground, manual node test, a new
-// certificate). During a cooldown or after giving up, connections fail
-// locally, so a refused device does not hammer the gateway or drain the phone.
+// 4 … 64 seconds, and after GiveUpAfter of continuous failure it lets through
+// one connection per backoffMax until Reset (network change, app foreground,
+// manual node test, a new certificate) or a success; without that one, a
+// fallback group's tests could never see the gateway come back. Every other
+// connection fails locally, so a refused device does not hammer the gateway or
+// drain the phone.
 // There is no timer: the state is only consulted when traffic arrives.
 type Backoff struct {
 	mu        sync.Mutex
@@ -35,7 +37,7 @@ const (
 	BackoffNone BackoffEvent = iota
 	// BackoffStarted: the first failure of a streak.
 	BackoffStarted
-	// BackoffGaveUp: GiveUp elapsed; retries stop until Reset.
+	// BackoffGaveUp: GiveUp elapsed; only a rare trial still goes through.
 	BackoffGaveUp
 	// BackoffRecovered: the gateway accepted the device after a streak.
 	BackoffRecovered
@@ -58,13 +60,19 @@ func (b *Backoff) Allow() bool {
 	return !b.clock().Before(b.next)
 }
 
-// RetryAfter reports how long until a new connection may try and whether the
-// forwarder still retries at all. ok is false once it has given up.
+// RetryAfter reports how long until a new connection may try and whether it
+// should wait at all. Once given up, ok is true only for the caller that takes
+// the next trial.
 func (b *Backoff) RetryAfter() (wait time.Duration, ok bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.gaveUp {
-		return 0, false
+		now := b.clock()
+		if now.Before(b.next) {
+			return 0, false
+		}
+		b.next = now.Add(backoffMax)
+		return 0, true
 	}
 	wait = b.next.Sub(b.clock())
 	if wait < 0 {
@@ -92,6 +100,7 @@ func (b *Backoff) Fail() BackoffEvent {
 	}
 	if now.Sub(b.firstFail) >= BackoffGiveUp {
 		b.gaveUp = true
+		b.next = now.Add(backoffMax)
 		return BackoffGaveUp
 	}
 	delay := backoffBase << min(b.failures, 6)

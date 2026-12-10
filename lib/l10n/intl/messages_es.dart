@@ -626,6 +626,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "Este dispositivo aún no puede usar la línea garantizada: obtén un código nuevo en los dispositivos del panel web y elige «Ingresar código de vinculación» en el menú de añadir de la página de perfiles.",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "La línea garantizada no está activa. Se usa una línea normal por ahora.",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "La línea garantizada se ha recuperado. Las conexiones nuevas vuelven a usarla.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "La línea garantizada no está disponible por ahora. Toca para cambiar a otro nodo.",
     ),

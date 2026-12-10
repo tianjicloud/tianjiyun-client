@@ -2193,6 +2193,8 @@
   "assuredDeviceRebind": "この端末はまだ専用回線を使えません。Web パネルの端末一覧で新しいコードを取得し、プロファイル画面の追加メニューから「バインドコードを入力」を選んでください。",
   "assuredNoticeTitle": "専用回線が利用できません",
   "assuredNoticeBody": "ひとまず他のノードに切り替えてください。タップでノード一覧を開きます。",
+  "assuredFallbackActive": "専用回線が停止中のため、通常回線を使用しています。",
+  "assuredFallbackRestored": "専用回線が復旧しました。新しい接続は専用回線を使用します。",
   "sealedProfileRevokedError": "この端末のバインドは無効になりました。再度バインドしてから更新してください。",
   "sealedProfileAuthError": "端末の認証に失敗しました。再度バインドしてからお試しください。",
   "sealedProfileClockError": "端末の時刻がずれています。時刻の自動設定をオンにして再試行してください。",

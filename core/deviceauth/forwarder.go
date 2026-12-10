@@ -9,11 +9,19 @@ import (
 	"net"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
 
 const forwarderDialTimeout = 15 * time.Second
+
+// A handshake slower than suspectAfter, or any network failure, is worth a test
+// of the line; suspectEvery spaces those tests out.
+const (
+	suspectAfter = 3 * time.Second
+	suspectEvery = 5 * time.Second
+)
 
 // Tunables for the assured line. They are variables so tests can shorten them;
 // production keeps the operator-chosen values. maxConcurrentAssured sits below
@@ -105,6 +113,10 @@ type Forwarder struct {
 	backoff Backoff
 	// OnBackoff, when set, hears a failure streak start or give up.
 	OnBackoff func(BackoffEvent)
+	// OnSuspect, when set, hears that the gateway may be unreachable, long
+	// before the failures add up to a backoff.
+	OnSuspect   func()
+	lastSuspect atomic.Int64
 
 	netFail networkFailures
 	stats   lineStats
@@ -169,6 +181,16 @@ func (n *networkFailures) stillFailing(gen uint64) bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	return n.gen == gen
+}
+
+func (f *Forwarder) suspect() {
+	if f.OnSuspect == nil {
+		return
+	}
+	now, last := time.Now().UnixNano(), f.lastSuspect.Load()
+	if now-last >= int64(suspectEvery) && f.lastSuspect.CompareAndSwap(last, now) {
+		f.OnSuspect()
+	}
 }
 
 // ResetBackoff lets the next connection try the gateway again at once.
@@ -385,7 +407,9 @@ func (f *Forwarder) handle(local net.Conn) {
 			release()
 			return
 		}
+		slow := time.AfterFunc(suspectAfter, f.suspect)
 		conn, err := f.connect(cfg)
+		slow.Stop()
 		release()
 		if err == nil {
 			upstream = conn
@@ -402,6 +426,7 @@ func (f *Forwarder) handle(local net.Conn) {
 			f.note(func(s *lineStats) { s.retryGiveUps++; s.lastErr = "local: " + msg })
 			return
 		}
+		f.suspect()
 		if outage, gen := f.netFail.failed(); outage {
 			// A concurrent connection may have recovered the line between the
 			// verdict and this point; do not back off a gateway that just

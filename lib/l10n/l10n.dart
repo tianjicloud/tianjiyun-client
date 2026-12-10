@@ -16564,6 +16564,26 @@ class AppLocalizations {
     );
   }
 
+  /// `The assured line is not running. Using an ordinary line for now.`
+  String get assuredFallbackActive {
+    return Intl.message(
+      'The assured line is not running. Using an ordinary line for now.',
+      name: 'assuredFallbackActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The assured line is back. New connections use it again.`
+  String get assuredFallbackRestored {
+    return Intl.message(
+      'The assured line is back. New connections use it again.',
+      name: 'assuredFallbackRestored',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This device is no longer bound. Bind it again, then update.`
   String get sealedProfileRevokedError {
     return Intl.message(

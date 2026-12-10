@@ -534,6 +534,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "이 기기는 아직 전용 회선을 사용할 수 없습니다. 웹 패널의 내 기기에서 새 코드를 받은 뒤 프로필 화면의 추가 메뉴에서 바인딩 코드 입력을 선택하세요.",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "전용 회선이 중단되어 현재 일반 회선을 사용 중입니다.",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "전용 회선이 복구되었습니다. 새 연결은 다시 전용 회선을 사용합니다.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "전용 회선을 지금 사용할 수 없습니다. 눌러서 다른 노드로 전환하세요.",
     ),

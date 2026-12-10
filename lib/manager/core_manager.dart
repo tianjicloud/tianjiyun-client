@@ -341,6 +341,13 @@ class _CoreContainerState extends ConsumerState<CoreManager>
       unawaited(setup.refreshDeviceAuth());
     } else if (state == 'unavailable') {
       setup.showAssuredUnavailableBanner();
+    } else if (state == 'fallback') {
+      dialogs.showBanner(
+        currentAppLocalizations.assuredFallbackActive,
+        level: BannerLevel.warning,
+      );
+    } else if (state == 'restored') {
+      dialogs.showBanner(currentAppLocalizations.assuredFallbackRestored);
     }
     super.onDeviceAuth(state);
   }

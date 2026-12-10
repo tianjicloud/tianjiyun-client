@@ -630,6 +630,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "Cet appareil ne peut pas encore utiliser la ligne garantie : obtenez un nouveau code dans les appareils du panneau web, puis choisissez « Saisir le code de liaison » dans le menu d’ajout de la page des profils.",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "La ligne garantie est arrêtée. Une ligne ordinaire est utilisée pour le moment.",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "La ligne garantie est rétablie. Les nouvelles connexions l’utilisent à nouveau.",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "La ligne garantie est indisponible pour le moment. Touchez pour changer de nœud.",
     ),

@@ -16,9 +16,11 @@ import (
 
 	"core/deviceauth"
 
+	"github.com/metacubex/mihomo/adapter/outboundgroup"
 	"github.com/metacubex/mihomo/component/dialer"
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/log"
+	"github.com/metacubex/mihomo/tunnel"
 )
 
 const deviceAuthField = "tianji-device-auth"
@@ -69,6 +71,7 @@ var deviceAuthReg = &deviceAuthState{
 
 func init() {
 	deviceauth.Logf = log.Warnln
+	outboundgroup.FallbackSwitchHook = notifyFallbackSwitch
 	deviceauth.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
 		return dialer.DialContext(ctx, network, address)
 	}
@@ -146,29 +149,77 @@ func resetDeviceAuthBackoff() {
 }
 
 // notifyDeviceAuthBackoff tells the app an assured gateway keeps refusing
-// ("failing": check the certificate) or that retries stopped ("unavailable":
-// ask the user to switch nodes).
+// ("failing": check the certificate) or that retries stopped with no fallback
+// group to take over ("unavailable": ask the user to switch nodes).
 func notifyDeviceAuthBackoff(event deviceauth.BackoffEvent) {
 	switch event {
 	case deviceauth.BackoffStarted:
 		log.Warnln("[DeviceAuth] assured gateway refused this device, backing off")
 		sendMessage(DeviceAuthMessage, "failing")
+		go testAssuredFallbacks()
 	case deviceauth.BackoffGaveUp:
 		log.Warnln("[DeviceAuth] assured gateway kept refusing for %s, retries stopped", deviceauth.BackoffGiveUp)
-		sendMessage(DeviceAuthMessage, "unavailable")
+		if !assuredOnBackup() {
+			sendMessage(DeviceAuthMessage, "unavailable")
+		}
 	case deviceauth.BackoffRecovered:
 		log.Warnln("[DeviceAuth] assured gateway accepted this device again")
 		sendMessage(DeviceAuthMessage, "recovered")
 	}
 }
 
+// heldFallbacks returns the groups that pair an assured line with an ordinary
+// one; only those are configured to switch on streaks.
+func heldFallbacks() []*outboundgroup.Fallback {
+	var groups []*outboundgroup.Fallback
+	for _, proxy := range tunnel.Proxies() {
+		if group, ok := proxy.Adapter().(*outboundgroup.Fallback); ok && group.Holding() {
+			groups = append(groups, group)
+		}
+	}
+	return groups
+}
+
+// testAssuredFallbacks starts the failure count now instead of at the group's
+// next periodic test: the forwarder accepts every local dial, so the group
+// itself never sees one fail.
+func testAssuredFallbacks() {
+	for _, group := range heldFallbacks() {
+		for _, pd := range group.Providers() {
+			pd.HealthCheck()
+		}
+	}
+}
+
+func assuredOnBackup() bool {
+	for _, group := range heldFallbacks() {
+		if group.OnBackup() {
+			return true
+		}
+	}
+	return false
+}
+
+func notifyFallbackSwitch(group, now string, backup bool) {
+	log.Warnln("[DeviceAuth] %s switched to %s, backup=%t", group, now, backup)
+	if backup {
+		sendMessage(DeviceAuthMessage, "fallback")
+	} else {
+		sendMessage(DeviceAuthMessage, "restored")
+	}
+}
+
 type DeviceAuthStatus struct {
-	// Unavailable: some assured gateway stopped retrying; the app shows the
-	// switch-node prompt and the next reset tries again.
+	// Unavailable: some assured gateway stopped retrying and no fallback group
+	// took over; the app shows the switch-node prompt and the next reset tries
+	// again.
 	Unavailable bool `json:"unavailable"`
 }
 
 func handleDeviceAuthStatus() DeviceAuthStatus {
+	if assuredOnBackup() {
+		return DeviceAuthStatus{}
+	}
 	deviceAuthReg.Lock()
 	defer deviceAuthReg.Unlock()
 	for _, fwd := range deviceAuthReg.forwarders {
@@ -232,6 +283,7 @@ func (s *deviceAuthState) localFor(gateway string, cfg deviceauth.Config) (strin
 		return "", err
 	}
 	fwd.OnBackoff = notifyDeviceAuthBackoff
+	fwd.OnSuspect = func() { go testAssuredFallbacks() }
 	s.forwarders[gateway] = fwd
 	s.locals[gateway] = fwd.Addr()
 	return fwd.Addr(), nil

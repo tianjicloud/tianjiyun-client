@@ -2200,6 +2200,8 @@
   "assuredDeviceRebind": "This device cannot use the assured line yet: get a new code under My devices in the web panel, then choose Enter binding code in the add menu on the Profiles page.",
   "assuredNoticeTitle": "Assured line unavailable",
   "assuredNoticeBody": "Switch to another node for now. Tap to open the node list.",
+  "assuredFallbackActive": "The assured line is not running. Using an ordinary line for now.",
+  "assuredFallbackRestored": "The assured line is back. New connections use it again.",
   "sealedProfileRevokedError": "This device is no longer bound. Bind it again, then update.",
   "sealedProfileAuthError": "Device verification failed. Bind the device again and retry.",
   "sealedProfileClockError": "Your device clock is off. Turn on automatic time and retry.",

@@ -515,6 +515,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "assuredDeviceRebind": MessageLookupByLibrary.simpleMessage(
       "本机暂时无法使用专线：请在网页面板「我的设备」获取新的绑定码，再到 App「配置」页的添加菜单选择「输入绑定码」",
     ),
+    "assuredFallbackActive": MessageLookupByLibrary.simpleMessage(
+      "保障服务未启动，当前使用普通线路",
+    ),
+    "assuredFallbackRestored": MessageLookupByLibrary.simpleMessage(
+      "专线已恢复，新连接已切回专线",
+    ),
     "assuredLineUnavailable": MessageLookupByLibrary.simpleMessage(
       "专线暂时不可用，请先切换到其他节点使用（点此切换）",
     ),
