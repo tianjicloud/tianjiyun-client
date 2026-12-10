@@ -1545,6 +1545,69 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('android home switches the outbound mode', (tester) async {
+    await pumpHome(tester, container);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    expect(find.byType(OutboundModeInline), findsOneWidget);
+    for (final (mode, label) in [
+      (Mode.global, l.global),
+      (Mode.direct, l.direct),
+      (Mode.rule, l.rule),
+    ]) {
+      await tester.tap(find.text(label).last);
+      await tester.pump();
+      expect(container.read(patchClashConfigProvider).mode, mode);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('android traffic card shows the remaining days in its tone', (
+    tester,
+  ) async {
+    await pumpHome(tester, container);
+    final context = tester.element(find.byType(BusinessDashboardView));
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    Future<Color?> show(Duration fromNow, String label) async {
+      final profile = container.read(profilesProvider).first;
+      container
+          .read(profilesProvider.notifier)
+          .put(
+            profile.copyWith(
+              subscriptionInfo: SubscriptionInfo(
+                download: 10 * 1024 * 1024 * 1024,
+                total: 200 * 1024 * 1024 * 1024,
+                expire:
+                    DateTime.now().add(fromNow).millisecondsSinceEpoch ~/ 1000,
+              ),
+            ),
+          );
+      await tester.pump();
+      await tester.pump();
+      final text = find.descendant(
+        of: find.byType(MobileUsageCard),
+        matching: find.text(label),
+      );
+      expect(text, findsOneWidget);
+      return tester.widget<Text>(text).style?.color;
+    }
+
+    expect(
+      await show(const Duration(days: 30, hours: 1), l.profileDaysLeft(30)),
+      scheme.onSurfaceVariant,
+    );
+    expect(
+      await show(const Duration(days: 5, hours: 1), l.profileDaysLeft(5)),
+      BusinessPalette.warningText,
+    );
+    expect(await show(const Duration(days: -1), l.expiredStatus), scheme.error);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('the android card editor hides but keeps network takeover', (
     tester,
   ) async {

@@ -241,15 +241,14 @@ class _SubscriptionSummary extends StatelessWidget {
         ? '${l10n.expiredStatus} · ${l10n.renew}'
         : '${l10n.profileDaysLeft(status.daysLeft ?? 0)} · '
               '${l10n.businessUsagePercent((usage * 100).round())}';
-    final stateColor = status.expired
-        ? context.colorScheme.error
-        : due
-        ? dark
-              ? BusinessPalette.warningTextDark
-              : BusinessPalette.warningText
-        : dark
-        ? BusinessPalette.sidebarDarkSecondary
-        : context.colorScheme.onSurfaceVariant;
+    final stateColor = BusinessPalette.expiryTone(
+      context.colorScheme,
+      expired: status.expired,
+      due: due,
+      normal: dark
+          ? BusinessPalette.sidebarDarkSecondary
+          : context.colorScheme.onSurfaceVariant,
+    );
     final semanticLabel = '${profile.realLabel} · $label';
     final rowShape = TjRadius.highlightShape;
     if (!expanded) {

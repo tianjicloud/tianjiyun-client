@@ -416,6 +416,14 @@ class MobileUsageCard extends ConsumerWidget {
     final usage = _usageOf(ref.watch(currentProfileProvider));
     if (usage == null) return const SizedBox.shrink();
     final used = usage.used.traffic;
+    final profile = ref.watch(currentProfileProvider);
+    final status = profileExpiryStatus(profile);
+    final remaining = status.daysLeft == null
+        ? null
+        : status.expired
+        ? strings.expiredStatus
+        : strings.profileDaysLeft(status.daysLeft!);
+    final heading = BusinessText.mobileCardHeading(context);
     return DashboardCard(
       semanticLabel: strings.trafficStats,
       radius: TjRadius.card,
@@ -425,11 +433,29 @@ class MobileUsageCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          Text(
-            strings.businessMonthUsed,
-            style: BusinessText.mobileCardHeading(
-              context,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings.businessMonthUsed,
+                  style: heading.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (remaining != null)
+                Text(
+                  remaining,
+                  style: heading.copyWith(
+                    color: BusinessPalette.expiryTone(
+                      context.colorScheme,
+                      expired: status.expired,
+                      due: profileExpiryDue(profile),
+                      normal: context.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
           ),
           Text.rich(
             TextSpan(
