@@ -111,20 +111,29 @@ ColorScheme _tianjiDefaultColorScheme(
   required bool pureBlack,
 }) {
   final dark = scheme.brightness == Brightness.dark;
-  if (seedColor.toARGB32() != defaultPrimaryColor ||
-      style != ColorStyle.vivid) {
+  if (style != ColorStyle.vivid || (pureBlack && dark)) {
     return scheme.toPureBlack(pureBlack && dark);
   }
-  if (pureBlack && dark) return scheme.toPureBlack(true);
-  final primary = dark ? const Color(0xFF3D73FF) : BusinessPalette.blue;
-  return scheme.copyWith(
-    primary: primary,
-    onPrimary: const Color(0xFFFFFFFF),
-    primaryContainer: dark ? const Color(0xFF1D376E) : const Color(0xFFE6EEFE),
-    onPrimaryContainer: dark
-        ? const Color(0xFFD5E2FF)
-        : const Color(0xFF0842C2),
-    surfaceTint: primary,
+  final ColorScheme accented;
+  if (seedColor.toARGB32() == defaultPrimaryColor) {
+    final primary = dark ? const Color(0xFF3A6DF2) : BusinessPalette.blue;
+    accented = scheme.copyWith(
+      primary: primary,
+      onPrimary: const Color(0xFFFFFFFF),
+      primaryContainer: dark
+          ? const Color(0xFF1D376E)
+          : const Color(0xFFE6EEFE),
+      onPrimaryContainer: dark
+          ? const Color(0xFFD5E2FF)
+          : const Color(0xFF0842C2),
+      surfaceTint: primary,
+    );
+  } else {
+    accented = scheme;
+  }
+  // Every vivid accent shares these neutrals. Seeded ones carried the accent's
+  // hue and clashed with the surfaces that did not.
+  return accented.copyWith(
     onSurface: dark ? const Color(0xFFEDF0F7) : BusinessPalette.deep,
     onSurfaceVariant: dark
         ? const Color(0xFFADB6C2)

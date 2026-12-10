@@ -1307,8 +1307,9 @@ void main() {
         final buttonBounds =
             button.localToGlobal(button.paintBounds.topLeft) &
             button.paintBounds.size;
-        expect(cardBounds.contains(buttonBounds.topLeft), isTrue);
-        expect(cardBounds.contains(buttonBounds.bottomRight), isTrue);
+        // The open mobile hero ends flush with the button, and Rect.contains
+        // leaves out the right and bottom edges.
+        expect(cardBounds.expandToInclude(buttonBounds), cardBounds);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

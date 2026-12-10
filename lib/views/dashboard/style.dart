@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -33,11 +34,7 @@ class DashboardColors {
         ? const Color(0xFFFFFFFF)
         : SurfaceLevel.card.colorOf(colorScheme);
     return DashboardColors._(
-      page: business && !businessDark
-          ? MediaQuery.sizeOf(context).width < 640
-                ? BusinessPalette.page
-                : const Color(0xFFF2F3F7)
-          : SurfaceLevel.page.colorOf(colorScheme),
+      page: SurfaceLevel.page.colorOf(colorScheme),
       card: card,
       tone: businessDark
           ? const Color.fromRGBO(255, 255, 255, 0.06)
@@ -77,7 +74,7 @@ class DashboardColors {
             )
           : colorScheme.primaryContainer,
       onBrandContainer: business
-          ? colorScheme.primary
+          ? accentInkOf(colorScheme)
           : colorScheme.onPrimaryContainer,
       warn: businessDark
           ? const Color(0xFFFFC24D)

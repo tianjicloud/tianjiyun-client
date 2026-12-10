@@ -68,7 +68,7 @@ class BusinessDashboardView extends ConsumerWidget {
               ? const _MobileBrandTitle()
               : Text(
                   appLocalizations.businessHome,
-                  style: BusinessText.pageTitle(context),
+                  style: TjText.title1(context),
                 ),
           actions: [
             if (mobile) ...[
@@ -163,7 +163,7 @@ class _BusinessBody extends ConsumerWidget {
         ? 14.0
         : 14.0;
     final padding = EdgeInsetsDirectional.fromSTEB(
-      mobile ? 18 : 29,
+      mobile ? TjSpace.pageGutter(context) : 29,
       mobile
           ? context.appBarInset - 23
           : MacOSMetrics.dashboardTopPadding(
@@ -171,7 +171,7 @@ class _BusinessBody extends ConsumerWidget {
               appBarInset: context.appBarInset,
               fallback: context.appBarInset - 2,
             ),
-      mobile ? 18 : 29,
+      mobile ? TjSpace.pageGutter(context) : 29,
       (mobile ? 18 : 24) + context.bottomInset,
     );
     Widget configuredCard(BusinessDashboardCard card) => switch (card) {
@@ -596,7 +596,8 @@ class DesktopBarStatus extends ConsumerWidget {
         ? dashboardColors.ok.withValues(alpha: 0.12)
         : connecting || suspended
         ? dashboardColors.warn.withValues(alpha: 0.12)
-        : SurfaceLevel.block.colorOf(context.colorScheme);
+        : Colors.transparent;
+    final plain = !verified && !connecting && !suspended;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
@@ -621,7 +622,10 @@ class DesktopBarStatus extends ConsumerWidget {
               shape: AppShape.full,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              // With no fill to center in, the text sits against the edge.
+              mainAxisAlignment: plain
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.center,
               spacing: 6,
               children: [
                 SizedBox.square(

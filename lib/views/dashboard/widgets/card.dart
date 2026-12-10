@@ -127,7 +127,12 @@ class DashboardCard extends StatelessWidget {
             : cardColor,
         shape: shape,
         shadows:
-            shadows ?? (business ? const [] : DashboardShadows.e1(context)),
+            shadows ??
+            (overWallpaper
+                ? const []
+                : business
+                ? TjElevation.card(context)
+                : DashboardShadows.e1(context)),
       ),
       foregroundDecoration: border == BorderSide.none
           ? null
@@ -545,10 +550,10 @@ class DashboardChip extends StatelessWidget {
       ),
       DashboardChipTone.residential => (
         BusinessTheme.of(context) && colorScheme.brightness == Brightness.light
-            ? BusinessPalette.residentialChip
+            ? colorScheme.primaryContainer
             : colors.brandContainer,
         BusinessTheme.of(context) && colorScheme.brightness == Brightness.light
-            ? BusinessPalette.residentialChipText
+            ? colorScheme.onPrimaryContainer
             : colors.onBrandContainer,
       ),
     };
@@ -769,7 +774,7 @@ class DashboardSwitch extends StatelessWidget {
         child: OverflowBox(
           maxWidth: double.infinity,
           maxHeight: double.infinity,
-          child: Switch(
+          child: TjSwitch(
             value: value,
             onChanged: onChanged,
             semanticLabel: semanticLabel,

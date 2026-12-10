@@ -1,9 +1,11 @@
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 import 'tj_chip.dart';
+import 'tj_row_surface.dart';
 import 'tj_strings.dart';
 import 'tokens.dart';
 
@@ -78,35 +80,22 @@ class TjLineRow extends StatelessWidget {
     );
   }
 
-  OutlinedBorder _shapeOf(ItemPosition? position) {
-    if (position == null) {
-      return TjRadius.highlightShape;
-    }
-    final first =
-        position == ItemPosition.start || position == ItemPosition.startAndEnd;
-    final last =
-        position == ItemPosition.end || position == ItemPosition.startAndEnd;
-    return AppShape.vertical(
-      top: first ? TjRadius.card : AppCorner.none,
-      bottom: last ? TjRadius.card : AppCorner.none,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
+    final inset = TjRowSurface.insetOf(context);
     final body = SizedBox(
-      height: height,
+      height: height - inset * 2,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: narrow ? TjSpace.xs : TjSpace.sm,
+          horizontal: (narrow ? TjSpace.xs : TjSpace.sm) - inset,
         ),
         child: Row(
           children: [
             if (!narrow) ...[
               SizedBox(
                 width: 34,
-                child: Center(child: TjChip(label: regionCode)),
+                child: Center(child: RegionCodeBadge(code: regionCode)),
               ),
               const SizedBox(width: TjSpace.sm),
             ],
@@ -185,13 +174,6 @@ class TjLineRow extends StatelessWidget {
         ),
       ),
     );
-    return PressSurface(
-      fill: selected
-          ? scheme.primary.withValues(alpha: 0.08)
-          : Colors.transparent,
-      shape: _shapeOf(ItemPositionProvider.of(context)?.position),
-      onPressed: onTap,
-      child: body,
-    );
+    return TjRowSurface(selected: selected, onTap: onTap, child: body);
   }
 }

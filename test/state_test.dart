@@ -7,6 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/hct/hct.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+/// A vivid accent keeps its own seeded accent roles over the shared neutrals.
+void expectVividAccent(ColorScheme actual, ColorScheme seeded) {
+  final accent = readablePrimaryScheme(seeded);
+  expect(actual.primary, accent.primary);
+  expect(actual.onPrimary, accent.onPrimary);
+  expect(actual.primaryContainer, accent.primaryContainer);
+  expect(actual.onPrimaryContainer, accent.onPrimaryContainer);
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  final tianji = container.read(genColorSchemeProvider(seeded.brightness));
+  expect(actual.surface, tianji.surface);
+  expect(actual.onSurface, tianji.onSurface);
+  expect(actual.onSurfaceVariant, tianji.onSurfaceVariant);
+  expect(actual.surfaceContainerLow, tianji.surfaceContainerLow);
+  expect(actual.surfaceContainer, tianji.surfaceContainer);
+  expect(actual.surfaceContainerHighest, tianji.surfaceContainerHighest);
+  expect(actual.outlineVariant, tianji.outlineVariant);
+}
+
 void main() {
   test(
     'DynamicColor falls back to the default primary color before seeding',
@@ -35,24 +54,20 @@ void main() {
 
     final style = container.read(themeSettingProvider).colorStyle;
 
-    expect(
+    expectVividAccent(
       container.read(genColorSchemeProvider(Brightness.light)),
-      readablePrimaryScheme(
-        seededColorScheme(
-          seedColor: lightSeed,
-          brightness: Brightness.light,
-          style: style,
-        ),
+      seededColorScheme(
+        seedColor: lightSeed,
+        brightness: Brightness.light,
+        style: style,
       ),
     );
-    expect(
+    expectVividAccent(
       container.read(genColorSchemeProvider(Brightness.dark)),
-      readablePrimaryScheme(
-        seededColorScheme(
-          seedColor: darkSeed,
-          brightness: Brightness.dark,
-          style: style,
-        ),
+      seededColorScheme(
+        seedColor: darkSeed,
+        brightness: Brightness.dark,
+        style: style,
       ),
     );
   });
@@ -69,7 +84,8 @@ void main() {
     expect(light.outlineVariant, const Color(0xFFDCE1E7));
 
     final dark = container.read(genColorSchemeProvider(Brightness.dark));
-    expect(dark.primary, const Color(0xFF3D73FF));
+    expect(dark.primary, const Color(0xFF3A6DF2));
+    expect(dark.onPrimary, const Color(0xFFFFFFFF));
     expect(dark.surface, const Color(0xFF0B0F14));
     expect(dark.surfaceContainerLow, const Color(0xFF0F141B));
     expect(dark.surfaceContainer, const Color(0xFF131A22));
@@ -150,14 +166,12 @@ void main() {
         .read(dynamicColorProvider.notifier)
         .seed(lightSeed: null, darkSeed: null, accentColor: accent);
 
-    expect(
+    expectVividAccent(
       container.read(genColorSchemeProvider(Brightness.light)),
-      readablePrimaryScheme(
-        seededColorScheme(
-          seedColor: accent,
-          brightness: Brightness.light,
-          style: container.read(themeSettingProvider).colorStyle,
-        ),
+      seededColorScheme(
+        seedColor: accent,
+        brightness: Brightness.light,
+        style: container.read(themeSettingProvider).colorStyle,
       ),
     );
   });

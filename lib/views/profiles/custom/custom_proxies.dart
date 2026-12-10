@@ -1467,7 +1467,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
       title: title,
       leading: leading,
       onPressed: () => onChanged(!value),
-      trailing: Switch(value: value, onChanged: onChanged),
+      trailing: TjSwitch(value: value, onChanged: onChanged),
     );
   }
 
@@ -1742,7 +1742,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
             key: const ValueKey(#add),
             leading: EntryButton.add(onPressed: handleAdd),
             title: appLocalizations.addSettingEntry,
-            titleStyle: TextStyle(color: context.colorScheme.primary),
+            titleStyle: TextStyle(color: accentInkOf(context.colorScheme)),
             onPressed: handleAdd,
           ),
       ],
