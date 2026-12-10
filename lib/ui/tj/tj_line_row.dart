@@ -37,23 +37,8 @@ class TjLineRow extends StatelessWidget {
   final Widget? action;
   final VoidCallback? onTap;
 
-  Color _delayColor(ColorScheme scheme) {
-    final brightness = scheme.brightness;
-    if (timeout) {
-      return BusinessPalette.errorForegroundFor(brightness);
-    }
-    final delay = delayMs;
-    if (delay == null) {
-      return scheme.onSurfaceVariant;
-    }
-    if (delay < 150) {
-      return BusinessPalette.connectedForegroundFor(brightness);
-    }
-    if (delay < 300) {
-      return BusinessPalette.warningForegroundFor(brightness);
-    }
-    return BusinessPalette.errorForegroundFor(brightness);
-  }
+  Color _delayColor(ColorScheme scheme) =>
+      businessDelayColor(scheme, timeout ? -1 : delayMs);
 
   Widget _delay(BuildContext context, Color color) {
     final scheme = context.colorScheme;

@@ -699,6 +699,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "This device is already bound. Unbind the current device first, check your network, and try again.",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage(
+      "Choose a QR code image",
+    ),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "Network error. Please check your connection and try again.",
     ),
@@ -798,9 +801,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Copy error info",
     ),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("Current"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage(
-      "Current exit IP",
-    ),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage("Current line"),
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("Current node"),
@@ -3010,7 +3010,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("Continue"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "Paste or scan your subscription link from the panel, then connect in a few steps.",
+      "In the user panel, open “我的设备” (My devices) and choose “添加设备” (Add device) to get a QR code and binding code.",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("Exit"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("Expires"),
@@ -3055,7 +3055,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Internet access · verified",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "No subscription address yet? Open your user panel to copy it ›",
+      "No binding code yet? Open the user panel ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "The current node may be temporarily unavailable. Switching nodes usually fixes this.",
@@ -3079,7 +3079,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingSwitchNode": MessageLookupByLibrary.simpleMessage("Switch node"),
     "onboardingTitle": MessageLookupByLibrary.simpleMessage(
-      "Import a subscription to get started",
+      "Bind this device to get started",
     ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage(
       "View backup address",

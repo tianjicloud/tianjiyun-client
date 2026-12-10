@@ -613,6 +613,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "이 기기는 이미 바인딩되어 있습니다. 먼저 현재 바인딩을 해제한 뒤 네트워크를 확인하고 다시 시도하세요.",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage("QR 코드 이미지 선택"),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage(
       "네트워크 오류입니다. 연결을 확인하고 다시 시도하세요.",
     ),
@@ -692,7 +693,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("고객 지원 문의"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("오류 정보 복사"),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("현재"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage("현재 출구 IP"),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage("현재 회선"),
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("현재 노드"),
@@ -2531,7 +2531,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("계속"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "패널의 구독 링크를 붙여넣거나 스캔하면 몇 단계로 연결할 수 있습니다.",
+      "사용자 패널의 「我的设备」에서 「添加设备」를 누르면 QR 코드와 바인딩 코드가 표시됩니다.",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("출구"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("만료일"),
@@ -2575,7 +2575,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "인터넷 접속 · 확인됨",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "아직 구독 주소가 없나요? 사용자 패널을 열어 복사하세요 ›",
+      "바인딩 코드가 없나요? 사용자 패널 열기 ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "현재 노드가 일시적으로 사용할 수 없을 수 있습니다. 노드를 바꾸면 보통 해결됩니다.",
@@ -2594,7 +2594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingScanQr": MessageLookupByLibrary.simpleMessage("패널의 QR 코드 스캔"),
     "onboardingSwitchNode": MessageLookupByLibrary.simpleMessage("노드 바꾸기"),
-    "onboardingTitle": MessageLookupByLibrary.simpleMessage("구독을 가져와 시작하세요"),
+    "onboardingTitle": MessageLookupByLibrary.simpleMessage(
+      "이 기기를 바인딩하고 시작하세요",
+    ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage("예비 주소 보기"),
     "onboardingVpnDescription": MessageLookupByLibrary.simpleMessage(
       "다음으로 Tianji Cloud가 VPN 연결을 만들 수 있는지 시스템이 묻습니다. 「확인」을 누르세요. 이 권한은 한 번만 허용하면 됩니다.",

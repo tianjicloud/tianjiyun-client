@@ -474,12 +474,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Android 内核与界面运行在同一进程，因此显示合并内存。",
     ),
     "answers": MessageLookupByLibrary.simpleMessage("应答"),
-    "antiLeakMode": MessageLookupByLibrary.simpleMessage("强隐私防泄漏保护"),
+    "antiLeakMode": MessageLookupByLibrary.simpleMessage("防泄漏保护"),
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
-      "注：客户端已拦截系统层 DNS、IPv6、QUIC 与 STUN 旁路泄漏；浏览器内部的 JS / WebGL / Canvas 指纹仍需在浏览器设置或扩展中限制。",
+      "浏览器自身的指纹（JS、WebGL、Canvas）不在保护范围内，需要在浏览器里另行设置。",
     ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
-      "强制启用 Fake-IP 规则分流解析、严格路由与 IPv6 禁用，并拦截 WebRTC STUN、QUIC 与旁路 DoT，防止真实 IP 与定位“送中”泄漏。",
+      "防止网站看到你的真实 IP 和所在地。开启后会关闭 IPv6，并拦截 WebRTC、QUIC 和绕过代理的 DNS。",
     ),
     "app": MessageLookupByLibrary.simpleMessage("应用"),
     "appAccessControl": MessageLookupByLibrary.simpleMessage("应用访问控制"),
@@ -588,6 +588,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "bindExistingNeedsUnbindError": MessageLookupByLibrary.simpleMessage(
       "本机已绑定，需先解除当前绑定，请检查网络后重试",
     ),
+    "bindFromQrImage": MessageLookupByLibrary.simpleMessage("选择二维码图片"),
     "bindNetworkError": MessageLookupByLibrary.simpleMessage("网络连接失败，请检查网络后重试"),
     "bindRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "尝试过于频繁，请稍后再试",
@@ -601,7 +602,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessAboutPanel": MessageLookupByLibrary.simpleMessage("用户面板与续费"),
     "businessAccentColor": MessageLookupByLibrary.simpleMessage("强调色"),
     "businessAccount": MessageLookupByLibrary.simpleMessage("账户"),
-    "businessActivity": MessageLookupByLibrary.simpleMessage("活动"),
+    "businessActivity": MessageLookupByLibrary.simpleMessage("网络活动"),
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "连接后这里会显示实时连接",
     ),
@@ -659,7 +660,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessContactSupport": MessageLookupByLibrary.simpleMessage("联系客服"),
     "businessCopyErrorInfo": MessageLookupByLibrary.simpleMessage("复制错误信息"),
     "businessCurrent": MessageLookupByLibrary.simpleMessage("当前"),
-    "businessCurrentExitIp": MessageLookupByLibrary.simpleMessage("当前出口 IP"),
     "businessCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
@@ -2278,7 +2278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingContinue": MessageLookupByLibrary.simpleMessage("继续"),
     "onboardingDescription": MessageLookupByLibrary.simpleMessage(
-      "粘贴或扫描面板上的订阅链接，几步就能连上。",
+      "在用户面板打开「我的设备」，点「添加设备」获取二维码和绑定码。",
     ),
     "onboardingExit": MessageLookupByLibrary.simpleMessage("出口"),
     "onboardingExpireDate": MessageLookupByLibrary.simpleMessage("到期时间"),
@@ -2320,7 +2320,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "外网访问 · 已验证可用",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "还没有订阅地址？打开用户面板复制 ›",
+      "还没有绑定码？打开用户面板 ›",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "当前节点可能暂时不可用。换一个节点通常就能解决。",
@@ -2337,7 +2337,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingRemainingTraffic": MessageLookupByLibrary.simpleMessage("剩余流量"),
     "onboardingScanQr": MessageLookupByLibrary.simpleMessage("扫描面板上的二维码"),
     "onboardingSwitchNode": MessageLookupByLibrary.simpleMessage("换一个节点"),
-    "onboardingTitle": MessageLookupByLibrary.simpleMessage("导入订阅，马上开始"),
+    "onboardingTitle": MessageLookupByLibrary.simpleMessage("绑定设备，马上开始"),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage("查看备用地址"),
     "onboardingVpnDescription": MessageLookupByLibrary.simpleMessage(
       "接下来系统会询问是否允许天机云创建 VPN 连接，请点「确定」。只需要授权这一次。",

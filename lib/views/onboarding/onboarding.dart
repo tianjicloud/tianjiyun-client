@@ -7,7 +7,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/profiles/add.dart'
-    show scanAndBindDevice, showBindCodeDialog;
+    show scanAndBindDevice, scanBindLabel, showBindCodeDialog;
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -25,6 +25,7 @@ class OnboardingView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingProvider);
     final useDesktopSplit =
+        state is! OnboardingWelcome &&
         MediaQuery.sizeOf(context).width >= 1100 &&
         MediaQuery.sizeOf(context).height >= 620 &&
         MediaQuery.textScalerOf(context).scale(1) < 1.25 &&
@@ -222,7 +223,7 @@ class _OnboardingSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final labels = [
-      l10n.onboardingPasteFromClipboard,
+      l10n.bindDevice,
       l10n.onboardingConfirmTitle,
       l10n.onboardingConnect,
     ];
@@ -415,26 +416,34 @@ class _WelcomeView extends ConsumerWidget {
           style: TjText.footnote(context),
         ),
         const SizedBox(height: TjSpace.xxl),
-        if (!system.isTV) ...[
+        if (system.isDesktop || system.isTV)
           TjButton.primary(
-            label: appLocalizations.scanBindQr,
+            label: appLocalizations.enterBindCode,
+            icon: const GlyphIcon(AppGlyphs.key),
+            onPressed: () => _enterCode(context, ref),
+          )
+        else
+          TjButton.primary(
+            label: scanBindLabel(appLocalizations),
             icon: const GlyphIcon(AppGlyphs.qrCode),
             onPressed: () => _scan(context, ref),
           ),
+        if (!system.isTV) ...[
           const SizedBox(height: TjSpace.xs),
+          if (system.isDesktop)
+            TjButton.secondary(
+              label: scanBindLabel(appLocalizations),
+              icon: const GlyphIcon(AppGlyphs.qrCode),
+              onPressed: () => _scan(context, ref),
+            )
+          else
+            TjButton.secondary(
+              label: appLocalizations.enterBindCode,
+              icon: const GlyphIcon(AppGlyphs.key),
+              onPressed: () => _enterCode(context, ref),
+            ),
         ],
-        TjButton.secondary(
-          label: appLocalizations.enterBindCode,
-          icon: const GlyphIcon(AppGlyphs.key),
-          onPressed: () => _enterCode(context, ref),
-        ),
         const SizedBox(height: TjSpace.xl),
-        Text(
-          appLocalizations.onboardingPrivacyNote,
-          textAlign: TextAlign.center,
-          style: TjText.footnote(context),
-        ),
-        const SizedBox(height: TjSpace.md),
         TjButton.plain(
           label: appLocalizations.onboardingNoSubscription,
           onPressed: () => dialogs.openUrl(userPanelUrl),

@@ -116,7 +116,7 @@ class DashboardCard extends StatelessWidget {
       padding: padding == null
           ? MacOSMetrics.cardPadding(context, cardPadding)
           : cardPadding,
-      child: child,
+      child: SurfaceScope(level: SurfaceLevel.card, child: child),
     );
     final onTap = this.onTap;
     Widget card = Container(

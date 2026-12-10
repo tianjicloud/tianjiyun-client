@@ -42,14 +42,17 @@ void main() {
     }
   });
 
-  test('a delay is good below 80 ms and a warning from 80 ms or a timeout', () {
+  test('a delay is good below 150 ms, slow below 300 ms and bad past that', () {
     final scheme = ColorScheme.fromSeed(seedColor: BusinessPalette.blue);
     final good = BusinessPalette.connectedForegroundFor(scheme.brightness);
     final warn = BusinessPalette.warningForegroundFor(scheme.brightness);
     expect(businessDelayColor(scheme, null), scheme.onSurfaceVariant);
-    expect(businessDelayColor(scheme, 79), good);
-    expect(businessDelayColor(scheme, 80), warn);
-    expect(businessDelayColor(scheme, -1), warn);
+    final bad = BusinessPalette.errorForegroundFor(scheme.brightness);
+    expect(businessDelayColor(scheme, 149), good);
+    expect(businessDelayColor(scheme, 150), warn);
+    expect(businessDelayColor(scheme, 299), warn);
+    expect(businessDelayColor(scheme, 300), bad);
+    expect(businessDelayColor(scheme, -1), bad);
   });
 
   testWidgets('addresses, protocols and metrics are set in the mono face', (
