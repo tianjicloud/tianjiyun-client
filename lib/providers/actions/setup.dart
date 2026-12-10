@@ -871,9 +871,19 @@ class SetupAction extends _$SetupAction {
         return true;
       case AuthorizeCode.error:
         authorizationNotifier.value = TunAuthorizationState.none;
-        ref
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith.tun(enable: false));
+        if (system.isDesktop) {
+          // Fall back to the system proxy unless the user picked another
+          // takeover while the authorization was in flight.
+          if (ref.read(desktopTakeoverProvider) == DesktopTakeover.tun) {
+            ref
+                .read(systemActionProvider.notifier)
+                .setTakeover(DesktopTakeover.systemProxy);
+          }
+        } else {
+          ref
+              .read(patchClashConfigProvider.notifier)
+              .update((state) => state.copyWith.tun(enable: false));
+        }
         dialogs.showBanner(
           currentAppLocalizations.tunAuthorizationFailed,
           level: BannerLevel.error,

@@ -120,7 +120,22 @@ void main() {
     expect(_row(tester, l.tun).highlighted, isTrue);
   });
 
-  testWidgets('a failed TUN authorization returns to system proxy', (
+  testWidgets('no takeover leaves both rows unselected', (tester) async {
+    final container = await _pumpTakeover(tester);
+    final l = currentAppLocalizations;
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: false));
+    container
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: false));
+    await tester.pump();
+
+    expect(_row(tester, l.systemProxy).highlighted, isFalse);
+    expect(_row(tester, l.tun).highlighted, isFalse);
+  });
+
+  testWidgets('the page leaves fallback to the shared entry point', (
     tester,
   ) async {
     final container = await _pumpTakeover(tester);
@@ -134,14 +149,13 @@ void main() {
     await tester.pump();
     expect(container.read(networkSettingProvider).systemProxy, isFalse);
 
-    container.read(authorizedTunEnableProvider.notifier).value =
-        TunAuthorizationState.none;
     container
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith.tun(enable: false));
     await tester.pump();
 
-    expect(container.read(networkSettingProvider).systemProxy, isTrue);
-    expect(_row(tester, l.systemProxy).highlighted, isTrue);
+    expect(container.read(networkSettingProvider).systemProxy, isFalse);
+    expect(_row(tester, l.systemProxy).highlighted, isFalse);
+    expect(_row(tester, l.tun).highlighted, isFalse);
   });
 }

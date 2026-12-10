@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -67,12 +68,11 @@ class _TakeoverRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final systemProxy = kind == TakeoverSwitch.systemProxy;
+    final takeover = systemProxy
+        ? DesktopTakeover.systemProxy
+        : DesktopTakeover.tun;
     final title = _titleOf(context, kind);
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
+    final value = ref.watch(desktopTakeoverProvider) == takeover;
     final on = systemProxy
         ? appLocalizations.portValue(
             ref.watch(
@@ -80,13 +80,9 @@ class _TakeoverRow extends ConsumerWidget {
             ),
           )
         : appLocalizations.enabled;
-    void change(bool value) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: value))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: value));
+    void change(bool value) => ref
+        .read(systemActionProvider.notifier)
+        .setTakeover(value ? takeover : DesktopTakeover.none);
     return DashboardSwitchRow(
       glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
       title: title,
@@ -205,11 +201,10 @@ class NetworkTakeoverToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
+    final takeover = systemProxy
+        ? DesktopTakeover.systemProxy
+        : DesktopTakeover.tun;
+    final value = ref.watch(desktopTakeoverProvider) == takeover;
     final subtitle = !value
         ? appLocalizations.disabled
         : systemProxy
@@ -219,13 +214,9 @@ class NetworkTakeoverToggle extends ConsumerWidget {
             ),
           )
         : appLocalizations.enabled;
-    void change(bool next) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: next))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: next));
+    void change(bool next) => ref
+        .read(systemActionProvider.notifier)
+        .setTakeover(next ? takeover : DesktopTakeover.none);
     return TjRow.toggle(
       leading: GlyphIcon(systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn),
       title: _titleOf(context, kind),
@@ -307,11 +298,10 @@ class NetworkTakeoverBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
+    final takeover = systemProxy
+        ? DesktopTakeover.systemProxy
+        : DesktopTakeover.tun;
+    final value = ref.watch(desktopTakeoverProvider) == takeover;
     final subtitle = systemProxy
         ? appLocalizations.portValue(
             ref.watch(
@@ -323,13 +313,9 @@ class NetworkTakeoverBlock extends ConsumerWidget {
         : value
         ? appLocalizations.enabled
         : appLocalizations.disabled;
-    void change(bool next) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: next))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: next));
+    void change(bool next) => ref
+        .read(systemActionProvider.notifier)
+        .setTakeover(next ? takeover : DesktopTakeover.none);
     return _TakeoverBlockBody(
       glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
       title:

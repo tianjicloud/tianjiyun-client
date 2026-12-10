@@ -106,11 +106,48 @@ setupPatch(Ref ref) {
 }
 
 @riverpod
-TrayState trayState(Ref ref) {
-  final isStart = ref.watch(runTimeProvider.select((state) => state != null));
+DesktopTakeover desktopTakeover(Ref ref) {
+  final tunEnable = ref.watch(
+    patchClashConfigProvider.select((state) => state.tun.enable),
+  );
+  if (tunEnable) {
+    return DesktopTakeover.tun;
+  }
   final systemProxy = ref.watch(
     networkSettingProvider.select((state) => state.systemProxy),
   );
+  return systemProxy ? DesktopTakeover.systemProxy : DesktopTakeover.none;
+}
+
+@riverpod
+bool tunAwaitingAuthorization(Ref ref) {
+  return system.isDesktop &&
+      ref.watch(patchClashConfigProvider.select((state) => state.tun.enable)) &&
+      ref.watch(authorizedTunEnableProvider) !=
+          TunAuthorizationState.authorized;
+}
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization it stands in for TUN.
+@riverpod
+bool systemProxyActive(Ref ref) {
+  if (!system.isDesktop) {
+    return ref.watch(
+      networkSettingProvider.select((state) => state.systemProxy),
+    );
+  }
+  return ref.watch(desktopTakeoverProvider) == DesktopTakeover.systemProxy ||
+      ref.watch(tunAwaitingAuthorizationProvider);
+}
+
+@riverpod
+TrayState trayState(Ref ref) {
+  final isStart = ref.watch(runTimeProvider.select((state) => state != null));
+  final takeover = ref.watch(desktopTakeoverProvider);
+  final systemProxy = system.isDesktop
+      ? takeover == DesktopTakeover.systemProxy
+      : ref.watch(networkSettingProvider.select((state) => state.systemProxy));
   final clashConfig = ref.watch(
     patchClashConfigProvider.select(
       (state) => (
@@ -140,7 +177,9 @@ TrayState trayState(Ref ref) {
     port: clashConfig.mixedPort,
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,
-    tunEnable: clashConfig.tunEnable,
+    tunEnable: system.isDesktop
+        ? takeover == DesktopTakeover.tun
+        : clashConfig.tunEnable,
     isStart: isStart,
     suspended: isStart && suspended,
     groups: groups,

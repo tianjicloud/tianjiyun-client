@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/app_proxy.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/widgets/business_package_icon.dart';
@@ -23,14 +24,10 @@ Future<bool> confirmAndEnableAppProxyTun(
     cancelText: l10n.cancel,
   );
   if (confirmed != true || !context.mounted) return false;
-  ref
-      .read(patchClashConfigProvider.notifier)
-      .update((state) => state.copyWith.tun(enable: true));
+  ref.read(systemActionProvider.notifier).setTakeover(DesktopTakeover.tun);
   ref
       .read(networkSettingProvider.notifier)
-      .update(
-        (state) => state.copyWith(appProxyEnabled: true, systemProxy: false),
-      );
+      .update((state) => state.copyWith(appProxyEnabled: true));
   return true;
 }
 

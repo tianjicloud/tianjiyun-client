@@ -141,9 +141,7 @@ class _BusinessBody extends ConsumerWidget {
         DashboardWidget.networkTakeover.platforms.contains(platform) &&
         ref.watch(isStartProvider) &&
         !ref.watch(suspendProvider) &&
-        !ref.watch(
-          networkSettingProvider.select((state) => state.systemProxy),
-        ) &&
+        !ref.watch(systemProxyActiveProvider) &&
         !(ref.watch(
               patchClashConfigProvider.select((state) => state.tun.enable),
             ) &&
@@ -542,9 +540,7 @@ class DesktopBarStatus extends ConsumerWidget {
     );
     final route = ref.watch(routeTrackerProvider);
     final captured =
-        ref.watch(
-          networkSettingProvider.select((value) => value.systemProxy),
-        ) ||
+        ref.watch(systemProxyActiveProvider) ||
         ref.watch(patchClashConfigProvider.select((value) => value.tun.enable));
     final verified = isVerifiedOutbound(
       active: running && !suspended,

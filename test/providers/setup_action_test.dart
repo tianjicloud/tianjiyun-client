@@ -88,6 +88,7 @@ class TestSetupAction extends SetupAction {
   final Set<bool> unansweredCoreCalls = {};
   int authorizeCalls = 0;
   AuthorizeCode authorizeResult = AuthorizeCode.none;
+  Completer<AuthorizeCode>? authorizeGate;
   DateTime? serviceStart;
 
   @override
@@ -99,6 +100,10 @@ class TestSetupAction extends SetupAction {
   @override
   Future<AuthorizeCode> authorizeCore() async {
     authorizeCalls++;
+    final gate = authorizeGate;
+    if (gate != null) {
+      return gate.future;
+    }
     return authorizeResult;
   }
 
@@ -887,9 +892,12 @@ void main() {
       );
     });
 
-    test('a failed authorization turns tun off and asks again on the next '
-        'enable', () async {
+    test('a failed authorization falls back to the system proxy and asks '
+        'again on the next enable', () async {
       await AppLocalizations.load(const Locale('en'));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
       container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith.tun(enable: true));
@@ -897,6 +905,7 @@ void main() {
 
       expect(await action.requestAdmin(true), isTrue);
       expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
       expect(
         container.read(authorizedTunEnableProvider),
         TunAuthorizationState.none,
@@ -906,6 +915,26 @@ void main() {
 
       expect(await action.requestAdmin(true), isFalse);
       expect(action.authorizeCalls, 2);
+    });
+
+    test('a takeover the user picked during authorization is not '
+        'overwritten', () async {
+      await AppLocalizations.load(const Locale('en'));
+      final gate = Completer<AuthorizeCode>();
+      action.authorizeGate = gate;
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+
+      final pending = action.requestAdmin(true);
+      container
+          .read(systemActionProvider.notifier)
+          .setTakeover(DesktopTakeover.none);
+      gate.complete(AuthorizeCode.error);
+
+      expect(await pending, isTrue);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
     });
   });
 

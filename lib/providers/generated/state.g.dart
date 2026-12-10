@@ -221,6 +221,142 @@ final class SetupPatchProvider
 
 String _$setupPatchHash() => r'18a207fb23e94e4b24fdd1d184abbf5df8dc4a2b';
 
+@ProviderFor(desktopTakeover)
+final desktopTakeoverProvider = DesktopTakeoverProvider._();
+
+final class DesktopTakeoverProvider
+    extends
+        $FunctionalProvider<DesktopTakeover, DesktopTakeover, DesktopTakeover>
+    with $Provider<DesktopTakeover> {
+  DesktopTakeoverProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'desktopTakeoverProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$desktopTakeoverHash();
+
+  @$internal
+  @override
+  $ProviderElement<DesktopTakeover> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DesktopTakeover create(Ref ref) {
+    return desktopTakeover(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DesktopTakeover value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DesktopTakeover>(value),
+    );
+  }
+}
+
+String _$desktopTakeoverHash() => r'c7c9ead17928578b051d85621e4dfc0c8800fb8e';
+
+@ProviderFor(tunAwaitingAuthorization)
+final tunAwaitingAuthorizationProvider = TunAwaitingAuthorizationProvider._();
+
+final class TunAwaitingAuthorizationProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  TunAwaitingAuthorizationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunAwaitingAuthorizationProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunAwaitingAuthorizationHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return tunAwaitingAuthorization(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunAwaitingAuthorizationHash() =>
+    r'eae64b484d8aa11984efa5df0a1552e74f8b9e4c';
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization it stands in for TUN.
+
+@ProviderFor(systemProxyActive)
+final systemProxyActiveProvider = SystemProxyActiveProvider._();
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization it stands in for TUN.
+
+final class SystemProxyActiveProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The system proxy the Core actually owns right now. On desktop a stored
+  /// system proxy only applies when it is the selected takeover, and while TUN
+  /// waits for its authorization it stands in for TUN.
+  SystemProxyActiveProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemProxyActiveProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemProxyActiveHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return systemProxyActive(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$systemProxyActiveHash() => r'214afd78405dd1c7e7ff100a01dedebc3c0a627e';
+
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
 
@@ -260,7 +396,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'd4fe17e62e479ff316ab5deb11475b4ea533d0bb';
+String _$trayStateHash() => r'ddd299de7df2519b3619831f83147a18bc412745';
 
 /// Measured delays of the proxies the tray lists, by group and then proxy
 /// name. Resolved like a proxy card, so a nested group shows its selection.
@@ -1994,7 +2130,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'485baa2cc9c4b15b4497434189c5017ce55c21af';
+String _$proxyStateHash() => r'64c999b983553c3de54163aaed0de54f96a41ff6';
 
 /// Watching the delay map instead would drop nodes one probe at a time, and
 /// reading it on any other rebuild would drop them whenever something

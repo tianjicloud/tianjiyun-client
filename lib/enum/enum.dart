@@ -434,6 +434,10 @@ enum AuthorizeCode { none, success, error }
 
 enum TunAuthorizationState { none, authorized, unauthorized }
 
+/// How a desktop hands the host's traffic to the Core. The two modes are
+/// exclusive; [none] leaves every host integration off.
+enum DesktopTakeover { none, systemProxy, tun }
+
 enum FunctionTag {
   updateConfig,
   updateGroups,

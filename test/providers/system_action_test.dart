@@ -3,6 +3,7 @@ import 'dart:ui' show Brightness, Color;
 
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/preferences.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/actions/system_exit.dart';
@@ -327,12 +328,45 @@ void main() {
       expect(container.read(patchClashConfigProvider).tun.enable, !before);
     });
 
-    test('updateSystemProxy flips the system proxy flag', () {
-      final before = container.read(networkSettingProvider).systemProxy;
+    test('updateSystemProxy selects then clears the takeover', () {
+      final action = container.read(systemActionProvider.notifier);
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
 
-      container.read(systemActionProvider.notifier).updateSystemProxy();
+      action.updateSystemProxy();
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
 
-      expect(container.read(networkSettingProvider).systemProxy, !before);
+      action.updateSystemProxy();
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+    });
+
+    test('updateTun again clears the takeover', () {
+      final action = container.read(systemActionProvider.notifier);
+
+      action.updateTun();
+      expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+
+      action.updateTun();
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+    });
+
+    test('setTakeover writes each mode exclusively', () {
+      final action = container.read(systemActionProvider.notifier);
+
+      action.setTakeover(DesktopTakeover.tun);
+      expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+
+      action.setTakeover(DesktopTakeover.systemProxy);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
+
+      action.setTakeover(DesktopTakeover.none);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
     });
 
     test('updateAutoLaunch flips the auto launch flag', () {
