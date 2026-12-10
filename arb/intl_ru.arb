@@ -1346,7 +1346,6 @@
   "businessVpnPermission": "При первом подключении разрешите VPN",
   "businessMonthUsed": "Использовано за месяц",
   "businessAiServices": "ChatGPT · Claude",
-  "businessExpiryNotice": "План истекает {date}. Продлите его, чтобы сохранить линии",
   "businessSelected": "Выбрано",
   "businessCurrent": "Текущий",
   "businessResidentialShort": "Резидентский",
@@ -1355,17 +1354,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "businessExpiryDateShort": "{day}.{month}",
-  "@businessExpiryDateShort": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
       }
     }
   },
@@ -2121,10 +2109,11 @@
   "businessLineColumnsTwo": "2 колонки",
   "businessLineColumnsThree": "3 колонки",
   "proxyConnectionTitle": "Прокси-подключение",
+  "mobileTrafficNotProxiedTitle": "Мобильный трафик не идёт через Tianji Cloud",
+  "mobileTrafficNotProxiedDesc": "Прокси-подключение выключено. Включите его, чтобы мобильный трафик шёл через Tianji Cloud",
   "proxyConnectionEnabledDesc": "Вкл. · Трафик устройства идёт через узлы Tianji Cloud",
   "proxyConnectionDisabledDesc": "Выкл. · Включите для маршрутизации через Tianji Cloud",
   "dashboardCardsTitle": "Карточки главного экрана",
-  "adjustDashboardCards": "Настроить карточки главного экрана",
   "adjustDashboardCardsDescription": "Менять порядок, добавлять или скрывать карточки",
   "ipPureCheck": "Проверка IPPure",
   "ipPureTitle": "Чистота IPPure",

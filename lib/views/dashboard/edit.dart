@@ -36,21 +36,61 @@ const _appearScale = 0.92;
 const _liftGrowth = 0.03;
 
 class BusinessDashboardEditor extends ConsumerWidget {
-  const BusinessDashboardEditor({super.key, required this.cards});
+  const BusinessDashboardEditor({super.key, required this.cards, this.android});
 
   final List<BusinessDashboardCard> cards;
 
+  /// Defaults to the host, and lets a test name the platform it means.
+  final bool? android;
+
+  bool get _isAndroid => android ?? system.isAndroid;
+
   void _save(WidgetRef ref, List<BusinessDashboardCard> next) {
+    final saved = ref.read(appSettingProvider).businessDashboardCards;
     ref
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(businessDashboardCards: next));
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: _isAndroid
+                ? _restoreHiddenCard(saved, next)
+                : next,
+          ),
+        );
+  }
+
+  /// The card this platform never shows keeps its place in the saved list.
+  List<BusinessDashboardCard> _restoreHiddenCard(
+    List<BusinessDashboardCard> saved,
+    List<BusinessDashboardCard> next,
+  ) {
+    const hidden = BusinessDashboardCard.networkTakeover;
+    if (!saved.contains(hidden) || next.contains(hidden)) {
+      return next;
+    }
+    final result = [...next];
+    var at = 0;
+    for (final card in saved) {
+      if (card == hidden) {
+        result.insert(at, card);
+      } else {
+        final index = result.indexOf(card);
+        if (index != -1) at = index + 1;
+      }
+    }
+    return result;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
+    const hidden = BusinessDashboardCard.networkTakeover;
+    final visible = _isAndroid
+        ? cards.where((card) => card != hidden).toList()
+        : cards;
     final addable = BusinessDashboardCard.values
-        .where((card) => !cards.contains(card))
+        .where(
+          (card) => !cards.contains(card) && !(_isAndroid && card == hidden),
+        )
         .toList();
     final fixed = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,9 +117,9 @@ class BusinessDashboardEditor extends ConsumerWidget {
       physics: const NeverScrollableScrollPhysics(),
       slivers: [
         SliverReorderableList(
-          itemCount: cards.length,
+          itemCount: visible.length,
           itemBuilder: (context, index) {
-            final card = cards[index];
+            final card = visible[index];
             return Padding(
               key: ValueKey(card),
               padding: const EdgeInsets.only(bottom: _rowGap),
@@ -88,12 +128,12 @@ class BusinessDashboardEditor extends ConsumerWidget {
                 tooltip: strings.remove,
                 dragIndex: index,
                 onRemove: () =>
-                    _save(ref, cards.where((item) => item != card).toList()),
+                    _save(ref, visible.where((item) => item != card).toList()),
               ),
             );
           },
           onReorderItem: (from, to) =>
-              _save(ref, cards.copyAndReorder(from, to)),
+              _save(ref, visible.copyAndReorder(from, to)),
         ),
       ],
     );

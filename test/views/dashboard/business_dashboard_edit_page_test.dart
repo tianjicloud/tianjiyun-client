@@ -4,7 +4,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
-import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
@@ -22,7 +21,9 @@ void main() {
     TargetPlatform.macOS,
     TargetPlatform.linux,
   ]) {
-    testWidgets('dashboard opens card editor on $platform', (tester) async {
+    testWidgets('dashboard no longer offers the card editor on $platform', (
+      tester,
+    ) async {
       final previousPlatform = debugDefaultTargetPlatformOverride;
       debugDefaultTargetPlatformOverride = platform;
       addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
@@ -36,12 +37,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('调整首页卡片'));
-      await tester.tap(find.text('调整首页卡片'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(BusinessDashboardEditPage), findsOneWidget);
-      expect(find.byType(BusinessDashboardEditor), findsOneWidget);
+      expect(find.text('调整首页卡片'), findsNothing);
+      expect(find.byType(BusinessDashboardEditPage), findsNothing);
       debugDefaultTargetPlatformOverride = previousPlatform;
       await _disposeTestApp(tester);
     });
@@ -96,8 +93,9 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(BusinessDashboardView)),
     );
-    await tester.ensureVisible(find.text('调整首页卡片'));
-    await tester.tap(find.text('调整首页卡片'));
+    Navigator.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    ).push(HostPageRoute(builder: (_) => const BusinessDashboardEditPage()));
     await tester.pumpAndSettle();
     final reorderable = tester.widget<SliverReorderableList>(
       find.byType(SliverReorderableList),

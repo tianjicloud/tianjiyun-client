@@ -83,10 +83,16 @@ bool isVerifiedOutbound({
 
 /// The address the proxied traffic leaves by, next to the start button.
 class CurrentOutboundCard extends ConsumerStatefulWidget {
-  const CurrentOutboundCard({super.key, this.onRetry, this.onAuthorize});
+  const CurrentOutboundCard({
+    super.key,
+    this.onRetry,
+    this.onAuthorize,
+    this.mobileTrafficUnproxied = false,
+  });
 
   final VoidCallback? onRetry;
   final VoidCallback? onAuthorize;
+  final bool mobileTrafficUnproxied;
 
   @override
   ConsumerState<CurrentOutboundCard> createState() =>
@@ -268,6 +274,11 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
           : verifiedExit || (isStart && coreStatus == CoreStatus.connected)
           ? colors.ok
           : colorScheme.onSurfaceVariant;
+      final mobileTrafficUnproxied = widget.mobileTrafficUnproxied && isStart;
+      final shownStatusText = mobileTrafficUnproxied
+          ? appLocalizations.mobileTrafficNotProxiedTitle
+          : statusText;
+      final shownStatusTone = mobileTrafficUnproxied ? colors.warn : statusTone;
       final toggleSize = density.isDesktop
           ? MacOSMetrics.dashboardPowerSize(context, fallback: 184)
           : 60.0;
@@ -289,8 +300,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       final details = _BusinessHeroDetails(
         showStatus: density.isDesktop,
         compact: density.isCompact,
-        statusText: statusText,
-        statusTone: statusTone,
+        statusText: shownStatusText,
+        statusTone: shownStatusTone,
         checking: checking && connectingStatus,
         info: ipInfo,
         failed: false,
@@ -304,7 +315,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
       );
       final content = density.isDesktop && MacOSStyle.of(context)
           ? _MacOSBusinessHero(
-              statusText: statusText,
+              statusText: shownStatusText,
               warning: exitWarning,
               connecting: macConnecting,
               running: isStart,
@@ -375,8 +386,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                           spacing: 4,
                           children: [
                             _BusinessStatusLine(
-                              text: statusText,
-                              tone: statusTone,
+                              text: shownStatusText,
+                              tone: shownStatusTone,
                               checking: checking && connectingStatus,
                               centered: false,
                             ),

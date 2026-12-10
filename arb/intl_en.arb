@@ -1346,7 +1346,6 @@
   "businessVpnPermission": "Allow VPN permission on first connection",
   "businessMonthUsed": "Used this month",
   "businessAiServices": "ChatGPT · Claude",
-  "businessExpiryNotice": "Plan expires {date}; renew to keep your lines active",
   "businessSelected": "Selected",
   "businessCurrent": "Current",
   "businessResidentialShort": "Residential",
@@ -1355,17 +1354,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "businessExpiryDateShort": "{month}/{day}",
-  "@businessExpiryDateShort": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
       }
     }
   },
@@ -2128,10 +2116,11 @@
   "businessLineColumnsTwo": "2 columns",
   "businessLineColumnsThree": "3 columns",
   "proxyConnectionTitle": "Proxy connection",
+  "mobileTrafficNotProxiedTitle": "Mobile traffic isn't going through Tianji Cloud",
+  "mobileTrafficNotProxiedDesc": "Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud",
   "proxyConnectionEnabledDesc": "On · Device traffic routes through Tianji Cloud",
   "proxyConnectionDisabledDesc": "Off · Turn on to route device traffic through Tianji Cloud",
   "dashboardCardsTitle": "Dashboard cards",
-  "adjustDashboardCards": "Adjust dashboard cards",
   "adjustDashboardCardsDescription": "Reorder, add, or hide cards",
   "ipPureCheck": "IPPure check",
   "ipPureTitle": "IPPure Purity",

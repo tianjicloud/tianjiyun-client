@@ -1346,7 +1346,6 @@
   "businessVpnPermission": "Autorisez le VPN lors de la première connexion",
   "businessMonthUsed": "Utilisé ce mois-ci",
   "businessAiServices": "ChatGPT · Claude",
-  "businessExpiryNotice": "Le forfait expire le {date}. Renouvelez-le pour garder vos lignes",
   "businessSelected": "Sélectionné",
   "businessCurrent": "Actuel",
   "businessResidentialShort": "Résidentiel",
@@ -1355,17 +1354,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "businessExpiryDateShort": "{day}/{month}",
-  "@businessExpiryDateShort": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
       }
     }
   },
@@ -2121,10 +2109,11 @@
   "businessLineColumnsTwo": "2 colonnes",
   "businessLineColumnsThree": "3 colonnes",
   "proxyConnectionTitle": "Connexion proxy",
+  "mobileTrafficNotProxiedTitle": "Le trafic mobile ne passe pas par Tianji Cloud",
+  "mobileTrafficNotProxiedDesc": "La connexion proxy est désactivée. Activez-la pour que le trafic mobile passe par Tianji Cloud",
   "proxyConnectionEnabledDesc": "Activée · Le trafic passe par les nœuds Tianji Cloud",
   "proxyConnectionDisabledDesc": "Désactivée · Activez pour acheminer le trafic via Tianji Cloud",
   "dashboardCardsTitle": "Cartes du tableau de bord",
-  "adjustDashboardCards": "Ajuster les cartes du tableau de bord",
   "adjustDashboardCardsDescription": "Réorganiser, ajouter ou masquer des cartes",
   "ipPureCheck": "Vérification IPPure",
   "ipPureTitle": "Pureté IPPure",

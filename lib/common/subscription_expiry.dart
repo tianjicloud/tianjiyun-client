@@ -20,3 +20,8 @@ int profileDaysLeft(DateTime expiry) =>
         : math.max(0, expiry.difference(now).inDays),
   );
 }
+
+bool profileExpiryDue(Profile? profile) {
+  final status = profileExpiryStatus(profile);
+  return status.expired || (status.daysLeft != null && status.daysLeft! <= 7);
+}

@@ -74,6 +74,7 @@ class SetupAction extends _$SetupAction {
   DateTime? _startTime;
   DateTime? _runTimeMovedAt;
   var _resumeOnRestart = false;
+  var _restartingVpn = false;
   _SetupInputs? _appliedInputs;
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
@@ -388,12 +389,21 @@ class SetupAction extends _$SetupAction {
     });
   }
 
+  /// A restart, not a settings change, so the VPN manager leaves its
+  /// restart notice alone while the service is being replaced.
+  bool get isRestartingVpn => _restartingVpn;
+
   Future<void> restartVpn() async {
     if (!ref.read(isStartProvider)) {
       return;
     }
-    await setRunning(false);
-    await setRunning(true);
+    _restartingVpn = true;
+    try {
+      await setRunning(false);
+      await setRunning(true);
+    } finally {
+      _restartingVpn = false;
+    }
   }
 
   void _rollbackRunning(_RunRequest request) {
