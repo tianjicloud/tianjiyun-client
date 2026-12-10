@@ -422,7 +422,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m164(count) => "Ссылка подписки · истекла ${count} дн. назад";
 
   static String m165(scheme) =>
-      "Можно вставить ссылку из буфера обмена, выбрать локальный YAML-файл или открыть ${scheme} в браузере для импорта ссылки.";
+      "Можно также открыть ссылку привязки ${scheme} в браузере, чтобы привязать устройство.";
 
   static String m166(date) => "Локальный файл · импортирован ${date}";
 
@@ -1034,7 +1034,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Нет данных о выходе",
     ),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Подписка ещё не импортирована",
+      "Устройство ещё не привязано",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage(
       "Не подключено",
@@ -1049,7 +1049,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Смотрите статистику подключений на панели",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "Импортируйте конфигурацию подписки",
+      "Добавьте устройство и получите линии",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "Проверяйте состояние подключения линий",
@@ -1312,7 +1312,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Наборы правил",
     ),
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
-      "Поместите QR-код подписки в рамку",
+      "Поместите QR-код привязки в рамку",
     ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "Поиск линии или региона",
@@ -1977,7 +1977,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Не пройдено"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "Импортируйте подписку или проверьте её.",
+      "Сначала привяжите устройство.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -2490,7 +2490,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "importFile": MessageLookupByLibrary.simpleMessage("Импорт из файла"),
     "importFromLink": MessageLookupByLibrary.simpleMessage("Импорт по ссылке"),
     "importSubscription": MessageLookupByLibrary.simpleMessage(
-      "Импортировать подписку",
+      "Привязать устройство",
     ),
     "importUrl": MessageLookupByLibrary.simpleMessage("Импорт по URL"),
     "inProgress": MessageLookupByLibrary.simpleMessage("Выполняется"),
@@ -2587,7 +2587,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Введите порт или диапазон, например 443 или 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "Этот QR-код не содержит ссылку на профиль",
+      "В этом QR-коде нет кода привязки",
     ),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
@@ -3122,7 +3122,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перед импортом проверьте полную ссылку на подписку выше.",
     ),
     "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Подписка Tianji Cloud",
+      "Получение линий",
     ),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("Подключиться"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
@@ -3438,7 +3438,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage(
-      "Сканируйте QR-код, чтобы получить профиль",
+      "Сканируйте QR-код привязки",
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ссылка слишком длинная для QR-кода. Используйте «Копировать ссылку».",

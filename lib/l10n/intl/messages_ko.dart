@@ -385,8 +385,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m164(count) => "구독 링크 · ${count}일 전에 만료";
 
-  static String m165(scheme) =>
-      "클립보드에서 링크를 붙여넣거나 로컬 YAML 파일을 선택하거나 브라우저에서 ${scheme}를 열어 링크를 가져올 수 있습니다.";
+  static String m165(scheme) => "브라우저에서 ${scheme} 바인딩 링크를 열어 기기를 바인딩할 수도 있습니다.";
 
   static String m166(date) => "로컬 파일 · ${date} 가져옴";
 
@@ -843,7 +842,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("네트워크 스택"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("출구 정보 없음"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "아직 구독을 가져오지 않았습니다",
+      "아직 바인딩된 기기가 없습니다",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("연결 안 됨"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
@@ -856,7 +855,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "대시보드에서 연결 통계를 확인하세요",
     ),
     "businessOnboardingFactImport": MessageLookupByLibrary.simpleMessage(
-      "구독 구성을 가져오세요",
+      "기기를 추가하고 회선 받기",
     ),
     "businessOnboardingFactStatus": MessageLookupByLibrary.simpleMessage(
       "회선 연결 상태를 확인하세요",
@@ -1091,7 +1090,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessRuleProviders": MessageLookupByLibrary.simpleMessage("규칙 세트"),
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
-      "구독 QR 코드를 프레임 안에 넣으세요",
+      "바인딩 QR 코드를 프레임 안에 넣으세요",
     ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "회선 이름 또는 지역 검색",
@@ -1588,7 +1587,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("TUN 켜기"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("통과하지 못함"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
-      "구독을 가져오거나 확인하세요.",
+      "먼저 이 기기를 바인딩하세요.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
@@ -1998,7 +1997,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "importFile": MessageLookupByLibrary.simpleMessage("파일에서 가져오기"),
     "importFromLink": MessageLookupByLibrary.simpleMessage("링크에서 가져오기"),
-    "importSubscription": MessageLookupByLibrary.simpleMessage("구독 가져오기"),
+    "importSubscription": MessageLookupByLibrary.simpleMessage("기기 바인딩"),
     "importUrl": MessageLookupByLibrary.simpleMessage("URL에서 가져오기"),
     "inProgress": MessageLookupByLibrary.simpleMessage("진행 중"),
     "inUse": MessageLookupByLibrary.simpleMessage("사용 중"),
@@ -2075,7 +2074,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "443 또는 8000-9000과 같은 포트나 범위를 입력하세요",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
-      "이 QR 코드에는 프로필 링크가 없습니다",
+      "이 QR 코드에는 바인딩 코드가 없습니다",
     ),
     "invalidProxy": m86,
     "invalidProxyProvider": m87,
@@ -2499,9 +2498,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingConfirmNote": MessageLookupByLibrary.simpleMessage(
       "가져오기 전에 위의 전체 구독 링크가 올바른지 확인하세요.",
     ),
-    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "Tianji Cloud 구독",
-    ),
+    "onboardingConfirmTitle": MessageLookupByLibrary.simpleMessage("회선 가져오기"),
     "onboardingConnect": MessageLookupByLibrary.simpleMessage("연결"),
     "onboardingConnectFailed": MessageLookupByLibrary.simpleMessage(
       "연결하지 못했습니다. 나중에 다시 시도하세요.",
@@ -2758,7 +2755,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),
-    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("QR 코드를 스캔하여 프로필 가져오기"),
+    "qrcodeDesc": MessageLookupByLibrary.simpleMessage("바인딩 QR 코드 스캔"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "이 링크는 너무 길어 QR 코드로 만들 수 없습니다. 링크 복사를 사용하세요.",
     ),
