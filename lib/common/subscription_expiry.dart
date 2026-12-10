@@ -9,3 +9,14 @@ DateTime? profileExpiryOf(Profile? profile) {
 
 int profileDaysLeft(DateTime expiry) =>
     math.max(0, expiry.difference(DateTime.now()).inDays);
+
+({bool expired, int? daysLeft}) profileExpiryStatus(Profile? profile) {
+  final expiry = profileExpiryOf(profile);
+  final now = DateTime.now();
+  return (
+    expired: expiry != null && expiry.isBefore(now),
+    daysLeft: expiry == null
+        ? null
+        : math.max(0, expiry.difference(now).inDays),
+  );
+}

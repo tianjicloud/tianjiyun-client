@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -19,17 +20,22 @@ import '../helpers/traffic_stats_store.dart';
 
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 
-Profile _profile({required bool business}) {
+Profile _profile({
+  required bool business,
+  Duration? expiry,
+  bool hasExpiry = true,
+}) {
   if (!business) return Profile.normal(label: 'Regular profile');
+  final expireAt = DateTime.now().add(expiry ?? const Duration(days: 30));
   return Profile.normal(label: 'Tianji Plan', url: _subscriptionUrl).copyWith(
-    subscriptionInfo: SubscriptionInfo(
-      upload: 150,
-      download: 100,
-      total: 1000,
-      expire:
-          DateTime.now().add(const Duration(days: 30)).millisecondsSinceEpoch ~/
-          1000,
-    ),
+    subscriptionInfo: hasExpiry
+        ? SubscriptionInfo(
+            upload: 150,
+            download: 100,
+            total: 1000,
+            expire: expireAt.millisecondsSinceEpoch ~/ 1000,
+          )
+        : null,
   );
 }
 
@@ -53,11 +59,6 @@ List<NavigationItem> _items() => [
     glyph: AppGlyphs.account,
     label: PageLabel.account,
     builder: (_) => const Text('account route'),
-  ),
-  NavigationItem(
-    glyph: AppGlyphs.logs,
-    label: PageLabel.activity,
-    builder: (_) => const Text('activity route'),
   ),
   NavigationItem(
     glyph: AppGlyphs.tools,
@@ -87,6 +88,32 @@ void _setSize(WidgetTester tester, ProviderContainer container, Size size) {
   container.read(viewSizeProvider.notifier).value = size;
 }
 
+Future<ProviderContainer> _pumpSidebar(
+  WidgetTester tester,
+  Profile profile, {
+  Size size = const Size(1568, 1024),
+  bool macOS = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final container = _container(profile);
+  addTearDown(container.dispose);
+  _setSize(tester, container, size);
+  final home = macOS
+      ? const MacOSStyle(enabled: true, child: HomePage())
+      : const HomePage();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TestApp(includeNavigatorKey: false, child: home),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
 void main() {
   setUp(() {
     navigationPort = navigation;
@@ -114,17 +141,14 @@ void main() {
 
     expect(find.byType(BusinessNavigationSidebar), findsOneWidget);
     expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 220);
-    expect(find.text('Tianji Plan'), findsOneWidget);
-    expect(find.textContaining('25% used'), findsOneWidget);
-    expect(find.textContaining('days'), findsOneWidget);
     expect(find.text('Orders'), findsNothing);
 
-    for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings']) {
+    const labels = ['Home', 'Lines', 'Account', 'Settings'];
+    for (final label in labels) {
       expect(find.text(label), findsOneWidget);
     }
     final labelTops = [
-      for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings'])
-        tester.getTopLeft(find.text(label)).dy,
+      for (final label in labels) tester.getTopLeft(find.text(label)).dy,
     ];
     for (var index = 1; index < labelTops.length; index++) {
       expect(labelTops[index], greaterThan(labelTops[index - 1]));
@@ -175,6 +199,88 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar expiry hint stays hidden eight days out', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 8, hours: 1)),
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.profileDaysLeft(8)), findsNothing);
+    expect(find.byTooltip(l.profileDaysLeft(8)), findsNothing);
+    expect(find.text(l.expiredStatus), findsNothing);
+  });
+
+  testWidgets('sidebar expiry hint shows at seven days and opens account', (
+    tester,
+  ) async {
+    final container = await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
+    );
+    final label = currentAppLocalizations.profileDaysLeft(7);
+    expect(find.text(label), findsOneWidget);
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar expiry hint shows the expired status', (tester) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: -1)),
+    );
+    final label = currentAppLocalizations.expiredStatus;
+    expect(find.text(label), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar expiry hint stays hidden without an expiry date', (
+    tester,
+  ) async {
+    await _pumpSidebar(tester, _profile(business: true, hasExpiry: false));
+    final l = currentAppLocalizations;
+    expect(find.text(l.expiredStatus), findsNothing);
+    expect(find.byTooltip(l.expiredStatus), findsNothing);
+    expect(find.textContaining('days'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('collapsed sidebar shows the expiry hint as a tooltip icon', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
+      size: const Size(800, 800),
+    );
+    final label = currentAppLocalizations.profileDaysLeft(7);
+    expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 56);
+    expect(find.text(label), findsNothing);
+    expect(find.byTooltip(label), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('macOS footer keeps the brand and drops the settings gear', (
+    tester,
+  ) async {
+    await _pumpSidebar(tester, _profile(business: true), macOS: true);
+    final sidebar = find.byType(BusinessNavigationSidebar);
+    final l = currentAppLocalizations;
+    expect(
+      find.descendant(of: sidebar, matching: find.text(l.brandName)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sidebar, matching: find.byTooltip(l.settings)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('days'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
