@@ -11193,16 +11193,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Plan expires {date}; renew to keep your lines active`
-  String businessExpiryNotice(Object date) {
-    return Intl.message(
-      'Plan expires $date; renew to keep your lines active',
-      name: 'businessExpiryNotice',
-      desc: '',
-      args: [date],
-    );
-  }
-
   /// `Selected`
   String get businessSelected {
     return Intl.message(
@@ -11235,16 +11225,6 @@ class AppLocalizations {
       name: 'businessCheckedAt',
       desc: '',
       args: [time],
-    );
-  }
-
-  /// `{month}/{day}`
-  String businessExpiryDateShort(int month, int day) {
-    return Intl.message(
-      '$month/$day',
-      name: 'businessExpiryDateShort',
-      desc: '',
-      args: [month, day],
     );
   }
 
@@ -15920,6 +15900,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Mobile traffic isn't going through Tianji Cloud`
+  String get mobileTrafficNotProxiedTitle {
+    return Intl.message(
+      'Mobile traffic isn\'t going through Tianji Cloud',
+      name: 'mobileTrafficNotProxiedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud`
+  String get mobileTrafficNotProxiedDesc {
+    return Intl.message(
+      'Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud',
+      name: 'mobileTrafficNotProxiedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `On · Device traffic routes through Tianji Cloud`
   String get proxyConnectionEnabledDesc {
     return Intl.message(
@@ -15945,16 +15945,6 @@ class AppLocalizations {
     return Intl.message(
       'Dashboard cards',
       name: 'dashboardCardsTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Adjust dashboard cards`
-  String get adjustDashboardCards {
-    return Intl.message(
-      'Adjust dashboard cards',
-      name: 'adjustDashboardCards',
       desc: '',
       args: [],
     );

@@ -10,6 +10,7 @@ import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/core/traffic/service.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
@@ -18,6 +19,8 @@ import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -101,6 +104,21 @@ class _UpdateAction extends CommonAction {
   @override
   Future<void> installUpdate() async {
     installs++;
+  }
+}
+
+class _FakeSetupAction extends SetupAction {
+  int restarts = 0;
+  Exception? error;
+  Completer<void>? gate;
+
+  @override
+  Future<void> restartVpn() async {
+    restarts++;
+    final gate = this.gate;
+    if (gate != null) await gate.future;
+    final error = this.error;
+    if (error != null) throw error;
   }
 }
 
@@ -1179,4 +1197,299 @@ void main() {
       },
     );
   }
+
+  Future<void> pumpHome(
+    WidgetTester tester,
+    ProviderContainer scope, {
+    Size size = const Size(390, 844),
+    SupportPlatform platform = SupportPlatform.Android,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: scope,
+        child: HostApp(
+          navigatorKey: globalState.navigatorKey,
+          locale: const Locale('zh', 'CN'),
+          theme: ThemeData(platform: TargetPlatform.android),
+          builder: (context, child) => BannerHost(
+            stacked: false,
+            topInset: 0,
+            child: MacOSPlatformStyle(child: wrapViewScopes(context, child!)),
+          ),
+          home: BusinessDashboardView(platform: platform),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  ProviderContainer vpnScope({required bool enabled, _FakeSetupAction? setup}) {
+    final scope = ProviderContainer(
+      parent: container,
+      overrides: [
+        vpnSettingProvider.overrideWithBuild(
+          (_, _) => VpnProps(enable: enabled),
+        ),
+        if (setup != null) setupActionProvider.overrideWith(() => setup),
+      ],
+    );
+    addTearDown(scope.dispose);
+    return scope;
+  }
+
+  testWidgets('android home shows the proxy-off notice only while off', (
+    tester,
+  ) async {
+    for (final enabled in [false, true]) {
+      final scope = vpnScope(enabled: enabled);
+      await pumpHome(tester, scope);
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BusinessDashboardView)),
+      );
+      expect(
+        find.text(l.mobileTrafficNotProxiedTitle),
+        enabled ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.text(l.mobileTrafficNotProxiedDesc),
+        enabled ? findsNothing : findsOneWidget,
+      );
+      expect(find.text(l.proxyConnectionTitle), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    }
+  });
+
+  testWidgets('android home has no proxy connection switch in either layout', (
+    tester,
+  ) async {
+    for (final size in const [Size(390, 844), Size(1280, 900)]) {
+      final scope = vpnScope(enabled: false);
+      await pumpHome(tester, scope, size: size);
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BusinessDashboardView)),
+      );
+      expect(find.text(l.proxyConnectionTitle), findsNothing);
+      expect(find.byType(VpnTile), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    }
+  });
+
+  testWidgets('a saved network takeover card is skipped on Android', (
+    tester,
+  ) async {
+    for (final size in const [Size(390, 844), Size(1280, 900)]) {
+      final scope = vpnScope(enabled: false);
+      scope
+          .read(appSettingProvider.notifier)
+          .update(
+            (state) => state.copyWith(
+              businessDashboardCards: const [
+                BusinessDashboardCard.networkTakeover,
+                BusinessDashboardCard.subscription,
+              ],
+            ),
+          );
+      await pumpHome(tester, scope, size: size);
+      final l = AppLocalizations.of(
+        tester.element(find.byType(BusinessDashboardView)),
+      );
+      expect(find.text(l.networkTakeover), findsNothing);
+      expect(find.byType(NetworkTakeoverBlock), findsNothing);
+      expect(find.byType(ProfilesCard), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    }
+  });
+
+  testWidgets('started android home warns that mobile traffic is unproxied', (
+    tester,
+  ) async {
+    final scope = ProviderContainer(
+      parent: container,
+      overrides: [
+        vpnSettingProvider.overrideWithBuild(
+          (_, _) => const VpnProps(enable: false),
+        ),
+        isStartProvider.overrideWithValue(true),
+        coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+      ],
+    );
+    addTearDown(scope.dispose);
+    await pumpHome(tester, scope);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(CurrentOutboundCard),
+        matching: find.text(l.mobileTrafficNotProxiedTitle),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(l.businessExitVerified), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('turning the notice on while stopped only saves the setting', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction();
+    final scope = vpnScope(enabled: false, setup: setup);
+    await pumpHome(tester, scope);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    await tester.tap(
+      find.descendant(of: find.byType(TjNotice), matching: find.text(l.turnOn)),
+    );
+    await tester.pump();
+    expect(scope.read(vpnSettingProvider).enable, isTrue);
+    expect(setup.restarts, 0);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('turning the notice on while running restarts the service', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction();
+    final scope = vpnScope(enabled: false, setup: setup);
+    final running = ProviderContainer(
+      parent: scope,
+      overrides: [isStartProvider.overrideWithValue(true)],
+    );
+    addTearDown(running.dispose);
+    await pumpHome(tester, running);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    await tester.tap(
+      find.descendant(of: find.byType(TjNotice), matching: find.text(l.turnOn)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(scope.read(vpnSettingProvider).enable, isTrue);
+    expect(setup.restarts, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a failed one-tap enable reports through the banner', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction()..error = Exception('restart failed');
+    final scope = ProviderContainer(
+      parent: vpnScope(enabled: false, setup: setup),
+      overrides: [isStartProvider.overrideWithValue(true)],
+    );
+    addTearDown(scope.dispose);
+    await pumpHome(tester, scope);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    await tester.tap(
+      find.descendant(of: find.byType(TjNotice), matching: find.text(l.turnOn)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(setup.restarts, 1);
+    expect(find.textContaining('restart failed'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the phone bar shows expiry only when renewal is due', (
+    tester,
+  ) async {
+    final scope = container;
+    await pumpHome(tester, scope);
+    final l = AppLocalizations.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    );
+    Future<void> setExpiry(DateTime? expiry) async {
+      final profile = scope.read(profilesProvider).first;
+      scope
+          .read(profilesProvider.notifier)
+          .put(
+            profile.copyWith(
+              showSubscriptionInfo: false,
+              subscriptionInfo: expiry == null
+                  ? null
+                  : SubscriptionInfo(
+                      expire: expiry.millisecondsSinceEpoch ~/ 1000,
+                    ),
+            ),
+          );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await setExpiry(DateTime.now().add(const Duration(days: 30, hours: 1)));
+    expect(find.textContaining(' · ${l.renew}'), findsNothing);
+
+    await setExpiry(DateTime.now().add(const Duration(days: 7, hours: 1)));
+    expect(find.text('${l.profileDaysLeft(7)} · ${l.renew}'), findsOneWidget);
+
+    await setExpiry(DateTime.now().subtract(const Duration(days: 1)));
+    expect(find.text('${l.expiredStatus} · ${l.renew}'), findsOneWidget);
+
+    await setExpiry(null);
+    expect(find.textContaining(' · ${l.renew}'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the android card editor hides but keeps network takeover', (
+    tester,
+  ) async {
+    final scope = vpnScope(enabled: true);
+    scope
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: const [
+              BusinessDashboardCard.networkTakeover,
+              BusinessDashboardCard.subscription,
+            ],
+          ),
+        );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: scope,
+        child: TestApp(
+          locale: const Locale('zh', 'CN'),
+          child: Consumer(
+            builder: (context, ref, _) => SingleChildScrollView(
+              child: BusinessDashboardEditor(
+                android: true,
+                cards: ref.watch(
+                  appSettingProvider.select(
+                    (state) => state.businessDashboardCards,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final l = AppLocalizations.of(
+      tester.element(find.byType(SingleChildScrollView)),
+    );
+    expect(find.text(l.networkTakeover), findsNothing);
+    await tester.tap(find.byTooltip(l.remove).first);
+    await tester.pump();
+    expect(scope.read(appSettingProvider).businessDashboardCards, const [
+      BusinessDashboardCard.networkTakeover,
+    ]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
 }

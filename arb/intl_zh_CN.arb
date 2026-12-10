@@ -1346,7 +1346,6 @@
   "businessVpnPermission": "首次连接需要允许 VPN 权限",
   "businessMonthUsed": "本月已用",
   "businessAiServices": "ChatGPT · Claude",
-  "businessExpiryNotice": "套餐 {date}到期，续费后线路不中断",
   "businessSelected": "已选",
   "businessCurrent": "当前",
   "businessResidentialShort": "住宅",
@@ -1355,17 +1354,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "businessExpiryDateShort": "{month} 月 {day} 日",
-  "@businessExpiryDateShort": {
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
       }
     }
   },
@@ -2121,10 +2109,11 @@
   "businessLineColumnsTwo": "双列",
   "businessLineColumnsThree": "三列",
   "proxyConnectionTitle": "代理连接",
+  "mobileTrafficNotProxiedTitle": "手机流量未经过天机云",
+  "mobileTrafficNotProxiedDesc": "代理连接已关闭，开启后手机流量才会走天机云",
   "proxyConnectionEnabledDesc": "已开启 · 本机流量经天机云节点转发",
   "proxyConnectionDisabledDesc": "已关闭 · 开启后本机流量经天机云节点转发",
   "dashboardCardsTitle": "首页卡片",
-  "adjustDashboardCards": "调整首页卡片",
   "adjustDashboardCardsDescription": "调整顺序、添加或隐藏卡片",
   "ipPureCheck": "IPPure 检测",
   "ipPureTitle": "IPPure 纯净度",

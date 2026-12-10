@@ -276,7 +276,7 @@ class _ExpiryHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = profileExpiryStatus(profile);
     final daysLeft = status.daysLeft;
-    if (!status.expired && (daysLeft == null || daysLeft > 7)) {
+    if (!profileExpiryDue(profile)) {
       return const SizedBox.shrink();
     }
     final l10n = context.appLocalizations;

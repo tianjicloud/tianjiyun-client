@@ -29,7 +29,8 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
         if (next != null &&
             prev != next &&
             running != null &&
-            running != next) {
+            running != next &&
+            !ref.read(setupActionProvider.notifier).isRestartingVpn) {
           _showRestartTip();
         }
       },

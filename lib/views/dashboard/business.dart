@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/common/default_line.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
+import 'package:fl_clash/common/subscription_expiry.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -17,7 +18,6 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
-import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
 import 'package:fl_clash/views/dashboard/business_exit_warning_banner.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -42,7 +42,6 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 const _businessMaxWidth = 1284.0;
 
@@ -118,6 +117,11 @@ class _BusinessBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final started = ref.watch(isStartProvider);
+    final android = platform == SupportPlatform.Android;
+    final vpnEnabled = ref.watch(
+      vpnSettingProvider.select((state) => state.enable),
+    );
+    final mobileTrafficUnproxied = android && !vpnEnabled;
     final coreConnected = ref.watch(coreStatusProvider) == CoreStatus.connected;
     final outboundEntry = ref.watch(
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
@@ -237,13 +241,13 @@ class _BusinessBody extends ConsumerWidget {
               const RemoteNoticeBanner(),
               if (mobile && platform == SupportPlatform.Android)
                 const BusinessOutboundModeWarning(),
-              if (mobile) const _MobileExpiryNotice(),
               if (isDefaultLayout && density.isDesktop)
                 _TakeoverWarningToast(active: needsTakeover),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
                 children: [
+                  if (mobileTrafficUnproxied) const _MobileTrafficNotice(),
                   if (density.isDesktop)
                     MacOSStyle.of(context)
                         ? RepaintBoundary(
@@ -267,12 +271,18 @@ class _BusinessBody extends ConsumerWidget {
                           )
                         : SizedBox(
                             height: 206 * scale,
-                            child: const RepaintBoundary(
-                              child: CurrentOutboundCard(),
+                            child: RepaintBoundary(
+                              child: CurrentOutboundCard(
+                                mobileTrafficUnproxied: mobileTrafficUnproxied,
+                              ),
                             ),
                           )
                   else
-                    const RepaintBoundary(child: CurrentOutboundCard()),
+                    RepaintBoundary(
+                      child: CurrentOutboundCard(
+                        mobileTrafficUnproxied: mobileTrafficUnproxied,
+                      ),
+                    ),
                   if (ref.watch(scenePolicyProvider).available)
                     density.isDesktop
                         ? SizedBox(
@@ -417,7 +427,9 @@ class _BusinessBody extends ConsumerWidget {
                       )
                     else
                       for (final card in cards)
-                        if (card != BusinessDashboardCard.aiAvailability)
+                        if (card != BusinessDashboardCard.aiAvailability &&
+                            !(android &&
+                                card == BusinessDashboardCard.networkTakeover))
                           Padding(
                             padding: EdgeInsets.only(bottom: gap),
                             child: configuredCard(card),
@@ -439,19 +451,8 @@ class _BusinessBody extends ConsumerWidget {
                         child: controlBar,
                       ),
                   ],
-                  if (isDefaultLayout && !density.isDesktop)
+                  if (isDefaultLayout && !density.isDesktop && !android)
                     _TakeoverRow(platform: platform, density: density),
-                  Align(
-                    alignment: Alignment.center,
-                    child: TjButton.plain(
-                      label: context.appLocalizations.adjustDashboardCards,
-                      size: TjButtonSize.small,
-                      onPressed: () => BaseNavigator.push(
-                        context,
-                        const BusinessDashboardEditPage(),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ],
@@ -658,51 +659,36 @@ class DesktopBarStatus extends ConsumerWidget {
   }
 }
 
-/// The phone bar's right side: the subscription update time, or the real
-/// update state once one is downloading.
+/// The phone bar's right side: how long the subscription has left once
+/// renewal is due. The update state beside it is the update button's.
 class _MobileNotice extends ConsumerWidget {
   const _MobileNotice();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(currentProfileProvider);
-    final updated = ref.watch(currentProfileProvider)?.lastUpdateDate;
-    final expiry = profile?.subscriptionInfo?.expireDate;
-    final daysLeft = expiry == null
-        ? null
-        : math.max(0, expiry.difference(DateTime.now()).inDays);
-    final download = ref.watch(updateDownloadStateProvider);
-    final updateLabel = switch (download) {
-      UpdateReady() => context.appLocalizations.updateReady,
-      UpdateDownloading(:final received, :final total) =>
-        total > 0 ? '${received * 100 ~/ total}%' : received.traffic.show,
-      null => updated?.getLastUpdateTimeDesc(context),
-    };
-    final label = daysLeft == null
-        ? updateLabel
-        : '${context.appLocalizations.profileDaysLeft(daysLeft)} · ${context.appLocalizations.renew}';
-    if (label == null) return const SizedBox.shrink();
-    final soon = daysLeft != null && daysLeft <= 7;
+    if (!profileExpiryDue(profile)) return const SizedBox.shrink();
+    final status = profileExpiryStatus(profile);
+    final strings = context.appLocalizations;
+    final label = status.expired
+        ? '${strings.expiredStatus} · ${strings.renew}'
+        : '${strings.profileDaysLeft(status.daysLeft!)} · ${strings.renew}';
     final scheme = context.colorScheme;
     final warning = BusinessPalette.warningForegroundFor(scheme.brightness);
-    final foreground = soon ? warning : scheme.onSurfaceVariant;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 210),
       child: Tooltip(
-        message: daysLeft == null
-            ? label
-            : context.appLocalizations.subscriptionInfo,
+        message: strings.subscriptionInfo,
         child: PressRegion(
           shape: AppShape.full,
           overlay: PressRegion.hoverOverlay,
-          onTap: daysLeft == null ? null : () => showProfilesSheet(context),
+          onTap: () =>
+              dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
           child: Container(
             height: TjChip.height,
             padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
             decoration: ShapeDecoration(
-              color: soon
-                  ? warning.withValues(alpha: 0.12)
-                  : SurfaceLevel.block.colorOf(scheme),
+              color: warning.withValues(alpha: 0.12),
               shape: AppShape.full,
             ),
             child: Center(
@@ -711,7 +697,7 @@ class _MobileNotice extends ConsumerWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TjText.caption(context).copyWith(color: foreground),
+                style: TjText.caption(context).copyWith(color: warning),
               ),
             ),
           ),
@@ -721,49 +707,47 @@ class _MobileNotice extends ConsumerWidget {
   }
 }
 
-class _MobileExpiryNotice extends ConsumerStatefulWidget {
-  const _MobileExpiryNotice();
+class _MobileTrafficNotice extends ConsumerStatefulWidget {
+  const _MobileTrafficNotice();
 
   @override
-  ConsumerState<_MobileExpiryNotice> createState() =>
-      _MobileExpiryNoticeState();
+  ConsumerState<_MobileTrafficNotice> createState() =>
+      _MobileTrafficNoticeState();
 }
 
-class _MobileExpiryNoticeState extends ConsumerState<_MobileExpiryNotice> {
-  DateTime? _lastShown;
+class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
+  bool _busy = false;
 
-  void _maybeShow(DateTime? expiry) {
-    if (expiry == null || expiry.difference(DateTime.now()).inDays > 7) {
-      _lastShown = null;
-      return;
+  Future<void> _enable() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      ref
+          .read(vpnSettingProvider.notifier)
+          .update((state) => state.copyWith(enable: true));
+      if (ref.read(isStartProvider)) {
+        await ref.read(setupActionProvider.notifier).restartVpn();
+      }
+    } catch (error) {
+      dialogs.showBanner(error.toString(), level: BannerLevel.error);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
-    if (expiry == _lastShown) return;
-    _lastShown = expiry;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final locale = Localizations.localeOf(context);
-      final date = locale.languageCode == 'zh'
-          ? context.appLocalizations.businessExpiryDateShort(
-              expiry.month,
-              expiry.day,
-            )
-          : DateFormat.MMMd(locale.toString()).format(expiry);
-      _showFloatingBanner(
-        context,
-        context.appLocalizations.businessExpiryNotice(date),
-        onTap: () => showProfilesSheet(context),
-      );
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final expiry = ref
-        .watch(currentProfileProvider)
-        ?.subscriptionInfo
-        ?.expireDate;
-    _maybeShow(expiry);
-    return const SizedBox.shrink();
+    final strings = context.appLocalizations;
+    return TjNotice(
+      level: TjNoticeLevel.warn,
+      title: strings.mobileTrafficNotProxiedTitle,
+      message: strings.mobileTrafficNotProxiedDesc,
+      actionLabel: strings.turnOn,
+      actionBusy: _busy,
+      onAction: () => unawaited(_enable()),
+    );
   }
 }
 
@@ -775,34 +759,29 @@ class _TakeoverRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasTakeover = DashboardWidget.networkTakeover.platforms.contains(
+      platform,
+    );
+    if (!hasTakeover) return const SizedBox.shrink();
     if (!density.isDesktop) {
-      final hasTakeover = DashboardWidget.networkTakeover.platforms.contains(
-        platform,
-      );
-      return TjSection(
+      return const TjSection(
         first: true,
         gutter: 0,
         children: [
-          if (hasTakeover) ...[
-            const NetworkTakeoverToggle(TakeoverSwitch.systemProxy),
-            const NetworkTakeoverToggle(TakeoverSwitch.tun),
-          ] else
-            const VpnToggle(),
+          NetworkTakeoverToggle(TakeoverSwitch.systemProxy),
+          NetworkTakeoverToggle(TakeoverSwitch.tun),
         ],
       );
     }
-    final tiles = DashboardWidget.networkTakeover.platforms.contains(platform)
-        ? const [
-            NetworkTakeoverTile(TakeoverSwitch.systemProxy),
-            NetworkTakeoverTile(TakeoverSwitch.tun),
-          ]
-        : const [VpnTile()];
     return SizedBox(
       height: (density.isCompact ? 56 : 64),
-      child: Row(
+      child: const Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
-        children: [for (final tile in tiles) Expanded(child: tile)],
+        children: [
+          Expanded(child: NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
+          Expanded(child: NetworkTakeoverTile(TakeoverSwitch.tun)),
+        ],
       ),
     );
   }
@@ -872,14 +851,12 @@ class _ControlBar extends StatelessWidget {
     final hasTakeover =
         showNetworkTakeover &&
         DashboardWidget.networkTakeover.platforms.contains(platform);
-    final blocks = !showNetworkTakeover
-        ? const <Widget>[]
-        : hasTakeover
-        ? const [
+    final blocks = hasTakeover
+        ? const <Widget>[
             NetworkTakeoverBlock(TakeoverSwitch.systemProxy, showIcon: false),
             NetworkTakeoverBlock(TakeoverSwitch.tun, showIcon: false),
           ]
-        : const [VpnBlock()];
+        : const <Widget>[];
     final strings = context.appLocalizations;
     return DashboardCard(
       semanticLabel: strings.serviceStatus,

@@ -16,6 +16,10 @@ import '../helpers/test_app.dart';
 
 class _RestartRecordingSetupAction extends SetupAction {
   int restarts = 0;
+  bool restarting = false;
+
+  @override
+  bool get isRestartingVpn => restarting;
 
   @override
   Future<void> restartVpn() async {
@@ -196,6 +200,20 @@ void main() {
     expect(tip(), findsOneWidget);
     await outlastTip(tester);
     expect(tip(), findsNothing);
+
+    updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
+    await settle(tester);
+
+    expect(tip(), findsNothing);
+    await drainTimers(tester);
+  });
+
+  testWidgets('a restart does not raise the notice it would ask for', (
+    tester,
+  ) async {
+    await pumpVpnManager(tester);
+    startService();
+    setupAction.restarting = true;
 
     updateVpn((state) => state.copyWith(ipv6: !state.ipv6));
     await settle(tester);

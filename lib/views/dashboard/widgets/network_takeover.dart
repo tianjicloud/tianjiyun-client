@@ -227,28 +227,6 @@ class NetworkTakeoverToggle extends ConsumerWidget {
   }
 }
 
-/// The VPN switch as a grouped [TjRow.toggle] on the phone dashboard.
-class VpnToggle extends ConsumerWidget {
-  const VpnToggle({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final enabled = ref.watch(
-      vpnSettingProvider.select((state) => state.enable),
-    );
-    return TjRow.toggle(
-      leading: const GlyphIcon(AppGlyphs.vpn),
-      title: appLocalizations.proxyConnectionTitle,
-      subtitle: enabled
-          ? appLocalizations.proxyConnectionEnabledDesc
-          : appLocalizations.proxyConnectionDisabledDesc,
-      value: enabled,
-      onChanged: (value) => _setVpn(ref, value),
-    );
-  }
-}
-
 void _setVpn(WidgetRef ref, bool value) => ref
     .read(vpnSettingProvider.notifier)
     .update((state) => state.copyWith(enable: value));
@@ -328,28 +306,6 @@ class NetworkTakeoverBlock extends ConsumerWidget {
       onChanged: change,
       showIcon: showIcon,
       compactSwitch: !showIcon,
-    );
-  }
-}
-
-class VpnBlock extends ConsumerWidget {
-  const VpnBlock({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final enabled = ref.watch(
-      vpnSettingProvider.select((state) => state.enable),
-    );
-    return _TakeoverBlockBody(
-      glyph: AppGlyphs.vpn,
-      title: appLocalizations.proxyConnectionTitle,
-      subtitle: enabled
-          ? appLocalizations.proxyConnectionEnabledDesc
-          : appLocalizations.proxyConnectionDisabledDesc,
-      value: enabled,
-      onTap: () => _setVpn(ref, !enabled),
-      onChanged: (value) => _setVpn(ref, value),
     );
   }
 }
