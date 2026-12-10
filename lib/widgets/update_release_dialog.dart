@@ -33,7 +33,7 @@ class UpdateReleaseDialog extends ConsumerWidget {
   };
 
   String _versionLabel() {
-    final current = globalState.packageInfo.version;
+    final current = appVersionLabel(globalState.packageInfo.version);
     final target = tag.startsWith('v') ? tag.substring(1) : tag;
     return 'v$current → v$target';
   }

@@ -13,7 +13,7 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/log_records.dart';
-import 'package:fl_clash/views/log_upload.dart';
+import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/tools.dart' show BusinessMobileSettingsView;
@@ -383,8 +383,8 @@ class _HelpSection extends ConsumerWidget {
         ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.upload),
-          title: l10n.logUploadFeedbackTitle,
-          onTap: () => showLogUploadSheet(context: context, ref: ref),
+          title: l10n.feedbackTitle,
+          onTap: () => showFeedbackSheet(context: context),
         ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.logs),

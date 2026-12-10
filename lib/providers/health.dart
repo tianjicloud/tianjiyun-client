@@ -7,6 +7,7 @@ import 'dart:isolate';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/core/health/feedback.dart';
 import 'package:fl_clash/core/health/health_events.dart';
 import 'package:fl_clash/core/health/health_models.dart';
 import 'package:fl_clash/core/health/health_reporter.dart';
@@ -37,6 +38,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const healthReportPath = '/s/tianji-client/health';
 const healthLogPath = '/s/tianji-client/logs';
+const healthFeedbackPath = '/s/tianji-client/feedback';
 const healthTickInterval = Duration(seconds: 15);
 const healthCrashRetryInterval = Duration(minutes: 10);
 
@@ -70,6 +72,8 @@ class _TianjiSession {
   Uri get healthEndpoint => origin.replace(path: healthReportPath);
 
   Uri get logEndpoint => origin.replace(path: healthLogPath);
+
+  Uri get feedbackEndpoint => origin.replace(path: healthFeedbackPath);
 
   Future<String?> authorization(Uri endpoint) {
     return authenticator.authorizationForEndpoint(
@@ -567,6 +571,32 @@ class HealthService extends Notifier<HealthServiceState> {
 
   Future<LogUploadResult> uploadUserLogs({String? note}) {
     return _uploadLogs(kind: LogUploadKind.user, note: note);
+  }
+
+  Future<FeedbackResult> submitFeedback({
+    required FeedbackKind kind,
+    required String text,
+    String? logCode,
+  }) async {
+    final session = await _session();
+    if (session == null) {
+      return const FeedbackResult.failure(FeedbackFailureKind.noSession);
+    }
+    return submitClientFeedback(
+      request: FeedbackRequest(
+        kind: kind,
+        text: text,
+        logCode: logCode,
+        appVersion: appVersionLabel(_appVersion()),
+        platform: remoteConfigPlatformName(),
+      ),
+      target: FeedbackTarget(
+        endpoint: session.feedbackEndpoint,
+        authorization: session.authorization,
+        invalidate: session.invalidate,
+      ),
+      transport: const HttpFeedbackTransport(),
+    );
   }
 
   Future<LogUploadResult> uploadRequestedLogs({

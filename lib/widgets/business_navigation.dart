@@ -127,6 +127,15 @@ class BusinessNavigationSidebar extends ConsumerWidget {
                   onTap: openAccount,
                 ),
               ] else ...[
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Center(
+                    child: TjBetaLogo(
+                      stage: appReleaseStage,
+                      logo: BusinessBrandMark(size: 30),
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: FocusTraversalGroup(
                     child: Shortcuts(
@@ -178,7 +187,10 @@ class _BusinessBrand extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 2, 0, 0),
       child: Row(
         children: [
-          const BusinessBrandMark(size: 34),
+          const TjBetaLogo(
+            stage: appReleaseStage,
+            logo: BusinessBrandMark(size: 34),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(

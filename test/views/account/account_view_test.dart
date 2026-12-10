@@ -410,7 +410,7 @@ void main() {
     expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
     expect(find.text(l10n.businessContactSupport), findsOneWidget);
     expect(find.text(l10n.serviceStatus), findsOneWidget);
-    expect(find.text(l10n.logUploadFeedbackTitle), findsOneWidget);
+    expect(find.text(l10n.feedbackTitle), findsOneWidget);
     expect(find.text(l10n.logUploadRecords), findsOneWidget);
     expect(find.text(l10n.businessVersion), findsNothing);
     expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
@@ -436,7 +436,7 @@ void main() {
         l10n.diagnosticsTitle,
         l10n.businessContactSupport,
         l10n.serviceStatus,
-        l10n.logUploadFeedbackTitle,
+        l10n.feedbackTitle,
         l10n.logUploadRecords,
         l10n.settings,
       ]),
@@ -459,7 +459,7 @@ void main() {
     expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
     expect(find.text(l10n.businessContactSupport), findsOneWidget);
     expect(find.text(l10n.serviceStatus), findsOneWidget);
-    expect(find.text(l10n.logUploadFeedbackTitle), findsOneWidget);
+    expect(find.text(l10n.feedbackTitle), findsOneWidget);
     expect(find.text(l10n.logUploadRecords), findsOneWidget);
     expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
     expect(find.text(l10n.businessToolsConnectionRequests), findsNothing);
