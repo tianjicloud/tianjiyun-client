@@ -16,12 +16,10 @@ const String _methodShow = 'show';
 const String _methodHide = 'hide';
 const String _methodSetTitle = 'setTitle';
 const String _methodOpenMenu = 'openMenu';
-const String _methodNotify = 'notify';
 
 const String _eventIconActivated = 'onIconActivated';
 const String _eventMenuRequested = 'onMenuRequested';
 const String _eventMenuItemSelected = 'onMenuItemSelected';
-const String _eventNotificationClicked = 'onNotificationClicked';
 
 final class Tray {
   Tray._() {
@@ -65,32 +63,6 @@ final class Tray {
 
   Future<void> openMenu() {
     return _serialize(_openMenu);
-  }
-
-  /// Posts a system notification: a tray balloon on Windows (shown as a
-  /// toast), the notification center on macOS, org.freedesktop.Notifications
-  /// on Linux. Clicking it emits [TrayNotificationClicked] with [route].
-  /// Returns false where the platform refused or has no tray.
-  Future<bool> notify({
-    required String title,
-    required String body,
-    String route = '',
-  }) async {
-    if (!capabilities.supported) {
-      return false;
-    }
-    try {
-      final sent = await _channel.invokeMethod<bool>(_methodNotify, {
-        'title': title,
-        'body': body,
-        'route': route,
-      });
-      return sent ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
-    }
   }
 
   @visibleForTesting
@@ -186,10 +158,6 @@ final class Tray {
         _events.add(const TrayIconActivated());
       case _eventMenuRequested:
         _events.add(const TrayMenuRequested());
-      case _eventNotificationClicked:
-        final arguments = call.arguments;
-        final route = arguments is Map ? arguments['route'] : null;
-        _events.add(TrayNotificationClicked(route is String ? route : ''));
       case _eventMenuItemSelected:
         final arguments = call.arguments;
         if (arguments is! Map) {

@@ -14,7 +14,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Arguments error")
 		os.Exit(1)
 	}
-	deviceKeyCommand(args[1:])
 	go core.ExitOnTermination()
 	core.StartServer(args[1])
 }

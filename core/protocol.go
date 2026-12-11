@@ -38,8 +38,7 @@ const (
 	sealedBeginMethod       CoreMethod = "sealed.begin"
 	sealedOpenMethod        CoreMethod = "sealed.open"
 
-	deviceAuthSetMethod    CoreMethod = "deviceAuth.set"
-	deviceAuthStatusMethod CoreMethod = "deviceAuth.status"
+	deviceAuthSetMethod CoreMethod = "deviceAuth.set"
 
 	proxyListMethod       CoreMethod = "proxy.list"
 	proxySelectMethod     CoreMethod = "proxy.select"
@@ -108,7 +107,6 @@ const (
 	RouteChangedMessage   MessageType = "routeChanged"
 	TunStateMessage       MessageType = "tunState"
 	DialerLoopMessage     MessageType = "dialerLoop"
-	DeviceAuthMessage     MessageType = "deviceAuth"
 	RequestTrafficMessage MessageType = "requestTraffic"
 )
 

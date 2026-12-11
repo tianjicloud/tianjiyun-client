@@ -19,11 +19,6 @@ struct _TrayPlugin {
   FlMethodChannel* channel;
   AppIndicator* indicator;
   GtkWidget* menu;
-  // Desktop notifications over org.freedesktop.Notifications.
-  GDBusConnection* bus;
-  guint action_subscription;
-  guint32 notification_id;
-  gchar* notification_route;
 };
 
 G_DEFINE_TYPE(TrayPlugin, tray_plugin, g_object_get_type())
@@ -220,86 +215,6 @@ static FlMethodResponse* handle_hide(TrayPlugin* self) {
   return respond(true);
 }
 
-static const char* kNotifyName = "org.freedesktop.Notifications";
-static const char* kNotifyPath = "/org/freedesktop/Notifications";
-
-static void on_notification_action(GDBusConnection* connection,
-                                   const gchar* sender,
-                                   const gchar* object_path,
-                                   const gchar* interface_name,
-                                   const gchar* signal_name,
-                                   GVariant* parameters,
-                                   gpointer user_data) {
-  TrayPlugin* self = TRAY_PLUGIN(user_data);
-  guint32 id = 0;
-  const gchar* action = nullptr;
-  g_variant_get(parameters, "(u&s)", &id, &action);
-  if (id == 0 || id != self->notification_id) {
-    return;
-  }
-  g_autoptr(FlValue) arguments = fl_value_new_map();
-  fl_value_set_string_take(
-      arguments, "route",
-      fl_value_new_string(self->notification_route != nullptr
-                              ? self->notification_route
-                              : ""));
-  fl_method_channel_invoke_method(self->channel, "onNotificationClicked",
-                                  arguments, nullptr, nullptr, nullptr);
-}
-
-static void on_notify_reply(GObject* source,
-                            GAsyncResult* result,
-                            gpointer user_data) {
-  TrayPlugin* self = TRAY_PLUGIN(user_data);
-  g_autoptr(GError) error = nullptr;
-  g_autoptr(GVariant) reply =
-      g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
-  if (reply != nullptr) {
-    g_variant_get(reply, "(u)", &self->notification_id);
-  }
-  g_object_unref(self);
-}
-
-// Fire and forget: a desktop without a notification daemon simply shows
-// nothing. Returns whether the request could be sent.
-static FlMethodResponse* handle_notify(TrayPlugin* self, FlValue* args) {
-  const char* title = string_value(args, "title");
-  const char* body = string_value(args, "body");
-  if (title == nullptr || body == nullptr) {
-    return respond(false);
-  }
-  if (self->bus == nullptr) {
-    self->bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
-    if (self->bus == nullptr) {
-      return respond(false);
-    }
-    self->action_subscription = g_dbus_connection_signal_subscribe(
-        self->bus, kNotifyName, kNotifyName, "ActionInvoked", kNotifyPath,
-        nullptr, G_DBUS_SIGNAL_FLAGS_NONE, on_notification_action, self,
-        nullptr);
-  }
-  const char* route = string_value(args, "route");
-  g_free(self->notification_route);
-  self->notification_route = g_strdup(route != nullptr ? route : "");
-
-  GVariantBuilder actions;
-  g_variant_builder_init(&actions, G_VARIANT_TYPE("as"));
-  g_variant_builder_add(&actions, "s", "default");
-  g_variant_builder_add(&actions, "s", title);
-  GVariantBuilder hints;
-  g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
-  g_dbus_connection_call(
-      self->bus, kNotifyName, kNotifyPath, kNotifyName, "Notify",
-      g_variant_new("(susssasa{sv}i)", g_get_application_name() != nullptr
-                                           ? g_get_application_name()
-                                           : "",
-                    self->notification_id, "", title, body, &actions, &hints,
-                    -1),
-      G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, -1, nullptr,
-      on_notify_reply, g_object_ref(self));
-  return respond(true);
-}
-
 static void tray_plugin_handle_method_call(TrayPlugin* self,
                                            FlMethodCall* method_call) {
   g_autoptr(FlMethodResponse) response = nullptr;
@@ -313,8 +228,6 @@ static void tray_plugin_handle_method_call(TrayPlugin* self,
     response = handle_set_title(self, args);
   } else if (strcmp(method, "hide") == 0) {
     response = handle_hide(self);
-  } else if (strcmp(method, "notify") == 0) {
-    response = handle_notify(self, args);
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }
@@ -326,12 +239,6 @@ static void tray_plugin_dispose(GObject* object) {
   TrayPlugin* self = TRAY_PLUGIN(object);
 
   release_tray(self);
-  if (self->bus != nullptr && self->action_subscription != 0) {
-    g_dbus_connection_signal_unsubscribe(self->bus, self->action_subscription);
-    self->action_subscription = 0;
-  }
-  g_clear_object(&self->bus);
-  g_clear_pointer(&self->notification_route, g_free);
   g_clear_object(&self->channel);
 
   if (active_plugin == self) {
@@ -349,10 +256,6 @@ static void tray_plugin_init(TrayPlugin* self) {
   self->channel = nullptr;
   self->indicator = nullptr;
   self->menu = nullptr;
-  self->bus = nullptr;
-  self->action_subscription = 0;
-  self->notification_id = 0;
-  self->notification_route = nullptr;
 }
 
 static void method_call_cb(FlMethodChannel* channel,

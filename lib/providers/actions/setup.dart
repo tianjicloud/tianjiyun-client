@@ -38,42 +38,6 @@ _profileBuildKey(Profile? profile) => (
 
 const _closestBeats = Duration(milliseconds: 500);
 
-// The gateway certificate lives 24 hours and renews inside its last 8.
-/// Checks the gateway certificate often enough that a missed renewal (sleep,
-/// a network that was down) is retried within minutes; a check that finds a
-/// valid certificate only reads a file.
-const deviceAuthRefreshInterval = Duration(minutes: 5);
-
-/// After the server refuses a certificate for policy (key protection, an
-/// unverified device, a blocked account), do not ask again sooner than this.
-const gatewayCertificateRefusalCooldown = Duration(minutes: 30);
-
-/// Refusals that stay true until the device or account changes; a paused
-/// line (assured_disabled, risk hold) is asked about again next time.
-const _lastingCertificateRefusals = {
-  'key_protection_required',
-  'attestation_required',
-  'csr_key_mismatch',
-  'device_key_invalid',
-  'entitlement_required',
-};
-
-/// Refusals the user can fix by binding this device again (a key from a
-/// build that kept it in a plain file).
-const _rebindCertificateRefusals = {
-  'key_protection_required',
-  'csr_key_mismatch',
-  'device_key_invalid',
-};
-
-/// Posts a desktop system notification; set by the tray manager so the
-/// providers layer does not import the platform tray package.
-Future<bool> Function(String title, String body, String route)? desktopNotifier;
-
-/// On desktop every window focus counts as a foreground; retry a gateway
-/// that gave up at most this often from focus alone.
-const assuredForegroundRetryThrottle = Duration(minutes: 10);
-
 int _nextRunTime(int? shown, Duration elapsed) {
   final rounded = (elapsed.inMilliseconds / 1000).round() * 1000;
   if (shown == null) {
@@ -104,12 +68,6 @@ class SetupAction extends _$SetupAction {
   CoreController get _core => ref.read(coreHandlerProvider);
 
   Timer? _runtimeTimer;
-  Timer? _deviceAuthTimer;
-  ({String deviceId, DateTime until})? _certificateRefused;
-  String? _pushedDeviceAuthChain;
-  DateTime? _lastForegroundAssuredRetry;
-  String? _lastCertificateOutcome;
-  bool _rebindNoticeShown = false;
   final _setupScheduler = SerialTaskScheduler();
   final _listenerScheduler = SerialTaskScheduler();
   _RunRequest? _latestRunRequest;
@@ -124,14 +82,11 @@ class SetupAction extends _$SetupAction {
 
   Duration get lastPushDuration => _lastPushDuration;
 
-  bool _resetBackoffOnNextPush = false;
-
   bool get _isRunning => _startTime != null && _startTime!.isBeforeNow;
 
   @override
   void build() {
     ref.onDispose(_stopRuntimeTicker);
-    ref.onDispose(() => _syncDeviceAuthTimer(false));
     ref.listen(appVisibleProvider, (_, _) => _syncRuntimeTicker());
     ref.listen(
       appSettingProvider.select((state) => state.showTrayTitle),
@@ -186,14 +141,6 @@ class SetupAction extends _$SetupAction {
 
   void _setLocalRunning(bool running) {
     _stopRuntimeTicker();
-    if (running != (_deviceAuthTimer != null)) {
-      _syncDeviceAuthTimer(running);
-      // Turning the connection on is the user asking to use it: a gateway
-      // the core gave up on earlier is tried again at once. The core
-      // process can outlive a stop/start, and with it the give-up state.
-      // The next device-auth push (the start's config push) carries it.
-      if (running) _resetBackoffOnNextPush = true;
-    }
     if (!running) {
       _startTime = null;
       debouncer.cancel(FunctionTag.applyProfile);
@@ -1027,227 +974,27 @@ class SetupAction extends _$SetupAction {
     }
   }
 
-  /// On app foreground: if an assured line stopped retrying while the app was
-  /// away, say so before trying it once more.
-  Future<void> checkAssuredLineOnForeground() async {
-    if (!_isRunning) return;
-    final profile = ref.read(currentProfileProvider);
-    if (profile?.sealed != true) return;
-    var unavailable = false;
+  Future<void> _applyDeviceAuth() async {
+    // A hardware keystore cannot export its scalar; Android signs via callback.
+    if (system.isAndroid) return;
     try {
-      unavailable = await _core.deviceAuthUnavailable();
-    } catch (error) {
-      commonPrint.log('[ASSURED] status failed: $error');
-    }
-    if (unavailable) showAssuredUnavailableBanner();
-    final now = DateTime.now();
-    final last = _lastForegroundAssuredRetry;
-    if (system.isDesktop &&
-        last != null &&
-        now.difference(last) < assuredForegroundRetryThrottle) {
-      return;
-    }
-    _lastForegroundAssuredRetry = now;
-    await refreshDeviceAuth(resetBackoff: true);
-  }
-
-  /// One line for the log bundle, the same fields on every platform: device
-  /// binding, the gateway certificate and the assured line's state.
-  Future<String> assuredDiagnostics() async {
-    final parts = <String>[];
-    try {
-      final deviceId = await preferences.getBoundDeviceId();
-      final bound = deviceId != null && deviceId.isNotEmpty;
-      parts.add('bound=$bound');
-      if (bound) parts.add('device=$deviceId');
-      final provider = ref.read(deviceKeyProvider);
-      parts.add('keyProvider=${provider.runtimeType}');
-      if (provider is WindowsDeviceKeyProvider) {
-        parts.add('keyMode=${provider.modeLabel}');
-      }
-      final cert = await ref.read(gatewayCertificateServiceProvider).current();
-      if (cert == null) {
-        parts.add('cert=none');
-      } else {
-        parts.add('cert=${cert.deviceId == deviceId ? 'current' : 'stale'}');
-        parts.add('certNotAfter=${cert.notAfter.toUtc().toIso8601String()}');
-      }
-      parts.add('lastObtain=${_lastCertificateOutcome ?? 'none'}');
-      final refused = _certificateRefused;
-      if (refused != null) {
-        parts.add('refusedUntil=${refused.until.toUtc().toIso8601String()}');
-      }
-      parts.add('pushed=${_pushedDeviceAuthChain != null}');
-      if (_isRunning) {
-        parts.add('unavailable=${await _core.deviceAuthUnavailable()}');
-      }
-    } catch (error) {
-      parts.add('error=${compactError(error)}');
-    }
-    return parts.join(' ');
-  }
-
-  /// Tells the user an assured line stopped retrying: an in-app banner, and
-  /// a system notification when the app is not in front (Android
-  /// notification shade; tray notification on Windows, macOS and Linux).
-  void showAssuredUnavailableBanner() {
-    final inFront =
-        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-    commonPrint.log(
-      '[ASSURED] unavailable, prompting to switch node (inFront=$inFront)',
-    );
-    if (!inFront) unawaited(_postAssuredNotification());
-    throttler.call(
-      FunctionTag.deviceAuthNotifier,
-      () => dialogs.showBanner(
-        currentAppLocalizations.assuredLineUnavailable,
-        level: BannerLevel.error,
-        onTap: () => ref
-            .read(currentPageLabelProvider.notifier)
-            .toPage(PageLabel.proxies),
-      ),
-      duration: const Duration(seconds: 30),
-      fire: true,
-    );
-  }
-
-  Future<void> _postAssuredNotification() async {
-    final l10n = currentAppLocalizations;
-    bool? sent;
-    try {
-      if (system.isAndroid) {
-        sent = await app?.sendEventNotification(
-          kind: 'assuredUnavailable',
-          title: l10n.assuredNoticeTitle,
-          body: l10n.assuredNoticeBody,
-          channelName: l10n.eventAlerts,
-          route: 'lines',
-        );
-      } else if (system.isDesktop) {
-        sent = await desktopNotifier?.call(
-          l10n.assuredNoticeTitle,
-          l10n.assuredNoticeBody,
-          'lines',
-        );
-      }
-    } catch (error) {
-      commonPrint.log('[ASSURED] notification failed: $error');
-      return;
-    }
-    commonPrint.log('[ASSURED] system notification sent=$sent');
-  }
-
-  /// Renews the gateway certificate when due and hands it to the core; the
-  /// running config is not reapplied. Safe to call at any time.
-  /// [resetBackoff] lets a gateway that refused this device be tried again at
-  /// once: pass it for network changes, app foreground and manual node use.
-  Future<void> refreshDeviceAuth({bool resetBackoff = false}) async {
-    if (!_isRunning) return;
-    final profile = ref.read(currentProfileProvider);
-    if (profile?.sealed != true) return;
-    await _applyDeviceAuth(resetBackoff: resetBackoff);
-  }
-
-  void _syncDeviceAuthTimer(bool running) {
-    _deviceAuthTimer?.cancel();
-    _deviceAuthTimer = null;
-    if (!running) return;
-    _deviceAuthTimer = Timer.periodic(
-      deviceAuthRefreshInterval,
-      (_) => unawaited(refreshDeviceAuth()),
-    );
-  }
-
-  Future<GatewayCertificate?> _ensureGatewayCertificate() async {
-    final service = ref.read(gatewayCertificateServiceProvider);
-    final deviceId = await preferences.getBoundDeviceId();
-    if (deviceId == null || deviceId.isEmpty) return null;
-    final stored = await service.current();
-    // A certificate from before a rebind names the old device: never use it.
-    final current = stored?.deviceId == deviceId ? stored : null;
-    if (current != null && !current.needsRenewal()) return current;
-    final now = DateTime.now();
-    final usable = current != null && current.notAfter.isAfter(now)
-        ? current
-        : null;
-    final refused = _certificateRefused;
-    if (refused != null &&
-        refused.deviceId == deviceId &&
-        now.isBefore(refused.until)) {
-      return usable;
-    }
-    final result = await service.obtain(deviceId: deviceId);
-    _lastCertificateOutcome =
-        '${result.outcome.name}${result.code == null ? '' : '/${result.code}'}';
-    if (result.outcome == GatewayCertificateOutcome.issued) {
-      _certificateRefused = null;
-      return result.certificate;
-    }
-    if (result.outcome == GatewayCertificateOutcome.notConfigured &&
-        _lastingCertificateRefusals.contains(result.code)) {
-      _certificateRefused = (
-        deviceId: deviceId,
-        until: now.add(gatewayCertificateRefusalCooldown),
-      );
-      if (_rebindCertificateRefusals.contains(result.code) &&
-          !_rebindNoticeShown) {
-        _rebindNoticeShown = true;
-        dialogs.showBanner(
-          currentAppLocalizations.assuredDeviceRebind,
-          level: BannerLevel.warning,
-        );
-      }
-    }
-    commonPrint.log(
-      'gateway certificate not issued: ${result.outcome.name} '
-      '${result.code ?? ''}',
-      logLevel: LogLevel.warning,
-    );
-    return usable;
-  }
-
-  /// [force] pushes even an unchanged certificate: the config push uses it,
-  /// since a restarted core has lost what it was given.
-  Future<void> _applyDeviceAuth({
-    bool resetBackoff = false,
-    bool force = false,
-  }) async {
-    final reset = resetBackoff || _resetBackoffOnNextPush;
-    _resetBackoffOnNextPush = false;
-    try {
-      final certificate = await _ensureGatewayCertificate();
+      final certificate = await ref
+          .read(gatewayCertificateServiceProvider)
+          .current();
       if (certificate == null) return;
-      final chain = [
-        certificate.pem.trim(),
-        for (final ca in certificate.ca) ca.trim(),
-      ].join('\n');
-      if (!force && !reset && chain == _pushedDeviceAuthChain) return;
       final keyProvider = ref.read(deviceKeyProvider);
-      // A hardware keystore cannot export its scalar: the core signs through
-      // the platform signer registered for this alias. Windows returns no
-      // alias while it still signs with a legacy file key.
-      final alias = keyProvider is AliasSignedDeviceKey
-          ? await (keyProvider as AliasSignedDeviceKey).platformKeyAlias()
-          : null;
-      if (alias != null && alias.isNotEmpty) {
-        await _core.setDeviceAuth(
-          certChainPem: chain,
-          keyAlias: alias,
-          resetBackoff: reset,
-        );
-        _pushedDeviceAuthChain = chain;
-        return;
-      }
       if (keyProvider is! ExportableDeviceKey) return;
       final scalar = await (keyProvider as ExportableDeviceKey)
           .exportPrivateScalar();
       if (scalar == null) return;
+      final chain = [
+        certificate.pem.trim(),
+        for (final ca in certificate.ca) ca.trim(),
+      ].join('\n');
       await _core.setDeviceAuth(
         certChainPem: chain,
         privateKey: base64Encode(scalar),
-        resetBackoff: reset,
       );
-      _pushedDeviceAuthChain = chain;
     } catch (error) {
       commonPrint.log(
         'device-auth setup skipped: ${compactError(error)}',
@@ -1413,7 +1160,7 @@ class SetupAction extends _$SetupAction {
           try {
             if (profile?.sealed == true) {
               await ref.read(sealedProfileServiceProvider).ensureCacheKey();
-              await _applyDeviceAuth(force: true);
+              await _applyDeviceAuth();
             }
             await _core.setupConfig(
               params: setupParams,

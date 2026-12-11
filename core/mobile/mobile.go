@@ -49,21 +49,6 @@ func (c tunCallbacks) ResolvePackage(uid int) string {
 	return packageName
 }
 
-// DeviceSigner signs with the Android Keystore key bound to this device: digest
-// is an already-hashed TLS 1.3 CertificateVerify digest, signed as-is
-// (NONEwithECDSA) and returned ASN.1 DER.
-type DeviceSigner interface {
-	SignDigest(alias string, digest []byte) ([]byte, error)
-}
-
-func SetDeviceSigner(signer DeviceSigner) {
-	if signer == nil {
-		core.SetDeviceSigner(nil)
-		return
-	}
-	core.SetDeviceSigner(signer)
-}
-
 func InvokeMethod(data string, handler ResultHandler) {
 	core.InvokeMethod(data, func(result []byte) {
 		_ = handler.OnResult(result)

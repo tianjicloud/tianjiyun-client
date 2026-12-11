@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -59,54 +58,30 @@ class SecretServiceKeyStore implements SoftwareKeyStore {
   @override
   Future<void> clear() => _clear(_attributes(_component));
 
-  // A keyring that never answers (KDE ksecretd with an empty-named wallet,
-  // bugs.kde.org 504656) would hang the call for good: give up after this.
-  static const _timeout = Duration(seconds: 15);
-
-  Future<({int code, String stdout})> _run(
-    List<String> args, {
-    String? stdin,
-  }) async {
-    final process = await Process.start(_executable, args);
-    final out = process.stdout.transform(utf8.decoder).join();
-    unawaited(process.stderr.drain<void>());
-    if (stdin != null) process.stdin.add(utf8.encode(stdin));
-    await process.stdin.close();
-    try {
-      final code = await process.exitCode.timeout(_timeout);
-      return (code: code, stdout: await out);
-    } on TimeoutException {
-      process.kill();
-      throw const SecretServiceException('secret-tool did not answer');
-    }
-  }
-
   Future<bool> _store(List<String> attributes, String secret) async {
-    final result = await _run([
+    final process = await Process.start(_executable, [
       'store',
       '--label',
       _secretToolLabel,
       ...attributes,
-    ], stdin: secret);
-    return result.code == 0;
+    ]);
+    process.stdin.add(utf8.encode(secret));
+    await process.stdin.flush();
+    await process.stdin.close();
+    return await process.exitCode == 0;
   }
 
-  // secret-tool exits 1 both when nothing is stored and when the keyring is
-  // locked or its unlock prompt was cancelled; callers must not take null
-  // for "no key" and create one.
   Future<String?> _lookup(List<String> attributes) async {
-    final result = await _run(['lookup', ...attributes]);
-    if (result.code != 0) return null;
-    return result.stdout;
+    final result = await Process.run(_executable, ['lookup', ...attributes]);
+    if (result.exitCode != 0) return null;
+    return result.stdout as String;
   }
 
   Future<void> _clear(List<String> attributes) async {
     try {
-      await _run(['clear', ...attributes]);
+      await Process.run(_executable, ['clear', ...attributes]);
     } on ProcessException {
       // Best-effort cleanup: no secret-tool binary here (e.g. CI).
-    } on SecretServiceException {
-      // Best-effort cleanup.
     }
   }
 
@@ -130,8 +105,7 @@ class SecretServiceKeyStore implements SoftwareKeyStore {
   }
 }
 
-class LinuxDeviceKeyProvider
-    implements DeviceKeyProvider, ExportableDeviceKey, BoundKeyReader {
+class LinuxDeviceKeyProvider implements DeviceKeyProvider, ExportableDeviceKey {
   LinuxDeviceKeyProvider({
     SecretServiceKeyStore? secretStore,
     SoftwareKeyStore? fallbackStore,
@@ -174,10 +148,6 @@ class LinuxDeviceKeyProvider
   @override
   Future<Uint8List?> exportPrivateScalar() async =>
       (await _provider()).exportPrivateScalar();
-
-  @override
-  Future<Uint8List> publicKeySpki() async =>
-      (await _provider()).publicKeySpki();
 }
 
 class SecretServiceException implements Exception {

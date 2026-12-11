@@ -28,16 +28,11 @@ class GatewayCertificate {
     required this.pem,
     required this.notAfter,
     required this.ca,
-    this.deviceId,
   });
 
   final String pem;
   final DateTime notAfter;
   final List<String> ca;
-
-  /// The bound device the certificate was issued to; a rebind issues a new
-  /// device ID, and the old certificate is then useless at the gateway.
-  final String? deviceId;
 
   bool needsRenewal({DateTime? now}) {
     final moment = now ?? DateTime.now();
@@ -48,7 +43,6 @@ class GatewayCertificate {
     'pem': pem,
     'not_after': notAfter.toUtc().toIso8601String(),
     'ca': ca,
-    'device_id': ?deviceId,
   };
 
   factory GatewayCertificate.fromJson(Map<String, dynamic> json) =>
@@ -56,7 +50,6 @@ class GatewayCertificate {
         pem: json['pem'] as String,
         notAfter: DateTime.parse(json['not_after'] as String),
         ca: [for (final entry in (json['ca'] as List? ?? [])) entry as String],
-        deviceId: json['device_id'] as String?,
       );
 }
 
@@ -127,20 +120,11 @@ class GatewayCertificateService {
     // The key is already bound; the challenge only feeds an attestation chain
     // this request does not send, so a zero challenge is enough to read back
     // the subject public key.
-    // A hardware keystore replaces its key on ensureKey, which would unbind
-    // the device; read the bound key there instead.
-    final keyProvider = _keyProvider;
-    final Uint8List spkiDer;
-    if (keyProvider is BoundKeyReader) {
-      spkiDer = await (keyProvider as BoundKeyReader).publicKeySpki();
-    } else {
-      final material = await keyProvider.ensureKey(
-        attestationChallenge: Uint8List(32),
-      );
-      spkiDer = material.spkiDer;
-    }
+    final material = await _keyProvider.ensureKey(
+      attestationChallenge: Uint8List(32),
+    );
     final csr = await buildCertificationRequestDer(
-      spkiDer: spkiDer,
+      spkiDer: material.spkiDer,
       commonName: deviceId,
       sign: _keyProvider.signMessageSha256,
     );
@@ -163,18 +147,12 @@ class GatewayCertificateService {
     final code = _codeOf(response.body);
     switch (response.statusCode) {
       case HttpStatus.ok:
-        final parsed = _parse(response.body);
-        if (parsed == null) {
+        final certificate = _parse(response.body);
+        if (certificate == null) {
           return const GatewayCertificateResult(
             GatewayCertificateOutcome.retryLater,
           );
         }
-        final certificate = GatewayCertificate(
-          pem: parsed.pem,
-          notAfter: parsed.notAfter,
-          ca: parsed.ca,
-          deviceId: deviceId,
-        );
         await _store.write(certificate);
         return GatewayCertificateResult(
           GatewayCertificateOutcome.issued,

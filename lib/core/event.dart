@@ -48,10 +48,6 @@ abstract mixin class CoreEventListener {
   void onTunState(bool requested, bool running) {}
 
   void onDialerLoop(String proxyName) {}
-
-  /// An assured gateway keeps refusing this device: `failing` on the first
-  /// refusal, `unavailable` once retries have stopped.
-  void onDeviceAuth(String state) {}
 }
 
 class CoreEventManager {
@@ -115,9 +111,6 @@ class CoreEventManager {
               break;
             case CoreEventType.dialerLoop:
               listener.onDialerLoop(event.data as String);
-              break;
-            case CoreEventType.deviceAuth:
-              listener.onDeviceAuth(event.data as String);
               break;
           }
         } catch (error) {
