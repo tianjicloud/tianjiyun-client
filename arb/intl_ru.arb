@@ -2003,6 +2003,25 @@
   "businessStatusActive": "Активна",
   "businessStatusExpiringSoon": "Скоро истекает",
   "businessNoSubscription": "Устройство ещё не привязано",
+  "businessUnboundDescription": "После привязки здесь появятся тариф, оставшиеся дни и трафик.",
+  "businessExpiredNotice": "Тариф истёк. После продления он восстановится автоматически; линии и настройки сохранятся.",
+  "businessDeleteSubscriptionConfirm": "Удалить текущую подписку?",
+  "businessTrafficPerMonth": "{quota} / мес.",
+  "businessEveryHours": "Каждые {hours} ч",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count, plural, =1{1 конфигурация} few{{count} конфигурации} other{{count} конфигураций}}",
   "businessRemainingLabel": "Осталось",
   "businessExpiryDateLabel": "Дата истечения",

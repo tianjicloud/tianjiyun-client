@@ -105,17 +105,20 @@ class _SingleColumnBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final hasProfiles = ref.watch(profilesProvider).isNotEmpty;
+    final bound = profile != null && isTianjiSubscriptionProfile(profile);
+    final expired = bound && profileExpiryStatus(profile).expired;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _mobileBlockGap,
       children: [
+        if (expired) const _ExpiredNotice(),
         _SubscriptionCard(profile: profile),
         if (hasProfiles)
           _GroupSection(
             title: l10n.businessSubscriptions,
             children: [_ManageSubscriptionRow(profile: profile)],
           ),
-        const _HelpSection(),
+        _HelpSection(bound: bound),
         if (mobile) const _SettingsSection(),
       ],
     );
@@ -131,7 +134,9 @@ class _DesktopBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final hasProfiles = ref.watch(profilesProvider).isNotEmpty;
-    return Row(
+    final bound = profile != null && isTianjiSubscriptionProfile(profile);
+    final expired = bound && profileExpiryStatus(profile).expired;
+    final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -150,8 +155,14 @@ class _DesktopBody extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: _columnGap),
-        const Expanded(flex: 5, child: _HelpSection()),
+        Expanded(flex: 5, child: _HelpSection(bound: bound)),
       ],
+    );
+    if (!expired) return columns;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _desktopBlockGap,
+      children: [const _ExpiredNotice(), columns],
     );
   }
 }
@@ -196,13 +207,17 @@ class _SubscriptionCard extends ConsumerWidget {
                     style: _planStyle(context),
                   ),
                 ),
-                const SizedBox(width: TjSpace.xs),
-                _StatusChip(label: status.label, color: status.color),
+                const SizedBox(width: 8),
+                _StatusChip(
+                  label: status.label,
+                  color: status.color,
+                  danger: expired,
+                ),
               ],
             ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: TjSpace.xs,
+              spacing: 8,
               children: [
                 Expanded(
                   child: _Metric(
@@ -211,7 +226,14 @@ class _SubscriptionCard extends ConsumerWidget {
                       value: daysLeft == null
                           ? '—'
                           : '$daysLeft ${l10n.daysUnit}',
-                      style: _statValueStyle(context),
+                      style: expired
+                          ? _statValueStyle(
+                              context,
+                              color: BusinessPalette.errorForegroundFor(
+                                context.colorScheme.brightness,
+                              ),
+                            )
+                          : _statValueStyle(context),
                     ),
                   ),
                 ),
@@ -224,7 +246,7 @@ class _SubscriptionCard extends ConsumerWidget {
                           : '${usedShow.value} ${usedShow.unit}',
                       style: _statValueStyle(context),
                     ),
-                    footnote: totalShow == null
+                    footnote: expired || totalShow == null
                         ? null
                         : l10n.businessTrafficTotal(
                             '${totalShow.value} ${totalShow.unit}',
@@ -244,8 +266,15 @@ class _SubscriptionCard extends ConsumerWidget {
                 ),
               ],
             ),
-            if (usage != null)
-              _UsageBar(fraction: usage, color: _usageColor(context, usage)),
+            if (usage != null || expired)
+              _UsageBar(
+                fraction: expired ? 1 : usage ?? 0,
+                color: expired
+                    ? BusinessPalette.errorForegroundFor(
+                        context.colorScheme.brightness,
+                      )
+                    : _usageColor(context, usage ?? 0),
+              ),
             Row(
               spacing: _buttonGap,
               children: [
@@ -337,35 +366,96 @@ class _EmptySubscriptionCard extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.all(_cardPadding),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _cardGap,
           children: [
-            SizedBox.square(
-              dimension: 72,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: SurfaceLevel.block.colorOf(scheme),
-                  shape: TjRadius.cardShape,
-                ),
-                child: Center(
-                  child: GlyphIcon(
-                    AppGlyphs.profiles,
-                    size: 40,
-                    color: scheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.only(top: 18, bottom: 6),
+              child: Column(
+                spacing: _groupTitleGap + TjSpace.xxs,
+                children: [
+                  SizedBox.square(
+                    dimension: 64,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: SurfaceLevel.block.colorOf(scheme),
+                        shape: AppShape.circle,
+                      ),
+                      child: Center(
+                        child: GlyphIcon(
+                          AppGlyphs.devices,
+                          size: 28,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Text(
+                    l10n.businessNoSubscription,
+                    textAlign: TextAlign.center,
+                    style: _emptyTitleStyle(context),
+                  ),
+                  Text(
+                    l10n.businessUnboundDescription,
+                    textAlign: TextAlign.center,
+                    style: _emptyDescriptionStyle(context),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: TjSpace.md),
-            Text(
-              l10n.businessNoSubscription,
-              textAlign: TextAlign.center,
-              style: TjText.body(
-                context,
-              ).copyWith(color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: TjSpace.md),
             _AccountButton.primary(
               label: l10n.importSubscription,
               onPressed: () => _openImport(context, ref),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExpiredNotice extends ConsumerWidget {
+  const _ExpiredNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = context.colorScheme;
+    final l10n = context.appLocalizations;
+    final accent = BusinessPalette.errorForegroundFor(scheme.brightness);
+    return DecoratedBox(
+      key: const ValueKey('account-expired-notice'),
+      decoration: ShapeDecoration(
+        color: accent.withValues(alpha: 0.11),
+        shape: AppShape.all(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          spacing: 10,
+          children: [
+            GlyphIcon(AppGlyphs.error, size: 17, color: accent),
+            Expanded(
+              child: Text(
+                l10n.businessExpiredNotice,
+                style: _noticeTextStyle(context, accent),
+              ),
+            ),
+            PressSurface(
+              fill: Colors.transparent,
+              shape: AppShape.all(8),
+              onPressed: () => dialogs.openUrl(
+                ref.read(remoteSupportLinksProvider).renewUrl,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TjSpace.xxs,
+                  vertical: 2,
+                ),
+                child: Text(
+                  l10n.renew,
+                  style: _noticeActionStyle(context, accent),
+                ),
+              ),
             ),
           ],
         ),
@@ -516,18 +606,27 @@ class _AccountButton extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.color});
+  const _StatusChip({
+    required this.label,
+    required this.color,
+    this.danger = false,
+  });
 
   final String label;
   final Color color;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final alpha = scheme.brightness == Brightness.dark ? 0.16 : 0.08;
+    final alpha = danger
+        ? 0.12
+        : scheme.brightness == Brightness.dark
+        ? 0.16
+        : 0.08;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: scheme.primary.withValues(alpha: alpha),
+        color: (danger ? color : scheme.primary).withValues(alpha: alpha),
         shape: AppShape.full,
       ),
       child: Padding(
@@ -566,7 +665,9 @@ class _ManageSubscriptionRow extends ConsumerWidget {
 }
 
 class _HelpSection extends ConsumerWidget {
-  const _HelpSection();
+  const _HelpSection({required this.bound});
+
+  final bool bound;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -586,11 +687,11 @@ class _HelpSection extends ConsumerWidget {
           title: l10n.businessContactSupport,
           onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
         ),
-        if (supportLinks.telegram case final telegram?)
+        if (bound && supportLinks.telegram != null)
           _NavRow(
             glyph: AppGlyphs.send,
             title: l10n.remoteTelegramSupport,
-            onTap: () => dialogs.openUrl(telegram),
+            onTap: () => dialogs.openUrl(supportLinks.telegram!),
           ),
         _NavRow(
           glyph: AppGlyphs.status,
@@ -602,11 +703,12 @@ class _HelpSection extends ConsumerWidget {
           title: l10n.feedbackTitle,
           onTap: () => showFeedbackSheet(context: context),
         ),
-        _NavRow(
-          glyph: AppGlyphs.logs,
-          title: l10n.logUploadRecords,
-          onTap: () => BaseNavigator.push(context, const LogRecordsView()),
-        ),
+        if (bound)
+          _NavRow(
+            glyph: AppGlyphs.logs,
+            title: l10n.logUploadRecords,
+            onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+          ),
       ],
     );
   }
@@ -821,14 +923,15 @@ TextStyle _metricFootnoteStyle(BuildContext context) => AppTextStyle.custom(
   leading: 13,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
-TextStyle _statValueStyle(BuildContext context) => TjText.number(
-  AppTextStyle.custom(
-    context,
-    size: 17,
-    leading: 22,
-    weight: FontWeight.w600,
-  ).copyWith(color: context.colorScheme.onSurface),
-);
+TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
+    TjText.number(
+      AppTextStyle.custom(
+        context,
+        size: 17,
+        leading: 22,
+        weight: FontWeight.w600,
+      ).copyWith(color: color ?? context.colorScheme.onSurface),
+    );
 
 TextStyle _chipStyle(BuildContext context) => AppTextStyle.custom(
   context,
@@ -842,6 +945,30 @@ TextStyle _groupTitleStyle(BuildContext context) => AppTextStyle.custom(
   size: 12,
   leading: 16,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _emptyTitleStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 17,
+  leading: 22,
+  weight: FontWeight.w700,
+).copyWith(color: context.colorScheme.onSurface);
+
+TextStyle _emptyDescriptionStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 13,
+  leading: 19,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _noticeTextStyle(BuildContext context, Color color) =>
+    AppTextStyle.custom(context, size: 13, leading: 18).copyWith(color: color);
+
+TextStyle _noticeActionStyle(BuildContext context, Color color) =>
+    AppTextStyle.custom(
+      context,
+      size: 13,
+      leading: 18,
+      weight: FontWeight.w600,
+    ).copyWith(color: color);
 
 TextStyle _rowTitleStyle(BuildContext context) => AppTextStyle.custom(
   context,

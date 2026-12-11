@@ -124,6 +124,20 @@ Future<void> _pumpProxies(
 Color _labelColor(WidgetTester tester, String label) =>
     tester.widget<Text>(find.text(label)).style!.color!;
 
+Color _chipBackground(WidgetTester tester, String label) {
+  final box = find
+      .ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox && widget.decoration is ShapeDecoration,
+        ),
+      )
+      .first;
+  return (tester.widget<DecoratedBox>(box).decoration as ShapeDecoration)
+      .color!;
+}
+
 Color _usageColor(WidgetTester tester) {
   final fill = tester.widget<DecoratedBox>(
     find
@@ -218,6 +232,14 @@ void main() {
       _labelColor(tester, l10n.businessStatusActive),
       BusinessPalette.connectedForegroundFor(brightness),
     );
+    expect(
+      _chipBackground(tester, l10n.businessStatusActive),
+      tester
+          .element(find.byType(AccountView))
+          .colorScheme
+          .primary
+          .withValues(alpha: brightness == Brightness.dark ? 0.16 : 0.08),
+    );
   });
 
   testWidgets('the usage values never ellipsize on narrow phones', (
@@ -275,15 +297,21 @@ void main() {
         total: 100 * _gigabyte,
       ),
     );
-    final label = currentAppLocalizations.expiredStatus;
+    final l10n = currentAppLocalizations;
+    final label = l10n.expiredStatus;
     final brightness = tester
         .element(find.byType(AccountView))
         .colorScheme
         .brightness;
+    final error = BusinessPalette.errorForegroundFor(brightness);
+    expect(_labelColor(tester, label), error);
+    expect(_chipBackground(tester, label), error.withValues(alpha: 0.12));
+    expect(find.text(l10n.businessExpiredNotice), findsOneWidget);
     expect(
-      _labelColor(tester, label),
-      BusinessPalette.errorForegroundFor(brightness),
+      find.byKey(const ValueKey('account-expired-notice')),
+      findsOneWidget,
     );
+    expect(find.text(l10n.renew), findsOneWidget);
   });
 
   testWidgets('the usage bar is brand below 80 percent', (tester) async {

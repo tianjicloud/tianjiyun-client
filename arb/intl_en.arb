@@ -2003,6 +2003,25 @@
   "businessStatusActive": "Active",
   "businessStatusExpiringSoon": "Expiring soon",
   "businessNoSubscription": "No device bound yet",
+  "businessUnboundDescription": "Your plan, days left and traffic will appear here once bound.",
+  "businessExpiredNotice": "Your plan has expired. It recovers automatically after renewal; your lines and settings stay.",
+  "businessDeleteSubscriptionConfirm": "Delete the current subscription?",
+  "businessTrafficPerMonth": "{quota} / month",
+  "businessEveryHours": "Every {hours} h",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count, plural, =1{1 configuration} other{{count} configurations}}",
   "businessRemainingLabel": "Remaining",
   "businessExpiryDateLabel": "Expiry date",
