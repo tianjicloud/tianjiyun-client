@@ -2125,7 +2125,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "前回、アプリは起動中に予期せず終了しました。今回の自動セットアップはスキップしました。手動で起動して再試行できます。",
     ),
     "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("ブルーに白"),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "アイコンを変更できませんでした。もう一度お試しください。",
+    ),
     "launcherIconDefault": MessageLookupByLibrary.simpleMessage("デフォルト"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "現在のアイコンを読み込めませんでした。下から選択できます。",
+    ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
       "ミニマルホワイト",
     ),

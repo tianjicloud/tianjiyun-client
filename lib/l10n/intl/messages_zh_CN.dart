@@ -1879,7 +1879,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "应用上次在启动过程中意外退出。已跳过本次自动配置，你可以手动启动重试。",
     ),
     "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("蓝底白"),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "图标暂时无法更换，请稍后重试。",
+    ),
     "launcherIconDefault": MessageLookupByLibrary.simpleMessage("默认"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "暂时无法读取当前图标，仍可在下方选择图标。",
+    ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage("极简白"),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
       "切换后桌面可能需要片刻刷新，部分启动器会短暂移除图标。",

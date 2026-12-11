@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "Or chaud",
   "launcherIconTitle": "Icône de l’application",
   "launcherIconRefreshNote": "Le lanceur peut mettre un instant à s’actualiser ; certaines interfaces masquent brièvement l’icône.",
+  "launcherIconLoadFailed": "Impossible de lire l’icône actuelle. Vous pouvez tout de même en choisir une ci-dessous.",
+  "launcherIconChangeFailed": "Impossible de changer l’icône. Réessayez.",
   "launcherIconDefault": "Par défaut",
   "launcherIconMinimalWhite": "Blanc minimal",
   "launcherIconBlueWhite": "Blanc sur bleu",

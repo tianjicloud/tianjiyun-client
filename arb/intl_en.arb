@@ -2222,6 +2222,8 @@
   "themePresetWarmGold": "Warm gold",
   "launcherIconTitle": "App icon",
   "launcherIconRefreshNote": "Your launcher may take a moment to refresh; some launchers briefly remove the icon.",
+  "launcherIconLoadFailed": "Couldn’t read the current app icon. You can still choose one below.",
+  "launcherIconChangeFailed": "Couldn’t change the app icon. Please try again.",
   "launcherIconDefault": "Default",
   "launcherIconMinimalWhite": "Minimal white",
   "launcherIconBlueWhite": "White on blue",

@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "웜 골드",
   "launcherIconTitle": "앱 아이콘",
   "launcherIconRefreshNote": "런처가 새로고침되는 데 잠시 걸릴 수 있으며, 일부 런처에서는 아이콘이 잠깐 사라질 수 있습니다.",
+  "launcherIconLoadFailed": "현재 앱 아이콘을 읽을 수 없습니다. 아래에서 아이콘을 선택할 수 있습니다.",
+  "launcherIconChangeFailed": "앱 아이콘을 변경할 수 없습니다. 다시 시도해 주세요.",
   "launcherIconDefault": "기본",
   "launcherIconMinimalWhite": "미니멀 화이트",
   "launcherIconBlueWhite": "블루 바탕 흰색",

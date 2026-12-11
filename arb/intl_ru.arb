@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "Тёплое золото",
   "launcherIconTitle": "Значок приложения",
   "launcherIconRefreshNote": "Рабочему столу может понадобиться время для обновления; некоторые оболочки ненадолго скрывают значок.",
+  "launcherIconLoadFailed": "Не удалось прочитать текущий значок. Вы всё ещё можете выбрать его ниже.",
+  "launcherIconChangeFailed": "Не удалось изменить значок. Попробуйте ещё раз.",
   "launcherIconDefault": "По умолчанию",
   "launcherIconMinimalWhite": "Минималистичный белый",
   "launcherIconBlueWhite": "Белый на синем",

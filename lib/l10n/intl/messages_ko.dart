@@ -2104,7 +2104,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "지난번 시작하는 중에 앱이 예기치 않게 종료되었습니다. 이번 실행에서는 자동 설정을 건너뛰었으니 직접 시작하여 다시 시도하세요.",
     ),
     "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("블루 바탕 흰색"),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "앱 아이콘을 변경할 수 없습니다. 다시 시도해 주세요.",
+    ),
     "launcherIconDefault": MessageLookupByLibrary.simpleMessage("기본"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "현재 앱 아이콘을 읽을 수 없습니다. 아래에서 아이콘을 선택할 수 있습니다.",
+    ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage("미니멀 화이트"),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
       "런처가 새로고침되는 데 잠시 걸릴 수 있으며, 일부 런처에서는 아이콘이 잠깐 사라질 수 있습니다.",

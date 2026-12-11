@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "Oro cálido",
   "launcherIconTitle": "Icono de la aplicación",
   "launcherIconRefreshNote": "El lanzador puede tardar un momento en actualizarse; algunos lanzadores ocultan el icono brevemente.",
+  "launcherIconLoadFailed": "No se pudo leer el icono actual. Aún puedes elegir uno aquí.",
+  "launcherIconChangeFailed": "No se pudo cambiar el icono. Inténtalo de nuevo.",
   "launcherIconDefault": "Predeterminado",
   "launcherIconMinimalWhite": "Blanco minimalista",
   "launcherIconBlueWhite": "Blanco sobre azul",

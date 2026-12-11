@@ -159,6 +159,16 @@ class BusinessSettingsMobileView extends ConsumerWidget {
         TjSection(
           first: true,
           children: [
+            TjRow.nav(
+              leading: const GlyphIcon(AppGlyphs.paintbrush),
+              title: l10n.businessPersonalizationTitle,
+              onTap: () =>
+                  BaseNavigator.push(context, const ThemeView(business: true)),
+            ),
+          ],
+        ),
+        TjSection(
+          children: [
             for (final category in BusinessSettingsCategory.values)
               TjRow.nav(
                 leading: GlyphIcon(category.glyph),
@@ -275,13 +285,14 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
       first: true,
       title: l10n.businessToolsAppearanceLanguage,
       children: [
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.paintbrush),
-          title: l10n.businessPersonalizationTitle,
-          value: themeLabel,
-          onTap: () =>
-              BaseNavigator.push(context, const ThemeView(business: true)),
-        ),
+        if (!context.isMobileView)
+          TjRow.nav(
+            leading: const GlyphIcon(AppGlyphs.paintbrush),
+            title: l10n.businessPersonalizationTitle,
+            value: themeLabel,
+            onTap: () =>
+                BaseNavigator.push(context, const ThemeView(business: true)),
+          ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.dashboard),
           title: l10n.dashboardCardsTitle,

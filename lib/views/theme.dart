@@ -131,9 +131,6 @@ class _BusinessThemeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final locale = ref.watch(
-      appSettingProvider.select((state) => state.locale),
-    );
     return ListView(
       padding: EdgeInsets.only(
         top: context.contentTopPadding,
@@ -180,26 +177,6 @@ class _BusinessThemeContent extends ConsumerWidget {
                   children: const [_TextSizeSelector()],
                 ),
                 const _MoreAppearanceSection(),
-                if (context.isMobileView)
-                  TjSection(
-                    title: l10n.language,
-                    children: [
-                      for (final option in [
-                        null,
-                        ...AppLocalizations.delegate.supportedLocales,
-                      ])
-                        TjRow.check(
-                          title: _localeOptionLabel(l10n, option),
-                          selected: locale == option?.toString(),
-                          onTap: () => ref
-                              .read(appSettingProvider.notifier)
-                              .update(
-                                (state) =>
-                                    state.copyWith(locale: option?.toString()),
-                              ),
-                        ),
-                    ],
-                  ),
               ],
             ),
           ),
@@ -208,13 +185,6 @@ class _BusinessThemeContent extends ConsumerWidget {
     );
   }
 }
-
-String _localeOptionLabel(AppLocalizations l10n, Locale? locale) =>
-    switch (locale?.toString()) {
-      null => l10n.businessFollowSystem,
-      'zh_CN' => l10n.businessToolsSimplifiedChinese,
-      _ => locale!.label,
-    };
 
 class _AppearanceSelector extends ConsumerWidget {
   const _AppearanceSelector();
@@ -312,9 +282,7 @@ class _ThemePresetPicker extends ConsumerWidget {
                           child: ClipRSuperellipse(
                             borderRadius: AppRadius.sm,
                             child: ColoredBox(
-                              color: preset.dark
-                                  ? context.colorScheme.surfaceContainerLowest
-                                  : context.colorScheme.surface,
+                              color: context.colorScheme.surface,
                               child: Stack(
                                 children: [
                                   Positioned.fill(
@@ -2076,67 +2044,83 @@ class _BackgroundItem extends ConsumerWidget {
     return TjSection(
       title: strings.appBackground,
       children: [
-        PreviewChoiceGroup<String>(
-          showInfoHeader: false,
-          info: Info(label: strings.appBackground, glyph: AppGlyphs.sun),
-          value:
-              AppBackgroundScope.imagePresets.contains(background) ||
-                  background == 'custom'
-              ? background
-              : 'solid',
-          choices: [
-            for (final (value, label) in [
-              ('solid', strings.backgroundSolid),
-              ('orbit', strings.backgroundOrbit),
-              ('planet', strings.backgroundPlanet),
-              ('aurora', strings.backgroundAurora),
-              ('nebula', strings.backgroundNebula),
-              ('globe', strings.backgroundGlobe),
-              ('mountains', strings.backgroundMountains),
-            ])
-              PreviewChoice(
-                value: value,
-                label: label,
-                pictogram: _backgroundThumbnail(context, value),
-              ),
-            PreviewChoice(
-              value: 'custom',
-              label: strings.custom,
-              pictogram: ValueListenableBuilder<int>(
-                valueListenable: themeBackgroundRevision,
-                builder: (context, _, _) => FutureBuilder<File?>(
-                  future: existingThemeBackground(),
-                  builder: (context, snapshot) => _backgroundThumbnail(
-                    context,
-                    'custom',
-                    file: snapshot.data,
+        Padding(
+          padding: const EdgeInsets.all(TjSpace.md),
+          child: GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: TjSpace.sm,
+            mainAxisSpacing: TjSpace.sm,
+            childAspectRatio: 0.8,
+            children: [
+              for (final (value, label) in [
+                ('solid', strings.backgroundSolid),
+                ('orbit', strings.backgroundOrbit),
+                ('planet', strings.backgroundPlanet),
+                ('aurora', strings.backgroundAurora),
+                ('nebula', strings.backgroundNebula),
+                ('globe', strings.backgroundGlobe),
+                ('mountains', strings.backgroundMountains),
+                ('custom', strings.custom),
+              ])
+                ValueListenableBuilder<int>(
+                  valueListenable: themeBackgroundRevision,
+                  builder: (context, _, _) => FutureBuilder<File?>(
+                    future: value == 'custom'
+                        ? existingThemeBackground()
+                        : Future<File?>.value(null),
+                    builder: (context, snapshot) => _BackgroundChoiceCard(
+                      label: label,
+                      selected:
+                          background == value ||
+                          (value == 'solid' &&
+                              !AppBackgroundScope.imagePresets.contains(
+                                background,
+                              ) &&
+                              background != 'custom'),
+                      image: _backgroundThumbnail(
+                        context,
+                        value,
+                        file: snapshot.data,
+                      ),
+                      onPressed: () async {
+                        if (value == 'custom') {
+                          final size = MediaQuery.sizeOf(context);
+                          final ratio = MediaQuery.devicePixelRatioOf(context);
+                          await globalState.safeRun(() async {
+                            final file = await pickAndStoreThemeBackground(
+                              maxWidth: min((size.width * ratio).round(), 2560),
+                              maxHeight: min(
+                                (size.height * ratio).round(),
+                                2560,
+                              ),
+                            );
+                            if (file != null && context.mounted) {
+                              ref
+                                  .read(themeSettingProvider.notifier)
+                                  .update(
+                                    (state) =>
+                                        state.copyWith(background: 'custom'),
+                                  );
+                            }
+                          });
+                        } else {
+                          if (background == 'custom') {
+                            await removeThemeBackground();
+                          }
+                          ref
+                              .read(themeSettingProvider.notifier)
+                              .update(
+                                (state) => state.copyWith(background: value),
+                              );
+                        }
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
-          onChanged: (value) async {
-            if (value == 'custom') {
-              final size = MediaQuery.sizeOf(context);
-              final ratio = MediaQuery.devicePixelRatioOf(context);
-              await globalState.safeRun(() async {
-                final file = await pickAndStoreThemeBackground(
-                  maxWidth: min((size.width * ratio).round(), 2560),
-                  maxHeight: min((size.height * ratio).round(), 2560),
-                );
-                if (file != null && context.mounted) {
-                  ref
-                      .read(themeSettingProvider.notifier)
-                      .update((state) => state.copyWith(background: 'custom'));
-                }
-              });
-            } else {
-              if (background == 'custom') await removeThemeBackground();
-              ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(background: value));
-            }
-          },
+            ],
+          ),
         ),
         if (background == 'custom')
           TjRow(
@@ -2166,6 +2150,55 @@ class _BackgroundItem extends ConsumerWidget {
   }
 }
 
+class _BackgroundChoiceCard extends StatelessWidget {
+  const _BackgroundChoiceCard({
+    required this.label,
+    required this.selected,
+    required this.image,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final Widget image;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSurface(
+    fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+    shape: AppShape.all(AppCorner.sm),
+    onPressed: onPressed,
+    child: Padding(
+      padding: const EdgeInsets.all(TjSpace.xxs),
+      child: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRSuperellipse(borderRadius: AppRadius.xs, child: image),
+                if (selected)
+                  const Positioned(
+                    top: 2,
+                    right: 2,
+                    child: DrawnCheck(size: 16),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: TjSpace.xxs),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TjText.caption(context),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 Widget _backgroundThumbnail(BuildContext context, String value, {File? file}) =>
     SizedBox(
       width: 96,
@@ -2175,7 +2208,10 @@ Widget _backgroundThumbnail(BuildContext context, String value, {File? file}) =>
         child: switch (value) {
           'solid' => ColoredBox(color: context.colorScheme.surface),
           'custom' when file != null => Image.file(file, fit: BoxFit.cover),
-          'custom' => ColoredBox(color: context.colorScheme.surface),
+          'custom' => ColoredBox(
+            color: context.colorScheme.surfaceContainerHighest,
+            child: const Center(child: GlyphIcon(AppGlyphs.add, size: 24)),
+          ),
           'orbit' || 'mountains' => SvgPicture.asset(
             'assets/images/background_$value.svg',
             fit: BoxFit.cover,
@@ -2199,20 +2235,31 @@ class _AndroidLauncherIconSection extends StatefulWidget {
 
 class _AndroidLauncherIconSectionState
     extends State<_AndroidLauncherIconSection> {
-  String _selected = 'default';
+  String? _selected;
   bool _loading = true;
   bool _changing = false;
 
   @override
   void initState() {
     super.initState();
-    globalState.safeRun<String?>(App().getLauncherIcon).then((value) {
-      if (!mounted) return;
-      setState(() {
-        _selected = value ?? 'default';
-        _loading = false;
-      });
-    });
+    unawaited(_loadSelected());
+  }
+
+  Future<void> _loadSelected() async {
+    try {
+      final selected = await App().getLauncherIcon();
+      if (selected == null) throw StateError('No launcher icon returned');
+      if (mounted) setState(() => _selected = selected);
+    } catch (_) {
+      if (mounted) {
+        dialogs.showBanner(
+          context.appLocalizations.launcherIconLoadFailed,
+          level: BannerLevel.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -2230,22 +2277,74 @@ class _AndroidLauncherIconSectionState
       title: l10n.launcherIconTitle,
       footer: l10n.launcherIconRefreshNote,
       children: [
-        for (final entry in labels.entries)
-          TjRow.check(
-            title: entry.value,
-            selected: !_loading && _selected == entry.key,
-            onTap: _loading || _changing || _selected == entry.key
-                ? null
-                : () async {
-                    setState(() => _changing = true);
-                    await globalState.safeRun(() async {
-                      await App().setLauncherIcon(entry.key);
-                      if (mounted) setState(() => _selected = entry.key);
-                    });
-                    if (mounted) setState(() => _changing = false);
-                  },
+        Padding(
+          padding: const EdgeInsets.all(TjSpace.md),
+          child: GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: TjSpace.sm,
+            mainAxisSpacing: TjSpace.sm,
+            childAspectRatio: 1.15,
+            children: [
+              for (final entry in labels.entries)
+                PressSurface(
+                  fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                  shape: AppShape.all(AppCorner.sm),
+                  onPressed: _loading || _changing || _selected == entry.key
+                      ? null
+                      : () => _selectIcon(entry.key),
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/images/launcher_icons/${entry.key}.png',
+                              width: 48,
+                              height: 48,
+                            ),
+                            const SizedBox(height: TjSpace.xxs),
+                            Text(
+                              entry.value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TjText.footnote(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!_loading && _selected == entry.key)
+                        const Positioned(
+                          top: TjSpace.xxs,
+                          right: TjSpace.xxs,
+                          child: DrawnCheck(size: 16),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     );
+  }
+
+  Future<void> _selectIcon(String id) async {
+    setState(() => _changing = true);
+    try {
+      await App().setLauncherIcon(id);
+      if (mounted) setState(() => _selected = id);
+    } catch (_) {
+      if (mounted) {
+        dialogs.showBanner(
+          context.appLocalizations.launcherIconChangeFailed,
+          level: BannerLevel.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _changing = false);
+    }
   }
 }

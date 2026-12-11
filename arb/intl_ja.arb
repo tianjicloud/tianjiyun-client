@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "ウォームゴールド",
   "launcherIconTitle": "アプリアイコン",
   "launcherIconRefreshNote": "ホーム画面の更新に少し時間がかかる場合があります。一部のランチャーではアイコンが一時的に消えることがあります。",
+  "launcherIconLoadFailed": "現在のアイコンを読み込めませんでした。下から選択できます。",
+  "launcherIconChangeFailed": "アイコンを変更できませんでした。もう一度お試しください。",
   "launcherIconDefault": "デフォルト",
   "launcherIconMinimalWhite": "ミニマルホワイト",
   "launcherIconBlueWhite": "ブルーに白",

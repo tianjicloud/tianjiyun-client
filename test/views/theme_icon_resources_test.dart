@@ -13,6 +13,14 @@ void main() {
       'warm_gold': 'LauncherIconWarmGold',
     };
     const densities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'];
+    const previews = [
+      'default',
+      'midnight',
+      'minimalWhite',
+      'blueWhite',
+      'aurora',
+      'warmGold',
+    ];
     final manifest = File(
       'android/app/src/main/AndroidManifest.xml',
     ).readAsStringSync();
@@ -21,6 +29,12 @@ void main() {
           manifest.indexOf('android:name=".LauncherIconDefault"'),
       isTrue,
     );
+    for (final preview in previews) {
+      expect(
+        File('assets/images/launcher_icons/$preview.png').existsSync(),
+        isTrue,
+      );
+    }
 
     for (final entry in variants.entries) {
       final name = entry.key;

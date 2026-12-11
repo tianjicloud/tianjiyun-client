@@ -2677,7 +2677,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
       "Blanc sur bleu",
     ),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "Impossible de changer l’icône. Réessayez.",
+    ),
     "launcherIconDefault": MessageLookupByLibrary.simpleMessage("Par défaut"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Impossible de lire l’icône actuelle. Vous pouvez tout de même en choisir une ci-dessous.",
+    ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
       "Blanc minimal",
     ),

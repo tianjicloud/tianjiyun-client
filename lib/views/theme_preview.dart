@@ -190,6 +190,9 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
         (state) => state.liquidGlass != LiquidGlassMode.none,
       ),
     );
+    if (!context.isMobileView) {
+      return _DesktopThemePreview(colorScheme: colorScheme);
+    }
     final corner = AppCorner.fit(_phoneWidth);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -231,6 +234,263 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
       ),
     );
   }
+}
+
+class _DesktopThemePreview extends StatelessWidget {
+  const _DesktopThemePreview({required this.colorScheme});
+
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = colorScheme.onSurfaceVariant.withValues(alpha: 0.42);
+    final faint = colorScheme.onSurfaceVariant.withValues(alpha: 0.16);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        shape: AppShape.xxl,
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.md,
+        child: AspectRatio(
+          aspectRatio: 2.1,
+          child: ColoredBox(
+            color: colorScheme.surface,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 22,
+                  child: ColoredBox(
+                    color: colorScheme.surfaceContainerHighest,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        children: [
+                          for (final color in [
+                            colorScheme.error.withValues(alpha: 0.65),
+                            colorScheme.tertiary.withValues(alpha: 0.65),
+                            colorScheme.primary.withValues(alpha: 0.65),
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: color,
+                                  shape: AppShape.circle,
+                                ),
+                                child: const SizedBox.square(dimension: 5),
+                              ),
+                            ),
+                          const Spacer(),
+                          _PreviewLine(color: muted, width: 52, height: 4),
+                          const Spacer(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 58,
+                        child: ColoredBox(
+                          color: colorScheme.surfaceContainerLow,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              children: [
+                                _PreviewLine(
+                                  color: colorScheme.primary,
+                                  width: 28,
+                                  height: 7,
+                                ),
+                                const SizedBox(height: 14),
+                                for (var index = 0; index < 4; index++) ...[
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: DecoratedBox(
+                                      decoration: ShapeDecoration(
+                                        color: index == 0
+                                            ? colorScheme.primary.withValues(
+                                                alpha: 0.14,
+                                              )
+                                            : const Color(0x00000000),
+                                        shape: AppShape.all(AppCorner.xs),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4),
+                                        child: _PreviewLine(
+                                          color: index == 0
+                                              ? colorScheme.primary
+                                              : faint,
+                                          width: 34,
+                                          height: 4,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  _PreviewLine(
+                                    color: colorScheme.onSurface.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                    width: 54,
+                                    height: 7,
+                                  ),
+                                  const Spacer(),
+                                  _PreviewLine(
+                                    color: colorScheme.primary,
+                                    width: 24,
+                                    height: 10,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: DecoratedBox(
+                                        decoration: ShapeDecoration(
+                                          color: colorScheme.primary.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          shape: AppShape.lg,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              _PreviewLine(
+                                                color: muted,
+                                                width: 48,
+                                                height: 5,
+                                              ),
+                                              _PreviewLine(
+                                                color: colorScheme.primary,
+                                                width: 86,
+                                                height: 12,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      flex: 2,
+                                      child: DecoratedBox(
+                                        decoration: ShapeDecoration(
+                                          color: colorScheme.surfaceContainer,
+                                          shape: AppShape.lg,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              _PreviewLine(
+                                                color: muted,
+                                                width: 35,
+                                                height: 5,
+                                              ),
+                                              Row(
+                                                children: [
+                                                  for (
+                                                    var index = 0;
+                                                    index < 3;
+                                                    index++
+                                                  )
+                                                    Expanded(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets.only(
+                                                              right: 3,
+                                                            ),
+                                                        child: DecoratedBox(
+                                                          decoration:
+                                                              ShapeDecoration(
+                                                                color:
+                                                                    index == 0
+                                                                    ? colorScheme
+                                                                          .primary
+                                                                    : faint,
+                                                                shape: AppShape
+                                                                    .full,
+                                                              ),
+                                                          child: const SizedBox(
+                                                            height: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewLine extends StatelessWidget {
+  const _PreviewLine({
+    required this.color,
+    required this.width,
+    required this.height,
+  });
+
+  final Color color;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(color: color, shape: AppShape.full),
+    child: SizedBox(width: width, height: height),
+  );
 }
 
 enum _MiniPage { dashboard, proxies, profiles, tools }

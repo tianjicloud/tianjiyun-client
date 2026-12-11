@@ -2215,6 +2215,8 @@
   "themePresetWarmGold": "暖金",
   "launcherIconTitle": "桌面图标",
   "launcherIconRefreshNote": "切换后桌面可能需要片刻刷新，部分启动器会短暂移除图标。",
+  "launcherIconLoadFailed": "暂时无法读取当前图标，仍可在下方选择图标。",
+  "launcherIconChangeFailed": "图标暂时无法更换，请稍后重试。",
   "launcherIconDefault": "默认",
   "launcherIconMinimalWhite": "极简白",
   "launcherIconBlueWhite": "蓝底白",

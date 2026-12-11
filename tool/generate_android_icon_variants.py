@@ -15,6 +15,19 @@ VARIANTS = {
     'aurora': ('#FFFFFF', '#FFFFFF', ['#7B5CFF', '#3D7BFF', '#22D3C5']),
     'warm_gold': ('#F8DC9A', '#C08A2E', ['#24242A', '#121215']),
 }
+PREVIEW_VARIANTS = {
+    'default': ('#2BD4FF', '#1F5BFF', ['#F7F9FB']),
+    **VARIANTS,
+}
+PREVIEW_NAMES = {
+    'default': 'default',
+    'midnight': 'midnight',
+    'minimal_white': 'minimalWhite',
+    'blue_white': 'blueWhite',
+    'aurora': 'aurora',
+    'warm_gold': 'warmGold',
+}
+PREVIEW_DIR = ROOT / 'assets/images/launcher_icons'
 
 
 def run(*command):
@@ -78,6 +91,31 @@ def main():
             )
             for suffix in ('', '_round'):
                 (RES / 'mipmap-anydpi-v26' / f'ic_launcher_{name}{suffix}.xml').write_text(adaptive)
+
+        PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+        for name, (start, end, colors) in PREVIEW_VARIANTS.items():
+            mark_svg = original.replace('#2BD4FF', start).replace('#1F5BFF', end)
+            mark = render_svg(mark_svg, temporary / f'{name}_preview.svg', 1200)
+            stops = ''.join(
+                f'<stop offset="{index / (len(colors) - 1):.2f}" stop-color="{color}" />'
+                for index, color in enumerate(colors)
+            ) if len(colors) > 1 else f'<stop stop-color="{colors[0]}" />'
+            background_svg = (
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'
+                f'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">{stops}'
+                '</linearGradient></defs><rect width="256" height="256" fill="url(#g)"/></svg>'
+            )
+            background = render_svg(
+                background_svg,
+                temporary / f'{name}_preview_background.svg',
+                512,
+            )
+            output = PREVIEW_DIR / f'{PREVIEW_NAMES[name]}.png'
+            run(
+                'magick', str(background), '-resize', '144x144',
+                '(', str(mark), '-trim', '+repage', '-resize', '95x144', ')',
+                '-gravity', 'center', '-composite', str(output),
+            )
 
 
 if __name__ == '__main__':

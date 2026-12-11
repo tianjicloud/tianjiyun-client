@@ -2,11 +2,12 @@ import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/theme.dart';
+import 'package:fl_clash/views/theme_preview.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 
 import '../helpers/test_app.dart';
 
@@ -126,15 +127,132 @@ void main() {
     );
 
     await pumpAt(tester, const Size(390, 844));
-    final row = tester.widget<TjRow>(
-      find.ancestor(
-        of: find.text('White on blue'),
-        matching: find.byType(TjRow),
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName.startsWith(
+              'assets/images/launcher_icons/',
+            ),
       ),
+      findsNWidgets(6),
     );
-    row.onTap!();
+    await tester.ensureVisible(find.text('White on blue'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('White on blue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(selected, 'blueWhite');
+  });
+
+  testWidgets('launcher icon read failures use a localized banner', (
+    tester,
+  ) async {
+    system.isAndroidOverride = true;
+    system.isDesktopOverride = false;
+    addTearDown(() {
+      system.isAndroidOverride = null;
+      system.isDesktopOverride = null;
+    });
+    final channel = App().methodChannel;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'getLauncherIcon') {
+            throw PlatformException(
+              code: 'missing_plugin',
+              message: 'raw launcher exception',
+            );
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    await pumpAt(tester, const Size(390, 844));
+    await tester.pump();
+
+    expect(
+      find.text(
+        'Couldn’t read the current app icon. You can still choose one below.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('raw launcher exception'), findsNothing);
+    expect(find.text('App icon'), findsOneWidget);
+  });
+
+  testWidgets('launcher icon change failures use a localized banner', (
+    tester,
+  ) async {
+    system.isAndroidOverride = true;
+    system.isDesktopOverride = false;
+    addTearDown(() {
+      system.isAndroidOverride = null;
+      system.isDesktopOverride = null;
+    });
+    final channel = App().methodChannel;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'getLauncherIcon') return 'default';
+          if (call.method == 'setLauncherIcon') {
+            throw PlatformException(
+              code: 'set_failed',
+              message: 'raw launcher switch exception',
+            );
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    await pumpAt(tester, const Size(390, 844));
+    await tester.ensureVisible(find.text('White on blue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('White on blue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      find.text('Couldn’t change the app icon. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('raw launcher switch exception'), findsNothing);
+  });
+
+  testWidgets('desktop preview uses a window with a sidebar', (tester) async {
+    system.isDesktopOverride = true;
+    system.isAndroidOverride = false;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+
+    await pumpAt(tester, const Size(1280, 800));
+
+    expect(find.byType(MiniScreen), findsNothing);
+    expect(find.byType(ThemeLivePreview), findsOneWidget);
+  });
+
+  testWidgets('backgrounds use a thumbnail grid without a language list', (
+    tester,
+  ) async {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = false;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+
+    await pumpAt(tester, const Size(390, 844));
+
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('Solid color'), findsOneWidget);
+    expect(find.text('Language'), findsNothing);
   });
 }

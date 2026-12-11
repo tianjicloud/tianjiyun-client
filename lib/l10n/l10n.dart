@@ -16874,6 +16874,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Couldn’t read the current app icon. You can still choose one below.`
+  String get launcherIconLoadFailed {
+    return Intl.message(
+      'Couldn’t read the current app icon. You can still choose one below.',
+      name: 'launcherIconLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn’t change the app icon. Please try again.`
+  String get launcherIconChangeFailed {
+    return Intl.message(
+      'Couldn’t change the app icon. Please try again.',
+      name: 'launcherIconChangeFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Default`
   String get launcherIconDefault {
     return Intl.message(

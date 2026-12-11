@@ -2510,7 +2510,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
       "White on blue",
     ),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn’t change the app icon. Please try again.",
+    ),
     "launcherIconDefault": MessageLookupByLibrary.simpleMessage("Default"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn’t read the current app icon. You can still choose one below.",
+    ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
       "Minimal white",
     ),

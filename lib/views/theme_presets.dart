@@ -1,60 +1,64 @@
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:prism_ui/prism_ui.dart' show ThemeMode;
+import 'package:prism_ui/prism_ui.dart' show ColorStyle;
 
 class ThemePreset {
   const ThemePreset({
     required this.id,
     required this.primaryColor,
+    required this.colorStyle,
     required this.background,
     required this.liquidGlass,
-    this.dark = false,
   });
 
   final String id;
   final int primaryColor;
+  final ColorStyle colorStyle;
   final String background;
   final LiquidGlassMode liquidGlass;
-  final bool dark;
 
   bool matches(ThemeProps theme, {required bool desktop}) =>
       (theme.primaryColor ?? defaultPrimaryColor) == primaryColor &&
+      theme.colorStyle == colorStyle &&
       theme.background == background &&
       (!desktop || theme.liquidGlass == liquidGlass) &&
-      !theme.followSystemAccent &&
-      (!dark || theme.themeMode == ThemeMode.dark);
+      !theme.followSystemAccent;
 }
 
 const themePresets = [
   ThemePreset(
     id: 'default',
     primaryColor: defaultPrimaryColor,
+    colorStyle: ColorStyle.vivid,
     background: 'solid',
     liquidGlass: LiquidGlassMode.none,
   ),
   ThemePreset(
     id: 'midnight',
     primaryColor: 0xFF38A7FF,
+    colorStyle: ColorStyle.vivid,
     background: 'nebula',
     liquidGlass: LiquidGlassMode.ultra,
-    dark: true,
   ),
   ThemePreset(
     id: 'aurora',
     primaryColor: 0xFF35C8C0,
+    colorStyle: ColorStyle.vivid,
     background: 'aurora',
     liquidGlass: LiquidGlassMode.standard,
   ),
   ThemePreset(
     id: 'minimal',
     primaryColor: 0xFF475569,
+    colorStyle: ColorStyle.soft,
     background: 'solid',
     liquidGlass: LiquidGlassMode.none,
   ),
   ThemePreset(
     id: 'warmGold',
     primaryColor: 0xFFC08A2E,
+    colorStyle: ColorStyle.vivid,
     background: 'mountains',
     liquidGlass: LiquidGlassMode.standard,
   ),
@@ -73,8 +77,8 @@ ThemeProps applyThemePreset(
   required bool desktop,
 }) => theme.copyWith(
   primaryColor: preset.primaryColor,
+  colorStyle: preset.colorStyle,
   background: preset.background,
   liquidGlass: desktop ? preset.liquidGlass : theme.liquidGlass,
   followSystemAccent: false,
-  themeMode: preset.dark ? ThemeMode.dark : theme.themeMode,
 );
