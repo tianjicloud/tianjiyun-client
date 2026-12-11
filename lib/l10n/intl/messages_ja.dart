@@ -461,6 +461,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "カードの順序変更、追加、非表示",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("詳細設定"),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("設定"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "これらの変更により接続が切れることがあります。サポートの案内に従って変更してください。",
     ),

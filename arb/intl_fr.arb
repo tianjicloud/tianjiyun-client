@@ -594,6 +594,7 @@
   "resetPageChangesTip": "Cette page contient des modifications. Voulez-vous vraiment réinitialiser ?",
   "customProfile": "Personnalisé",
   "customResources": "Personnalisé",
+  "advancedConfigGroup": "Configuration",
   "unknownNetworkError": "Erreur réseau inconnue",
   "backupFromNewerVersion": "Cette sauvegarde provient d’une version plus récente de l’app. Mettez l’app à jour avant de la restaurer",
   "networkTimeoutError": "La requête a expiré. Vérifiez votre réseau ou votre proxy, puis réessayez",

@@ -126,6 +126,7 @@ class DiagnosticsView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TjSubpageHeader(title: strings.diagnosticsTitle),
+              const SizedBox(height: 10),
               Expanded(
                 child: Align(
                   alignment: Alignment.topCenter,
@@ -206,9 +207,10 @@ class _FooterButton extends StatelessWidget {
     final scheme = context.colorScheme;
     final strings = context.appLocalizations;
     final text = label ?? strings.diagnosticsRunningAction;
+    // On the bare page the quiet button is a flat well, not a raised card.
     final fill = isPrimary
         ? scheme.primary
-        : context.raisedSurfaceLevel.colorOf(scheme);
+        : SurfaceLevel.inset.colorOf(scheme);
     final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
     final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     return SizedBox(
@@ -221,7 +223,7 @@ class _FooterButton extends StatelessWidget {
               : null,
         ),
         child: PressSurface(
-          fill: enabled ? fill : context.raisedSurfaceLevel.colorOf(scheme),
+          fill: enabled ? fill : SurfaceLevel.inset.colorOf(scheme),
           shape: AppShape.all(TjRadius.button),
           foreground: enabled ? foreground : scheme.onSurface,
           textStyle: style,
@@ -474,7 +476,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         child: Column(
           children: [
             for (var index = 0; index < checks.length; index++) ...[
-              if (index > 0) const TjSectionDivider(startInset: TjSpace.md),
+              if (index > 0) const _FullWidthDivider(),
               _DiagnosticRow(
                 key: ValueKey('diagnostic-row:${checks[index].title}'),
                 check: checks[index],
@@ -624,17 +626,21 @@ class _DiagnosticRow extends StatelessWidget {
                   ),
                 ),
               if (action != null)
-                PressSurface(
-                  fill: const Color(0x00000000),
-                  shape: AppShape.sm,
-                  look: PressLook.tint,
-                  onPressed: action,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(
-                    strings.diagnosticsEnableTun,
-                    style: TjText.captionStrong(
-                      context,
-                    ).copyWith(color: accentInkOf(scheme)),
+                Flexible(
+                  child: PressSurface(
+                    fill: const Color(0x00000000),
+                    shape: AppShape.sm,
+                    look: PressLook.tint,
+                    onPressed: action,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      strings.diagnosticsEnableTun,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TjText.captionStrong(
+                        context,
+                      ).copyWith(color: accentInkOf(scheme)),
+                    ),
                   ),
                 ),
             ],
@@ -738,10 +744,17 @@ class _DiagnosticRow extends StatelessWidget {
         dimension: 22,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: context.raisedSurfaceLevel.colorOf(scheme),
+            color: SurfaceLevel.inset.colorOf(scheme),
             shape: AppShape.circle,
           ),
-          child: Center(child: Text('–', style: TjText.captionStrong(context))),
+          child: Center(
+            child: Text(
+              '–',
+              style: TjText.captionStrong(
+                context,
+              ).copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
         ),
       ),
     };
@@ -952,3 +965,15 @@ String _selectionDetail(
         : strings.businessExitCountryMismatch(actual, expected),
   SelectionVerdict.egressAnomaly => strings.businessExitAnomaly,
 };
+
+/// A hairline across the whole card, edge to edge.
+class _FullWidthDivider extends StatelessWidget {
+  const _FullWidthDivider();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 0.5 / MediaQuery.devicePixelRatioOf(context),
+    width: double.infinity,
+    child: ColoredBox(color: Divider.colorOf(context)),
+  );
+}

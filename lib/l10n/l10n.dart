@@ -4626,6 +4626,16 @@ class AppLocalizations {
     return Intl.message('Custom', name: 'customResources', desc: '', args: []);
   }
 
+  /// `Configuration`
+  String get advancedConfigGroup {
+    return Intl.message(
+      'Configuration',
+      name: 'advancedConfigGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Unknown network error`
   String get unknownNetworkError {
     return Intl.message(

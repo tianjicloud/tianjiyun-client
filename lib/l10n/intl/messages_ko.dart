@@ -467,6 +467,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "카드 순서 변경, 추가 또는 숨기기",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("고급 구성"),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("구성"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "이 설정은 연결을 끊을 수 있으므로 고객 지원의 안내에 따라 변경하세요.",
     ),

@@ -594,6 +594,7 @@
   "resetPageChangesTip": "Esta página tiene cambios. ¿Seguro que quieres restablecer?",
   "customProfile": "Personalizado",
   "customResources": "Personalizado",
+  "advancedConfigGroup": "Configuración",
   "unknownNetworkError": "Error de red desconocido",
   "backupFromNewerVersion": "Esta copia de seguridad procede de una versión más reciente de la app. Actualiza la app antes de restaurarla",
   "networkTimeoutError": "Se agotó el tiempo de espera de la solicitud. Comprueba tu red o el proxy e inténtalo de nuevo",

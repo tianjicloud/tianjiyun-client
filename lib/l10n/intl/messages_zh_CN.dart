@@ -453,6 +453,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "调整顺序、添加或隐藏卡片",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("进阶配置"),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("配置"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "这里的改动可能导致无法连接，建议只在客服指导下修改。",
     ),

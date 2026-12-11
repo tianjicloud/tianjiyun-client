@@ -594,6 +594,7 @@
   "resetPageChangesTip": "This page has changes. Are you sure you want to reset?",
   "customProfile": "Custom",
   "customResources": "Custom",
+  "advancedConfigGroup": "Configuration",
   "unknownNetworkError": "Unknown network error",
   "backupFromNewerVersion": "This backup comes from a newer version of the app. Update the app before restoring it",
   "networkTimeoutError": "The request timed out. Check your network or proxy, then try again",

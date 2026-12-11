@@ -541,6 +541,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration avancée",
     ),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage(
+      "Configuration",
+    ),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "Ces modifications peuvent interrompre la connexion. Ne les effectuez qu’avec l’aide du support.",
     ),

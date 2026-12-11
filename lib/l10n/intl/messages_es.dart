@@ -535,6 +535,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuración avanzada",
     ),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage(
+      "Configuración",
+    ),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "Estos cambios pueden interrumpir la conexión. Modifícalos solo con la orientación del soporte.",
     ),

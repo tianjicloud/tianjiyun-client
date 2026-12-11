@@ -10,6 +10,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/views/logs.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -276,7 +278,8 @@ Future<void> _render(
   pageKey.currentState!.push(
     PageRouteBuilder(
       transitionDuration: Duration.zero,
-      pageBuilder: (context, _, _) => page(context),
+      pageBuilder: (context, _, _) =>
+          desktop ? _DesktopShell(child: page(context)) : page(context),
     ),
   );
   await tester.pump();
@@ -331,4 +334,51 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
   }
   await tester.runAsync(monoLoader.load);
   _chineseFontLoaded = true;
+}
+
+class _DesktopShell extends StatelessWidget {
+  const _DesktopShell({required this.child});
+
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const BusinessNavigationSidebar(
+        items: _items,
+        currentIndex: 3,
+        expanded: true,
+        onSelected: _ignoreIndex,
+        windowControls: Size.zero,
+      ),
+      Expanded(child: child),
+    ],
+  );
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }

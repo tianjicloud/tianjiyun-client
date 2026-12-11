@@ -526,6 +526,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Расширенная конфигурация",
     ),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("Конфигурация"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "Эти изменения могут нарушить подключение. Вносите их только по рекомендации поддержки.",
     ),
