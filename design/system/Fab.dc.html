@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>悬浮开关 · 两个图标与切换动画</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+.fab{position:relative;width:68px;height:68px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;transition:background-color 240ms cubic-bezier(.22,1,.36,1),box-shadow 240ms cubic-bezier(.22,1,.36,1)}
+.ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity 200ms ease-out,transform 280ms cubic-bezier(.22,1,.36,1)}
+.ic.hide-power{opacity:0;transform:rotate(-90deg) scale(.6)}
+.ic.hide-shield{opacity:0;transform:scale(.5)}
+.chk{stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset 350ms cubic-bezier(.22,1,.36,1) 120ms}
+.chk.on{stroke-dashoffset:0}
+.spin{position:absolute;inset:-5px;border-radius:999px;border:3px solid rgba(255,255,255,0);border-top-color:#4F86FF;border-right-color:#4F86FF;animation:sp 900ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:0;border-radius:999px;border:2px solid #2BD49A;animation:rp 600ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rp{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
+.lbl{transition:color 200ms ease-out}
+</style>
+</helmet>
+<div style="width: 1100px; box-sizing: border-box; padding: 40px 48px 44px; background: #F2F2F7; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #0E1726; display: flex; flex-direction: column; gap: 26px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700">悬浮开关：两个图标 + 切换动画（替换原「同一电源图标三种底色」）</h1>
+    <p style="margin: 0; font-size: 14px; color: #56616F; line-height: 1.6">点下面的大按钮体验：未连接 → 连接中 → 已连接 → 再点断开。开没开一眼区分：<b>未连接 = 电源图标</b>，<b>已连接 = 盾牌对勾</b>，形状和颜色同时变化。</p>
+  </header>
+
+  <div style="display: flex; gap: 28px; align-items: stretch">
+    <div style="width: 390px; height: 420px; border-radius: 28px; background: {{pageBg}}; position: relative; overflow: hidden; flex: none; transition: background-color 240ms">
+      <span style="position: absolute; left: 20px; top: 20px; font-size: 13px; color: {{subFg}}">手机首页右下角（深色）</span>
+      <span class="lbl" style="position: absolute; left: 20px; top: 46px; font-size: 22px; font-weight: 700; color: {{statusFg}}">{{statusText}}</span>
+      <div style="position: absolute; right: 20px; bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <button class="fab" onClick="{{tap}}" aria-label="{{aria}}" style="background: {{bg}}; box-shadow: {{glow}}">
+          <span class="ring" style="display: {{ringDisp}}"></span>
+          <span class="spin" style="display: {{spinDisp}}"></span>
+          <span class="ic {{powerCls}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{powerFg}}" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"></path><path d="M6.3 7.3a8 8 0 1 0 11.4 0"></path></svg></span>
+          <span class="ic {{shieldCls}}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z" fill="#06231A" fill-opacity="0.16" stroke="#06231A" stroke-width="2" stroke-linejoin="round"></path><path class="chk {{chkCls}}" d="M8.6 12.2l2.4 2.4 4.6-4.8" stroke="#06231A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        </button>
+        <span class="lbl" style="font-size: 12px; color: {{subFg}}">{{hint}}</span>
+      </div>
+    </div>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{states}}" as="s" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.05), 0 6px 18px -8px rgba(14,23,38,0.08)">
+            <span style="width: 56px; height: 56px; border-radius: 999px; background: {{s.bg}}; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: {{s.glow}}">
+              <span style="position: absolute; inset: -4px; border-radius: 999px; border: 3px solid transparent; border-top-color: {{s.spin}}; border-right-color: {{s.spin}}"></span>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{s.fg}}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.d1}}"></path><path d="{{s.d2}}"></path></svg>
+            </span>
+            <span style="font-size: 15px; font-weight: 600">{{s.name}}</span>
+            <span style="font-size: 12px; color: #56616F; line-height: 1.6; text-align: center">{{s.spec}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; font-size: 13px; color: #0E1726; line-height: 1.8; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.05)">
+        <b>切换动画（全部 easeOutCubic，遵守「减弱动态效果」）</b><br>
+        · 点击连接：底色 240 ms 过渡到强调色，外圈出现转动弧（900 ms 一圈，至少显示 500 ms）。<br>
+        · 连接成功：电源图标 280 ms 逆时针转 90° 并缩到 0.6 淡出；盾牌同时从 0.5 放大淡入；盾牌里的对勾延迟 120 ms 后 350 ms 画出（与全 APP 对勾一致）；底色变成功色，外圈一次 600 ms 扩散光环（1 → 1.6 倍，淡出），只在成功时出现一次。<br>
+        · 断开：盾牌缩小淡出、电源图标转回淡入，底色回中性，无光环。<br>
+        · 失败：转动弧停止，按钮回到未连接并轻抖一次以外不做任何动画，错误信息走首页提示条。<br>
+        · 按钮旁的状态文字同步：未连接「点击连接」/ 连接中「正在连接…」/ 已连接「已保护 · 点击断开」。读屏标签同此。<br>
+        · 桌面首页主卡里的 84 电源按钮用同一套图标与动画（尺寸等比放大）。
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":620}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: 'off', ripple: false }; }
+  tap() {
+    const st = this.state.st;
+    if (st === 'busy') return;
+    if (st === 'on') { this.setState({ st: 'off', ripple: false }); return; }
+    this.setState({ st: 'busy', ripple: false });
+    setTimeout(() => { this.setState({ st: 'on', ripple: true }); setTimeout(() => this.setState({ ripple: false }), 650); }, 1200);
+  }
+  renderVals() {
+    const st = this.state.st;
+    const on = st === 'on', busy = st === 'busy';
+    const power = ['M12 3v8', 'M6.3 7.3a8 8 0 1 0 11.4 0'];
+    const shield = ['M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z', 'M8.6 12.2l2.4 2.4 4.6-4.8'];
+    return {
+      tap: () => this.tap(), spinDisp: busy ? 'block' : 'none', ringDisp: this.state.ripple ? 'block' : 'none',
+      pageBg: '#0B0F14', subFg: '#9AA3B5',
+      statusText: on ? '已连接 · 出口已校验' : busy ? '正在连接…' : '未连接',
+      statusFg: on ? '#5ADBB1' : busy ? '#AEB9FF' : '#ECEFF5',
+      bg: on ? '#2BD49A' : busy ? '#4F86FF' : '#232A36',
+      glow: on ? '0 10px 28px rgba(43,212,154,0.35)' : busy ? '0 10px 28px rgba(79,134,255,0.30)' : '0 6px 18px rgba(0,0,0,0.35)',
+      powerFg: busy ? '#FFFFFF' : '#9AA3B5',
+      powerCls: on ? 'hide-power' : '', shieldCls: on ? '' : 'hide-shield', chkCls: on ? 'on' : '',
+      hint: on ? '已保护 · 点击断开' : busy ? '正在连接…' : '点击连接',
+      aria: on ? '已连接，点击断开' : busy ? '正在连接' : '未连接，点击连接',
+      states: [
+        { name: '未连接', bg: '#232A36', fg: '#9AA3B5', glow: '0 6px 18px rgba(0,0,0,0.25)', spin: 'transparent', d1: power[0], d2: power[1], spec: '中性底（深 #232A36 / 浅 白色+描边）<br>电源图标 28，次要色' },
+        { name: '连接中', bg: '#4F86FF', fg: '#FFFFFF', glow: '0 10px 28px rgba(79,134,255,0.30)', spin: '#4F86FF', d1: power[0], d2: power[1], spec: '强调色底，白色电源图标<br>外圈 3 宽转动弧，至少 500 ms' },
+        { name: '已连接', bg: '#2BD49A', fg: '#06231A', glow: '0 10px 28px rgba(43,212,154,0.35)', spin: 'transparent', d1: shield[0], d2: shield[1], spec: '成功色底（浅色 #0E8A5F + 白图标）<br>盾牌对勾 30，对勾画出' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
