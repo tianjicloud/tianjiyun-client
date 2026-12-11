@@ -9,6 +9,7 @@
 
 | 目录 | 内容 |
 |---|---|
+| [global/](global/README.md) | **全局：产品功能全景、设计原则、7 种页面骨架、结构改动清单（最高优先级）** |
 | [system/](system/README.md) | 设计与交互规范：颜色、文字、间距、圆角、阴影、组件、动效、五条原则 |
 | [home/](home/README.md) | 首页：手机（深/浅）、Windows、macOS |
 | [lines/](lines/README.md) | 线路 |
