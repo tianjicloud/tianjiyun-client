@@ -34,10 +34,20 @@ class BusinessPageStyle extends InheritedWidget {
 }
 
 class TjPageHeader extends StatelessWidget {
-  const TjPageHeader({super.key, required this.title, this.actions = const []});
+  const TjPageHeader({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.gutter,
+    this.titleStyle,
+    this.minHeight,
+  });
 
   final String title;
   final List<Widget> actions;
+  final double? gutter;
+  final TextStyle? titleStyle;
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +61,9 @@ class TjPageHeader extends StatelessWidget {
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       actions: actions,
       top: TjPageToolbar.topOf(context),
+      gutter: gutter,
+      titleStyle: titleStyle,
+      minHeight: minHeight,
     );
   }
 }
@@ -80,12 +93,18 @@ class TjPageToolbar extends StatelessWidget {
     required this.title,
     required this.actions,
     required this.top,
+    this.gutter,
+    this.titleStyle,
+    this.minHeight,
   });
 
   final Widget? leading;
   final Widget title;
   final List<Widget> actions;
   final double top;
+  final double? gutter;
+  final TextStyle? titleStyle;
+  final double? minHeight;
 
   static const barHeight = 48.0 + TjSpace.xs;
 
@@ -95,14 +114,14 @@ class TjPageToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = TjSpace.pageGutter(context);
+    final gutter = this.gutter ?? TjSpace.pageGutter(context);
     return MacOSWindowDragArea(
       enabled: MacOSStyle.of(context),
       child: Padding(
         padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: context.isMobileView ? 40 : 32,
+            minHeight: minHeight ?? (context.isMobileView ? 40 : 32),
           ),
           child: Row(
             children: [
@@ -112,7 +131,7 @@ class TjPageToolbar extends StatelessWidget {
               ],
               Expanded(
                 child: DefaultTextStyle(
-                  style: TjText.title1(context),
+                  style: titleStyle ?? TjText.title1(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   child: title,

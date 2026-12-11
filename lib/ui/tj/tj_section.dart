@@ -16,7 +16,7 @@ class TjSectionDivider extends StatelessWidget {
     return SizedBox(
       // A column centers its children, which left the line no width at all.
       width: double.infinity,
-      height: 1 / devicePixelRatio,
+      height: 0.5 / devicePixelRatio,
       child: Padding(
         padding: EdgeInsetsDirectional.only(start: startInset, end: TjSpace.md),
         child: ColoredBox(color: Divider.colorOf(context)),
@@ -85,6 +85,7 @@ class TjSection extends StatelessWidget {
     this.footer,
     this.first = false,
     this.gutter,
+    this.headerTop = TjSpace.xl,
     required this.children,
   });
 
@@ -93,6 +94,7 @@ class TjSection extends StatelessWidget {
   final String? footer;
   final bool first;
   final double? gutter;
+  final double headerTop;
   final List<Widget> children;
 
   static bool containsRow(BuildContext context) =>
@@ -138,7 +140,12 @@ class TjSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (title != null && !insetTitle)
-          TjSectionHeader(title: title, trailing: trailing, gutter: gutter),
+          TjSectionHeader(
+            title: title,
+            trailing: trailing,
+            gutter: gutter,
+            top: headerTop,
+          ),
         if (children.isNotEmpty)
           Padding(
             padding: EdgeInsetsDirectional.only(

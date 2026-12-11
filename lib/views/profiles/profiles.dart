@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/window_drag_area.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -12,12 +13,8 @@ import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/views/profiles/add.dart'
-    show
-        AddProfileMenu,
-        canScanBindQr,
-        scanAndBindDevice,
-        scanBindLabel,
-        showBindCodeDialog;
+    show AddProfileMenu, showBindCodeDialog;
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -30,13 +27,6 @@ import 'edit.dart';
 import 'preview.dart';
 
 const _infoGap = 4.0;
-double _scaledControlWidth(BuildContext context, double width) =>
-    width * MediaQuery.textScalerOf(context).scale(1);
-
-double _businessSubscriptionContentInset(
-  BuildContext context, {
-  required bool mobile,
-}) => MacOSMetrics.cardPadding(context, EdgeInsets.all(mobile ? 16 : 26)).left;
 
 double get _profileItemHeight {
   final measure = globalState.measure;
@@ -126,11 +116,15 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         final business = isTianjiSubscriptionProfile(
           ref.watch(currentProfileProvider),
         );
-        final mobileView = ref.watch(isMobileViewProvider);
-        final businessDesktop = business && !mobileView;
-        final businessMobile = business && mobileView;
         final spacing = cardSpacingOf(context, ref.watch(viewModeProvider));
         final picker = widget.picker;
+        if (business && !picker && state.profiles.isNotEmpty) {
+          return _BusinessProfilesPage(
+            profiles: state.profiles,
+            currentProfileId: state.currentProfileId,
+            unreadableRows: unreadableRows,
+          );
+        }
         return Scaffold(
           businessTitleInset: business,
           isLoading: isLoading,
@@ -143,47 +137,12 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
           actions: state.profiles.isEmpty || picker
               ? null
               : [
-                  if (businessDesktop) ...[
-                    SizedBox(
-                      width: _scaledControlWidth(context, 110),
-                      child: BusyAction(
-                        action: () => _updateProfiles(state.profiles),
-                        builder: (context, phase, onPressed) =>
-                            TjButton.secondary(
-                              label: appLocalizations.updateAll,
-                              phase: phase,
-                              onPressed: onPressed,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(width: TjSpace.xs),
-                  ],
                   AddProfileMenu(
-                    builder: (open) => switch ((
-                      businessDesktop,
-                      businessMobile,
-                    )) {
-                      (true, _) => SizedBox(
-                        width: _scaledControlWidth(context, 126),
-                        child: MacOSStyle.of(context)
-                            ? TjButton.secondary(
-                                label:
-                                    '＋ ${appLocalizations.importSubscription}',
-                                onPressed: open,
-                              )
-                            : TjButton.primary(
-                                label:
-                                    '＋ ${appLocalizations.importSubscription}',
-                                onPressed: open,
-                              ),
-                      ),
-                      (_, true) => _MobileImportButton(onPressed: open),
-                      _ => IconButton(
-                        tooltip: appLocalizations.addProfile,
-                        onPressed: open,
-                        icon: const GlyphIcon(AppGlyphs.addCircle),
-                      ),
-                    },
+                    builder: (open) => IconButton(
+                      tooltip: appLocalizations.addProfile,
+                      onPressed: open,
+                      icon: const GlyphIcon(AppGlyphs.addCircle),
+                    ),
                   ),
                 ],
           body: Column(
@@ -219,17 +178,12 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                       ),
                     ),
                   ),
-                  child: !picker && business
-                      ? _BusinessProfilesList(
-                          profiles: state.profiles,
-                          currentProfileId: state.currentProfileId,
-                        )
-                      : _ProfilesGrid(
-                          profiles: state.profiles,
-                          currentProfileId: state.currentProfileId,
-                          spacing: spacing,
-                          revealsSelected: !picker,
-                        ),
+                  child: _ProfilesGrid(
+                    profiles: state.profiles,
+                    currentProfileId: state.currentProfileId,
+                    spacing: spacing,
+                    revealsSelected: !picker,
+                  ),
                 ),
               ),
             ],
@@ -371,116 +325,323 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   }
 }
 
-class _BusinessProfilesList extends ConsumerWidget {
-  const _BusinessProfilesList({
+const _subsMobileGutter = 12.0;
+const _subsDesktopGutter = 32.0;
+const _subsContentTop = 10.0;
+const _subsHeaderBottom = 6.0;
+const _subsCardRadius = 20.0;
+const _subsCardPaddingMobile = 18.0;
+const _subsCardPaddingDesktop = 22.0;
+const _subsCardGap = 12.0;
+const _subsDesktopCardGap = 14.0;
+const _subsBlockGap = 10.0;
+const _subsDesktopGap = 16.0;
+const _subsActionHeightMobile = 44.0;
+const _subsTitleActionHeight = 36.0;
+const _subsBackSize = 36.0;
+
+class _BusinessProfilesPage extends ConsumerWidget {
+  const _BusinessProfilesPage({
     required this.profiles,
     required this.currentProfileId,
+    required this.unreadableRows,
   });
 
   final List<Profile> profiles;
   final int? currentProfileId;
+  final int unreadableRows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current =
-        profiles.getProfile(currentProfileId) ??
-        (profiles.isEmpty ? null : profiles.first);
+    final current = profiles.getProfile(currentProfileId) ?? profiles.first;
     final others = [
       for (final profile in profiles)
-        if (profile.id != current?.id) profile,
+        if (profile.id != current.id) profile,
     ];
     final mobile = ref.watch(isMobileViewProvider);
-    final horizontalInset = mobile
-        ? 16.0
-        : MacOSMetrics.pageMargin(context, fallback: 24);
-    return CustomScrollView(
-      key: profilesStoreKey,
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: MacOSMetrics.pageContentTop(
-              context,
-              fallback: context.contentTopPadding,
-            ),
-          ),
+    final l10n = context.appLocalizations;
+    final header = _BusinessHeader(
+      mobile: mobile,
+      actions: mobile
+          ? [
+              AddProfileMenu(
+                builder: (open) => _BusinessBarAction(
+                  label: l10n.import,
+                  glyph: AppGlyphs.add,
+                  onPressed: open,
+                ),
+              ),
+            ]
+          : [
+              BusyAction(
+                action: () => _updateAllProfiles(context, ref, profiles),
+                builder: (context, phase, onPressed) => _BusinessBarAction(
+                  label: l10n.updateAll,
+                  glyph: AppGlyphs.sync,
+                  phase: phase,
+                  onPressed: onPressed,
+                ),
+              ),
+              AddProfileMenu(
+                builder: (open) => _BusinessBarAction(
+                  label: l10n.importSubscription,
+                  glyph: AppGlyphs.add,
+                  onPressed: open,
+                ),
+              ),
+            ],
+    );
+    final children = <Widget>[
+      if (unreadableRows > 0) ...[
+        TjNotice(
+          level: TjNoticeLevel.danger,
+          title: l10n.unreadableProfileRows(unreadableRows),
         ),
-        if (current != null)
-          SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-            sliver: SliverToBoxAdapter(
-              child: _BusinessSubscriptionCard(
-                profile: current,
-                currentProfileId: currentProfileId,
-              ),
-            ),
-          ),
-        if (others.isNotEmpty && mobile) ...[
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              horizontalInset,
-              16,
-              horizontalInset,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: _BusinessOtherProfilesCard(
-                profiles: others,
-                currentProfileId: currentProfileId,
-                mobile: true,
-                onSwitch: (profileId) {
-                  ref.read(currentProfileIdProvider.notifier).value = profileId;
-                },
-                onSort: () => _showProfileSort(context, profiles),
-              ),
-            ),
-          ),
-        ],
-        if (others.isNotEmpty && !mobile) ...[
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              horizontalInset,
-              16,
-              horizontalInset,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: _BusinessOtherProfilesCard(
-                profiles: others,
-                currentProfileId: currentProfileId,
-                mobile: false,
-                onSwitch: (profileId) {
-                  if (profileId == null) return;
-                  _showProfileSwitchPanel(
-                    context,
-                    profiles,
-                    currentProfileId,
-                    profileId,
-                    (id) =>
-                        ref.read(currentProfileIdProvider.notifier).value = id,
-                  );
-                },
-                onSort: () => _showProfileSort(context, profiles),
-              ),
-            ),
-          ),
-        ],
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              horizontalInset,
-              mobile ? 14 : 16,
-              horizontalInset,
-              20 + context.bottomInset,
-            ),
-            child: mobile
-                ? _MobileQuickImports(
-                    onScan: () => scanAndBindDevice(context, ref),
-                    onEnterCode: () => showBindCodeDialog(context, ref),
-                  )
-                : const _BusinessImportHintCard(),
-          ),
-        ),
+        const SizedBox(height: _subsBlockGap),
       ],
+      if (mobile) ...[
+        _BusinessCurrentCard(profile: current, mobile: true),
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: _subsBlockGap),
+          _BusinessOtherProfilesGroup(
+            profiles: others,
+            onSwitch: (profile) =>
+                ref.read(currentProfileIdProvider.notifier).value = profile.id,
+          ),
+        ],
+      ] else ...[
+        _BusinessCurrentCard(profile: current, mobile: false),
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: _subsDesktopGap),
+          _BusinessOtherProfilesGroup(
+            profiles: others,
+            onSwitch: (profile) => _showProfileSwitchPanel(
+              context,
+              profiles,
+              currentProfileId,
+              profile.id,
+              (id) => ref.read(currentProfileIdProvider.notifier).value = id,
+            ),
+          ),
+        ],
+        const SizedBox(height: _subsDesktopGap),
+        const _BusinessImportHint(),
+      ],
+    ];
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        children: [
+          header,
+          Expanded(
+            child: ListView(
+              key: profilesStoreKey,
+              padding: EdgeInsets.fromLTRB(
+                mobile ? _subsMobileGutter : _subsDesktopGutter,
+                _subsContentTop,
+                mobile ? _subsMobileGutter : _subsDesktopGutter,
+                (mobile ? 20 : 28) + context.bottomInset,
+              ),
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<bool> _updateAllProfiles(
+  BuildContext context,
+  WidgetRef ref,
+  List<Profile> profiles,
+) async {
+  final l10n = context.appLocalizations;
+  final action = ref.read(profilesActionProvider.notifier);
+  final messages = <UpdatingMessage>[];
+  await Future.wait([
+    for (final profile in profiles)
+      if (profile.type == ProfileType.url)
+        () async {
+          try {
+            await action.updateProfile(profile, showLoading: true);
+          } catch (e) {
+            messages.add(
+              UpdatingMessage(
+                label: profile.realLabel,
+                message: userFacingErrorMessage(e, l10n),
+              ),
+            );
+          }
+        }(),
+  ]);
+  dialogs.showFailures(messages);
+  return messages.isEmpty;
+}
+
+class _BusinessHeader extends StatelessWidget {
+  const _BusinessHeader({required this.mobile, required this.actions});
+
+  final bool mobile;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final gutter = mobile ? 16.0 : _subsDesktopGutter;
+    final style = mobile
+        ? AppTextStyle.custom(
+            context,
+            size: 17,
+            leading: 22,
+            weight: FontWeight.w600,
+          ).copyWith(color: scheme.onSurface)
+        : AppTextStyle.custom(
+            context,
+            size: 22,
+            leading: 28,
+            weight: FontWeight.w700,
+          ).copyWith(color: scheme.onSurface);
+    final canPop = Navigator.of(context).canPop();
+    return MacOSWindowDragArea(
+      enabled: MacOSStyle.of(context),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          gutter,
+          TjPageToolbar.topOf(context),
+          gutter,
+          _subsHeaderBottom,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Row(
+            children: [
+              if (canPop) ...[
+                const _BusinessBackButton(),
+                SizedBox(width: mobile ? 10 : TjSpace.xs),
+              ],
+              Expanded(
+                child: DefaultTextStyle(
+                  style: style,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: Text(context.appLocalizations.businessSubscriptions),
+                ),
+              ),
+              for (final action in actions) ...[
+                const SizedBox(width: TjSpace.xs),
+                action,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BusinessBackButton extends StatelessWidget {
+  const _BusinessBackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: UiLocalizations.of(context).back,
+      child: PressSurface(
+        fill: context.raisedSurfaceLevel.colorOf(scheme),
+        shape: AppShape.all(12),
+        onPressed: () => context.safeNestedPop(),
+        child: SizedBox.square(
+          dimension: _subsBackSize,
+          child: Center(
+            child: GlyphIcon(
+              AppGlyphs.chevronBack,
+              size: 20,
+              color: scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BusinessBarAction extends StatelessWidget {
+  const _BusinessBarAction({
+    required this.label,
+    required this.glyph,
+    this.phase = BusyPhase.idle,
+    this.onPressed,
+  });
+
+  final String label;
+  final Glyph glyph;
+  final BusyPhase phase;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final fill = context.raisedSurfaceLevel.colorOf(scheme);
+    final foreground = scheme.onSurface;
+    final style = AppTextStyle.custom(
+      context,
+      size: 13,
+      leading: 18,
+    ).copyWith(color: foreground);
+    return SizedBox(
+      height: 36,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: AppShape.all(12),
+          shadows: TjElevation.card(context),
+        ),
+        child: PressSurface(
+          fill: fill,
+          shape: AppShape.all(12),
+          foreground: foreground,
+          textStyle: style,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          onPressed: onPressed,
+          look: PressLook.tint,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BusyIcon(
+                phase: phase,
+                glyph: glyph,
+                size: 16,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: TjSpace.xxs + 2),
+              Text(label, maxLines: 1, style: style),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BusinessImportHint extends StatelessWidget {
+  const _BusinessImportHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final hint = context.appLocalizations.zzProfileImportHint(
+      '$tianjiUriScheme://',
+    );
+    final style = AppTextStyle.custom(
+      context,
+      size: 12,
+      leading: 16,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant);
+    return Text(
+      hint,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }
@@ -513,213 +674,127 @@ String _businessProfileSubtitle(BuildContext context, Profile profile) {
   };
 }
 
-class _BusinessOtherProfilesCard extends StatelessWidget {
-  const _BusinessOtherProfilesCard({
+String _businessOtherSubtitle(BuildContext context, Profile profile) {
+  final l10n = context.appLocalizations;
+  if (!isTianjiSubscriptionProfile(profile)) {
+    return _businessProfileSubtitle(context, profile);
+  }
+  final expire = profile.subscriptionInfo?.expireDate;
+  if (expire != null && expire.isBefore(DateTime.now())) {
+    return l10n.zzExpiryDate(expire.show);
+  }
+  final updated = profile.lastUpdateDate;
+  if (updated != null) {
+    return l10n.profileUpdatedAt(updated.getLastUpdateTimeDesc(context));
+  }
+  return l10n.subscriptionLink;
+}
+
+class _BusinessOtherProfilesGroup extends StatelessWidget {
+  const _BusinessOtherProfilesGroup({
     required this.profiles,
-    required this.currentProfileId,
-    required this.mobile,
     required this.onSwitch,
-    required this.onSort,
   });
 
   final List<Profile> profiles;
-  final int? currentProfileId;
-  final bool mobile;
-  final ValueChanged<int?> onSwitch;
-  final VoidCallback onSort;
+  final ValueChanged<Profile> onSwitch;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
-    return Card(
-      radius: TjRadius.card,
-      padding: EdgeInsets.symmetric(
-        horizontal: _businessSubscriptionContentInset(context, mobile: mobile),
-        vertical: TjSpace.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    void edit(Profile profile) {
+      ProfileItem(
+        profile: profile,
+        groupValue: null,
+        onChanged: (_) {},
+      )._handleEdit(context);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: TjSpace.md,
+            bottom: _subsHeaderBottom,
+          ),
+          child: Text(
+            l10n.otherProfilesTitle,
+            style: _subsGroupLabelStyle(context),
+          ),
+        ),
+        _SubsCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.otherProfilesTitle, style: TjText.title2(context)),
-              if (!mobile) ...[
-                const Spacer(),
-                SizedBox(
-                  width: _scaledControlWidth(context, 68),
-                  child: TjButton.secondary(
-                    label: l10n.sort,
-                    size: TjButtonSize.small,
-                    onPressed: onSort,
-                  ),
+              for (final (index, profile) in profiles.indexed) ...[
+                if (index > 0) const _SubsDivider(),
+                _BusinessOtherProfileRow(
+                  profile: profile,
+                  onTap: () => profile.type == ProfileType.custom
+                      ? edit(profile)
+                      : onSwitch(profile),
                 ),
               ],
             ],
           ),
-          for (var index = 0; index < profiles.length; index++) ...[
-            if (index > 0)
-              SizedBox(
-                height: 1,
-                child: ColoredBox(color: Divider.colorOf(context)),
-              ),
-            _BusinessOtherProfileRow(
-              profile: profiles[index],
-              currentProfileId: currentProfileId,
-              mobile: mobile,
-              onSwitch: onSwitch,
-            ),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _BusinessOtherProfileRow extends StatelessWidget {
-  const _BusinessOtherProfileRow({
-    required this.profile,
-    required this.currentProfileId,
-    required this.mobile,
-    required this.onSwitch,
-  });
+  const _BusinessOtherProfileRow({required this.profile, required this.onTap});
 
   final Profile profile;
-  final int? currentProfileId;
-  final bool mobile;
-  final ValueChanged<int?> onSwitch;
-
-  Glyph get _glyph => switch (profile.type) {
-    ProfileType.url => AppGlyphs.link,
-    ProfileType.file => AppGlyphs.importFile,
-    ProfileType.custom => AppGlyphs.sliders,
-  };
-
-  void _edit(BuildContext context) {
-    ProfileItem(
-      profile: profile,
-      groupValue: currentProfileId,
-      onChanged: onSwitch,
-    )._handleEdit(context);
-  }
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
-    final colorScheme = context.colorScheme;
     final expired = _profileExpired(profile);
     final custom = profile.type == ProfileType.custom;
-    final row = ListItem(
-      minTileHeight: MacOSMetrics.doubleLineRowHeight(context, fallback: 65),
-      minVerticalPadding: MacOSStyle.of(context) ? 7 : 0,
-      padding: EdgeInsets.zero,
-      interactionShape: mobile ? null : AppShape.xl,
-      showsHover: mobile,
-      leading: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: SurfaceLevel.inset.colorOf(colorScheme),
-          shape: AppShape.all(TjRadius.chip),
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: AppShape.none,
+      onPressed: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: TjSpace.md,
+          vertical: 12,
         ),
-        child: SizedBox.square(
-          dimension: MacOSStyle.of(context) ? 32 : 36,
-          child: Center(
-            child: GlyphIcon(
-              _glyph,
-              size: 18,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
-      title: Text(
-        profile.realLabel,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TjText.bodyStrong(context),
-      ),
-      subtitle: Text(
-        _businessProfileSubtitle(context, profile),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TjText.caption(context),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: TjSpace.xs,
-        children: [
-          if (expired) TjChip(label: l10n.expiredStatus, tone: TjChipTone.warn),
-          if (!mobile)
-            SizedBox(
-              width: _scaledControlWidth(context, 68),
-              child: TjButton.secondary(
-                label: custom ? l10n.edit : l10n.switchProfileShort,
-                size: TjButtonSize.small,
-                onPressed: custom
-                    ? () => _edit(context)
-                    : () => onSwitch(profile.id),
-              ),
-            )
-          else if (custom)
-            const GlyphIcon(AppGlyphs.chevronForward),
-        ],
-      ),
-      onTap: custom ? () => _edit(context) : () => onSwitch(profile.id),
-    );
-    final interactiveRow = mobile ? row : _BusinessProfileRowHover(child: row);
-    return MacOSStyle.of(context)
-        ? Padding(
-            key: const ValueKey('macos-subscription-other-row'),
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: interactiveRow,
-          )
-        : interactiveRow;
-  }
-}
-
-class _BusinessProfileRowHover extends StatefulWidget {
-  const _BusinessProfileRowHover({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_BusinessProfileRowHover> createState() =>
-      _BusinessProfileRowHoverState();
-}
-
-class _BusinessProfileRowHoverState extends State<_BusinessProfileRowHover> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: -8,
-            right: -8,
-            top: 2,
-            bottom: 2,
-            child: IgnorePointer(
-              child: AnimatedContainer(
-                key: const ValueKey('business-profile-row-hover'),
-                duration: context.motionDuration(
-                  const Duration(milliseconds: 180),
-                ),
-                decoration: ShapeDecoration(
-                  color: _hovered
-                      ? colorScheme.onSurface.withValues(alpha: 0.04)
-                      : const Color(0x00000000),
-                  shape: AppShape.xl,
-                ),
-                child: const SizedBox.expand(),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    profile.realLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _subsRowTitleStyle(context),
+                  ),
+                  Text(
+                    _businessOtherSubtitle(context, profile),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _subsRowSubtitleStyle(context),
+                  ),
+                ],
               ),
             ),
-          ),
-          widget.child,
-        ],
+            if (expired) ...[
+              const SizedBox(width: 10),
+              _SubsTag(label: l10n.expiredStatus, tone: _SubsTagTone.danger),
+            ],
+            const SizedBox(width: 10),
+            _SubsPill(label: custom ? l10n.edit : l10n.switchProfileShort),
+          ],
+        ),
       ),
     );
   }
@@ -1038,212 +1113,11 @@ class _DismissPanelIntent extends Intent {
   const _DismissPanelIntent();
 }
 
-class _BusinessImportHintCard extends StatelessWidget {
-  const _BusinessImportHintCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final colorScheme = context.colorScheme;
-    const scheme = 'tianji://';
-    final hint = l10n.zzProfileImportHint(scheme);
-    final schemeStart = hint.indexOf(scheme);
-    final schemeEnd = schemeStart + scheme.length;
-    final textStyle = TjText.footnote(context);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
-        shape: TjRadius.cardShape,
-        shadows: TjElevation.card(context),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: _businessSubscriptionContentInset(context, mobile: false),
-          vertical: TjSpace.md,
-        ),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              if (schemeStart > 0)
-                TextSpan(text: hint.substring(0, schemeStart)),
-              TextSpan(text: scheme, style: textStyle.toJetBrainsMono),
-              if (schemeEnd < hint.length)
-                TextSpan(text: hint.substring(schemeEnd)),
-            ],
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: textStyle,
-        ),
-      ),
-    );
-  }
-}
-
-class _MobileSubscriptionMetric extends StatelessWidget {
-  const _MobileSubscriptionMetric({
-    required this.label,
-    required this.value,
-    required this.unit,
-    this.largeUnit = false,
-    this.footnote,
-  });
-
-  final String label;
-  final String value;
-  final String unit;
-  final bool largeUnit;
-  final String? footnote;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TjText.caption(context)),
-        const SizedBox(height: 2),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: value,
-                style: TjText.number(TjText.title1(context)),
-              ),
-              if (unit.isNotEmpty)
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.baseline,
-                  baseline: TextBaseline.alphabetic,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: TjSpace.xxs),
-                    child: Text(
-                      unit,
-                      style: largeUnit
-                          ? TjText.title1(context)
-                          : TjText.footnote(context),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (footnote != null)
-          Text(
-            footnote!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TjText.caption(
-              context,
-            ).copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-      ],
-    );
-  }
-}
-
-class _SubscriptionProgress extends StatelessWidget {
-  const _SubscriptionProgress({required this.value, required this.height});
-
-  final double value;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: SurfaceLevel.inset.colorOf(context.colorScheme),
-          shape: AppShape.full,
-        ),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FractionallySizedBox(
-            widthFactor: value.clamp(0, 1),
-            heightFactor: 1,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.colorScheme.primary,
-                shape: AppShape.full,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MobileImportButton extends StatelessWidget {
-  const _MobileImportButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: _scaledControlWidth(context, 92),
-      child: TjButton.primary(
-        label: '＋ ${context.appLocalizations.import}',
-        size: TjButtonSize.small,
-        onPressed: onPressed,
-      ),
-    );
-  }
-}
-
-class _MobileQuickImports extends StatelessWidget {
-  const _MobileQuickImports({required this.onScan, required this.onEnterCode});
-
-  final VoidCallback onScan;
-  final VoidCallback onEnterCode;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final items = <(Glyph, String, VoidCallback)>[
-      if (canScanBindQr) (AppGlyphs.qrCode, scanBindLabel(l10n), onScan),
-      (AppGlyphs.key, l10n.enterBindCode, onEnterCode),
-    ];
-    return Row(
-      spacing: TjSpace.xs,
-      children: [
-        for (final item in items)
-          Expanded(
-            child: Card(
-              radius: TjRadius.card,
-              padding: EdgeInsets.zero,
-              onPressed: item.$3,
-              child: SizedBox(
-                height: 74,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 6,
-                  children: [
-                    GlyphIcon(
-                      item.$1,
-                      size: 20,
-                      color: context.colorScheme.primary,
-                    ),
-                    Text(item.$2, style: TjText.caption(context)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _BusinessSubscriptionCard extends ConsumerWidget {
-  const _BusinessSubscriptionCard({
-    required this.profile,
-    required this.currentProfileId,
-  });
+class _BusinessCurrentCard extends ConsumerWidget {
+  const _BusinessCurrentCard({required this.profile, required this.mobile});
 
   final Profile profile;
-  final int? currentProfileId;
+  final bool mobile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1253,64 +1127,48 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     final usage = info?.usage;
     final used = info == null ? null : info.upload + info.download;
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
-    final mobile = ref.watch(isMobileViewProvider);
     final serverHours = isTianjiSubscriptionProfile(profile)
         ? ref.watch(subscriptionUpdateIntervalProvider(profile.id)).value
         : null;
     final updateInterval = serverHours == null
         ? profile.autoUpdateDuration
         : Duration(hours: serverHours);
-    final action = ProfileItem(
+    final item = ProfileItem(
       profile: profile,
-      groupValue: currentProfileId,
+      groupValue: profile.id,
       onChanged: (_) {},
     );
-    return ContextMenuRegion(
-      menuItems: isUpdating ? null : action._menuItems(context, ref),
-      child: Card(
-        key: MacOSStyle.of(context)
-            ? const ValueKey('macos-subscription-primary-card')
-            : null,
-        radius: TjRadius.card,
-        padding: EdgeInsets.all(
-          _businessSubscriptionContentInset(context, mobile: mobile),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
-              return _buildDesktop(
-                context,
-                action: action,
-                info: info,
-                usage: usage,
-                used: used,
-                isUpdating: isUpdating,
-                ref: ref,
-                updateInterval: updateInterval,
-                serverHours: serverHours,
-              );
-            }
-            return _buildMobile(
-              context,
-              ref: ref,
-              action: action,
-              info: info,
-              usage: usage,
-              used: used,
-              isUpdating: isUpdating,
-              updateInterval: updateInterval,
-              serverHours: serverHours,
-            );
-          },
-        ),
-      ),
-    );
+    final maskedUrl = _businessMaskedUrl(profile);
+    return mobile
+        ? _buildMobile(
+            context,
+            ref,
+            item: item,
+            info: info,
+            usage: usage,
+            used: used,
+            isUpdating: isUpdating,
+            updateInterval: updateInterval,
+            serverHours: serverHours,
+          )
+        : _buildDesktop(
+            context,
+            ref,
+            item: item,
+            info: info,
+            usage: usage,
+            used: used,
+            isUpdating: isUpdating,
+            updateInterval: updateInterval,
+            serverHours: serverHours,
+            maskedUrl: maskedUrl,
+          );
   }
 
   Widget _buildMobile(
-    BuildContext context, {
-    required WidgetRef ref,
-    required ProfileItem action,
+    BuildContext context,
+    WidgetRef ref, {
+    required ProfileItem item,
     required SubscriptionInfo? info,
     required double? usage,
     required int? used,
@@ -1325,483 +1183,872 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
         .inDays
         .clamp(0, 999999)
         .toInt();
-    final intervalLabel = profile.autoUpdate
-        ? serverHours != null
-              ? l10n.tianjiSubscriptionUpdateInterval(serverHours)
-              : updateInterval.inHours >= 1
-              ? l10n.zzAutoUpdateHours(updateInterval.inHours)
-              : l10n.zzAutoUpdateIntervalLabel(
-                  updateInterval.inMinutes,
-                  l10n.minutes,
-                )
-        : null;
-    final menuItems = [
-      if (!profile.sealed)
-        PopupMenuItem(
-          glyph: AppGlyphs.copy,
-          label: l10n.copySubscriptionLink,
-          onPressed: () => action._handleCopyLink(context),
-        ),
-      if (!profile.sealed)
-        PopupMenuItem(
-          glyph: AppGlyphs.edit,
-          label: l10n.edit,
-          onPressed: () => action._handleEdit(context),
-        ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    final total = info?.total;
+    final hasQuota = total != null && total > 0;
+    final residential = isResidentialPolicyActive(item.profile);
+    final intervalLabel = _subsUpdateIntervalLabel(
+      context,
+      item.profile,
+      updateInterval,
+      serverHours,
+      withSource: true,
+    );
+    final usedText = used == null
+        ? '—'
+        : '${used.traffic.value} ${used.traffic.unit}';
+    return _SubsCard(
+      child: Padding(
+        padding: const EdgeInsets.all(_subsCardPaddingMobile),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _subsCardGap,
           children: [
-            Expanded(
-              child: MarqueeText(
-                profile.realLabel,
-                scrollWhen: false,
-                style: TjText.title2(context),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.profile.realLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _subsPlanStyle(context),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _SubsTag(label: l10n.inUse, tone: _SubsTagTone.inUse),
+                const SizedBox(width: 8),
+                _SubscriptionMenuButton(
+                  items: _subscriptionMenuItems(context, ref, item),
+                ),
+              ],
             ),
-            PopupAnchor(
-              targetBuilder: (open) => IconButton(
-                tooltip: l10n.more,
-                onPressed: open,
-                icon: const GlyphIcon(AppGlyphs.more),
-              ),
-              popupBuilder: (_) => PopupMenu(items: menuItems),
-            ),
-          ],
-        ),
-        const SizedBox(height: TjSpace.sm),
-        Wrap(
-          spacing: TjSpace.xs,
-          runSpacing: TjSpace.xs,
-          children: [
-            if (info?.total case final total? when total > 0)
-              _ProfileMetaChip(
-                label: '${total.traffic.value} ${total.traffic.unit}',
-              ),
-            if (isResidentialPolicyActive(profile))
-              TjChip(label: l10n.residentialOutbound, tone: TjChipTone.brand),
-          ],
-        ),
-        const SizedBox(height: TjSpace.lg),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _MobileSubscriptionMetric(
-                label: l10n.zzRemaining,
-                value: daysLeft?.toString() ?? '—',
-                unit: l10n.zzRemainingDayUnit,
-                largeUnit: true,
-                footnote: expire == null
-                    ? null
-                    : l10n.zzExpiryDate(expire.show),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _MobileSubscriptionMetric(
-                label: l10n.currentUsage,
-                value: used?.traffic.value ?? '—',
-                unit: used == null ? '' : used.traffic.unit,
-                footnote: info == null
-                    ? null
-                    : l10n.zzTotalQuota(
-                        '${info.total.traffic.value} ${info.total.traffic.unit}',
+            if (hasQuota || residential)
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  if (hasQuota)
+                    _SubsTag(
+                      label: l10n.businessTrafficPerMonth(
+                        '${total.traffic.value} ${total.traffic.unit}',
                       ),
+                      tone: _SubsTagTone.neutral,
+                    ),
+                  if (residential)
+                    _SubsTag(
+                      label: l10n.residentialOutbound,
+                      tone: _SubsTagTone.success,
+                    ),
+                ],
               ),
-            ),
-          ],
-        ),
-        if (usage != null) ...[
-          const SizedBox(height: TjSpace.sm),
-          _SubscriptionProgress(value: usage, height: 6),
-        ],
-        const SizedBox(height: TjSpace.sm),
-        Row(
-          children: [
-            LastUpdateTimeText(
-              lastUpdateDate: profile.lastUpdateDate,
-              compact: true,
-              style: TjText.caption(context),
-            ),
-            Text(' · ', style: TjText.caption(context)),
-            Flexible(
-              child: Text(
-                intervalLabel ?? l10n.autoUpdate,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TjText.caption(context),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: TjSpace.md),
-        Row(
-          spacing: TjSpace.xs,
-          children: [
-            Expanded(
-              child: BusyAction(
-                busy: isUpdating,
-                action: () => action.updateProfile(ref),
-                builder: (context, phase, onPressed) => TjButton.secondary(
-                  label: l10n.immediateUpdate,
-                  size: TjButtonSize.small,
-                  phase: phase,
-                  onPressed: onPressed,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: _SubsMetric(
+                    label: l10n.zzRemaining,
+                    value: Text(
+                      daysLeft == null
+                          ? '—'
+                          : '$daysLeft ${l10n.zzRemainingDayUnit}',
+                      style: _subsValueStyle(context),
+                    ),
+                    footnote: expire == null
+                        ? null
+                        : l10n.zzExpiryDate(expire.show),
+                  ),
                 ),
-              ),
-            ),
-            Expanded(
-              child: TjButton.primary(
-                label: l10n.zzRenewUpgradeShort,
-                size: TjButtonSize.small,
-                onPressed: () => dialogs.openUrl(
-                  ref.read(remoteSupportLinksProvider).renewUrl,
+                Expanded(
+                  child: _SubsMetric(
+                    label: l10n.currentUsage,
+                    value: Text(usedText, style: _subsValueStyle(context)),
+                    footnote: hasQuota
+                        ? l10n.zzTotalQuota(
+                            '${total.traffic.value} ${total.traffic.unit}',
+                          )
+                        : null,
+                  ),
                 ),
+              ],
+            ),
+            if (usage != null)
+              _SubsProgress(
+                fraction: usage,
+                color: context.colorScheme.primary,
               ),
+            _SubsUpdateLine(
+              lastUpdateDate: item.profile.lastUpdateDate,
+              intervalLabel: intervalLabel,
+              style: _subsUpdateLineStyle(context),
+            ),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: BusyAction(
+                    busy: isUpdating,
+                    action: () => item.updateProfile(ref),
+                    builder: (context, phase, onPressed) =>
+                        _SubsActionButton.secondary(
+                          label: l10n.immediateUpdate,
+                          height: _subsActionHeightMobile,
+                          phase: phase,
+                          onPressed: onPressed,
+                        ),
+                  ),
+                ),
+                Expanded(
+                  child: _SubsActionButton.primary(
+                    label: l10n.zzRenewUpgradeShort,
+                    height: _subsActionHeightMobile,
+                    onPressed: () => dialogs.openUrl(
+                      ref.read(remoteSupportLinksProvider).renewUrl,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 
   Widget _buildDesktop(
-    BuildContext context, {
-    required ProfileItem action,
+    BuildContext context,
+    WidgetRef ref, {
+    required ProfileItem item,
     required SubscriptionInfo? info,
     required double? usage,
     required int? used,
     required bool isUpdating,
-    required WidgetRef ref,
     required Duration updateInterval,
     required int? serverHours,
+    required String? maskedUrl,
   }) {
     final l10n = context.appLocalizations;
-    final titleStyle = TjText.title2(context);
+    final scheme = context.colorScheme;
+    final profile = item.profile;
     final expire = info?.expireDate;
-    final url = Uri.tryParse(profile.url);
-    final maskedUrl = url != null && url.hasAuthority
-        ? isTianjiSubscriptionProfile(profile)
-              ? maskTianjiSubscriptionUrl(profile.url)
-              : '${url.scheme}://${url.host}/••••••••'
-        : null;
-    final intervalLabel = profile.autoUpdate
-        ? serverHours != null
-              ? l10n.tianjiSubscriptionUpdateInterval(serverHours)
-              : updateInterval.inHours >= 1
-              ? l10n.zzAutoUpdateHours(updateInterval.inHours)
-              : l10n.zzAutoUpdateIntervalLabel(
-                  updateInterval.inMinutes,
-                  l10n.minutes,
-                )
-        : null;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final daysLeft = expire
+        ?.difference(DateTime.now())
+        .inDays
+        .clamp(0, 999999)
+        .toInt();
+    final residential = isResidentialPolicyActive(profile);
+    final intervalLabel = _subsUpdateIntervalLabel(
+      context,
+      profile,
+      updateInterval,
+      serverHours,
+      withSource: true,
+    );
+    final usedText = info == null || used == null
+        ? '—'
+        : formatTianjiTrafficUsage(used.traffic, info.total.traffic);
+    final valueStyle = _subsDesktopValueStyle(context);
+    final footnoteStyle = _subsRowSubtitleStyle(context);
+    return _SubsCard(
+      child: Padding(
+        padding: const EdgeInsets.all(_subsCardPaddingDesktop),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _subsDesktopCardGap,
+          children: [
+            Row(
+              spacing: 10,
               children: [
-                Row(
-                  spacing: 10,
-                  children: [
-                    Flexible(
-                      fit: MacOSStyle.of(context)
-                          ? FlexFit.tight
-                          : FlexFit.loose,
-                      child: SizedBox(
-                        height:
-                            MediaQuery.textScalerOf(
-                              context,
-                            ).scale(titleStyle.fontSize!) *
-                            titleStyle.height!,
-                        child: MarqueeText(
-                          profile.realLabel,
-                          scrollWhen: true,
-                          hoverToScroll: true,
-                          style: titleStyle,
-                        ),
-                      ),
-                    ),
-                    TjChip(label: l10n.inUse, tone: TjChipTone.ok),
-                    if (MacOSStyle.of(context)) ...[
-                      SizedBox(
-                        width: 120,
-                        child: TjButton.secondary(
-                          label: l10n.immediateUpdate,
-                          size: TjButtonSize.small,
-                          onPressed: isUpdating
-                              ? null
-                              : () => action.updateProfile(ref),
-                        ),
-                      ),
-                      PopupAnchor(
-                        targetBuilder: (open) => IconButton(
-                          tooltip: l10n.more,
-                          onPressed: open,
-                          icon: const GlyphIcon(AppGlyphs.more),
-                        ),
-                        popupBuilder: (_) => PopupMenu(
-                          items: [
-                            PopupMenuItem(
-                              glyph: AppGlyphs.openExternal,
-                              label: l10n.renewUpgrade,
-                              onPressed: () => dialogs.openUrl(
-                                ref.read(remoteSupportLinksProvider).renewUrl,
-                              ),
-                            ),
-                            ...action._menuItems(context, ref),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                if (maskedUrl != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    maskedUrl,
+                Flexible(
+                  child: Text(
+                    profile.realLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TjText.footnote(context).toJetBrainsMono,
+                    style: _subsPlanDesktopStyle(context),
                   ),
-                ],
-                const SizedBox(height: TjSpace.sm),
-                Wrap(
-                  spacing: TjSpace.xs,
-                  runSpacing: TjSpace.xs,
-                  children: [
-                    if (info?.total case final total? when total > 0)
-                      _ProfileMetaChip(
-                        label: '${total.traffic.value} ${total.traffic.unit}',
-                      ),
-                    if (isResidentialPolicyActive(profile))
-                      TjChip(
-                        label: l10n.residentialOutbound,
-                        tone: TjChipTone.brand,
-                      ),
-                  ],
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _ProfileMetric(
-                        label: l10n.currentUsage,
-                        value: used != null && info != null
-                            ? formatTianjiTrafficUsage(
-                                used.traffic,
-                                info.total.traffic,
-                              )
-                            : '—',
-                        footnote: null,
-                        progress: usage,
+                _SubsTag(label: l10n.inUse, tone: _SubsTagTone.inUse),
+                if (residential)
+                  _SubsTag(
+                    label: l10n.residentialOutbound,
+                    tone: _SubsTagTone.success,
+                  ),
+                const Spacer(),
+                BusyAction(
+                  busy: isUpdating,
+                  action: () => item.updateProfile(ref),
+                  builder: (context, phase, onPressed) =>
+                      _SubsActionButton.secondary(
+                        label: l10n.immediateUpdate,
+                        height: _subsTitleActionHeight,
+                        phase: phase,
+                        onPressed: onPressed,
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _ProfileMetric(
-                        label: l10n.currentExpiry,
-                        value: info == null
-                            ? '—'
-                            : expire?.show ?? l10n.infiniteTime,
-                        valueStyle: TjText.bodyStrong(context),
-                        footnote: expire == null
-                            ? null
-                            : l10n.profileDaysLeft(
-                                expire
-                                    .difference(DateTime.now())
-                                    .inDays
-                                    .clamp(0, 999999)
-                                    .toInt(),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.lastUpdated,
-                            style: TjText.caption(context),
-                          ),
-                          const SizedBox(height: TjSpace.xxs),
-                          SizedBox(
-                            key: const ValueKey('subscription-update-slot'),
-                            width: 88,
-                            height: TjText.bodyStrong(context).height,
-                            child: AnimatedSwitcher(
-                              duration: context.motionDuration(commonDuration),
-                              layoutBuilder: (current, previous) => Stack(
-                                alignment: AlignmentDirectional.centerStart,
-                                children: [...previous, ?current],
-                              ),
-                              child: isUpdating
-                                  ? const ActivityIndicator(
-                                      key: ValueKey('updating'),
-                                      size: 20,
-                                    )
-                                  : LastUpdateTimeText(
-                                      key: const ValueKey('lastUpdate'),
-                                      lastUpdateDate: profile.lastUpdateDate,
-                                      style: TjText.bodyStrong(context),
-                                      compact: true,
-                                    ),
-                            ),
-                          ),
-                          if (intervalLabel != null)
-                            Text(intervalLabel, style: TjText.caption(context)),
-                        ],
-                      ),
-                    ),
-                  ],
+                ),
+                _SubsActionButton.primary(
+                  label: l10n.renewUpgrade,
+                  height: _subsTitleActionHeight,
+                  onPressed: () => dialogs.openUrl(
+                    ref.read(remoteSupportLinksProvider).renewUrl,
+                  ),
+                ),
+                _SubscriptionMenuButton(
+                  items: _subscriptionMenuItems(context, ref, item),
                 ),
               ],
             ),
-          ),
-          if (!MacOSStyle.of(context)) ...[
-            SizedBox(
-              width: 1,
-              child: ColoredBox(color: Divider.colorOf(context)),
-            ),
-            SizedBox(
-              width: 200,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: TjSpace.xs,
+            if (maskedUrl != null)
+              Row(
+                spacing: 8,
                 children: [
-                  SizedBox(
-                    width: 200,
-                    child: TjButton.primary(
-                      label: l10n.renewUpgrade,
-                      onPressed: () => dialogs.openUrl(
-                        ref.read(remoteSupportLinksProvider).renewUrl,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 200,
-                    child: TjButton.secondary(
-                      label: l10n.immediateUpdate,
-                      size: TjButtonSize.small,
-                      onPressed: isUpdating
-                          ? null
-                          : () => action.updateProfile(ref),
+                  Flexible(
+                    child: Text(
+                      maskedUrl,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _subsMaskedUrlStyle(context),
                     ),
                   ),
                   if (!profile.sealed)
-                    SizedBox(
-                      width: 200,
-                      child: TjButton.plain(
-                        label: l10n.copySubscriptionLink,
-                        size: TjButtonSize.small,
-                        onPressed: () => action._handleCopyLink(context),
-                      ),
-                    ),
-                  if (!profile.sealed)
-                    SizedBox(
-                      width: 200,
-                      child: TjButton.plain(
-                        label: l10n.edit,
-                        size: TjButtonSize.small,
-                        onPressed: () => action._handleEdit(context),
-                      ),
+                    _SubsCopyLinkButton(
+                      onPressed: () => item._handleCopyLink(context),
                     ),
                 ],
               ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.currentUsage,
+                      value: Text(usedText, style: valueStyle),
+                      footnote: usage == null
+                          ? null
+                          : l10n.businessUsagePercent((usage * 100).round()),
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.currentExpiry,
+                      value: Text(
+                        expire?.show ?? '—',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: valueStyle,
+                      ),
+                      footnote: daysLeft == null
+                          ? null
+                          : l10n.profileDaysLeft(daysLeft),
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.lastUpdated,
+                      value: profile.lastUpdateDate == null
+                          ? Text('—', style: valueStyle)
+                          : LastUpdateTimeText(
+                              lastUpdateDate: profile.lastUpdateDate,
+                              compact: true,
+                              style: valueStyle,
+                            ),
+                      footnote: intervalLabel,
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                ],
+              ),
             ),
+            if (usage != null)
+              _SubsProgress(fraction: usage, color: scheme.primary),
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ProfileMetric extends StatelessWidget {
-  const _ProfileMetric({
-    required this.label,
-    required this.value,
-    this.valueStyle,
-    this.footnote,
-    this.progress,
-  });
+String? _businessMaskedUrl(Profile profile) {
+  final url = Uri.tryParse(profile.url);
+  if (url == null || !url.hasAuthority) return null;
+  if (isTianjiSubscriptionProfile(profile)) {
+    return maskTianjiSubscriptionUrl(profile.url);
+  }
+  return '${url.scheme}://${url.host}/••••••••';
+}
 
-  final String label;
-  final String value;
-  final TextStyle? valueStyle;
-  final String? footnote;
-  final double? progress;
+String? _subsUpdateIntervalLabel(
+  BuildContext context,
+  Profile profile,
+  Duration updateInterval,
+  int? serverHours, {
+  required bool withSource,
+}) {
+  final l10n = context.appLocalizations;
+  if (!profile.autoUpdate) return null;
+  if (!isTianjiSubscriptionProfile(profile)) {
+    return updateInterval.inHours >= 1
+        ? l10n.zzAutoUpdateHours(updateInterval.inHours)
+        : l10n.zzAutoUpdateIntervalLabel(
+            updateInterval.inMinutes,
+            l10n.minutes,
+          );
+  }
+  final hours = serverHours ?? updateInterval.inHours;
+  return withSource
+      ? l10n.tianjiSubscriptionUpdateInterval(hours)
+      : l10n.businessEveryHours(hours);
+}
+
+class _SubsCard extends StatelessWidget {
+  const _SubsCard({required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final level = context.raisedSurfaceLevel;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: level.colorOf(context.colorScheme),
+        shape: AppShape.all(_subsCardRadius),
+        shadows: TjElevation.card(context),
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.all(_subsCardRadius),
+        child: SurfaceScope(level: level, child: child),
+      ),
+    );
+  }
+}
+
+class _SubsDivider extends StatelessWidget {
+  const _SubsDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 0.5 / MediaQuery.devicePixelRatioOf(context),
+      child: ColoredBox(color: _subsDividerColor(context)),
+    );
+  }
+}
+
+Color _subsDividerColor(BuildContext context) {
+  final scheme = context.colorScheme;
+  final alpha = scheme.brightness == Brightness.dark ? 0.06 : 0.08;
+  return scheme.onSurface.withValues(alpha: alpha);
+}
+
+enum _SubsTagTone { neutral, inUse, success, danger }
+
+class _SubsTag extends StatelessWidget {
+  const _SubsTag({required this.label, required this.tone});
+
+  final String label;
+  final _SubsTagTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final brightness = scheme.brightness;
+    final (foreground, background) = switch (tone) {
+      _SubsTagTone.neutral => (
+        scheme.onSurfaceVariant,
+        SurfaceLevel.block.colorOf(scheme),
+      ),
+      _SubsTagTone.inUse => (
+        accentInkOf(scheme),
+        scheme.primary.withValues(
+          alpha: brightness == Brightness.dark ? 0.16 : 0.08,
+        ),
+      ),
+      _SubsTagTone.success => (
+        BusinessPalette.connectedForegroundFor(brightness),
+        BusinessPalette.connectedForegroundFor(
+          brightness,
+        ).withValues(alpha: 0.12),
+      ),
+      _SubsTagTone.danger => (
+        BusinessPalette.errorForegroundFor(brightness),
+        BusinessPalette.errorForegroundFor(brightness).withValues(alpha: 0.12),
+      ),
+    };
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: background, shape: AppShape.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: _subsTagStyle(context).copyWith(color: foreground),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubsPill extends StatelessWidget {
+  const _SubsPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.full,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: _subsPillStyle(context).copyWith(color: accentInkOf(scheme)),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubsMetric extends StatelessWidget {
+  const _SubsMetric({
+    required this.label,
+    required this.value,
+    this.footnote,
+    this.footnoteStyle,
+  });
+
+  final String label;
+  final Widget value;
+  final String? footnote;
+  final TextStyle? footnoteStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final footnote = this.footnote;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
       children: [
-        Text(label, style: TjText.caption(context)),
-        const SizedBox(height: TjSpace.xxs),
         Text(
-          value,
+          label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: valueStyle ?? TjText.title2(context),
+          style: _subsMetricLabelStyle(context),
         ),
-        if (footnote != null) ...[
-          const SizedBox(height: TjSpace.xxs),
+        value,
+        if (footnote != null)
           Text(
-            footnote!,
+            footnote,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TjText.caption(context),
+            style: footnoteStyle ?? _subsFootnoteStyle(context),
           ),
-        ],
-        if (progress case final value?) ...[
-          const SizedBox(height: TjSpace.xs),
-          SizedBox(
-            height: 8,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: SurfaceLevel.inset.colorOf(context.colorScheme),
-                shape: AppShape.full,
-              ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FractionallySizedBox(
-                  widthFactor: value,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: context.colorScheme.primary,
-                      shape: AppShape.full,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
 }
 
-class _ProfileMetaChip extends StatelessWidget {
-  const _ProfileMetaChip({required this.label});
+class _SubsProgress extends StatelessWidget {
+  const _SubsProgress({required this.fraction, required this.color});
 
-  final String label;
+  final double fraction;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return TjChip(label: label);
+    return SizedBox(
+      height: 6,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: SurfaceLevel.block.colorOf(context.colorScheme),
+          shape: AppShape.full,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: fraction.clamp(0.0, 1.0),
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(color: color, shape: AppShape.full),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
+
+class _SubsUpdateLine extends StatelessWidget {
+  const _SubsUpdateLine({
+    required this.lastUpdateDate,
+    required this.intervalLabel,
+    required this.style,
+  });
+
+  final DateTime? lastUpdateDate;
+  final String? intervalLabel;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    return TickBuilder(
+      duration: const Duration(minutes: 1),
+      builder: (context, _) {
+        final updated =
+            lastUpdateDate?.getLastUpdateTimeDesc(context, compact: true) ?? '';
+        final interval = intervalLabel;
+        final text = interval == null
+            ? '${l10n.lastUpdated} $updated'
+            : '${l10n.lastUpdated} $updated · $interval';
+        return Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
+    );
+  }
+}
+
+class _SubsCopyLinkButton extends StatelessWidget {
+  const _SubsCopyLinkButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final foreground = accentInkOf(scheme);
+    return SizedBox(
+      height: 26,
+      child: PressSurface(
+        fill: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.sm,
+        onPressed: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GlyphIcon(AppGlyphs.profiles, size: 13, color: foreground),
+              const SizedBox(width: 4),
+              Text(
+                context.appLocalizations.copyLink,
+                maxLines: 1,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 12,
+                  leading: 16,
+                ).copyWith(color: foreground),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubsActionButton extends StatelessWidget {
+  const _SubsActionButton._({
+    required this.label,
+    required this.isPrimary,
+    required this.height,
+    required this.phase,
+    this.onPressed,
+  });
+
+  const _SubsActionButton.primary({
+    required String label,
+    required double height,
+    VoidCallback? onPressed,
+  }) : this._(
+         label: label,
+         isPrimary: true,
+         height: height,
+         phase: BusyPhase.idle,
+         onPressed: onPressed,
+       );
+
+  const _SubsActionButton.secondary({
+    required String label,
+    required double height,
+    VoidCallback? onPressed,
+    BusyPhase phase = BusyPhase.idle,
+  }) : this._(
+         label: label,
+         isPrimary: false,
+         height: height,
+         phase: phase,
+         onPressed: onPressed,
+       );
+
+  final String label;
+  final bool isPrimary;
+  final double height;
+  final BusyPhase phase;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
+    final fill = isPrimary
+        ? scheme.primary
+        : SurfaceLevel.block.colorOf(scheme);
+    final style = _subsButtonStyle(context).copyWith(color: foreground);
+    final busy = phase != BusyPhase.idle;
+    return SizedBox(
+      height: height,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: AppShape.all(14),
+          shadows: isPrimary && onPressed != null
+              ? TjElevation.accent(scheme.primary)
+              : null,
+        ),
+        child: PressSurface(
+          fill: fill,
+          shape: AppShape.all(14),
+          foreground: foreground,
+          textStyle: style,
+          padding: const EdgeInsets.symmetric(horizontal: TjSpace.lg),
+          onPressed: busy ? null : onPressed,
+          look: PressLook.tint,
+          childFills: true,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Visibility(
+                visible: !busy,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+              if (busy) BusyIcon(phase: phase, size: 16, color: foreground),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubscriptionMenuButton extends StatelessWidget {
+  const _SubscriptionMenuButton({required this.items});
+
+  final List<TjMenuItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final l10n = context.appLocalizations;
+    return TjMenuAnchor(
+      barrierLabel: l10n.close,
+      targetBuilder: (context, open, isOpen) => Tooltip(
+        message: l10n.more,
+        child: PressSurface(
+          fill: isOpen
+              ? accentSoftOf(scheme)
+              : SurfaceLevel.block.colorOf(scheme),
+          shape: AppShape.circle,
+          onPressed: open,
+          child: SizedBox.square(
+            dimension: 30,
+            child: Center(
+              child: GlyphIcon(
+                AppGlyphs.moreHorizontal,
+                size: 18,
+                color: isOpen ? accentInkOf(scheme) : scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+      menuBuilder: (_) => TjMenu(items: items),
+    );
+  }
+}
+
+List<TjMenuItem> _subscriptionMenuItems(
+  BuildContext context,
+  WidgetRef ref,
+  ProfileItem item,
+) {
+  final l10n = context.appLocalizations;
+  final profile = item.profile;
+  final sealed = profile.sealed;
+  return [
+    if (!sealed)
+      TjMenuItem(
+        glyph: AppGlyphs.edit,
+        label: l10n.edit,
+        onPressed: () => item._handleEdit(context),
+      ),
+    if (!sealed && profile.type == ProfileType.url)
+      TjMenuItem(
+        glyph: AppGlyphs.profiles,
+        label: l10n.copySubscriptionLink,
+        onPressed: () => item._handleCopyLink(context),
+      ),
+    if (!sealed && profile.type == ProfileType.url)
+      TjMenuItem(
+        glyph: AppGlyphs.qrCode,
+        label: l10n.qrcode,
+        onPressed: () => dialogs.showQrCode(
+          title: profile.realLabel,
+          data: profile.url,
+          message: l10n.shareQrcodeTip,
+        ),
+      ),
+    if (!sealed)
+      TjMenuItem(
+        glyph: AppGlyphs.export,
+        label: l10n.exportFile,
+        onPressed: () => item._handleExportFile(context),
+      ),
+    if (profile.type == ProfileType.url)
+      TjMenuItem(
+        glyph: AppGlyphs.sync,
+        label: l10n.sync,
+        onPressed: () => item.updateProfile(ref),
+      ),
+    TjMenuItem(
+      glyph: AppGlyphs.delete,
+      label: l10n.delete,
+      danger: true,
+      startsSection: true,
+      onPressed: () => _confirmDeleteSubscription(context, ref, profile),
+    ),
+  ];
+}
+
+Future<void> _confirmDeleteSubscription(
+  BuildContext context,
+  WidgetRef ref,
+  Profile profile,
+) async {
+  final l10n = context.appLocalizations;
+  final confirmed = await dialogs.showMessage(
+    title: l10n.tip,
+    message: TextSpan(text: l10n.businessDeleteSubscriptionConfirm),
+    destructive: true,
+    confirmText: l10n.delete,
+  );
+  if (confirmed != true) return;
+  await ref.read(profilesActionProvider.notifier).deleteProfile(profile.id);
+}
+
+TextStyle _subsPlanStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 17,
+  leading: 22,
+  weight: FontWeight.w700,
+).copyWith(color: context.colorScheme.onSurface);
+
+TextStyle _subsPlanDesktopStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 20,
+  leading: 26,
+  weight: FontWeight.w700,
+).copyWith(color: context.colorScheme.onSurface);
+
+TextStyle _subsGroupLabelStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12,
+  leading: 16,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _subsRowTitleStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 15,
+  leading: 20,
+).copyWith(color: context.colorScheme.onSurface);
+
+TextStyle _subsRowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12,
+  leading: 16,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _subsTagStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12,
+  leading: 16,
+  weight: FontWeight.w600,
+);
+
+TextStyle _subsPillStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 13,
+  leading: 18,
+  weight: FontWeight.w600,
+);
+
+TextStyle _subsMetricLabelStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12,
+  leading: 16,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _subsValueStyle(BuildContext context) => TjText.number(
+  AppTextStyle.custom(
+    context,
+    size: 17,
+    leading: 22,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurface),
+);
+
+TextStyle _subsDesktopValueStyle(BuildContext context) => TjText.number(
+  AppTextStyle.custom(
+    context,
+    size: 20,
+    leading: 26,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface),
+);
+
+TextStyle _subsFootnoteStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 11,
+  leading: 13,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _subsUpdateLineStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12,
+  leading: 16,
+).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+TextStyle _subsButtonStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 15,
+  leading: 20,
+  weight: FontWeight.w600,
+);
+
+TextStyle _subsMaskedUrlStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 12.5,
+  leading: 16,
+).copyWith(color: context.colorScheme.onSurfaceVariant).toJetBrainsMono;
 
 class ProfileItem extends ConsumerWidget {
   final Profile profile;

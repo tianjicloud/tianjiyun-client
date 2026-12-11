@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
@@ -56,13 +57,15 @@ Future<ProviderContainer> _pumpTakeover(WidgetTester tester) async {
   return container;
 }
 
-TjRow _row(WidgetTester tester, String title) {
-  final finder = find.ancestor(
-    of: find.text(title),
-    matching: find.byType(TjRow),
-  );
-  return tester.widget<TjRow>(finder.first);
-}
+bool _selected(WidgetTester tester, String title) => find
+    .descendant(
+      of: find
+          .ancestor(of: find.text(title), matching: find.byType(TjRow))
+          .first,
+      matching: find.byType(BusinessSelectionBadge),
+    )
+    .evaluate()
+    .isNotEmpty;
 
 void main() {
   setUpAll(() {
@@ -80,8 +83,8 @@ void main() {
         .update((state) => state.copyWith(systemProxy: true));
     await tester.pump();
 
-    expect(_row(tester, l.tun).highlighted, isTrue);
-    expect(_row(tester, l.systemProxy).highlighted, isFalse);
+    expect(_selected(tester, l.tun), isTrue);
+    expect(_selected(tester, l.systemProxy), isFalse);
   });
 
   testWidgets('choosing system proxy turns TUN off and the proxy on', (
@@ -99,7 +102,7 @@ void main() {
 
     expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
     expect(container.read(networkSettingProvider).systemProxy, isTrue);
-    expect(_row(tester, l.systemProxy).highlighted, isTrue);
+    expect(_selected(tester, l.systemProxy), isTrue);
   });
 
   testWidgets('choosing TUN turns TUN on and the system proxy off', (
@@ -117,7 +120,7 @@ void main() {
 
     expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
     expect(container.read(networkSettingProvider).systemProxy, isFalse);
-    expect(_row(tester, l.tun).highlighted, isTrue);
+    expect(_selected(tester, l.tun), isTrue);
   });
 
   testWidgets('old both-off settings select only the system proxy', (
@@ -133,8 +136,8 @@ void main() {
         .update((state) => state.copyWith(systemProxy: false));
     await tester.pump();
 
-    expect(_row(tester, l.systemProxy).highlighted, isTrue);
-    expect(_row(tester, l.tun).highlighted, isFalse);
+    expect(_selected(tester, l.systemProxy), isTrue);
+    expect(_selected(tester, l.tun), isFalse);
   });
 
   testWidgets('the page leaves fallback to the shared entry point', (
@@ -157,7 +160,7 @@ void main() {
     await tester.pump();
 
     expect(container.read(networkSettingProvider).systemProxy, isFalse);
-    expect(_row(tester, l.systemProxy).highlighted, isTrue);
-    expect(_row(tester, l.tun).highlighted, isFalse);
+    expect(_selected(tester, l.systemProxy), isTrue);
+    expect(_selected(tester, l.tun), isFalse);
   });
 }

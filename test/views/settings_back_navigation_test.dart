@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
@@ -76,6 +77,12 @@ Future<void> _expectReturnsTo(
 void main() {
   setUpAll(() {
     globalState.appEnv = 'dev';
+    globalState.packageInfo = PackageInfo(
+      appName: 'TianjiCloud',
+      packageName: 'org.tianjiyun.app',
+      version: '0.9.10',
+      buildNumber: '1',
+    );
   });
 
   setUp(() {

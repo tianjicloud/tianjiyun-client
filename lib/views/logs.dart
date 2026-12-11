@@ -7,6 +7,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
@@ -134,10 +135,25 @@ class _LogsViewState extends ConsumerState<LogsView>
           return TopInsetScope(inset: 0, child: body!);
         }
         final pinned = !ViewScope.isMobileOf(context);
+        final mobile = !system.isDesktop;
         return Scaffold(
           businessTitleInset: true,
-          keywords: pinned ? null : _filters.keywordsOf(pinned: false),
-          menuItems: _filters.menuItems(context, pinned: pinned),
+          keywords: mobile || pinned
+              ? null
+              : _filters.keywordsOf(pinned: false),
+          searchInBar: mobile,
+          menuItems: mobile
+              ? const []
+              : _filters.menuItems(context, pinned: pinned),
+          iconActions: mobile
+              ? [
+                  IconButtonData(
+                    glyph: AppGlyphs.export,
+                    tooltip: context.appLocalizations.exportShort,
+                    onPressed: _handleExport,
+                  ),
+                ]
+              : const [],
           searchState: AppBarSearchState(onSearch: _listController.search),
           title: context.appLocalizations.businessToolsRuntimeLogs,
           body: body!,
@@ -153,6 +169,9 @@ class _LogsViewState extends ConsumerState<LogsView>
       builder: (context, _) {
         final state = _listController.value;
         final logs = _filters.apply(state.list);
+        if (!system.isDesktop) {
+          return _buildBusinessMobile(context, logs);
+        }
         final feed = NullStatusSwitcher(
           isEmpty: logs.isEmpty,
           isSearching: state.isSearching || _filters.isFiltering,
@@ -226,6 +245,80 @@ class _LogsViewState extends ConsumerState<LogsView>
           },
         );
       },
+    );
+  }
+
+  Widget _buildBusinessMobile(BuildContext context, List<Log> logs) {
+    final appLocalizations = context.appLocalizations;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        TjSpace.sm,
+        context.contentTopPadding,
+        TjSpace.sm,
+        0,
+      ),
+      child: Column(
+        children: [
+          BusinessSegmented<LogLevel?>(
+            height: 34,
+            expand: true,
+            mobile: true,
+            items: [
+              BusinessSegment(value: null, label: appLocalizations.all),
+              BusinessSegment(
+                value: LogLevel.info,
+                label: appLocalizations.logFilterInfo,
+              ),
+              BusinessSegment(
+                value: LogLevel.warning,
+                label: appLocalizations.logFilterWarning,
+              ),
+              BusinessSegment(
+                value: LogLevel.error,
+                label: appLocalizations.logFilterError,
+              ),
+            ],
+            selected: _selectedLevel,
+            onSelected: _selectLevel,
+          ),
+          const SizedBox(height: TjSpace.sm),
+          Expanded(child: _businessLogCard(context, logs)),
+        ],
+      ),
+    );
+  }
+
+  void _selectLevel(LogLevel? level) {
+    for (final item in LogLevel.values) {
+      _filters.remove(RecordFilter(RecordFacetKind.level, item.name));
+    }
+    if (level != null) {
+      _filters.add(RecordFilter(RecordFacetKind.level, level.name));
+    }
+  }
+
+  Widget _businessLogCard(BuildContext context, List<Log> logs) {
+    final shape = AppShape.all(AppCorner.lg);
+    final color = SurfaceLevel.card.colorOf(context.colorScheme);
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: color, shape: shape),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: logs.isEmpty
+            ? const SizedBox.expand()
+            : PrismListView(
+                padding: EdgeInsets.only(bottom: context.bottomInset),
+                itemCount: logs.length,
+                estimatedItemExtent: 64,
+                itemBuilder: (_, index) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _BusinessLogItem(log: logs[logs.length - 1 - index]),
+                    if (index < logs.length - 1) const _BusinessLogDivider(),
+                  ],
+                ),
+              ),
+      ),
     );
   }
 
@@ -472,6 +565,64 @@ class LogItem extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _BusinessLogDivider extends StatelessWidget {
+  const _BusinessLogDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Divider(height: 0.5, thickness: 0.5);
+  }
+}
+
+class _BusinessLogItem extends StatelessWidget {
+  const _BusinessLogItem({required this.log});
+
+  final Log log;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final (label, color) = switch (log.logLevel) {
+      LogLevel.warning => (
+        appLocalizations.logFilterWarning,
+        BusinessPalette.warningForegroundFor(context.colorScheme.brightness),
+      ),
+      LogLevel.error => (
+        appLocalizations.logFilterError,
+        BusinessPalette.errorForegroundFor(context.colorScheme.brightness),
+      ),
+      _ => (appLocalizations.logFilterInfo, accentInkOf(context.colorScheme)),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: TjSpace.md, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: TjSpace.xxs,
+        children: [
+          Row(
+            spacing: TjSpace.xs,
+            children: [
+              Text(log.dateTime, style: BusinessText.logTimestamp(context)),
+              Text(
+                label,
+                style: AppTextStyle.caption1
+                    .of(context, emphasized: true)
+                    .copyWith(color: color),
+              ),
+            ],
+          ),
+          Text(
+            log.payload,
+            style: AppTextStyle.custom(context, size: 13, leading: 18)
+                .toJetBrainsMono
+                .copyWith(fontFamilyFallback: const ['Noto Sans CJK SC']),
+          ),
+        ],
       ),
     );
   }

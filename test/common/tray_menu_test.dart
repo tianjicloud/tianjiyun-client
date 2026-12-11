@@ -764,7 +764,23 @@ void main() {
           }
 
           if (platform.target == TargetPlatform.windows) {
-            expect(labels.first, '已连接 · 东京家宽 · 04');
+            expect(labels, [
+              '● 已连接 · 东京家宽 · 04',
+              '↓ 2.4 MB/s　↑ 312 KB/s',
+              '断开连接',
+              '显示主窗口',
+              '出站模式',
+              '规则',
+              '全局',
+              '直连',
+              '系统代理',
+              '虚拟网卡（TUN）',
+              '常用线路',
+              '复制终端代理命令',
+              '自启动',
+              '退出',
+            ]);
+            expect(labels.first, '● 已连接 · 东京家宽 · 04');
             expect(labels[1], '↓ 2.4 MB/s　↑ 312 KB/s');
             expect(labels, contains('断开连接'));
             expect(labels, contains('显示主窗口'));
@@ -772,7 +788,24 @@ void main() {
             expect(quickLines['type'], 'submenu');
             expect(quickLines['items'], hasLength(3));
           } else if (platform.target == TargetPlatform.macOS) {
-            expect(labels.take(2), ['已连接', '东京家宽 · 04 · 203.0.113.42']);
+            expect(labels, [
+              '● 已连接',
+              '东京家宽 · 04 · 203.0.113.42',
+              '断开连接',
+              '场景',
+              '出站模式',
+              '常用线路',
+              '东京家宽 · 04',
+              '香港 · 家宽',
+              '洛杉矶住宅 02',
+              '全部线路',
+              '打开天机云…',
+              '一键诊断',
+              '复制终端代理命令',
+              '偏好',
+              '退出',
+            ]);
+            expect(labels.take(2), ['● 已连接', '东京家宽 · 04 · 203.0.113.42']);
             expect(_items(call)[2]['type'], 'metrics');
             expect(
               _item(call, currentAppLocalizations.scene)['type'],
@@ -788,7 +821,7 @@ void main() {
             expect(labels.where((label) => label == '香港 · 家宽'), hasLength(1));
             expect(labels.where((label) => label == '洛杉矶住宅 02'), hasLength(1));
           } else {
-            expect(labels.first, '已连接 · 东京家宽 · 04');
+            expect(labels.first, '● 已连接 · 东京家宽 · 04');
             expect(labels, isNot(contains('↓ 2.4 MB/s　↑ 312 KB/s')));
             expect(
               _item(call, currentAppLocalizations.quickLines)['type'],

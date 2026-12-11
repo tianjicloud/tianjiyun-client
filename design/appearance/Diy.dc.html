@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手机 · 自定义配色与背景</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button,input{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F2F4F7; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #14161B">
+  <div style="position: absolute; inset: 0; padding: 22px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <span style="font-size: 22px; font-weight: 700">外观与个性化</span>
+    <div style="height: 232px; border-radius: 28px; background: {{bg}}"></div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(12,16,26,0.32)"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 720px; background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 10px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div style="width: 38px; height: 5px; border-radius: 999px; background: #D7DBE2; align-self: center"></div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 18px; font-weight: 700">自定义</h1>
+      <a href="Main.dc.html" style="font-size: 15px; color: {{accent}}; text-decoration: none; padding: 6px 4px">完成</a>
+    </div>
+
+    <div style="height: 120px; border-radius: 20px; background: {{bg}}; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+      <div style="position: absolute; inset: 0; background: {{veil}}"></div>
+      <div style="position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.9)">
+        <span style="font-size: 14px; font-weight: 700">东京家宽 · 04</span>
+        <span style="width: 34px; height: 34px; border-radius: 999px; border: 3px solid {{accent}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 22px; height: 22px; border-radius: 999px; background: {{accent}}"></span></span>
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #3B4252">强调色</h2>
+      <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{colors}}" as="c" hint-placeholder-count="9">
+          <button onClick="{{c.pick}}" aria-label="{{c.name}}" style="position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 999px; background: {{c.fill}}">
+            <sc-if value="{{c.selected}}" hint-placeholder-val="{{false}}">
+              <span style="position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 999px; background: {{accent}}; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+              </span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #3B4252">背景</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{backs}}" as="b" hint-placeholder-count="8">
+          <button onClick="{{b.pick}}" style="border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; gap: 5px; align-items: center">
+            <span style="position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 14px; background: {{b.bg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(10,20,40,0.10)">
+              <sc-if value="{{b.custom}}" hint-placeholder-val="{{false}}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5060" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              </sc-if>
+              <sc-if value="{{b.selected}}" hint-placeholder-val="{{false}}">
+                <span style="position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 999px; background: {{accent}}; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+                </span>
+              </sc-if>
+            </span>
+            <span style="font-size: 11px; color: #4A5060">{{b.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <button style="margin-top: auto; border: 0; border-radius: 16px; padding: 14px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600">存为我的主题</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { color: 0, back: 1 }; }
+  renderVals() {
+    const colors = [['天机蓝','#0A55F5'],['青碧','#0E9AA7'],['紫罗兰','#7A4DF0'],['珊瑚','#E5583F'],['琥珀','#C98400'],['石墨','#4A5160'],['樱粉','#D9468F'],['森林','#2C8A4B'],['更多','conic-gradient(#3E7BFA,#2BC3A4,#F2B33D,#E5636C,#8E6CF0,#3E7BFA)']];
+    const backs = [
+      ['纯色', '#EEF1F5'], ['星轨', 'radial-gradient(circle at 60% 40%, #1E3A70, #070B14 72%)'], ['晨雾', 'radial-gradient(circle at 30% 30%, #FFFFFF, #DCE7F7)'], ['极光', 'linear-gradient(150deg, #5B3FD6, #2F6BFF 50%, #1FB8AE)'],
+      ['暖金', 'radial-gradient(circle at 62% 35%, #5C4522, #121115 72%)'], ['光晕', 'radial-gradient(circle at 50% 50%, #9FD8FF, #EEF4FB 70%)'], ['暮色', 'linear-gradient(160deg, #2A2F6B, #B4577A)'], ['自定义图片', '#E7EAF0']
+    ];
+    const accent = this.state.color < 8 ? colors[this.state.color][1] : '#0A55F5';
+    const bg = backs[this.state.back][1];
+    const darkBack = [1, 3, 4, 6].includes(this.state.back);
+    return {
+      accent, bg, veil: darkBack ? 'rgba(10,14,22,0.35)' : 'rgba(255,255,255,0.25)',
+      colors: colors.map(([name, fill], i) => ({ name, fill, selected: this.state.color === i, pick: () => this.setState({ color: i }) })),
+      backs: backs.map(([name, b], i) => ({ name, bg: b, custom: i === 7, selected: this.state.back === i, pick: () => this.setState({ back: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

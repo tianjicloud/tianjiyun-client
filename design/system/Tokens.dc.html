@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设计规范 · 基础</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F2F2F7; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #0E1726; display: flex; flex-direction: column; gap: 40px">
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #56616F; letter-spacing: 1px">天机云 · Tianji Quiet 设计规范</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700">一、基础：颜色、文字、间距、圆角、阴影</h1>
+    <p style="margin: 0; font-size: 15px; color: #56616F; line-height: 1.6; max-width: 980px">数值全部取自代码（lib/ui/business_style.dart、lib/ui/tj/tokens.dart、plugins/prism_ui）。页面上不得出现裸数字和裸色值，一律引用这里的令牌；圆角一律超椭圆。</p>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">1. 品牌与强调色</h2>
+    <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{accents}}" as="a" hint-placeholder-count="8">
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <span style="height: 72px; border-radius: 14px; background: {{a.hex}}; display: block"></span>
+          <span style="font-size: 14px; font-weight: 600">{{a.name}}</span>
+          <span style="font-size: 12px; color: #56616F; font-family: ui-monospace, monospace">{{a.hex}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #56616F">天机蓝 #0A55F5 为默认强调色。强调色作填充时文字用白色，对比度不足 4.5:1 时自动加深；作文字/小图标时用 accentInkOf 读出的墨色。</p>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">2. 表面层级（浅色）</h2>
+      <div style="background: #F2F2F7; border-radius: 24px; padding: 16px; box-shadow: inset 0 0 0 1px rgba(14,23,38,0.06); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 12px; color: #56616F">page 页面 · surfaceContainer</span>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.05), 0 1px 2px rgba(14,23,38,0.04), 0 6px 18px -8px rgba(14,23,38,0.08)">
+          <span style="font-size: 12px; color: #56616F">card 卡片 · surfaceBright</span>
+          <div style="background: #EEF1F4; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #56616F">block 区块 · surfaceContainer</span>
+            <div style="background: #E3E7EC; border-radius: 12px; padding: 10px; font-size: 12px; color: #56616F">inset 嵌入 · surfaceContainerHighest</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">表面层级（深色）</h2>
+      <div style="background: #0B0F14; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; color: #ECEFF5">
+        <span style="font-size: 12px; color: #9AA3B5">page 页面 · surface</span>
+        <div style="background: #131A22; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 0.75px rgba(255,255,255,0.07)">
+          <span style="font-size: 12px; color: #9AA3B5">card 卡片 · surfaceContainer</span>
+          <div style="background: #1A2330; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; color: #9AA3B5">block 区块 · surfaceContainerHigh</span>
+            <div style="background: #242D3A; border-radius: 12px; padding: 10px; font-size: 12px; color: #9AA3B5">inset 嵌入 · surfaceContainerHighest</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p style="margin: -12px 0 0; font-size: 13px; color: #56616F">层次靠填充明度区分，不画结构边框。组件不自己选层级，由所在容器（SurfaceScope）决定；弹出面板在深色下自动上浮一级。</p>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">3. 状态色（只用于文字、图标、小标签，不铺大面积）</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{states}}" as="s" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 15px; font-weight: 600">{{s.name}}</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <span style="border-radius: 12px; padding: 10px; background: {{s.lbg}}; color: {{s.lfg}}; font-size: 13px; font-weight: 600">浅色 {{s.lfg}}</span>
+            <span style="border-radius: 12px; padding: 10px; background: {{s.dbg}}; color: {{s.dfg}}; font-size: 13px; font-weight: 600">深色 {{s.dfg}}</span>
+          </div>
+          <span style="font-size: 12px; color: #56616F">{{s.use}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #56616F">延迟颜色统一按业务分档：&lt;150 ms 正常（绿），150–300 ms 一般（橙），≥300 ms 或超时 较慢（红）。全 APP 只用这一套分档。</p>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 700">4. 文字层级（TjText）</h2>
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 8px 18px">
+        <sc-for list="{{type}}" as="t" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: 150px 1fr 140px; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(14,23,38,0.08)">
+            <span style="font-size: 12px; color: #56616F; font-family: ui-monospace, monospace">{{t.token}}</span>
+            <span style="font-size: {{t.size}}; line-height: {{t.lh}}; font-weight: {{t.w}}; color: {{t.color}}">{{t.sample}}</span>
+            <span style="font-size: 12px; color: #56616F; text-align: right">{{t.spec}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">5. 间距（TjSpace）</h2>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{space}}" as="p" hint-placeholder-count="7">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="width: 44px; font-size: 12px; color: #56616F; font-family: ui-monospace, monospace">{{p.k}}</span>
+              <span style="height: 14px; width: {{p.w}}; border-radius: 4px; background: #0A55F5; display: block"></span>
+              <span style="font-size: 13px">{{p.v}}</span>
+            </div>
+          </sc-for>
+          <span style="font-size: 12px; color: #56616F; padding-top: 4px">页面左右边距：手机 20，桌面 32（macOS 业务页同 Windows）。</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700">6. 圆角（超椭圆）</h2>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 16px 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{radii}}" as="r" hint-placeholder-count="8">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+              <span style="width: 56px; height: 56px; border-radius: {{r.px}}; background: #E6EEFE; display: block"></span>
+              <span style="font-size: 12px">{{r.k}} · {{r.v}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">7. 阴影（TjElevation，只此四种）</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+      <sc-for list="{{shadows}}" as="e" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="height: 90px; border-radius: 20px; background: {{e.bg}}; box-shadow: {{e.css}}; display: block"></span>
+          <span style="font-size: 14px; font-weight: 600">{{e.name}}</span>
+          <span style="font-size: 12px; color: #56616F">{{e.use}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accents = [['天机蓝','#0A55F5'],['青碧','#0F9D8E'],['紫罗兰','#6E56CF'],['珊瑚','#E5484D'],['琥珀','#D97706'],['石墨','#475569'],['樱粉','#D6409F'],['森林','#2F855A']].map(([name, hex]) => ({ name, hex }));
+    const states = [
+      { name: '已连接 / 成功', lfg: '#0B6E4B', lbg: '#E7F5EF', dfg: '#5ADBB1', dbg: '#17352D', use: '连接状态、出口已校验、操作成功的对勾' },
+      { name: '提醒 / 一般', lfg: '#8A4B00', lbg: '#FDF1E3', dfg: '#FFCB75', dbg: '#382B19', use: '快到期、出口异常提示、延迟 150–300 ms' },
+      { name: '错误 / 较慢', lfg: '#B42335', lbg: '#FCEBED', dfg: '#FF8E98', dbg: '#362126', use: '已过期、连接失败、延迟 ≥300 ms 或超时' },
+      { name: '未连接 / 停用', lfg: '#8A94A3', lbg: '#EEF1F4', dfg: '#AAB4C2', dbg: '#242B34', use: '未连接、禁用项、无数据' }
+    ];
+    const type = [
+      ['TjText.display', '34px', '40px', 700, '#0E1726', '东京家宽 · 04', '34/40 · 600'],
+      ['TjText.title1', '26px', '32px', 700, '#0E1726', '外观与个性化', '26/32 · 700 页面标题'],
+      ['TjText.title2', '17px', '22px', 600, '#0E1726', '主题', '17/22 · 600 区块标题'],
+      ['TjText.body', '16px', '22px', 400, '#0E1726', '跟随手机的深色模式设置', '16/22 · 400 正文'],
+      ['TjText.bodyStrong', '16px', '22px', 600, '#0E1726', '纯黑背景', '16/22 · 600 行标题'],
+      ['TjText.footnote', '13px', '18px', 400, '#56616F', '深色时生效，OLED 屏幕更省电', '13/18 · 400 说明'],
+      ['TjText.footnoteStrong', '13px', '18px', 600, '#0E1726', '37 ms', '13/18 · 600'],
+      ['TjText.caption', '12px', '16px', 500, '#56616F', '倍率 0.50x', '12/16 · 500 标签']
+    ].map(([token, size, lh, w, color, sample, spec]) => ({ token, size, lh, w, color, sample, spec }));
+    const space = [['xxs', 4], ['xs', 8], ['sm', 12], ['md', 16], ['lg', 20], ['xl', 24], ['xxl', 32]].map(([k, v]) => ({ k, v: v + ' px', w: (v * 6) + 'px' }));
+    const radii = [['xs', 4], ['sm', 8], ['行', 16], ['按钮', 14], ['md', 16], ['lg 卡片', 20], ['xl', 24], ['xxl 面板', 28]].map(([k, v]) => ({ k, v, px: v + 'px' }));
+    const shadows = [
+      { name: 'card 卡片', css: '0 0 0 0.5px rgba(14,23,38,0.05), 0 1px 2px rgba(14,23,38,0.04), 0 6px 18px -8px rgba(14,23,38,0.08)', bg: '#FFFFFF', use: '首页卡片、分区卡片' },
+      { name: 'edge 描边', css: '0 0 0 0.5px rgba(14,23,38,0.05)', bg: '#FFFFFF', use: '列表里的卡片' },
+      { name: 'control 控件', css: '0 0 0 0.5px rgba(14,23,38,0.06), 0 1px 3px rgba(14,23,38,0.10)', bg: '#FFFFFF', use: '分段选中块、侧边栏选中项、次要按钮' },
+      { name: 'accent 强调', css: '0 4px 12px -4px rgba(10,85,245,0.28)', bg: '#0A55F5', use: '主按钮、悬浮开关' }
+    ];
+    return { accents, states, type, space, radii, shadows };
+  }
+}
+</script>
+</body>
+</html>

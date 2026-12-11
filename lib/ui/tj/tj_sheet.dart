@@ -10,12 +10,14 @@ Future<T?> showTjSheet<T>(
   required Widget child,
   Widget? primary,
   Widget? secondary,
+  bool mobileClose = false,
 }) => showSheet<T>(
   context: context,
   builder: (_) => TjSheet(
     title: title,
     primary: primary,
     secondary: secondary,
+    mobileClose: mobileClose,
     child: child,
   ),
 );
@@ -27,6 +29,7 @@ class TjSheet extends StatelessWidget {
     required this.child,
     this.primary,
     this.secondary,
+    this.mobileClose = false,
   });
 
   final String title;
@@ -34,12 +37,18 @@ class TjSheet extends StatelessWidget {
   final Widget? primary;
   final Widget? secondary;
 
+  /// Shows the design's 30 circle close in a phone sheet's title row.
+  final bool mobileClose;
+
   @override
   Widget build(BuildContext context) {
     final mobile = context.isMobileView;
     final primary = this.primary;
     final secondary = this.secondary;
-    final showDesktopClose = !mobile && ModalRoute.of(context) != null;
+    final routed = ModalRoute.of(context) != null;
+    final showMobileClose = mobile && mobileClose && routed;
+    final showDesktopClose = !mobile && routed;
+    final showClose = showMobileClose || showDesktopClose;
     final body = SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: TjSpace.lg),
       child: child,
@@ -84,7 +93,7 @@ class TjSheet extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(
                 TjSpace.lg,
                 mobile ? TjSpace.xs : TjSpace.md,
-                showDesktopClose ? TjSpace.sm : TjSpace.lg,
+                showClose ? TjSpace.sm : TjSpace.lg,
                 TjSpace.sm,
               ),
               child: Row(
@@ -97,7 +106,12 @@ class TjSheet extends StatelessWidget {
                       style: TjText.title2(context),
                     ),
                   ),
-                  if (showDesktopClose) ...[
+                  if (showMobileClose) ...[
+                    const SizedBox(width: TjSpace.xs),
+                    _SheetCloseButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ] else if (showDesktopClose) ...[
                     const SizedBox(width: TjSpace.xs),
                     IconButton(
                       tooltip: UiLocalizations.of(context).close,
@@ -130,6 +144,42 @@ class TjSheet extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _SheetCloseButton extends StatelessWidget {
+  const _SheetCloseButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: UiLocalizations.of(context).close,
+      child: SizedBox.square(
+        key: const ValueKey('tj-sheet-close'),
+        dimension: 30,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: SurfaceLevel.inset.colorOf(scheme),
+            shape: AppShape.circle,
+          ),
+          child: PressSurface(
+            fill: Colors.transparent,
+            shape: AppShape.circle,
+            onPressed: onPressed,
+            child: Center(
+              child: GlyphIcon(
+                AppGlyphs.close,
+                size: 15,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

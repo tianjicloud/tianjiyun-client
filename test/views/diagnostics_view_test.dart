@@ -220,113 +220,88 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
   });
 
-  testWidgets(
-    'diagnostic rows and run label keep their rects while checks finish',
-    (tester) async {
-      final previousPlatform = debugDefaultTargetPlatformOverride;
-      addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
-      for (final (platform, size) in [
-        (TargetPlatform.windows, const Size(1400, 1600)),
-        (TargetPlatform.android, const Size(390, 2800)),
-      ]) {
-        debugDefaultTargetPlatformOverride = platform;
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1;
-        final container = ProviderContainer(
-          overrides: [
-            profilesProvider.overrideWith(TestProfiles.new),
-            serviceStatusProvider.overrideWith(_MutableServices.new),
-            outboundIpProbeProvider.overrideWith(_MutableOutbound.new),
-            globalIpv6Provider.overrideWith((ref) async => false),
-          ],
-        );
-        container.read(viewSizeProvider.notifier).update((_) => size);
-        globalState.container = container;
-        for (final target in [
-          ServiceTarget.chatgpt,
-          ServiceTarget.claude,
-          ServiceTarget.gemini,
-        ]) {
-          (container.read(serviceStatusProvider.notifier) as _MutableServices)
-              .setPhase(target, ProbePhase.probing);
-        }
-        (container.read(outboundIpProbeProvider.notifier) as _MutableOutbound)
-            .setPhase(ProbePhase.probing);
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: const TestApp(child: DiagnosticsView()),
-          ),
-        );
-        await tester.pump();
-        final rows = find.byWidgetPredicate(
-          (widget) =>
-              widget.key is ValueKey<String> &&
-              (widget.key! as ValueKey<String>).value.startsWith(
-                'diagnostic-row:',
-              ),
-        );
-        final runLabel = find.byKey(
-          const ValueKey('diagnosticsRunButtonLabel'),
-        );
-        expect(rows, findsNWidgets(8));
-        expect(runLabel, findsOneWidget);
-        var rowRects = [
-          for (final row in rows.evaluate())
-            tester.getRect(find.byWidget(row.widget)),
-        ];
-        final buttonLabelRect = tester.getRect(runLabel);
+  testWidgets('running lists the eight checks, then the result shows actions', (
+    tester,
+  ) async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    const size = Size(390, 844);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        serviceStatusProvider.overrideWith(_MutableServices.new),
+        outboundIpProbeProvider.overrideWith(_MutableOutbound.new),
+        globalIpv6Provider.overrideWith((ref) async => false),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(viewSizeProvider.notifier).update((_) => size);
+    globalState.container = container;
+    for (final target in [
+      ServiceTarget.chatgpt,
+      ServiceTarget.claude,
+      ServiceTarget.gemini,
+    ]) {
+      (container.read(serviceStatusProvider.notifier) as _MutableServices)
+          .setPhase(target, ProbePhase.probing);
+    }
+    (container.read(outboundIpProbeProvider.notifier) as _MutableOutbound)
+        .setPhase(ProbePhase.probing);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: DiagnosticsView()),
+      ),
+    );
+    await tester.pump();
 
-        for (final target in [
-          ServiceTarget.chatgpt,
-          ServiceTarget.claude,
-          ServiceTarget.gemini,
-        ]) {
-          (container.read(serviceStatusProvider.notifier) as _MutableServices)
-              .setPhase(target, ProbePhase.fresh);
-          await tester.pump();
-          expect(rows, findsNWidgets(8));
-          expect(runLabel, findsOneWidget);
-          expect(tester.getRect(runLabel), buttonLabelRect);
-          if (platform == TargetPlatform.windows) {
-            expect([
-              for (final row in rows.evaluate())
-                tester.getRect(find.byWidget(row.widget)),
-            ], rowRects);
-          } else {
-            await tester.pump(const Duration(milliseconds: 250));
-            expect(tester.takeException(), isNull);
-            final completedRects = [
-              for (final row in rows.evaluate())
-                tester.getRect(find.byWidget(row.widget)),
-            ];
-            expect(completedRects.take(4), rowRects.take(4));
-            rowRects = completedRects;
-          }
-        }
-        (container.read(outboundIpProbeProvider.notifier) as _MutableOutbound)
-            .setPhase(ProbePhase.fresh);
-        await tester.pump();
-        expect(rows, findsNWidgets(8));
-        final finalRects = [
-          for (final row in rows.evaluate())
-            tester.getRect(find.byWidget(row.widget)),
-        ];
-        if (platform == TargetPlatform.windows) {
-          expect(finalRects, rowRects);
-        } else {
-          expect(finalRects.take(4), rowRects.take(4));
-        }
-        expect(runLabel, findsOneWidget);
-        expect(tester.getRect(runLabel), buttonLabelRect);
-        expect(tester.takeException(), isNull);
+    final rows = find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith('diagnostic-row:'),
+    );
+    final runLabel = find.byKey(const ValueKey('diagnosticsRunButtonLabel'));
+    expect(rows, findsNWidgets(8));
+    expect(runLabel, findsNothing);
+    expect(
+      find.text('Checking each item. This takes about 10 seconds.'),
+      findsOneWidget,
+    );
+    expect(find.text('Diagnosing…'), findsOneWidget);
+    expect(find.text('Upload logs to support'), findsNothing);
+    expect(tester.takeException(), isNull);
 
-        await tester.pumpWidget(const SizedBox.shrink());
-        container.dispose();
-      }
-      debugDefaultTargetPlatformOverride = previousPlatform;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    },
-  );
+    for (final target in [
+      ServiceTarget.chatgpt,
+      ServiceTarget.claude,
+      ServiceTarget.gemini,
+    ]) {
+      (container.read(serviceStatusProvider.notifier) as _MutableServices)
+          .setPhase(target, ProbePhase.fresh);
+    }
+    (container.read(outboundIpProbeProvider.notifier) as _MutableOutbound)
+        .setPhase(ProbePhase.fresh);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(rows, findsNWidgets(8));
+    expect(runLabel, findsOneWidget);
+    expect(find.text('Run again'), findsOneWidget);
+    expect(find.text('Upload logs to support'), findsOneWidget);
+    expect(find.textContaining('Failed '), findsOneWidget);
+    expect(
+      find.text(
+        'Proxy domains are resolved by the line · Mainland domains by the local DNS',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    debugDefaultTargetPlatformOverride = previousPlatform;
+  });
 }

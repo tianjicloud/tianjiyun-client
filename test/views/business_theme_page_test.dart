@@ -3,12 +3,15 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
+import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
+import 'package:fl_clash/ui/tj/tj_sheet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
+import 'package:prism_ui/shape.dart';
 
 import '../helpers/test_app.dart';
 
@@ -145,6 +148,22 @@ void main() {
       ),
       findsNWidgets(6),
     );
+    final launcherCard = find.byKey(const ValueKey('launcher-icon-default'));
+    final iconAspectRatio = tester.widget<AspectRatio>(
+      find.descendant(of: launcherCard, matching: find.byType(AspectRatio)),
+    );
+    final iconClip = tester.widget<ClipRSuperellipse>(
+      find.descendant(
+        of: launcherCard,
+        matching: find.byType(ClipRSuperellipse),
+      ),
+    );
+    final launcherImage = tester.widget<Image>(
+      find.descendant(of: launcherCard, matching: find.byType(Image)),
+    );
+    expect(iconAspectRatio.aspectRatio, 1);
+    expect(iconClip.borderRadius, AppRadius.all(17));
+    expect(launcherImage.fit, BoxFit.contain);
     await tester.ensureVisible(find.text('White on blue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('White on blue'));
@@ -193,7 +212,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('launcher-icon-default')),
-        matching: find.byType(DrawnCheck),
+        matching: find.byType(BusinessSelectionBadge),
       ),
       findsOneWidget,
     );
@@ -248,22 +267,12 @@ void main() {
     });
 
     await pumpAt(tester, const Size(1280, 800));
-    await tester.ensureVisible(find.text('Starfield'));
-    await tester.pumpAndSettle();
-
     expect(find.byType(MiniScreen), findsNothing);
-    expect(find.byType(ThemeLivePreview), findsOneWidget);
-    expect(find.text('Proxies'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('desktop-preview-connect')),
+      find.byKey(const ValueKey('business-appearance-preview')),
       findsOneWidget,
     );
-    for (var index = 0; index < 3; index++) {
-      expect(
-        find.byKey(ValueKey('desktop-preview-quick-line-$index')),
-        findsOneWidget,
-      );
-    }
+    expect(find.text('Current line'), findsOneWidget);
   });
 
   testWidgets('backgrounds use a thumbnail grid without a language list', (
@@ -277,8 +286,14 @@ void main() {
     });
 
     await pumpAt(tester, const Size(390, 844));
+    await tester.ensureVisible(find.text('Colors and background'));
+    await tester.tap(find.text('Colors and background'));
+    await tester.pumpAndSettle();
 
-    expect(find.byType(GridView), findsOneWidget);
+    final grid = tester.widget<GridView>(
+      find.byKey(const ValueKey('appearance-background-grid')),
+    );
+    expect(grid.padding, EdgeInsets.zero);
     expect(find.text('Solid color'), findsOneWidget);
     expect(find.text('Language'), findsNothing);
   });
@@ -294,13 +309,76 @@ void main() {
     });
 
     await pumpAt(tester, const Size(1280, 800));
+    await tester.ensureVisible(find.text('Colors and background'));
+    await tester.tap(find.text('Colors and background'));
+    await tester.pumpAndSettle();
 
     final starfield = find.byKey(
       const ValueKey('background-thumbnail-starfield'),
     );
+    await tester.ensureVisible(starfield);
     final thumbnailSize = tester.getSize(starfield);
-    expect(thumbnailSize.width, inInclusiveRange(112, 128));
-    expect(thumbnailSize.height, inInclusiveRange(64, 92));
-    expect(thumbnailSize.width / thumbnailSize.height, greaterThan(1.3));
+    expect(thumbnailSize.width / thumbnailSize.height, closeTo(1.6, 0.02));
+  });
+
+  testWidgets('appearance sections follow the mobile and desktop order', (
+    tester,
+  ) async {
+    system.isAndroidOverride = true;
+    system.isDesktopOverride = false;
+    await pumpAt(tester, const Size(390, 844));
+    final mobileKeys = [
+      'business-appearance-preview',
+      'appearance-theme-section',
+      'appearance-mode-section',
+      'appearance-icon-section',
+      'appearance-text-section',
+    ];
+    final mobileTops = [
+      for (final key in mobileKeys)
+        tester.getTopLeft(find.byKey(ValueKey(key))).dy,
+    ];
+    expect(mobileTops, orderedEquals(mobileTops.toList()..sort()));
+
+    system.isAndroidOverride = false;
+    system.isDesktopOverride = true;
+    await pumpAt(tester, const Size(1280, 800));
+    final desktopKeys = [
+      'business-appearance-preview',
+      'appearance-theme-section',
+      'appearance-mode-section',
+      'appearance-text-section',
+    ];
+    final desktopTops = [
+      for (final key in desktopKeys)
+        tester.getTopLeft(find.byKey(ValueKey(key))).dy,
+    ];
+    expect(desktopTops, orderedEquals(desktopTops.toList()..sort()));
+  });
+
+  testWidgets('custom panel changes accent and background and saves a theme', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(390, 844));
+    await tester.ensureVisible(find.text('Colors and background'));
+    await tester.tap(find.text('Colors and background'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TjSheet), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Teal'));
+    await tester.pumpAndSettle();
+    expect(container.read(themeSettingProvider).primaryColor, 0xFF22B3BF);
+
+    final starfield = find.byKey(
+      const ValueKey('background-thumbnail-starfield'),
+    );
+    await tester.ensureVisible(starfield);
+    await tester.tap(starfield);
+    await tester.pumpAndSettle();
+    expect(container.read(themeSettingProvider).background, 'starfield');
+
+    await tester.tap(find.text('Save current look'));
+    await tester.pumpAndSettle();
+    expect(container.read(themeSettingProvider).savedThemes, hasLength(1));
   });
 }

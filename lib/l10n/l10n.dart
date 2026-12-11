@@ -805,10 +805,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Try new features early; things may be less stable`
+  /// `Try new features early; you can leave at any time, though they may be less stable.`
   String get betaChannelDesc {
     return Intl.message(
-      'Try new features early; things may be less stable',
+      'Try new features early; you can leave at any time, though they may be less stable.',
       name: 'betaChannelDesc',
       desc: '',
       args: [],
@@ -9268,10 +9268,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The update has downloaded. Tap to install it.`
+  /// `The update has downloaded. Tap to install it. The connection will briefly drop during installation.`
   String get updateReadyTip {
     return Intl.message(
-      'The update has downloaded. Tap to install it.',
+      'The update has downloaded. Tap to install it. The connection will briefly drop during installation.',
       name: 'updateReadyTip',
       desc: '',
       args: [],
@@ -9608,10 +9608,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once.`
+  /// `The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.`
   String get onboardingVpnDescription {
     return Intl.message(
-      'The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once.',
+      'The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.',
       name: 'onboardingVpnDescription',
       desc: '',
       args: [],
@@ -10868,6 +10868,56 @@ class AppLocalizations {
     );
   }
 
+  /// `Proxy domains are resolved by the line · Mainland domains by the local DNS`
+  String get diagnosticsDnsFootnote {
+    return Intl.message(
+      'Proxy domains are resolved by the line · Mainland domains by the local DNS',
+      name: 'diagnosticsDnsFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed {failed} · Passed {passed} · Unverified {unverified}`
+  String diagnosticsSummary(int failed, int passed, int unverified) {
+    return Intl.message(
+      'Failed $failed · Passed $passed · Unverified $unverified',
+      name: 'diagnosticsSummary',
+      desc: '',
+      args: [failed, passed, unverified],
+    );
+  }
+
+  /// `Checking…`
+  String get diagnosticsChecking {
+    return Intl.message(
+      'Checking…',
+      name: 'diagnosticsChecking',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diagnosing…`
+  String get diagnosticsRunningAction {
+    return Intl.message(
+      'Diagnosing…',
+      name: 'diagnosticsRunningAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checking each item. This takes about 10 seconds.`
+  String get diagnosticsRunning {
+    return Intl.message(
+      'Checking each item. This takes about 10 seconds.',
+      name: 'diagnosticsRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Run again`
   String get diagnosticsRunAgain {
     return Intl.message(
@@ -11108,6 +11158,151 @@ class AppLocalizations {
     return Intl.message(
       'Not connected',
       name: 'businessNotConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected`
+  String get homeConnected {
+    return Intl.message('Connected', name: 'homeConnected', desc: '', args: []);
+  }
+
+  /// `Edit cards`
+  String get homeEditCards {
+    return Intl.message(
+      'Edit cards',
+      name: 'homeEditCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit home cards`
+  String get homeEditHomeCards {
+    return Intl.message(
+      'Edit home cards',
+      name: 'homeEditHomeCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This session`
+  String get homeSessionDuration {
+    return Intl.message(
+      'This session',
+      name: 'homeSessionDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap to disconnect`
+  String get homeClickToDisconnect {
+    return Intl.message(
+      'Tap to disconnect',
+      name: 'homeClickToDisconnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch line`
+  String get homeSwitchLine {
+    return Intl.message(
+      'Switch line',
+      name: 'homeSwitchLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `this month`
+  String get homeThisMonth {
+    return Intl.message(
+      'this month',
+      name: 'homeThisMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verified`
+  String get homeVerified {
+    return Intl.message('Verified', name: 'homeVerified', desc: '', args: []);
+  }
+
+  /// `Live traffic`
+  String get homeRealtimeTraffic {
+    return Intl.message(
+      'Live traffic',
+      name: 'homeRealtimeTraffic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last 60 seconds`
+  String get homeLast60Seconds {
+    return Intl.message(
+      'Last 60 seconds',
+      name: 'homeLast60Seconds',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exit IP`
+  String get homeExitIp {
+    return Intl.message('Exit IP', name: 'homeExitIp', desc: '', args: []);
+  }
+
+  /// `Subscription & traffic`
+  String get homeSubscriptionTraffic {
+    return Intl.message(
+      'Subscription & traffic',
+      name: 'homeSubscriptionTraffic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
+  String get homeTunHint {
+    return Intl.message(
+      'TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
+      name: 'homeTunHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domestic direct, foreign proxied`
+  String get homeOutboundRuleHint {
+    return Intl.message(
+      'Domestic direct, foreign proxied',
+      name: 'homeOutboundRuleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy everything`
+  String get homeOutboundGlobalHint {
+    return Intl.message(
+      'Proxy everything',
+      name: 'homeOutboundGlobalHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy nothing`
+  String get homeOutboundDirectHint {
+    return Intl.message(
+      'Proxy nothing',
+      name: 'homeOutboundDirectHint',
       desc: '',
       args: [],
     );
@@ -12733,10 +12928,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only applies when the interface is dark, including when following a dark system theme.`
+  /// `Effective in dark mode; saves power on OLED screens`
   String get pureBlackDesc {
     return Intl.message(
-      'Only applies when the interface is dark, including when following a dark system theme.',
+      'Effective in dark mode; saves power on OLED screens',
       name: 'pureBlackDesc',
       desc: '',
       args: [],
@@ -14068,6 +14263,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The exit does not match the selected line: the selected line is in {expected}, but the actual exit is in {actual}. Tap to check again.`
+  String businessExitMismatchNotice(Object expected, Object actual) {
+    return Intl.message(
+      'The exit does not match the selected line: the selected line is in $expected, but the actual exit is in $actual. Tap to check again.',
+      name: 'businessExitMismatchNotice',
+      desc: '',
+      args: [expected, actual],
+    );
+  }
+
   /// `The exit type does not match the selected line`
   String get businessExitKindMismatch {
     return Intl.message(
@@ -14338,10 +14543,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable Tianji Yun in system settings`
+  /// `Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.`
   String get alwaysOnVpnDescription {
     return Intl.message(
-      'Enable Tianji Yun in system settings',
+      'Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.',
       name: 'alwaysOnVpnDescription',
       desc: '',
       args: [],
@@ -14548,10 +14753,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Drag to reorder cards. Connection and scenes stay at the top.`
+  /// `Drag to reorder cards. Connection, outbound mode and scenes stay at the top.`
   String get businessDashboardEditorHint {
     return Intl.message(
-      'Drag to reorder cards. Connection and scenes stay at the top.',
+      'Drag to reorder cards. Connection, outbound mode and scenes stay at the top.',
       name: 'businessDashboardEditorHint',
       desc: '',
       args: [],
@@ -15218,6 +15423,56 @@ class AppLocalizations {
     );
   }
 
+  /// `Your plan, days left and traffic will appear here once bound.`
+  String get businessUnboundDescription {
+    return Intl.message(
+      'Your plan, days left and traffic will appear here once bound.',
+      name: 'businessUnboundDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your plan has expired. It recovers automatically after renewal; your lines and settings stay.`
+  String get businessExpiredNotice {
+    return Intl.message(
+      'Your plan has expired. It recovers automatically after renewal; your lines and settings stay.',
+      name: 'businessExpiredNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete the current subscription?`
+  String get businessDeleteSubscriptionConfirm {
+    return Intl.message(
+      'Delete the current subscription?',
+      name: 'businessDeleteSubscriptionConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{quota} / month`
+  String businessTrafficPerMonth(String quota) {
+    return Intl.message(
+      '$quota / month',
+      name: 'businessTrafficPerMonth',
+      desc: '',
+      args: [quota],
+    );
+  }
+
+  /// `Every {hours} h`
+  String businessEveryHours(int hours) {
+    return Intl.message(
+      'Every $hours h',
+      name: 'businessEveryHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
   /// `{count, plural, =1{1 configuration} other{{count} configurations}}`
   String businessConfigCount(int count) {
     return Intl.plural(
@@ -15645,11 +15900,31 @@ class AppLocalizations {
     );
   }
 
+  /// `Send the code to support and they can find the matching logs. Tap a row to copy it.`
+  String get logRecordsDescription {
+    return Intl.message(
+      'Send the code to support and they can find the matching logs. Tap a row to copy it.',
+      name: 'logRecordsDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.`
   String get logUploadCodeGuidance {
     return Intl.message(
       'Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.',
       name: 'logUploadCodeGuidance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send this code to support. The upload removed URLs and IPs.`
+  String get logUploadDoneNote {
+    return Intl.message(
+      'Send this code to support. The upload removed URLs and IPs.',
+      name: 'logUploadDoneNote',
       desc: '',
       args: [],
     );
@@ -15940,6 +16215,46 @@ class AppLocalizations {
     return Intl.message(
       'Display layout',
       name: 'businessLineLayoutTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Found {count} lines across all groups`
+  String businessSearchResultCount(Object count) {
+    return Intl.message(
+      'Found $count lines across all groups',
+      name: 'businessSearchResultCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Only lines matching a name or region are shown`
+  String get businessSearchFilterHint {
+    return Intl.message(
+      'Only lines matching a name or region are shown',
+      name: 'businessSearchFilterHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try another keyword, such as a region or a line name`
+  String get businessSearchNoMatchHint {
+    return Intl.message(
+      'Try another keyword, such as a region or a line name',
+      name: 'businessSearchNoMatchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Esc to close`
+  String get businessSearchEscClose {
+    return Intl.message(
+      'Esc to close',
+      name: 'businessSearchEscClose',
       desc: '',
       args: [],
     );
@@ -16439,10 +16754,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.`
+  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page. Rules follow your account, so they stay when you switch devices.`
   String get customRoutingDescription {
     return Intl.message(
-      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.',
+      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page. Rules follow your account, so they stay when you switch devices.',
       name: 'customRoutingDescription',
       desc: '',
       args: [],
@@ -17130,6 +17445,761 @@ class AppLocalizations {
     return Intl.message(
       'Current set',
       name: 'currentThemeSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current line`
+  String get appearancePreviewLineLabel {
+    return Intl.message(
+      'Current line',
+      name: 'appearancePreviewLineLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tokyo Residential · 04`
+  String get appearancePreviewLineName {
+    return Intl.message(
+      'Tokyo Residential · 04',
+      name: 'appearancePreviewLineName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected · 37 ms`
+  String get appearancePreviewConnectedDelay {
+    return Intl.message(
+      'Connected · 37 ms',
+      name: 'appearancePreviewConnectedDelay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Colors and background`
+  String get appearanceCustomDescription {
+    return Intl.message(
+      'Colors and background',
+      name: 'appearanceCustomDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// ` · My`
+  String get appearanceMyThemeSuffix {
+    return Intl.message(
+      ' · My',
+      name: 'appearanceMyThemeSuffix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Long press a saved theme to rename or delete it.`
+  String get appearanceThemeHelp {
+    return Intl.message(
+      'Long press a saved theme to rename or delete it.',
+      name: 'appearanceThemeHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sunrise and sunset`
+  String get appearanceSunriseSunset {
+    return Intl.message(
+      'Sunrise and sunset',
+      name: 'appearanceSunriseSunset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the light appearance.`
+  String get appearanceLightHint {
+    return Intl.message(
+      'Always use the light appearance.',
+      name: 'appearanceLightHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the dark appearance.`
+  String get appearanceDarkHint {
+    return Intl.message(
+      'Always use the dark appearance.',
+      name: 'appearanceDarkHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow your device’s appearance setting.`
+  String get appearanceFollowSystemHint {
+    return Intl.message(
+      'Follow your device’s appearance setting.',
+      name: 'appearanceFollowSystemHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch automatically at 6 AM and 6 PM, without location access.`
+  String get appearanceSunriseSunsetHint {
+    return Intl.message(
+      'Switch automatically at 6 AM and 6 PM, without location access.',
+      name: 'appearanceSunriseSunsetHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saves space when the window is narrow.`
+  String get appearanceCompactSidebarDescription {
+    return Intl.message(
+      'Saves space when the window is narrow.',
+      name: 'appearanceCompactSidebarDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pure black background`
+  String get appearancePureBlackBackground {
+    return Intl.message(
+      'Pure black background',
+      name: 'appearancePureBlackBackground',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Text size`
+  String get appearanceTextSize {
+    return Intl.message(
+      'Text size',
+      name: 'appearanceTextSize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Effective in dark mode`
+  String get appearancePureBlackDescriptionDesktop {
+    return Intl.message(
+      'Effective in dark mode',
+      name: 'appearancePureBlackDescriptionDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected. Tap to disconnect`
+  String get homeConnectAriaOn {
+    return Intl.message(
+      'Connected. Tap to disconnect',
+      name: 'homeConnectAriaOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting`
+  String get homeConnectAriaBusy {
+    return Intl.message(
+      'Connecting',
+      name: 'homeConnectAriaBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not connected. Tap to connect`
+  String get homeConnectAriaOff {
+    return Intl.message(
+      'Not connected. Tap to connect',
+      name: 'homeConnectAriaOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protected · Tap to disconnect`
+  String get homeConnectHintOn {
+    return Intl.message(
+      'Protected · Tap to disconnect',
+      name: 'homeConnectHintOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting…`
+  String get homeConnectHintBusy {
+    return Intl.message(
+      'Connecting…',
+      name: 'homeConnectHintBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your plan has expired, so you can't connect right now. It resumes automatically after renewal.`
+  String get homeExpiredNotice {
+    return Intl.message(
+      'Your plan has expired, so you can\'t connect right now. It resumes automatically after renewal.',
+      name: 'homeExpiredNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not connected · Plan expired`
+  String get homeExpiredStatus {
+    return Intl.message(
+      'Not connected · Plan expired',
+      name: 'homeExpiredStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Renew`
+  String get homeRenewNow {
+    return Intl.message('Renew', name: 'homeRenewNow', desc: '', args: []);
+  }
+
+  /// `Your plan expires in {days} days. You won't be able to connect after that.`
+  String homeSoonNotice(Object days) {
+    return Intl.message(
+      'Your plan expires in $days days. You won\'t be able to connect after that.',
+      name: 'homeSoonNotice',
+      desc: '',
+      args: [days],
+    );
+  }
+
+  /// `Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  String get homeTunUnauthorizedNotice {
+    return Intl.message(
+      'Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      name: 'homeTunUnauthorizedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  String get homeTunStartFailedNotice {
+    return Intl.message(
+      'The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      name: 'homeTunStartFailedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home cards`
+  String get homeCardsTitle {
+    return Intl.message(
+      'Home cards',
+      name: 'homeCardsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fixed at the top`
+  String get homeCardsFixedSection {
+    return Intl.message(
+      'Fixed at the top',
+      name: 'homeCardsFixedSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shown on Home (drag to reorder)`
+  String get homeCardsShownSection {
+    return Intl.message(
+      'Shown on Home (drag to reorder)',
+      name: 'homeCardsShownSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next: choose a line`
+  String get customRoutingNextChooseExit {
+    return Intl.message(
+      'Next: choose a line',
+      name: 'customRoutingNextChooseExit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A popular service adds both its app and website.`
+  String get customRoutingServicesHint {
+    return Intl.message(
+      'A popular service adds both its app and website.',
+      name: 'customRoutingServicesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By region: {region} (fastest {delay} ms)`
+  String customRoutingRegionCapsule(Object region, Object delay) {
+    return Intl.message(
+      'By region: $region (fastest $delay ms)',
+      name: 'customRoutingRegionCapsule',
+      desc: '',
+      args: [region, delay],
+    );
+  }
+
+  /// `By region: {region}`
+  String customRoutingRegionCapsuleNoDelay(Object region) {
+    return Intl.message(
+      'By region: $region',
+      name: 'customRoutingRegionCapsuleNoDelay',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{region} (auto-fastest)`
+  String customRoutingRegionAutoFastest(Object region) {
+    return Intl.message(
+      '$region (auto-fastest)',
+      name: 'customRoutingRegionAutoFastest',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{count} lines`
+  String customRoutingLineCount(Object count) {
+    return Intl.message(
+      '$count lines',
+      name: 'customRoutingLineCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Fastest now: `
+  String get customRoutingFastestPrefix {
+    return Intl.message(
+      'Fastest now: ',
+      name: 'customRoutingFastestPrefix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home cards, language, reminders, privacy`
+  String get businessSettingsGeneralSummary {
+    return Intl.message(
+      'Home cards, language, reminders, privacy',
+      name: 'businessSettingsGeneralSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IPv6, LAN direct, residential check`
+  String get businessSettingsNetworkSummary {
+    return Intl.message(
+      'IPv6, LAN direct, residential check',
+      name: 'businessSettingsNetworkSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta, auto-update, version`
+  String get businessSettingsUpdateSummary {
+    return Intl.message(
+      'Beta, auto-update, version',
+      name: 'businessSettingsUpdateSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter, DNS, rules and overrides`
+  String get businessSettingsAdvancedSummary {
+    return Intl.message(
+      'Virtual adapter, DNS, rules and overrides',
+      name: 'businessSettingsAdvancedSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta channel`
+  String get businessSettingsChannelBeta {
+    return Intl.message(
+      'Beta channel',
+      name: 'businessSettingsChannelBeta',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stable channel`
+  String get businessSettingsChannelStable {
+    return Intl.message(
+      'Stable channel',
+      name: 'businessSettingsChannelStable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recommended · All apps go through Tianji Cloud, including games and the command line`
+  String get businessTunTakeoverRecommended {
+    return Intl.message(
+      'Recommended · All apps go through Tianji Cloud, including games and the command line',
+      name: 'businessTunTakeoverRecommended',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only apps that honor the system proxy (browsers, etc.)`
+  String get businessSystemProxyTakeoverDesc {
+    return Intl.message(
+      'Only apps that honor the system proxy (browsers, etc.)',
+      name: 'businessSystemProxyTakeoverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Printers, NAS, and other local devices bypass the proxy`
+  String get businessLocalDirectDesc {
+    return Intl.message(
+      'Printers, NAS, and other local devices bypass the proxy',
+      name: 'businessLocalDirectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warn when the residential exit is abnormal`
+  String get businessResidentialCheckDesc {
+    return Intl.message(
+      'Warn when the residential exit is abnormal',
+      name: 'businessResidentialCheckDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply.`
+  String get feedbackSuccessDesc {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply.',
+      name: 'feedbackSuccessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply. Logs were uploaded too.`
+  String get feedbackSuccessDescWithLog {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply. Logs were uploaded too.',
+      name: 'feedbackSuccessDescWithLog',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notifies you when the plan or traffic is nearly used up`
+  String get profileExpiryNotificationsDesc {
+    return Intl.message(
+      'Notifies you when the plan or traffic is nearly used up',
+      name: 'profileExpiryNotificationsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start without showing the main window`
+  String get businessSilentLaunchDesc {
+    return Intl.message(
+      'Start without showing the main window',
+      name: 'businessSilentLaunchDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure`
+  String get antiLeakModeBusinessDesc {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure',
+      name: 'antiLeakModeBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected`
+  String get antiLeakModeBusinessDescDesktop {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected',
+      name: 'antiLeakModeBusinessDescDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `With leak protection on, there is no internet while disconnected until you reconnect or turn it off.`
+  String get antiLeakModeBusinessNote {
+    return Intl.message(
+      'With leak protection on, there is no internet while disconnected until you reconnect or turn it off.',
+      name: 'antiLeakModeBusinessNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Helps us improve stability; no browsing content is included`
+  String get healthTelemetryBusinessDesc {
+    return Intl.message(
+      'Helps us improve stability; no browsing content is included',
+      name: 'healthTelemetryBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect automatically when the chosen Wi-Fi is connected`
+  String get businessOnDemandConnectionDesc {
+    return Intl.message(
+      'Disconnect automatically when the chosen Wi-Fi is connected',
+      name: 'businessOnDemandConnectionDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Runtime logs, connections, DNS queries`
+  String get businessActivityDesc {
+    return Intl.message(
+      'Runtime logs, connections, DNS queries',
+      name: 'businessActivityDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Installed`
+  String get businessInstalled {
+    return Intl.message(
+      'Installed',
+      name: 'businessInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not installed`
+  String get businessNotInstalled {
+    return Intl.message(
+      'Not installed',
+      name: 'businessNotInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Project · Core · FlClash`
+  String get businessOpenSourceProjects {
+    return Intl.message(
+      'Project · Core · FlClash',
+      name: 'businessOpenSourceProjects',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not set`
+  String get businessNotSet {
+    return Intl.message('Not set', name: 'businessNotSet', desc: '', args: []);
+  }
+
+  /// `Backup IP line`
+  String get tianjiBackupLineActive {
+    return Intl.message(
+      'Backup IP line',
+      name: 'tianjiBackupLineActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch back`
+  String get tianjiSwitchBackAction {
+    return Intl.message(
+      'Switch back',
+      name: 'tianjiSwitchBackAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect all`
+  String get disconnectAll {
+    return Intl.message(
+      'Disconnect all',
+      name: 'disconnectAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `These changes can break the connection. Only modify them with guidance from support.`
+  String get advancedConfigNotice {
+    return Intl.message(
+      'These changes can break the connection. Only modify them with guidance from support.',
+      name: 'advancedConfigNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Line`
+  String get line {
+    return Intl.message('Line', name: 'line', desc: '', args: []);
+  }
+
+  /// `Search apps`
+  String get customRoutingSearchAppsHint {
+    return Intl.message(
+      'Search apps',
+      name: 'customRoutingSearchAppsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{installed} apps installed · {selected} selected`
+  String customRoutingInstalledCount(Object installed, Object selected) {
+    return Intl.message(
+      '$installed apps installed · $selected selected',
+      name: 'customRoutingInstalledCount',
+      desc: '',
+      args: [installed, selected],
+    );
+  }
+
+  /// `Access to installed apps is needed`
+  String get customRoutingPermissionTitle {
+    return Intl.message(
+      'Access to installed apps is needed',
+      name: 'customRoutingPermissionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.`
+  String get customRoutingPermissionDesc {
+    return Intl.message(
+      'Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.',
+      name: 'customRoutingPermissionDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can also start with Services`
+  String get customRoutingPermissionLater {
+    return Intl.message(
+      'You can also start with Services',
+      name: 'customRoutingPermissionLater',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Website rules follow your account, so they also apply on other devices signed in to the same account.`
+  String get customRoutingSitesNotice {
+    return Intl.message(
+      'Website rules follow your account, so they also apply on other devices signed in to the same account.',
+      name: 'customRoutingSitesNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subdomains apply too (e.g. chat.openai.com).`
+  String get customRoutingDomainHelper {
+    return Intl.message(
+      'Subdomains apply too (e.g. chat.openai.com).',
+      name: 'customRoutingDomainHelper',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next: choose a line ({count})`
+  String customRoutingNextChooseExitCount(Object count) {
+    return Intl.message(
+      'Next: choose a line ($count)',
+      name: 'customRoutingNextChooseExitCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Choose software from this computer (.exe)`
+  String get appProxyAddFromFileExe {
+    return Intl.message(
+      'Choose software from this computer (.exe)',
+      name: 'appProxyAddFromFileExe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose software from this computer (.app)`
+  String get appProxyAddFromFileApp {
+    return Intl.message(
+      'Choose software from this computer (.app)',
+      name: 'appProxyAddFromFileApp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Or enter a process name or rule`
+  String get appProxyManualInlineLabel {
+    return Intl.message(
+      'Or enter a process name or rule',
+      name: 'appProxyManualInlineLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `e.g. Cursor.exe, ChatGPT*`
+  String get appProxyManualInlineHint {
+    return Intl.message(
+      'e.g. Cursor.exe, ChatGPT*',
+      name: 'appProxyManualInlineHint',
       desc: '',
       args: [],
     );

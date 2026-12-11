@@ -8,6 +8,11 @@ const _reducedSplashDuration = Duration(milliseconds: 500);
 
 const _darkAsset = 'assets/images/splash_dark.jpg';
 const _lightAsset = 'assets/images/splash_light.jpg';
+const _emblemAsset = 'assets/images/splash_emblem.png';
+
+// The Android 12+ splash draws its logo at 0.476 of a 288 dp icon box, centred;
+// matching it keeps the emblem still while the system splash hands over.
+const _emblemWidth = 288 * 0.476;
 const _darkBase = Color(0xFF0B0F14);
 const _lightBase = Color(0xFFF1F3F6);
 
@@ -117,6 +122,13 @@ class _BrandSplashGateState extends State<BrandSplashGate>
                               fit: BoxFit.cover,
                               filterQuality: FilterQuality.medium,
                             ),
+                          ),
+                        ),
+                        const Center(
+                          child: Image(
+                            image: AssetImage(_emblemAsset),
+                            width: _emblemWidth,
+                            filterQuality: FilterQuality.medium,
                           ),
                         ),
                         Align(

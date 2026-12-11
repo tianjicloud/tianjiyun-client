@@ -177,6 +177,13 @@ WindowBlurRequest windowBlurRequest(Ref ref) {
 
 @riverpod
 Brightness currentBrightness(Ref ref) {
+  final followSunriseSunset = ref.watch(
+    themeSettingProvider.select((state) => state.followSunriseSunset),
+  );
+  if (followSunriseSunset) {
+    return ref.watch(sunriseSunsetBrightnessProvider).value ??
+        _sunriseSunsetBrightness(DateTime.now());
+  }
   final themeMode = ref.watch(
     themeSettingProvider.select((state) => state.themeMode),
   );
@@ -187,3 +194,20 @@ Brightness currentBrightness(Ref ref) {
     ThemeMode.dark => Brightness.dark,
   };
 }
+
+@riverpod
+Stream<Brightness> sunriseSunsetBrightness(Ref ref) async* {
+  while (true) {
+    final now = DateTime.now();
+    yield _sunriseSunsetBrightness(now);
+    final nextChange = now.hour < 6
+        ? DateTime(now.year, now.month, now.day, 6)
+        : now.hour < 18
+        ? DateTime(now.year, now.month, now.day, 18)
+        : DateTime(now.year, now.month, now.day + 1, 6);
+    await Future<void>.delayed(nextChange.difference(now));
+  }
+}
+
+Brightness _sunriseSunsetBrightness(DateTime time) =>
+    time.hour >= 6 && time.hour < 18 ? Brightness.light : Brightness.dark;

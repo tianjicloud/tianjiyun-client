@@ -173,7 +173,7 @@ void main() {
     );
     expect(find.text(l.tianjiLineTitle), findsNothing);
     expect(
-      find.textContaining(appVersionLabel(globalState.packageInfo.version)),
+      find.textContaining(globalState.packageInfo.version),
       findsOneWidget,
     );
   });
@@ -525,7 +525,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ActivityView),
-        matching: find.text(l.businessActivity),
+        matching: find.text('${l.settings} / ${l.businessActivity}'),
       ),
       findsOneWidget,
     );

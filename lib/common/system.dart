@@ -34,13 +34,13 @@ class System {
 
   bool get isDesktop => isDesktopOverride ?? (isWindows || isMacOS || isLinux);
 
-  bool get isWindows => Platform.isWindows;
+  bool get isWindows => isWindowsOverride ?? Platform.isWindows;
 
-  bool get isMacOS => Platform.isMacOS;
+  bool get isMacOS => isMacOSOverride ?? Platform.isMacOS;
 
   bool get isAndroid => isAndroidOverride ?? Platform.isAndroid;
 
-  bool get isLinux => Platform.isLinux;
+  bool get isLinux => isLinuxOverride ?? Platform.isLinux;
 
   bool get isTV => _isTV;
 
@@ -142,6 +142,15 @@ class System {
 
   @visibleForTesting
   bool? isDesktopOverride;
+
+  @visibleForTesting
+  bool? isWindowsOverride;
+
+  @visibleForTesting
+  bool? isMacOSOverride;
+
+  @visibleForTesting
+  bool? isLinuxOverride;
 
   @visibleForTesting
   bool? isAndroidOverride;
