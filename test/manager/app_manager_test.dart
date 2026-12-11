@@ -320,7 +320,7 @@ void main() {
       );
       final routes = {
         'lines': PageLabel.proxies,
-        'outboundMode': PageLabel.tools,
+        'outboundMode': PageLabel.dashboard,
         'subscription': PageLabel.account,
         'residential': PageLabel.dashboard,
         'residentialRetry': PageLabel.dashboard,

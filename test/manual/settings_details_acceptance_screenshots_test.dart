@@ -13,6 +13,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/rendering.dart';
@@ -76,6 +77,80 @@ void main() {
     globalState.appEnv = 'dev';
     globalState.previewBuild = 0;
   });
+
+  _addCase(
+    'settings SettingsDark phone',
+    size: const Size(390, 844),
+    dark: true,
+    filename: 'settings-dark-phone.png',
+    build: (tester) async {
+      final container = _container(profile: _profile(), android: true);
+      await _pump(
+        tester,
+        container: container,
+        dark: true,
+        child: _RouteHost(
+          builder: (_) => const BusinessTheme(
+            child: BusinessSettingsMobileView(developerMode: false),
+          ),
+        ),
+      );
+    },
+  );
+
+  _addCase(
+    'settings SettingsAbout phone',
+    size: const Size(390, 844),
+    dark: false,
+    filename: 'settings-about-phone.png',
+    build: (tester) async {
+      globalState.appEnv = 'preview';
+      globalState.previewBuild = 2026121102;
+      final profile = _profile();
+      final container = _container(
+        profile: profile,
+        android: true,
+        subscriptionHours: 6,
+      );
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(updateChannel: UpdateChannel.beta));
+      await _pump(
+        tester,
+        container: container,
+        dark: false,
+        child: _RouteHost(
+          builder: (_) => const BusinessTheme(
+            child: BusinessSettingsCategoryView(
+              category: BusinessSettingsCategory.update,
+              developerMode: false,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  _addCase(
+    'settings SettingsWin',
+    size: const Size(1280, 1100),
+    dark: false,
+    filename: 'settings-win.png',
+    build: (tester) async {
+      final container = _container(profile: _profile());
+      container
+          .read(macOSSettingsSelectionProvider.notifier)
+          .select(BusinessSettingsCategory.network.name);
+      await _pump(
+        tester,
+        container: container,
+        dark: false,
+        child: const BusinessTheme(
+          child: BusinessSettingsDesktopView(developerMode: false),
+        ),
+      );
+    },
+  );
 
   _addCase(
     'settings SetGeneral phone',
@@ -218,7 +293,7 @@ void main() {
 
   _addCase(
     'settings SetAdvancedWin',
-    size: const Size(1280, 1000),
+    size: const Size(1280, 1100),
     dark: false,
     filename: 'settings-set-advanced-win.png',
     build: (tester) async {
@@ -246,8 +321,6 @@ void main() {
     dark: true,
     filename: 'about-phone.png',
     build: (tester) async {
-      globalState.appEnv = 'preview';
-      globalState.previewBuild = 2026121104;
       final container = _container();
       container.read(updateCheckResultProvider.notifier).record(true);
       await _pump(
@@ -314,6 +387,8 @@ void _advancedState(
       .update(
         (state) => state.copyWith(
           mixedPort: 7890,
+          geoAutoUpdate: true,
+          geoUpdateInterval: 24,
           findProcessMode: findProcess
               ? FindProcessMode.always
               : FindProcessMode.off,
@@ -363,6 +438,7 @@ ProviderContainer _container({
         (_, _) => const HealthServiceState(enabled: true, loaded: true),
       ),
       tianjiApiEnabledProvider.overrideWithValue(false),
+      systemServiceReadinessNameProvider.overrideWithValue(() async => 'ready'),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
       if (profile != null) ...[
         profilesProvider.overrideWith(() => TestProfiles([profile])),

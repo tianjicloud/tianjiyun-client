@@ -251,14 +251,21 @@ ConfigToggleItem _appSettingToggle({
   );
 }
 
-class GeneralView extends ConsumerWidget {
-  const GeneralView({
-    super.key,
-    this.advancedOnly = false,
-    this.hideAdvanced = false,
-  });
+List<Widget> _coreItems() => [
+  const HostsItem(key: ValueKey(#hosts)),
+  ConfigToggleItem(
+    key: const ValueKey(#appendSystemDns),
+    title: (l) => l.appendSystemDns,
+    selector: networkSettingProvider.select((state) => state.appendSystemDns),
+    onChanged: (ref, value) => ref
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(appendSystemDns: value)),
+  ),
+];
 
-  final bool advancedOnly;
+class GeneralView extends ConsumerWidget {
+  const GeneralView({super.key, this.hideAdvanced = false});
+
   final bool hideAdvanced;
 
   Widget _toggle({
@@ -318,18 +325,6 @@ class GeneralView extends ConsumerWidget {
     ],
   ];
 
-  List<Widget> _coreItems() => [
-    const HostsItem(key: ValueKey(#hosts)),
-    ConfigToggleItem(
-      key: const ValueKey(#appendSystemDns),
-      title: (l) => l.appendSystemDns,
-      selector: networkSettingProvider.select((state) => state.appendSystemDns),
-      onChanged: (ref, value) => ref
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(appendSystemDns: value)),
-    ),
-  ];
-
   List<Widget> _logItems() => [
     const LogLevelItem(),
     _toggle(
@@ -355,7 +350,7 @@ class GeneralView extends ConsumerWidget {
     );
     final currentLocale = getLocaleForString(locale);
     final advancedItems = <Widget>[
-      if (!advancedOnly || system.isAndroid) ...[
+      ...[
         if (system.isDesktop)
           _toggle(
             title: (l) => l.silentLaunch,
@@ -375,7 +370,7 @@ class GeneralView extends ConsumerWidget {
                 state.copyWith(showNotificationStopAction: value),
           ),
         ],
-        if (!advancedOnly) ...[
+        ...[
           _toggle(
             title: (l) => l.checkCertificate,
             select: (state) => state.checkCertificate,
@@ -392,19 +387,16 @@ class GeneralView extends ConsumerWidget {
     final core = OverrideSection(
       title: l10n.core,
       spec: _generalOverrideSpec,
-      card: advancedOnly,
       items: _coreItems(),
     );
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
           .copyWith(
-            top: advancedOnly && advancedItems.isNotEmpty
-                ? context.contentTopPadding
-                : context.sectionsTopPadding,
+            top: context.sectionsTopPadding,
             bottom: context.bottomInset + 20,
           ),
       children: [
-        if (!advancedOnly) ...[
+        ...[
           TjSection(
             first: true,
             gutter: 0,
@@ -556,12 +548,7 @@ class GeneralView extends ConsumerWidget {
             ],
           ),
         ],
-        if (advancedOnly) ...[
-          if (advancedItems.isNotEmpty)
-            TjSection(first: true, gutter: 0, children: advancedItems),
-          core,
-          TjSection(gutter: 0, title: l10n.logs, children: _logItems()),
-        ] else if (!hideAdvanced)
+        if (!hideAdvanced)
           TjSection(
             gutter: 0,
             title: l10n.advancedConfig,
@@ -608,7 +595,7 @@ class GeneralOverridesView extends ConsumerWidget {
       OverrideSection(
         title: showTitle ? context.appLocalizations.general : null,
         spec: _generalOverrideSpec,
-        items: [const HostsItem(key: ValueKey(#hosts))],
+        items: _coreItems(),
       ),
     ],
   );

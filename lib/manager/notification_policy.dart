@@ -17,6 +17,7 @@ PageLabel? businessNotificationRoutePage(
   return switch (route) {
     'subscription' => PageLabel.account,
     'logs' => PageLabel.tools,
+    'outboundMode' => PageLabel.dashboard,
     _ => notificationRoutePage(route),
   };
 }

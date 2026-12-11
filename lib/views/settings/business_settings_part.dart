@@ -309,9 +309,6 @@ class BusinessSettingsMobileView extends ConsumerWidget {
       ref.watch(themeSettingProvider),
       l10n,
     );
-    final channel = ref.watch(
-      appSettingProvider.select((state) => state.updateChannel),
-    );
     return _BusinessSettingsSurface(
       title: l10n.settings,
       children: [
@@ -346,15 +343,6 @@ class BusinessSettingsMobileView extends ConsumerWidget {
                 ),
               ),
           ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '$appName ${globalState.packageInfo.version} · '
-            '${channel == UpdateChannel.beta ? l10n.businessSettingsChannelBeta : l10n.businessSettingsChannelStable}',
-            textAlign: TextAlign.center,
-            style: TjText.caption(context),
-          ),
         ),
       ],
     );
@@ -551,7 +539,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
       : l10n.exit;
   return [
     _BusinessSettingsGroup(
-      title: l10n.businessToolsAppearanceLanguage,
+      title: mobile ? l10n.language : l10n.businessToolsAppearanceLanguage,
       children: [
         if (!mobile)
           TjRow.nav(
@@ -561,13 +549,6 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
             onTap: () =>
                 BaseNavigator.push(context, const ThemeView(business: true)),
           ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.businessApps),
-          title: l10n.dashboardCardsTitle,
-          subtitle: l10n.adjustDashboardCardsDescription,
-          onTap: () =>
-              BaseNavigator.push(context, const BusinessDashboardEditPage()),
-        ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.businessLang),
           title: l10n.language,
@@ -702,6 +683,7 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
   final l10n = context.appLocalizations;
   final isDesktop = system.isDesktop;
   final isAndroid = system.isAndroid;
+  final mobile = context.isMobileView;
   final profile = ref.watch(currentProfileProvider);
   return [
     if (isDesktop) const _BusinessTakeoverSection(),
@@ -722,7 +704,9 @@ List<Widget> _networkSections(BuildContext context, WidgetRef ref) {
         ),
         TjRow.toggle(
           title: l10n.businessToolsLocalDirect,
-          subtitle: l10n.businessLocalDirectDesc,
+          subtitle: mobile
+              ? l10n.businessLocalDirectDescMobile
+              : l10n.businessLocalDirectDesc,
           value: ref.watch(
             networkSettingProvider.select((state) => state.bypassPrivateRoute),
           ),
@@ -1006,11 +990,14 @@ List<Widget> _advancedSections(
   final timeout = ref.watch(
     appSettingProvider.select((state) => state.delayTestTimeout),
   );
-  final testUrl = ref.watch(
-    patchClashConfigProvider.select((state) => state.testUrl),
-  );
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
+  );
+  final geoAutoUpdate = ref.watch(
+    patchClashConfigProvider.select((state) => state.geoAutoUpdate),
+  );
+  final geoInterval = ref.watch(
+    patchClashConfigProvider.select((state) => state.geoUpdateInterval),
   );
   final vpn = ref.watch(vpnSettingProvider);
   final findProcess = ref.watch(
@@ -1019,7 +1006,50 @@ List<Widget> _advancedSections(
   final timeoutLabel = timeout % 1000 == 0
       ? l10n.secondsCount(timeout ~/ 1000)
       : '$timeout ms';
-  final testUrlLabel = testUrl == defaultTestUrl ? l10n.defaultText : testUrl;
+  final geoLabel = !geoAutoUpdate
+      ? l10n.disabled
+      : geoInterval == 24
+      ? l10n.businessGeoEveryDay
+      : l10n.businessGeoEveryHours(geoInterval);
+  final activityRow = TjRow.nav(
+    title: l10n.businessActivity,
+    subtitle: l10n.businessActivityDesc,
+    onTap: () => BaseNavigator.push(context, const ActivityView()),
+  );
+  final systemRows = <Widget>[
+    if (system.isAndroid) ...[
+      TjRow.toggle(
+        title: l10n.exclude,
+        value: ref.watch(appSettingProvider.select((state) => state.hidden)),
+        onChanged: (value) => ref
+            .read(appSettingProvider.notifier)
+            .update((state) => state.copyWith(hidden: value)),
+      ),
+      TjRow.toggle(
+        title: l10n.showNotificationStopAction,
+        value: ref.watch(
+          appSettingProvider.select(
+            (state) => state.showNotificationStopAction,
+          ),
+        ),
+        onChanged: (value) => ref
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) => state.copyWith(showNotificationStopAction: value),
+            ),
+      ),
+    ],
+    if (system.hasHelperService) const _BusinessSystemServiceRow(),
+    if (developerMode)
+      TjRow.nav(
+        title: l10n.developerMode,
+        onTap: () => _openBody(
+          context,
+          l10n.developerMode,
+          const DeveloperView(business: true),
+        ),
+      ),
+  ];
   return [
     Padding(
       padding: EdgeInsetsDirectional.symmetric(
@@ -1035,22 +1065,25 @@ List<Widget> _advancedSections(
       children: [
         TjRow.nav(
           title: l10n.businessSettingsTun,
+          subtitle: system.isDesktop
+              ? l10n.businessSettingsTunDescDesktop
+              : l10n.businessSettingsTunDescMobile,
           onTap: () => _openBody(
             context,
             l10n.businessSettingsTun,
             const _TunSettingsView(),
           ),
         ),
-        if (system.isDesktop)
-          TjRow.nav(
-            title: l10n.businessSettingsInboundPorts,
-            value: '$mixedPort',
-            onTap: () => _openBody(
-              context,
-              l10n.businessSettingsInboundPorts,
-              const _NetworkSettingsView(),
-            ),
+        TjRow.nav(
+          title: l10n.businessSettingsInboundPorts,
+          subtitle: mobile ? l10n.businessSettingsInboundPortsDesc : null,
+          value: mobile ? null : '$mixedPort',
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsInboundPorts,
+            const _NetworkSettingsView(),
           ),
+        ),
         TjRow.nav(
           title: 'DNS',
           onTap: () => BaseNavigator.push(context, const DnsView()),
@@ -1060,14 +1093,6 @@ List<Widget> _advancedSections(
             title: l10n.sniffer,
             onTap: () => BaseNavigator.push(context, SnifferView(profile.id)),
           ),
-        TjRow.nav(
-          title: l10n.businessSettingsRules,
-          onTap: () => _openBody(
-            context,
-            l10n.businessSettingsRules,
-            const _RuleSettingsView(),
-          ),
-        ),
         if (mitmFeature)
           TjRow.nav(
             title: l10n.mitm,
@@ -1077,8 +1102,33 @@ List<Widget> _advancedSections(
               MitmView(isAndroid: system.isAndroid, business: true),
             ),
           ),
+      ],
+    ),
+    _BusinessSettingsGroup(
+      title: l10n.businessSettingsRulesAndKernel,
+      children: [
         TjRow.nav(
-          title: l10n.resources,
+          title: l10n.businessSettingsRules,
+          subtitle: l10n.businessSettingsRulesDesc,
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsRules,
+            const _RuleSettingsView(),
+          ),
+        ),
+        TjRow.nav(
+          title: l10n.businessSettingsKernelOptions,
+          subtitle: l10n.businessSettingsKernelOptionsDesc,
+          onTap: () => _openBody(
+            context,
+            l10n.businessSettingsKernelOptions,
+            const GeneralOverridesView(),
+          ),
+        ),
+        TjRow.nav(
+          title: l10n.businessSettingsGeoData,
+          subtitle: l10n.businessSettingsGeoDataDesc,
+          value: geoLabel,
           onTap: () => BaseNavigator.push(context, const ResourcesView()),
         ),
       ],
@@ -1129,12 +1179,6 @@ List<Widget> _advancedSections(
             const _BusinessDelayTestTimeoutPage(),
           ),
         ),
-        TjRow.nav(
-          title: l10n.testUrl,
-          value: testUrlLabel,
-          onTap: () =>
-              _openBody(context, l10n.testUrl, const GeneralOverridesView()),
-        ),
         TjRow.toggle(
           title: l10n.checkCertificate,
           value: ref.watch(
@@ -1175,75 +1219,58 @@ List<Widget> _advancedSections(
               .read(appSettingProvider.notifier)
               .update((state) => state.copyWith(onlyStatisticsProxy: value)),
         ),
-        TjRow.nav(
-          title: l10n.businessSettingsIcons,
-          onTap: () => _openBody(
-            context,
-            l10n.businessSettingsIcons,
-            const _IconSettingsView(),
+        if (profile == null || !isTianjiSubscriptionProfile(profile))
+          TjRow.nav(
+            title: l10n.businessSettingsIcons,
+            onTap: () => _openBody(
+              context,
+              l10n.businessSettingsIcons,
+              const _IconSettingsView(),
+            ),
           ),
-        ),
       ],
     ),
-    if (mobile)
+    if (mobile) ...[
       _BusinessSettingsGroup(
-        title: l10n.businessActivity,
-        children: [
-          TjRow.nav(
-            title: l10n.businessToolsRuntimeLogs,
-            onTap: () => BaseNavigator.push(context, const LogsView()),
-          ),
-          TjRow.nav(
-            title: l10n.businessToolsConnectionRequests,
-            onTap: () => BaseNavigator.push(context, const RequestsView()),
-          ),
-          TjRow.nav(
-            title: l10n.dnsQueries,
-            onTap: () => BaseNavigator.push(context, const DnsQueriesView()),
-          ),
-        ],
+        title: l10n.businessSettingsTroubleshoot,
+        children: [activityRow],
       ),
-    _BusinessSettingsGroup(
-      title: l10n.system,
-      children: [
-        if (!mobile)
-          TjRow.nav(
-            title: l10n.businessActivity,
-            subtitle: l10n.businessActivityDesc,
-            onTap: () => BaseNavigator.push(context, const ActivityView()),
-          ),
-        if (system.hasHelperService)
-          TjRow.nav(
-            title: l10n.systemService,
-            value: system.hasHelperService
-                ? l10n.businessInstalled
-                : l10n.businessNotInstalled,
-            onTap: () => _openBody(
-              context,
-              l10n.systemService,
-              const SystemServiceView(),
-            ),
-          ),
-        if (developerMode)
-          TjRow.nav(
-            title: l10n.developerMode,
-            onTap: () => _openBody(
-              context,
-              l10n.developerMode,
-              const DeveloperView(business: true),
-            ),
-          ),
-        TjRow.nav(
-          title: l10n.advancedConfig,
-          onTap: () => _openBody(
-            context,
-            l10n.advancedConfig,
-            const GeneralView(advancedOnly: true),
-          ),
-        ),
-      ],
-    ),
+      if (systemRows.isNotEmpty)
+        _BusinessSettingsGroup(title: l10n.system, children: systemRows),
+    ] else
+      _BusinessSettingsGroup(
+        title: l10n.businessSettingsTroubleshootAndSystem,
+        children: [activityRow, ...systemRows],
+      ),
   ];
+}
+
+class _BusinessSystemServiceRow extends ConsumerWidget {
+  const _BusinessSystemServiceRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final status = ref
+        .watch(systemServiceReadinessProvider)
+        .when(
+          data: (name) => helperServiceStatusForName(name),
+          loading: () => null,
+          error: (_, _) => HelperServiceStatus.abnormal,
+        );
+    final label = switch (status) {
+      HelperServiceStatus.running => l10n.systemServiceRunningShort,
+      HelperServiceStatus.notReady => l10n.systemServiceNotInstalled,
+      HelperServiceStatus.abnormal => l10n.systemServiceAbnormal,
+      null => l10n.loading,
+    };
+    return TjRow.nav(
+      title: l10n.systemService,
+      value: label,
+      onTap: () =>
+          _openBody(context, l10n.systemService, const SystemServiceView()),
+    );
+  }
 }
 
 class _BusinessDelayTestTimeoutPage extends StatelessWidget {

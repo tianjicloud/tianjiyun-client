@@ -111,7 +111,7 @@ void main() {
     expect(find.byType(ThemeView), findsOneWidget);
   });
 
-  testWidgets('mobile home shows each category summary and the channel', (
+  testWidgets('mobile home shows each category summary and no version footer', (
     tester,
   ) async {
     await _pumpSettings(tester);
@@ -120,9 +120,7 @@ void main() {
     expect(find.text(l.businessSettingsNetworkSummary), findsOneWidget);
     expect(find.text(l.businessSettingsUpdateSummary), findsOneWidget);
     expect(find.text(l.businessSettingsAdvancedSummary), findsOneWidget);
-    expect(
-      find.textContaining(l.businessSettingsChannelStable),
-      findsOneWidget,
-    );
+    expect(find.textContaining(l.businessSettingsChannelStable), findsNothing);
+    expect(find.textContaining(globalState.packageInfo.version), findsNothing);
   });
 }

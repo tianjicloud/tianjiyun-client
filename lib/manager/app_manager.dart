@@ -189,7 +189,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (value == 'residential') showResidentialExitSheet(context);
-      if (value == 'outboundMode') {
+      if (value == 'outboundMode' && !business) {
         showExtend(
           context,
           builder: (_) => const AdvancedConfigView(isAndroid: true),
