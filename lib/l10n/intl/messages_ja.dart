@@ -1105,7 +1105,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションまたはモードが変わりました。回線選択を開き直してください。",
     ),
-    "businessServiceStatusOk": MessageLookupByLibrary.simpleMessage("すべて正常"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "情報とアップデート",
     ),

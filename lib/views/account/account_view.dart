@@ -595,7 +595,6 @@ class _HelpSection extends ConsumerWidget {
         _NavRow(
           glyph: AppGlyphs.status,
           title: l10n.serviceStatus,
-          value: l10n.businessServiceStatusOk,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
         _NavRow(
@@ -705,21 +704,18 @@ class _NavRow extends StatelessWidget {
     required this.glyph,
     required this.title,
     this.subtitle,
-    this.value,
     this.onTap,
   });
 
   final Glyph glyph;
   final String title;
   final String? subtitle;
-  final String? value;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final subtitle = this.subtitle;
-    final value = this.value;
     return PressSurface(
       fill: Colors.transparent,
       shape: AppShape.none,
@@ -759,21 +755,7 @@ class _NavRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (value != null) ...[
-                const SizedBox(width: _rowGap),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 160),
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: _rowValueStyle(context),
-                  ),
-                ),
-                const SizedBox(width: _groupTitleGap),
-              ] else
-                const SizedBox(width: _rowGap),
+              const SizedBox(width: _rowGap),
               GlyphIcon(
                 AppGlyphs.chevronForward,
                 size: _chevronSize,
@@ -871,12 +853,6 @@ TextStyle _rowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
   leading: 16,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _rowValueStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 14,
-  leading: 18,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _buttonStyle(BuildContext context) => AppTextStyle.custom(

@@ -999,7 +999,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "订阅或模式已变化，请重新打开线路选择。",
     ),
-    "businessServiceStatusOk": MessageLookupByLibrary.simpleMessage("全部正常"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "关于与更新",
     ),

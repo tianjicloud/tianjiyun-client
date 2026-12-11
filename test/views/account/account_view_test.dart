@@ -435,7 +435,6 @@ void main() {
     expect(find.text(l10n.serviceStatus), findsOneWidget);
     expect(find.text(l10n.feedbackTitle), findsOneWidget);
     expect(find.text(l10n.logUploadRecords), findsOneWidget);
-    expect(find.text(l10n.businessServiceStatusOk), findsOneWidget);
     expect(find.text(l10n.settings), findsNothing);
     await _settle(tester);
   });

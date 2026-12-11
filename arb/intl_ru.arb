@@ -2002,7 +2002,6 @@
   "businessActivity": "Активность",
   "businessStatusActive": "Активна",
   "businessStatusExpiringSoon": "Скоро истекает",
-  "businessServiceStatusOk": "Всё в норме",
   "businessNoSubscription": "Устройство ещё не привязано",
   "businessConfigCount": "{count, plural, =1{1 конфигурация} few{{count} конфигурации} other{{count} конфигураций}}",
   "businessRemainingLabel": "Осталось",

@@ -1359,9 +1359,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "La suscripción o el modo cambió. Abre de nuevo la selección.",
     ),
-    "businessServiceStatusOk": MessageLookupByLibrary.simpleMessage(
-      "Todo normal",
-    ),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "Acerca de y actualizaciones",
     ),

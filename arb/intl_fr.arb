@@ -2002,7 +2002,6 @@
   "businessActivity": "Activité",
   "businessStatusActive": "Actif",
   "businessStatusExpiringSoon": "Expire bientôt",
-  "businessServiceStatusOk": "Tout est normal",
   "businessNoSubscription": "Aucun appareil lié pour l’instant",
   "businessConfigCount": "{count, plural, =1{1 configuration} other{{count} configurations}}",
   "businessRemainingLabel": "Restant",
