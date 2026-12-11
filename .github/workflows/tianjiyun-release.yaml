@@ -32,9 +32,14 @@ env:
 
 jobs:
   # Nothing is packaged unless the full test suite passes on the tagged commit.
-  checks:
+  tests:
+    name: Tests ${{ matrix.shard }}
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,22 +60,33 @@ jobs:
         run: flutter pub get
 
       - name: Test git hooks
+        if: matrix.shard == 0
         run: bash tool/hooks/test.sh
 
       - name: Check format
+        if: matrix.shard == 0
         run: dart format --output=none --set-exit-if-changed lib test tool plugins setup.dart
 
       - name: Analyze
+        if: matrix.shard == 0
         run: flutter analyze --no-fatal-infos
 
       - name: Skip the Go core build hook
         run: yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
 
       - name: Run tests
-        run: dart run tool/test.dart
+        run: dart run tool/test.dart -- --total-shards 3 --shard-index ${{ matrix.shard }}
+
+  # One job by this name is what the release job and tool/merge_gate.sh --ci read.
+  checks:
+    needs: tests
+    if: ${{ !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every test shard passed
+        run: test "${{ needs.tests.result }}" = success
 
   android:
-    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ubuntu-latest
     steps:
@@ -168,7 +184,9 @@ jobs:
       - name: Build
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
-        run: dart setup.dart android ${{ github.ref_type == 'tag' && '--env stable' || '' }} -v
+        run: >-
+          dart setup.dart android ${{ github.ref_type == 'tag' && '--env stable' || '' }}
+          ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && '--arch arm64' || '' }} -v
 
       - name: Verify package id and signature
         run: |
@@ -212,29 +230,13 @@ jobs:
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
-    needs: checks
     if: github.repository == 'tianjicloud/tianjiyun-client'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
+      # A test build skips Linux and Intel macOS; tags and previews ship every target.
       matrix:
-        include:
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            targets: exe,zip
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            targets: deb,appimage,rpm
-          - platform: macos
-            os: macos-15-intel
-            arch: amd64
-            targets: dmg
-          - platform: macos
-            os: macos-15
-            arch: arm64
-            targets: dmg
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.publish_preview && '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]' || '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","targets":"deb,appimage,rpm"},{"platform":"macos","os":"macos-15-intel","arch":"amd64","targets":"dmg"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]') }}
     steps:
       - name: Enable git long paths
         if: matrix.platform == 'windows'
@@ -340,13 +342,13 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [android, desktop]
+    needs: [checks, android, desktop]
     # Tags with a suffix (v1.0.0-rc.1) cannot be compared as versions by the app.
     # A desktop leg that fails or never gets a runner (macOS arm64 queues for
     # minutes) must not hold back the rest; re-running this job after that leg
     # succeeds adds its package to the same release.
     if: >-
-      !cancelled() && needs.android.result == 'success' &&
+      !cancelled() && needs.checks.result == 'success' && needs.android.result == 'success' &&
       ((github.ref_type == 'tag' && !contains(github.ref_name, '-')) || (github.event_name == 'workflow_dispatch' && inputs.publish_preview))
     runs-on: ubuntu-latest
     permissions:
