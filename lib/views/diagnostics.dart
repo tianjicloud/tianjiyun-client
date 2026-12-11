@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -50,6 +49,25 @@ final globalIpv6Provider = FutureProvider<bool?>((ref) async {
     return null;
   }
 });
+
+/// Android never sets tun.enable, so its VPN state decides instead.
+bool ipv6TakenOver({
+  required bool android,
+  required bool running,
+  required bool safeMode,
+  required bool vpnEnabled,
+  required bool vpnIpv6,
+  required bool tunConfigured,
+  required bool tunAuthorized,
+  required bool tunStartFailed,
+}) {
+  if (android) return running && !safeMode && vpnEnabled && vpnIpv6;
+  return running &&
+      tunConfigured &&
+      !safeMode &&
+      tunAuthorized &&
+      !tunStartFailed;
+}
 
 DiagnosticResult ipv6DiagnosticResult({
   required bool? hasGlobalAddress,
@@ -293,15 +311,24 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     final systemProxy = system.isAndroid
         ? ref.watch(vpnSettingProvider).systemProxy
         : ref.watch(systemProxyActiveProvider);
-    final tunActive =
-        running &&
-        tunConfigured &&
-        !safeMode &&
-        (system.isAndroid
-            ? ref.watch(vpnSettingProvider).enable
-            : ref.watch(authorizedTunEnableProvider) ==
-                      TunAuthorizationState.authorized &&
-                  !ref.watch(tunStartFailedProvider));
+    final vpnEnabled = ref.watch(vpnSettingProvider.select((s) => s.enable));
+    final vpnIpv6 =
+        ref.watch(vpnSettingProvider.select((s) => s.ipv6)) &&
+        !ref.watch(networkSettingProvider.select((s) => s.antiLeakMode));
+    final ipv6Captured = ipv6TakenOver(
+      android: system.isAndroid,
+      running: running,
+      safeMode: safeMode,
+      vpnEnabled: vpnEnabled,
+      vpnIpv6: vpnIpv6,
+      tunConfigured: tunConfigured,
+      tunAuthorized:
+          ref.watch(authorizedTunEnableProvider) ==
+          TunAuthorizationState.authorized,
+      tunStartFailed: ref.watch(tunStartFailedProvider),
+    );
+    final androidVpnRunning = running && !safeMode && vpnEnabled;
+    final ipv6Enabled = system.isAndroid ? vpnIpv6 : ipv6;
     final route = ref.watch(routeTrackerProvider);
     final outboundResult = outboundDiagnosticResult(
       active: active,
@@ -379,7 +406,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         title: strings.diagnosticsIpv6,
         result: ipv6DiagnosticResult(
           hasGlobalAddress: globalIpv6.asData?.value,
-          tunActive: tunActive,
+          tunActive: ipv6Captured,
         ),
         detail:
             globalIpv6.hasError ||
@@ -389,25 +416,27 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
             ? strings.diagnosticsIpv6Checking
             : globalIpv6.asData?.value == false
             ? strings.diagnosticsIpv6NoNetwork
-            : tunActive
-            ? ipv6
+            : ipv6Captured
+            ? ipv6Enabled
                   ? strings.diagnosticsIpv6Routed
                   : strings.diagnosticsIpv6Blocked
+            : system.isAndroid
+            ? androidVpnRunning
+                  ? strings.diagnosticsIpv6VpnNotRouted
+                  : strings.diagnosticsIpv6VpnOff
             : systemProxy
             ? strings.diagnosticsIpv6ProxyOnly
             : strings.diagnosticsIpv6Direct,
         detailIsVerdict: true,
-        onAction: globalIpv6.asData?.value == true && !tunActive
+        onAction:
+            system.isDesktop &&
+                globalIpv6.asData?.value == true &&
+                !ipv6Captured
             ? () {
-                final account =
-                    isTianjiSubscriptionProfile(
-                      ref.read(currentProfileProvider),
-                    ) &&
-                    ref.read(isMobileViewProvider);
                 ref
-                    .read(currentPageLabelProvider.notifier)
-                    .toPage(account ? PageLabel.account : PageLabel.tools);
-                Navigator.of(context).pop();
+                    .read(systemActionProvider.notifier)
+                    .setTakeover(DesktopTakeover.tun);
+                ref.invalidate(globalIpv6Provider);
               }
             : null,
       ),

@@ -85,6 +85,64 @@ void main() {
     },
   );
 
+  test('Android judges IPv6 takeover by the VPN, never by tun.enable', () {
+    bool android({
+      bool running = true,
+      bool vpnEnabled = true,
+      bool vpnIpv6 = true,
+    }) => ipv6TakenOver(
+      android: true,
+      running: running,
+      safeMode: false,
+      vpnEnabled: vpnEnabled,
+      vpnIpv6: vpnIpv6,
+      tunConfigured: false,
+      tunAuthorized: false,
+      tunStartFailed: false,
+    );
+
+    expect(android(), isTrue);
+    expect(
+      ipv6DiagnosticResult(hasGlobalAddress: true, tunActive: android()),
+      DiagnosticResult.passed,
+    );
+    expect(android(vpnIpv6: false), isFalse);
+    expect(
+      ipv6DiagnosticResult(
+        hasGlobalAddress: true,
+        tunActive: android(vpnIpv6: false),
+      ),
+      DiagnosticResult.failed,
+    );
+    expect(android(vpnEnabled: false), isFalse);
+    expect(android(running: false), isFalse);
+  });
+
+  test(
+    'desktop IPv6 takeover needs an authorized, started virtual adapter',
+    () {
+      bool desktop({
+        bool tunConfigured = true,
+        bool tunAuthorized = true,
+        bool tunStartFailed = false,
+      }) => ipv6TakenOver(
+        android: false,
+        running: true,
+        safeMode: false,
+        vpnEnabled: false,
+        vpnIpv6: false,
+        tunConfigured: tunConfigured,
+        tunAuthorized: tunAuthorized,
+        tunStartFailed: tunStartFailed,
+      );
+
+      expect(desktop(), isTrue);
+      expect(desktop(tunConfigured: false), isFalse);
+      expect(desktop(tunAuthorized: false), isFalse);
+      expect(desktop(tunStartFailed: true), isFalse);
+    },
+  );
+
   const route = RouteState(
     coreEpoch: 2,
     routeVersion: 5,

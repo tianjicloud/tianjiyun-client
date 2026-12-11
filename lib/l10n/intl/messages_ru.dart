@@ -2118,7 +2118,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
-      "Включить TUN",
+      "Включить виртуальный сетевой адаптер",
     ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Не пройдено"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
@@ -2126,25 +2126,31 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "Трафик IPv6 перехватывается TUN и блокируется ядром.",
+      "Трафик IPv6 перехватывается Tianji Cloud, но ядро отключило IPv6, поэтому ничего не отправляется.",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "Проверка трафика IPv6.",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6 не перехватывается TUN или системным прокси и может подключаться напрямую.",
+      "IPv6 не перехватывается Tianji Cloud и может подключаться напрямую.",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "На устройстве нет сети IPv6.",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "Системный прокси не охватывает все приложения; IPv6 может идти напрямую. Включите TUN.",
+      "Системный прокси охватывает не все приложения, IPv6 может идти напрямую. Включите виртуальный сетевой адаптер.",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "Трафик IPv6 перехватывается TUN и идёт через маршрут.",
+      "Трафик IPv6 перехватывается Tianji Cloud и идёт через маршрут.",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "Не удалось получить сведения о сети IPv6.",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "VPN не перехватывает IPv6. Включите IPv6 в настройках сети и переподключитесь.",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "VPN Tianji Cloud выключен, поэтому IPv6 может подключаться напрямую. Сначала подключите VPN.",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage(
       "Линия соответствует выбору",

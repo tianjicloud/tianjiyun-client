@@ -2037,32 +2037,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("Enable TUN"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
+      "Enable virtual network adapter",
+    ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Not passed"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "Bind this device first.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "IPv6 traffic is captured by TUN and blocked by the core.",
+      "IPv6 traffic is taken over by Tianji Cloud; the core has disabled IPv6, so nothing is sent out.",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "IPv6 traffic is being checked.",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6 is not captured by TUN or the system proxy and may connect directly.",
+      "IPv6 is not taken over by Tianji Cloud and may connect directly.",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "This device has no IPv6 network.",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "System proxy does not capture every app; IPv6 may go direct. Enable TUN.",
+      "The system proxy does not capture every app, so IPv6 may go direct. Enable the virtual network adapter.",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "IPv6 traffic is captured by TUN and follows the route.",
+      "IPv6 traffic is taken over by Tianji Cloud and follows the route.",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "IPv6 network information is unavailable.",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "The VPN is not taking over IPv6. Turn on IPv6 in Network settings, then reconnect.",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "The Tianji Cloud VPN is off, so IPv6 may connect directly. Connect the VPN first.",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage(
       "Line matches your choice",

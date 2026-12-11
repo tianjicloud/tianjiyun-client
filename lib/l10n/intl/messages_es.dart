@@ -2138,32 +2138,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("Activar TUN"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
+      "Activar adaptador de red virtual",
+    ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("No superado"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "Primero vincula este dispositivo.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "TUN captura el tráfico IPv6 y el núcleo lo bloquea.",
+      "Tianji Cloud captura el tráfico IPv6 y el núcleo lo bloquea, así que no sale nada.",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "Comprobando el tráfico IPv6.",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "Ni TUN ni el proxy del sistema capturan IPv6, que puede conectarse directamente.",
+      "Tianji Cloud no captura IPv6, que puede conectarse directamente.",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "Este dispositivo no tiene red IPv6.",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "El proxy del sistema no captura todas las aplicaciones; IPv6 puede ir directamente. Activa TUN.",
+      "El proxy del sistema no captura todas las aplicaciones; IPv6 puede ir directamente. Activa el adaptador de red virtual.",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "TUN captura el tráfico IPv6 y lo enruta.",
+      "Tianji Cloud captura el tráfico IPv6 y lo enruta.",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "No se pudo obtener la información de red IPv6.",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "La VPN no está capturando IPv6. Activa IPv6 en la configuración de red y vuelve a conectar.",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "La VPN de Tianji Cloud está desactivada, así que IPv6 puede conectarse directamente. Conecta la VPN primero.",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage(
       "La línea coincide con tu elección",

@@ -1717,32 +1717,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("TUN 켜기"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
+      "가상 네트워크 어댑터 켜기",
+    ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("통과하지 못함"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "먼저 이 기기를 바인딩하세요.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "TUN이 IPv6 트래픽을 받으며 코어에서 차단합니다.",
+      "IPv6 트래픽은 천지운이 처리하며 코어에서 IPv6를 꺼 외부로 전송되지 않습니다.",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "IPv6 트래픽을 확인하는 중입니다.",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6가 TUN 또는 시스템 프록시에 의해 가로채지지 않아 직접 연결될 수 있습니다.",
+      "IPv6가 천지운에 의해 처리되지 않아 직접 연결될 수 있습니다.",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "이 기기에는 IPv6 네트워크가 없습니다.",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "시스템 프록시는 모든 앱을 가로채지 못해 IPv6가 직접 연결될 수 있습니다. TUN을 켜세요.",
+      "시스템 프록시는 모든 앱을 가로채지 못해 IPv6가 직접 연결될 수 있습니다. 가상 네트워크 어댑터를 켜세요.",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "TUN이 IPv6 트래픽을 받아 경로로 전달합니다.",
+      "IPv6 트래픽은 천지운이 처리해 경로로 전달합니다.",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "IPv6 네트워크 정보를 가져올 수 없습니다.",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "VPN이 IPv6를 처리하지 않고 있습니다. 네트워크 설정에서 IPv6를 켠 뒤 다시 연결하세요.",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "천지운 VPN이 꺼져 있어 IPv6가 직접 연결될 수 있습니다. 먼저 VPN을 연결하세요.",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage(
       "선택한 회선과 일치하는지",
