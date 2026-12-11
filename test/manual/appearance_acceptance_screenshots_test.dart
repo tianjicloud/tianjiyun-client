@@ -209,6 +209,14 @@ Future<void> _renderCase(
   if (desktop) {
     expect(find.text('文字大小'), findsOneWidget);
     expect(find.text('2.4 MB/s'), findsOneWidget);
+    if (!diy) {
+      for (final name in ['默认', '星轨', '极光', '极简', '暖金']) {
+        expect(
+          find.text(name),
+          name == '默认' ? findsNWidgets(2) : findsOneWidget,
+        );
+      }
+    }
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('appearance-text-section')),
@@ -227,6 +235,10 @@ Future<void> _renderCase(
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.byType(TjSheet), findsOneWidget);
     expect(find.text('把当前搭配存为我的主题'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('强调色')).dx,
+      closeTo(tester.getTopLeft(find.text('背景')).dx, 0.01),
+    );
   }
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_screenKey),

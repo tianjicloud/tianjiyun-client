@@ -844,9 +844,46 @@ class _ThemeSetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = context.isMobileView;
-    final Widget preview = mobile
-        ? const SizedBox(height: 120)
-        : const AspectRatio(aspectRatio: 16 / 10, child: SizedBox.expand());
+    final preview = ClipRSuperellipse(
+      borderRadius: AppRadius.all(mobile ? 20 : 14),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: _themeCardBackground(
+              context,
+              background,
+              customBackgroundId,
+            ),
+          ),
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: color,
+              shape: AppShape.circle.copyWith(
+                side: BorderSide(
+                  color: context.colorScheme.surface.withValues(alpha: 0.85),
+                  width: 3,
+                ),
+              ),
+            ),
+            child: SizedBox.square(dimension: mobile ? 30 : 26),
+          ),
+          if (mobile)
+            Positioned(
+              left: TjSpace.sm,
+              right: TjSpace.sm,
+              bottom: TjSpace.sm,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: context.colorScheme.onSurface.withValues(alpha: 0.08),
+                  shape: AppShape.all(8),
+                ),
+                child: const SizedBox(height: 18),
+              ),
+            ),
+        ],
+      ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -859,7 +896,10 @@ class _ThemeSetCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                preview,
+                if (mobile)
+                  SizedBox(height: 120, child: preview)
+                else
+                  AspectRatio(aspectRatio: 16 / 10, child: preview),
                 SizedBox(height: mobile ? 7 : TjSpace.xxs),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
@@ -870,53 +910,6 @@ class _ThemeSetCard extends StatelessWidget {
                     style: TjText.footnote(context),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          bottom: mobile ? 24 : 22,
-          child: ClipRSuperellipse(
-            borderRadius: AppRadius.all(mobile ? 20 : 14),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: _themeCardBackground(
-                    context,
-                    background,
-                    customBackgroundId,
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: color,
-                    shape: AppShape.circle.copyWith(
-                      side: BorderSide(
-                        color: context.colorScheme.surface.withValues(
-                          alpha: 0.85,
-                        ),
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                  child: SizedBox.square(dimension: mobile ? 30 : 26),
-                ),
-                if (mobile)
-                  Positioned(
-                    left: TjSpace.sm,
-                    right: TjSpace.sm,
-                    bottom: TjSpace.sm,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: context.colorScheme.onSurface.withValues(
-                          alpha: 0.08,
-                        ),
-                        shape: AppShape.all(8),
-                      ),
-                      child: const SizedBox(height: 18),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -1051,7 +1044,13 @@ class _AppearanceDiySheet extends ConsumerWidget {
         spacing: TjSpace.sm,
         children: [
           const _DiyThemePreview(),
-          Text(l10n.businessAccentColor, style: TjText.footnoteStrong(context)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
+            child: Text(
+              l10n.businessAccentColor,
+              style: TjText.footnoteStrong(context),
+            ),
+          ),
           const _AccentColorPicker(),
           const _BackgroundItem(gutter: 0),
         ],
