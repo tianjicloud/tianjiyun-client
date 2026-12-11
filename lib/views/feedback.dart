@@ -207,6 +207,7 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     return BusyAction(
       action: _handleSubmit,
       builder: (context, phase, onPressed) => TjButton.primary(
+        height: context.isMobileView ? null : 40,
         label: l10n.feedbackSubmit,
         phase: phase,
         onPressed: onPressed,
@@ -219,7 +220,7 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     final error = _error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: context.isMobileView ? 10 : 14,
       children: [
         _FeedbackTypeSection(kind: _kind, onSelected: _setKind),
         _FeedbackContentSection(controller: _textController),
@@ -251,9 +252,9 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     if (!context.isMobileView) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
+          TjSpace.xl,
           TjSpace.lg,
-          TjSpace.lg + TjSpace.xxs,
-          TjSpace.lg,
+          TjSpace.xl,
           TjSpace.xl,
         ),
         child: SingleChildScrollView(
@@ -273,6 +274,8 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
                 spacing: 10,
                 children: [
                   TjButton.secondary(
+                    flat: true,
+                    height: 40,
                     label: l10n.cancel,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -334,9 +337,9 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     if (!context.isMobileView) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
+          TjSpace.xl,
           TjSpace.lg,
-          TjSpace.lg + TjSpace.xxs,
-          TjSpace.lg,
+          TjSpace.xl,
           TjSpace.xl,
         ),
         child: Column(
@@ -355,6 +358,7 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
               spacing: 10,
               children: [
                 TjButton.secondary(
+                  flat: true,
                   label: l10n.close,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
@@ -376,13 +380,13 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
         children: [
           _FeedbackPageHeader(title: l10n.feedbackTitle),
           Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: TjSpace.xl,
-                  vertical: TjSpace.md,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 2),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: TjSpace.xl),
+                  child: content,
                 ),
-                child: content,
               ),
             ),
           ),
@@ -405,6 +409,7 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
                       onPressed: () => dialogs.openUrl(url),
                     ),
                   TjButton.secondary(
+                    flat: true,
                     label: l10n.close,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -522,7 +527,7 @@ class _FeedbackGroupLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(TjSpace.md, 0, TjSpace.md, 6),
-      child: Text(label, style: TjText.caption(context)),
+      child: Text(label, style: TjText.rowSubtitle(context)),
     );
   }
 }
@@ -545,6 +550,7 @@ class _FeedbackTypeSection extends StatelessWidget {
           gutter: 0,
           children: [
             TjRow(
+              minHeight: 48,
               title: l10n.feedbackIssue,
               trailing: _FeedbackSelection(
                 selected: kind == FeedbackKind.issue,
@@ -552,6 +558,7 @@ class _FeedbackTypeSection extends StatelessWidget {
               onTap: () => onSelected(FeedbackKind.issue),
             ),
             TjRow(
+              minHeight: 48,
               title: l10n.feedbackIdea,
               trailing: _FeedbackSelection(selected: kind == FeedbackKind.idea),
               onTap: () => onSelected(FeedbackKind.idea),
@@ -571,9 +578,7 @@ class _FeedbackSelection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (selected) {
-      return BusinessSelectionBadge(
-        outlineColor: context.surfaceLevel.colorOf(context.colorScheme),
-      );
+      return const BusinessSelectionBadge(outlineWidth: 0);
     }
     return SizedBox.square(
       dimension: 22,
@@ -664,7 +669,7 @@ class _FeedbackContentSection extends StatelessWidget {
                         alignment: AlignmentDirectional.centerEnd,
                         child: Text(
                           '$count/1000',
-                          style: TjText.caption(context),
+                          style: TjText.rowSubtitle(context),
                         ),
                       ),
                     ],
@@ -767,7 +772,7 @@ class _FeedbackSuccessContent extends StatelessWidget {
           style: AppTextStyle.custom(
             context,
             size: 20,
-            leading: 26,
+            leading: 29,
             weight: FontWeight.w700,
           ).copyWith(color: scheme.onSurface),
         ),

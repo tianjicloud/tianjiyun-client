@@ -366,7 +366,7 @@ class _BusinessProfilesPage extends ConsumerWidget {
               AddProfileMenu(
                 builder: (open) => _BusinessBarAction(
                   label: l10n.import,
-                  glyph: AppGlyphs.add,
+                  glyph: AppGlyphs.businessPlus,
                   onPressed: open,
                 ),
               ),
@@ -376,7 +376,7 @@ class _BusinessProfilesPage extends ConsumerWidget {
                 action: () => _updateAllProfiles(context, ref, profiles),
                 builder: (context, phase, onPressed) => _BusinessBarAction(
                   label: l10n.updateAll,
-                  glyph: AppGlyphs.sync,
+                  glyph: AppGlyphs.businessUpdate,
                   phase: phase,
                   onPressed: onPressed,
                 ),
@@ -384,7 +384,7 @@ class _BusinessProfilesPage extends ConsumerWidget {
               AddProfileMenu(
                 builder: (open) => _BusinessBarAction(
                   label: l10n.importSubscription,
-                  glyph: AppGlyphs.add,
+                  glyph: AppGlyphs.businessPlus,
                   onPressed: open,
                 ),
               ),
@@ -508,9 +508,11 @@ class _BusinessHeader extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             gutter,
-            TjPageToolbar.topOf(context),
+            context.isMobileView
+                ? MediaQuery.paddingOf(context).top + 18
+                : TjPageToolbar.topOf(context),
             gutter,
-            _subsHeaderBottom,
+            0,
           ),
           child: TjSubpageHeader(
             title: context.appLocalizations.businessSubscriptions,
@@ -525,7 +527,9 @@ class _BusinessHeader extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           gutter,
-          TjPageToolbar.topOf(context),
+          context.isMobileView
+              ? MediaQuery.paddingOf(context).top + 18
+              : TjPageToolbar.topOf(context),
           gutter,
           _subsHeaderBottom,
         ),
@@ -1725,7 +1729,7 @@ class _SubsCopyLinkButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlyphIcon(AppGlyphs.profiles, size: 13, color: foreground),
+              GlyphIcon(AppGlyphs.businessReceipt, size: 13, color: foreground),
               const SizedBox(width: 4),
               Text(
                 context.appLocalizations.copyLink,
@@ -1883,19 +1887,19 @@ List<TjMenuItem> _subscriptionMenuItems(
   return [
     if (!sealed)
       TjMenuItem(
-        glyph: AppGlyphs.edit,
+        glyph: AppGlyphs.businessEdit,
         label: l10n.edit,
         onPressed: () => item._handleEdit(context),
       ),
     if (!sealed && profile.type == ProfileType.url)
       TjMenuItem(
-        glyph: AppGlyphs.profiles,
+        glyph: AppGlyphs.businessReceipt,
         label: l10n.copySubscriptionLink,
         onPressed: () => item._handleCopyLink(context),
       ),
     if (!sealed && profile.type == ProfileType.url)
       TjMenuItem(
-        glyph: AppGlyphs.qrCode,
+        glyph: AppGlyphs.businessApps,
         label: l10n.qrcode,
         onPressed: () => dialogs.showQrCode(
           title: profile.realLabel,
@@ -1905,18 +1909,18 @@ List<TjMenuItem> _subscriptionMenuItems(
       ),
     if (!sealed)
       TjMenuItem(
-        glyph: AppGlyphs.upload,
+        glyph: AppGlyphs.businessUpload,
         label: l10n.exportFile,
         onPressed: () => item._handleExportFile(context),
       ),
     if (profile.type == ProfileType.url)
       TjMenuItem(
-        glyph: AppGlyphs.sync,
+        glyph: AppGlyphs.businessUpdate,
         label: l10n.sync,
         onPressed: () => item.updateProfile(ref),
       ),
     TjMenuItem(
-      glyph: AppGlyphs.delete,
+      glyph: AppGlyphs.businessTrash,
       label: l10n.delete,
       danger: true,
       startsSection: true,
@@ -1944,39 +1948,39 @@ Future<void> _confirmDeleteSubscription(
 TextStyle _subsPlanStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 17,
-  leading: 22,
+  leading: 25,
   weight: FontWeight.w700,
 ).copyWith(color: context.colorScheme.onSurface);
 
 TextStyle _subsPlanDesktopStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 20,
-  leading: 26,
+  leading: 29,
   weight: FontWeight.w700,
 ).copyWith(color: context.colorScheme.onSurface);
 
 TextStyle _subsGroupLabelStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _subsRowTitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 15,
-  leading: 20,
+  leading: 22,
 ).copyWith(color: context.colorScheme.onSurface);
 
 TextStyle _subsRowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _subsTagStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
   weight: FontWeight.w600,
 );
 
@@ -1990,14 +1994,14 @@ TextStyle _subsPillStyle(BuildContext context) => AppTextStyle.custom(
 TextStyle _subsMetricLabelStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _subsValueStyle(BuildContext context) => TjText.number(
   AppTextStyle.custom(
     context,
     size: 17,
-    leading: 22,
+    leading: 25,
     weight: FontWeight.w600,
   ).copyWith(color: context.colorScheme.onSurface),
 );
@@ -2006,7 +2010,7 @@ TextStyle _subsDesktopValueStyle(BuildContext context) => TjText.number(
   AppTextStyle.custom(
     context,
     size: 20,
-    leading: 26,
+    leading: 29,
     weight: FontWeight.w700,
   ).copyWith(color: context.colorScheme.onSurface),
 );
@@ -2014,13 +2018,13 @@ TextStyle _subsDesktopValueStyle(BuildContext context) => TjText.number(
 TextStyle _subsFootnoteStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 11,
-  leading: 13,
+  leading: 15,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _subsUpdateLineStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _subsButtonStyle(BuildContext context) => AppTextStyle.custom(

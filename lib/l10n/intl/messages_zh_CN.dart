@@ -467,7 +467,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
       "全部被引用的代理集",
     ),
-    "allowBypass": MessageLookupByLibrary.simpleMessage("允许应用绕过VPN"),
+    "allowBypass": MessageLookupByLibrary.simpleMessage("允许应用绕过 VPN"),
     "allowLan": MessageLookupByLibrary.simpleMessage("局域网代理"),
     "allowedIps": MessageLookupByLibrary.simpleMessage("允许的 IP"),
     "alreadyInLocalProxies": m2,
@@ -477,7 +477,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "已始终开启，建议再打开「屏蔽未使用 VPN 的连接」",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "在系统设置中为天机云开启，断网时也不会绕过天机云。",
+      "在系统设置里打开，断网时也不绕过天机云",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("去系统设置"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
@@ -649,9 +649,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "内测版本可能不够稳定。你可以随时关闭“参与内测”退出，之后将只接收正式版更新。",
     ),
     "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("参与内测"),
-    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "提前体验新功能和版本，可随时退出，但稳定性可能较低。",
-    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage("提前体验新版本，可随时退出"),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("发现内测版更新"),
     "binaryData": MessageLookupByLibrary.simpleMessage("二进制数据"),
     "bind": MessageLookupByLibrary.simpleMessage("绑定"),
@@ -685,7 +683,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "运行日志、连接与请求、DNS 查询",
     ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
-      "一般无需修改。改错可能导致无法连接，可随时在此恢复默认。",
+      "一般无需修改。改错可能导致无法连接，可随时在这里恢复默认。",
     ),
     "businessAiServiceLabel": MessageLookupByLibrary.simpleMessage("AI 服务"),
     "businessAiServices": MessageLookupByLibrary.simpleMessage(
@@ -1696,7 +1694,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
       "未添加时劫持所有发往 53 端口的 DNS 请求（any:53）。",
     ),
-    "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS劫持"),
+    "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS 劫持"),
     "dnsIpv4": MessageLookupByLibrary.simpleMessage("IPv4"),
     "dnsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "dnsMode": MessageLookupByLibrary.simpleMessage("DNS模式"),
@@ -3240,7 +3238,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "tianjiLineIp": m157,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("常规线路"),
-    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路"),
+    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路（使用备用线路时出现）"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage("仅支持天机云订阅"),
     "tianjiSubscriptionUpdateInterval": m158,
     "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage("切回"),

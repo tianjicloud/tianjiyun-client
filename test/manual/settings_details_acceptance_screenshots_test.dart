@@ -37,8 +37,21 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 var _chineseFontLoaded = false;
 
+const _gigabyte = 1024 * 1024 * 1024;
+
 Profile _profile() =>
-    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl);
+    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl).copyWith(
+      subscriptionInfo: SubscriptionInfo(
+        upload: 20 * _gigabyte,
+        download: 26 * _gigabyte,
+        total: 200 * _gigabyte,
+        expire:
+            DateTime.now()
+                .add(const Duration(days: 386, hours: 12))
+                .millisecondsSinceEpoch ~/
+            1000,
+      ),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -147,7 +160,7 @@ void main() {
 
   _addCase(
     'settings SetGeneralWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1100),
     dark: false,
     filename: 'settings-set-general-win.png',
     build: (tester) async {
@@ -205,7 +218,7 @@ void main() {
 
   _addCase(
     'settings SetAdvancedWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1000),
     dark: false,
     filename: 'settings-set-advanced-win.png',
     build: (tester) async {
@@ -422,7 +435,7 @@ Future<void> _pump(
       ? tester.element(about)
       : tester.element(find.byKey(_screenKey));
   await tester.runAsync(() async {
-    for (final size in [96, 72]) {
+    for (final size in [96, 72, 100, 75]) {
       await precacheImage(
         ResizeImage(
           const AssetImage('assets/images/icon.png'),

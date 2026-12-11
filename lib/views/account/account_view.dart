@@ -25,6 +25,9 @@ const _mobileGutter = 12.0;
 const _desktopGutter = 32.0;
 const _mobileHeaderGutter = 16.0;
 const _contentTop = 8.0;
+
+/// The page bar sits 3 lower than the board's, so the cards close that up.
+const _mobileContentTop = 5.0;
 const _cardPadding = 18.0;
 const _cardGap = 14.0;
 const _mobileBlockGap = 10.0;
@@ -36,6 +39,9 @@ const _buttonHeight = 44.0;
 const _buttonGap = 10.0;
 const _buttonRadius = 14.0;
 const _progressHeight = 6.0;
+
+/// Where a row's text starts: the padding, the 30 glyph well and its gap.
+const _dividerInset = 16.0 + 30 + 12;
 
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
@@ -67,7 +73,7 @@ class AccountView extends ConsumerWidget {
               return ListView(
                 padding: EdgeInsets.fromLTRB(
                   gutter,
-                  _contentTop,
+                  mobile ? _mobileContentTop : _contentTop,
                   gutter,
                   context.bottomInset + TjSpace.xxl,
                 ),
@@ -378,7 +384,7 @@ class _EmptySubscriptionCard extends ConsumerWidget {
                       ),
                       child: Center(
                         child: GlyphIcon(
-                          AppGlyphs.devices,
+                          AppGlyphs.businessDevice,
                           size: 28,
                           color: scheme.onSurfaceVariant,
                         ),
@@ -428,7 +434,7 @@ class _ExpiredNotice extends ConsumerWidget {
         child: Row(
           spacing: 10,
           children: [
-            GlyphIcon(AppGlyphs.error, size: 17, color: accent),
+            GlyphIcon(AppGlyphs.businessInfo, size: 17, color: accent),
             Expanded(
               child: Text(
                 l10n.businessExpiredNotice,
@@ -660,7 +666,7 @@ class _ManageSubscriptionRow extends ConsumerWidget {
         : '${l10n.businessConfigCount(count)} · '
               '${l10n.businessSubscriptionUpdatedAt(updated.getLastUpdateTimeDesc(context))}';
     return _NavRow(
-      glyph: AppGlyphs.profiles,
+      glyph: AppGlyphs.businessReceipt,
       title: l10n.residentialManageSubscription,
       subtitle: summary,
       onTap: () => BaseNavigator.push(context, const ProfilesView()),
@@ -682,34 +688,34 @@ class _HelpSection extends ConsumerWidget {
       title: l10n.businessHelp,
       children: [
         _NavRow(
-          glyph: AppGlyphs.status,
+          glyph: AppGlyphs.businessPulse,
           title: l10n.diagnosticsTitle,
           onTap: () => BaseNavigator.push(context, const DiagnosticsView()),
         ),
         _NavRow(
-          glyph: AppGlyphs.send,
+          glyph: AppGlyphs.businessChat,
           title: l10n.businessContactSupport,
           onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
         ),
         if (bound && supportLinks.telegram != null)
           _NavRow(
-            glyph: AppGlyphs.send,
+            glyph: AppGlyphs.businessChat,
             title: l10n.remoteTelegramSupport,
             onTap: () => dialogs.openUrl(supportLinks.telegram!),
           ),
         _NavRow(
-          glyph: AppGlyphs.shield,
+          glyph: AppGlyphs.businessShield,
           title: l10n.serviceStatus,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
         _NavRow(
-          glyph: AppGlyphs.edit,
+          glyph: AppGlyphs.businessEdit,
           title: l10n.feedbackTitle,
           onTap: () => showFeedbackSheet(context: context),
         ),
         if (bound)
           _NavRow(
-            glyph: AppGlyphs.upload,
+            glyph: AppGlyphs.businessUpload,
             title: l10n.logUploadRecords,
             onTap: () => BaseNavigator.push(context, const LogRecordsView()),
           ),
@@ -728,7 +734,7 @@ class _SettingsSection extends StatelessWidget {
       key: const ValueKey('account-settings-section'),
       children: [
         _NavRow(
-          glyph: AppGlyphs.settings,
+          glyph: AppGlyphs.businessGear,
           title: l10n.settings,
           onTap: () =>
               BaseNavigator.push(context, const BusinessMobileSettingsView()),
@@ -769,9 +775,14 @@ class _GroupSection extends StatelessWidget {
             children: [
               for (final (index, row) in children.indexed) ...[
                 if (index > 0)
-                  SizedBox(
-                    height: 0.5 / MediaQuery.devicePixelRatioOf(context),
-                    child: ColoredBox(color: _dividerColor(context)),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: _dividerInset,
+                    ),
+                    child: SizedBox(
+                      height: 0.5 / MediaQuery.devicePixelRatioOf(context),
+                      child: ColoredBox(color: _dividerColor(context)),
+                    ),
                   ),
                 row,
               ],
@@ -838,7 +849,7 @@ Color _dividerColor(BuildContext context) {
 TextStyle _planStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 17,
-  leading: 22,
+  leading: 25,
   weight: FontWeight.w700,
 ).copyWith(color: context.colorScheme.onSurface);
 
@@ -851,7 +862,7 @@ TextStyle _metricLabelStyle(BuildContext context) => AppTextStyle.custom(
 TextStyle _metricFootnoteStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 11,
-  leading: 13,
+  leading: 14,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
@@ -859,7 +870,7 @@ TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
       AppTextStyle.custom(
         context,
         size: 17,
-        leading: 22,
+        leading: 24,
         weight: FontWeight.w600,
       ).copyWith(color: color ?? context.colorScheme.onSurface),
     );
@@ -867,14 +878,14 @@ TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
 TextStyle _chipStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
   weight: FontWeight.w600,
 );
 
 TextStyle _groupTitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
-  leading: 16,
+  leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _emptyTitleStyle(BuildContext context) => AppTextStyle.custom(

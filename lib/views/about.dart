@@ -235,7 +235,7 @@ class AboutView extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 TjSpace.pageGutter(context),
-                TjSpace.xs,
+                TjSpace.sm,
                 TjSpace.pageGutter(context),
                 context.bottomInset + TjSpace.xxl,
               ),
@@ -349,26 +349,26 @@ class AboutView extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const BusinessBrandMark(size: 96),
+                      const BusinessBrandMarkTight(width: 96),
                       const SizedBox(height: 8),
                       Text(
                         appName,
                         style: AppTextStyle.custom(
                           context,
                           size: 20,
-                          leading: 26,
+                          leading: 29,
                           weight: FontWeight.w700,
                         ).copyWith(color: context.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
                         key: const ValueKey('about-update-status-slot'),
-                        height: 36,
-                        child: Center(
+                        height: 19,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
                           child: Text(
                             versionParts.join(' · '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                             textAlign: TextAlign.center,
                             style: TjText.footnote(context),
                           ),
@@ -378,7 +378,7 @@ class AboutView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (kTianjiCloudBackupEnabled)
+                if (kTianjiCloudBackupEnabled) ...[
                   _AboutGroup(
                     title: l10n.backupAndRestore,
                     children: [
@@ -395,7 +395,8 @@ class AboutView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                const SizedBox(height: 10),
+                  const SizedBox(height: 10),
+                ],
                 _AboutGroup(
                   title: l10n.businessLegal,
                   children: [
@@ -439,7 +440,7 @@ class _AboutGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(TjSpace.md, 0, TjSpace.md, 6),
-          child: Text(title, style: TjText.caption(context)),
+          child: Text(title, style: TjText.rowSubtitle(context)),
         ),
         TjSection(first: true, gutter: 0, children: children),
       ],
@@ -522,7 +523,7 @@ class _AboutDesktopHeaderCard extends StatelessWidget {
           padding: const EdgeInsets.all(TjSpace.lg),
           child: Row(
             children: [
-              const BusinessBrandMark(size: 72),
+              const BusinessBrandMarkTight(width: 72),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
@@ -574,6 +575,7 @@ class _AboutDesktopHeaderCard extends StatelessWidget {
               ],
               const SizedBox(width: 12),
               TjButton.secondary(
+                flat: true,
                 label: l10n.checkUpdate,
                 busy: isLoading,
                 onPressed: isLoading ? null : onCheckUpdate,

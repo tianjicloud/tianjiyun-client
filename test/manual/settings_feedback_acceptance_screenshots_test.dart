@@ -11,6 +11,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/account/account_view.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/tools.dart';
@@ -34,12 +35,29 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 );
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 const _feedbackText = '线路页测速按钮点了没反应，切换到「家宽」分组后才恢复。';
+const _gigabyte = 1024 * 1024 * 1024;
+const _supportLinks = RemoteSupportLinks(
+  telegram: 'https://t.me/tianjiyun_support',
+  email: 'support@tianjiyun.org',
+  renewUrl: 'https://tianjiyun.org/renew',
+);
 var _chineseFontLoaded = false;
 final _originalThemeBackgroundPath = themeBackgroundPath;
 final _originalSavedThemeBackgroundPath = savedThemeBackgroundPath;
 
 Profile _profile() =>
-    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl);
+    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl).copyWith(
+      subscriptionInfo: SubscriptionInfo(
+        upload: 20 * _gigabyte,
+        download: 26 * _gigabyte,
+        total: 200 * _gigabyte,
+        expire:
+            DateTime.now()
+                .add(const Duration(days: 386, hours: 12))
+                .millisecondsSinceEpoch ~/
+            1000,
+      ),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -221,6 +239,7 @@ void main() {
         dark: true,
       );
       await tester.enterText(find.byType(TextField), _feedbackText);
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.tap(find.text('提交'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
@@ -235,13 +254,35 @@ void main() {
     dark: false,
     filename: 'feedback-win.png',
     build: (tester) async {
-      final container = _container();
+      final now = DateTime.now();
+      final profile = _profile().copyWith(
+        lastUpdateDate: now.subtract(const Duration(minutes: 10)),
+        subscriptionInfo: SubscriptionInfo(
+          upload: 20 * _gigabyte,
+          download: (26.7 * _gigabyte).round(),
+          total: 200 * _gigabyte,
+          expire:
+              DateTime.now()
+                  .add(const Duration(days: 386, hours: 12))
+                  .millisecondsSinceEpoch ~/
+              1000,
+        ),
+      );
+      final container = _container(profile: profile);
       await _pump(
         tester,
         container: container,
-        child: _ModalHost(builder: (_) => const FeedbackForm()),
+        child: _ModalHost(
+          builder: (_) => const FeedbackForm(),
+          base: const _AccountShell(),
+        ),
         dark: false,
       );
+      await tester.enterText(find.byType(TextField), _feedbackText);
+      FocusManager.instance.primaryFocus?.unfocus();
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
     },
   );
 }
@@ -281,6 +322,7 @@ ProviderContainer _container({
     overrides: [
       idleTrafficStatsOverride(),
       tianjiApiEnabledProvider.overrideWithValue(false),
+      remoteSupportLinksProvider.overrideWithValue(_supportLinks),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
       if (theme != null)
         themeSettingProvider.overrideWithBuild((_, _) => theme),
@@ -375,9 +417,13 @@ class _RouteHost extends StatelessWidget {
 }
 
 class _ModalHost extends StatefulWidget {
-  const _ModalHost({required this.builder});
+  const _ModalHost({
+    required this.builder,
+    this.base = const ColoredBox(color: Color(0xFFF2F4F7)),
+  });
 
   final WidgetBuilder builder;
+  final Widget base;
 
   @override
   State<_ModalHost> createState() => _ModalHostState();
@@ -394,9 +440,58 @@ class _ModalHostState extends State<_ModalHost> {
   }
 
   @override
+  Widget build(BuildContext context) => widget.base;
+}
+
+/// The account page the feedback panel opens over, with the real sidebar.
+class _AccountShell extends StatelessWidget {
+  const _AccountShell();
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
   Widget build(BuildContext context) {
-    return const ColoredBox(color: Color(0xFFF2F4F7));
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: const Row(
+        children: [
+          BusinessNavigationSidebar(
+            items: _items,
+            currentIndex: 2,
+            expanded: true,
+            onSelected: _ignoreIndex,
+            windowControls: Size.zero,
+          ),
+          Expanded(child: AccountView()),
+        ],
+      ),
+    );
   }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }
 
 Future<void> _loadChineseFont(WidgetTester tester) async {

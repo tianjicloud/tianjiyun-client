@@ -96,8 +96,10 @@ class TjChip extends StatelessWidget {
         background: SurfaceLevel.block.colorOf(scheme),
       ),
       TjChipTone.brand => (
-        foreground: scheme.primary,
-        background: scheme.primary.withValues(alpha: 0.12),
+        foreground: accentInkOf(scheme),
+        background: scheme.primary.withValues(
+          alpha: brightness == Brightness.dark ? 0.16 : 0.12,
+        ),
       ),
       TjChipTone.ok => _status(
         BusinessPalette.connectedForegroundFor(brightness),
@@ -125,7 +127,7 @@ class TjChip extends StatelessWidget {
           shape: TjRadius.chipShape,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
+          padding: const EdgeInsets.symmetric(horizontal: 9),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -146,8 +148,8 @@ class TjChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style:
                       (tabular
-                              ? TjText.number(TjText.caption(context))
-                              : TjText.caption(context))
+                              ? TjText.number(TjText.captionStrong(context))
+                              : TjText.captionStrong(context))
                           .copyWith(color: colors.foreground),
                 ),
               ),

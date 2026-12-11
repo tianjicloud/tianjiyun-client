@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +35,7 @@ void main() {
     ).colorScheme;
     expect(
       tester.widget<Text>(find.text('Chosen')).style?.color,
-      scheme.primary,
+      accentInkOf(scheme),
     );
     expect(
       tester.widget<Text>(find.text('Other')).style?.color,
