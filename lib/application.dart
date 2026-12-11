@@ -9,6 +9,7 @@ import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/common/feedback.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/window.dart';
+import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
@@ -62,6 +63,12 @@ Widget buildManagerStack({
   return system.isMacOS ? MacOSMenuBar(child: guardedApp) : guardedApp;
 }
 
+void scheduleStartupAccountAppRulesSync(WidgetRef ref) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(ref.read(syncAccountAppRulesProvider)());
+  });
+}
+
 final _labelButtonShapes = ButtonThemeData(
   text: ButtonStyle(shape: TjRadius.buttonShape),
   filled: ButtonStyle(shape: TjRadius.buttonShape),
@@ -92,6 +99,7 @@ class ApplicationState extends ConsumerState<Application>
         showSubscriptionAllEntriesFailedDialog;
     SystemNavigator.setFrameworkHandlesBack(true);
     WidgetsBinding.instance.addObserver(this);
+    scheduleStartupAccountAppRulesSync(ref);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       if (globalState.navigatorKey.currentContext != null) {
         await bootstrap.attach();

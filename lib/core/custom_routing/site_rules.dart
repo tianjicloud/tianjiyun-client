@@ -175,6 +175,7 @@ class SiteRulesLoaded {
     required this.nodes,
     this.appRules = const [],
     this.appRulesSupported = false,
+    this.appRulesPendingCount = 0,
   });
 
   final bool eligible;
@@ -187,6 +188,21 @@ class SiteRulesLoaded {
   final List<SiteRoutingNode> nodes;
   final List<AppRoutingRule> appRules;
   final bool appRulesSupported;
+  final int appRulesPendingCount;
+
+  SiteRulesLoaded withPendingAppRules(int count) => SiteRulesLoaded(
+    eligible: eligible,
+    enabled: enabled,
+    version: version,
+    rules: rules,
+    presets: presets,
+    protected: protected,
+    groups: groups,
+    nodes: nodes,
+    appRules: appRules,
+    appRulesSupported: appRulesSupported,
+    appRulesPendingCount: count,
+  );
 
   factory SiteRulesLoaded.fromJson(Map<String, dynamic> json) {
     final targets = json['targets'] as Map<String, dynamic>;
@@ -230,6 +246,107 @@ class SiteRulesLoaded {
       ],
       appRulesSupported: json.containsKey('app_rules'),
     );
+  }
+}
+
+Future<SiteRulesLoaded?>? _accountAppRulesSyncInFlight;
+
+final syncAccountAppRulesProvider =
+    Provider<Future<SiteRulesLoaded?> Function()>((ref) {
+      return () => syncAccountAppRules(ref);
+    });
+
+Future<SiteRulesLoaded?> syncAccountAppRules(
+  Ref ref, {
+  bool silent = true,
+  bool allowNonTianji = false,
+}) async {
+  try {
+    if (!allowNonTianji &&
+        !isTianjiSubscriptionProfile(ref.read(currentProfileProvider))) {
+      return null;
+    }
+  } catch (_) {
+    if (!silent) rethrow;
+    return null;
+  }
+  final inFlight = _accountAppRulesSyncInFlight ??= _syncAccountAppRules(ref);
+  try {
+    return await inFlight;
+  } catch (_) {
+    if (!silent) rethrow;
+    return null;
+  } finally {
+    if (identical(_accountAppRulesSyncInFlight, inFlight)) {
+      _accountAppRulesSyncInFlight = null;
+    }
+  }
+}
+
+Future<SiteRulesLoaded?> _syncAccountAppRules(Ref ref) async {
+  final deviceId = await preferences.getBoundDeviceId();
+  if (deviceId == null ||
+      deviceId.isEmpty ||
+      !await ref.read(deviceKeyProvider).hasKey()) {
+    return null;
+  }
+  final value = await ref.read(siteRulesClientProvider).get(deviceId);
+  if (!value.eligible ||
+      !value.appRulesSupported ||
+      !isTianjiSubscriptionProfile(ref.read(currentProfileProvider))) {
+    return value;
+  }
+  final network = ref.read(networkSettingProvider);
+  final localRuleCount =
+      network.appProxyPresetIds.length + network.appProxyCustomEntries.length;
+  if (value.appRules.isNotEmpty || network.appRulesUploaded) {
+    ref.read(networkSettingProvider.notifier).value = networkFromAppRules(
+      network,
+      value.appRules,
+      currentAppProxyPlatform,
+      value,
+    );
+    return value;
+  }
+  if (localRuleCount == 0) return value;
+
+  final migration = appRulesFromNetwork(
+    network,
+    currentAppProxyPlatform,
+    value,
+  );
+  if (migration.length != localRuleCount) {
+    return value.withPendingAppRules(localRuleCount);
+  }
+  try {
+    final updated = await ref
+        .read(siteRulesClientProvider)
+        .put(value, value.rules, appRules: migration);
+    ref.read(networkSettingProvider.notifier).value = network.copyWith(
+      appRulesUploaded: true,
+    );
+    return updated;
+  } on SiteRulesException catch (error) {
+    if (error.statusCode == HttpStatus.conflict) {
+      try {
+        final refreshed = await ref.read(siteRulesClientProvider).get(deviceId);
+        if (refreshed.appRules.isNotEmpty || network.appRulesUploaded) {
+          ref.read(networkSettingProvider.notifier).value = networkFromAppRules(
+            network,
+            refreshed.appRules,
+            currentAppProxyPlatform,
+            refreshed,
+          );
+          return refreshed;
+        }
+        return refreshed.withPendingAppRules(localRuleCount);
+      } catch (_) {
+        return value.withPendingAppRules(localRuleCount);
+      }
+    }
+    return value.withPendingAppRules(localRuleCount);
+  } catch (_) {
+    return value.withPendingAppRules(localRuleCount);
   }
 }
 
@@ -504,43 +621,14 @@ class SiteRulesController extends AsyncNotifier<SiteRulesState> {
   Future<SiteRulesState> build() => _fetch();
 
   Future<SiteRulesState> _fetch() async {
-    final deviceId = await preferences.getBoundDeviceId();
-    if (deviceId == null ||
-        deviceId.isEmpty ||
-        !await ref.read(deviceKeyProvider).hasKey()) {
-      return const SiteRulesUnavailable(SiteRulesUnavailableReason.notBound);
-    }
     try {
-      var value = await ref.read(siteRulesClientProvider).get(deviceId);
-      if (value.eligible &&
-          value.appRulesSupported &&
-          isTianjiSubscriptionProfile(ref.read(currentProfileProvider))) {
-        final network = ref.read(networkSettingProvider);
-        if (value.appRules.isEmpty &&
-            !network.appRulesUploaded &&
-            (network.appProxyPresetIds.isNotEmpty ||
-                network.appProxyCustomEntries.isNotEmpty)) {
-          final migrated = appRulesFromNetwork(
-            network,
-            currentAppProxyPlatform,
-            value,
-          );
-          if (migrated.isNotEmpty) {
-            value = await ref
-                .read(siteRulesClientProvider)
-                .put(value, value.rules, appRules: migrated);
-            ref.read(networkSettingProvider.notifier).value = network.copyWith(
-              appRulesUploaded: true,
-            );
-          }
-        } else if (value.appRules.isNotEmpty || network.appRulesUploaded) {
-          ref.read(networkSettingProvider.notifier).value = networkFromAppRules(
-            network,
-            value.appRules,
-            currentAppProxyPlatform,
-            value,
-          );
-        }
+      final value = await syncAccountAppRules(
+        ref,
+        silent: false,
+        allowNonTianji: true,
+      );
+      if (value == null) {
+        return const SiteRulesUnavailable(SiteRulesUnavailableReason.notBound);
       }
       return value.eligible
           ? SiteRulesData(value)

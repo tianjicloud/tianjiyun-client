@@ -381,6 +381,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "총 ${quota}";
 
+  static String m163(count) =>
+      "기기에 저장된 규칙 ${count}개를 동기화하지 못했습니다. 일부 출구를 사용할 수 없습니다";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("정보"),
@@ -3459,5 +3462,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("일"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("갱신 / 업그레이드"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

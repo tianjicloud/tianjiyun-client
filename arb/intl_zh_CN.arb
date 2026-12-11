@@ -2169,6 +2169,15 @@
   "customRoutingAppsLocal": "App · 仅本机",
   "appRulesLocalOnly": "仅保存在本机",
   "appRulesSynced": "已与账号同步",
+  "zzzAppRulesPendingSync": "有 {count} 条本机规则未能同步：某些线路已不可用",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRulesExitUnavailable": "出口不可用",
   "customRoutingSitesAccount": "网站 · 同步到账号",
   "customRoutingSitesDescription": "网站规则会同步到账号，换设备不丢",

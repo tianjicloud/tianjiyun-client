@@ -166,6 +166,14 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
     final platform = currentAppProxyPlatform;
     final siteAsync = ref.watch(siteRulesProvider);
     final siteState = siteAsync.whenOrNull(data: (value) => value);
+    final appRulesPendingCount = siteState is SiteRulesData
+        ? siteState.value.appRulesPendingCount
+        : 0;
+    final appRulesStatus = appRulesPendingCount > 0
+        ? l10n.zzzAppRulesPendingSync(appRulesPendingCount)
+        : _appRulesSynced(ref, siteState)
+        ? l10n.appRulesSynced
+        : l10n.appRulesLocalOnly;
     final routes = platform == null
         ? const <_RuleRow>[]
         : _ruleRows(
@@ -239,9 +247,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                                 horizontal: TjSpace.lg,
                               ),
                               child: Text(
-                                _appRulesSynced(ref, siteState)
-                                    ? l10n.appRulesSynced
-                                    : l10n.appRulesLocalOnly,
+                                appRulesStatus,
                                 style: TjText.footnote(context),
                               ),
                             ),
@@ -289,9 +295,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                             horizontal: TjSpace.pageGutter(context),
                           ),
                           child: Text(
-                            _appRulesSynced(ref, siteState)
-                                ? l10n.appRulesSynced
-                                : l10n.appRulesLocalOnly,
+                            appRulesStatus,
                             style: TjText.footnote(context),
                           ),
                         ),

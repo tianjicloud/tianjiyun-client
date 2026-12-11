@@ -368,6 +368,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "共 ${quota}";
 
+  static String m163(count) => "有 ${count} 条本机规则未能同步：某些线路已不可用";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("关于"),
@@ -3096,5 +3098,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("天"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("续费 / 升级"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

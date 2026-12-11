@@ -2169,6 +2169,15 @@
   "customRoutingAppsLocal": "アプリ · この端末のみ",
   "appRulesLocalOnly": "この端末のみに保存",
   "appRulesSynced": "アカウントと同期済み",
+  "zzzAppRulesPendingSync": "{count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRulesExitUnavailable": "出口を利用できません",
   "customRoutingSitesAccount": "ウェブサイト · アカウント同期",
   "customRoutingSitesDescription": "ウェブサイトルールはアカウントに同期され、端末を替えても保持されます。",

@@ -374,6 +374,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "合計 ${quota}";
 
+  static String m163(count) => "${count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("アプリについて"),
@@ -3492,5 +3494,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("日"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("更新 / アップグレード"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

@@ -2176,6 +2176,15 @@
   "customRoutingAppsLocal": "Apps · This device",
   "appRulesLocalOnly": "Saved to this device only",
   "appRulesSynced": "Synced with your account",
+  "zzzAppRulesPendingSync": "Could not sync {count} local rules: some exits are unavailable",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRulesExitUnavailable": "Exit unavailable",
   "customRoutingSitesAccount": "Websites · Synced to account",
   "customRoutingSitesDescription": "Website rules will sync to your account, so they stay when you change devices.",

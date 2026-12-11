@@ -2169,6 +2169,15 @@
   "customRoutingAppsLocal": "Applications · Cet appareil",
   "appRulesLocalOnly": "Enregistré sur cet appareil uniquement",
   "appRulesSynced": "Synchronisé avec votre compte",
+  "zzzAppRulesPendingSync": "Impossible de synchroniser {count} règles locales : certaines sorties sont indisponibles",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRulesExitUnavailable": "Sortie indisponible",
   "customRoutingSitesAccount": "Sites · Synchronisés au compte",
   "customRoutingSitesDescription": "Les règles de sites seront synchronisées au compte et conservées lors d’un changement d’appareil.",

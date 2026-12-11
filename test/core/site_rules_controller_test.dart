@@ -1,13 +1,16 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/application.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 
 import '../helpers/preferences.dart';
 
@@ -21,6 +24,8 @@ class _FakeSiteRulesClient extends SiteRulesClient {
 
   final bool failPut;
   final SiteRulesException? getError;
+  SiteRulesException? putError;
+  Completer<void>? getGate;
   var getCount = 0;
   var putCount = 0;
   late SiteRulesLoaded current = _loaded();
@@ -29,6 +34,7 @@ class _FakeSiteRulesClient extends SiteRulesClient {
   Future<SiteRulesLoaded> get(String deviceId) async {
     getCount++;
     if (getError case final error?) throw error;
+    await getGate?.future;
     return current;
   }
 
@@ -40,6 +46,7 @@ class _FakeSiteRulesClient extends SiteRulesClient {
   }) async {
     putCount++;
     if (failPut) throw const SiteRulesException(409, 'conflict');
+    if (putError case final error?) throw error;
     this.current = SiteRulesLoaded(
       eligible: current.eligible,
       enabled: current.enabled,
@@ -262,4 +269,181 @@ void main() {
       expect(container.read(networkSettingProvider).appProxyPresetIds, isEmpty);
     },
   );
+
+  test(
+    'a refused migration keeps the page loaded and local rules intact',
+    () async {
+      await mockPreferences({'boundDeviceId': 'device'});
+      final client = _FakeSiteRulesClient()
+        ..current = _loaded(appRulesSupported: true)
+        ..putError = const SiteRulesException(422, '出口不可用');
+      const profile = Profile(
+        id: 1,
+        type: ProfileType.url,
+        label: 'Tianji',
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+        autoUpdateDuration: Duration.zero,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(client),
+          deviceKeyProvider.overrideWithValue(_FakeKey()),
+          currentProfileProvider.overrideWithValue(profile),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(
+              appProxyEnabled: true,
+              appProxyPresetIds: ['chatgpt'],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final state = await container.read(siteRulesProvider.future);
+
+      expect(state, isA<SiteRulesData>());
+      expect((state as SiteRulesData).value.appRulesPendingCount, 1);
+      expect(container.read(networkSettingProvider).appProxyPresetIds, [
+        'chatgpt',
+      ]);
+      expect(container.read(networkSettingProvider).appRulesUploaded, isFalse);
+    },
+  );
+
+  test(
+    'a migration conflict re-reads once before keeping local rules',
+    () async {
+      await mockPreferences({'boundDeviceId': 'device'});
+      final client = _FakeSiteRulesClient()
+        ..current = _loaded(appRulesSupported: true)
+        ..putError = const SiteRulesException(409, 'conflict');
+      const profile = Profile(
+        id: 1,
+        type: ProfileType.url,
+        label: 'Tianji',
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+        autoUpdateDuration: Duration.zero,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(client),
+          deviceKeyProvider.overrideWithValue(_FakeKey()),
+          currentProfileProvider.overrideWithValue(profile),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(
+              appProxyEnabled: true,
+              appProxyPresetIds: ['chatgpt'],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final state = await container.read(siteRulesProvider.future);
+
+      expect(state, isA<SiteRulesData>());
+      expect(client.getCount, 2);
+      expect(client.putCount, 1);
+      expect(container.read(networkSettingProvider).appRulesUploaded, isFalse);
+    },
+  );
+
+  test(
+    'background sync is silent and coalesces concurrent GET requests',
+    () async {
+      await mockPreferences({'boundDeviceId': 'device'});
+      const profile = Profile(
+        id: 1,
+        type: ProfileType.url,
+        label: 'Tianji',
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+        autoUpdateDuration: Duration.zero,
+      );
+      final client = _FakeSiteRulesClient()..getGate = Completer<void>();
+      final container = ProviderContainer(
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(client),
+          deviceKeyProvider.overrideWithValue(_FakeKey()),
+          currentProfileProvider.overrideWithValue(profile),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sync = container.read(syncAccountAppRulesProvider);
+      final first = sync();
+      final second = sync();
+      await Future<void>.delayed(Duration.zero);
+      client.getGate!.complete();
+      await Future.wait([first, second]);
+      expect(client.getCount, 1);
+
+      final failingClient = _FakeSiteRulesClient(
+        getError: const SiteRulesException(null, 'offline'),
+      );
+      final failingContainer = ProviderContainer(
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(failingClient),
+          deviceKeyProvider.overrideWithValue(_FakeKey()),
+          currentProfileProvider.overrideWithValue(profile),
+        ],
+      );
+      addTearDown(failingContainer.dispose);
+      await expectLater(
+        failingContainer.read(syncAccountAppRulesProvider)(),
+        completion(isNull),
+      );
+    },
+  );
+
+  testWidgets('startup schedules one background account rules read', (
+    tester,
+  ) async {
+    await mockPreferences({'boundDeviceId': 'device'});
+    const profile = Profile(
+      id: 1,
+      type: ProfileType.url,
+      label: 'Tianji',
+      url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+      autoUpdateDuration: Duration.zero,
+    );
+    final client = _FakeSiteRulesClient();
+    final container = ProviderContainer(
+      overrides: [
+        siteRulesClientProvider.overrideWithValue(client),
+        deviceKeyProvider.overrideWithValue(_FakeKey()),
+        currentProfileProvider.overrideWithValue(profile),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const _StartupSyncTrigger(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(client.getCount, 1);
+  });
+}
+
+class _StartupSyncTrigger extends ConsumerStatefulWidget {
+  const _StartupSyncTrigger();
+
+  @override
+  ConsumerState<_StartupSyncTrigger> createState() =>
+      _StartupSyncTriggerState();
+}
+
+class _StartupSyncTriggerState extends ConsumerState<_StartupSyncTrigger> {
+  @override
+  void initState() {
+    super.initState();
+    scheduleStartupAccountAppRulesSync(ref);
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

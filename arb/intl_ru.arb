@@ -2169,6 +2169,15 @@
   "customRoutingAppsLocal": "Приложения · Только это устройство",
   "appRulesLocalOnly": "Сохранено только на этом устройстве",
   "appRulesSynced": "Синхронизировано с аккаунтом",
+  "zzzAppRulesPendingSync": "Не удалось синхронизировать локальные правила ({count}): некоторые выходы недоступны",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRulesExitUnavailable": "Выход недоступен",
   "customRoutingSitesAccount": "Сайты · Синхронизация с аккаунтом",
   "customRoutingSitesDescription": "Правила сайтов будут синхронизироваться с аккаунтом и сохранятся при смене устройства.",
