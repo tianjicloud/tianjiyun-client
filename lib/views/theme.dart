@@ -2081,6 +2081,7 @@ class _BackgroundItem extends ConsumerWidget {
             TjSpace.md,
           ),
           child: GridView(
+            padding: EdgeInsets.zero,
             gridDelegate: system.isDesktop
                 ? const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 128,
@@ -2337,6 +2338,7 @@ class _AndroidLauncherIconSectionState
             TjSpace.md,
           ),
           child: GridView.count(
+            padding: EdgeInsets.zero,
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
