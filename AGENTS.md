@@ -21,6 +21,8 @@ Read these only when the task touches their area:
   remain, for any change to how a surface is colored.
 - [.agents/tianji-design.md](.agents/tianji-design.md): the Tianji Quiet component library, its tokens, and when to
   use each component.
+- [.agents/personalization.md](.agents/personalization.md): every look-and-layout preference a customer can set,
+  where it lives, which platforms it affects, and what cloud backup carries; read before adding or changing one.
 - [.agents/agent-config.md](.agents/agent-config.md): how to choose between `AGENTS.md`, `.agents`, skills, Codex config,
   command rules, and hooks.
 - [.agents/worktrees.md](.agents/worktrees.md): worktree hygiene across Claude Code, Codex, and Gemini.
