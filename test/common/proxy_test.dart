@@ -29,6 +29,14 @@ class _FakeProxy implements Proxy {
 
   @override
   Future<bool> stopProxy() => _call('stop');
+
+  @override
+  Future<List<String>> clearStaleProxy({
+    ProxyPortProbe isListening = isLoopbackPortListening,
+  }) async {
+    await _call('clearStale');
+    return const [];
+  }
 }
 
 ProxyState _state({required bool isStart}) {
@@ -103,5 +111,31 @@ void main() {
     await queue.close();
 
     expect(proxy.calls, ['start 7890', 'stop', 'stop']);
+  });
+
+  test('the startup cleanup runs before this run sets its proxy', () async {
+    final proxy = _FakeProxy();
+    final queue = SystemProxyQueue(proxy);
+    final inFlight = Completer<bool>();
+    proxy.held = inFlight.future;
+
+    final cleanup = queue.clearStale();
+    final start = queue.apply(_state(isStart: true));
+    inFlight.complete(true);
+    await Future.wait([cleanup, start]);
+
+    expect(proxy.calls, ['clearStale', 'start 7890']);
+  });
+
+  test('the cleanup never touches a proxy this run has set', () async {
+    final proxy = _FakeProxy();
+    final queue = SystemProxyQueue(proxy);
+
+    await queue.apply(_state(isStart: true));
+    await queue.clearStale();
+    await queue.close();
+    await queue.clearStale();
+
+    expect(proxy.calls, ['start 7890', 'stop']);
   });
 }

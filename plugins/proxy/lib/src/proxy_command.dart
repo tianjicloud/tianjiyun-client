@@ -13,6 +13,33 @@ typedef ProxyProcessRunner =
 
 typedef ProxyExecutableChecker = Future<bool> Function(String executable);
 
+/// Whether something accepts connections on a loopback port.
+typedef ProxyPortProbe = Future<bool> Function(int port);
+
+/// A refused connection is the only answer that counts as nothing listening:
+/// a slow or odd answer keeps the proxy, which is the harmless mistake.
+Future<bool> isLoopbackPortListening(int port) async {
+  try {
+    final socket = await Socket.connect(
+      InternetAddress.loopbackIPv4,
+      port,
+      timeout: const Duration(milliseconds: 500),
+    );
+    socket.destroy();
+    return true;
+  } on SocketException catch (error) {
+    return error.osError == null;
+  } catch (_) {
+    return true;
+  }
+}
+
+/// The hosts a proxy of ours, or of any local client, is set to.
+bool isLoopbackProxyHost(String host) {
+  final value = host.trim().toLowerCase();
+  return value == '127.0.0.1' || value == 'localhost' || value == '::1';
+}
+
 @immutable
 class ProxyCommand {
   final String executable;

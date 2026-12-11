@@ -12,5 +12,5 @@ void ProxyPluginCApiRegisterWithRegistrar(
 }
 
 bool ProxyPluginClearStaleProxy() {
-  return proxy::ClearStaleProxy();
+  return proxy::ClearStaleProxy(true);
 }

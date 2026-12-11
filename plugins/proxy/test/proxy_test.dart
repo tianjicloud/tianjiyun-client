@@ -488,4 +488,180 @@ USB 10/100/1000 LAN
       expect(await proxy.stopProxy(), isFalse);
     });
   });
+
+  group('stale system proxy', () {
+    const getOutput = {
+      'web':
+          'Enabled: Yes\nServer: 127.0.0.1\nPort: 7890\nAuthenticated Proxy Enabled: 0\n',
+      'secureweb': 'Enabled: Yes\nServer: 127.0.0.1\nPort: 7890\n',
+      'socksfirewall': 'Enabled: Yes\nServer: 10.0.0.2\nPort: 1080\n',
+    };
+
+    test('parses networksetup proxy output', () {
+      final setting = MacosProxyCommands.parseProxySetting(getOutput['web']!);
+      expect(setting?.enabled, isTrue);
+      expect(setting?.host, '127.0.0.1');
+      expect(setting?.port, 7890);
+      expect(
+        MacosProxyCommands.parseProxySetting(
+          'Enabled: No\nServer: \nPort: 0\n',
+        ),
+        isNull,
+      );
+    });
+
+    MacosProxy macos(List<List<String>> calls, {bool fail = false}) {
+      return MacosProxy(
+        commandRunner: ProxyCommandRunner((
+          executable,
+          arguments, {
+          runInShell = false,
+        }) async {
+          calls.add(arguments);
+          if (arguments.first == '-listallnetworkservices') {
+            return ProcessResult(
+              0,
+              0,
+              'An asterisk (*) denotes that a network service is disabled.\nWi-Fi\n',
+              '',
+            );
+          }
+          if (arguments.first.startsWith('-get')) {
+            final kind = arguments.first.substring(4).replaceAll('proxy', '');
+            return ProcessResult(0, 0, getOutput[kind] ?? '', '');
+          }
+          return ProcessResult(0, fail ? 1 : 0, '', '');
+        }),
+      );
+    }
+
+    test('macOS turns off only loopback proxies whose port is dead', () async {
+      final calls = <List<String>>[];
+      final probed = <int>[];
+      final cleared = await macos(calls).clearStale((port) async {
+        probed.add(port);
+        return false;
+      });
+      final sets = calls.where((c) => c.first.startsWith('-set')).toList();
+      expect(sets, [
+        ['-setwebproxystate', 'Wi-Fi', 'off'],
+        ['-setsecurewebproxystate', 'Wi-Fi', 'off'],
+      ]);
+      expect(probed, [
+        7890,
+      ], reason: 'one probe per port; a remote proxy is never probed');
+      expect(cleared, hasLength(2));
+    });
+
+    test('macOS leaves a proxy whose port answers', () async {
+      final calls = <List<String>>[];
+      final cleared = await macos(calls).clearStale((_) async => true);
+      expect(calls.where((c) => c.first.startsWith('-set')), isEmpty);
+      expect(cleared, isEmpty);
+    });
+
+    test('macOS reports nothing when turning a proxy off fails', () async {
+      final cleared = await macos(
+        [],
+        fail: true,
+      ).clearStale((_) async => false);
+      expect(cleared, isEmpty);
+    });
+
+    LinuxProxy gnome(Map<String, String> values, List<List<String>> calls) {
+      return LinuxProxy(
+        executableChecker: (executable) async => executable == 'gsettings',
+        commandRunner: ProxyCommandRunner((
+          executable,
+          arguments, {
+          runInShell = false,
+        }) async {
+          calls.add(arguments);
+          if (arguments.first == 'get') {
+            final value = values['${arguments[1]} ${arguments[2]}'];
+            return ProcessResult(0, value == null ? 1 : 0, value ?? '', '');
+          }
+          return ProcessResult(0, 0, '', '');
+        }),
+      );
+    }
+
+    Map<String, String> manual(String host, String port) => {
+      'org.gnome.system.proxy mode': "'manual'\n",
+      for (final type in ['http', 'https', 'socks']) ...{
+        'org.gnome.system.proxy.$type host': "'$host'\n",
+        'org.gnome.system.proxy.$type port': '$port\n',
+      },
+    };
+
+    test(
+      'GNOME turns the manual proxy off when its loopback port is dead',
+      () async {
+        final calls = <List<String>>[];
+        final cleared = await gnome(
+          manual('127.0.0.1', '7890'),
+          calls,
+        ).clearStale((_) async => false, desktop: 'GNOME');
+        expect(calls.last, ['set', 'org.gnome.system.proxy', 'mode', 'none']);
+        expect(cleared, ['org.gnome.system.proxy 127.0.0.1:7890']);
+      },
+    );
+
+    test('GNOME keeps a live, remote or unset proxy', () async {
+      for (final (values, listening) in [
+        (manual('127.0.0.1', '7890'), true),
+        (manual('proxy.example', '3128'), false),
+        ({'org.gnome.system.proxy mode': "'none'\n"}, false),
+      ]) {
+        final calls = <List<String>>[];
+        final cleared = await gnome(
+          values,
+          calls,
+        ).clearStale((_) async => listening, desktop: 'GNOME');
+        expect(calls.where((c) => c.first == 'set'), isEmpty);
+        expect(cleared, isEmpty);
+      }
+    });
+
+    test('KDE is left alone', () async {
+      final cleared = await LinuxProxy(
+        executableChecker: (executable) async => executable == 'kwriteconfig6',
+        commandRunner: ProxyCommandRunner((
+          executable,
+          arguments, {
+          runInShell = false,
+        }) async {
+          fail('KDE must not be touched');
+        }),
+      ).clearStale((_) async => false, desktop: 'KDE');
+      expect(cleared, isEmpty);
+    });
+
+    test(
+      'a refused loopback port counts as dead, an open one as alive',
+      () async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final port = server.port;
+        expect(await isLoopbackPortListening(port), isTrue);
+        await server.close();
+        expect(await isLoopbackPortListening(port), isFalse);
+      },
+    );
+
+    test('Windows asks the native side', () async {
+      final channel = MethodChannelProxy();
+      MethodCall? captured;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel.methodChannel, (call) async {
+            captured = call;
+            return true;
+          });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel.methodChannel, null),
+      );
+      expect(await channel.clearStaleProxy(), isTrue);
+      expect(captured?.method, 'ClearStaleProxy');
+    });
+  });
 }

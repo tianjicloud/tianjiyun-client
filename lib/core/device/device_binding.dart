@@ -6,12 +6,14 @@ import 'dart:math';
 import 'package:crypto/crypto.dart' as crypto_hash;
 import 'package:fl_clash/common/subscription_hosts.dart';
 import 'package:fl_clash/core/device/app_integrity.dart';
+import 'package:fl_clash/core/device/device_info.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:flutter/services.dart';
 import 'package:pointycastle/export.dart';
 
 const deviceBindPath = '/s/tianji-client/devices/bind';
 const deviceSelfPath = '/s/tianji-client/devices/self';
+const deviceSelfInfoPath = '/s/tianji-client/devices/self/info';
 const deviceRoutingPath = '/s/tianji-client/routing';
 const sealedProfilePath = '/s/tianji-client/profile';
 
@@ -685,6 +687,7 @@ class DeviceBindingClient {
     required String appVersion,
     required DeviceKeyProvider keyProvider,
     List<String>? hostCandidates,
+    DeviceInfo? deviceInfo,
   }) async {
     final code = normalizeBindingCode(rawCode);
     if (code == null) {
@@ -712,6 +715,7 @@ class DeviceBindingClient {
         : (deviceName.trim().length > 64
               ? deviceName.trim().substring(0, 64)
               : deviceName.trim());
+    final info = deviceInfo?.toJson();
     final payload = utf8.encode(
       json.encode({
         'v': 1,
@@ -725,6 +729,7 @@ class DeviceBindingClient {
         'attestation_chain': [
           for (final cert in material.attestationChainDer) base64UrlNoPad(cert),
         ],
+        if (info != null && info.isNotEmpty) 'device_info': info,
       }),
     );
 
@@ -764,6 +769,25 @@ class DeviceBindingClient {
       kind: DeviceBindingErrorKind.network,
       message: lastTransportError?.toString() ?? 'bind failed',
     );
+  }
+
+  Future<bool> reportDeviceInfo({
+    required String deviceId,
+    required DeviceKeyProvider keyProvider,
+    required DeviceInfo deviceInfo,
+    List<String>? hostCandidates,
+  }) async {
+    final info = deviceInfo.toJson();
+    if (info.isEmpty) return false;
+    final response = await signedRequest(
+      method: 'PUT',
+      path: deviceSelfInfoPath,
+      deviceId: deviceId,
+      keyProvider: keyProvider,
+      hostCandidates: hostCandidates,
+      body: utf8.encode(json.encode({'v': 1, 'device_info': info})),
+    );
+    return response.statusCode == HttpStatus.ok;
   }
 
   Future<bool> unbindSelf({
