@@ -19,8 +19,10 @@
 - **背景**：`AppBackground`（`lib/ui/app_background.dart`）画背景并叠页面色遮罩（深色 0.64、浅色 0.86），
   预设由 `ThemeManager` 里的 `AppBackgroundScope` 下发；有图片背景时首页变透明。
 - **品牌标志**：矢量母版 `assets_source/images/icon/tianjiyun-mark-v2.svg`（渐变 #2BD4FF→#1F5BFF）。所有应用、托盘、通知、
-  APP 内 logo 由 `tool/generate_brand_icons.py` 生成（macOS 带白色圆角底板）；启动画面源文件在 `assets_source/images/splash/`。
-  不要手改生成出的图片，改母版或脚本后重新生成。
+  APP 内 logo（含 Linux 托盘）由 `tool/generate_brand_icons.py` 生成（macOS 带白色圆角底板）。
+- **启动画面**（只在手机端显示，桌面端没有启动画面）：背景是 `assets_source/images/splash/*.svg`，中间叠运营方提供的 3D 标志
+  `assets_source/images/icon/蓝色光泽无限云标志.png`，由 `tool/generate_splash.sh` 合成；安卓 12+ 系统启动 logo 也用这张 3D 图。
+  小尺寸位置一律用扁平标志，3D 图缩小会糊。不要手改生成出的图片，改源文件或脚本后重新生成。
 
 ## 设置清单
 
