@@ -2325,6 +2325,7 @@
   "renameLook": "Переименовать",
   "deleteLook": "Удалить",
   "saveLookFailed": "Не удалось сохранить этот вид. Попробуйте ещё раз.",
+  "photoLibraryOpenFailed": "Не удалось открыть галерею. Попробуйте позже.",
   "launcherIconDefault": "По умолчанию",
   "launcherIconMinimalWhite": "Минималистичный белый",
   "launcherIconBlueWhite": "Белый на синем",

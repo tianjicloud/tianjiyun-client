@@ -12,7 +12,6 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/dashboard_lines.dart';
 import 'package:fl_clash/providers/state.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -64,12 +63,7 @@ class ThemeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (business) {
-      return BaseScaffold(
-        title: context.appLocalizations.businessPersonalizationTitle,
-        body: const _BusinessThemeContent(),
-      );
-    }
+    if (business) return const _AppearancePage();
     final appLocalizations = context.appLocalizations;
     return BaseScaffold(
       title: appLocalizations.theme,
@@ -128,6 +122,46 @@ class ThemeView extends StatelessWidget {
   }
 }
 
+/// The T2 shell of the appearance page: the shared back-and-title bar over
+/// the content, on the page color.
+class _AppearancePage extends StatelessWidget {
+  const _AppearancePage();
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = context.isMobileView;
+    final gutter = _appearanceGutter(context);
+    return BusinessPageStyle(
+      enabled: true,
+      child: ColoredBox(
+        color: SurfaceLevel.page.colorOf(context.colorScheme),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  top: mobile ? 18 : TjSpace.md,
+                  start: mobile ? TjSpace.sm : gutter - TjSpace.xxs,
+                  end: mobile ? TjSpace.sm : gutter - TjSpace.xxs,
+                ),
+                child: TjSubpageHeader(
+                  key: const ValueKey('appearance-header'),
+                  title: context.appLocalizations.businessPersonalizationTitle,
+                  onBack: () => context.safeNestedPop(),
+                ),
+              ),
+              const SizedBox(height: TjSpace.xs),
+              const Expanded(child: _BusinessThemeContent()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FollowSystemAccentItem extends StatelessWidget {
   const _FollowSystemAccentItem();
 
@@ -167,7 +201,7 @@ class _BusinessThemeContent extends ConsumerWidget {
     final mobile = context.isMobileView;
     return ListView(
       padding: EdgeInsets.only(
-        top: context.contentTopPadding,
+        top: TjSpace.xs,
         bottom: context.bottomInset + TjSpace.xxl,
       ),
       children: [
@@ -1188,7 +1222,10 @@ class _ThemePresetPicker extends ConsumerWidget {
             selected: selectedSaved?.id == saved.id,
             onPressed: () => ref
                 .read(themeSettingProvider.notifier)
-                .update((state) => applySavedTheme(state, saved)),
+                .update(
+                  (state) =>
+                      applySavedTheme(state, saved, desktop: system.isDesktop),
+                ),
           ),
         ),
       _CustomThemeCard(
@@ -1353,6 +1390,68 @@ class _CustomThemeCard extends StatelessWidget {
   }
 }
 
+/// A tile whose press feedback stays on its [preview]; the [label] below sits
+/// outside the pressed surface yet is part of the tap target.
+class _PressTile extends StatelessWidget {
+  const _PressTile({
+    this.surfaceKey,
+    required this.preview,
+    required this.label,
+    required this.shape,
+    required this.onPressed,
+    this.gap = 0,
+    this.previewSize,
+  });
+
+  final Key? surfaceKey;
+
+  /// A preview of this size, centered, instead of one as wide as the tile.
+  final Size? previewSize;
+
+  final Widget preview;
+  final Widget label;
+  final OutlinedBorder shape;
+  final VoidCallback? onPressed;
+  final double gap;
+
+  Widget _surface() {
+    final surface = PressSurface(
+      key: surfaceKey ?? const ValueKey('press-tile-surface'),
+      fill: Colors.transparent,
+      shape: shape,
+      // The card holds an image, so the press tints it whole; an ink laid
+      // under the image would never show.
+      look: PressLook.tint,
+      onPressed: onPressed,
+      child: preview,
+    );
+    final size = previewSize;
+    if (size == null) return surface;
+    return Center(
+      child: SizedBox.fromSize(size: size, child: surface),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _surface(),
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsets.only(top: gap),
+            child: label,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 /// Shared frame for every theme tile: preview box, name below, unified badge.
 class _ThemeCardFrame extends StatelessWidget {
   const _ThemeCardFrame({
@@ -1400,44 +1499,37 @@ class _ThemeCardFrame extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        PressSurface(
-          fill: Colors.transparent,
-          shape: AppShape.all(radius),
-          onPressed: onPressed,
-          child: SizedBox(
-            width: mobile ? 96 : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (mobile)
-                  SizedBox(height: 120, child: box)
-                else
-                  AspectRatio(aspectRatio: 16 / 10, child: box),
-                const SizedBox(height: 7),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text.rich(
-                    TextSpan(
-                      text: name,
-                      style: TjText.footnote(context).copyWith(
-                        color: context.colorScheme.onSurface,
-                        height: 19 / 13,
-                      ),
-                      children: [
-                        if (suffix != null)
-                          TextSpan(
-                            text: suffix,
-                            style: TjText.micro(
-                              context,
-                            ).copyWith(color: _mutedOf(context)),
-                          ),
-                      ],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        SizedBox(
+          width: mobile ? 96 : null,
+          child: _PressTile(
+            shape: AppShape.all(radius),
+            onPressed: onPressed,
+            gap: 7,
+            preview: mobile
+                ? SizedBox(width: 96, height: 120, child: box)
+                : AspectRatio(aspectRatio: 16 / 10, child: box),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text.rich(
+                TextSpan(
+                  text: name,
+                  style: TjText.footnote(context).copyWith(
+                    color: context.colorScheme.onSurface,
+                    height: 19 / 13,
                   ),
+                  children: [
+                    if (suffix != null)
+                      TextSpan(
+                        text: suffix,
+                        style: TjText.micro(
+                          context,
+                        ).copyWith(color: _mutedOf(context)),
+                      ),
+                  ],
                 ),
-              ],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ),
@@ -1856,6 +1948,9 @@ Future<bool> _saveCurrentTheme(
           (state) => state.copyWith(
             savedThemes: [...state.savedThemes, saved],
             customBackgroundId: saved.customBackgroundId,
+            lastPresetId:
+                matchingThemePreset(state, desktop: system.isDesktop)?.id ??
+                state.lastPresetId,
           ),
         );
     return true;
@@ -1911,22 +2006,15 @@ Future<void> _deleteSavedTheme(
   ThemeProps theme,
   SavedThemeProps saved,
 ) async {
-  final active =
-      theme.background == 'custom' &&
-      theme.customBackgroundId == saved.customBackgroundId &&
-      saved.customBackgroundId != null;
-  if (active) await restoreSavedThemeBackground(saved.id);
+  final desktop = system.isDesktop;
+  final revert = deletingSavedThemeChangesLook(theme, saved, desktop: desktop);
   ref
       .read(themeSettingProvider.notifier)
       .update(
-        (state) => state.copyWith(
-          savedThemes: [
-            for (final item in state.savedThemes)
-              if (item.id != saved.id) item,
-          ],
-          customBackgroundId: active ? null : state.customBackgroundId,
-        ),
+        (state) => themeAfterDeletingSaved(state, saved, desktop: desktop),
       );
+  // The image in use goes with the look it came from.
+  if (revert && theme.background == 'custom') await removeThemeBackground();
   if (saved.background == 'custom') {
     await removeThemeBackground(id: saved.id);
   }
@@ -3476,7 +3564,7 @@ class _BackgroundItem extends ConsumerWidget {
                 if (value == 'custom') {
                   final size = MediaQuery.sizeOf(context);
                   final ratio = MediaQuery.devicePixelRatioOf(context);
-                  await globalState.safeRun(() async {
+                  try {
                     final file = await pickAndStoreThemeBackground(
                       maxWidth: min((size.width * ratio).round(), 2560),
                       maxHeight: min((size.height * ratio).round(), 2560),
@@ -3491,7 +3579,17 @@ class _BackgroundItem extends ConsumerWidget {
                             ),
                           );
                     }
-                  });
+                  } catch (error, stack) {
+                    // The raw exception is for the log, never for the user.
+                    commonPrint.log(
+                      'pick background ===> ${compactError(error)}, $stack',
+                      logLevel: LogLevel.warning,
+                    );
+                    dialogs.showBanner(
+                      strings.photoLibraryOpenFailed,
+                      level: BannerLevel.error,
+                    );
+                  }
                 } else {
                   if (background == 'custom' && customBackgroundId == null) {
                     await removeThemeBackground();
@@ -3621,42 +3719,37 @@ class _BackgroundChoiceCard extends StatelessWidget {
     final mobile = context.isMobileView;
     if (panel) {
       final dark = context.colorScheme.brightness == Brightness.dark;
-      return PressSurface(
-        fill: Colors.transparent,
+      return _PressTile(
         shape: AppShape.all(mobile ? 14 : 10),
         onPressed: onPressed,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 5,
-          children: [
-            AspectRatio(
-              aspectRatio: mobile ? 3 / 4 : 16 / 10,
-              child: Stack(
-                clipBehavior: Clip.none,
-                fit: StackFit.expand,
-                children: [
-                  image,
-                  if (selected)
-                    Positioned(
-                      top: -5,
-                      right: -5,
-                      child: BusinessSelectionBadge(
-                        size: mobile ? 20 : 18,
-                        outlineColor: outline,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.micro(context).copyWith(
-                color: dark ? const Color(0xFFA9B4C8) : const Color(0xFF4A5060),
-              ),
-            ),
-          ],
+        gap: 5,
+        preview: AspectRatio(
+          aspectRatio: mobile ? 3 / 4 : 16 / 10,
+          child: Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: [
+              image,
+              if (selected)
+                Positioned(
+                  top: -5,
+                  right: -5,
+                  child: BusinessSelectionBadge(
+                    size: mobile ? 20 : 18,
+                    outlineColor: outline,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        label: Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TjText.micro(context).copyWith(
+            color: dark ? const Color(0xFFA9B4C8) : const Color(0xFF4A5060),
+          ),
         ),
       );
     }
@@ -3853,67 +3946,60 @@ class _AndroidLauncherIconSectionState
 
   Widget _launcherIconItem(BuildContext context, String id, String label) {
     final selected = !_loading && _selected == id;
-    return PressSurface(
-      key: ValueKey('launcher-icon-$id'),
-      fill: Colors.transparent,
-      shape: AppShape.all(AppCorner.sm),
+    return _PressTile(
+      surfaceKey: ValueKey('launcher-icon-$id'),
+      shape: AppShape.all(17),
+      previewSize: const Size.square(60),
       onPressed: _loading || _changing || _selected == id
           ? null
           : () => _selectIcon(id),
-      child: Padding(
-        padding: EdgeInsets.zero,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    shape: AppShape.all(17),
-                    shadows: const [
-                      BoxShadow(
-                        color: Color(0x1F0A1428),
-                        offset: Offset(0, 3),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: ClipRSuperellipse(
-                    borderRadius: AppRadius.all(17),
-                    child: SizedBox.square(
-                      dimension: 60,
-                      child: Image.asset(
-                        'assets/images/launcher_icons/$id.png',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
+      gap: TjSpace.xs,
+      preview: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: AppShape.all(17),
+              shadows: const [
+                BoxShadow(
+                  color: Color(0x1F0A1428),
+                  offset: Offset(0, 3),
+                  blurRadius: 10,
                 ),
-                if (selected)
-                  Positioned(
-                    top: -6,
-                    right: -6,
-                    child: BusinessSelectionBadge(
-                      outlineColor: context.raisedSurfaceLevel.colorOf(
-                        context.colorScheme,
-                      ),
-                    ),
-                  ),
               ],
             ),
-            const SizedBox(height: TjSpace.xs),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.captionRegular(context).copyWith(
-                color: context.colorScheme.brightness == Brightness.dark
-                    ? context.colorScheme.onSurface
-                    : const Color(0xFF3B4252),
+            child: ClipRSuperellipse(
+              borderRadius: AppRadius.all(17),
+              child: SizedBox.square(
+                dimension: 60,
+                child: Image.asset(
+                  'assets/images/launcher_icons/$id.png',
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
-          ],
+          ),
+          if (selected)
+            Positioned(
+              top: -6,
+              right: -6,
+              child: BusinessSelectionBadge(
+                outlineColor: context.raisedSurfaceLevel.colorOf(
+                  context.colorScheme,
+                ),
+              ),
+            ),
+        ],
+      ),
+      label: Text(
+        label,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TjText.captionRegular(context).copyWith(
+          color: context.colorScheme.brightness == Brightness.dark
+              ? context.colorScheme.onSurface
+              : const Color(0xFF3B4252),
         ),
       ),
     );

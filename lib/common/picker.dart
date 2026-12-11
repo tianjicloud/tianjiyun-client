@@ -3,11 +3,30 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Picker {
-  Future<File?> pickBackgroundImage() async {
+  bool _imagePickerBusy = false;
+
+  /// Runs one image pick at a time: a second request while one is open is
+  /// dropped (null), and a platform failure reads as a localized message, not
+  /// as the raw exception.
+  Future<T?> _exclusively<T>(Future<T?> Function() pick) async {
+    if (_imagePickerBusy) return null;
+    _imagePickerBusy = true;
+    try {
+      return await pick();
+    } on PlatformException catch (error) {
+      if (error.code == 'already_active') return null;
+      throw MessageException(currentAppLocalizations.photoLibraryOpenFailed);
+    } finally {
+      _imagePickerBusy = false;
+    }
+  }
+
+  Future<File?> pickBackgroundImage() => _exclusively(() async {
     if (system.isAndroid) {
       final selected = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -16,7 +35,7 @@ class Picker {
     }
     final selected = await FilePicker.pickFile(type: FileType.image);
     return selected?.path == null ? null : File(selected!.path!);
-  }
+  });
 
   Future<PlatformFile?> pickerFile() async {
     return FilePicker.pickFile(initialDirectory: await appPath.downloadDirPath);
@@ -50,7 +69,9 @@ class Picker {
     return uri;
   }
 
-  Future<String?> pickerConfigQRCode() async {
+  Future<String?> pickerConfigQRCode() => _exclusively(_pickConfigQRCode);
+
+  Future<String?> _pickConfigQRCode() async {
     final xFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (xFile == null) {
       return null;

@@ -3709,6 +3709,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Импорт из буфера",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("Пиры"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось открыть галерею. Попробуйте позже.",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Выбрать из галереи"),
     "pinWindow": MessageLookupByLibrary.simpleMessage(
       "Закрепить поверх всех окон",

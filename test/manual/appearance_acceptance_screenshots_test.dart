@@ -79,6 +79,20 @@ void main() {
     filename: 'appearance-Diy.png',
   );
   _addScreenshotCase(
+    'DiyPressed',
+    size: const Size(390, 844),
+    platform: _Platform.android,
+    dark: false,
+    diy: true,
+    theme: const ThemeProps(
+      primaryColor: 0xFF0A55F5,
+      background: 'starfield',
+      themeMode: ThemeMode.system,
+    ),
+    filename: 'appearance-DiyPressed.png',
+    pressLabel: '极光',
+  );
+  _addScreenshotCase(
     'Win',
     size: const Size(1280, 860),
     platform: _Platform.windows,
@@ -143,6 +157,7 @@ void _addScreenshotCase(
   required bool diy,
   required ThemeProps theme,
   required String filename,
+  String? pressLabel,
 }) {
   testWidgets(description, (tester) async {
     await _renderCase(
@@ -153,6 +168,7 @@ void _addScreenshotCase(
       diy: diy,
       theme: theme,
       filename: filename,
+      pressLabel: pressLabel,
     );
   }, skip: !_runAcceptanceScreenshots);
 }
@@ -165,6 +181,7 @@ Future<void> _renderCase(
   required bool diy,
   required ThemeProps theme,
   required String filename,
+  String? pressLabel,
 }) async {
   final desktop = platform != _Platform.android;
   // The test binding draws shadows hard; the design's are soft.
@@ -293,6 +310,16 @@ Future<void> _renderCase(
       closeTo(tester.getTopLeft(find.text('背景')).dx, 0.01),
     );
   }
+  TestGesture? holding;
+  if (pressLabel != null) {
+    // Hold a finger on the card, just above its label, to show the press.
+    final label = find.text(pressLabel).last;
+    await tester.ensureVisible(label);
+    holding = await tester.startGesture(
+      tester.getCenter(label) - const Offset(0, 40),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+  }
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_screenKey),
   );
@@ -307,6 +334,7 @@ Future<void> _renderCase(
       '$_acceptanceDirectory/$filename',
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
   );
+  await holding?.up();
   debugDisableShadows = true;
   await tester.pumpWidget(const SizedBox.shrink());
   container.dispose();

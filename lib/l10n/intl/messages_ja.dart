@@ -3025,6 +3025,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "クリップボードから追加",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("ピア"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "フォトライブラリを開けませんでした。しばらくしてからもう一度お試しください。",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("アルバムから選択"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("最前面に固定"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("WebDAVを連携してください"),

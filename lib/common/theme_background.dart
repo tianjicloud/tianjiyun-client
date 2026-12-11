@@ -16,15 +16,29 @@ Future<String> Function(String id) savedThemeBackgroundPath = (id) =>
 @visibleForTesting
 Future<File?> Function()? themeBackgroundPickerOverride;
 
+bool _pickingThemeBackground = false;
+
+/// Picks an image and stores it as the background. Null when the user
+/// cancels, or when a pick is already open (the new request is dropped).
 Future<File?> pickAndStoreThemeBackground({
   required int maxWidth,
   required int maxHeight,
 }) async {
-  final source =
-      await (themeBackgroundPickerOverride?.call() ??
-          picker.pickBackgroundImage());
-  if (source == null) return null;
-  return storeThemeBackground(source, maxWidth: maxWidth, maxHeight: maxHeight);
+  if (_pickingThemeBackground) return null;
+  _pickingThemeBackground = true;
+  try {
+    final source =
+        await (themeBackgroundPickerOverride?.call() ??
+            picker.pickBackgroundImage());
+    if (source == null) return null;
+    return await storeThemeBackground(
+      source,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+    );
+  } finally {
+    _pickingThemeBackground = false;
+  }
 }
 
 Future<File> storeThemeBackground(

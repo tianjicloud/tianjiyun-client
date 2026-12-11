@@ -3541,6 +3541,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Import from clipboard",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("Peers"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn’t open the photo library. Please try again later.",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Choose from album"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("Pin window"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage(
