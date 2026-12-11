@@ -19,7 +19,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../helpers/test_app.dart';
-import '../helpers/test_database_providers.dart';
 import '../helpers/test_profiles.dart';
 
 const _acceptanceDirectory = 'build/_tmp/accept';
@@ -172,14 +171,7 @@ void main() {
       size: const Size(390, 844),
       desktop: false,
       dark: false,
-      page: (context) => BaseScaffold(
-        title: context.appLocalizations.advancedConfig,
-        body: const BusinessAdvancedConfigView(),
-      ),
-      overrides: [
-        currentProfileProvider.overrideWithValue(_profile),
-        scriptsProvider.overrideWith(() => TestScripts()),
-      ],
+      page: (context) => const AdvancedConfigView(),
       verify: () =>
           expect(find.text('这里的改动可能导致无法连接，建议只在客服指导下修改。'), findsOneWidget),
     ),

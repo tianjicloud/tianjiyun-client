@@ -1316,7 +1316,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "compact": MessageLookupByLibrary.simpleMessage("간결하게"),
     "compactSidebar": MessageLookupByLibrary.simpleMessage("사이드바 간소화"),
     "compatible": MessageLookupByLibrary.simpleMessage("호환 모드"),
-    "configuration": MessageLookupByLibrary.simpleMessage("Configuration"),
     "confirm": MessageLookupByLibrary.simpleMessage("확인"),
     "confirmClearAllData": MessageLookupByLibrary.simpleMessage(
       "모든 데이터를 지우시겠습니까?",
@@ -1756,9 +1755,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "edit": MessageLookupByLibrary.simpleMessage("편집"),
     "editDashboard": MessageLookupByLibrary.simpleMessage("대시보드 편집"),
     "editGlobalRules": MessageLookupByLibrary.simpleMessage("전역 규칙 편집"),
-    "editOverrideContent": MessageLookupByLibrary.simpleMessage(
-      "Edit override content",
-    ),
     "editProxy": MessageLookupByLibrary.simpleMessage("프록시 편집"),
     "editProxyGroup": MessageLookupByLibrary.simpleMessage("프록시 그룹 편집"),
     "editRule": MessageLookupByLibrary.simpleMessage("규칙 편집"),
@@ -2514,7 +2510,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "이 외부 리소스는 텍스트 파일이 아닙니다",
     ),
     "none": MessageLookupByLibrary.simpleMessage("없음"),
-    "notEnabled": MessageLookupByLibrary.simpleMessage("Off"),
     "notRunning": MessageLookupByLibrary.simpleMessage("실행 중 아님"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "현재 프록시 그룹은 선택할 수 없습니다",
@@ -2647,10 +2642,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "전역 모드가 활성화되어 있습니다",
     ),
     "outboundModeRestoreRule": MessageLookupByLibrary.simpleMessage("규칙으로 복원"),
-    "overrideConfig": MessageLookupByLibrary.simpleMessage("Override config"),
-    "overrideConfigDescription": MessageLookupByLibrary.simpleMessage(
-      "Override subscription settings with your own YAML snippet",
-    ),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("대상 덮어쓰기"),
     "overrideEntries": MessageLookupByLibrary.simpleMessage("덮어쓰기 항목"),
     "overridesLabel": MessageLookupByLibrary.simpleMessage("재정의"),
@@ -2956,12 +2947,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "restartService": MessageLookupByLibrary.simpleMessage("서비스 다시 시작"),
     "restore": MessageLookupByLibrary.simpleMessage("복원"),
     "restoreAllData": MessageLookupByLibrary.simpleMessage("모든 데이터 복원"),
-    "restoreDefaultSettings": MessageLookupByLibrary.simpleMessage(
-      "Restore defaults",
-    ),
-    "restoreDefaultSettingsConfirm": MessageLookupByLibrary.simpleMessage(
-      "This clears all overrides and scripts for this subscription and restores its original settings.",
-    ),
     "restoreOnlyConfig": MessageLookupByLibrary.simpleMessage("프로필만 복원"),
     "restoreStrategy": MessageLookupByLibrary.simpleMessage("복원 방식"),
     "restoreStrategyCompatible": MessageLookupByLibrary.simpleMessage("호환"),
@@ -3109,9 +3094,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "runTime": MessageLookupByLibrary.simpleMessage("실행 시간"),
     "running": MessageLookupByLibrary.simpleMessage("실행 중"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("런타임 구성"),
-    "runtimeConfigDescription": MessageLookupByLibrary.simpleMessage(
-      "The full configuration in effect (read-only)",
-    ),
     "safeMode": MessageLookupByLibrary.simpleMessage("안전 모드"),
     "safeModeAppTitle": m136,
     "saturation": MessageLookupByLibrary.simpleMessage("채도"),
@@ -3533,9 +3515,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "value": MessageLookupByLibrary.simpleMessage("값"),
     "view": MessageLookupByLibrary.simpleMessage("보기"),
     "viewAll": MessageLookupByLibrary.simpleMessage("모두 보기"),
-    "viewRuntimeConfig": MessageLookupByLibrary.simpleMessage(
-      "View runtime config",
-    ),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("가상 IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("선명"),
     "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(

@@ -1198,7 +1198,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "compact": MessageLookupByLibrary.simpleMessage("紧凑"),
     "compactSidebar": MessageLookupByLibrary.simpleMessage("紧凑侧栏"),
     "compatible": MessageLookupByLibrary.simpleMessage("兼容模式"),
-    "configuration": MessageLookupByLibrary.simpleMessage("配置"),
     "confirm": MessageLookupByLibrary.simpleMessage("确定"),
     "confirmClearAllData": MessageLookupByLibrary.simpleMessage("确定要清除所有数据？"),
     "confirmDeleteProxyGroup": MessageLookupByLibrary.simpleMessage(
@@ -1574,7 +1573,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "edit": MessageLookupByLibrary.simpleMessage("编辑"),
     "editDashboard": MessageLookupByLibrary.simpleMessage("编辑仪表盘"),
     "editGlobalRules": MessageLookupByLibrary.simpleMessage("编辑全局规则"),
-    "editOverrideContent": MessageLookupByLibrary.simpleMessage("编辑覆写内容"),
     "editProxy": MessageLookupByLibrary.simpleMessage("编辑代理"),
     "editProxyGroup": MessageLookupByLibrary.simpleMessage("编辑策略组"),
     "editRule": MessageLookupByLibrary.simpleMessage("编辑规则"),
@@ -2248,7 +2246,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "nodes": MessageLookupByLibrary.simpleMessage("节点"),
     "nonTextProviderFile": MessageLookupByLibrary.simpleMessage("该外部资源不是文本文件"),
     "none": MessageLookupByLibrary.simpleMessage("无"),
-    "notEnabled": MessageLookupByLibrary.simpleMessage("未启用"),
     "notRunning": MessageLookupByLibrary.simpleMessage("未运行"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage("当前代理组无法选中"),
     "ntpInterval": MessageLookupByLibrary.simpleMessage("同步间隔（分钟）"),
@@ -2373,10 +2370,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "当前为全局模式",
     ),
     "outboundModeRestoreRule": MessageLookupByLibrary.simpleMessage("恢复规则"),
-    "overrideConfig": MessageLookupByLibrary.simpleMessage("覆写配置"),
-    "overrideConfigDescription": MessageLookupByLibrary.simpleMessage(
-      "用自己的 YAML 片段覆盖订阅里的设置",
-    ),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("覆盖目标地址"),
     "overrideEntries": MessageLookupByLibrary.simpleMessage("覆写项"),
     "overridesLabel": MessageLookupByLibrary.simpleMessage("覆写"),
@@ -2658,10 +2651,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "restartService": MessageLookupByLibrary.simpleMessage("重启服务"),
     "restore": MessageLookupByLibrary.simpleMessage("恢复"),
     "restoreAllData": MessageLookupByLibrary.simpleMessage("恢复所有数据"),
-    "restoreDefaultSettings": MessageLookupByLibrary.simpleMessage("恢复默认设置"),
-    "restoreDefaultSettingsConfirm": MessageLookupByLibrary.simpleMessage(
-      "将清除这个订阅的所有覆写与脚本设置，恢复为订阅原本的内容。",
-    ),
     "restoreOnlyConfig": MessageLookupByLibrary.simpleMessage("仅恢复配置文件"),
     "restoreStrategy": MessageLookupByLibrary.simpleMessage("恢复策略"),
     "restoreStrategyCompatible": MessageLookupByLibrary.simpleMessage("兼容"),
@@ -2795,9 +2784,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "runTime": MessageLookupByLibrary.simpleMessage("运行时长"),
     "running": MessageLookupByLibrary.simpleMessage("运行中"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("运行时配置"),
-    "runtimeConfigDescription": MessageLookupByLibrary.simpleMessage(
-      "当前实际生效的完整配置（只读）",
-    ),
     "safeMode": MessageLookupByLibrary.simpleMessage("安全模式"),
     "safeModeAppTitle": m136,
     "saturation": MessageLookupByLibrary.simpleMessage("饱和度"),
@@ -3157,7 +3143,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "value": MessageLookupByLibrary.simpleMessage("值"),
     "view": MessageLookupByLibrary.simpleMessage("查看"),
     "viewAll": MessageLookupByLibrary.simpleMessage("查看全部"),
-    "viewRuntimeConfig": MessageLookupByLibrary.simpleMessage("查看运行时配置"),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("虚拟 IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("鲜明"),
     "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(

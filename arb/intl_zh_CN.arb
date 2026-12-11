@@ -2269,14 +2269,5 @@
   "appearancePureBlackDescriptionDesktop": "深色时生效",
   "disconnectAll": "全部断开",
   "advancedConfigNotice": "这里的改动可能导致无法连接，建议只在客服指导下修改。",
-  "overrideConfig": "覆写配置",
-  "overrideConfigDescription": "用自己的 YAML 片段覆盖订阅里的设置",
-  "editOverrideContent": "编辑覆写内容",
-  "notEnabled": "未启用",
-  "runtimeConfigDescription": "当前实际生效的完整配置（只读）",
-  "restoreDefaultSettings": "恢复默认设置",
-  "restoreDefaultSettingsConfirm": "将清除这个订阅的所有覆写与脚本设置，恢复为订阅原本的内容。",
-  "configuration": "配置",
-  "viewRuntimeConfig": "查看运行时配置",
   "line": "线路"
 }

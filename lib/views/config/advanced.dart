@@ -1,8 +1,4 @@
-import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
@@ -14,8 +10,6 @@ import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
-import 'package:fl_clash/views/profiles/extend/extend.dart';
-import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/dashboard/widgets/outbound_mode.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,6 +87,11 @@ class AdvancedConfigView extends StatelessWidget {
           bottom: 16 + context.bottomInset,
         ),
         children: [
+          TjNotice(
+            dense: true,
+            level: TjNoticeLevel.warn,
+            title: appLocalizations.advancedConfigNotice,
+          ),
           generateSection(items: items),
           generateSection(
             title: appLocalizations.customResources,
@@ -129,109 +128,6 @@ class _OutboundModeItem extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// The Tianji subscription's compact advanced page: overrides and the runtime
-/// config, with destructive changes kept behind a confirmation.
-class BusinessAdvancedConfigView extends ConsumerWidget {
-  const BusinessAdvancedConfigView({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.appLocalizations;
-    final profile = ref.watch(currentProfileProvider);
-    final scripts = ref.watch(scriptsProvider).value ?? const <Script>[];
-    final script = scripts.firstWhereOrNull(
-      (script) => script.id == profile?.scriptId,
-    );
-    final overridesEnabled = profile?.extendType == ExtendType.script;
-    Future<void> push(Widget page) => BaseNavigator.push(context, page);
-    Future<void> restoreDefaults() async {
-      final confirmed = await dialogs.showMessage(
-        title: l10n.restoreDefaultSettings,
-        message: TextSpan(text: l10n.restoreDefaultSettingsConfirm),
-        confirmText: l10n.restoreDefaultSettings,
-        destructive: true,
-      );
-      if (confirmed != true || profile == null) return;
-      ref
-          .read(profilesProvider.notifier)
-          .updateProfile(
-            profile.id,
-            (state) => state.copyWith(
-              extendType: ExtendType.standard,
-              scriptId: null,
-              overrides: const ProfileOverrides(),
-            ),
-          );
-    }
-
-    return ListView(
-      padding: EdgeInsets.fromLTRB(
-        TjSpace.sm,
-        context.sectionsTopPadding,
-        TjSpace.sm,
-        context.bottomInset + TjSpace.xl,
-      ),
-      children: [
-        TjNotice(
-          dense: true,
-          level: TjNoticeLevel.warn,
-          title: l10n.advancedConfigNotice,
-        ),
-        TjSection(
-          title: l10n.overridesLabel,
-          children: [
-            TjRow.toggle(
-              title: l10n.overrideConfig,
-              subtitle: l10n.overrideConfigDescription,
-              value: overridesEnabled,
-              onChanged: profile == null
-                  ? null
-                  : (value) => ref
-                        .read(profilesProvider.notifier)
-                        .updateProfile(
-                          profile.id,
-                          (state) => state.copyWith(
-                            extendType: value
-                                ? ExtendType.script
-                                : ExtendType.standard,
-                          ),
-                        ),
-            ),
-            TjRow.nav(
-              title: l10n.editOverrideContent,
-              onTap: profile == null
-                  ? null
-                  : () => push(ExtendView(profileId: profile.id)),
-            ),
-            TjRow.nav(
-              title: l10n.script,
-              value: script?.label ?? l10n.notEnabled,
-              onTap: () => push(const ScriptsView()),
-            ),
-          ],
-        ),
-        TjSection(
-          title: l10n.configuration,
-          children: [
-            TjRow.nav(
-              title: l10n.viewRuntimeConfig,
-              subtitle: l10n.runtimeConfigDescription,
-              onTap: profile == null
-                  ? null
-                  : () => push(PreviewProfileView(profile: profile)),
-            ),
-            TjRow(
-              title: l10n.restoreDefaultSettings,
-              destructive: true,
-              onTap: profile == null ? null : restoreDefaults,
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

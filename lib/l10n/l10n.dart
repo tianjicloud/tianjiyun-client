@@ -7988,8 +7988,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16484,8 +16483,7 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc:
-          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }
@@ -17300,91 +17298,6 @@ class AppLocalizations {
     return Intl.message(
       'These changes can break the connection. Only modify them with guidance from support.',
       name: 'advancedConfigNotice',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Override config`
-  String get overrideConfig {
-    return Intl.message(
-      'Override config',
-      name: 'overrideConfig',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Override subscription settings with your own YAML snippet`
-  String get overrideConfigDescription {
-    return Intl.message(
-      'Override subscription settings with your own YAML snippet',
-      name: 'overrideConfigDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Edit override content`
-  String get editOverrideContent {
-    return Intl.message(
-      'Edit override content',
-      name: 'editOverrideContent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Off`
-  String get notEnabled {
-    return Intl.message('Off', name: 'notEnabled', desc: '', args: []);
-  }
-
-  /// `The full configuration in effect (read-only)`
-  String get runtimeConfigDescription {
-    return Intl.message(
-      'The full configuration in effect (read-only)',
-      name: 'runtimeConfigDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Restore defaults`
-  String get restoreDefaultSettings {
-    return Intl.message(
-      'Restore defaults',
-      name: 'restoreDefaultSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This clears all overrides and scripts for this subscription and restores its original settings.`
-  String get restoreDefaultSettingsConfirm {
-    return Intl.message(
-      'This clears all overrides and scripts for this subscription and restores its original settings.',
-      name: 'restoreDefaultSettingsConfirm',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Configuration`
-  String get configuration {
-    return Intl.message(
-      'Configuration',
-      name: 'configuration',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `View runtime config`
-  String get viewRuntimeConfig {
-    return Intl.message(
-      'View runtime config',
-      name: 'viewRuntimeConfig',
       desc: '',
       args: [],
     );
