@@ -5,6 +5,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj_subpage_header.dart';
 import 'package:fl_clash/views/account/account_view.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
@@ -165,8 +166,16 @@ Future<void> _expectPushAndReturn(
   expect(page, findsOneWidget);
 
   final back = find.byTooltip(UiLocalizations.of(tester.element(page)).back);
-  expect(back, findsOneWidget);
-  await tester.tap(back);
+  if (back.evaluate().isNotEmpty) {
+    await tester.tap(back.first);
+  } else {
+    final subpageBack = find.descendant(
+      of: find.byType(TjSubpageHeader),
+      matching: find.byType(PressSurface),
+    );
+    expect(subpageBack, findsOneWidget);
+    await tester.tap(subpageBack);
+  }
   await tester.pumpAndSettle();
   expect(page, findsNothing);
   expect(find.byType(AccountView), findsOneWidget);
