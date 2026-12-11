@@ -228,7 +228,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m83(count) => "${count} sin respuesta";
 
   static String m84(days) =>
-      "Tu plan caduca en ${days} días. Después no podrás conectarte.";
+      "El plan caduca en ${days} días y luego no podrás conectarte.";
 
   static String m85(action) => "Ya lo usa “${action}”. Elige otro atajo.";
 
@@ -779,9 +779,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
     ),
-    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
-      "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
-    ),
+    "backgroundResidentialCheckDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
+        ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Color sólido"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Campo estelar",
@@ -1180,9 +1181,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renovar ahora",
     ),
-    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
-      "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
-    ),
+    "businessOnboardingFailedRetainedConfig":
+        MessageLookupByLibrary.simpleMessage(
+          "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
+        ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Volver a validar",
     ),
@@ -1233,9 +1235,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileAddAutoUpdate": MessageLookupByLibrary.simpleMessage(
       "Actualización automática",
     ),
-    "businessProfileAddClipboardRecognized": MessageLookupByLibrary.simpleMessage(
-      "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
-    ),
+    "businessProfileAddClipboardRecognized":
+        MessageLookupByLibrary.simpleMessage(
+          "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
+        ),
     "businessProfileAddCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Añadir reglas a una suscripción existente",
     ),
@@ -1281,9 +1284,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Eliminar esta suscripción",
     ),
-    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
-      "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
-    ),
+    "businessProfileEditDeleteDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
+        ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Eliminar suscripción",
     ),
@@ -1310,9 +1314,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Abrir"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Plan"),
-    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
-      "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
-    ),
+    "businessProfileEditPreviewDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
+        ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Este enlace contiene un token personal. No lo compartas.",
     ),
@@ -2663,7 +2668,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Tu plan ha caducado, no puedes conectarte ahora. Se recuperará automáticamente al renovarlo.",
+      "El plan caducó. Renuévalo para conectarte.",
     ),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage(
       "Sin conectar · Plan caducado",
@@ -2693,10 +2698,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
-      "El adaptador virtual no pudo iniciarse; por ahora se usa el proxy del sistema. Los juegos y las herramientas de línea de comandos que ignoran el proxy del sistema no pasarán por Tianji Cloud.",
+      "El adaptador no arrancó; proxy del sistema",
     ),
     "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
-      "Se necesita permiso para el adaptador virtual; por ahora se usa el proxy del sistema. Los juegos y las herramientas de línea de comandos que ignoran el proxy del sistema no pasarán por Tianji Cloud.",
+      "Adaptador sin permiso, proxy del sistema",
     ),
     "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("Intervalo de salto"),
@@ -2821,9 +2826,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificado instalado",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -3357,7 +3363,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tráfico restante",
     ),
     "mobileTrafficNotProxiedDesc": MessageLookupByLibrary.simpleMessage(
-      "La conexión proxy está desactivada. Actívala para que el tráfico móvil pase por Tianji Cloud",
+      "Activa el proxy para enrutar el tráfico móvil",
     ),
     "mobileTrafficNotProxiedTitle": MessageLookupByLibrary.simpleMessage(
       "El tráfico móvil no pasa por Tianji Cloud",
@@ -3511,9 +3517,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "No se pudo importar",
     ),
-    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
-      "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
-    ),
+    "onboardingFailureUnreachableDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
+        ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "No se puede acceder a la dirección de suscripción",
     ),

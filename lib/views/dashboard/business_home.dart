@@ -335,7 +335,8 @@ class _HomeNoticeBar extends ConsumerWidget {
           Expanded(
             child: Text(
               message,
-              maxLines: 2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: _homeText(
                 context,
                 size: 13,
@@ -956,6 +957,7 @@ class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
       widget.gapBelow,
       TjNotice(
         level: TjNoticeLevel.warn,
+        singleLine: true,
         title: strings.mobileTrafficNotProxiedTitle,
         message: strings.mobileTrafficNotProxiedDesc,
         actionLabel: strings.turnOn,

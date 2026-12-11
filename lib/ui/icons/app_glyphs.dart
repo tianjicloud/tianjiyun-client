@@ -1036,6 +1036,12 @@ abstract final class AppGlyphs {
     ),
   ]);
 
+  /// 与设计稿 kit 的 'home' 一致：单一闭合房屋轮廓（无门，线宽由绘制层决定）。
+  /// 闭合折线在 prism_ui 的 GlyphPolyline 上会得到空路径，所以这里用路径。
+  static const businessHome = Glyph([
+    GlyphPath('M4 11l8-7 8 7v9H4z', role: GlyphRole.body),
+  ]);
+
   /// 与设计稿 kit 的 'user' 一致：头 + 肩（线性，无外圈）。
   static const user = Glyph([
     GlyphCircle(12, 8, 4),

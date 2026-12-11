@@ -7988,8 +7988,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16330,10 +16329,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud`
+  /// `Turn on proxy to route mobile traffic`
   String get mobileTrafficNotProxiedDesc {
     return Intl.message(
-      'Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud',
+      'Turn on proxy to route mobile traffic',
       name: 'mobileTrafficNotProxiedDesc',
       desc: '',
       args: [],
@@ -16799,8 +16798,7 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc:
-          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }
@@ -17650,10 +17648,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your plan has expired, so you can't connect right now. It resumes automatically after renewal.`
+  /// `Plan expired. Renew to connect again.`
   String get homeExpiredNotice {
     return Intl.message(
-      'Your plan has expired, so you can\'t connect right now. It resumes automatically after renewal.',
+      'Plan expired. Renew to connect again.',
       name: 'homeExpiredNotice',
       desc: '',
       args: [],
@@ -17675,30 +17673,30 @@ class AppLocalizations {
     return Intl.message('Renew', name: 'homeRenewNow', desc: '', args: []);
   }
 
-  /// `Your plan expires in {days} days. You won't be able to connect after that.`
+  /// `Plan expires in {days} days, then no connecting.`
   String homeSoonNotice(Object days) {
     return Intl.message(
-      'Your plan expires in $days days. You won\'t be able to connect after that.',
+      'Plan expires in $days days, then no connecting.',
       name: 'homeSoonNotice',
       desc: '',
       args: [days],
     );
   }
 
-  /// `Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  /// `Adapter not authorized; using system proxy`
   String get homeTunUnauthorizedNotice {
     return Intl.message(
-      'Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      'Adapter not authorized; using system proxy',
       name: 'homeTunUnauthorizedNotice',
       desc: '',
       args: [],
     );
   }
 
-  /// `The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  /// `Adapter failed to start; using system proxy`
   String get homeTunStartFailedNotice {
     return Intl.message(
-      'The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      'Adapter failed to start; using system proxy',
       name: 'homeTunStartFailedNotice',
       desc: '',
       args: [],

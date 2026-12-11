@@ -223,7 +223,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m83(count) => "Тайм-аут: ${count}";
 
   static String m84(days) =>
-      "Тариф истекает через ${days} дн. После этого подключение станет недоступно.";
+      "Тариф истекает через ${days} дн., затем подключение недоступно.";
 
   static String m85(action) =>
       "Уже используется для «${action}». Выберите другое сочетание.";
@@ -766,9 +766,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Фоновая проверка домашнего IP",
     ),
-    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
-      "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
-    ),
+    "backgroundResidentialCheckDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
+        ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Сплошной цвет"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Звёздный путь",
@@ -1262,9 +1263,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
-    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
-      "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
-    ),
+    "businessProfileEditDeleteDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
+        ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
@@ -1293,9 +1295,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Открыть"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Тариф"),
-    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
-      "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
-    ),
+    "businessProfileEditPreviewDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
+        ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Ссылка содержит личный токен. Не передавайте её другим.",
     ),
@@ -2638,7 +2641,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Срок тарифа истёк, поэтому подключение сейчас невозможно. После продления оно восстановится автоматически.",
+      "Тариф истёк. Продлите, чтобы подключиться.",
     ),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage(
       "Не подключено · Тариф истёк",
@@ -2668,10 +2671,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
-      "Виртуальный адаптер не удалось запустить, поэтому сейчас используется системный прокси. Игры и программы командной строки, не использующие системный прокси, не пойдут через Tianji Cloud.",
+      "Адаптер не запустился, системный прокси",
     ),
     "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
-      "Требуется разрешение для виртуального адаптера, поэтому сейчас используется системный прокси. Игры и программы командной строки, не использующие системный прокси, не пойдут через Tianji Cloud.",
+      "Нет доступа к адаптеру, системный прокси",
     ),
     "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("Интервал перескока"),
@@ -2790,9 +2793,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Сертификат установлен",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -3316,7 +3320,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Осталось трафика",
     ),
     "mobileTrafficNotProxiedDesc": MessageLookupByLibrary.simpleMessage(
-      "Прокси-подключение выключено. Включите его, чтобы мобильный трафик шёл через Tianji Cloud",
+      "Включите прокси, чтобы трафик шёл через сервис",
     ),
     "mobileTrafficNotProxiedTitle": MessageLookupByLibrary.simpleMessage(
       "Мобильный трафик не идёт через Tianji Cloud",
@@ -3464,9 +3468,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Не удалось импортировать",
     ),
-    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
-      "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
-    ),
+    "onboardingFailureUnreachableDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
+        ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Не удаётся подключиться к адресу подписки",
     ),

@@ -200,7 +200,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m83(count) => "${count} 件タイムアウト";
 
-  static String m84(days) => "プランはあと ${days} 日で期限切れになります。期限後は接続できません。";
+  static String m84(days) => "プランはあと ${days} 日で期限切れ、以降は接続できません。";
 
   static String m85(action) => "「${action}」で使用中です。別のショートカットを選んでください。";
 
@@ -2142,7 +2142,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "プランの有効期限が切れているため、現在接続できません。更新すると自動的に復旧します。",
+      "プランの期限が切れました。更新すると接続できます。",
     ),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage("未接続 · プラン期限切れ"),
     "homeLast60Seconds": MessageLookupByLibrary.simpleMessage(
@@ -2170,10 +2170,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
-      "仮想アダプターを起動できなかったため、現在はシステムプロキシを使用しています。システムプロキシを使わないゲームやコマンドラインツールは天机云を経由しません。",
+      "仮想NICの起動に失敗、システムプロキシ使用中",
     ),
     "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
-      "仮想アダプターの許可が必要なため、現在はシステムプロキシを使用しています。システムプロキシを使わないゲームやコマンドラインツールは天机云を経由しません。",
+      "仮想NIC未許可のためシステムプロキシ使用中",
     ),
     "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("ホップ間隔"),
@@ -2695,7 +2695,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mobilePlanValidity": MessageLookupByLibrary.simpleMessage("プラン有効期限"),
     "mobileRemainingTraffic": MessageLookupByLibrary.simpleMessage("今月の残り通信量"),
     "mobileTrafficNotProxiedDesc": MessageLookupByLibrary.simpleMessage(
-      "プロキシ接続がオフです。オンにするとモバイル通信が天機雲を経由します",
+      "プロキシをオンにするとモバイル通信を経由",
     ),
     "mobileTrafficNotProxiedTitle": MessageLookupByLibrary.simpleMessage(
       "モバイル通信は天機雲を経由していません",

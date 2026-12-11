@@ -198,7 +198,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m83(count) => "${count} 超时";
 
-  static String m84(days) => "套餐还剩 ${days} 天到期，到期后将无法连接。";
+  static String m84(days) => "套餐 ${days} 天后到期，到期将无法连接";
 
   static String m85(action) => "已被“${action}”使用，请选择其他快捷键。";
 
@@ -1907,9 +1907,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeEditCards": MessageLookupByLibrary.simpleMessage("编辑卡片"),
     "homeEditHomeCards": MessageLookupByLibrary.simpleMessage("编辑首页卡片"),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("出口 IP"),
-    "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "套餐已过期，暂时无法连接。续费后自动恢复。",
-    ),
+    "homeExpiredNotice": MessageLookupByLibrary.simpleMessage("套餐已过期，续费后即可连接"),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage("未连接 · 套餐已过期"),
     "homeLast60Seconds": MessageLookupByLibrary.simpleMessage("近 60 秒"),
     "homeOutboundDirectHint": MessageLookupByLibrary.simpleMessage("全部不走代理"),
@@ -1926,10 +1924,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "虚拟网卡：所有软件都经过天机云，包括不认系统代理的游戏和命令行。没授权时自动退回系统代理，授权后恢复。",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
-      "虚拟网卡未能启动，已临时改用系统代理，游戏、命令行等不认系统代理的软件不会经过天机云。",
+      "虚拟网卡启动失败，暂用系统代理",
     ),
     "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
-      "未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。",
+      "未授权虚拟网卡，暂用系统代理",
     ),
     "homeVerified": MessageLookupByLibrary.simpleMessage("已校验"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("跳跃间隔"),
@@ -2391,7 +2389,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mobilePlanValidity": MessageLookupByLibrary.simpleMessage("套餐有效期"),
     "mobileRemainingTraffic": MessageLookupByLibrary.simpleMessage("本月剩余流量"),
     "mobileTrafficNotProxiedDesc": MessageLookupByLibrary.simpleMessage(
-      "代理连接已关闭，开启后手机流量才会走天机云",
+      "开启代理后手机流量才走天机云",
     ),
     "mobileTrafficNotProxiedTitle": MessageLookupByLibrary.simpleMessage(
       "手机流量未经过天机云",

@@ -202,7 +202,7 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m83(count) => "${count}개 시간 초과";
 
-  static String m84(days) => "요금제가 ${days}일 후 만료됩니다. 만료 후에는 연결할 수 없습니다.";
+  static String m84(days) => "요금제가 ${days}일 후 만료되어 연결할 수 없게 됩니다.";
 
   static String m85(action) => "이미 “${action}”에서 사용 중입니다. 다른 단축키를 선택하세요.";
 
@@ -2130,7 +2130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "요금제가 만료되어 지금은 연결할 수 없습니다. 갱신하면 자동으로 복구됩니다.",
+      "요금제가 만료되었습니다. 갱신하면 연결할 수 있어요.",
     ),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage(
       "연결 안 됨 · 요금제 만료",
@@ -2160,10 +2160,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
-      "가상 어댑터를 시작할 수 없어 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+      "가상 어댑터 시작 실패, 시스템 프록시 사용 중",
     ),
     "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
-      "가상 어댑터 권한이 필요하여 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+      "가상 어댑터 미승인, 시스템 프록시 사용 중",
     ),
     "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("호핑 간격"),
@@ -2679,7 +2679,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "이번 달 남은 트래픽",
     ),
     "mobileTrafficNotProxiedDesc": MessageLookupByLibrary.simpleMessage(
-      "프록시 연결이 꺼져 있습니다. 켜면 모바일 트래픽이 톈지 클라우드를 거칩니다",
+      "프록시를 켜야 모바일 트래픽이 경유됩니다",
     ),
     "mobileTrafficNotProxiedTitle": MessageLookupByLibrary.simpleMessage(
       "모바일 트래픽이 톈지 클라우드를 거치지 않습니다",
