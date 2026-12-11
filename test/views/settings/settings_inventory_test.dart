@@ -101,7 +101,6 @@ void main() {
     expect(
       _rowTitles(tester),
       containsAll(<String>[
-        l.businessToolsAppearance,
         l.language,
         l.serviceManage,
         l.profileExpiryNotifications,
@@ -191,7 +190,6 @@ void main() {
     expect(
       _rowTitles(tester),
       containsAll(<String>[
-        l.businessToolsAppearance,
         l.language,
         l.serviceManage,
         l.profileExpiryNotifications,
@@ -205,6 +203,7 @@ void main() {
         l.businessOnDemandConnection,
       ]),
     );
+    expect(_rowTitles(tester), isNot(contains(l.businessToolsAppearance)));
     expect(find.text(l.about), findsNothing);
     expect(find.text(l.businessHelp), findsNothing);
 

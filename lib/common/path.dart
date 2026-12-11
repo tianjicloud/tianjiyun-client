@@ -108,6 +108,15 @@ class AppPath {
     return join(mHomeDirPath, 'config.yaml');
   }
 
+  Future<String> get customThemeBackgroundPath async {
+    return join(await homeDirPath, 'theme-background.jpg');
+  }
+
+  Future<String> savedThemeBackgroundPath(String id) async {
+    final safeId = id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
+    return join(await homeDirPath, 'theme-backgrounds', '$safeId.jpg');
+  }
+
   Future<String> get sharedPreferencesPath async {
     final directory = await _dataDir.value;
     return join(directory.path, 'shared_preferences.json');

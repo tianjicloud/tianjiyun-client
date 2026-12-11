@@ -11,7 +11,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/app_background.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/tools.dart';
@@ -93,9 +92,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           final image = preset != 'solid';
-          final vector = const ['mountains', 'orbit'].contains(preset);
-          final picture = vector ? find.byType(SvgPicture) : find.byType(Image);
-          expect(picture, image ? findsOneWidget : findsNothing);
+          expect(find.byType(Image), image ? findsOneWidget : findsNothing);
           final sidebarSurface = tester.widget<Surface>(
             find
                 .ancestor(
@@ -125,7 +122,7 @@ void main() {
           );
           if (image) {
             expect(
-              tester.getRect(picture),
+              tester.getRect(find.byType(Image).first),
               const Rect.fromLTWH(0, 0, 1200, 800),
             );
             expect(find.text('count: 1'), findsOneWidget);

@@ -469,6 +469,27 @@ _TextScale _$TextScaleFromJson(Map<String, dynamic> json) => _TextScale(
 Map<String, dynamic> _$TextScaleToJson(_TextScale instance) =>
     <String, dynamic>{'enable': instance.enable, 'scale': instance.scale};
 
+_SavedThemeProps _$SavedThemePropsFromJson(Map<String, dynamic> json) =>
+    _SavedThemeProps(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      primaryColor: (json['primaryColor'] as num?)?.toInt(),
+      background: json['background'] as String? ?? 'solid',
+      customBackgroundOverlay:
+          (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
+      customBackgroundId: json['customBackgroundId'] as String?,
+    );
+
+Map<String, dynamic> _$SavedThemePropsToJson(_SavedThemeProps instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'primaryColor': instance.primaryColor,
+      'background': instance.background,
+      'customBackgroundOverlay': instance.customBackgroundOverlay,
+      'customBackgroundId': instance.customBackgroundId,
+    };
+
 _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   primaryColor: (json['primaryColor'] as num?)?.toInt(),
   primaryColors:
@@ -486,6 +507,14 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
       ) ??
       ColorStyle.vivid,
   background: json['background'] as String? ?? 'solid',
+  customBackgroundOverlay:
+      (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
+  customBackgroundId: json['customBackgroundId'] as String?,
+  savedThemes:
+      (json['savedThemes'] as List<dynamic>?)
+          ?.map((e) => SavedThemeProps.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
   pureBlack: json['pureBlack'] as bool? ?? false,
   sidebarBlur: json['sidebarBlur'] as bool? ?? false,
   followSystemAccent: json['followSystemAccent'] as bool? ?? false,
@@ -508,6 +537,9 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
       'colorStyle': _$ColorStyleEnumMap[instance.colorStyle]!,
       'background': instance.background,
+      'customBackgroundOverlay': instance.customBackgroundOverlay,
+      'customBackgroundId': instance.customBackgroundId,
+      'savedThemes': instance.savedThemes,
       'pureBlack': instance.pureBlack,
       'sidebarBlur': instance.sidebarBlur,
       'followSystemAccent': instance.followSystemAccent,
