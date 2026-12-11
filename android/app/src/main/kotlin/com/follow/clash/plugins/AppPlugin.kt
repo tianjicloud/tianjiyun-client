@@ -12,6 +12,7 @@ import android.content.BroadcastReceiver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
@@ -192,6 +193,19 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
     override fun onMethodCall(call: MethodCall, result: Result) {
         when (call.method) {
+            "getLauncherIcon" -> result.success(currentLauncherIcon())
+            "setLauncherIcon" -> {
+                val icon = call.arguments as? String
+                if (icon == null || icon !in launcherAliases) {
+                    result.error("INVALID_ARGUMENT", "Unknown launcher icon", null)
+                } else {
+                    runCatching { setLauncherIcon(icon) }
+                        .onSuccess { result.success(true) }
+                        .onFailure {
+                            result.error("LAUNCHER_ICON_FAILED", it.message, null)
+                        }
+                }
+            }
             "takeInitialRoute" -> result.success(initialRoute.also { initialRoute = null })
             "sendEventNotification" -> sendEventNotification(call, result)
             "moveTaskToBack" -> {
@@ -334,6 +348,44 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             else -> {
                 result.notImplemented()
             }
+        }
+    }
+
+    private val launcherAliases = linkedMapOf(
+        "default" to "LauncherIconDefault",
+        "midnight" to "LauncherIconMidnight",
+        "minimalWhite" to "LauncherIconMinimalWhite",
+        "blueWhite" to "LauncherIconBlueWhite",
+        "aurora" to "LauncherIconAurora",
+        "warmGold" to "LauncherIconWarmGold",
+    )
+
+    // Manifest aliases resolve against the namespace, not the applicationId.
+    private fun componentName(alias: String) = ComponentName(
+        applicationContext,
+        "com.follow.clash.$alias",
+    )
+
+    private fun currentLauncherIcon(): String = launcherAliases.entries.firstOrNull { (id, alias) ->
+        val enabled = applicationContext.packageManager.getComponentEnabledSetting(
+            componentName(alias),
+        )
+        enabled == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+            (enabled == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && id == "default")
+    }?.key ?: "default"
+
+    private fun setLauncherIcon(id: String) {
+        val packageManager = applicationContext.packageManager
+        launcherAliases.forEach { (candidate, alias) ->
+            packageManager.setComponentEnabledSetting(
+                componentName(alias),
+                if (candidate == id) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                },
+                PackageManager.DONT_KILL_APP,
+            )
         }
     }
 

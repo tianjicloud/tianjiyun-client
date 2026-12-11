@@ -417,7 +417,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: const AppBackgroundScope(
-          preset: 'planet',
+          preset: 'starfield',
           child: TestApp(includeNavigatorKey: false, child: HomePage()),
         ),
       ),
@@ -441,7 +441,7 @@ void main() {
           widget is Image &&
           widget.image is AssetImage &&
           (widget.image as AssetImage).assetName ==
-              'assets/images/background_planet.jpg',
+              'assets/images/backgrounds/starfield.jpg',
     );
     expect(wallpaperImage, findsOneWidget);
     expect(

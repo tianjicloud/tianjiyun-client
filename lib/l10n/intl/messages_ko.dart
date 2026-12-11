@@ -553,10 +553,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("뒤로"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("오로라"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("배경 흐림"),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("황혼"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("글로브"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("따뜻한 금빛"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("빛무리"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("아침 안개"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("산"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("성운"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("궤도"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage("배경 오버레이 강도"),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("약하게"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("강하게"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("행성"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "백그라운드 주거용 출구 확인",
@@ -566,6 +573,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "백그라운드에서 10분마다 현재 주거용 출구를 확인합니다. 소량의 데이터를 사용합니다.",
         ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("단색"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage("별 궤적"),
     "backup": MessageLookupByLibrary.simpleMessage("백업"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage("백업 및 복원"),
     "backupFromNewerVersion": MessageLookupByLibrary.simpleMessage(
@@ -857,6 +865,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("아웃바운드"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "구독 설정 재정의",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "모양 및 개인 설정",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "포트 7890을 다른 프로그램이 사용 중이라 TianjiCloud가 포트를 열 수 없습니다. 네트워크 설정은 변경되지 않았으므로 계속 인터넷을 사용할 수 있습니다.",
@@ -1351,6 +1362,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "시작 버튼이 있어 제거할 수 없습니다",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("현재"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("현재 세트"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("이번 기간 사용량"),
     "custom": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("프록시 추가"),
@@ -1465,6 +1477,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayTest": MessageLookupByLibrary.simpleMessage("지연 테스트"),
     "delayTestTimeout": MessageLookupByLibrary.simpleMessage("지연 테스트 시간 제한"),
     "delete": MessageLookupByLibrary.simpleMessage("삭제"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("삭제"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -2104,6 +2117,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "지난번 시작하는 중에 앱이 예기치 않게 종료되었습니다. 이번 실행에서는 자동 설정을 건너뛰었으니 직접 시작하여 다시 시도하세요.",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("블루 바탕 흰색"),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "앱 아이콘을 변경할 수 없습니다. 다시 시도해 주세요.",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("기본"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "현재 앱 아이콘을 읽을 수 없습니다. 아래에서 아이콘을 선택할 수 있습니다.",
+    ),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage("미니멀 화이트"),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "런처가 새로고침되는 데 잠시 걸릴 수 있으며, 일부 런처에서는 아이콘이 잠깐 사라질 수 있습니다.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage("앱 아이콘"),
     "layout": MessageLookupByLibrary.simpleMessage("레이아웃"),
     "light": MessageLookupByLibrary.simpleMessage("라이트"),
     "lineIssueTip": m86,
@@ -2380,6 +2406,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("더 보기"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("내 스타일"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("내 테마"),
     "name": MessageLookupByLibrary.simpleMessage("이름"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "기본으로 사용하는 DNS 서버입니다. 예: 223.5.5.5, tls://1.1.1.1, https://dns.google/dns-query",
@@ -2709,7 +2737,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "다크 모드에서만 적용되며 OLED 화면의 전력을 절약합니다",
+      "시스템의 어두운 테마를 따르는 경우를 포함해 화면이 어두울 때만 적용됩니다.",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),
@@ -2750,6 +2778,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("제거"),
     "rename": MessageLookupByLibrary.simpleMessage("이름 변경"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("이름 변경"),
     "renew": MessageLookupByLibrary.simpleMessage("갱신"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage("갱신 / 요금제 업그레이드"),
     "replace": MessageLookupByLibrary.simpleMessage("바꾸기"),
@@ -3020,6 +3049,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("채도"),
     "save": MessageLookupByLibrary.simpleMessage("저장"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("변경 사항을 저장하시겠습니까?"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("현재 스타일 저장"),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "스타일을 저장할 수 없습니다. 다시 시도해 주세요.",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("QR 스캔 바인딩"),
     "scene": MessageLookupByLibrary.simpleMessage("장면"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("AI"),
@@ -3290,6 +3323,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("테마"),
     "themeColor": MessageLookupByLibrary.simpleMessage("테마 색상"),
     "themeMode": MessageLookupByLibrary.simpleMessage("테마 모드"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("오로라"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("기본"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("심야"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("미니멀"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("웜 골드"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("테마 세트"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("현재 회선"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("일반 회선"),

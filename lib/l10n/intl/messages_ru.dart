@@ -654,10 +654,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Сияние"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("Размытие фона"),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("Сумерки"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Глобус"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("Тёплое золото"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("Сияние"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("Утренний туман"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Горы"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Туманность"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Орбита"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage(
+      "Затемнение фона",
+    ),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("Слабое"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("Сильное"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("Планета"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Фоновая проверка домашнего IP",
@@ -666,6 +675,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
     ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Сплошной цвет"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
+      "Звёздный путь",
+    ),
     "backup": MessageLookupByLibrary.simpleMessage("Резервное копирование"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
       "Резервное копирование и восстановление",
@@ -1053,6 +1065,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("Выход"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "Переопределения подписки",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "Внешний вид и персонализация",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "Порт 7890 занят другой программой, поэтому TianjiCloud не может его прослушивать. Сетевые настройки не изменены, вы можете продолжить просмотр сайтов.",
@@ -1693,6 +1708,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Содержит кнопку запуска, удалить нельзя",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("Текущий"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("Текущий набор"),
     "currentUsage": MessageLookupByLibrary.simpleMessage(
       "Использовано за период",
     ),
@@ -1841,6 +1857,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Тайм-аут теста задержки",
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Удалить"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("Удалить"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -2625,6 +2642,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "В прошлый раз приложение неожиданно завершилось во время запуска. Автоматическая настройка для этого запуска пропущена; вы можете запустить её вручную.",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
+      "Белый на синем",
+    ),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось изменить значок. Попробуйте ещё раз.",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось прочитать текущий значок. Вы всё ещё можете выбрать его ниже.",
+    ),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "Минималистичный белый",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "Рабочему столу может понадобиться время для обновления; некоторые оболочки ненадолго скрывают значок.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
+      "Значок приложения",
+    ),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
     "lineIssueTip": m86,
@@ -2989,6 +3025,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("Ещё"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("Мой вид"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("Мои темы"),
     "name": MessageLookupByLibrary.simpleMessage("Название"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "DNS-серверы по умолчанию, например 223.5.5.5, tls://1.1.1.1 или https://dns.google/dns-query.",
@@ -3387,7 +3425,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Действует только в тёмной теме и экономит энергию на OLED-экранах",
+      "Действует, только когда интерфейс тёмный, в том числе при следовании тёмной теме системы.",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
@@ -3438,6 +3476,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("Убрать"),
     "rename": MessageLookupByLibrary.simpleMessage("Переименовать"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("Переименовать"),
     "renew": MessageLookupByLibrary.simpleMessage("Продлить"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage(
       "Продлить / сменить план",
@@ -3768,6 +3807,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
+      "Сохранить текущий вид",
+    ),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить этот вид. Попробуйте ещё раз.",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("Привязать по QR-коду"),
     "scene": MessageLookupByLibrary.simpleMessage("Сценарий"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("AI"),
@@ -4092,6 +4137,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Режим темы"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("Сияние"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Полночь"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Минимализм"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage(
+      "Тёплое золото",
+    ),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Наборы тем"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Текущая линия"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Обычная линия"),

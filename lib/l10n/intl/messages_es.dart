@@ -665,10 +665,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundBlur": MessageLookupByLibrary.simpleMessage(
       "Desenfoque de fondo",
     ),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("Atardecer"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Globo"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("Oro cálido"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("Halo"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("Bruma matinal"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Montañas"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Nebulosa"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Órbita"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage(
+      "Intensidad de la capa",
+    ),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("Suave"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("Intensa"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("Planeta"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
@@ -677,6 +686,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
     ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Color sólido"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
+      "Campo estelar",
+    ),
     "backup": MessageLookupByLibrary.simpleMessage("Copia de seguridad"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
       "Copia de seguridad y restauración",
@@ -1071,6 +1083,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("Salida"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "Ajustes sobrescritos",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "Apariencia y personalización",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "Otro programa está usando el puerto 7890 y TianjiCloud no puede escucharlo. La configuración de red no se ha cambiado; puedes seguir navegando normalmente.",
@@ -1714,6 +1729,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Contiene el botón de inicio y no se puede quitar",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("Actual"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("Tema actual"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("Uso del periodo"),
     "custom": MessageLookupByLibrary.simpleMessage("Personalizado"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("Añadir proxy"),
@@ -1858,6 +1874,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tiempo de espera de la prueba de latencia",
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Eliminar"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("Eliminar"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -2662,6 +2679,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "La última vez, la app se cerró inesperadamente mientras se iniciaba. En este inicio se ha omitido la configuración automática; puedes iniciarla manualmente para reintentarlo.",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
+      "Blanco sobre azul",
+    ),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo cambiar el icono. Inténtalo de nuevo.",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage(
+      "Predeterminado",
+    ),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo leer el icono actual. Aún puedes elegir uno aquí.",
+    ),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "Blanco minimalista",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "El lanzador puede tardar un momento en actualizarse; algunos lanzadores ocultan el icono brevemente.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
+      "Icono de la aplicación",
+    ),
     "layout": MessageLookupByLibrary.simpleMessage("Diseño"),
     "light": MessageLookupByLibrary.simpleMessage("Claro"),
     "lineIssueTip": m86,
@@ -3022,6 +3060,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("Más"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("Mi aspecto"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("Mis temas"),
     "name": MessageLookupByLibrary.simpleMessage("Nombre"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Servidores DNS predeterminados, como 223.5.5.5, tls://1.1.1.1 o https://dns.google/dns-query.",
@@ -3432,7 +3472,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Clave pública"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Negro puro"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Solo se aplica al tema oscuro y ahorra energía en pantallas OLED",
+      "Solo se aplica cuando la interfaz está en modo oscuro, también al seguir el tema oscuro del sistema.",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Modo negro puro"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Código QR"),
@@ -3483,6 +3523,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("Quitar"),
     "rename": MessageLookupByLibrary.simpleMessage("Renombrar"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("Renombrar"),
     "renew": MessageLookupByLibrary.simpleMessage("Renovar"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage(
       "Renovar / mejorar plan",
@@ -3827,6 +3868,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "saveChanges": MessageLookupByLibrary.simpleMessage(
       "¿Guardar los cambios?",
     ),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
+      "Guardar aspecto actual",
+    ),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo guardar el aspecto. Inténtalo de nuevo.",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage(
       "Escanear QR para vincular",
     ),
@@ -4163,6 +4210,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Tema"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Color del tema"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Modo del tema"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage(
+      "Predeterminado",
+    ),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Medianoche"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimalista"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Oro cálido"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Temas"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Línea actual"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Línea normal"),

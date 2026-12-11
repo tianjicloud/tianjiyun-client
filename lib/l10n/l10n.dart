@@ -12683,10 +12683,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only affects dark mode; saves power on OLED screens`
+  /// `Only applies when the interface is dark, including when following a dark system theme.`
   String get pureBlackDesc {
     return Intl.message(
-      'Only affects dark mode; saves power on OLED screens',
+      'Only applies when the interface is dark, including when following a dark system theme.',
       name: 'pureBlackDesc',
       desc: '',
       args: [],
@@ -16825,6 +16825,261 @@ class AppLocalizations {
     return Intl.message(
       'The request failed.',
       name: 'siteRulesRequestFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Appearance and personalization`
+  String get businessPersonalizationTitle {
+    return Intl.message(
+      'Appearance and personalization',
+      name: 'businessPersonalizationTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Theme sets`
+  String get themePresets {
+    return Intl.message('Theme sets', name: 'themePresets', desc: '', args: []);
+  }
+
+  /// `Default`
+  String get themePresetDefault {
+    return Intl.message(
+      'Default',
+      name: 'themePresetDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Midnight`
+  String get themePresetMidnight {
+    return Intl.message(
+      'Midnight',
+      name: 'themePresetMidnight',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aurora`
+  String get themePresetAurora {
+    return Intl.message(
+      'Aurora',
+      name: 'themePresetAurora',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Minimal`
+  String get themePresetMinimal {
+    return Intl.message(
+      'Minimal',
+      name: 'themePresetMinimal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warm gold`
+  String get themePresetWarmGold {
+    return Intl.message(
+      'Warm gold',
+      name: 'themePresetWarmGold',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `App icon`
+  String get launcherIconTitle {
+    return Intl.message(
+      'App icon',
+      name: 'launcherIconTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your launcher may take a moment to refresh; some launchers briefly remove the icon.`
+  String get launcherIconRefreshNote {
+    return Intl.message(
+      'Your launcher may take a moment to refresh; some launchers briefly remove the icon.',
+      name: 'launcherIconRefreshNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn’t read the current app icon. You can still choose one below.`
+  String get launcherIconLoadFailed {
+    return Intl.message(
+      'Couldn’t read the current app icon. You can still choose one below.',
+      name: 'launcherIconLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn’t change the app icon. Please try again.`
+  String get launcherIconChangeFailed {
+    return Intl.message(
+      'Couldn’t change the app icon. Please try again.',
+      name: 'launcherIconChangeFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Starfield`
+  String get backgroundStarfield {
+    return Intl.message(
+      'Starfield',
+      name: 'backgroundStarfield',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Morning mist`
+  String get backgroundMist {
+    return Intl.message(
+      'Morning mist',
+      name: 'backgroundMist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warm gold`
+  String get backgroundGold {
+    return Intl.message(
+      'Warm gold',
+      name: 'backgroundGold',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Halo`
+  String get backgroundHalo {
+    return Intl.message('Halo', name: 'backgroundHalo', desc: '', args: []);
+  }
+
+  /// `Dusk`
+  String get backgroundDusk {
+    return Intl.message('Dusk', name: 'backgroundDusk', desc: '', args: []);
+  }
+
+  /// `My themes`
+  String get myThemes {
+    return Intl.message('My themes', name: 'myThemes', desc: '', args: []);
+  }
+
+  /// `Save current look`
+  String get saveCurrentLook {
+    return Intl.message(
+      'Save current look',
+      name: 'saveCurrentLook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `My look`
+  String get myThemeName {
+    return Intl.message('My look', name: 'myThemeName', desc: '', args: []);
+  }
+
+  /// `Rename`
+  String get renameLook {
+    return Intl.message('Rename', name: 'renameLook', desc: '', args: []);
+  }
+
+  /// `Delete`
+  String get deleteLook {
+    return Intl.message('Delete', name: 'deleteLook', desc: '', args: []);
+  }
+
+  /// `Couldn’t save this look. Please try again.`
+  String get saveLookFailed {
+    return Intl.message(
+      'Couldn’t save this look. Please try again.',
+      name: 'saveLookFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Default`
+  String get launcherIconDefault {
+    return Intl.message(
+      'Default',
+      name: 'launcherIconDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Minimal white`
+  String get launcherIconMinimalWhite {
+    return Intl.message(
+      'Minimal white',
+      name: 'launcherIconMinimalWhite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `White on blue`
+  String get launcherIconBlueWhite {
+    return Intl.message(
+      'White on blue',
+      name: 'launcherIconBlueWhite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Overlay strength`
+  String get backgroundOverlay {
+    return Intl.message(
+      'Overlay strength',
+      name: 'backgroundOverlay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Light`
+  String get backgroundOverlayLight {
+    return Intl.message(
+      'Light',
+      name: 'backgroundOverlayLight',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strong`
+  String get backgroundOverlayStrong {
+    return Intl.message(
+      'Strong',
+      name: 'backgroundOverlayStrong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current set`
+  String get currentThemeSet {
+    return Intl.message(
+      'Current set',
+      name: 'currentThemeSet',
       desc: '',
       args: [],
     );
