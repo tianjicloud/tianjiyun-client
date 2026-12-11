@@ -1578,14 +1578,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
         spacing: 4,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(
-            child: Text(
-              value,
-              style: context.listTitleStyle.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
+          Flexible(child: Text(value, style: TjText.rowValue(context))),
           const GlyphIcon(AppGlyphs.chevronForward),
         ],
       ),

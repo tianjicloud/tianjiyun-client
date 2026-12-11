@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fl_clash/ui/macos_style.dart';
 import 'package:prism_ui/icons/icons.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:fl_clash/ui/prism_type.dart';
+import 'package:prism_ui/prism_ui.dart' hide DecorationListItem;
 
 sealed class _ListItemAction {
   const _ListItemAction();
@@ -289,10 +290,13 @@ class ListItem<T> extends StatelessWidget {
         ),
       );
     }
+    final rowSubtitle = subtitle;
     final row = ListRow(
       leading: leading,
-      title: title,
-      subtitle: subtitle,
+      title: TjRowTitleText(child: title),
+      subtitle: rowSubtitle == null
+          ? null
+          : TjRowSubtitleText(child: rowSubtitle),
       trailing: trailing ?? this.trailing,
       padding: padding,
       horizontalTitleGap: horizontalTitleGap,
@@ -504,7 +508,7 @@ class _OptionsValueButton extends StatelessWidget {
       onPressed: onPressed,
       style: ButtonStyle.from(
         foregroundColor: context.colorScheme.onSurfaceVariant,
-        textStyle: context.listTitleStyle,
+        textStyle: TjText.rowValue(context),
         padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
       child: Row(

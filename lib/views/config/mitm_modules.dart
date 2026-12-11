@@ -350,7 +350,7 @@ class _MitmModuleRow extends ConsumerWidget {
               module.isRemote
                   ? appLocalizations.remote
                   : appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: SizedBox(
               width: 56,
@@ -462,7 +462,7 @@ class MitmModuleView extends ConsumerWidget {
         title: Text(appLocalizations.lastUpdated),
         trailing: LastUpdateTimeText(
           lastUpdateDate: module.lastUpdateTime,
-          style: context.listCaptionStyle,
+          style: TjText.rowValue(context),
         ),
       ),
       if (url == null)
@@ -718,7 +718,7 @@ class _MitmModuleLinesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final noteStyle = notes
-        ? context.listCaptionStyle
+        ? TjText.rowSubtitle(context)
         : TextStyle(color: context.colorScheme.error);
     return Scaffold(
       title: title,

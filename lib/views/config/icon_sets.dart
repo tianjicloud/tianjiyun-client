@@ -8,6 +8,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/icon.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -175,7 +176,7 @@ class _IconSetsViewState extends ConsumerState<IconSetsView> {
               iconSet.isRemote
                   ? appLocalizations.remote
                   : appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: const DisclosureIndicator(),
             onPressed: () {

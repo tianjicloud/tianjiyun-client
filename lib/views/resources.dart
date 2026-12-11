@@ -304,7 +304,7 @@ class _ResourceItem extends StatelessWidget {
                 if (lastUpdateTime case final date?)
                   LastUpdateTimeText(
                     lastUpdateDate: date,
-                    style: context.listCaptionStyle,
+                    style: TjText.rowSubtitle(context),
                   ),
                 BusyAction(
                   action: () async {

@@ -152,7 +152,7 @@ class _OutboundModeItem extends ConsumerWidget {
           Text(l10n.outboundMode),
           Text(
             l10n.outboundModeDescription,
-            style: context.listSubtitleStyle,
+            style: TjText.rowSubtitle(context),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

@@ -140,7 +140,7 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
               script.url != null
                   ? context.appLocalizations.remote
                   : context.appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: _ScriptTrailing(script: script),
             onPressed: () {
@@ -396,7 +396,7 @@ class _ScriptTrailing extends ConsumerWidget {
                 key: const ValueKey('time'),
                 lastUpdateDate: script.lastUpdateTime,
                 compact: true,
-                style: context.listCaptionStyle,
+                style: TjText.rowValue(context),
               ),
       ),
     );
