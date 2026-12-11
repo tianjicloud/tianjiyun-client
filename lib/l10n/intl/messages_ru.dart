@@ -1003,7 +1003,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Выход проверен",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Тариф истёк. После продления он восстановится автоматически; линии и настройки сохранятся.",
+      "Тариф истёк. Восстановится сразу после продления.",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(

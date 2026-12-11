@@ -45,7 +45,7 @@ class TjSubpageHeader extends StatelessWidget {
                   child: Center(
                     child: IconTheme(
                       data: IconThemeData(size: 20, color: scheme.onSurface),
-                      child: const GlyphIcon(AppGlyphs.arrowBack),
+                      child: const GlyphIcon(AppGlyphs.chevronBack),
                     ),
                   ),
                 ),

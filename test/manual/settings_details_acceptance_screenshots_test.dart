@@ -10,9 +10,11 @@ import 'package:fl_clash/manager/theme_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -35,8 +37,21 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 var _chineseFontLoaded = false;
 
+const _gigabyte = 1024 * 1024 * 1024;
+
 Profile _profile() =>
-    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl);
+    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl).copyWith(
+      subscriptionInfo: SubscriptionInfo(
+        upload: 20 * _gigabyte,
+        download: 26 * _gigabyte,
+        total: 200 * _gigabyte,
+        expire:
+            DateTime.now()
+                .add(const Duration(days: 386, hours: 12))
+                .millisecondsSinceEpoch ~/
+            1000,
+      ),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -145,7 +160,7 @@ void main() {
 
   _addCase(
     'settings SetGeneralWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1100),
     dark: false,
     filename: 'settings-set-general-win.png',
     build: (tester) async {
@@ -203,7 +218,7 @@ void main() {
 
   _addCase(
     'settings SetAdvancedWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1000),
     dark: false,
     filename: 'settings-set-advanced-win.png',
     build: (tester) async {
@@ -229,7 +244,7 @@ void main() {
     'settings AboutPhone',
     size: const Size(390, 844),
     dark: true,
-    filename: 'settings-about-phone.png',
+    filename: 'about-phone.png',
     build: (tester) async {
       globalState.appEnv = 'preview';
       globalState.previewBuild = 2026121104;
@@ -405,7 +420,9 @@ Future<void> _pump(
             ).copyWith(fontFamily: 'Noto Sans CJK SC'),
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             debugShowCheckedModeBanner: false,
-            child: child,
+            child: tester.view.physicalSize.width >= 1000
+                ? _SettingsDesktopShell(child: child)
+                : child,
           ),
         ),
       ),
@@ -418,7 +435,7 @@ Future<void> _pump(
       ? tester.element(about)
       : tester.element(find.byKey(_screenKey));
   await tester.runAsync(() async {
-    for (final size in [96, 72]) {
+    for (final size in [96, 72, 100, 75]) {
       await precacheImage(
         ResizeImage(
           const AssetImage('assets/images/icon.png'),
@@ -485,4 +502,53 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);
   _chineseFontLoaded = true;
+}
+
+class _SettingsDesktopShell extends StatelessWidget {
+  const _SettingsDesktopShell({required this.child});
+
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const BusinessNavigationSidebar(
+          items: _items,
+          currentIndex: 3,
+          expanded: true,
+          onSelected: _ignoreIndex,
+          windowControls: Size.zero,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }

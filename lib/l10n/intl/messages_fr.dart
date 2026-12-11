@@ -1032,7 +1032,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sortie vérifiée",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Votre offre a expiré. Elle se rétablit automatiquement après renouvellement ; vos lignes et réglages sont conservés.",
+      "Forfait expiré. Rétabli dès le renouvellement.",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(

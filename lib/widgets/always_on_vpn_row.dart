@@ -95,7 +95,7 @@ class _AlwaysOnVpnRowState extends State<AlwaysOnVpnRow>
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     return TjRow.nav(
-      leading: const GlyphIcon(AppGlyphs.vpn),
+      leading: const GlyphIcon(AppGlyphs.businessShield),
       title: l10n.alwaysOnVpn,
       subtitle: switch (_status) {
         AlwaysOnVpnStatus.on => l10n.alwaysOnVpnProtected,

@@ -271,7 +271,9 @@ Color accentInkOf(ColorScheme scheme) {
     SurfaceLevel.card.colorOf(scheme),
   );
   final away = dark ? _contrastLight : _contrastDark;
-  var ink = scheme.primary;
+  // On a light card the board sets accent text a step deeper than the fill
+  // (0842C2 for 0A55F5), which also reads better at small sizes.
+  var ink = dark ? scheme.primary : Color.lerp(scheme.primary, away, 0.2)!;
   for (
     var step = 1;
     step <= 100 && contrastRatio(ink, surface) < _minPrimaryContrast;

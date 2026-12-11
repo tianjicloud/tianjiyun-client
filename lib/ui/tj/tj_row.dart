@@ -21,6 +21,7 @@ class TjRow extends StatelessWidget {
     this.subtitleMaxLines = 2,
     this.titleTooltip = false,
     this.wrapTitle = false,
+    this.minHeight = 52,
   });
 
   factory TjRow.nav({
@@ -122,11 +123,14 @@ class TjRow extends StatelessWidget {
   /// Lets the title wrap without a line cap or ellipsis, for long option names.
   final bool wrapTitle;
 
+  /// A choice row is shorter than a row that carries a control.
+  final double minHeight;
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final subtitle = this.subtitle;
-    final titleStyle = TjText.body(
+    final titleStyle = TjText.rowTitle(
       context,
     ).copyWith(color: destructive ? scheme.error : scheme.onSurface);
     final Widget titleText = wrapTitle
@@ -148,11 +152,12 @@ class TjRow extends StatelessWidget {
               subtitle,
               maxLines: subtitleMaxLines,
               overflow: TextOverflow.ellipsis,
-              style: TjText.footnote(context),
+              style: TjText.rowSubtitle(context),
             ),
       trailing: trailing,
       onTap: onTap,
       highlighted: highlighted,
+      minHeight: minHeight,
     );
   }
 }
@@ -166,8 +171,10 @@ class TjRowContent extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.highlighted = false,
+    this.minHeight = 52,
   });
 
+  final double minHeight;
   final Widget title;
   final Widget? subtitle;
   final Widget? leading;
@@ -179,39 +186,40 @@ class TjRowContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final inset = onTap == null ? 0.0 : TjRowSurface.insetOf(context);
     final row = ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: (subtitle == null ? 52 : 64) - inset * 2,
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: TjSpace.md - inset,
-          vertical: TjSpace.xs - inset,
-        ),
-        child: Row(
-          children: [
-            if (leading case final leading?) ...[
-              leading,
-              const SizedBox(width: TjSpace.sm),
-            ],
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  title,
-                  if (subtitle case final subtitle?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: subtitle,
-                    ),
-                ],
+      constraints: BoxConstraints(minHeight: minHeight - inset * 2),
+      child: Align(
+        heightFactor: 1,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: TjSpace.md - inset,
+            vertical: 10 - inset,
+          ),
+          child: Row(
+            children: [
+              if (leading case final leading?) ...[
+                leading,
+                const SizedBox(width: TjSpace.sm),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    if (subtitle case final subtitle?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: subtitle,
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (trailing case final trailing?) ...[
-              const SizedBox(width: TjSpace.sm),
-              trailing,
+              if (trailing case final trailing?) ...[
+                const SizedBox(width: TjSpace.sm),
+                trailing,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -231,15 +239,15 @@ class _LeadingWell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     return SizedBox.square(
-      dimension: 32,
+      dimension: 30,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: SurfaceLevel.inset.colorOf(scheme),
-          shape: TjRadius.chipShape,
+          shape: AppShape.all(9),
         ),
         child: Center(
           child: IconTheme(
-            data: IconThemeData(size: 18, color: scheme.onSurfaceVariant),
+            data: IconThemeData(size: 17, color: scheme.onSurfaceVariant),
             child: child,
           ),
         ),
@@ -263,7 +271,7 @@ class _CheckTrailing extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (value != null) ...[
-          Text(value, style: TjText.footnote(context)),
+          Text(value, style: TjText.rowValue(context)),
           const SizedBox(width: TjSpace.xs),
         ],
         if (selected)
@@ -293,14 +301,14 @@ class _NavTrailing extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TjText.footnote(context),
+              style: TjText.rowValue(context),
             ),
           ),
-          const SizedBox(width: TjSpace.xxs),
+          const SizedBox(width: 6),
         ],
         GlyphIcon(
           AppGlyphs.chevronForward,
-          size: 18,
+          size: 16,
           color: context.colorScheme.onSurfaceVariant,
         ),
       ],
@@ -322,7 +330,7 @@ class _ValueTrailing extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.end,
-        style: TjText.footnote(context),
+        style: TjText.rowValue(context),
       ),
     );
   }

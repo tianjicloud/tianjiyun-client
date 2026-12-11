@@ -164,6 +164,35 @@ abstract final class TjText {
     weight: FontWeight.w700,
   ).copyWith(color: context.colorScheme.onSurface, letterSpacing: 2);
 
+  /// A list row's title: 15, one step under [body].
+  static TextStyle rowTitle(BuildContext context) => _style(
+    context,
+    size: 15,
+    leading: 22,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  /// A list row's second line: 12 on a 16 line.
+  static TextStyle rowSubtitle(BuildContext context) => _style(
+    context,
+    size: 12,
+    leading: 16,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+  /// What a row shows at its end before the chevron.
+  static TextStyle rowValue(BuildContext context) => _style(
+    context,
+    size: 14,
+    leading: 20,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+  /// An action at the end of a row, such as the switch-back link.
+  static TextStyle rowAction(BuildContext context) => _style(
+    context,
+    size: 14,
+    leading: 20,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurface);
+
   static TextStyle number(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 

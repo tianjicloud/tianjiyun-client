@@ -18,7 +18,7 @@ class TjSectionDivider extends StatelessWidget {
       width: double.infinity,
       height: 0.5 / devicePixelRatio,
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: startInset, end: TjSpace.md),
+        padding: EdgeInsetsDirectional.only(start: startInset),
         child: ColoredBox(color: Divider.colorOf(context)),
       ),
     );
@@ -103,7 +103,7 @@ class TjSection extends StatelessWidget {
 
   static double _textStartOf(Widget child) =>
       child is TjRow && child.leading != null
-      ? TjSpace.md + 32 + TjSpace.sm
+      ? TjSpace.md + 30 + TjSpace.sm
       : TjSpace.md;
 
   List<Widget> _rows() {
@@ -187,7 +187,7 @@ class TjSection extends StatelessWidget {
               end: gutter + TjSpace.md,
               top: TjSpace.xs,
             ),
-            child: Text(footer, style: TjText.footnote(context)),
+            child: Text(footer, style: TjText.rowSubtitle(context)),
           ),
       ],
     );

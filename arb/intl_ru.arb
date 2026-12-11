@@ -2048,7 +2048,7 @@
   "businessStatusExpiringSoon": "Скоро истекает",
   "businessNoSubscription": "Устройство ещё не привязано",
   "businessUnboundDescription": "После привязки здесь появятся тариф, оставшиеся дни и трафик.",
-  "businessExpiredNotice": "Тариф истёк. После продления он восстановится автоматически; линии и настройки сохранятся.",
+  "businessExpiredNotice": "Тариф истёк. Восстановится сразу после продления.",
   "businessDeleteSubscriptionConfirm": "Удалить текущую подписку?",
   "businessTrafficPerMonth": "{quota} / мес.",
   "businessEveryHours": "Каждые {hours} ч",

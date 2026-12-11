@@ -1895,5 +1895,124 @@ abstract final class AppGlyphs {
     );
   }
 
+  // The design's own icon family (build/_preview/kit.py ICONS), kept apart from
+  // the app's glyphs above so a page can follow its board exactly.
+  static const businessGear = Glyph([
+    GlyphCircle(12, 12, 3),
+    GlyphPath(
+      'M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+    ),
+  ]);
+
+  static const businessInfo = Glyph([
+    GlyphCircle(12, 12, 9),
+    GlyphPath('M12 11v5M12 8v.01'),
+  ]);
+
+  static const businessApps = Glyph([
+    GlyphBox(4, 4, 11, 11, 2),
+    GlyphBox(13, 4, 20, 11, 2),
+    GlyphBox(4, 13, 11, 20, 2),
+    GlyphBox(13, 13, 20, 20, 2),
+  ]);
+
+  static const businessLang = Glyph([
+    GlyphPath('M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-6 8'),
+    GlyphPath('M13 21l4-9 4 9M14.5 18h5'),
+  ]);
+
+  static const businessShield = Glyph([
+    GlyphPath('M12 3l8 3v6c0 4.5-3.5 8-8 9-4.5-1-8-4.5-8-9V6z'),
+  ]);
+
+  static const businessPulse = Glyph([GlyphPath('M3 12h4l3-7 4 14 3-7h4')]);
+
+  static const businessGlobe = Glyph([
+    GlyphCircle(12, 12, 9),
+    GlyphPath('M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18'),
+  ]);
+
+  static const businessDevice = Glyph([
+    GlyphBox(6, 2.5, 18, 21.5, 2.5),
+    GlyphPath('M11 18.5h2'),
+  ]);
+
+  static const businessReceipt = Glyph([
+    GlyphPath('M6 2.5h12v19l-3-2-3 2-3-2-3 2z'),
+    GlyphPath('M9 8h6M9 12h6'),
+  ]);
+
+  static const businessUpload = Glyph([
+    GlyphPath('M12 16V4M7 9l5-5 5 5'),
+    GlyphPath('M4 16v4h16v-4'),
+  ]);
+
+  static const businessChat = Glyph([GlyphPath('M4 5h16v11H9l-5 4z')]);
+
+  static const businessEdit = Glyph([
+    GlyphPath('M4 20h4L19 9l-4-4L4 16z'),
+    GlyphPath('M13.5 6.5l4 4'),
+  ]);
+
+  static const businessPalette = Glyph([
+    GlyphPath(
+      'M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-1.5-1-2.5 1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5z',
+    ),
+    GlyphCircle(7.5, 11, 1),
+    GlyphCircle(11, 7, 1),
+    GlyphCircle(16, 8.5, 1),
+  ]);
+
+  static const businessUpdate = Glyph([
+    GlyphPath('M20 11a8 8 0 1 0-2.3 5.7'),
+    GlyphPath('M20 4v7h-7'),
+  ]);
+
+  static const businessNic = Glyph([
+    GlyphBox(3, 7, 21, 17, 2),
+    GlyphPath('M7 17v3M12 17v3M17 17v3M7 11h2M11 11h2'),
+  ]);
+
+  static const businessBoot = Glyph([
+    GlyphPath('M12 3v6'),
+    GlyphPath('M5 12a7 7 0 1 0 14 0'),
+  ]);
+
+  static const businessImage = Glyph([
+    GlyphBox(3, 4, 21, 20, 3),
+    GlyphCircle(9, 10, 2),
+    GlyphPath('M21 16l-5-5-9 9'),
+  ]);
+
+  static const businessTray = Glyph([
+    GlyphBox(3, 4, 21, 20, 3),
+    GlyphPath('M3 15h5l1.5 2h5L16 15h5'),
+  ]);
+
+  static const businessGift = Glyph([
+    GlyphBox(3, 8, 21, 13, 1),
+    GlyphPath(
+      'M5 13v8h14v-8M12 8v13M12 8c-2-4-6-4-6-1.5S9 8 12 8c3 0 6 1 6-1.5S14 4 12 8',
+    ),
+  ]);
+
+  static const businessBeaker = Glyph([
+    GlyphPath(
+      'M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3',
+    ),
+    GlyphPath('M7 15h10'),
+  ]);
+
+  static const businessLogout = Glyph([
+    GlyphPath('M15 4h4v16h-4'),
+    GlyphPath('M10 8l-4 4 4 4M6 12h10'),
+  ]);
+
+  static const businessTrash = Glyph([
+    GlyphPath('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'),
+  ]);
+
+  static const businessPlus = Glyph([GlyphPath('M12 5v14M5 12h14')]);
+
   static Glyph backFor(TargetPlatform platform) => Glyphs.backFor(platform);
 }
