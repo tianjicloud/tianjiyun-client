@@ -548,7 +548,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("仅保存在本机"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("已与账号同步"),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "窗口较小时更省空间。",
+      "窗口较小时更省空间",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "配色与背景",
@@ -578,6 +578,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字大小"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "长按「我的主题」可改名或删除",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "右键「我的主题」可改名或删除",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
@@ -612,6 +615,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("返回"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("极光"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("背景模糊"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage("自定义图片"),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("暮色"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("星网"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("暖金"),

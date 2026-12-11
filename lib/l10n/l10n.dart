@@ -13363,10 +13363,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Appearance`
+  /// `Appearance mode`
   String get businessToolsAppearance {
     return Intl.message(
-      'Appearance',
+      'Appearance mode',
       name: 'businessToolsAppearance',
       desc: '',
       args: [],
@@ -17205,9 +17205,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Theme sets`
+  /// `Themes`
   String get themePresets {
-    return Intl.message('Theme sets', name: 'themePresets', desc: '', args: []);
+    return Intl.message('Themes', name: 'themePresets', desc: '', args: []);
   }
 
   /// `Default`
@@ -17270,10 +17270,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your launcher may take a moment to refresh; some launchers briefly remove the icon.`
+  /// `Your home screen may refresh shortly after switching`
   String get launcherIconRefreshNote {
     return Intl.message(
-      'Your launcher may take a moment to refresh; some launchers briefly remove the icon.',
+      'Your home screen may refresh shortly after switching',
       name: 'launcherIconRefreshNote',
       desc: '',
       args: [],
@@ -17345,10 +17345,10 @@ class AppLocalizations {
     return Intl.message('My themes', name: 'myThemes', desc: '', args: []);
   }
 
-  /// `Save current look`
+  /// `Save as my theme`
   String get saveCurrentLook {
     return Intl.message(
-      'Save current look',
+      'Save as my theme',
       name: 'saveCurrentLook',
       desc: '',
       args: [],
@@ -17500,11 +17500,31 @@ class AppLocalizations {
     );
   }
 
-  /// `Long press a saved theme to rename or delete it.`
+  /// `Long press “My theme” to rename or delete`
   String get appearanceThemeHelp {
     return Intl.message(
-      'Long press a saved theme to rename or delete it.',
+      'Long press “My theme” to rename or delete',
       name: 'appearanceThemeHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom image`
+  String get backgroundCustomImage {
+    return Intl.message(
+      'Custom image',
+      name: 'backgroundCustomImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Right-click “My theme” to rename or delete`
+  String get appearanceThemeHelpDesktop {
+    return Intl.message(
+      'Right-click “My theme” to rename or delete',
+      name: 'appearanceThemeHelpDesktop',
       desc: '',
       args: [],
     );
@@ -17520,20 +17540,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Always use the light appearance.`
+  /// `Always use light.`
   String get appearanceLightHint {
     return Intl.message(
-      'Always use the light appearance.',
+      'Always use light.',
       name: 'appearanceLightHint',
       desc: '',
       args: [],
     );
   }
 
-  /// `Always use the dark appearance.`
+  /// `Always use dark.`
   String get appearanceDarkHint {
     return Intl.message(
-      'Always use the dark appearance.',
+      'Always use dark.',
       name: 'appearanceDarkHint',
       desc: '',
       args: [],
@@ -17550,20 +17570,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Switch automatically at 6 AM and 6 PM, without location access.`
+  /// `Switches automatically at sunrise and sunset for your region, no location access needed.`
   String get appearanceSunriseSunsetHint {
     return Intl.message(
-      'Switch automatically at 6 AM and 6 PM, without location access.',
+      'Switches automatically at sunrise and sunset for your region, no location access needed.',
       name: 'appearanceSunriseSunsetHint',
       desc: '',
       args: [],
     );
   }
 
-  /// `Saves space when the window is narrow.`
+  /// `Saves space when the window is narrow`
   String get appearanceCompactSidebarDescription {
     return Intl.message(
-      'Saves space when the window is narrow.',
+      'Saves space when the window is narrow',
       name: 'appearanceCompactSidebarDescription',
       desc: '',
       args: [],

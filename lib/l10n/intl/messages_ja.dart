@@ -562,18 +562,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("この端末のみに保存"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("アカウントと同期済み"),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "ウィンドウが小さいときにスペースを節約します。",
+      "ウィンドウが小さいときにスペースを節約します",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "配色と背景",
     ),
-    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("常にダーク表示を使います。"),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("常にダークを使います。"),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "端末の表示設定に従います。",
     ),
-    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "常にライト表示を使います。",
-    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage("常にライトを使います。"),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · マイテーマ"),
     "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
       "接続済み · 37 ms",
@@ -591,11 +589,14 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("ダークモード時に有効"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日の出と日の入り"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "位置情報を使わず、毎日6時と18時に自動で切り替えます。",
+      "お住まいの地域の日の出・日の入りに合わせて自動で切り替えます。位置情報は不要です。",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字サイズ"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "マイテーマを長押しすると、名前の変更や削除ができます。",
+      "「マイテーマ」を長押しすると名前の変更や削除ができます",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "「マイテーマ」を右クリックすると名前の変更や削除ができます",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
@@ -632,6 +633,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("戻る"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("オーロラ"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("背景のぼかし"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage("カスタム画像"),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("夕暮れ"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("グローブ"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("暖かな金色"),
@@ -1276,7 +1278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("タップして接続"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("すべて測定"),
-    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("外観"),
+    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("外観モード"),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "外観と言語",
     ),
@@ -2420,7 +2422,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ミニマルホワイト",
     ),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "ホーム画面の更新に少し時間がかかる場合があります。一部のランチャーではアイコンが一時的に消えることがあります。",
+      "切り替え後、ホーム画面の更新に少し時間がかかる場合があります",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("アプリアイコン"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
@@ -3366,7 +3368,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("彩度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
-    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("現在の外観を保存"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("マイテーマとして保存"),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "外観を保存できませんでした。もう一度お試しください。",
     ),
@@ -3645,7 +3647,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMidnight": MessageLookupByLibrary.simpleMessage("深夜"),
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("ミニマル"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("ウォームゴールド"),
-    "themePresets": MessageLookupByLibrary.simpleMessage("テーマセット"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("テーマ"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),

@@ -655,19 +655,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Синхронизировано с аккаунтом",
     ),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "Экономит место в узком окне.",
+      "Экономит место в узком окне",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Цвета и фон",
     ),
     "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
-      "Всегда использовать тёмное оформление.",
+      "Всегда тёмная тема.",
     ),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "Следовать настройке оформления устройства.",
     ),
     "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "Всегда использовать светлое оформление.",
+      "Всегда светлая тема.",
     ),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
       " · Моя тема",
@@ -690,11 +690,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Рассвет и закат",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Автоматическое переключение в 6:00 и 18:00 без доступа к геолокации.",
+      "Переключается автоматически на восходе и закате в вашем регионе, доступ к геолокации не нужен.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Размер текста"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "Нажмите и удерживайте сохранённую тему, чтобы переименовать или удалить её.",
+      "Удерживайте «Мою тему», чтобы переименовать или удалить",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "Нажмите правой кнопкой на «Мою тему», чтобы переименовать или удалить",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Добавлять системный DNS",
@@ -749,6 +752,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Сияние"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("Размытие фона"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage(
+      "Своё изображение",
+    ),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("Сумерки"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Глобус"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("Тёплое золото"),
@@ -1537,7 +1543,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("Проверить все"),
     "businessToolsAppearance": MessageLookupByLibrary.simpleMessage(
-      "Внешний вид",
+      "Режим оформления",
     ),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "Внешний вид и язык",
@@ -2953,7 +2959,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Минималистичный белый",
     ),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "Рабочему столу может понадобиться время для обновления; некоторые оболочки ненадолго скрывают значок.",
+      "После смены рабочий стол может обновиться не сразу",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
       "Значок приложения",
@@ -4115,7 +4121,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
     "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
-      "Сохранить текущий вид",
+      "Сохранить как мою тему",
     ),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось сохранить этот вид. Попробуйте ещё раз.",
@@ -4451,7 +4457,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage(
       "Тёплое золото",
     ),
-    "themePresets": MessageLookupByLibrary.simpleMessage("Наборы тем"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Темы"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),

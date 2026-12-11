@@ -36,6 +36,35 @@ abstract final class TjText {
     weight: FontWeight.w600,
   ).copyWith(color: context.colorScheme.onSurface);
 
+  static TextStyle title2Strong(BuildContext context) => _style(
+    context,
+    size: 17,
+    leading: 22,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  /// The title of a phone sheet that carries a done action beside it.
+  static TextStyle sheetTitle(BuildContext context) => _style(
+    context,
+    size: 18,
+    leading: 23,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle bodyBold(BuildContext context) => _style(
+    context,
+    size: 16,
+    leading: 22,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle footnoteBold(BuildContext context) => _style(
+    context,
+    size: 13,
+    leading: 18,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
   static TextStyle body(BuildContext context) => _style(
     context,
     size: 16,
@@ -85,6 +114,13 @@ abstract final class TjText {
     size: 12,
     leading: 16,
     weight: FontWeight.w500,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+  /// [caption] at regular weight, for the quiet notes beside a section title.
+  static TextStyle captionRegular(BuildContext context) => _style(
+    context,
+    size: 12,
+    leading: 16,
   ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
   static TextStyle captionStrong(BuildContext context) => _style(

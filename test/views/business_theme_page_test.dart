@@ -6,7 +6,6 @@ import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
-import 'package:fl_clash/ui/tj/tj_sheet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -292,11 +291,14 @@ void main() {
     await tester.tap(find.text('Colors and background'));
     await tester.pumpAndSettle();
 
-    final grid = tester.widget<GridView>(
+    final grid = tester.widget<Wrap>(
       find.byKey(const ValueKey('appearance-background-grid')),
     );
-    expect(grid.padding, EdgeInsets.zero);
+    expect(grid.spacing, 10);
+    expect(grid.runSpacing, 10);
+    expect(find.text('Done'), findsOneWidget);
     expect(find.text('Solid color'), findsOneWidget);
+    expect(find.text('Custom image'), findsOneWidget);
     expect(find.text('Language'), findsNothing);
   });
 
@@ -365,11 +367,11 @@ void main() {
     await tester.ensureVisible(find.text('Colors and background'));
     await tester.tap(find.text('Colors and background'));
     await tester.pumpAndSettle();
-    expect(find.byType(TjSheet), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Teal'));
     await tester.pumpAndSettle();
-    expect(container.read(themeSettingProvider).primaryColor, 0xFF22B3BF);
+    expect(container.read(themeSettingProvider).primaryColor, 0xFF0E9AA7);
 
     final starfield = find.byKey(
       const ValueKey('background-thumbnail-starfield'),
@@ -379,7 +381,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(themeSettingProvider).background, 'starfield');
 
-    await tester.tap(find.text('Save current look'));
+    await tester.tap(find.text('Save as my theme'));
     await tester.pumpAndSettle();
     expect(container.read(themeSettingProvider).savedThemes, hasLength(1));
   });

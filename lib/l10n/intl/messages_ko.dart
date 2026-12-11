@@ -570,20 +570,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("이 기기에만 저장됨"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("계정과 동기화됨"),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "창이 좁을 때 공간을 절약합니다.",
+      "창이 좁을 때 공간을 절약합니다",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "색상 및 배경",
     ),
-    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
-      "항상 어두운 화면을 사용합니다.",
-    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("항상 어둡게 사용합니다."),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "기기의 화면 설정을 따릅니다.",
     ),
-    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "항상 밝은 화면을 사용합니다.",
-    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage("항상 밝게 사용합니다."),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · 내 테마"),
     "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
       "연결됨 · 37 ms",
@@ -599,11 +595,14 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("다크 모드에서 적용됩니다"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("일출 및 일몰"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "위치 권한 없이 매일 오전 6시와 오후 6시에 자동 전환합니다.",
+      "지역의 일출·일몰에 맞춰 자동으로 전환하며 위치 권한이 필요 없습니다.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("글자 크기"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "저장한 테마를 길게 눌러 이름을 바꾸거나 삭제하세요.",
+      "‘내 테마’를 길게 누르면 이름을 바꾸거나 삭제할 수 있습니다",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "‘내 테마’를 오른쪽 클릭하면 이름을 바꾸거나 삭제할 수 있습니다",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
@@ -640,6 +639,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("뒤로"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("오로라"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("배경 흐림"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage("사용자 지정 이미지"),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("황혼"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("글로브"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("따뜻한 금빛"),
@@ -1268,7 +1268,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("탭하여 연결"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("모두 측정"),
-    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("모양"),
+    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("화면 모드"),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "모양 및 언어",
     ),
@@ -2404,7 +2404,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage("미니멀 화이트"),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "런처가 새로고침되는 데 잠시 걸릴 수 있으며, 일부 런처에서는 아이콘이 잠깐 사라질 수 있습니다.",
+      "전환 후 홈 화면이 잠시 뒤에 새로고침될 수 있습니다",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("앱 아이콘"),
     "layout": MessageLookupByLibrary.simpleMessage("레이아웃"),
@@ -3336,7 +3336,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("채도"),
     "save": MessageLookupByLibrary.simpleMessage("저장"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("변경 사항을 저장하시겠습니까?"),
-    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("현재 스타일 저장"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("내 테마로 저장"),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "스타일을 저장할 수 없습니다. 다시 시도해 주세요.",
     ),
@@ -3615,7 +3615,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMidnight": MessageLookupByLibrary.simpleMessage("심야"),
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("미니멀"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("웜 골드"),
-    "themePresets": MessageLookupByLibrary.simpleMessage("테마 세트"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("테마"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),
