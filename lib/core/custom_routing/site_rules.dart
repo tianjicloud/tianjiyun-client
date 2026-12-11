@@ -557,8 +557,8 @@ NetworkProps networkFromAppRules(
   };
   targets.removeWhere(
     (key, _) =>
-        key.startsWith('preset:') ||
-        key.startsWith('PROCESS-') && !activeKeys.contains(key),
+        (key.startsWith('preset:') || key.startsWith('PROCESS-')) &&
+        !activeKeys.contains(key),
   );
   return current.copyWith(
     appProxyPresetIds: presets,
