@@ -27,6 +27,15 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.detail),
   ]);
 
+  static const route = Glyph([
+    GlyphCircle(6, 18, 2.5),
+    GlyphCircle(18, 6, 2.5),
+    GlyphPath(
+      'M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5',
+      role: GlyphRole.line,
+    ),
+  ]);
+
   static const home = Glyph([
     GlyphPolyline([
       GlyphVertex(3, 11),
@@ -470,6 +479,12 @@ abstract final class AppGlyphs {
   ]);
 
   static const more = Glyphs.more;
+
+  static const moreHorizontal = Glyph([
+    GlyphCircle(6.5, 12, 1.5, role: GlyphRole.detail, solid: true),
+    GlyphCircle(12, 12, 1.5, role: GlyphRole.detail, solid: true),
+    GlyphCircle(17.5, 12, 1.5, role: GlyphRole.detail, solid: true),
+  ]);
 
   static const moreCircle = Glyph([
     GlyphCircle(12, 12, 8.8),

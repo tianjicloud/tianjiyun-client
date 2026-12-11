@@ -1,14 +1,13 @@
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
-import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import 'tj_chip.dart';
-import 'tj_row_surface.dart';
 import 'tj_strings.dart';
 import 'tokens.dart';
 
+/// A line's card. The row keeps the design's fixed delay column and selection
+/// badge, and only its fill and name weight change with the selection.
 class TjLineRow extends StatelessWidget {
   const TjLineRow({
     super.key,
@@ -25,6 +24,10 @@ class TjLineRow extends StatelessWidget {
     this.action,
     this.onTap,
   });
+
+  static const _radius = 16.0;
+  static const _delayWidth = 56.0;
+  static const _badgeSize = 20.0;
 
   final String regionCode;
   final String name;
@@ -44,42 +47,28 @@ class TjLineRow extends StatelessWidget {
 
   Widget _delay(BuildContext context, Color color) {
     final scheme = context.colorScheme;
+    final style = TjText.number(
+      TjText.footnoteStrong(context),
+    ).copyWith(color: color);
     if (testing) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TestingBolt(testing: true, size: 12, color: scheme.primary),
-          const SizedBox(width: TjSpace.xxs),
-          Text('—', style: TjText.footnote(context)),
-        ],
+      return Center(
+        child: TestingBolt(testing: true, size: 14, color: scheme.primary),
       );
     }
     if (timeout) {
-      return Text(
-        context.tjStrings.timeout,
-        style: TjText.footnote(context).copyWith(color: color),
-      );
+      return Text(context.tjStrings.timeout, style: style);
     }
     final delay = delayMs;
     if (delay == null) {
-      return Text('—', style: TjText.footnote(context).copyWith(color: color));
+      return Text('—', style: style);
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
-        DecoratedBox(
-          decoration: ShapeDecoration(color: color, shape: AppShape.circle),
-          child: const SizedBox.square(dimension: 6),
-        ),
-        const SizedBox(width: TjSpace.xxs),
-        RollingNumber(
-          value: '$delay',
-          style: TjText.number(TjText.footnote(context)).copyWith(color: color),
-        ),
-        Text(
-          ' ms',
-          style: TjText.number(TjText.footnote(context)).copyWith(color: color),
-        ),
+        RollingNumber(value: '$delay', style: style),
+        Text(' ms', style: style),
       ],
     );
   }
@@ -87,156 +76,165 @@ class TjLineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final inset = TjRowSurface.insetOf(context);
-    final body = SizedBox(
-      height: height - inset * 2,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: (narrow ? TjSpace.xs : TjSpace.sm) - inset,
-        ),
-        child: Row(
-          children: [
-            if (!narrow) ...[
-              SizedBox(
-                width: 34,
-                child: Center(child: RegionCodeBadge(code: regionCode)),
-              ),
-              const SizedBox(width: TjSpace.sm),
-            ],
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: selected
-                        ? TjText.bodyStrong(context)
-                        : TjText.body(context),
-                  ),
-                  if (!compact && !narrow && tags.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: TjSpace.xxs),
-                      child: SizedBox(
-                        height: TjChip.height,
-                        child: ClipRect(
-                          child: OverflowBox(
-                            alignment: Alignment.centerLeft,
-                            maxWidth: double.infinity,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (
-                                  var index = 0;
-                                  index < tags.length;
-                                  index++
-                                ) ...[
-                                  if (index > 0)
-                                    const SizedBox(width: TjSpace.xxs),
-                                  TjChip(label: tags[index]),
-                                ],
-                              ],
+    final showRegion = !narrow;
+    final showTags = !compact && !narrow && tags.isNotEmpty;
+    final shape = AppShape.all(_radius);
+    final nameStyle = AppTextStyle.custom(
+      context,
+      size: 15,
+      leading: 20,
+      weight: selected ? FontWeight.w600 : FontWeight.w500,
+    ).copyWith(color: scheme.onSurface);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: shape,
+        shadows: selected ? null : TjElevation.edge(context),
+      ),
+      child: PressSurface(
+        fill: selected
+            ? accentSoftOf(scheme)
+            : context.raisedSurfaceLevel.colorOf(scheme),
+        shape: shape,
+        onPressed: onTap,
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: [
+                if (showRegion) ...[
+                  _RegionBadge(code: regionCode),
+                  const SizedBox(width: TjSpace.sm),
+                ],
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: nameStyle,
+                      ),
+                      if (showTags)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: SizedBox(
+                            height: 18,
+                            child: ClipRect(
+                              child: OverflowBox(
+                                alignment: Alignment.centerLeft,
+                                maxWidth: double.infinity,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (var i = 0; i < tags.length; i++) ...[
+                                      if (i > 0) const SizedBox(width: 6),
+                                      _LineTag(label: tags[i]),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(width: narrow ? TjSpace.xxs : TjSpace.sm),
-            SizedBox(
-              width: narrow ? 48 : 72,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: _delay(context, _delayColor(scheme)),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: TjSpace.sm),
+                SizedBox(
+                  width: _delayWidth,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: _delay(context, _delayColor(scheme)),
+                    ),
+                  ),
+                ),
+                if (action != null) ...[
+                  const SizedBox(width: TjSpace.xxs),
+                  action!,
+                ],
+                const SizedBox(width: TjSpace.sm),
+                SizedBox(
+                  width: _badgeSize,
+                  height: _badgeSize,
+                  child: selected
+                      ? BusinessSelectionBadge(
+                          size: _badgeSize,
+                          outlineColor: scheme.primary,
+                        )
+                      : null,
+                ),
+              ],
             ),
-            SizedBox(width: narrow ? 4 : TjSpace.xs),
-            SizedBox(
-              width: narrow ? 16 : 20,
-              child: selected
-                  ? DrawnCheck(size: narrow ? 16 : 20, color: scheme.primary)
-                  : null,
-            ),
-            if (action != null) ...[
-              const SizedBox(width: TjSpace.xxs),
-              action!,
-            ],
-          ],
+          ),
         ),
       ),
     );
-    return _LineSelectionPop(
-      selected: selected,
-      child: TjRowSurface(selected: selected, onTap: onTap, child: body),
+  }
+}
+
+class _RegionBadge extends StatelessWidget {
+  const _RegionBadge({required this.code});
+
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return SizedBox.square(
+      dimension: 30,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: SurfaceLevel.inset.colorOf(scheme),
+          shape: AppShape.all(9),
+        ),
+        child: Center(
+          child: Text(
+            code.toUpperCase(),
+            maxLines: 1,
+            style: AppTextStyle.custom(
+              context,
+              size: 11,
+              leading: 14,
+              weight: FontWeight.w600,
+            ).copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ),
+      ),
     );
   }
 }
 
-/// A selected line settles in with one small bounce; nothing else about it
-/// moves, so the list keeps its layout.
-class _LineSelectionPop extends StatefulWidget {
-  const _LineSelectionPop({required this.selected, required this.child});
+class _LineTag extends StatelessWidget {
+  const _LineTag({required this.label});
 
-  final bool selected;
-  final Widget child;
-
-  @override
-  State<_LineSelectionPop> createState() => _LineSelectionPopState();
-}
-
-class _LineSelectionPopState extends State<_LineSelectionPop>
-    with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: FeedbackTokens.settle,
-    value: 1,
-  );
-  late final _curve = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutBack,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _controller.duration = FeedbackTokens.of(context, FeedbackTokens.settle);
-  }
-
-  @override
-  void didUpdateWidget(covariant _LineSelectionPop oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selected || !widget.selected) return;
-    if (_controller.duration == Duration.zero) {
-      _controller.value = 1;
-    } else {
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _curve.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _curve,
-      builder: (context, child) {
-        final lift = widget.selected ? 0.015 * (1 - _curve.value) : 0.0;
-        return Transform.scale(scale: 1 + lift, child: child);
-      },
-      child: widget.child,
+    final scheme = context.colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.inset.colorOf(scheme),
+        shape: AppShape.all(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: AppTextStyle.custom(
+            context,
+            size: 11,
+            leading: 14,
+          ).copyWith(color: scheme.onSurfaceVariant),
+        ),
+      ),
     );
   }
 }

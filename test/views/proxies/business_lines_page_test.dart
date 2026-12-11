@@ -7,6 +7,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/proxies/business_lines.dart';
@@ -135,6 +137,49 @@ void main() {
     }
   });
 
+  testWidgets('mobile header actions share one 36 square', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    final search = tester.getSize(find.byTooltip(l10n.search));
+    final delayTest = tester.getSize(find.byTooltip(l10n.delayTest));
+    expect(search, const Size(36, 36));
+    expect(delayTest, const Size(36, 36));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('desktop header holds the search field and speed test label', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text(l10n.businessSearchHint), findsOneWidget);
+    expect(find.text(l10n.businessDelayTestShort), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('desktop lines page at 1280 keeps two columns', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
@@ -150,6 +195,114 @@ void main() {
     final rows = find.byType(TjLineRow);
     expect(rows, findsNWidgets(2));
     expect(tester.getTopLeft(rows.at(0)).dy, tester.getTopLeft(rows.at(1)).dy);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('group header more button is a 30px circle of horizontal dots', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+
+    expect(tester.getSize(find.byTooltip(l10n.more)), const Size(30, 30));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('desktop more button shares the 30px circle shape', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+
+    expect(tester.getSize(find.byTooltip(l10n.more)), const Size(30, 30));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('desktop routing entry shows its subtitle on two lines', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(
+      profile,
+      const [_japan],
+      extra: [
+        networkSettingProvider.overrideWithValue(
+          const NetworkProps(
+            appProxyPresetIds: [],
+            appProxyCustomEntries: [
+              AppProxyCustomEntry(
+                id: 'chatgpt',
+                label: 'ChatGPT',
+                pattern: 'chatgpt',
+              ),
+              AppProxyCustomEntry(
+                id: 'claude',
+                label: 'Claude',
+                pattern: 'claude',
+              ),
+              AppProxyCustomEntry(
+                id: 'gemini',
+                label: 'Gemini',
+                pattern: 'gemini',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    final subtitle = find.text(
+      l10n.customRoutingEntryCount(3, 'ChatGPT、Claude'),
+    );
+
+    expect(subtitle, findsOneWidget);
+    expect(tester.getSize(subtitle).height, greaterThan(16));
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
@@ -183,23 +336,15 @@ void main() {
     await _pumpPage(tester, container);
 
     expect(tester.takeException(), isNull);
-    final entryRows = find
-        .descendant(
-          of: find.byType(CustomRoutingEntryCard),
-          matching: find.byType(TjRow),
-        )
-        .evaluate()
-        .toSet();
     final rows = [
-      for (final row in find.byType(TjRow).evaluate())
-        if (!entryRows.contains(row)) row,
+      for (final group in groups)
+        find.byKey(ValueKey('business-group-row:${group.name}')),
     ];
     expect(rows, hasLength(groups.length));
-    final heights = {
-      for (final row in rows) (row.renderObject! as RenderBox).size.height,
-    };
-    expect(heights, hasLength(1));
-    expect(heights.single, greaterThanOrEqualTo(52));
+    for (final row in rows) {
+      expect(row, findsOneWidget);
+      expect(tester.getSize(row).height, 38);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
@@ -290,6 +435,7 @@ void main() {
       container.read(selectedProxyNameProvider(_japan.name)),
       '🇯🇵 Osaka',
     );
+    expect(find.byType(BusinessSelectionBadge), findsOneWidget);
     debouncer.cancel((FunctionTag.changeProxy, _japan.name));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -434,6 +580,34 @@ void main() {
     await _pumpPage(tester, container);
 
     expect(find.byType(TjLineRow).evaluate().length, lessThan(30));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the layout panel shows density, columns and group actions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan, _us]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    await tester.tap(find.byTooltip(l10n.more));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(find.text(l10n.businessLineLayoutTitle), findsOneWidget);
+    expect(find.text(l10n.businessProxyCardDensity), findsOneWidget);
+    expect(find.text(l10n.businessLineColumnsTitle), findsOneWidget);
+    expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
+    expect(find.text(l10n.businessProvidersTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
