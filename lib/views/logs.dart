@@ -43,10 +43,57 @@ class LogListController extends ValueNotifier<LogsState> {
   }
 }
 
+/// A 36 square card button in a subpage bar, drawn like its back button.
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.glyph,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final Glyph glyph;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox.square(
+        dimension: 36,
+        child: PressSurface(
+          fill: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(12),
+          look: PressLook.tint,
+          onPressed: onPressed,
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(size: 18, color: scheme.onSurfaceVariant),
+              child: GlyphIcon(glyph),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class LogsView extends ConsumerStatefulWidget {
-  const LogsView({super.key, this.embedded = false});
+  const LogsView({
+    super.key,
+    this.embedded = false,
+    this.externalSearch,
+    this.exportSignal,
+  });
 
   final bool embedded;
+
+  /// The activity page's own search field, when it hosts this view.
+  final ValueNotifier<String>? externalSearch;
+
+  /// Bumped by the activity page's export button.
+  final ValueNotifier<int>? exportSignal;
 
   @override
   ConsumerState<LogsView> createState() => _LogsViewState();
@@ -55,6 +102,7 @@ class LogsView extends ConsumerStatefulWidget {
 class _LogsViewState extends ConsumerState<LogsView>
     with RouteMotionHoldMixin<LogsView> {
   var _showDns = false;
+  var _searching = false;
   final _listController = LogListController();
   final _filters = RecordFilterController<Log>(facets: logFacets);
   late final ScrollController _scrollController;
@@ -79,14 +127,21 @@ class _LogsViewState extends ConsumerState<LogsView>
       context,
       initialScrollOffset: double.maxFinite,
     );
+    widget.externalSearch?.addListener(_applyExternalSearch);
+    widget.exportSignal?.addListener(_handleExport);
     _setLogs(ref.read(logsProvider).list);
     ref.listenManual(logsProvider.select((state) => state.revision), (_, _) {
       updateLogsThrottler();
     });
   }
 
+  void _applyExternalSearch() =>
+      _listController.search(widget.externalSearch?.value ?? '');
+
   @override
   void dispose() {
+    widget.externalSearch?.removeListener(_applyExternalSearch);
+    widget.exportSignal?.removeListener(_handleExport);
     _listController.dispose();
     _filters.dispose();
     _scrollController.dispose();
@@ -136,6 +191,7 @@ class _LogsViewState extends ConsumerState<LogsView>
         }
         final pinned = !ViewScope.isMobileOf(context);
         final mobile = !system.isDesktop;
+        if (mobile) return _buildMobilePage(context, body!);
         return Scaffold(
           businessTitleInset: true,
           keywords: mobile || pinned
@@ -162,6 +218,57 @@ class _LogsViewState extends ConsumerState<LogsView>
     );
   }
 
+  Widget _buildMobilePage(BuildContext context, Widget body) {
+    final l10n = context.appLocalizations;
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            TjSpace.sm,
+            18,
+            TjSpace.sm,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TjSubpageHeader(
+                title: l10n.businessToolsRuntimeLogs,
+                actions: [
+                  _HeaderAction(
+                    glyph: AppGlyphs.search,
+                    tooltip: l10n.search,
+                    onPressed: () {
+                      if (_searching) _listController.search('');
+                      setState(() => _searching = !_searching);
+                    },
+                  ),
+                  _HeaderAction(
+                    glyph: AppGlyphs.export,
+                    tooltip: l10n.exportShort,
+                    onPressed: _handleExport,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (_searching) ...[
+                SearchField(
+                  autofocus: true,
+                  hintText: l10n.search,
+                  onChanged: _listController.search,
+                ),
+                const SizedBox(height: TjSpace.xs),
+              ],
+              Expanded(child: TopInsetScope(inset: 0, child: body)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     return ListenableBuilder(
@@ -169,7 +276,8 @@ class _LogsViewState extends ConsumerState<LogsView>
       builder: (context, _) {
         final state = _listController.value;
         final logs = _filters.apply(state.list);
-        if (!system.isDesktop) {
+        if (!system.isDesktop ||
+            (widget.embedded && ViewScope.isMobileOf(context))) {
           return _buildBusinessMobile(context, logs);
         }
         final feed = NullStatusSwitcher(
@@ -181,6 +289,25 @@ class _LogsViewState extends ConsumerState<LogsView>
           ),
           child: _buildList(context, state, logs),
         );
+        if (widget.embedded) {
+          // The activity page: the log card with its settings under it.
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              MacOSMetrics.pageMargin(context, fallback: 28),
+              8,
+              MacOSMetrics.pageMargin(context, fallback: 28),
+              context.bottomInset + 12,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _logCard(context, feed, logs.length)),
+                const SizedBox(height: TjDetailPage.groupGap),
+                const _LogSettingsGroup(),
+              ],
+            ),
+          );
+        }
         return LayoutBuilder(
           builder: (context, constraints) {
             if (!system.isDesktop || constraints.maxWidth < 1000) {
@@ -250,41 +377,32 @@ class _LogsViewState extends ConsumerState<LogsView>
 
   Widget _buildBusinessMobile(BuildContext context, List<Log> logs) {
     final appLocalizations = context.appLocalizations;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        TjSpace.sm,
-        context.contentTopPadding,
-        TjSpace.sm,
-        0,
-      ),
-      child: Column(
-        children: [
-          BusinessSegmented<LogLevel?>(
-            height: 34,
-            expand: true,
-            mobile: true,
-            items: [
-              BusinessSegment(value: null, label: appLocalizations.all),
-              BusinessSegment(
-                value: LogLevel.info,
-                label: appLocalizations.logFilterInfo,
+    final selected = _selectedLevel;
+    final levels = [
+      (null, appLocalizations.all),
+      (LogLevel.info, appLocalizations.logFilterInfo),
+      (LogLevel.warning, appLocalizations.logFilterWarning),
+      (LogLevel.error, appLocalizations.logFilterError),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: TjSpace.xs,
+          children: [
+            for (final (level, label) in levels)
+              TjChoiceChip(
+                label: label,
+                selected: selected == level,
+                onTap: () => _selectLevel(level),
               ),
-              BusinessSegment(
-                value: LogLevel.warning,
-                label: appLocalizations.logFilterWarning,
-              ),
-              BusinessSegment(
-                value: LogLevel.error,
-                label: appLocalizations.logFilterError,
-              ),
-            ],
-            selected: _selectedLevel,
-            onSelected: _selectLevel,
-          ),
-          const SizedBox(height: TjSpace.sm),
-          Expanded(child: _businessLogCard(context, logs)),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: TjDetailPage.groupGap),
+        Flexible(child: _businessLogCard(context, logs)),
+        const SizedBox(height: TjDetailPage.groupGap),
+        const _LogSettingsGroup(),
+      ],
     );
   }
 
@@ -305,16 +423,21 @@ class _LogsViewState extends ConsumerState<LogsView>
       child: ClipPath(
         clipper: ShapeBorderClipper(shape: shape),
         child: logs.isEmpty
-            ? const SizedBox.expand()
-            : PrismListView(
-                padding: EdgeInsets.only(bottom: context.bottomInset),
+            ? TjEmpty(
+                glyph: AppGlyphs.logs,
+                message: context.appLocalizations.nullTip(
+                  context.appLocalizations.logs,
+                ),
+              )
+            : ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 itemCount: logs.length,
-                estimatedItemExtent: 64,
                 itemBuilder: (_, index) => Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _BusinessLogItem(log: logs[logs.length - 1 - index]),
-                    if (index < logs.length - 1) const _BusinessLogDivider(),
+                    if (index < logs.length - 1) const TjSectionDivider(),
                   ],
                 ),
               ),
@@ -570,12 +693,49 @@ class LogItem extends StatelessWidget {
   }
 }
 
-class _BusinessLogDivider extends StatelessWidget {
-  const _BusinessLogDivider();
+/// Where the log is recorded and kept; the settings that used to sit in the
+/// developer options.
+class _LogSettingsGroup extends StatelessWidget {
+  const _LogSettingsGroup();
+
+  static String _levelLabel(AppLocalizations l, LogLevel level) =>
+      switch (level) {
+        LogLevel.debug => l.logLevelDebug,
+        LogLevel.info => l.logFilterInfo,
+        LogLevel.warning => l.logFilterWarning,
+        LogLevel.error => l.logFilterError,
+        LogLevel.silent => l.logLevelSilent,
+      };
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(height: 0.5, thickness: 0.5);
+    final l10n = context.appLocalizations;
+    return BusinessPageStyle(
+      enabled: true,
+      child: TjDetailGroup(
+        title: l10n.logSettings,
+        children: [
+          ConfigOptionsItem<LogLevel>(
+            title: (l) => l.logRecordLevel,
+            options: LogLevel.values,
+            textBuilder: (level) => _levelLabel(l10n, level),
+            selector: patchClashConfigProvider.select(
+              (state) => state.logLevel,
+            ),
+            onChanged: (ref, value) => ref
+                .read(patchClashConfigProvider.notifier)
+                .update((state) => state.copyWith(logLevel: value)),
+          ),
+          ConfigToggleItem(
+            title: (l) => l.logSaveLocal,
+            selector: appSettingProvider.select((state) => state.openLogs),
+            onChanged: (ref, value) => ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(openLogs: value)),
+          ),
+        ],
+      ),
+    );
   }
 }
 

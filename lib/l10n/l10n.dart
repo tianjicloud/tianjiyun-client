@@ -410,15 +410,15 @@ class AppLocalizations {
     return Intl.message('Allow LAN', name: 'allowLan', desc: '', args: []);
   }
 
-  /// `TUN`
+  /// `Virtual adapter`
   String get tun {
-    return Intl.message('TUN', name: 'tun', desc: '', args: []);
+    return Intl.message('Virtual adapter', name: 'tun', desc: '', args: []);
   }
 
-  /// `TUN works only in administrator mode.`
+  /// `The virtual adapter works only in administrator mode.`
   String get tunDesc {
     return Intl.message(
-      'TUN works only in administrator mode.',
+      'The virtual adapter works only in administrator mode.',
       name: 'tunDesc',
       desc: '',
       args: [],
@@ -2476,9 +2476,14 @@ class AppLocalizations {
     );
   }
 
-  /// `TUN`
+  /// `Virtual adapter`
   String get actionTun {
-    return Intl.message('TUN', name: 'actionTun', desc: '', args: []);
+    return Intl.message(
+      'Virtual adapter',
+      name: 'actionTun',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Rule mode`
@@ -4626,6 +4631,16 @@ class AppLocalizations {
     return Intl.message('Custom', name: 'customResources', desc: '', args: []);
   }
 
+  /// `Configuration`
+  String get advancedConfigGroup {
+    return Intl.message(
+      'Configuration',
+      name: 'advancedConfigGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Unknown network error`
   String get unknownNetworkError {
     return Intl.message(
@@ -4921,20 +4936,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper service unavailable; TUN mode cannot be enabled. Reinstall 天机云 to restore it.`
+  /// `Helper service unavailable; the virtual adapter cannot be enabled. Reinstall 天机云 to restore it.`
   String get helperCorruptTip {
     return Intl.message(
-      'Helper service unavailable; TUN mode cannot be enabled. Reinstall 天机云 to restore it.',
+      'Helper service unavailable; the virtual adapter cannot be enabled. Reinstall 天机云 to restore it.',
       name: 'helperCorruptTip',
       desc: '',
       args: [],
     );
   }
 
-  /// `TUN could not be authorized, so it was turned off.`
+  /// `The virtual adapter could not be authorized, so it was turned off.`
   String get tunAuthorizationFailed {
     return Intl.message(
-      'TUN could not be authorized, so it was turned off.',
+      'The virtual adapter could not be authorized, so it was turned off.',
       name: 'tunAuthorizationFailed',
       desc: '',
       args: [],
@@ -6999,10 +7014,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Strict route keeps traffic such as DNS from bypassing TUN, and with IPv6 off it blocks this device's IPv6 connections.`
+  /// `Strict route keeps traffic such as DNS from bypassing the virtual adapter, and with IPv6 off it blocks this device's IPv6 connections.`
   String get strictRouteDesc {
     return Intl.message(
-      'Strict route keeps traffic such as DNS from bypassing TUN, and with IPv6 off it blocks this device\'s IPv6 connections.',
+      'Strict route keeps traffic such as DNS from bypassing the virtual adapter, and with IPv6 off it blocks this device\'s IPv6 connections.',
       name: 'strictRouteDesc',
       desc: '',
       args: [],
@@ -7084,10 +7099,10 @@ class AppLocalizations {
     );
   }
 
-  /// `With ICMP forwarding disabled, TUN answers ping itself, so ping no longer shows the real latency.`
+  /// `With ICMP forwarding disabled, the virtual adapter answers ping itself, so ping no longer shows the real latency.`
   String get disableIcmpForwardingDesc {
     return Intl.message(
-      'With ICMP forwarding disabled, TUN answers ping itself, so ping no longer shows the real latency.',
+      'With ICMP forwarding disabled, the virtual adapter answers ping itself, so ping no longer shows the real latency.',
       name: 'disableIcmpForwardingDesc',
       desc: '',
       args: [],
@@ -7114,10 +7129,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only traffic arriving on included interfaces goes through TUN, and excluded interfaces no longer apply.`
+  /// `Only traffic arriving on included interfaces goes through the virtual adapter, and excluded interfaces no longer apply.`
   String get includeInterfaceDesc {
     return Intl.message(
-      'Only traffic arriving on included interfaces goes through TUN, and excluded interfaces no longer apply.',
+      'Only traffic arriving on included interfaces goes through the virtual adapter, and excluded interfaces no longer apply.',
       name: 'includeInterfaceDesc',
       desc: '',
       args: [],
@@ -7179,20 +7194,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Without this entry, TUN hijacks every DNS query to port 53 (any:53).`
+  /// `Without this entry, the virtual adapter hijacks every DNS query to port 53 (any:53).`
   String get dnsHijackDesc {
     return Intl.message(
-      'Without this entry, TUN hijacks every DNS query to port 53 (any:53).',
+      'Without this entry, the virtual adapter hijacks every DNS query to port 53 (any:53).',
       name: 'dnsHijackDesc',
       desc: '',
       args: [],
     );
   }
 
-  /// `Entries added here replace the TUN settings of every profile; anything not added keeps the profile's own setting. Entries a custom profile adds itself take precedence.`
+  /// `Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile's own setting. Entries a custom profile adds itself take precedence.`
   String get tunOverrideDesc {
     return Intl.message(
-      'Entries added here replace the TUN settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.',
+      'Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.',
       name: 'tunOverrideDesc',
       desc: '',
       args: [],
@@ -7209,10 +7224,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Applies to this profile only and takes precedence over the TUN override entries in the network settings.`
+  /// `Applies to this profile only and takes precedence over the virtual adapter override entries in the network settings.`
   String get profileTunSettingsDesc {
     return Intl.message(
-      'Applies to this profile only and takes precedence over the TUN override entries in the network settings.',
+      'Applies to this profile only and takes precedence over the virtual adapter override entries in the network settings.',
       name: 'profileTunSettingsDesc',
       desc: '',
       args: [],
@@ -10358,10 +10373,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Traffic is not captured yet. Enable system proxy or TUN below to use your selected node.`
+  /// `Traffic is not captured yet. Enable system proxy or the virtual adapter below to use your selected node.`
   String get selectionNotCaptured {
     return Intl.message(
-      'Traffic is not captured yet. Enable system proxy or TUN below to use your selected node.',
+      'Traffic is not captured yet. Enable system proxy or the virtual adapter below to use your selected node.',
       name: 'selectionNotCaptured',
       desc: '',
       args: [],
@@ -11113,6 +11128,66 @@ class AppLocalizations {
     );
   }
 
+  /// `AI availability`
+  String get homeAiAvailability {
+    return Intl.message(
+      'AI availability',
+      name: 'homeAiAvailability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not authorized`
+  String get homeTakeoverUnauthorized {
+    return Intl.message(
+      'Not authorized',
+      name: 'homeTakeoverUnauthorized',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every app goes through Tianji Cloud`
+  String get homeTakeoverTunDesc {
+    return Intl.message(
+      'Every app goes through Tianji Cloud',
+      name: 'homeTakeoverTunDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apps that follow the system proxy, such as browsers, go through Tianji Cloud`
+  String get homeTakeoverProxyDesc {
+    return Intl.message(
+      'Apps that follow the system proxy, such as browsers, go through Tianji Cloud',
+      name: 'homeTakeoverProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change`
+  String get homeTakeoverChange {
+    return Intl.message(
+      'Change',
+      name: 'homeTakeoverChange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Launch at login`
+  String get trayLaunchAtLogin {
+    return Intl.message(
+      'Launch at login',
+      name: 'trayLaunchAtLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Outbound`
   String get businessOutboundLabel {
     return Intl.message(
@@ -11268,10 +11343,10 @@ class AppLocalizations {
     );
   }
 
-  /// `TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
+  /// `Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
   String get homeTunHint {
     return Intl.message(
-      'TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
+      'Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
       name: 'homeTunHint',
       desc: '',
       args: [],
@@ -12703,10 +12778,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual adapter TUN`
+  /// `Virtual adapter settings`
   String get businessSettingsTun {
     return Intl.message(
-      'Virtual adapter TUN',
+      'Virtual adapter settings',
       name: 'businessSettingsTun',
       desc: '',
       args: [],
@@ -13363,10 +13438,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Appearance`
+  /// `Appearance mode`
   String get businessToolsAppearance {
     return Intl.message(
-      'Appearance',
+      'Appearance mode',
       name: 'businessToolsAppearance',
       desc: '',
       args: [],
@@ -13558,10 +13633,10 @@ class AppLocalizations {
     );
   }
 
-  /// `System proxy (HTTP)`
+  /// `Provide HTTP proxy to apps`
   String get businessSystemProxyHttp {
     return Intl.message(
-      'System proxy (HTTP)',
+      'Provide HTTP proxy to apps',
       name: 'businessSystemProxyHttp',
       desc: '',
       args: [],
@@ -14038,14 +14113,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual network adapter (TUN)`
+  /// `Virtual adapter`
   String get trayTun {
-    return Intl.message(
-      'Virtual network adapter (TUN)',
-      name: 'trayTun',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Virtual adapter', name: 'trayTun', desc: '', args: []);
   }
 
   /// `Japan`
@@ -14543,10 +14613,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.`
+  /// `Turn on in system settings so nothing leaks when it drops`
   String get alwaysOnVpnDescription {
     return Intl.message(
-      'Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.',
+      'Turn on in system settings so nothing leaks when it drops',
       name: 'alwaysOnVpnDescription',
       desc: '',
       args: [],
@@ -14563,20 +14633,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Always-on is on. Also turn on “Block connections without VPN”.`
+  /// `On; also turn on break protection`
   String get alwaysOnVpnAlwaysOnOnly {
     return Intl.message(
-      'Always-on is on. Also turn on “Block connections without VPN”.',
+      'On; also turn on break protection',
       name: 'alwaysOnVpnAlwaysOnOnly',
       desc: '',
       args: [],
     );
   }
 
-  /// `Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.`
+  /// `Recommended: no leaks when it drops`
   String get alwaysOnVpnRecommended {
     return Intl.message(
-      'Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.',
+      'Recommended: no leaks when it drops',
       name: 'alwaysOnVpnRecommended',
       desc: '',
       args: [],
@@ -14703,60 +14773,80 @@ class AppLocalizations {
     );
   }
 
-  /// `IPv6 traffic is captured by TUN and follows the route.`
+  /// `IPv6 traffic is taken over by Tianji Cloud and follows the route.`
   String get diagnosticsIpv6Routed {
     return Intl.message(
-      'IPv6 traffic is captured by TUN and follows the route.',
+      'IPv6 traffic is taken over by Tianji Cloud and follows the route.',
       name: 'diagnosticsIpv6Routed',
       desc: '',
       args: [],
     );
   }
 
-  /// `IPv6 traffic is captured by TUN and blocked by the core.`
+  /// `IPv6 traffic is taken over by Tianji Cloud; the core has disabled IPv6, so nothing is sent out.`
   String get diagnosticsIpv6Blocked {
     return Intl.message(
-      'IPv6 traffic is captured by TUN and blocked by the core.',
+      'IPv6 traffic is taken over by Tianji Cloud; the core has disabled IPv6, so nothing is sent out.',
       name: 'diagnosticsIpv6Blocked',
       desc: '',
       args: [],
     );
   }
 
-  /// `System proxy does not capture every app; IPv6 may go direct. Enable TUN.`
+  /// `The system proxy does not capture every app, so IPv6 may go direct. Enable the virtual network adapter.`
   String get diagnosticsIpv6ProxyOnly {
     return Intl.message(
-      'System proxy does not capture every app; IPv6 may go direct. Enable TUN.',
+      'The system proxy does not capture every app, so IPv6 may go direct. Enable the virtual network adapter.',
       name: 'diagnosticsIpv6ProxyOnly',
       desc: '',
       args: [],
     );
   }
 
-  /// `Enable TUN`
+  /// `Enable virtual network adapter`
   String get diagnosticsEnableTun {
     return Intl.message(
-      'Enable TUN',
+      'Enable virtual network adapter',
       name: 'diagnosticsEnableTun',
       desc: '',
       args: [],
     );
   }
 
-  /// `IPv6 is not captured by TUN or the system proxy and may connect directly.`
+  /// `IPv6 is not taken over by Tianji Cloud and may connect directly.`
   String get diagnosticsIpv6Direct {
     return Intl.message(
-      'IPv6 is not captured by TUN or the system proxy and may connect directly.',
+      'IPv6 is not taken over by Tianji Cloud and may connect directly.',
       name: 'diagnosticsIpv6Direct',
       desc: '',
       args: [],
     );
   }
 
-  /// `Drag to reorder cards. Connection, outbound mode and scenes stay at the top.`
+  /// `The VPN is not taking over IPv6. Turn on IPv6 in Network settings, then reconnect.`
+  String get diagnosticsIpv6VpnNotRouted {
+    return Intl.message(
+      'The VPN is not taking over IPv6. Turn on IPv6 in Network settings, then reconnect.',
+      name: 'diagnosticsIpv6VpnNotRouted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Tianji Cloud VPN is off, so IPv6 may connect directly. Connect the VPN first.`
+  String get diagnosticsIpv6VpnOff {
+    return Intl.message(
+      'The Tianji Cloud VPN is off, so IPv6 may connect directly. Connect the VPN first.',
+      name: 'diagnosticsIpv6VpnOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Drag to reorder cards. Connection and outbound mode stay at the top.`
   String get businessDashboardEditorHint {
     return Intl.message(
-      'Drag to reorder cards. Connection, outbound mode and scenes stay at the top.',
+      'Drag to reorder cards. Connection and outbound mode stay at the top.',
       name: 'businessDashboardEditorHint',
       desc: '',
       args: [],
@@ -15433,10 +15523,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your plan has expired. It recovers automatically after renewal; your lines and settings stay.`
+  /// `Plan expired. Restores right after renewal.`
   String get businessExpiredNotice {
     return Intl.message(
-      'Your plan has expired. It recovers automatically after renewal; your lines and settings stay.',
+      'Plan expired. Restores right after renewal.',
       name: 'businessExpiredNotice',
       desc: '',
       args: [],
@@ -16140,20 +16230,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable TUN & grant permission`
+  /// `Enable the virtual adapter & grant permission`
   String get appProxyTunPromptTitle {
     return Intl.message(
-      'Enable TUN & grant permission',
+      'Enable the virtual adapter & grant permission',
       name: 'appProxyTunPromptTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.`
+  /// `Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires the virtual adapter to take over traffic. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.`
   String get appProxyTunPromptMessage {
     return Intl.message(
-      'Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.',
+      'Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires the virtual adapter to take over traffic. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.',
       name: 'appProxyTunPromptMessage',
       desc: '',
       args: [],
@@ -16330,10 +16420,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud`
+  /// `Turn on proxy to route mobile traffic`
   String get mobileTrafficNotProxiedDesc {
     return Intl.message(
-      'Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud',
+      'Turn on proxy to route mobile traffic',
       name: 'mobileTrafficNotProxiedDesc',
       desc: '',
       args: [],
@@ -17205,9 +17295,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Theme sets`
+  /// `Themes`
   String get themePresets {
-    return Intl.message('Theme sets', name: 'themePresets', desc: '', args: []);
+    return Intl.message('Themes', name: 'themePresets', desc: '', args: []);
   }
 
   /// `Default`
@@ -17270,10 +17360,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your launcher may take a moment to refresh; some launchers briefly remove the icon.`
+  /// `Your home screen may refresh shortly after switching`
   String get launcherIconRefreshNote {
     return Intl.message(
-      'Your launcher may take a moment to refresh; some launchers briefly remove the icon.',
+      'Your home screen may refresh shortly after switching',
       name: 'launcherIconRefreshNote',
       desc: '',
       args: [],
@@ -17345,10 +17435,10 @@ class AppLocalizations {
     return Intl.message('My themes', name: 'myThemes', desc: '', args: []);
   }
 
-  /// `Save current look`
+  /// `Save as my theme`
   String get saveCurrentLook {
     return Intl.message(
-      'Save current look',
+      'Save as my theme',
       name: 'saveCurrentLook',
       desc: '',
       args: [],
@@ -17500,11 +17590,31 @@ class AppLocalizations {
     );
   }
 
-  /// `Long press a saved theme to rename or delete it.`
+  /// `Long press “My theme” to rename or delete`
   String get appearanceThemeHelp {
     return Intl.message(
-      'Long press a saved theme to rename or delete it.',
+      'Long press “My theme” to rename or delete',
       name: 'appearanceThemeHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom image`
+  String get backgroundCustomImage {
+    return Intl.message(
+      'Custom image',
+      name: 'backgroundCustomImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Right-click “My theme” to rename or delete`
+  String get appearanceThemeHelpDesktop {
+    return Intl.message(
+      'Right-click “My theme” to rename or delete',
+      name: 'appearanceThemeHelpDesktop',
       desc: '',
       args: [],
     );
@@ -17520,20 +17630,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Always use the light appearance.`
+  /// `Always use light.`
   String get appearanceLightHint {
     return Intl.message(
-      'Always use the light appearance.',
+      'Always use light.',
       name: 'appearanceLightHint',
       desc: '',
       args: [],
     );
   }
 
-  /// `Always use the dark appearance.`
+  /// `Always use dark.`
   String get appearanceDarkHint {
     return Intl.message(
-      'Always use the dark appearance.',
+      'Always use dark.',
       name: 'appearanceDarkHint',
       desc: '',
       args: [],
@@ -17550,20 +17660,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Switch automatically at 6 AM and 6 PM, without location access.`
+  /// `Light at 6:00 and dark at 18:00 every day.`
   String get appearanceSunriseSunsetHint {
     return Intl.message(
-      'Switch automatically at 6 AM and 6 PM, without location access.',
+      'Light at 6:00 and dark at 18:00 every day.',
       name: 'appearanceSunriseSunsetHint',
       desc: '',
       args: [],
     );
   }
 
-  /// `Saves space when the window is narrow.`
+  /// `Saves space when the window is narrow`
   String get appearanceCompactSidebarDescription {
     return Intl.message(
-      'Saves space when the window is narrow.',
+      'Saves space when the window is narrow',
       name: 'appearanceCompactSidebarDescription',
       desc: '',
       args: [],
@@ -17650,10 +17760,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your plan has expired, so you can't connect right now. It resumes automatically after renewal.`
+  /// `Plan expired. Renew to connect again.`
   String get homeExpiredNotice {
     return Intl.message(
-      'Your plan has expired, so you can\'t connect right now. It resumes automatically after renewal.',
+      'Plan expired. Renew to connect again.',
       name: 'homeExpiredNotice',
       desc: '',
       args: [],
@@ -17675,30 +17785,30 @@ class AppLocalizations {
     return Intl.message('Renew', name: 'homeRenewNow', desc: '', args: []);
   }
 
-  /// `Your plan expires in {days} days. You won't be able to connect after that.`
+  /// `Plan expires in {days} days, then no connecting.`
   String homeSoonNotice(Object days) {
     return Intl.message(
-      'Your plan expires in $days days. You won\'t be able to connect after that.',
+      'Plan expires in $days days, then no connecting.',
       name: 'homeSoonNotice',
       desc: '',
       args: [days],
     );
   }
 
-  /// `Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  /// `Adapter not authorized; using system proxy`
   String get homeTunUnauthorizedNotice {
     return Intl.message(
-      'Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      'Adapter not authorized; using system proxy',
       name: 'homeTunUnauthorizedNotice',
       desc: '',
       args: [],
     );
   }
 
-  /// `The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  /// `Adapter failed to start; using system proxy`
   String get homeTunStartFailedNotice {
     return Intl.message(
-      'The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      'Adapter failed to start; using system proxy',
       name: 'homeTunStartFailedNotice',
       desc: '',
       args: [],
@@ -17805,10 +17915,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Home cards, language, reminders, privacy`
+  /// `Language, reminders, privacy`
   String get businessSettingsGeneralSummary {
     return Intl.message(
-      'Home cards, language, reminders, privacy',
+      'Language, reminders, privacy',
       name: 'businessSettingsGeneralSummary',
       desc: '',
       args: [],
@@ -17835,10 +17945,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual adapter, DNS, rules and overrides`
+  /// `Connection, rules and overrides, network activity`
   String get businessSettingsAdvancedSummary {
     return Intl.message(
-      'Virtual adapter, DNS, rules and overrides',
+      'Connection, rules and overrides, network activity',
       name: 'businessSettingsAdvancedSummary',
       desc: '',
       args: [],
@@ -17945,10 +18055,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure`
+  /// `Blocks traffic from bypassing Tianji Cloud while disconnected`
   String get antiLeakModeBusinessDesc {
     return Intl.message(
-      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure',
+      'Blocks traffic from bypassing Tianji Cloud while disconnected',
       name: 'antiLeakModeBusinessDesc',
       desc: '',
       args: [],
@@ -18200,6 +18310,501 @@ class AppLocalizations {
     return Intl.message(
       'e.g. Cursor.exe, ChatGPT*',
       name: 'appProxyManualInlineHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network stack, MTU, routes`
+  String get businessSettingsTunDescMobile {
+    return Intl.message(
+      'Network stack, MTU, routes',
+      name: 'businessSettingsTunDescMobile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network stack, outbound adapter, MTU, routes`
+  String get businessSettingsTunDescDesktop {
+    return Intl.message(
+      'Network stack, outbound adapter, MTU, routes',
+      name: 'businessSettingsTunDescDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ports, LAN proxy, external controller, authentication`
+  String get businessSettingsInboundPortsDesc {
+    return Intl.message(
+      'Ports, LAN proxy, external controller, authentication',
+      name: 'businessSettingsInboundPortsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Added rules, scripts, rule sets, filters, proxies`
+  String get businessSettingsRulesDesc {
+    return Intl.message(
+      'Added rules, scripts, rule sets, filters, proxies',
+      name: 'businessSettingsRulesDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Core options`
+  String get businessSettingsKernelOptions {
+    return Intl.message(
+      'Core options',
+      name: 'businessSettingsKernelOptions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test URL, unified delay, TCP concurrency, Hosts`
+  String get businessSettingsKernelOptionsDesc {
+    return Intl.message(
+      'Test URL, unified delay, TCP concurrency, Hosts',
+      name: 'businessSettingsKernelOptionsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Geo data`
+  String get businessSettingsGeoData {
+    return Intl.message(
+      'Geo data',
+      name: 'businessSettingsGeoData',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto update`
+  String get businessSettingsGeoDataDesc {
+    return Intl.message(
+      'Auto update',
+      name: 'businessSettingsGeoDataDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Daily`
+  String get businessGeoEveryDay {
+    return Intl.message(
+      'Daily',
+      name: 'businessGeoEveryDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every {hours} hours`
+  String businessGeoEveryHours(Object hours) {
+    return Intl.message(
+      'Every $hours hours',
+      name: 'businessGeoEveryHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
+  /// `Troubleshooting`
+  String get businessSettingsTroubleshoot {
+    return Intl.message(
+      'Troubleshooting',
+      name: 'businessSettingsTroubleshoot',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Troubleshooting and system`
+  String get businessSettingsTroubleshootAndSystem {
+    return Intl.message(
+      'Troubleshooting and system',
+      name: 'businessSettingsTroubleshootAndSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disclaimer and privacy`
+  String get businessDisclaimerAndPrivacy {
+    return Intl.message(
+      'Disclaimer and privacy',
+      name: 'businessDisclaimerAndPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Running`
+  String get systemServiceRunningShort {
+    return Intl.message(
+      'Running',
+      name: 'systemServiceRunningShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules and core`
+  String get businessSettingsRulesAndKernel {
+    return Intl.message(
+      'Rules and core',
+      name: 'businessSettingsRulesAndKernel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Printers, NAS and similar skip the proxy`
+  String get businessLocalDirectDescMobile {
+    return Intl.message(
+      'Printers, NAS and similar skip the proxy',
+      name: 'businessLocalDirectDescMobile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A wrong change can break the connection. Edit only with support's guidance.`
+  String get detailRiskFootnote {
+    return Intl.message(
+      'A wrong change can break the connection. Edit only with support\'s guidance.',
+      name: 'detailRiskFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Geo data`
+  String get geoDataTitle {
+    return Intl.message('Geo data', name: 'geoDataTitle', desc: '', args: []);
+  }
+
+  /// `Core options`
+  String get kernelOptions {
+    return Intl.message(
+      'Core options',
+      name: 'kernelOptions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection`
+  String get kernelGroupConnection {
+    return Intl.message(
+      'Connection',
+      name: 'kernelGroupConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resolving`
+  String get kernelGroupResolve {
+    return Intl.message(
+      'Resolving',
+      name: 'kernelGroupResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leave the handshake out of delay results`
+  String get unifiedDelayDesc {
+    return Intl.message(
+      'Leave the handshake out of delay results',
+      name: 'unifiedDelayDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Whether the core handles IPv6 traffic`
+  String get kernelIpv6Desc {
+    return Intl.message(
+      'Whether the core handles IPv6 traffic',
+      name: 'kernelIpv6Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI availability`
+  String get aiAvailability {
+    return Intl.message(
+      'AI availability',
+      name: 'aiAvailability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `“AI availability” on Home and one-tap diagnosis check these services`
+  String get aiChecksFootnote {
+    return Intl.message(
+      '“AI availability” on Home and one-tap diagnosis check these services',
+      name: 'aiChecksFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect on the Wi-Fi below, resume when you leave`
+  String get onDemandToggleDesc {
+    return Intl.message(
+      'Disconnect on the Wi-Fi below, resume when you leave',
+      name: 'onDemandToggleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wi-Fi that needs no proxy`
+  String get onDemandExcludeGroup {
+    return Intl.message(
+      'Wi-Fi that needs no proxy',
+      name: 'onDemandExcludeGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add Wi-Fi`
+  String get onDemandAddWifi {
+    return Intl.message(
+      'Add Wi-Fi',
+      name: 'onDemandAddWifi',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Permissions`
+  String get onDemandPermissions {
+    return Intl.message(
+      'Permissions',
+      name: 'onDemandPermissions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Allowed`
+  String get onDemandAllowed {
+    return Intl.message('Allowed', name: 'onDemandAllowed', desc: '', args: []);
+  }
+
+  /// `Authorize`
+  String get onDemandGoAuthorize {
+    return Intl.message(
+      'Authorize',
+      name: 'onDemandGoAuthorize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Needed to read the Wi-Fi name`
+  String get onDemandLocationDesc {
+    return Intl.message(
+      'Needed to read the Wi-Fi name',
+      name: 'onDemandLocationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off`
+  String get alwaysOnVpnStatusOff {
+    return Intl.message(
+      'Off',
+      name: 'alwaysOnVpnStatusOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On`
+  String get alwaysOnVpnStatusOn {
+    return Intl.message('On', name: 'alwaysOnVpnStatusOn', desc: '', args: []);
+  }
+
+  /// `Partly on`
+  String get alwaysOnVpnStatusPartial {
+    return Intl.message(
+      'Partly on',
+      name: 'alwaysOnVpnStatusPartial',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No leaks when it drops`
+  String get alwaysOnVpnPointNoLeak {
+    return Intl.message(
+      'No leaks when it drops',
+      name: 'alwaysOnVpnPointNoLeak',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `While the VPN is down, traffic never bypasses Tianji Cloud`
+  String get alwaysOnVpnPointNoLeakDesc {
+    return Intl.message(
+      'While the VPN is down, traffic never bypasses Tianji Cloud',
+      name: 'alwaysOnVpnPointNoLeakDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Offline until connected`
+  String get alwaysOnVpnPointCutoff {
+    return Intl.message(
+      'Offline until connected',
+      name: 'alwaysOnVpnPointCutoff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `For example when the plan expires; you can turn it off in system settings any time`
+  String get alwaysOnVpnPointCutoffDesc {
+    return Intl.message(
+      'For example when the plan expires; you can turn it off in system settings any time',
+      name: 'alwaysOnVpnPointCutoffDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A steadier location`
+  String get alwaysOnVpnPointLocation {
+    return Intl.message(
+      'A steadier location',
+      name: 'alwaysOnVpnPointLocation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lowers the chance Google places you in China`
+  String get alwaysOnVpnPointLocationDesc {
+    return Intl.message(
+      'Lowers the chance Google places you in China',
+      name: 'alwaysOnVpnPointLocationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn on both in system settings`
+  String get alwaysOnVpnHintTitle {
+    return Intl.message(
+      'Turn on both in system settings',
+      name: 'alwaysOnVpnHintTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always-on VPN`
+  String get alwaysOnVpnHintVpn {
+    return Intl.message(
+      'Always-on VPN',
+      name: 'alwaysOnVpnHintVpn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Block connections without VPN`
+  String get alwaysOnVpnHintLockdown {
+    return Intl.message(
+      'Block connections without VPN',
+      name: 'alwaysOnVpnHintLockdown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not now`
+  String get alwaysOnVpnLater {
+    return Intl.message(
+      'Not now',
+      name: 'alwaysOnVpnLater',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Log settings`
+  String get logSettings {
+    return Intl.message(
+      'Log settings',
+      name: 'logSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Record level`
+  String get logRecordLevel {
+    return Intl.message(
+      'Record level',
+      name: 'logRecordLevel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save logs on this device`
+  String get logSaveLocal {
+    return Intl.message(
+      'Save logs on this device',
+      name: 'logSaveLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Debug`
+  String get logLevelDebug {
+    return Intl.message('Debug', name: 'logLevelDebug', desc: '', args: []);
+  }
+
+  /// `Off`
+  String get logLevelSilent {
+    return Intl.message('Off', name: 'logLevelSilent', desc: '', args: []);
+  }
+
+  /// `Tap a row, then press the new combination; press Esc to clear.`
+  String get hotkeyFootnote {
+    return Intl.message(
+      'Tap a row, then press the new combination; press Esc to clear.',
+      name: 'hotkeyFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter settings`
+  String get tunParams {
+    return Intl.message(
+      'Virtual adapter settings',
+      name: 'tunParams',
       desc: '',
       args: [],
     );

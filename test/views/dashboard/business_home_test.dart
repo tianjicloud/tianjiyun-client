@@ -361,8 +361,9 @@ void main() {
     expect(find.text('本次时长'), findsOneWidget);
     expect(find.text('02:14:24'), findsOneWidget);
     expect(find.text('网络接管'), findsOneWidget);
-    expect(find.text('系统代理'), findsOneWidget);
+    expect(find.text('系统代理'), findsNothing);
     expect(find.text('虚拟网卡'), findsOneWidget);
+    expect(find.text('更改 ›'), findsOneWidget);
     expect(find.text('实时流量'), findsOneWidget);
     expect(find.text('近 60 秒'), findsOneWidget);
     expect(find.text('出口 IP'), findsOneWidget);
@@ -394,7 +395,7 @@ void main() {
       await _pump(tester, harness, size: const Size(390, 844), desktop: false);
 
       expect(find.text('已过期 · 续费'), findsOneWidget);
-      expect(find.text('套餐已过期，暂时无法连接。续费后自动恢复。'), findsOneWidget);
+      expect(find.text('套餐已过期，续费后即可连接'), findsOneWidget);
       expect(find.text('去续费'), findsOneWidget);
       expect(find.text('未连接 · 套餐已过期'), findsOneWidget);
 
@@ -425,7 +426,7 @@ void main() {
     await _pump(tester, harness, size: const Size(390, 844), desktop: false);
 
     expect(find.text('剩余 5 天 · 续费'), findsOneWidget);
-    expect(find.text('套餐还剩 5 天到期，到期后将无法连接。'), findsOneWidget);
+    expect(find.text('套餐 5 天后到期，到期将无法连接'), findsOneWidget);
     expect(find.text('续费'), findsOneWidget);
   });
 
@@ -438,10 +439,7 @@ void main() {
     addTearDown(harness.container.dispose);
     await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
 
-    expect(
-      find.text('未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。'),
-      findsOneWidget,
-    );
+    expect(find.text('未授权虚拟网卡，暂用系统代理'), findsOneWidget);
     expect(find.text('授权虚拟网卡'), findsOneWidget);
   });
 }

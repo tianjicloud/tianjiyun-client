@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -207,7 +208,8 @@ class _ListEditorPageState<T, K> extends ConsumerState<ListEditorPage<T, K>> {
         tooltip: appLocalizations.selectAll,
       ),
     ];
-    return Scaffold(
+    return TjListPage(
+      footnote: appLocalizations.detailRiskFootnote,
       canSort:
           widget.menuItemsOf != null &&
           !isSelecting &&
@@ -219,55 +221,57 @@ class _ListEditorPageState<T, K> extends ConsumerState<ListEditorPage<T, K>> {
       actions: [
         if (!isSelecting)
           ListEditorAddAction(
+            card: context.isMobileView,
             onAdd: widget.onAdd,
             onQuickEdit: widget.onQuickEdit,
             menuItems: widget.addMenuItems,
           ),
       ],
       selectionActions: isSelecting ? selectionActions : const [],
-      body: NullStatusSwitcher(
-        isLoading: loadedItems == null,
-        isEmpty: items.isEmpty,
-        isSearching: isSearching,
-        nullStatus: NullStatus(
-          label: widget.emptyLabel,
-          illustration: NullStatusIllustration.data,
-        ),
-        child: _RowsAfterPush(
-          child: Builder(
-            builder: (context) {
-              final rowAt = _rowsOf(
-                context,
-                items,
-                selected,
-                reorderable: !isSearching,
-              );
-              return Scrollbar(
-                controller: _scrollController,
-                child: ArrivalCacheExtentBuilder(
-                  builder: (cacheExtent) => isSearching
-                      ? _buildSearchResults(context, items, rowAt, cacheExtent)
-                      : _buildReorderableList(
-                          context,
-                          items,
-                          rowAt,
-                          cacheExtent,
-                        ),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
+      body: items.isEmpty && loadedItems != null
+          ? TjEmpty(
+              glyph: AppGlyphs.info,
+              message: isSearching
+                  ? appLocalizations.noSearchResults
+                  : widget.emptyLabel,
+              actionLabel: isSearching ? null : appLocalizations.add,
+              onAction: isSearching ? null : widget.onAdd,
+            )
+          : _RowsAfterPush(
+              child: Builder(
+                builder: (context) {
+                  final rowAt = _rowsOf(
+                    context,
+                    items,
+                    selected,
+                    reorderable: !isSearching,
+                  );
+                  return Scrollbar(
+                    controller: _scrollController,
+                    child: ArrivalCacheExtentBuilder(
+                      builder: (cacheExtent) => isSearching
+                          ? _buildSearchResults(
+                              context,
+                              items,
+                              rowAt,
+                              cacheExtent,
+                            )
+                          : _buildReorderableList(
+                              context,
+                              items,
+                              rowAt,
+                              cacheExtent,
+                            ),
+                    ),
+                  );
+                },
+              ),
+            ),
     );
   }
 
-  EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
-    16,
-    context.contentTopPadding,
-    16,
-    24 + context.bottomInset,
-  );
+  EdgeInsets _listPadding(BuildContext context) =>
+      TjListPage.listPadding(context);
 
   /// Reuses each row it builds, so the list settling on its own rebuilds none.
   Widget Function(int index) _rowsOf(
@@ -330,8 +334,12 @@ class ListEditorAddAction extends StatelessWidget {
   final VoidCallback? onQuickEdit;
   final List<PopupMenuItem> menuItems;
 
+  /// Draws the button as a card in a phone page's header.
+  final bool card;
+
   const ListEditorAddAction({
     super.key,
+    this.card = false,
     required this.onAdd,
     this.onQuickEdit,
     this.menuItems = const [],
@@ -341,23 +349,22 @@ class ListEditorAddAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final onQuickEdit = this.onQuickEdit;
-    if (onQuickEdit == null && menuItems.isEmpty) {
-      return AppBarActionButton(
-        data: IconButtonData(
-          glyph: AppGlyphs.addCircle,
-          onPressed: onAdd,
-          tooltip: appLocalizations.add,
-        ),
+    Widget button(VoidCallback onPressed) {
+      final data = IconButtonData(
+        glyph: AppGlyphs.addCircle,
+        onPressed: onPressed,
+        tooltip: appLocalizations.add,
       );
+      return card
+          ? TjHeaderAction.fromData(data)
+          : AppBarActionButton(data: data);
+    }
+
+    if (onQuickEdit == null && menuItems.isEmpty) {
+      return button(onAdd);
     }
     return PopupAnchor(
-      targetBuilder: (open) => AppBarActionButton(
-        data: IconButtonData(
-          glyph: AppGlyphs.addCircle,
-          onPressed: open,
-          tooltip: appLocalizations.add,
-        ),
-      ),
+      targetBuilder: button,
       popupBuilder: (_) => PopupMenu(
         items: [
           PopupMenuItem(

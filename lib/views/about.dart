@@ -235,7 +235,7 @@ class AboutView extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 TjSpace.pageGutter(context),
-                TjSpace.xs,
+                TjSpace.sm,
                 TjSpace.pageGutter(context),
                 context.bottomInset + TjSpace.xxl,
               ),
@@ -277,7 +277,7 @@ class AboutView extends ConsumerWidget {
                               ),
                             ),
                             TjRow.nav(
-                              title: l10n.disclaimerPrivacyTitle,
+                              title: l10n.businessDisclaimerAndPrivacy,
                               onTap: () => BaseNavigator.push(
                                 context,
                                 const DisclaimerView(),
@@ -349,26 +349,29 @@ class AboutView extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const BusinessBrandMark(size: 96),
+                      const BusinessBrandMarkTight(width: 96),
                       const SizedBox(height: 8),
                       Text(
                         appName,
                         style: AppTextStyle.custom(
                           context,
                           size: 20,
-                          leading: 26,
+                          leading: 29,
                           weight: FontWeight.w700,
                         ).copyWith(color: context.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 8),
+                      // Full width whatever the label, so the slot's rect does
+                      // not jump as the status text changes.
                       SizedBox(
                         key: const ValueKey('about-update-status-slot'),
-                        height: 36,
-                        child: Center(
+                        width: double.infinity,
+                        height: 19,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
                           child: Text(
                             versionParts.join(' · '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                             textAlign: TextAlign.center,
                             style: TjText.footnote(context),
                           ),
@@ -378,7 +381,7 @@ class AboutView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (kTianjiCloudBackupEnabled)
+                if (kTianjiCloudBackupEnabled) ...[
                   _AboutGroup(
                     title: l10n.backupAndRestore,
                     children: [
@@ -395,17 +398,13 @@ class AboutView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                const SizedBox(height: 10),
+                  const SizedBox(height: 10),
+                ],
                 _AboutGroup(
                   title: l10n.businessLegal,
                   children: [
                     TjRow.nav(
-                      title: l10n.disclaimer,
-                      onTap: () =>
-                          BaseNavigator.push(context, const DisclaimerView()),
-                    ),
-                    TjRow.nav(
-                      title: l10n.businessPrivacyTerms,
+                      title: l10n.businessDisclaimerAndPrivacy,
                       onTap: () =>
                           BaseNavigator.push(context, const DisclaimerView()),
                     ),
@@ -439,7 +438,7 @@ class _AboutGroup extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(TjSpace.md, 0, TjSpace.md, 6),
-          child: Text(title, style: TjText.caption(context)),
+          child: Text(title, style: TjText.rowSubtitle(context)),
         ),
         TjSection(first: true, gutter: 0, children: children),
       ],
@@ -455,6 +454,15 @@ class _AboutMobileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
+    if (canPop) {
+      return Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 18),
+        child: TjSubpageHeader(
+          title: title,
+          onBack: () => context.safeNestedPop(),
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.fromLTRB(
         TjSpace.sm,
@@ -466,10 +474,6 @@ class _AboutMobileHeader extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 40),
         child: Row(
           children: [
-            if (canPop) ...[
-              const _AboutBackButton(),
-              const SizedBox(width: 10),
-            ],
             Expanded(
               child: Text(
                 title,
@@ -484,30 +488,6 @@ class _AboutMobileHeader extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AboutBackButton extends StatelessWidget {
-  const _AboutBackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return SizedBox.square(
-      dimension: 36,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: AppShape.all(12),
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          tooltip: context.appLocalizations.back,
-          onPressed: () => context.safeNestedPop(),
-          icon: const GlyphIcon(AppGlyphs.arrowBack, size: 20),
         ),
       ),
     );
@@ -541,7 +521,7 @@ class _AboutDesktopHeaderCard extends StatelessWidget {
           padding: const EdgeInsets.all(TjSpace.lg),
           child: Row(
             children: [
-              const BusinessBrandMark(size: 72),
+              const BusinessBrandMarkTight(width: 72),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(
@@ -593,6 +573,7 @@ class _AboutDesktopHeaderCard extends StatelessWidget {
               ],
               const SizedBox(width: 12),
               TjButton.secondary(
+                flat: true,
                 label: l10n.checkUpdate,
                 busy: isLoading,
                 onPressed: isLoading ? null : onCheckUpdate,

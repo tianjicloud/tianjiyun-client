@@ -16,7 +16,6 @@ import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
-import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/filters.dart';
 import 'package:fl_clash/views/config/general.dart';
@@ -29,8 +28,6 @@ import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/config/sniffer.dart';
 import 'package:fl_clash/views/config/tun.dart';
-import 'package:fl_clash/views/connection/requests.dart';
-import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/views/system_service.dart';
@@ -38,7 +35,6 @@ import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/log_records.dart';
 import 'package:fl_clash/views/feedback.dart';
-import 'package:fl_clash/views/logs.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -238,10 +234,7 @@ class _RuleSettingsView extends ConsumerWidget {
           children: [
             _BusinessManageRow(
               title: l10n.general,
-              page: BaseScaffold(
-                title: l10n.general,
-                body: const GeneralOverridesView(showTitle: false),
-              ),
+              page: const GeneralOverridesView(),
             ),
             _BusinessManageRow(
               title: l10n.script,
@@ -421,14 +414,15 @@ class _NetworkSettingsView extends ConsumerWidget {
             ),
           ],
         ),
-        TjSection(
-          gutter: 0,
-          title: l10n.systemProxy,
-          children: [
-            const _BusinessBypassDomainsRow(),
-            if (system.isWindows) const LoopbackItem(),
-          ],
-        ),
+        if (system.isDesktop)
+          TjSection(
+            gutter: 0,
+            title: l10n.systemProxy,
+            children: [
+              const _BusinessBypassDomainsRow(),
+              if (system.isWindows) const LoopbackItem(),
+            ],
+          ),
         TjSection(
           gutter: 0,
           title: l10n.other,
@@ -621,10 +615,7 @@ class _TunSettingsView extends ConsumerWidget {
               MacOSPagedSheetRoute(
                 macOS: MacOSStyle.of(context),
                 reducedMotion: context.disableAnimations,
-                builder: (_) => BaseScaffold(
-                  title: l10n.systemService,
-                  body: const SystemServiceView(),
-                ),
+                builder: (_) => const SystemServiceView(),
               ),
             ),
             child: Padding(
@@ -982,9 +973,7 @@ class _SystemServiceItem extends StatelessWidget {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.settings),
       title: Text(title),
-      widget: context.isMobileView
-          ? BaseScaffold(title: title, body: const SystemServiceView())
-          : const SystemServiceView(),
+      widget: const SystemServiceView(),
     );
   }
 }

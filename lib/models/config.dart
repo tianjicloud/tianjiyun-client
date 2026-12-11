@@ -174,7 +174,13 @@ List<BusinessDashboardCard> businessDashboardCardsFromJson(
 ) {
   if (cards == null) return platformDefaultBusinessDashboardCards;
   final byName = BusinessDashboardCard.values.asNameMap();
-  final parsed = cards.map((item) => byName[item]).nonNulls.toSet().toList();
+  // The strategy-group card is gone; people who added it get the common
+  // lines card instead.
+  final parsed = cards
+      .map((item) => byName[item == 'proxyGroups' ? 'residentialLines' : item])
+      .nonNulls
+      .toSet()
+      .toList();
   if (_sameBusinessCards(parsed, _preSimplifiedBusinessDashboardCards) ||
       _sameBusinessCards(parsed, const [
         BusinessDashboardCard.residentialLines,

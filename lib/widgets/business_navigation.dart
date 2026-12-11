@@ -19,6 +19,15 @@ const _expandedSidebarWidth = 220.0;
 const _compactSidebarWidth = 56.0;
 const _dockHeight = 64.0;
 
+/// 业务导航字形与设计稿统一：首页=房子、线路=路线、账户/我的=人像、设置=齿轮。
+Glyph _businessGlyph(NavigationItem item) => switch (item.label) {
+  PageLabel.dashboard => AppGlyphs.businessHome,
+  PageLabel.proxies => AppGlyphs.route,
+  PageLabel.account => AppGlyphs.user,
+  PageLabel.tools => AppGlyphs.gear,
+  _ => item.glyph,
+};
+
 String _navigationLabel(
   BuildContext context,
   PageLabel page, {
@@ -480,9 +489,13 @@ class _BusinessSidebarItem extends StatelessWidget {
                                   ? context.colorScheme.primary
                                   : foreground,
                             ),
-                            child: AnimatedGlyph(
-                              glyph: item.glyph,
-                              filled: selected,
+                            child: BusinessNavigationGlyph(
+                              glyph: _businessGlyph(item),
+                              selected: selected,
+                              color: selected
+                                  ? context.colorScheme.primary
+                                  : foreground,
+                              size: expanded ? 20 : 18,
                             ),
                           ),
                           if (expanded) ...[
@@ -615,11 +628,11 @@ class _BusinessDockItem extends StatelessWidget {
                   children: [
                     IconTheme.merge(
                       data: IconThemeData(size: 21, color: color),
-                      child: AnimatedGlyph(
-                        glyph: item.label == PageLabel.tools
-                            ? AppGlyphs.sliders
-                            : item.glyph,
-                        filled: selected,
+                      child: BusinessNavigationGlyph(
+                        glyph: _businessGlyph(item),
+                        selected: selected,
+                        color: color,
+                        size: 21,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -641,4 +654,77 @@ class _BusinessDockItem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Draws a navigation glyph in the design's two states: unselected is a
+/// 1.9 stroke in the secondary colour with no fill; selected is a 2.2 stroke
+/// in the accent colour with the body filled at 22% opacity.
+class BusinessNavigationGlyph extends StatelessWidget {
+  const BusinessNavigationGlyph({
+    required this.glyph,
+    required this.selected,
+    required this.color,
+    required this.size,
+  });
+
+  final Glyph glyph;
+  final bool selected;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _BusinessGlyphPainter(
+          glyph: glyph,
+          selected: selected,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _BusinessGlyphPainter extends CustomPainter {
+  const _BusinessGlyphPainter({
+    required this.glyph,
+    required this.selected,
+    required this.color,
+  });
+
+  final Glyph glyph;
+  final bool selected;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / Glyph.size);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = selected ? 2.2 : 1.9
+      ..color = color;
+    for (final shape in glyph.shapes) {
+      final path = shape.path;
+      if (shape.solid) {
+        canvas.drawPath(path, Paint()..color = color);
+        continue;
+      }
+      if (selected && shape.role == GlyphRole.body) {
+        canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.22));
+      }
+      canvas.drawPath(path, stroke);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BusinessGlyphPainter oldDelegate) =>
+      glyph != oldDelegate.glyph ||
+      selected != oldDelegate.selected ||
+      color != oldDelegate.color;
 }

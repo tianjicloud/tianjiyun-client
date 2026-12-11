@@ -7,6 +7,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,11 +32,7 @@ class OnDemandView extends ConsumerStatefulWidget {
   ConsumerState createState() => _OnDemandViewState();
 }
 
-class _OnDemandViewState extends ConsumerState<OnDemandView>
-    with UniqueKeyStateMixin {
-  static const _authorizeButtonPadding = 12.0;
-  static const _minAuthorizeButtonWidth = 80.0;
-
+class _OnDemandViewState extends ConsumerState<OnDemandView> {
   bool get _isAndroid => widget.isAndroid ?? system.isAndroid;
 
   bool get _isMacOS => widget.isMacOS ?? system.isMacOS;
@@ -148,281 +145,95 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
     });
   }
 
-  void _handleReorder(int oldIndex, newIndex) {
-    ref.read(excludeSSIDsProvider.notifier).update((value) {
-      return value.copyAndReorder(oldIndex, newIndex);
-    });
+  void _handleRemove(String ssid) {
+    ref
+        .read(excludeSSIDsProvider.notifier)
+        .update((value) => value.where((item) => item != ssid).toList());
   }
 
-  Widget _buildItem({
-    required String ssid,
-    required int index,
-    required int length,
-    required bool isSelected,
-    required bool isEditing,
-  }) {
-    final position = ItemPosition.get(index, length);
-    return ReorderDragStartListener(
-      key: ValueKey(ssid),
-      index: index,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ItemPositionProvider(
-          position: position,
-          child: SelectedDecorationListItem(
-            isEditing: isEditing,
-            title: TooltipText(
-              text: Text(ssid, maxLines: 2, overflow: TextOverflow.ellipsis),
-            ),
-            isSelected: isSelected,
-            onSelected: () {
-              ref.read(itemsProvider(key).notifier).update((state) {
-                final newState = Set<String>.from(state)..addOrRemove(ssid);
-                return newState;
-              });
-            },
-            onPressed: () {
-              _handleAddOrUpdate(ssid);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _handleSelectAll() {
-    final excludeSSIDs = ref.read(excludeSSIDsProvider).toSet();
-    ref.read(itemsProvider(key).notifier).update((selected) {
-      return selected.containsAll(excludeSSIDs) ? {} : excludeSSIDs;
-    });
-  }
-
-  void _handleDelete() {
-    final selectedItems = ref.read(itemsProvider(key));
-    ref.read(excludeSSIDsProvider.notifier).update((excludeSSIDs) {
-      return excludeSSIDs
-          .where((item) => !selectedItems.contains(item))
-          .toList();
-    });
-    ref.read(itemsProvider(key).notifier).value = {};
-  }
-
-  Widget _buildAuthorizeButton({
-    required bool authorized,
-    required VoidCallback onPressed,
-  }) {
-    final appLocalizations = context.appLocalizations;
-    return MinFilledButtonTheme(
-      child: ElasticButton(
-        child: FilledButton(
-          style: ButtonStyle.from(
-            backgroundColor: authorized
-                ? null
-                : context.colorScheme.errorContainer,
-            foregroundColor: authorized
-                ? null
-                : context.colorScheme.onErrorContainer,
-            padding: const EdgeInsets.symmetric(
-              horizontal: _authorizeButtonPadding,
-            ),
-            minimumSize: const Size(_minAuthorizeButtonWidth, 40),
-          ),
-          onPressed: onPressed,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              ExcludeSemantics(
-                child: Opacity(
-                  opacity: 0,
-                  child: Text(
-                    authorized
-                        ? appLocalizations.tapToAuthorize
-                        : appLocalizations.authorized,
-                  ),
-                ),
-              ),
-              Text(
-                authorized
-                    ? appLocalizations.authorized
-                    : appLocalizations.tapToAuthorize,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPrerequisiteItem({
+  Widget _permissionRow({
     required String title,
-    required Widget action,
+    String? subtitle,
+    required bool granted,
+    required VoidCallback onTap,
   }) {
-    return DecorationListItem(title: TooltipLabel(title), trailing: action);
+    final l10n = context.appLocalizations;
+    return TjRow.nav(
+      title: title,
+      subtitle: subtitle,
+      value: granted ? l10n.onDemandAllowed : l10n.onDemandGoAuthorize,
+      onTap: onTap,
+    );
   }
 
   Widget _buildBatteryOptimizationItem() {
-    final appLocalizations = context.appLocalizations;
+    final l10n = context.appLocalizations;
     final ignored = ref.watch(batteryOptimizationIgnoredProvider);
-    final isLoading = ignored.isLoading;
-    return _buildPrerequisiteItem(
-      title: appLocalizations.ignoreBatteryOptimization,
-      action: Stack(
-        alignment: Alignment.centerRight,
-        children: [
-          Visibility(
-            visible: !isLoading,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: _buildAuthorizeButton(
-              authorized: ignored.value ?? false,
-              onPressed: _handleRequestIgnoreBatteryOptimization,
-            ),
-          ),
-          if (isLoading) const ActivityIndicator(size: 24),
-        ],
-      ),
+    return _permissionRow(
+      title: l10n.ignoreBatteryOptimization,
+      granted: ignored.value ?? false,
+      onTap: _handleRequestIgnoreBatteryOptimization,
     );
   }
 
   Widget _buildLocationPermissionItem() {
-    final appLocalizations = context.appLocalizations;
+    final l10n = context.appLocalizations;
     final granted = ref.watch(
       locationPermissionsProvider.select(
         (state) => state == WifiSsidPermission.granted,
       ),
     );
-    return _buildPrerequisiteItem(
-      title: appLocalizations.locationPermission,
-      action: _buildAuthorizeButton(
-        authorized: granted,
-        onPressed: _handleRequestLocationPermission,
-      ),
+    return _permissionRow(
+      title: l10n.locationPermission,
+      subtitle: l10n.onDemandLocationDesc,
+      granted: granted,
+      onTap: _handleRequestLocationPermission,
     );
   }
 
-  Widget _buildPrerequisites() {
-    final appLocalizations = context.appLocalizations;
-    return generateSection(
-      title: appLocalizations.prerequisites,
-      items: [
-        if (_isAndroid) _buildBatteryOptimizationItem(),
-        if (_needsLocationPermission) _buildLocationPermissionItem(),
-      ],
-      footer: _needsLocationPermission
-          ? appLocalizations.locationPermissionDesc
-          : null,
-    );
-  }
-
-  Widget _buildExcludeSsidsHeader() {
-    final appLocalizations = context.appLocalizations;
-    final hasSelection = ref.watch(itemsProvider(key)).isNotEmpty;
-    return ListHeader(
-      title: appLocalizations.excludeSsids,
-      actions: [
-        if (hasSelection) ...[
-          IconButtonData(
-            glyph: AppGlyphs.delete,
-            tooltip: appLocalizations.delete,
-            onPressed: _handleDelete,
-          ),
-          IconButtonData(
-            glyph: AppGlyphs.selectAll,
-            tooltip: appLocalizations.selectAll,
-            onPressed: _handleSelectAll,
-          ),
-        ] else
-          IconButtonData(
-            glyph: AppGlyphs.addCircle,
-            tooltip: appLocalizations.add,
-            onPressed: _handleAddOrUpdate,
-          ),
-      ],
-    );
-  }
-
-  Widget _buildExcludeSsidsList(
-    List<String> excludeSSIDs,
-    Set<dynamic> selectedItems,
-  ) {
-    if (excludeSSIDs.isEmpty) {
-      return SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(top: 12),
-        sliver: SliverToBoxAdapter(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 48),
-            child: NullStatus(
-              label: context.appLocalizations.ssidsEmpty,
-              illustration: NullStatusIllustration.wifi,
-            ),
-          ),
-        ),
-      );
-    }
-    Widget itemAt(int index) => _buildItem(
-      isEditing: selectedItems.isNotEmpty,
-      ssid: excludeSSIDs[index],
-      index: index,
-      isSelected: selectedItems.contains(excludeSSIDs[index]),
-      length: excludeSSIDs.length,
-    );
-    return SliverPadding(
-      padding: const EdgeInsets.only(top: 12),
-      sliver: SliverPrismReorderableList(
-        itemBuilder: (_, index) => itemAt(index),
-        proxyDecorator: (child, index, animation) =>
-            commonProxyDecorator(itemAt(index), index, animation),
-        itemCount: excludeSSIDs.length,
-        onReorderItem: _handleReorder,
-      ),
-    );
-  }
-
-  Widget _buildBusinessPage(List<String> ssids) {
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
-    return ListView(
-      padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
-          .copyWith(
-            top: context.sectionsTopPadding,
-            bottom: context.bottomInset + 20,
-          ),
+    final ssids = ref.watch(excludeSSIDsProvider);
+    final enabled = ref.watch(onDemandEnabledProvider);
+    return TjDetailPage(
+      title: l10n.businessOnDemandConnection,
+      desktopCrumb: l10n.settings,
       children: [
-        TjSection(
-          first: true,
-          gutter: 0,
-          title: l10n.onDemand,
-          children: [_onDemandToggle()],
-        ),
-        TjSection(
-          gutter: 0,
-          title: l10n.excludeSsids,
+        TjDetailGroup(
           children: [
-            if (ssids.isEmpty)
-              ListItem(
-                title: Text(l10n.businessOnDemandEmpty),
-                subtitle: Text(l10n.excludeSsidsDesc),
-              ),
-            for (final ssid in ssids)
-              ListItem(
-                title: Text(ssid, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(l10n.excludeSsidsDesc),
-                trailing: Text(l10n.businessDisconnect),
-                onTap: () => _handleAddOrUpdate(ssid),
-              ),
-            ListItem(
-              title: Text(l10n.addSsid),
-              trailing: TonalButton(
-                label: l10n.add,
-                onPressed: _handleAddOrUpdate,
-              ),
+            TjRow.toggle(
+              title: l10n.businessOnDemandConnection,
+              subtitle: l10n.onDemandToggleDesc,
+              value: enabled,
+              onChanged: (value) {
+                ref.read(onDemandEnabledProvider.notifier).value = value;
+              },
             ),
           ],
         ),
+        TjDetailGroup(
+          title: l10n.onDemandExcludeGroup,
+          children: [
+            for (final ssid in ssids)
+              TjRow(
+                key: ValueKey(ssid),
+                title: ssid,
+                titleMaxLines: 1,
+                trailing: _RemoveButton(
+                  tooltip: l10n.remove,
+                  onPressed: () => _handleRemove(ssid),
+                ),
+                onTap: () => _handleAddOrUpdate(ssid),
+              ),
+            TjAddRow(label: l10n.onDemandAddWifi, onTap: _handleAddOrUpdate),
+          ],
+        ),
+        if (ssids.isEmpty)
+          TjEmpty(message: l10n.ssidsEmpty, glyph: AppGlyphs.wifi),
         if (_needsLocationPermission || _isAndroid)
-          TjSection(
-            gutter: 0,
-            title: l10n.other,
+          TjDetailGroup(
+            title: l10n.onDemandPermissions,
             children: [
               if (_isAndroid) _buildBatteryOptimizationItem(),
               if (_needsLocationPermission) _buildLocationPermissionItem(),
@@ -431,59 +242,35 @@ class _OnDemandViewState extends ConsumerState<OnDemandView>
       ],
     );
   }
+}
+
+/// The 28 circle that takes an SSID off the list.
+class _RemoveButton extends StatelessWidget {
+  const _RemoveButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final excludeSSIDs = ref.watch(excludeSSIDsProvider);
-    final selectedItems = ref.watch(itemsProvider(key));
-    if (widget.business) return _buildBusinessPage(excludeSSIDs);
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(top: context.sectionsTopPadding),
-            sliver: SliverToBoxAdapter(
-              child: generateSection(
-                title: context.appLocalizations.onDemand,
-                items: [_onDemandToggle()],
-              ),
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox.square(
+        dimension: 28,
+        child: PressSurface(
+          fill: SurfaceLevel.inset.colorOf(scheme),
+          shape: AppShape.circle,
+          onPressed: onPressed,
+          child: Center(
+            child: GlyphIcon(
+              AppGlyphs.close,
+              size: 14,
+              color: scheme.onSurfaceVariant,
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(top: context.sectionsTopPadding),
-            sliver: SliverToBoxAdapter(child: _buildPrerequisites()),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(child: _buildExcludeSsidsHeader()),
-          ),
-          _buildExcludeSsidsList(excludeSSIDs, selectedItems),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(bottom: 16 + context.bottomInset),
-            sliver: SliverToBoxAdapter(
-              child: ListFooter(
-                text: context.appLocalizations.excludeSsidsDesc,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
-      title: context.appLocalizations.onDemand,
     );
   }
-
-  ConfigToggleItem _onDemandToggle() => ConfigToggleItem(
-    title: (l) => l.onDemand,
-    subtitle: (l) => l.excludeSsidsDesc,
-    selector: onDemandEnabledProvider,
-    onChanged: (ref, value) {
-      ref.read(onDemandEnabledProvider.notifier).value = value;
-    },
-  );
 }

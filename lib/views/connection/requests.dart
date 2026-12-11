@@ -145,9 +145,18 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         final pinned = !ViewScope.isMobileOf(context);
         final businessMobile = isBusiness && !pinned;
         if (widget.activityMode) {
+          final gutter = ViewScope.isMobileOf(context)
+              ? 0.0
+              : TjSpace.pageGutter(context);
           return FloatingBarScope(
             inset: 0,
-            child: TopInsetScope(inset: 0, child: body!),
+            child: TopInsetScope(
+              inset: 0,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(gutter, 0, gutter, TjSpace.md),
+                child: body!,
+              ),
+            ),
           );
         }
         final column = Column(

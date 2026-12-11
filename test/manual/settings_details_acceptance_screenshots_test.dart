@@ -10,9 +10,12 @@ import 'package:fl_clash/manager/theme_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/tools.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -35,8 +38,21 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 var _chineseFontLoaded = false;
 
+const _gigabyte = 1024 * 1024 * 1024;
+
 Profile _profile() =>
-    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl);
+    Profile.normal(label: 'AI 住宅原生 IP · 年付', url: _subscriptionUrl).copyWith(
+      subscriptionInfo: SubscriptionInfo(
+        upload: 20 * _gigabyte,
+        download: 26 * _gigabyte,
+        total: 200 * _gigabyte,
+        expire:
+            DateTime.now()
+                .add(const Duration(days: 386, hours: 12))
+                .millisecondsSinceEpoch ~/
+            1000,
+      ),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +77,80 @@ void main() {
     globalState.appEnv = 'dev';
     globalState.previewBuild = 0;
   });
+
+  _addCase(
+    'settings SettingsDark phone',
+    size: const Size(390, 844),
+    dark: true,
+    filename: 'settings-dark-phone.png',
+    build: (tester) async {
+      final container = _container(profile: _profile(), android: true);
+      await _pump(
+        tester,
+        container: container,
+        dark: true,
+        child: _RouteHost(
+          builder: (_) => const BusinessTheme(
+            child: BusinessSettingsMobileView(developerMode: false),
+          ),
+        ),
+      );
+    },
+  );
+
+  _addCase(
+    'settings SettingsAbout phone',
+    size: const Size(390, 844),
+    dark: false,
+    filename: 'settings-about-phone.png',
+    build: (tester) async {
+      globalState.appEnv = 'preview';
+      globalState.previewBuild = 2026121102;
+      final profile = _profile();
+      final container = _container(
+        profile: profile,
+        android: true,
+        subscriptionHours: 6,
+      );
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(updateChannel: UpdateChannel.beta));
+      await _pump(
+        tester,
+        container: container,
+        dark: false,
+        child: _RouteHost(
+          builder: (_) => const BusinessTheme(
+            child: BusinessSettingsCategoryView(
+              category: BusinessSettingsCategory.update,
+              developerMode: false,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  _addCase(
+    'settings SettingsWin',
+    size: const Size(1280, 1100),
+    dark: false,
+    filename: 'settings-win.png',
+    build: (tester) async {
+      final container = _container(profile: _profile());
+      container
+          .read(macOSSettingsSelectionProvider.notifier)
+          .select(BusinessSettingsCategory.network.name);
+      await _pump(
+        tester,
+        container: container,
+        dark: false,
+        child: const BusinessTheme(
+          child: BusinessSettingsDesktopView(developerMode: false),
+        ),
+      );
+    },
+  );
 
   _addCase(
     'settings SetGeneral phone',
@@ -145,7 +235,7 @@ void main() {
 
   _addCase(
     'settings SetGeneralWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1100),
     dark: false,
     filename: 'settings-set-general-win.png',
     build: (tester) async {
@@ -203,7 +293,7 @@ void main() {
 
   _addCase(
     'settings SetAdvancedWin',
-    size: const Size(1280, 800),
+    size: const Size(1280, 1100),
     dark: false,
     filename: 'settings-set-advanced-win.png',
     build: (tester) async {
@@ -229,10 +319,8 @@ void main() {
     'settings AboutPhone',
     size: const Size(390, 844),
     dark: true,
-    filename: 'settings-about-phone.png',
+    filename: 'about-phone.png',
     build: (tester) async {
-      globalState.appEnv = 'preview';
-      globalState.previewBuild = 2026121104;
       final container = _container();
       container.read(updateCheckResultProvider.notifier).record(true);
       await _pump(
@@ -299,6 +387,8 @@ void _advancedState(
       .update(
         (state) => state.copyWith(
           mixedPort: 7890,
+          geoAutoUpdate: true,
+          geoUpdateInterval: 24,
           findProcessMode: findProcess
               ? FindProcessMode.always
               : FindProcessMode.off,
@@ -348,6 +438,7 @@ ProviderContainer _container({
         (_, _) => const HealthServiceState(enabled: true, loaded: true),
       ),
       tianjiApiEnabledProvider.overrideWithValue(false),
+      systemServiceReadinessNameProvider.overrideWithValue(() async => 'ready'),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
       if (profile != null) ...[
         profilesProvider.overrideWith(() => TestProfiles([profile])),
@@ -405,7 +496,9 @@ Future<void> _pump(
             ).copyWith(fontFamily: 'Noto Sans CJK SC'),
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             debugShowCheckedModeBanner: false,
-            child: child,
+            child: tester.view.physicalSize.width >= 1000
+                ? _SettingsDesktopShell(child: child)
+                : child,
           ),
         ),
       ),
@@ -418,7 +511,7 @@ Future<void> _pump(
       ? tester.element(about)
       : tester.element(find.byKey(_screenKey));
   await tester.runAsync(() async {
-    for (final size in [96, 72]) {
+    for (final size in [96, 72, 100, 75]) {
       await precacheImage(
         ResizeImage(
           const AssetImage('assets/images/icon.png'),
@@ -485,4 +578,53 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);
   _chineseFontLoaded = true;
+}
+
+class _SettingsDesktopShell extends StatelessWidget {
+  const _SettingsDesktopShell({required this.child});
+
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const BusinessNavigationSidebar(
+          items: _items,
+          currentIndex: 3,
+          expanded: true,
+          onSelected: _ignoreIndex,
+          windowControls: Size.zero,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }

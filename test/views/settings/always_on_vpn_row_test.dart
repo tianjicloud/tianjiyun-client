@@ -85,11 +85,11 @@ void main() {
 
     await tester.tap(find.text(l.alwaysOnVpn));
     await tester.pumpAndSettle();
-    expect(find.text(l.alwaysOnVpnIntroConnected), findsOneWidget);
-    expect(find.text(l.alwaysOnVpnIntroLocation), findsOneWidget);
+    expect(find.text(l.alwaysOnVpnPointCutoffDesc), findsOneWidget);
+    expect(find.text(l.alwaysOnVpnPointLocationDesc), findsOneWidget);
     expect(opened, 0);
 
-    await tester.tap(find.text(l.cancel));
+    await tester.tap(find.text(l.alwaysOnVpnLater));
     await tester.pumpAndSettle();
     expect(opened, 0);
 

@@ -15,11 +15,13 @@ void main() {
     expect(tester.getSize(find.byType(TjRow)).height, greaterThanOrEqualTo(52));
   });
 
-  testWidgets('a row with a subtitle is at least 64 tall', (tester) async {
+  testWidgets('a row with a subtitle grows to its two lines, 60 tall', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _row(const TjRow(title: 'Title', subtitle: 'Subtitle')),
     );
-    expect(tester.getSize(find.byType(TjRow)).height, greaterThanOrEqualTo(64));
+    expect(tester.getSize(find.byType(TjRow)).height, 60);
   });
 
   testWidgets('a toggle row toggles when the row is tapped', (tester) async {

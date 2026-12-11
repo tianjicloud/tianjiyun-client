@@ -536,7 +536,7 @@ void main() {
         .apply(acquired: [key], started: [key]);
     await tester.pump();
     expect(tester.getRect(find.byType(TjLineRow).first), before);
-    expect(before.height, 64);
+    expect(before.height, 67);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
@@ -621,7 +621,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('desktop more opens the three-item display menu', (tester) async {
+  testWidgets('desktop more opens the two-item display menu', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -653,7 +653,7 @@ void main() {
     );
     expect(find.text(l10n.businessLineLayoutTitle), findsOneWidget);
     expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
-    expect(find.text(l10n.businessProvidersTitle), findsOneWidget);
+    expect(find.text(l10n.businessProvidersTitle), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
@@ -709,7 +709,7 @@ void main() {
     expect(find.text(l10n.businessProxyCardDensity), findsOneWidget);
     expect(find.text(l10n.businessLineColumnsTitle), findsOneWidget);
     expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
-    expect(find.text(l10n.businessProvidersTitle), findsOneWidget);
+    expect(find.text(l10n.businessProvidersTitle), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

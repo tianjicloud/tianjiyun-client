@@ -257,7 +257,9 @@ Future<void> _renderCase(
             child: Builder(
               builder: (innerContext) => ColoredBox(
                 color: SurfaceLevel.page.colorOf(innerContext.colorScheme),
-                child: body,
+                child: mode == ViewMode.desktop
+                    ? _DesktopShell(child: body)
+                    : body,
               ),
             ),
           ),
@@ -382,4 +384,53 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(mono)));
   await tester.runAsync(monoLoader.load);
   _chineseFontLoaded = true;
+}
+
+class _DesktopShell extends StatelessWidget {
+  const _DesktopShell({required this.child});
+
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const BusinessNavigationSidebar(
+          items: _items,
+          currentIndex: 2,
+          expanded: true,
+          onSelected: _ignoreIndex,
+          windowControls: Size.zero,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }

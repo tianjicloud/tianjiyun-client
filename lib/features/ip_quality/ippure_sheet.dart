@@ -180,8 +180,21 @@ class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (mobile) ...[
-            const Center(child: SheetDragHandle()),
-            const SizedBox(height: 9),
+            Center(
+              child: SizedBox(
+                width: 36,
+                height: 5,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.colorScheme.onSurfaceVariant.withValues(
+                      alpha: 0.35,
+                    ),
+                    shape: AppShape.full,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
           ],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -204,15 +217,14 @@ class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
           ),
           const SizedBox(height: 14),
           _body(context),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Center(
-            child: TjButton.plain(
+            child: _RetryLink(
               label: l10n.ipQualityRetry,
-              size: TjButtonSize.small,
               onPressed: _loading ? null : () => _probe(force: true),
             ),
           ),
-          if (mobile) const Spacer() else const SizedBox(height: 24),
+          if (mobile) const Spacer() else const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
@@ -382,8 +394,9 @@ class _IpPureCard extends StatelessWidget {
       borderRadius: AppRadius.lg,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
+          color: SurfaceLevel.page.colorOf(scheme),
           shape: AppShape.lg,
+          shadows: TjElevation.card(context),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -431,6 +444,7 @@ class _IpPureRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
+              flex: 2,
               child: Text(
                 title,
                 maxLines: 2,
@@ -444,19 +458,23 @@ class _IpPureRow extends StatelessWidget {
             ),
             const SizedBox(width: TjSpace.sm),
             Flexible(
-              child:
-                  value ??
-                  Text(
-                    text ?? '',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: AppTextStyle.custom(
-                      context,
-                      size: 14,
-                      leading: 20,
-                    ).copyWith(color: scheme.onSurfaceVariant),
-                  ),
+              flex: 3,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child:
+                    value ??
+                    Text(
+                      text ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTextStyle.custom(
+                        context,
+                        size: 14,
+                        leading: 20,
+                      ).copyWith(color: scheme.onSurfaceVariant),
+                    ),
+              ),
             ),
           ],
         ),
@@ -468,6 +486,35 @@ class _IpPureRow extends StatelessWidget {
       shape: AppShape.none,
       onPressed: onTap,
       child: row,
+    );
+  }
+}
+
+/// The design's plain "query again" link: 13 in the accent ink, no chrome.
+class _RetryLink extends StatelessWidget {
+  const _RetryLink({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return PressRegion(
+      onTap: onPressed,
+      shape: AppShape.full,
+      overlay: PressRegion.hoverOverlay,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Text(
+          label,
+          style: AppTextStyle.custom(context, size: 13, leading: 19).copyWith(
+            color: onPressed == null
+                ? scheme.onSurfaceVariant
+                : accentInkOf(scheme),
+          ),
+        ),
+      ),
     );
   }
 }

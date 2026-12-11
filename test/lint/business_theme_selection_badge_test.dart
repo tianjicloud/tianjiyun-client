@@ -10,8 +10,7 @@ void main() {
     ).readAsStringSync();
     for (final name in const [
       '_AppearanceChoice',
-      '_ThemeSetCard',
-      '_CustomThemeCard',
+      '_ThemeCardFrame',
       '_BackgroundChoiceCard',
       '_AndroidLauncherIconSectionState',
     ]) {

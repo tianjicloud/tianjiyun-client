@@ -25,7 +25,6 @@ import 'package:fl_clash/views/dashboard/line_data.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
 import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
-import 'package:fl_clash/views/dashboard/widgets/proxy_groups.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
@@ -113,13 +112,17 @@ class _MobileHome extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _mobileGap,
+              // No Column spacing here: hidden notices would still take a gap.
+              // Each visible block owns its bottom gap instead.
               children: [
                 const _MobileHeader(),
                 const RemoteNoticeBanner(),
-                const _HomeExpiryNotice(),
-                const _MobileTrafficNotice(),
-                const _MainCard(desktop: false),
+                const _HomeExpiryNotice(gapBelow: _mobileGap),
+                const _MobileTrafficNotice(gapBelow: _mobileGap),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: _mobileGap),
+                  child: _MainCard(desktop: false),
+                ),
                 _HomeCards(desktop: false, platform: platform, cards: cards),
               ],
             ),
@@ -172,7 +175,7 @@ class _MobileHeader extends ConsumerWidget {
     final status = profileExpiryStatus(profile);
     final due = profileExpiryDue(profile) && !status.expired;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8 + _mobileGap),
       child: Row(
         children: [
           const TjBetaLogo(
@@ -260,7 +263,9 @@ class _ExpiryPill extends ConsumerWidget {
 }
 
 class _HomeExpiryNotice extends ConsumerWidget {
-  const _HomeExpiryNotice();
+  const _HomeExpiryNotice({this.gapBelow = 0});
+
+  final double gapBelow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -268,22 +273,28 @@ class _HomeExpiryNotice extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider);
     final status = profileExpiryStatus(profile);
     if (status.expired) {
-      return _HomeNoticeBar(
-        error: true,
-        message: strings.homeExpiredNotice,
-        actionLabel: strings.homeRenewNow,
-        onAction: () => unawaited(
-          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+      return _withGap(
+        gapBelow,
+        _HomeNoticeBar(
+          error: true,
+          message: strings.homeExpiredNotice,
+          actionLabel: strings.homeRenewNow,
+          onAction: () => unawaited(
+            dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+          ),
         ),
       );
     }
     if (profileExpiryDue(profile) && status.daysLeft != null) {
-      return _HomeNoticeBar(
-        error: false,
-        message: strings.homeSoonNotice(status.daysLeft!),
-        actionLabel: strings.renew,
-        onAction: () => unawaited(
-          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+      return _withGap(
+        gapBelow,
+        _HomeNoticeBar(
+          error: false,
+          message: strings.homeSoonNotice(status.daysLeft!),
+          actionLabel: strings.renew,
+          onAction: () => unawaited(
+            dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+          ),
         ),
       );
     }
@@ -323,7 +334,8 @@ class _HomeNoticeBar extends ConsumerWidget {
           Expanded(
             child: Text(
               message,
-              maxLines: 2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: _homeText(
                 context,
                 size: 13,
@@ -893,8 +905,18 @@ class _PowerToggle extends ConsumerWidget {
   }
 }
 
+/// Adds the gap under a notice only while it is visible.
+Widget _withGap(double gap, Widget child) => gap == 0
+    ? child
+    : Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: child,
+      );
+
 class _MobileTrafficNotice extends ConsumerStatefulWidget {
-  const _MobileTrafficNotice();
+  const _MobileTrafficNotice({this.gapBelow = 0});
+
+  final double gapBelow;
 
   @override
   ConsumerState<_MobileTrafficNotice> createState() =>
@@ -930,13 +952,17 @@ class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
     );
     if (enabled) return const SizedBox.shrink();
     final strings = context.appLocalizations;
-    return TjNotice(
-      level: TjNoticeLevel.warn,
-      title: strings.mobileTrafficNotProxiedTitle,
-      message: strings.mobileTrafficNotProxiedDesc,
-      actionLabel: strings.turnOn,
-      actionBusy: _busy,
-      onAction: () => unawaited(_enable()),
+    return _withGap(
+      widget.gapBelow,
+      TjNotice(
+        level: TjNoticeLevel.warn,
+        singleLine: true,
+        title: strings.mobileTrafficNotProxiedTitle,
+        message: strings.mobileTrafficNotProxiedDesc,
+        actionLabel: strings.turnOn,
+        actionBusy: _busy,
+        onAction: () => unawaited(_enable()),
+      ),
     );
   }
 }
@@ -1032,7 +1058,6 @@ List<BusinessDashboardCard> _visibleCards(
 
 const _optionalHomeCards = {
   BusinessDashboardCard.aiAvailability,
-  BusinessDashboardCard.proxyGroups,
   BusinessDashboardCard.connectionStats,
 };
 
@@ -1056,7 +1081,6 @@ BusinessDashboardCard? _mappedCard(BusinessDashboardCard card) {
       BusinessDashboardCard.realtimeTraffic,
     BusinessDashboardCard.intranetIp => BusinessDashboardCard.exitIp,
     BusinessDashboardCard.aiAvailability ||
-    BusinessDashboardCard.proxyGroups ||
     BusinessDashboardCard.connectionStats => card,
   };
 }
@@ -1075,7 +1099,6 @@ int _spanOf(BusinessDashboardCard card, {required bool desktop}) {
     BusinessDashboardCard.networkTakeover ||
     BusinessDashboardCard.exitIp ||
     BusinessDashboardCard.aiAvailability ||
-    BusinessDashboardCard.proxyGroups ||
     BusinessDashboardCard.connectionStats => 2,
     BusinessDashboardCard.realtimeTraffic => 4,
     _ => 6,
@@ -1149,9 +1172,6 @@ Widget _cardWidget(BusinessDashboardCard card, {required bool desktop}) {
     BusinessDashboardCard.aiAvailability => const KeyedSubtree(
       key: ValueKey('home-ai-card'),
       child: BusinessAIStatusCard(),
-    ),
-    BusinessDashboardCard.proxyGroups => const ProxyGroupsSummaryCard(
-      home: true,
     ),
     BusinessDashboardCard.connectionStats => const ConnectionStatsCard(
       home: true,
@@ -1505,16 +1525,44 @@ class _NetworkTakeoverCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final colors = DashboardColors.of(context);
     final takeover = ref.watch(desktopTakeoverProvider);
-    void select(DesktopTakeover value) =>
-        ref.read(systemActionProvider.notifier).setTakeover(value);
+    final tun = takeover == DesktopTakeover.tun;
+    final awaiting = tun && ref.watch(tunAwaitingAuthorizationProvider);
+    final failed = tun && !awaiting && ref.watch(tunStartFailedProvider);
+    final (status, statusColor, statusFill) = failed
+        ? (
+            strings.initFailed,
+            scheme.error,
+            scheme.error.withValues(alpha: .12),
+          )
+        : awaiting
+        ? (
+            strings.homeTakeoverUnauthorized,
+            scheme.warning,
+            scheme.warning.withValues(alpha: .14),
+          )
+        : (strings.running, colors.ok, colors.ok.withValues(alpha: .12));
+    final description = failed
+        ? strings.homeTunStartFailedNotice
+        : awaiting
+        ? strings.homeTunUnauthorizedNotice
+        : tun
+        ? strings.homeTakeoverTunDesc
+        : strings.homeTakeoverProxyDesc;
+    void change() {
+      ref.read(macOSSettingsSelectionProvider.notifier).select('network');
+      ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.tools);
+    }
+
     return DashboardCard(
       key: const ValueKey('home-takeover-card'),
       radius: 20,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: 8,
         children: [
           Text(
             strings.networkTakeover,
@@ -1523,93 +1571,81 @@ class _NetworkTakeoverCard extends ConsumerWidget {
               context,
               size: 12,
               leading: 16,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ).copyWith(color: scheme.onSurfaceVariant),
           ),
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: ShapeDecoration(
-              color: DashboardColors.of(context).tone,
-              shape: AppShape.all(13),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _TakeoverSegment(
-                    label: strings.systemProxy,
-                    selected: takeover == DesktopTakeover.systemProxy,
-                    onTap: () => select(DesktopTakeover.systemProxy),
+          Row(
+            spacing: 10,
+            children: [
+              GlyphIcon(
+                tun ? AppGlyphs.businessNic : AppGlyphs.shuffle,
+                size: 22,
+                color: scheme.onSurface,
+              ),
+              Expanded(
+                child: Text(
+                  tun ? strings.tun : strings.systemProxy,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _homeText(
+                    context,
+                    size: 20,
+                    leading: 26,
+                    weight: FontWeight.w700,
                   ),
                 ),
-                Expanded(
-                  child: _TakeoverSegment(
-                    label: strings.tun,
-                    selected: takeover == DesktopTakeover.tun,
-                    onTap: () => select(DesktopTakeover.tun),
-                  ),
+              ),
+              Container(
+                key: const ValueKey('home-takeover-status'),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: ShapeDecoration(
+                  color: statusFill,
+                  shape: AppShape.all(8),
                 ),
-              ],
-            ),
+                child: Text(
+                  status,
+                  maxLines: 1,
+                  style: _homeText(
+                    context,
+                    size: 12,
+                    leading: 16,
+                    weight: FontWeight.w600,
+                  ).copyWith(color: statusColor),
+                ),
+              ),
+            ],
           ),
           Text(
-            strings.homeTunHint,
+            description,
             style: _homeText(
               context,
               size: 12,
               leading: 17,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ).copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const Spacer(),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FocusRing(
+              shape: AppShape.sm,
+              child: PressRegion(
+                key: const ValueKey('home-takeover-change'),
+                onTap: change,
+                shape: AppShape.sm,
+                overlay: PressRegion.hoverOverlay,
+                child: Text(
+                  '${strings.homeTakeoverChange} ›',
+                  maxLines: 1,
+                  style: _homeText(
+                    context,
+                    size: 13,
+                    leading: 18,
+                    weight: FontWeight.w600,
+                  ).copyWith(color: accentInkOf(scheme)),
+                ),
+              ),
+            ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TakeoverSegment extends StatelessWidget {
-  const _TakeoverSegment({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return FocusRing(
-      shape: AppShape.all(10),
-      child: PressRegion(
-        onTap: onTap,
-        shape: AppShape.all(10),
-        overlay: PressRegion.hoverOverlay,
-        child: Container(
-          height: 34,
-          alignment: Alignment.center,
-          decoration: ShapeDecoration(
-            color: selected
-                ? SurfaceLevel.card.colorOf(context.colorScheme)
-                : null,
-            shape: AppShape.all(10),
-            shadows: selected ? TjElevation.control(context) : null,
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style:
-                _homeText(
-                  context,
-                  size: 13,
-                  leading: 18,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                ).copyWith(
-                  color: selected
-                      ? context.colorScheme.onSurface
-                      : context.colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ),
       ),
     );
   }

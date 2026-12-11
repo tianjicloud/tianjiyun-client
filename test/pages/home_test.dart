@@ -626,19 +626,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(GeneralView), findsOneWidget);
 
-      final logItem = find.text('Logcat');
-      await tester.scrollUntilVisible(
-        logItem,
-        500,
-        scrollable: find
-            .descendant(
-              of: find.byType(GeneralView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pump();
-      await tester.tap(logItem);
+      // The switch lives in the network activity page's log settings now; the
+      // route must survive it flipping while this page stays open.
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(openLogs: true));
       await tester.pumpAndSettle();
 
       expect(container.read(appSettingProvider).openLogs, isTrue);

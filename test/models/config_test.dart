@@ -228,15 +228,46 @@ void main() {
     test('legacy optional cards survive the home upgrade', () {
       final restored = businessDashboardCardsFromJson([
         'aiAvailability',
-        'proxyGroups',
         'connectionStats',
       ]);
 
       expect(restored, [
         BusinessDashboardCard.aiAvailability,
-        BusinessDashboardCard.proxyGroups,
         BusinessDashboardCard.connectionStats,
       ]);
+    });
+
+    test('the removed strategy group card becomes common lines', () {
+      expect(
+        businessDashboardCardsFromJson([
+          'subscription',
+          'proxyGroups',
+          'aiAvailability',
+        ]),
+        [
+          BusinessDashboardCard.subscription,
+          BusinessDashboardCard.residentialLines,
+          BusinessDashboardCard.aiAvailability,
+        ],
+      );
+      // A list that already has common lines keeps a single copy.
+      expect(
+        businessDashboardCardsFromJson([
+          'residentialLines',
+          'subscription',
+          'proxyGroups',
+        ]),
+        [
+          BusinessDashboardCard.residentialLines,
+          BusinessDashboardCard.subscription,
+        ],
+      );
+      expect(
+        AppSettingProps.fromJson({
+          'businessDashboardCards': ['proxyGroups'],
+        }).businessDashboardCards,
+        [BusinessDashboardCard.residentialLines],
+      );
     });
 
     test('a customized business card list keeps its home cards', () {

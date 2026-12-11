@@ -253,7 +253,8 @@ void main() {
     await tester.tap(advanced);
     await tester.pumpAndSettle();
 
-    expect(find.text('Custom'), findsOneWidget);
+    // The custom resources sit under their own captioned group.
+    expect(find.text('Resources'), findsOneWidget);
 
     await tester.tap(find.text('Filters'));
     await tester.pumpAndSettle();

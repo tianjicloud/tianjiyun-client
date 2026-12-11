@@ -89,10 +89,7 @@ class LogRecordsView extends ConsumerWidget {
                                     index < value.items.length;
                                     index++
                                   ) ...[
-                                    if (index > 0)
-                                      const TjSectionDivider(
-                                        startInset: TjSpace.md,
-                                      ),
+                                    if (index > 0) const _FullWidthDivider(),
                                     _LogRecordRow(
                                       key: ValueKey(
                                         'log-record:${value.items[index].code}',
@@ -116,6 +113,17 @@ class LogRecordsView extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// `12-09 11:02` within this year, the full date when older.
+String _shortTime(DateTime time) {
+  final local = time.toLocal();
+  String two(int value) => value.toString().padLeft(2, '0');
+  final clock = '${two(local.hour)}:${two(local.minute)}';
+  final day = '${two(local.month)}-${two(local.day)}';
+  return local.year == DateTime.now().year
+      ? '$day $clock'
+      : '${local.year}-$day $clock';
 }
 
 class _LogRecordRow extends StatefulWidget {
@@ -154,7 +162,7 @@ class _LogRecordRowState extends State<_LogRecordRow> {
   String get _subtitle {
     final record = widget.record;
     final parts = <String>[
-      if (record.receivedAt case final time?) time.show,
+      if (record.receivedAt case final time?) _shortTime(time),
       if (record.platform case final platform? when platform.isNotEmpty)
         platform,
       if (record.appVersion case final version? when version.isNotEmpty)
@@ -193,7 +201,9 @@ class _LogRecordRowState extends State<_LogRecordRow> {
                       widget.record.code,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TjText.subheadline(context),
+                      style: TjText.subheadline(
+                        context,
+                      ).copyWith(color: scheme.onSurface),
                     ),
                     Text(
                       _subtitle,
@@ -231,5 +241,17 @@ class _RetryMessage extends StatelessWidget {
     glyph: AppGlyphs.warning,
     actionLabel: context.appLocalizations.retry,
     onAction: onRetry,
+  );
+}
+
+/// A hairline across the whole card, edge to edge.
+class _FullWidthDivider extends StatelessWidget {
+  const _FullWidthDivider();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 0.5 / MediaQuery.devicePixelRatioOf(context),
+    width: double.infinity,
+    child: ColoredBox(color: Divider.colorOf(context)),
   );
 }

@@ -12,6 +12,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,29 +57,24 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
 
   Widget _buildContent(List<Script> scripts, {required bool isLoading}) {
     final appLocalizations = context.appLocalizations;
-    return NullStatusSwitcher(
-      isLoading: isLoading,
-      isEmpty: scripts.isEmpty,
-      nullStatus: NullStatus(
-        illustration: NullStatusIllustration.scripts,
-        label: appLocalizations.nullTip(appLocalizations.script),
-      ),
-      child: PrismReorderableListView(
-        padding: const EdgeInsets.all(16).copyWith(
-          top: context.contentTopPadding,
-          bottom: 16 + context.bottomInset,
-        ),
-        itemCount: scripts.length,
-        itemBuilder: (_, index) => _buildItem(scripts, index),
-        proxyDecorator: (_, index, animation) {
-          return commonProxyDecorator(
-            _buildItem(scripts, index),
-            index,
-            animation,
-          );
-        },
-        onReorderItem: ref.read(scriptsProvider.notifier).order,
-      ),
+    if (scripts.isEmpty && !isLoading) {
+      return TjEmpty(
+        glyph: AppGlyphs.code,
+        message: appLocalizations.nullTip(appLocalizations.script),
+      );
+    }
+    return PrismReorderableListView(
+      padding: TjListPage.listPadding(context),
+      itemCount: scripts.length,
+      itemBuilder: (_, index) => _buildItem(scripts, index),
+      proxyDecorator: (_, index, animation) {
+        return commonProxyDecorator(
+          _buildItem(scripts, index),
+          index,
+          animation,
+        );
+      },
+      onReorderItem: ref.read(scriptsProvider.notifier).order,
     );
   }
 
@@ -330,12 +326,20 @@ class _ScriptsViewState extends ConsumerState<ScriptsView> {
     final scriptsState = ref.watch(scriptsProvider);
     final scripts = scriptsState.value ?? [];
     final isLoading = ref.watch(loadingProvider(LoadingTag.scripts));
-    return Scaffold(
+    return TjListPage(
+      footnote: appLocalizations.detailRiskFootnote,
       canSort: scripts.length > 1,
       isLoading: isLoading,
       actions: [
         PopupAnchor(
           targetBuilder: (open) {
+            if (context.isMobileView) {
+              return TjHeaderAction(
+                glyph: AppGlyphs.addCircle,
+                tooltip: appLocalizations.add,
+                onPressed: open,
+              );
+            }
             return IconButton(
               tooltip: appLocalizations.add,
               onPressed: open,

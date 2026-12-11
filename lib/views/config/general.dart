@@ -17,23 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 part 'general/overrides.dart';
 part 'general/port_form.dart';
 
-class LogLevelItem extends ConsumerWidget {
-  const LogLevelItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    return ConfigOptionsItem<LogLevel>(
-      title: (l) => l.logLevel,
-      options: LogLevel.values,
-      textBuilder: (logLevel) => logLevel.name,
-      selector: patchClashConfigProvider.select((state) => state.logLevel),
-      onChanged: (ref, value) => ref
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith(logLevel: value)),
-    );
-  }
-}
-
 class DelayTestTimeoutItem extends ConsumerWidget {
   const DelayTestTimeoutItem({super.key});
 
@@ -114,13 +97,14 @@ class HostsItem extends ConsumerWidget {
     final hosts = ref.watch(
       patchClashConfigProvider.select((state) => state.hosts),
     );
+    final inRows = TjSection.containsRow(context);
+    final summary = hosts.isEmpty
+        ? appLocalizations.none
+        : appLocalizations.itemsCount(hosts.length);
     return ListItem.open(
       title: const Text('Hosts'),
-      subtitle: Text(
-        hosts.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(hosts.length),
-      ),
+      subtitle: inRows ? null : Text(summary),
+      detail: inRows ? summary : null,
       widget: MapEditView(
         title: 'Hosts',
         entries: hosts,
@@ -252,13 +236,8 @@ ConfigToggleItem _appSettingToggle({
 }
 
 class GeneralView extends ConsumerWidget {
-  const GeneralView({
-    super.key,
-    this.advancedOnly = false,
-    this.hideAdvanced = false,
-  });
+  const GeneralView({super.key, this.hideAdvanced = false});
 
-  final bool advancedOnly;
   final bool hideAdvanced;
 
   Widget _toggle({
@@ -318,27 +297,6 @@ class GeneralView extends ConsumerWidget {
     ],
   ];
 
-  List<Widget> _coreItems() => [
-    const HostsItem(key: ValueKey(#hosts)),
-    ConfigToggleItem(
-      key: const ValueKey(#appendSystemDns),
-      title: (l) => l.appendSystemDns,
-      selector: networkSettingProvider.select((state) => state.appendSystemDns),
-      onChanged: (ref, value) => ref
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(appendSystemDns: value)),
-    ),
-  ];
-
-  List<Widget> _logItems() => [
-    const LogLevelItem(),
-    _toggle(
-      title: (l) => l.logcat,
-      select: (state) => state.openLogs,
-      update: (state, value) => state.copyWith(openLogs: value),
-    ),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
@@ -355,7 +313,7 @@ class GeneralView extends ConsumerWidget {
     );
     final currentLocale = getLocaleForString(locale);
     final advancedItems = <Widget>[
-      if (!advancedOnly || system.isAndroid) ...[
+      ...[
         if (system.isDesktop)
           _toggle(
             title: (l) => l.silentLaunch,
@@ -375,7 +333,7 @@ class GeneralView extends ConsumerWidget {
                 state.copyWith(showNotificationStopAction: value),
           ),
         ],
-        if (!advancedOnly) ...[
+        ...[
           _toggle(
             title: (l) => l.checkCertificate,
             select: (state) => state.checkCertificate,
@@ -389,22 +347,14 @@ class GeneralView extends ConsumerWidget {
         ),
       ],
     ];
-    final core = OverrideSection(
-      title: l10n.core,
-      spec: _generalOverrideSpec,
-      card: advancedOnly,
-      items: _coreItems(),
-    );
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
           .copyWith(
-            top: advancedOnly && advancedItems.isNotEmpty
-                ? context.contentTopPadding
-                : context.sectionsTopPadding,
+            top: context.sectionsTopPadding,
             bottom: context.bottomInset + 20,
           ),
       children: [
-        if (!advancedOnly) ...[
+        ...[
           TjSection(
             first: true,
             gutter: 0,
@@ -556,16 +506,11 @@ class GeneralView extends ConsumerWidget {
             ],
           ),
         ],
-        if (advancedOnly) ...[
-          if (advancedItems.isNotEmpty)
-            TjSection(first: true, gutter: 0, children: advancedItems),
-          core,
-          TjSection(gutter: 0, title: l10n.logs, children: _logItems()),
-        ] else if (!hideAdvanced)
+        if (!hideAdvanced)
           TjSection(
             gutter: 0,
             title: l10n.advancedConfig,
-            children: [...advancedItems, core, ..._logItems()],
+            children: advancedItems,
           ),
       ],
     );
@@ -593,25 +538,58 @@ class GeneralView extends ConsumerWidget {
   }
 }
 
+/// 内核选项: the kernel switches a profile may leave to the app, then the
+/// resolving ones (Hosts, the system DNS appended to the kernel's).
 class GeneralOverridesView extends ConsumerWidget {
-  const GeneralOverridesView({super.key, this.showTitle = true});
-
-  final bool showTitle;
+  const GeneralOverridesView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListView(
-    padding: EdgeInsets.only(
-      top: context.sectionsTopPadding,
-      bottom: context.bottomInset + 20,
-    ),
-    children: [
-      OverrideSection(
-        title: showTitle ? context.appLocalizations.general : null,
-        spec: _generalOverrideSpec,
-        items: [const HostsItem(key: ValueKey(#hosts))],
-      ),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    const spec = _generalOverrideSpec;
+    final keys = ref.watch(spec.target.select((state) => state.keys));
+    final listed = [
+      for (final key in spec.values)
+        if (keys.contains(key)) key,
+    ];
+    void handleAdd() => showOverrideAddSheet(context, ref, spec);
+    return TjDetailPage(
+      title: l10n.kernelOptions,
+      footnote: l10n.detailRiskFootnote,
+      children: [
+        TjDetailGroup(
+          title: l10n.kernelGroupConnection,
+          children: [
+            for (final key in listed)
+              OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
+            if (listed.length < spec.values.length)
+              TjAddRow(
+                key: const ValueKey(#add),
+                label: spec.target.addEntry(l10n),
+                onTap: handleAdd,
+              ),
+          ],
+        ),
+        TjDetailGroup(
+          title: l10n.kernelGroupResolve,
+          children: [
+            const HostsItem(key: ValueKey(#hosts)),
+            ConfigToggleItem(
+              key: const ValueKey(#appendSystemDns),
+              title: (l) => l.appendSystemDns,
+              selector: networkSettingProvider.select(
+                (state) => state.appendSystemDns,
+              ),
+              onChanged: (ref, value) => ref
+                  .read(networkSettingProvider.notifier)
+                  .update((state) => state.copyWith(appendSystemDns: value)),
+            ),
+          ],
+        ),
+        TjFootnote(spec.target.description(l10n)),
+      ],
+    );
+  }
 }
 
 class _SubscriptionUpdateDurationItem extends ConsumerWidget {

@@ -8,7 +8,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/proxies/business_lines.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +15,8 @@ import 'package:prism_ui/prism_ui.dart';
 import 'package:fl_clash/common/system.dart';
 
 import '../helpers/test_app.dart';
+import 'fidelity_fonts.dart';
+import 'fidelity_shell.dart';
 import '../helpers/test_profiles.dart';
 
 const _acceptanceDirectory = 'build/_tmp/accept';
@@ -25,8 +26,6 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 );
 const _probeUrl = 'https://lines.invalid/ping';
 const _profileUrl = 'https://sub1.tianjiyun.org/s/lines_acceptance';
-
-var _chineseFontLoaded = false;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -104,7 +103,7 @@ Future<void> _renderCase(
   await tester.runAsync(
     () => Directory(_acceptanceDirectory).create(recursive: true),
   );
-  final samples = _samples();
+  final samples = _samples(desktop: desktop);
   final container = ProviderContainer(
     overrides: [
       tianjiApiEnabledProvider.overrideWithValue(false),
@@ -182,7 +181,7 @@ Future<void> _renderCase(
               darkTheme: darkTheme,
               themeMode: dark ? ThemeMode.dark : ThemeMode.light,
               debugShowCheckedModeBanner: false,
-              child: _LinesFrame(desktop: desktop),
+              child: _LinesFrame(desktop: desktop, macOS: macOS),
             );
           },
         ),
@@ -225,26 +224,19 @@ Future<void> _renderCase(
 }
 
 class _LinesFrame extends StatelessWidget {
-  const _LinesFrame({required this.desktop});
+  const _LinesFrame({required this.desktop, required this.macOS});
 
   final bool desktop;
+  final bool macOS;
 
   @override
   Widget build(BuildContext context) {
+    const page = BusinessLinesPage();
     return Surface(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
       child: desktop
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 220,
-                  child: ColoredBox(color: context.colorScheme.chromeSurface),
-                ),
-                const Expanded(child: BusinessLinesPage()),
-              ],
-            )
-          : const BusinessLinesPage(),
+          ? fidelityDesktopShell(macOS: macOS, child: page)
+          : fidelityPhoneShell(child: page),
     );
   }
 }
@@ -261,17 +253,19 @@ class _Samples {
   final Map<String, int> delays;
 }
 
-final _profile = Profile.normal(
-  url: _profileUrl,
-).copyWith(label: 'AI 住宅原生 IP · 年付', currentGroupName: '家宽');
+final _profile = fidelitySubscriptionProfile(
+  Profile.normal(
+    url: _profileUrl,
+  ).copyWith(label: 'AI 住宅原生 IP · 年付', currentGroupName: '家宽'),
+);
 
 List<Proxy> _fill(String prefix, int count) => [
   for (var index = 0; index < count; index++)
     Proxy(name: '$prefix · 线路 $index', type: 'ss'),
 ];
 
-_Samples _samples() {
-  const lines = [
+_Samples _samples({required bool desktop}) {
+  final lines = [
     ('JP', '东京家宽 · 04', 0.5, 'residential', 37),
     ('JP', '东京家宽 · 02', 0.5, 'residential', 41),
     ('HK', '香港家宽 · 01', 1.5, 'residential', 42),
@@ -280,7 +274,7 @@ _Samples _samples() {
     ('TW', '台北家宽', 1.5, 'residential', 188),
     ('US', '洛杉矶住宅', 1.5, 'residential', 342),
     ('US', '圣何塞 02', 1.0, 'datacenter', null),
-    ('GB', '伦敦 01', 2.0, 'datacenter', -1),
+    if (desktop) ('GB', '伦敦 01', 2.0, 'datacenter', -1),
   ];
   final proxies = [
     for (final (code, name, _, _, _) in lines)
@@ -317,22 +311,4 @@ _Samples _samples() {
   );
 }
 
-Future<void> _loadChineseFont(WidgetTester tester) async {
-  if (_chineseFontLoaded) return;
-  if (!Platform.isLinux) {
-    throw UnsupportedError('The manual screenshot test expects Linux Noto CJK');
-  }
-  const fontPath = 'test/manual/assets/NotoSansCJKSC-Acceptance.ttf';
-  final fontExists = await tester.runAsync(() => File(fontPath).exists());
-  if (fontExists != true) {
-    throw StateError('The manual screenshot font fixture is missing');
-  }
-  final font = await tester.runAsync(() async {
-    return File(fontPath).readAsBytes();
-  });
-  if (font == null) throw StateError('Could not load Noto Sans CJK SC');
-  final loader = FontLoader('Noto Sans CJK SC')
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
-  await tester.runAsync(loader.load);
-  _chineseFontLoaded = true;
-}
+Future<void> _loadChineseFont(WidgetTester tester) => loadFidelityFonts(tester);

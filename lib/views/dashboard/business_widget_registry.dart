@@ -15,7 +15,6 @@ extension BusinessDashboardCardView on BusinessDashboardCard {
     BusinessDashboardCard.aiAvailability => AppGlyphs.verified,
     BusinessDashboardCard.networkSpeed => AppGlyphs.speed,
     BusinessDashboardCard.trafficSavings => AppGlyphs.dataUsage,
-    BusinessDashboardCard.proxyGroups => AppGlyphs.layers,
     BusinessDashboardCard.connectionStats => AppGlyphs.connections,
     BusinessDashboardCard.intranetIp => AppGlyphs.devices,
   };
@@ -30,10 +29,9 @@ extension BusinessDashboardCardView on BusinessDashboardCard {
       BusinessDashboardCard.monthlyTraffic => strings.businessMonthUsed,
       BusinessDashboardCard.subscription => strings.homeSubscriptionTraffic,
       BusinessDashboardCard.networkTakeover => strings.networkTakeover,
-      BusinessDashboardCard.aiAvailability => strings.businessAiServiceLabel,
+      BusinessDashboardCard.aiAvailability => strings.homeAiAvailability,
       BusinessDashboardCard.networkSpeed => strings.networkSpeed,
       BusinessDashboardCard.trafficSavings => strings.trafficStats,
-      BusinessDashboardCard.proxyGroups => strings.proxyGroup,
       BusinessDashboardCard.connectionStats => strings.connectionStats,
       BusinessDashboardCard.intranetIp => strings.intranetIP,
     };
@@ -43,7 +41,6 @@ extension BusinessDashboardCardView on BusinessDashboardCard {
     final strings = context.appLocalizations;
     return switch (this) {
       BusinessDashboardCard.trafficSavings => strings.trafficStatsDesc,
-      BusinessDashboardCard.proxyGroups => strings.proxyGroupsAfterStart,
       BusinessDashboardCard.connectionStats => strings.connectionStatsDesc,
       _ => null,
     };

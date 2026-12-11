@@ -44,7 +44,7 @@ final _rowCases = <_RowCase>[
   _RowCase(
     'TUN',
     const NetworkTakeoverCard(),
-    'TUN',
+    'Virtual adapter',
     (container) => container.read(patchClashConfigProvider).tun.enable,
   ),
   _RowCase(

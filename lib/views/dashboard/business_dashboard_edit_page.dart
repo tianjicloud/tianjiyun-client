@@ -38,7 +38,7 @@ class BusinessDashboardEditPage extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(
               desktop ? gutter : 12,
-              desktop ? 10 : top + 18,
+              desktop ? 10 : top + 20,
               desktop ? gutter : 12,
               0,
             ),
@@ -53,7 +53,7 @@ class BusinessDashboardEditPage extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(
               desktop ? gutter : 16,
-              desktop ? 12 : 10,
+              desktop ? 12 : 18,
               desktop ? gutter : 16,
               0,
             ),
@@ -116,7 +116,7 @@ class _MobileHeader extends StatelessWidget {
               ),
               child: Center(
                 child: GlyphIcon(
-                  AppGlyphs.arrowBack,
+                  AppGlyphs.chevronBack,
                   size: 20,
                   color: context.colorScheme.onSurface,
                 ),

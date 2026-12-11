@@ -17,7 +17,6 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
@@ -216,8 +215,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: _customRoutingCard(),
         ),
-        TjNoticeSlot(
-          height: 120,
+        AnimatedSize(
+          duration: TjMotion.stateOf(context),
+          curve: TjMotion.curve,
+          alignment: Alignment.topCenter,
           child: _ExitNoticeBar(groupName: selected.name),
         ),
         if (_searchOpen)
@@ -244,7 +245,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
         ] else ...[
           const SizedBox(height: 10),
           SizedBox(
-            height: 34,
+            height: 35,
             child: PrismListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -339,8 +340,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TjNoticeSlot(
-                  height: 64,
+                AnimatedSize(
+                  duration: TjMotion.stateOf(context),
+                  curve: TjMotion.curve,
+                  alignment: Alignment.topCenter,
                   child: _ExitNoticeBar(
                     groupName: selected.name,
                     desktop: true,
@@ -502,7 +505,7 @@ class _SearchResultCount extends StatelessWidget {
         style: AppTextStyle.custom(
           context,
           size: 12,
-          leading: 16,
+          leading: 17,
         ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
     );
@@ -527,7 +530,7 @@ class _SearchResultsView extends ConsumerWidget {
     );
     final rowHeight = switch (cardType) {
       ProxyCardType.loose => 76.0,
-      ProxyCardType.standard => 64.0,
+      ProxyCardType.standard => 67.0,
       ProxyCardType.compact => 52.0,
     };
     final compact = cardType == ProxyCardType.compact;
@@ -537,7 +540,7 @@ class _SearchResultsView extends ConsumerWidget {
       key: const ValueKey('business-lines-search-results'),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
+          padding: EdgeInsets.fromLTRB(gutter, 10, gutter, 0),
           sliver: SliverPrismList(
             itemCount: rows,
             estimatedItemExtent: rowHeight + 8,
@@ -596,7 +599,7 @@ class _SearchNoMatch extends StatelessWidget {
     final scheme = context.colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 80),
+        padding: const EdgeInsets.only(top: 10, bottom: 80),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -651,7 +654,7 @@ class _SearchFilterHint extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
+      padding: const EdgeInsets.fromLTRB(12, 28, 12, 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -695,7 +698,13 @@ class _LinesHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
-    final top = TjPageToolbar.topOf(context);
+    // The design sits the title 14 under the window caption on Windows and
+    // Linux, and 18 under the status bar on a phone.
+    final top = !desktop
+        ? MediaQuery.paddingOf(context).top + 18
+        : MacOSStyle.of(context)
+        ? TjPageToolbar.topOf(context)
+        : 14.0;
     final gutter = desktop ? 32.0 : 12.0;
     final titleStyle = AppTextStyle.custom(
       context,
@@ -706,7 +715,7 @@ class _LinesHeader extends StatelessWidget {
     return MacOSWindowDragArea(
       enabled: MacOSStyle.of(context),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(gutter, top, gutter, desktop ? 16 : 8),
+        padding: EdgeInsets.fromLTRB(gutter, top, gutter, 16),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Row(
@@ -936,7 +945,7 @@ class _GroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final countStyle = TjText.footnote(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 0, 0),
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
       child: Row(
         children: [
           Expanded(
@@ -945,7 +954,8 @@ class _GroupHeader extends StatelessWidget {
                 text: _cleanGroupName(group.name),
                 style: TjText.title2(context),
                 children: [
-                  TextSpan(text: '  ${group.all.length}', style: countStyle),
+                  const TextSpan(text: ' '),
+                  TextSpan(text: '${group.all.length}', style: countStyle),
                 ],
               ),
               maxLines: 1,
@@ -1065,6 +1075,9 @@ class _MoreButton extends ConsumerWidget {
     }
     return TjMenuAnchor(
       barrierLabel: l10n.close,
+      gap: 12,
+      endInset: 8,
+      dim: false,
       targetBuilder: (context, open, isOpen) => Tooltip(
         message: l10n.more,
         child: _PanelPill(
@@ -1094,16 +1107,10 @@ class _MoreButton extends ConsumerWidget {
           ),
           if (groups.length > 1)
             TjMenuItem(
-              glyph: AppGlyphs.dragHandle,
+              glyph: AppGlyphs.grip,
               label: l10n.businessLineGroupOrder,
               onPressed: () => unawaited(_showGroupOrderSheet(context)),
             ),
-          TjMenuItem(
-            glyph: AppGlyphs.resources,
-            label: l10n.businessProvidersTitle,
-            onPressed: () =>
-                BaseNavigator.push<void>(context, const ClashProvidersView()),
-          ),
         ],
       ),
     );
@@ -1111,8 +1118,12 @@ class _MoreButton extends ConsumerWidget {
 }
 
 Future<void> _showLineLayoutSheet(BuildContext context) {
+  // The design's panel is 430 tall plus the sheet's foot; resting at that
+  // detent instead of the stock 9/16 keeps it from stretching.
+  final available = MediaQuery.sizeOf(context).height - 2 * sheetFloatInset;
   return showSheet<void>(
     context: context,
+    props: SheetProps(detents: [(404 + 18) / available, 0.9]),
     builder: (_) => _LineLayoutSheet(pageContext: context),
   );
 }
@@ -1132,91 +1143,88 @@ class _LineLayoutSheet extends ConsumerWidget {
       (1, l10n.businessLineColumnsOne),
       (2, l10n.businessLineColumnsTwo),
     ];
-    return SizedBox(
-      height: 430,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            const Center(child: _PanelHandle()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.businessLineLayoutTitle,
-                      style: TjText.title2(context),
-                    ),
-                  ),
-                  Tooltip(
-                    message: l10n.close,
-                    child: _PanelPill(
-                      circle: true,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      child: GlyphIcon(
-                        AppGlyphs.close,
-                        size: 15,
-                        color: context.colorScheme.onSurfaceVariant,
+    // The design's panel is the card surface; its controls raise from the page
+    // level so they read white on it.
+    return SurfaceScope(
+      level: SurfaceLevel.page,
+      child: Surface(
+        color: SurfaceLevel.card.colorOf(context.colorScheme),
+        child: SizedBox(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 58),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                const Center(child: _PanelHandle()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.businessLineLayoutTitle,
+                          style: TjText.title2(context),
+                        ),
                       ),
-                    ),
+                      Tooltip(
+                        message: l10n.close,
+                        child: _PanelPill(
+                          circle: true,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          child: GlyphIcon(
+                            AppGlyphs.close,
+                            size: 15,
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                l10n.businessProxyCardDensity,
-                style: TjText.footnote(context),
-              ),
-            ),
-            _SegmentedControl<ProxyCardType>(
-              value: style.cardType,
-              options: [
-                for (final type in ProxyCardType.values) (type, type.label),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l10n.businessProxyCardDensity,
+                    style: TjText.footnote(context),
+                  ),
+                ),
+                _SegmentedControl<ProxyCardType>(
+                  value: style.cardType,
+                  options: [
+                    for (final type in ProxyCardType.values) (type, type.label),
+                  ],
+                  onChanged: (type) => notifier.update(
+                    (state) => state.copyWith(cardType: type),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l10n.businessLineColumnsTitle,
+                    style: TjText.footnote(context),
+                  ),
+                ),
+                _SegmentedControl<int>(
+                  value: style.businessLineColumns,
+                  options: columnOptions,
+                  onChanged: (value) => notifier.update(
+                    (state) => state.copyWith(businessLineColumns: value),
+                  ),
+                ),
+                _LinePanelList(
+                  onGroupOrder: () {
+                    Navigator.of(context).maybePop();
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (pageContext.mounted) {
+                        unawaited(_showGroupOrderSheet(pageContext));
+                      }
+                    });
+                  },
+                ),
               ],
-              onChanged: (type) =>
-                  notifier.update((state) => state.copyWith(cardType: type)),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                l10n.businessLineColumnsTitle,
-                style: TjText.footnote(context),
-              ),
-            ),
-            _SegmentedControl<int>(
-              value: style.businessLineColumns,
-              options: columnOptions,
-              onChanged: (value) => notifier.update(
-                (state) => state.copyWith(businessLineColumns: value),
-              ),
-            ),
-            _LinePanelList(
-              onGroupOrder: () {
-                Navigator.of(context).maybePop();
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (pageContext.mounted) {
-                    unawaited(_showGroupOrderSheet(pageContext));
-                  }
-                });
-              },
-              onProviders: () {
-                Navigator.of(context).maybePop();
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (pageContext.mounted) {
-                    BaseNavigator.push<void>(
-                      pageContext,
-                      const ClashProvidersView(),
-                    );
-                  }
-                });
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1307,7 +1315,7 @@ class _Segment extends StatelessWidget {
         shape: shape,
         onPressed: onPressed,
         child: SizedBox(
-          height: 30,
+          height: 33,
           child: Center(
             child: Text(
               label,
@@ -1333,10 +1341,9 @@ class _Segment extends StatelessWidget {
 }
 
 class _LinePanelList extends StatelessWidget {
-  const _LinePanelList({required this.onGroupOrder, required this.onProviders});
+  const _LinePanelList({required this.onGroupOrder});
 
   final VoidCallback onGroupOrder;
-  final VoidCallback onProviders;
 
   @override
   Widget build(BuildContext context) {
@@ -1351,15 +1358,9 @@ class _LinePanelList extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _PanelNavRow(
-            glyph: AppGlyphs.dragHandle,
+            glyph: AppGlyphs.grip,
             label: context.appLocalizations.businessLineGroupOrder,
             onTap: onGroupOrder,
-          ),
-          const TjSectionDivider(startInset: 0),
-          _PanelNavRow(
-            glyph: AppGlyphs.dashboard,
-            label: context.appLocalizations.businessProvidersTitle,
-            onTap: onProviders,
           ),
         ],
       ),
@@ -1493,14 +1494,13 @@ class _DesktopGroupCard extends StatelessWidget {
           spacing: 2,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
                 context.appLocalizations.businessGroupHeader,
                 style: AppTextStyle.custom(
                   context,
                   size: 12,
-                  leading: 16,
-                  weight: FontWeight.w500,
+                  leading: 17,
                 ).copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
@@ -1916,7 +1916,7 @@ class _LineSliver extends ConsumerWidget {
     );
     final rowHeight = switch (cardType) {
       ProxyCardType.loose => 76.0,
-      ProxyCardType.standard => 64.0,
+      ProxyCardType.standard => 67.0,
       ProxyCardType.compact => 52.0,
     };
     final compact = cardType == ProxyCardType.compact;

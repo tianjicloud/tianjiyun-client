@@ -323,7 +323,7 @@ void main() {
       tester.element(find.byType(TjRow)),
     ).colorScheme.onSurfaceVariant;
     for (final arrow in arrows) {
-      expect(arrow.size, 18);
+      expect(arrow.size, 16);
       expect(arrow.color, color);
     }
   });

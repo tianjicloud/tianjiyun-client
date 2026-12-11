@@ -366,7 +366,6 @@ void main() {
           (state) => state.copyWith(
             businessDashboardCards: const [
               BusinessDashboardCard.aiAvailability,
-              BusinessDashboardCard.proxyGroups,
               BusinessDashboardCard.connectionStats,
             ],
           ),
@@ -380,44 +379,79 @@ void main() {
 
     expect(find.byKey(const ValueKey('home-ai-card')), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('home-proxy-groups-card')),
-      findsOneWidget,
-    );
-    expect(
       find.byKey(const ValueKey('home-connection-stats-card')),
       findsOneWidget,
     );
-    expect(find.text('策略组'), findsOneWidget);
+    expect(find.text('AI 可用性'), findsOneWidget);
     expect(find.text('连接统计'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the home takeover card switches system proxy and TUN', (
-    tester,
-  ) async {
-    final container = await _container(connected: true, pinTakeover: false);
-    addTearDown(container.dispose);
-    await _pump(
-      tester,
-      container,
-      size: const Size(1280, 1200),
-      platform: SupportPlatform.Windows,
-    );
+  testWidgets(
+    'the home takeover card shows the current way and opens settings',
+    (tester) async {
+      final container = await _container(connected: true, pinTakeover: false);
+      addTearDown(container.dispose);
+      await _pump(
+        tester,
+        container,
+        size: const Size(1280, 1200),
+        platform: SupportPlatform.Windows,
+      );
 
-    expect(
-      container.read(desktopTakeoverProvider),
-      DesktopTakeover.systemProxy,
-    );
-    await tester.tap(find.text('虚拟网卡'));
-    await tester.pump();
-    expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
-    await tester.tap(find.text('系统代理'));
-    await tester.pump();
-    expect(
-      container.read(desktopTakeoverProvider),
-      DesktopTakeover.systemProxy,
-    );
-  });
+      final card = find.byKey(const ValueKey('home-takeover-card'));
+      expect(
+        find.descendant(of: card, matching: find.text('系统代理')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('运行中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('虚拟网卡')),
+        findsNothing,
+      );
+
+      await tester.tap(find.text('更改 ›'));
+      await tester.pump();
+      expect(container.read(currentPageLabelProvider), PageLabel.tools);
+      expect(container.read(macOSSettingsSelectionProvider), 'network');
+      // The card never switches the way itself any more.
+      expect(
+        container.read(desktopTakeoverProvider),
+        DesktopTakeover.systemProxy,
+      );
+    },
+  );
+
+  testWidgets(
+    'the home takeover card shows the virtual adapter and its state',
+    (tester) async {
+      final container = await _container(connected: true);
+      addTearDown(container.dispose);
+      await _pump(
+        tester,
+        container,
+        size: const Size(1280, 1200),
+        platform: SupportPlatform.Windows,
+      );
+
+      final card = find.byKey(const ValueKey('home-takeover-card'));
+      expect(
+        find.descendant(of: card, matching: find.text('虚拟网卡')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('运行中')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('所有软件都经过天机云')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     'the phone home warns while Android VPN is off and can turn it on',

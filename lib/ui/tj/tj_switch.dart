@@ -20,24 +20,37 @@ class TjSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
-    return Theme(
-      data: theme.copyWith(
-        colorScheme: scheme.copyWith(
-          onPrimary: Colors.white,
-          outline: dark
-              ? Color.lerp(scheme.onSurfaceVariant, Colors.white, 0.4)
-              : Colors.white,
-          surfaceContainerHighest: Color.alphaBlend(
-            scheme.onSurface.withValues(alpha: dark ? 0.14 : 0.1),
-            scheme.surfaceContainerHighest,
+    // The design draws a 46 x 28 track with a 22 knob; the shared switch is
+    // 52 x 32, so it is scaled down rather than redrawn.
+    return SizedBox(
+      width: 46,
+      height: 28,
+      child: FittedBox(
+        fit: BoxFit.fill,
+        child: Theme(
+          data: theme.copyWith(
+            colorScheme: scheme.copyWith(
+              onPrimary: Colors.white,
+              outline: Colors.white,
+              surfaceContainerHighest: SurfaceLevel.inset.colorOf(scheme),
+            ),
+          ),
+          child: SizedBox(
+            width: Switch.trackWidth,
+            height: Switch.trackHeight,
+            child: OverflowBox(
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: Switch.trackWidth + 8,
+              maxHeight: kMinInteractiveDimension,
+              child: Switch(
+                value: value,
+                onChanged: onChanged,
+                semanticLabel: semanticLabel,
+              ),
+            ),
           ),
         ),
-      ),
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        semanticLabel: semanticLabel,
       ),
     );
   }

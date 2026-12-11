@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -101,8 +102,8 @@ void main() {
   testWidgets('shows the empty state without any rule', (tester) async {
     await pumpRules(tester, const []);
 
-    expect(find.byType(NullStatus), findsOneWidget);
-    expect(find.byTooltip(currentAppLocalizations.add), findsOneWidget);
+    expect(find.byType(TjEmpty), findsOneWidget);
+    expect(find.text(currentAppLocalizations.addRule), findsOneWidget);
   });
 
   testWidgets('lists every rule when the store is populated', (tester) async {

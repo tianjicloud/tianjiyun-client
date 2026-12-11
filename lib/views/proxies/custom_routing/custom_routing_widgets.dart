@@ -55,7 +55,14 @@ class RulesGroupLabel extends StatelessWidget {
       end: TjSpace.md,
       bottom: 6,
     ),
-    child: Text(label, style: TjText.caption(context)),
+    child: Text(
+      label,
+      style: AppTextStyle.custom(
+        context,
+        size: 12,
+        leading: 17,
+      ).copyWith(color: context.colorScheme.onSurfaceVariant),
+    ),
   );
 }
 
@@ -67,7 +74,7 @@ class RulesGlobeIcon extends StatelessWidget {
     dimension: 30,
     child: DecoratedBox(
       decoration: ShapeDecoration(
-        color: SurfaceLevel.inset.colorOf(context.colorScheme),
+        color: SurfaceLevel.block.colorOf(context.colorScheme),
         shape: AppShape.all(9),
       ),
       child: Center(
@@ -201,6 +208,7 @@ class RulesAddRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = accentInkOf(context.colorScheme);
     return TjRowContent(
+      minHeight: 46,
       leading: GlyphIcon(AppGlyphs.add, size: 18, color: accent),
       title: Text(
         context.appLocalizations.customRoutingAdd,
@@ -211,6 +219,136 @@ class RulesAddRow extends StatelessWidget {
         ).copyWith(color: accent),
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// The route a rule takes, as the design's pill at the end of an app row.
+class RulesCapsule extends StatelessWidget {
+  const RulesCapsule({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.full,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyle.custom(
+            context,
+            size: 12.5,
+            leading: 18,
+          ).copyWith(color: scheme.onSurface),
+        ),
+      ),
+    );
+  }
+}
+
+/// The shared switch at the design's 46 by 28 track; the stock one is 52 by
+/// 32 inside a 60 by 48 tap target.
+class RulesSwitch extends StatelessWidget {
+  const RulesSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 46,
+    height: 28,
+    child: OverflowBox(
+      maxWidth: 60,
+      maxHeight: 48,
+      child: Transform.scale(
+        scale: 46 / 52,
+        child: TjSwitch(value: value, onChanged: onChanged),
+      ),
+    ),
+  );
+}
+
+/// The panel's tabs as the design draws them: a rounded track holding equal
+/// segments, the chosen one raised and bold.
+class RulesTabs<T> extends StatelessWidget {
+  const RulesTabs({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final shape = AppShape.all(10);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.all(13),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Row(
+          children: [
+            for (final (value, label) in options)
+              Expanded(
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: value == selected
+                        ? context.raisedSurfaceLevel.colorOf(scheme)
+                        : Colors.transparent,
+                    shape: shape,
+                    shadows: value == selected
+                        ? TjElevation.control(context)
+                        : null,
+                  ),
+                  child: PressSurface(
+                    fill: Colors.transparent,
+                    shape: shape,
+                    onPressed: () => onSelected(value),
+                    child: SizedBox(
+                      height: 33,
+                      child: Center(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              AppTextStyle.custom(
+                                context,
+                                size: 13,
+                                leading: 18,
+                                weight: value == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ).copyWith(
+                                color: value == selected
+                                    ? scheme.onSurface
+                                    : scheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

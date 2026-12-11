@@ -169,7 +169,8 @@ void main() {
       of: find.byType(BusinessNavigationSidebar),
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is AnimatedGlyph && widget.glyph == AppGlyphs.dashboard,
+            widget is BusinessNavigationGlyph &&
+            widget.glyph == AppGlyphs.businessHome,
       ),
     );
     expect(tester.getCenter(dashboardGlyph).dy, moreOrLessEquals(rowCenter));
@@ -521,13 +522,13 @@ void main() {
     expect(label.style?.fontWeight, FontWeight.w600);
     expect(
       tester
-          .widget<AnimatedGlyph>(
+          .widget<BusinessNavigationGlyph>(
             find.descendant(
               of: selectedItem,
-              matching: find.byType(AnimatedGlyph),
+              matching: find.byType(BusinessNavigationGlyph),
             ),
           )
-          .filled,
+          .selected,
       isTrue,
     );
     final unselectedItem = find.byKey(
@@ -535,13 +536,13 @@ void main() {
     );
     expect(
       tester
-          .widget<AnimatedGlyph>(
+          .widget<BusinessNavigationGlyph>(
             find.descendant(
               of: unselectedItem,
-              matching: find.byType(AnimatedGlyph),
+              matching: find.byType(BusinessNavigationGlyph),
             ),
           )
-          .filled,
+          .selected,
       isFalse,
     );
 

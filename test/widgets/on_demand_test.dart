@@ -1,14 +1,12 @@
 import 'dart:async';
 
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/on_demand.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
-import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:prism_ui/switch.dart' as prism;
 import 'package:flutter/widgets.dart';
@@ -16,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wifi_ssid/wifi_ssid.dart';
 
-import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
 
 class _TestExcludeSSIDs extends ExcludeSSIDs {
@@ -104,15 +101,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('an empty list shows the placeholder and only the add action', (
+  testWidgets('an empty list shows the placeholder and the add row', (
     tester,
   ) async {
     await pumpView(tester);
 
     expect(find.text('SSIDs are empty'), findsOneWidget);
-    expect(find.byTooltip('Add'), findsOneWidget);
-    expect(find.byTooltip('Select all'), findsNothing);
-    expect(find.byGlyph(AppGlyphs.delete), findsNothing);
+    expect(find.text('Add Wi-Fi'), findsOneWidget);
   });
 
   testWidgets('the master switch keeps SSID rules but stops suspending', (
@@ -138,57 +133,16 @@ void main() {
     expect(find.text('SSIDs are empty'), findsNothing);
   });
 
-  testWidgets('selecting an item swaps the header into selection mode', (
+  testWidgets('the remove button takes only its SSID off the list', (
     tester,
   ) async {
     await pumpView(tester, ssids: ['Home', 'Office']);
-    expect(find.byGlyph(AppGlyphs.delete), findsNothing);
 
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
-
-    expect(find.byGlyph(AppGlyphs.delete), findsOneWidget);
-    expect(find.byTooltip('Select all'), findsOneWidget);
-    expect(find.byTooltip('Add'), findsNothing);
-  });
-
-  testWidgets('select all takes every SSID, and pressing it again clears', (
-    tester,
-  ) async {
-    await pumpView(tester, ssids: ['Home', 'Office']);
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Select all'));
-    await tester.pumpAndSettle();
-    expect(container.read(itemsProvider(_viewKey(tester))), {'Home', 'Office'});
-
-    await tester.tap(find.byTooltip('Select all'));
-    await tester.pumpAndSettle();
-    expect(
-      find.byTooltip('Add'),
-      findsOneWidget,
-      reason: 'selection was cleared',
-    );
-  });
-
-  testWidgets('deleting removes the selected SSIDs and clears the selection', (
-    tester,
-  ) async {
-    await pumpView(tester, ssids: ['Home', 'Office']);
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byGlyph(AppGlyphs.delete));
+    await tester.tap(find.byTooltip('Remove').first);
     await tester.pumpAndSettle();
 
     expect(container.read(excludeSSIDsProvider), ['Office']);
     expect(find.text('Home'), findsNothing);
-    expect(
-      find.byTooltip('Add'),
-      findsOneWidget,
-      reason: 'selection was cleared',
-    );
   });
 
   testWidgets('the location prerequisite reflects a denied permission', (
@@ -200,8 +154,8 @@ void main() {
       isMacOS: true,
     );
 
-    expect(find.bySemanticsLabel('Tap to authorize'), findsOneWidget);
-    expect(find.bySemanticsLabel('Authorized'), findsNothing);
+    expect(find.text('Authorize'), findsOneWidget);
+    expect(find.text('Allowed'), findsNothing);
   });
 
   testWidgets('the location prerequisite reflects a granted permission', (
@@ -213,8 +167,8 @@ void main() {
       isMacOS: true,
     );
 
-    expect(find.bySemanticsLabel('Authorized'), findsOneWidget);
-    expect(find.bySemanticsLabel('Tap to authorize'), findsNothing);
+    expect(find.text('Allowed'), findsOneWidget);
+    expect(find.text('Authorize'), findsNothing);
   });
 
   testWidgets('a refused location request leaves the permission as it was', (
@@ -229,14 +183,14 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await pumpView(tester, isMacOS: true);
 
-    await tester.tap(find.text('Tap to authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pumpAndSettle();
 
     expect(
       container.read(locationPermissionsProvider),
       WifiSsidPermission.denied,
     );
-    expect(find.bySemanticsLabel('Tap to authorize'), findsOneWidget);
+    expect(find.text('Authorize'), findsOneWidget);
   });
 
   testWidgets('a second tap while the location request waits asks only once', (
@@ -254,9 +208,9 @@ void main() {
     await pumpView(tester, isMacOS: true);
     container.read(viewSizeProvider.notifier).value = const Size(1400, 1000);
 
-    await tester.tap(find.text('Tap to authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pump();
-    await tester.tap(find.text('Tap to authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pump();
     answer.complete(WifiSsidPermission.permanentlyDenied.index);
     await tester.pumpAndSettle();
@@ -277,7 +231,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     await pumpView(tester, isWindows: true);
 
-    await tester.tap(find.text('Tap to authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pumpAndSettle();
 
     expect(find.text('Location permission required'), findsOneWidget);
@@ -299,11 +253,11 @@ void main() {
     await pumpView(tester, isAndroid: true);
     final batteryItem = find.ancestor(
       of: find.text('Ignore battery optimization'),
-      matching: find.byType(DecorationListItem),
+      matching: find.byType(TjRow),
     );
 
     await tester.tap(
-      find.descendant(of: batteryItem, matching: find.text('Tap to authorize')),
+      find.descendant(of: batteryItem, matching: find.text('Authorize')),
     );
     await tester.pumpAndSettle();
 
@@ -312,10 +266,7 @@ void main() {
             as _TestBatteryOptimizationIgnored;
     expect(notifier.requests, 1);
     expect(
-      find.descendant(
-        of: batteryItem,
-        matching: find.bySemanticsLabel('Authorized'),
-      ),
+      find.descendant(of: batteryItem, matching: find.text('Allowed')),
       findsOneWidget,
     );
   });
@@ -324,11 +275,11 @@ void main() {
     await pumpView(tester, isAndroid: true, batteryIgnored: true);
     final batteryItem = find.ancestor(
       of: find.text('Ignore battery optimization'),
-      matching: find.byType(DecorationListItem),
+      matching: find.byType(TjRow),
     );
 
     await tester.tap(
-      find.descendant(of: batteryItem, matching: find.text('Authorized')),
+      find.descendant(of: batteryItem, matching: find.text('Allowed')),
     );
     await tester.pumpAndSettle();
 
@@ -343,7 +294,7 @@ void main() {
   ) async {
     await pumpView(tester, isAndroid: true, isStart: true);
 
-    await tester.tap(find.text('Tap to authorize').first);
+    await tester.tap(find.text('Authorize').first);
     await tester.pumpAndSettle();
 
     final notifier =
@@ -353,35 +304,6 @@ void main() {
     expect(find.byTooltip('Tip'), findsNothing);
   });
 
-  testWidgets('the authorize action trails its row, the reason the group', (
-    tester,
-  ) async {
-    await pumpView(tester, isMacOS: true, locale: const Locale('ru'));
-
-    final appLocalizations = AppLocalizations.of(
-      tester.element(find.byType(OnDemandView)),
-    );
-    final row = tester.getRect(
-      find.ancestor(
-        of: find.text(appLocalizations.locationPermission),
-        matching: find.byType(DecorationListItem),
-      ),
-    );
-    final desc = find.text(appLocalizations.locationPermissionDesc);
-    final button = tester.getRect(
-      find
-          .ancestor(
-            of: find.text(appLocalizations.tapToAuthorize),
-            matching: find.byType(FilledButton),
-          )
-          .first,
-    );
-
-    expect(button.center.dy, closeTo(row.center.dy, 1));
-    expect(button.right, closeTo(row.right - 16, 1));
-    expect(tester.getTopLeft(desc).dy, greaterThanOrEqualTo(row.bottom));
-  });
-
   testWidgets('a desktop that is not macOS asks for no prerequisite', (
     tester,
   ) async {
@@ -389,13 +311,6 @@ void main() {
 
     expect(find.text('Ignore battery optimization'), findsNothing);
     expect(find.text('Location permission'), findsNothing);
-    expect(find.bySemanticsLabel('Tap to authorize'), findsNothing);
+    expect(find.text('Authorize'), findsNothing);
   });
-}
-
-/// The view keys its shared selection notifier by [UniqueKeyStateMixin.key], so
-/// a test has to read the same id off the mounted state.
-String _viewKey(WidgetTester tester) {
-  final state = tester.state(find.byType(OnDemandView)) as dynamic;
-  return state.key as String;
 }

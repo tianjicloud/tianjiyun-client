@@ -20,6 +20,7 @@ class TjNotice extends StatelessWidget {
     this.onClose,
     this.compact = false,
     this.dense = false,
+    this.singleLine = false,
   });
 
   final TjNoticeLevel level;
@@ -34,6 +35,9 @@ class TjNotice extends StatelessWidget {
   final bool compact;
 
   final bool dense;
+
+  /// Keeps the title and message each on one line, ellipsised at the edge.
+  final bool singleLine;
 
   Glyph get _glyph => switch (level) {
     TjNoticeLevel.info => AppGlyphs.info,
@@ -210,11 +214,21 @@ class TjNotice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: TjText.bodyStrong(context)),
+        Text(
+          title,
+          style: TjText.bodyStrong(context),
+          maxLines: singleLine ? 1 : null,
+          overflow: singleLine ? TextOverflow.ellipsis : null,
+        ),
         if (message != null)
           Padding(
             padding: const EdgeInsets.only(top: TjSpace.xxs),
-            child: Text(message, style: TjText.footnote(context)),
+            child: Text(
+              message,
+              style: TjText.footnote(context),
+              maxLines: singleLine ? 1 : null,
+              overflow: singleLine ? TextOverflow.ellipsis : null,
+            ),
           ),
       ],
     );

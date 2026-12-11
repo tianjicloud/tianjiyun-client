@@ -73,6 +73,7 @@ class _GeneralOverrideSpec
         GeneralOverrideKey.unifiedDelay => ToggleOverrideField(
           (config) => config.unifiedDelay,
           (config, value) => config.copyWith(unifiedDelay: value),
+          subtitle: (l) => l.unifiedDelayDesc,
         ),
         GeneralOverrideKey.tcpConcurrent => ToggleOverrideField(
           (config) => config.tcpConcurrent,
@@ -81,6 +82,7 @@ class _GeneralOverrideSpec
         GeneralOverrideKey.ipv6 => ToggleOverrideField(
           (config) => config.ipv6,
           (config, value) => config.copyWith(ipv6: value),
+          subtitle: (l) => l.kernelIpv6Desc,
         ),
         GeneralOverrideKey.geodataLoader => ToggleOverrideField(
           (config) => config.geodataLoader == GeodataLoader.memconservative,

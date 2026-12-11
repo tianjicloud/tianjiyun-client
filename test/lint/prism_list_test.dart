@@ -15,6 +15,9 @@ const _allowed = {
   'lib/ui/scaffold/scaffold_actions.dart': 'the keyword strip runs sideways',
   'lib/features/editor/completion_popup.dart': 'a few suggestions at most',
   'lib/views/dashboard/edit.dart': 'a few cards, each lifting its own way',
+  'lib/views/dashboard/widgets/service_status.dart':
+      'a handful of AI checks in one card',
+  'lib/views/logs.dart': 'the log card of the activity page, a bounded tail',
 };
 
 void main() {

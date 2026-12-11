@@ -133,7 +133,7 @@ void main() {
       final container = _containerFor(tester, hotKeyActions: [custom]);
       await _pumpView(tester, container);
 
-      await tester.tap(find.text(currentAppLocalizations.reset));
+      await tester.tap(find.byTooltip(currentAppLocalizations.reset));
       await tester.pumpAndSettle();
 
       expect(container.read(hotKeyActionsProvider), defaultHotKeyActions);
@@ -163,9 +163,7 @@ void main() {
       expect(tester.takeException(), null);
     });
 
-    testWidgets('shows a binding as key caps and clears it in place', (
-      tester,
-    ) async {
+    testWidgets('shows a binding as one key label', (tester) async {
       final container = _containerFor(
         tester,
         hotKeyActions: [
@@ -179,14 +177,7 @@ void main() {
       await _pumpView(tester, container);
 
       final labels = ShortcutLabels.host();
-      expect(find.text(labels.modifier(KeyboardModifier.shift)), findsOne);
-      expect(find.text(labels.key(_keyA)), findsOne);
-
-      await tester.tap(find.byTooltip(currentAppLocalizations.remove));
-      await tester.pumpAndSettle();
-
-      expect(container.read(hotKeyActionsProvider), isEmpty);
-      expect(find.text(labels.key(_keyA)), findsNothing);
+      expect(find.text(labels.text({KeyboardModifier.shift}, _keyA)), findsOne);
     });
 
     testWidgets('flags a binding the OS refused', (tester) async {

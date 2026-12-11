@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
@@ -301,16 +302,17 @@ class ConfigListEditItem extends ConsumerWidget {
     final subtitle = this.subtitle;
     final label = title(appLocalizations);
     final itemValidator = this.itemValidator;
+    final inRows = TjSection.containsRow(context);
+    final summary = subtitle != null
+        ? subtitle(appLocalizations)
+        : value.isEmpty
+        ? appLocalizations.none
+        : appLocalizations.itemsCount(value.length);
     return ListItem.open(
       leading: leading,
       title: Text(label),
-      subtitle: Text(
-        subtitle != null
-            ? subtitle(appLocalizations)
-            : value.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(value.length),
-      ),
+      subtitle: inRows ? null : Text(summary),
+      detail: inRows ? summary : null,
       widget: ListEditView(
         title: label,
         description: description?.call(appLocalizations),

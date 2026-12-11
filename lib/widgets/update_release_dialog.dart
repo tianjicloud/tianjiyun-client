@@ -225,6 +225,7 @@ class _GroupChip extends StatelessWidget {
         child: Text(
           label,
           maxLines: 1,
+          textAlign: TextAlign.start,
           style: TjText.captionStrong(context).copyWith(color: foreground),
         ),
       ),
@@ -264,13 +265,10 @@ class _ChangelogBox extends StatelessWidget {
     final blocks = <Widget>[
       for (final group in groups)
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 6,
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _GroupChip(label: group.title, tone: group.tone),
-            ),
+            _GroupChip(label: group.title, tone: group.tone),
             for (final entry in group.entries)
               Padding(
                 padding: const EdgeInsets.only(left: 4),

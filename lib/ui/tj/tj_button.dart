@@ -18,6 +18,8 @@ class TjButton extends StatelessWidget {
     this.busy = false,
     this.phase = BusyPhase.idle,
     this.size = TjButtonSize.regular,
+    this.height,
+    this.flat = false,
     required _TjButtonKind kind,
   }) : _kind = kind;
 
@@ -29,6 +31,7 @@ class TjButton extends StatelessWidget {
     bool busy = false,
     BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
+    double? height,
   }) : this._(
          key: key,
          label: label,
@@ -37,6 +40,7 @@ class TjButton extends StatelessWidget {
          busy: busy,
          phase: phase,
          size: size,
+         height: height,
          kind: _TjButtonKind.primary,
        );
 
@@ -48,6 +52,8 @@ class TjButton extends StatelessWidget {
     bool busy = false,
     BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
+    double? height,
+    bool flat = false,
   }) : this._(
          key: key,
          label: label,
@@ -56,6 +62,8 @@ class TjButton extends StatelessWidget {
          busy: busy,
          phase: phase,
          size: size,
+         height: height,
+         flat: flat,
          kind: _TjButtonKind.secondary,
        );
 
@@ -67,6 +75,7 @@ class TjButton extends StatelessWidget {
     bool busy = false,
     BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
+    double? height,
   }) : this._(
          key: key,
          label: label,
@@ -75,6 +84,7 @@ class TjButton extends StatelessWidget {
          busy: busy,
          phase: phase,
          size: size,
+         height: height,
          kind: _TjButtonKind.plain,
        );
 
@@ -86,21 +96,31 @@ class TjButton extends StatelessWidget {
   final bool busy;
   final BusyPhase phase;
   final TjButtonSize size;
+
+  /// Overrides the height a size gives, where a board draws its own.
+  final double? height;
+
+  /// A secondary button drawn as the page's tinted well instead of a raised
+  /// card, as the boards draw it beside a filled action.
+  final bool flat;
   final _TjButtonKind _kind;
 
-  double _heightOf(BuildContext context) => switch (size) {
-    TjButtonSize.regular => context.isMobileView ? 48 : 36,
-    TjButtonSize.small => context.isMobileView ? 36 : 28,
-  };
+  double _heightOf(BuildContext context) =>
+      height ??
+      switch (size) {
+        TjButtonSize.regular => context.isMobileView ? 48 : 36,
+        TjButtonSize.small => context.isMobileView ? 36 : 28,
+      };
 
   double get _horizontalPadding =>
       size == TjButtonSize.regular ? TjSpace.lg : smallPadding;
 
   Color _fillOf(BuildContext context) => switch (_kind) {
     _TjButtonKind.primary => context.colorScheme.primary,
-    _TjButtonKind.secondary => context.raisedSurfaceLevel.colorOf(
-      context.colorScheme,
-    ),
+    _TjButtonKind.secondary =>
+      flat
+          ? SurfaceLevel.block.colorOf(context.colorScheme)
+          : context.raisedSurfaceLevel.colorOf(context.colorScheme),
     _TjButtonKind.plain => Colors.transparent,
   };
 
@@ -109,7 +129,8 @@ class TjButton extends StatelessWidget {
   List<BoxShadow>? _shadowsOf(BuildContext context) => switch (_kind) {
     _ when onPressed == null => null,
     _TjButtonKind.primary => TjElevation.accent(context.colorScheme.primary),
-    _TjButtonKind.secondary when context.surfaceLevel == SurfaceLevel.page =>
+    _TjButtonKind.secondary
+        when !flat && context.surfaceLevel == SurfaceLevel.page =>
       TjElevation.control(context),
     _ => null,
   };
@@ -125,7 +146,7 @@ class TjButton extends StatelessWidget {
     final scheme = context.colorScheme;
     final foreground = _foregroundOf(scheme);
     final style = switch (size) {
-      TjButtonSize.regular => TjText.bodyStrong(context),
+      TjButtonSize.regular => TjText.subheadlineStrong(context),
       TjButtonSize.small => TjText.footnoteStrong(context),
     };
     final labelText = Text(

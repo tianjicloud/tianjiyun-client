@@ -8,7 +8,6 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/business_settings_card.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -21,11 +20,11 @@ class DeveloperView extends ConsumerWidget {
 
   Widget _getDeveloperList(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    return generateSection(
+    return TjDetailGroup(
       title: appLocalizations.options,
-      items: [
-        ListItem(
-          title: Text(appLocalizations.messageTest),
+      children: [
+        TjRow(
+          title: appLocalizations.messageTest,
           onTap: () {
             for (final level in BannerLevel.values) {
               dialogs.showBanner(
@@ -35,8 +34,8 @@ class DeveloperView extends ConsumerWidget {
             }
           },
         ),
-        ListItem(
-          title: Text(appLocalizations.logsTest),
+        TjRow(
+          title: appLocalizations.logsTest,
           onTap: () {
             for (int i = 0; i < 1000; i++) {
               ref
@@ -50,8 +49,9 @@ class DeveloperView extends ConsumerWidget {
           },
         ),
         if (globalState.canCrashCore)
-          ListItem(
-            title: Text(appLocalizations.crashTest),
+          TjRow(
+            title: appLocalizations.crashTest,
+            destructive: true,
             onTap: () async {
               final coreAction = ref.read(coreActionProvider.notifier);
               final res = await dialogs.showMessage(
@@ -65,8 +65,8 @@ class DeveloperView extends ConsumerWidget {
             },
           ),
         if (selfUpdateSuffix != null)
-          ListItem(
-            title: Text(appLocalizations.updateDownloadTest),
+          TjRow(
+            title: appLocalizations.updateDownloadTest,
             onTap: () {
               if (ref.read(loadingProvider(LoadingTag.checkUpdate))) return;
               unawaited(
@@ -74,8 +74,9 @@ class DeveloperView extends ConsumerWidget {
               );
             },
           ),
-        ListItem(
-          title: Text(appLocalizations.clearData),
+        TjRow(
+          title: appLocalizations.clearData,
+          destructive: true,
           onTap: () async {
             final storeAction = ref.read(storeActionProvider.notifier);
             final res = await dialogs.showMessage(
@@ -89,8 +90,8 @@ class DeveloperView extends ConsumerWidget {
             await storeAction.handleClear();
           },
         ),
-        ListItem(
-          title: Text(appLocalizations.pruneCache),
+        TjRow(
+          title: appLocalizations.pruneCache,
           onTap: () async {
             await ref.read(storeActionProvider.notifier).shakingStore();
           },
@@ -106,40 +107,11 @@ class DeveloperView extends ConsumerWidget {
         (state) => state.externalController == ExternalControllerStatus.open,
       ),
     );
-    return ListView(
-      padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
-          .copyWith(
-            top: context.sectionsTopPadding,
-            bottom: context.bottomInset + 20,
-          ),
+    return TjDetailPage(
+      title: l10n.businessDeveloperOptionsTitle,
+      footnote: l10n.businessDeveloperOptionsDescription,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Text(
-            l10n.businessDeveloperOptionsTitle,
-            style: TjText.title1(context),
-          ),
-        ),
-        BusinessWarningBanner(
-          message: l10n.businessDeveloperOptionsDescription,
-        ),
-        TjSection(
-          first: true,
-          gutter: 0,
-          title: l10n.logLevel,
-          children: [
-            const LogLevelItem(),
-            ConfigToggleItem(
-              title: (l) => l.logcat,
-              selector: appSettingProvider.select((state) => state.openLogs),
-              onChanged: (ref, value) => ref
-                  .read(appSettingProvider.notifier)
-                  .update((state) => state.copyWith(openLogs: value)),
-            ),
-          ],
-        ),
-        TjSection(
-          gutter: 0,
+        TjDetailGroup(
           title: l10n.externalController,
           children: [
             ConfigToggleItem(
@@ -163,12 +135,11 @@ class DeveloperView extends ConsumerWidget {
             if (externalController) const ExternalControllerSecretItem(),
           ],
         ),
-        TjSection(
-          gutter: 0,
+        TjDetailGroup(
           title: l10n.developerMode,
           children: [
-            ListItem.toggle(
-              title: Text(l10n.developerMode),
+            TjRow.toggle(
+              title: l10n.developerMode,
               value: ref.watch(
                 appSettingProvider.select((state) => state.developerMode),
               ),
@@ -176,8 +147,8 @@ class DeveloperView extends ConsumerWidget {
                   .read(appSettingProvider.notifier)
                   .update((state) => state.copyWith(developerMode: value)),
             ),
-            ListItem(
-              title: Text(l10n.messageTest),
+            TjRow(
+              title: l10n.messageTest,
               onTap: () {
                 for (final level in BannerLevel.values) {
                   dialogs.showBanner(
@@ -187,8 +158,8 @@ class DeveloperView extends ConsumerWidget {
                 }
               },
             ),
-            ListItem(
-              title: Text(l10n.logsTest),
+            TjRow(
+              title: l10n.logsTest,
               onTap: () {
                 for (int i = 0; i < 1000; i++) {
                   ref
@@ -202,68 +173,53 @@ class DeveloperView extends ConsumerWidget {
               },
             ),
             if (selfUpdateSuffix != null)
-              ListItem(
-                title: Text(l10n.updateDownloadTest),
-                trailing: TjButton.secondary(
-                  label: l10n.updateDownloadTest,
-                  size: TjButtonSize.small,
-                  onPressed: ref.read(loadingProvider(LoadingTag.checkUpdate))
-                      ? null
-                      : () => unawaited(
-                          ref
-                              .read(commonActionProvider.notifier)
-                              .testUpdateDownload(),
-                        ),
-                ),
+              TjRow(
+                title: l10n.updateDownloadTest,
+                onTap: ref.read(loadingProvider(LoadingTag.checkUpdate))
+                    ? null
+                    : () => unawaited(
+                        ref
+                            .read(commonActionProvider.notifier)
+                            .testUpdateDownload(),
+                      ),
               ),
           ],
         ),
-        TjSection(
-          gutter: 0,
+        TjDetailGroup(
           title: l10n.clearData,
           children: [
             if (globalState.canCrashCore)
-              ListItem(
-                title: Text(l10n.crashTest),
-                trailing: TjButton.secondary(
-                  label: l10n.crashTest,
-                  size: TjButtonSize.small,
-                  onPressed: () async {
-                    final result = await dialogs.showMessage(
-                      message: TextSpan(text: l10n.confirmForceCrashCore),
-                      destructive: true,
-                    );
-                    if (result == true) {
-                      unawaited(ref.read(coreActionProvider.notifier).crash());
-                    }
-                  },
-                ),
-              ),
-            ListItem(
-              title: Text(l10n.clearData),
-              trailing: TjButton.secondary(
-                label: l10n.clearData,
-                size: TjButtonSize.small,
-                onPressed: () async {
+              TjRow(
+                title: l10n.crashTest,
+                destructive: true,
+                onTap: () async {
                   final result = await dialogs.showMessage(
-                    message: TextSpan(text: l10n.confirmClearAllData),
+                    message: TextSpan(text: l10n.confirmForceCrashCore),
                     destructive: true,
-                    confirmText: l10n.clearData,
                   );
                   if (result == true) {
-                    await ref.read(storeActionProvider.notifier).handleClear();
+                    unawaited(ref.read(coreActionProvider.notifier).crash());
                   }
                 },
               ),
+            TjRow(
+              title: l10n.clearData,
+              destructive: true,
+              onTap: () async {
+                final result = await dialogs.showMessage(
+                  message: TextSpan(text: l10n.confirmClearAllData),
+                  destructive: true,
+                  confirmText: l10n.clearData,
+                );
+                if (result == true) {
+                  await ref.read(storeActionProvider.notifier).handleClear();
+                }
+              },
             ),
-            ListItem(
-              title: Text(l10n.pruneCache),
-              trailing: TjButton.secondary(
-                label: l10n.pruneCache,
-                size: TjButtonSize.small,
-                onPressed: () =>
-                    ref.read(storeActionProvider.notifier).shakingStore(),
-              ),
+            TjRow(
+              title: l10n.pruneCache,
+              onTap: () =>
+                  ref.read(storeActionProvider.notifier).shakingStore(),
             ),
           ],
         ),
@@ -280,30 +236,25 @@ class DeveloperView extends ConsumerWidget {
     if (business) {
       return _buildBusiness(context, ref);
     }
-    return BaseScaffold(
+    return TjDetailPage(
       title: appLocalizations.developerMode,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.sectionsTopPadding,
-          bottom: 16 + context.bottomInset,
+      footnote: appLocalizations.businessDeveloperOptionsDescription,
+      children: [
+        TjDetailGroup(
+          children: [
+            TjRow.toggle(
+              title: appLocalizations.developerMode,
+              value: enable,
+              onChanged: (value) {
+                ref
+                    .read(appSettingProvider.notifier)
+                    .update((state) => state.copyWith(developerMode: value));
+              },
+            ),
+          ],
         ),
-        children: [
-          generateSection(
-            items: [
-              ListItem.toggle(
-                title: Text(appLocalizations.developerMode),
-                value: enable,
-                onChanged: (value) {
-                  ref
-                      .read(appSettingProvider.notifier)
-                      .update((state) => state.copyWith(developerMode: value));
-                },
-              ),
-            ],
-          ),
-          _getDeveloperList(context, ref),
-        ],
-      ),
+        _getDeveloperList(context, ref),
+      ],
     );
   }
 }

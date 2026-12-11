@@ -196,11 +196,14 @@ class _BindCodeDialogState extends ConsumerState<_BindCodeDialog> {
                       },
                     ),
                     if (_error case final error?)
-                      Text(
-                        error,
-                        style: TjText.caption(
-                          context,
-                        ).copyWith(color: scheme.error),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          error,
+                          style: TjText.caption(
+                            context,
+                          ).copyWith(color: scheme.error),
+                        ),
                       ),
                     Row(
                       spacing: 10,

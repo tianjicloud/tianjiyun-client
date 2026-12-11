@@ -29,16 +29,15 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  Future<void> pumpGeneralView(WidgetTester tester) async {
+  Future<void> pumpKernelOptions(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: GeneralView()),
+        child: const TestApp(child: GeneralOverridesView()),
       ),
     );
     await tester.pumpAndSettle();
@@ -47,7 +46,7 @@ void main() {
   PatchClashConfig config() => container.read(patchClashConfigProvider);
 
   testWidgets('lists no override until one is added', (tester) async {
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
 
     expect(find.text(l.tcpConcurrent), findsNothing);
@@ -75,10 +74,10 @@ void main() {
             generalOverrideKeys: {GeneralOverrideKey.ipv6},
           ),
         );
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
     expect(find.text('IPv6'), findsOneWidget);
-    expect(find.textContaining(l.ipv6Desc), findsOneWidget);
+    expect(find.textContaining(l.kernelIpv6Desc), findsOneWidget);
 
     await tester.tap(find.byTooltip(l.remove));
     await tester.pumpAndSettle();
@@ -95,7 +94,7 @@ void main() {
           (state) =>
               state.copyWith(generalOverrideKeys: {GeneralOverrideKey.testUrl}),
         );
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
 
     await tester.tap(find.text(l.testUrl));
@@ -150,77 +149,26 @@ void main() {
     await tester.tap(find.text(l10n.checkCertificate));
     await tester.pumpAndSettle();
     expect(container.read(appSettingProvider).checkCertificate, !before);
+  });
 
+  testWidgets('kernel options page carries hosts and append system dns', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: TestApp(
-          theme: ThemeData(platform: TargetPlatform.macOS),
-          child: const GeneralView(advancedOnly: true),
-        ),
+        child: const TestApp(child: GeneralOverridesView()),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(l10n.logLevel), findsOneWidget);
-    expect(find.text(l10n.logcat), findsOneWidget);
+    final l10n = currentAppLocalizations;
     expect(find.text('Hosts'), findsOneWidget);
-    expect(find.text(l10n.userAgent), findsNothing);
-    expect(find.text(l10n.checkCertificate), findsNothing);
+    expect(find.text(l10n.appendSystemDns), findsOneWidget);
+    expect(find.text(l10n.logLevel), findsNothing);
     expect(find.text(l10n.port), findsNothing);
-  });
-  testWidgets('desktop advanced-only stays trimmed in a narrow window', (
-    tester,
-  ) async {
-    const size = Size(390, 3000);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    container.read(viewSizeProvider.notifier).value = size;
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: GeneralView(advancedOnly: true)),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final l10n = currentAppLocalizations;
-    expect(find.text(l10n.userAgent), findsNothing);
-    expect(find.text(l10n.checkCertificate), findsNothing);
-    expect(find.text(l10n.port), findsNothing);
-    expect(find.text(l10n.mixedPort), findsNothing);
-  });
-
-  testWidgets('android advanced-only keeps inbound and drops app settings', (
-    tester,
-  ) async {
-    system.isDesktopOverride = false;
-    system.isAndroidOverride = true;
-    addTearDown(() {
-      system.isDesktopOverride = null;
-      system.isAndroidOverride = null;
-    });
-    tester.view.physicalSize = const Size(390, 3000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    container.read(viewSizeProvider.notifier).value = const Size(390, 3000);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: GeneralView(advancedOnly: true)),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final l10n = currentAppLocalizations;
-    expect(find.text(l10n.port), findsOneWidget);
-    expect(find.text(l10n.allowLan), findsOneWidget);
-    expect(find.text(l10n.externalController), findsOneWidget);
-    expect(find.text(l10n.authentication), findsOneWidget);
-    expect(find.text(l10n.userAgent), findsNothing);
-    expect(find.text(l10n.checkCertificate), findsNothing);
-    expect(find.text(l10n.delayTestTimeout), findsNothing);
   });
 }

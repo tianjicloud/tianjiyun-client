@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,13 +35,13 @@ void main() {
     ).colorScheme;
     expect(
       tester.widget<Text>(find.text('Chosen')).style?.color,
-      scheme.primary,
+      accentInkOf(scheme),
     );
     expect(
       tester.widget<Text>(find.text('Other')).style?.color,
       scheme.onSurfaceVariant,
     );
-    expect(tester.getSize(find.byType(TjChoiceChip).first).height, 30);
+    expect(tester.getSize(find.byType(TjChoiceChip).first).height, 31);
     expect(find.text('3'), findsOneWidget);
     await tester.tap(find.text('Chosen'));
     expect(tapped, 1);
