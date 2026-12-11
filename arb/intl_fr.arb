@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "Redémarrer le cœur",
   "businessSettingsTun": "Adaptateur virtuel TUN",
   "businessSettingsRules": "Règles et remplacements",
-  "businessSettingsIconsUa": "Icônes et UA",
+  "businessSettingsIcons": "Icônes",
   "businessSettingsAboutAndUpdate": "À propos et mises à jour",
   "businessAutoLaunchDesc": "S’exécute en arrière-plan après la connexion à Windows",
   "businessAutoRunDesc": "Utiliser la ligne et le mode précédents",

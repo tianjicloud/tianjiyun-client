@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "코어 재시작",
   "businessSettingsTun": "가상 어댑터 TUN",
   "businessSettingsRules": "규칙 및 재정의",
-  "businessSettingsIconsUa": "아이콘 및 UA",
+  "businessSettingsIcons": "아이콘",
   "businessSettingsAboutAndUpdate": "정보 및 업데이트",
   "businessAutoLaunchDesc": "Windows 로그인 후 백그라운드에서 실행",
   "businessAutoRunDesc": "이전 회선 및 모드 사용",

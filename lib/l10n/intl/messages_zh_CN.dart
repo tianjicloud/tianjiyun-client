@@ -952,7 +952,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("行为"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("常用"),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("快捷键"),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage("图标与 UA"),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("图标"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "入站与端口",
     ),

@@ -8,7 +8,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/override.dart';
-import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/theme_choices.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -31,23 +30,6 @@ class LogLevelItem extends ConsumerWidget {
       onChanged: (ref, value) => ref
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith(logLevel: value)),
-    );
-  }
-}
-
-class UaItem extends ConsumerWidget {
-  const UaItem({super.key});
-
-  @override
-  Widget build(BuildContext context, ref) {
-    final appLocalizations = context.appLocalizations;
-    final globalUa = ref.watch(
-      patchClashConfigProvider.select((state) => state.globalUa),
-    );
-    return ListItem.open(
-      title: Text(appLocalizations.userAgent),
-      subtitle: Text(globalUa ?? appLocalizations.defaultText),
-      widget: const UserAgentsView(),
     );
   }
 }
@@ -394,7 +376,6 @@ class GeneralView extends ConsumerWidget {
           ),
         ],
         if (!advancedOnly) ...[
-          const UaItem(),
           _toggle(
             title: (l) => l.checkCertificate,
             select: (state) => state.checkCertificate,

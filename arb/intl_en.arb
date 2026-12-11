@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "Restart core",
   "businessSettingsTun": "Virtual adapter TUN",
   "businessSettingsRules": "Rules and overrides",
-  "businessSettingsIconsUa": "Icons and UA",
+  "businessSettingsIcons": "Icons",
   "businessSettingsAboutAndUpdate": "About & Updates",
   "businessAutoLaunchDesc": "Run in the background after signing in to Windows",
   "businessAutoRunDesc": "Use the previous line and mode",

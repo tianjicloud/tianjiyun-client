@@ -1218,9 +1218,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage(
       "Shortcuts",
     ),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage(
-      "Icons and UA",
-    ),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("Icons"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "Inbound and ports",
     ),

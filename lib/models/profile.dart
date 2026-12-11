@@ -148,7 +148,9 @@ extension ProfileExtension on Profile {
   String subscriptionUserAgentValue({
     required String defaultUserAgent,
     String mihomoVersion = mihomoFallbackVersion,
-  }) => subscriptionUserAgent == ProfileUserAgent.mihomo
+  }) =>
+      subscriptionUserAgent == ProfileUserAgent.mihomo &&
+          !isTianjiSubscriptionUrl(url)
       ? 'mihomo/$mihomoVersion'
       : defaultUserAgent;
 

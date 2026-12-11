@@ -1267,9 +1267,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage(
       "Горячие клавиши",
     ),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage(
-      "Значки и UA",
-    ),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("Значки"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "Входящие подключения и порты",
     ),
