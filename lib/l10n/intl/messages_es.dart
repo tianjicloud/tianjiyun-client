@@ -667,19 +667,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sincronizado con tu cuenta",
     ),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "Ahorra espacio cuando la ventana es estrecha.",
+      "Ahorra espacio cuando la ventana es estrecha",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Colores y fondo",
     ),
     "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
-      "Usar siempre la apariencia oscura.",
+      "Usar siempre el modo oscuro.",
     ),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "Seguir el ajuste de apariencia del dispositivo.",
     ),
     "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "Usar siempre la apariencia clara.",
+      "Usar siempre el modo claro.",
     ),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
       " · Mi tema",
@@ -702,13 +702,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Amanecer y atardecer",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Cambiar automáticamente a las 6:00 y a las 18:00, sin acceder a la ubicación.",
+      "Cambia automáticamente con el amanecer y el atardecer de tu región, sin permiso de ubicación.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
       "Tamaño del texto",
     ),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "Mantén pulsado un tema guardado para cambiarle el nombre o eliminarlo.",
+      "Mantén pulsado «Mi tema» para renombrarlo o eliminarlo",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "Haz clic derecho en «Mi tema» para renombrarlo o eliminarlo",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Añadir DNS del sistema",
@@ -764,6 +767,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage(
       "Desenfoque de fondo",
+    ),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage(
+      "Imagen personalizada",
     ),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("Atardecer"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Globo"),
@@ -1564,7 +1570,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("Probar todo"),
     "businessToolsAppearance": MessageLookupByLibrary.simpleMessage(
-      "Apariencia",
+      "Modo de apariencia",
     ),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "Apariencia e idioma",
@@ -3013,7 +3019,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Blanco minimalista",
     ),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "El lanzador puede tardar un momento en actualizarse; algunos lanzadores ocultan el icono brevemente.",
+      "La pantalla de inicio puede tardar en actualizarse tras el cambio",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
       "Icono de la aplicación",
@@ -4198,7 +4204,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "¿Guardar los cambios?",
     ),
     "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
-      "Guardar aspecto actual",
+      "Guardar como mi tema",
     ),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo guardar el aspecto. Inténtalo de nuevo.",

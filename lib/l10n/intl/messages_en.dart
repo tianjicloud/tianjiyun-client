@@ -642,19 +642,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Synced with your account",
     ),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "Saves space when the window is narrow.",
+      "Saves space when the window is narrow",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Colors and background",
     ),
     "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
-      "Always use the dark appearance.",
+      "Always use dark.",
     ),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "Follow your device’s appearance setting.",
     ),
     "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "Always use the light appearance.",
+      "Always use light.",
     ),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · My"),
     "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
@@ -675,11 +675,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sunrise and sunset",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Switch automatically at 6 AM and 6 PM, without location access.",
+      "Switches automatically at sunrise and sunset for your region, no location access needed.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Text size"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "Long press a saved theme to rename or delete it.",
+      "Long press “My theme” to rename or delete",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "Right-click “My theme” to rename or delete",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
@@ -730,6 +733,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("Back"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("Background blur"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage(
+      "Custom image",
+    ),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("Dusk"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Globe"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("Warm gold"),
@@ -1487,7 +1493,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("Test all"),
     "businessToolsAppearance": MessageLookupByLibrary.simpleMessage(
-      "Appearance",
+      "Appearance mode",
     ),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "Appearance and language",
@@ -2848,7 +2854,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Minimal white",
     ),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "Your launcher may take a moment to refresh; some launchers briefly remove the icon.",
+      "Your home screen may refresh shortly after switching",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("App icon"),
     "layout": MessageLookupByLibrary.simpleMessage("Layout"),
@@ -3944,9 +3950,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("Saturation"),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save the changes?"),
-    "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
-      "Save current look",
-    ),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("Save as my theme"),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "Couldn’t save this look. Please try again.",
     ),
@@ -4267,7 +4271,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Midnight"),
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimal"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Warm gold"),
-    "themePresets": MessageLookupByLibrary.simpleMessage("Theme sets"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Themes"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),

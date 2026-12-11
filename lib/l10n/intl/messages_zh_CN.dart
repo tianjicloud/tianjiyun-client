@@ -549,16 +549,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("仅保存在本机"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("已与账号同步"),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "窗口较小时更省空间。",
+      "窗口较小时更省空间",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "配色与背景",
     ),
-    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("始终使用深色外观。"),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("始终使用深色。"),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "跟随手机的深色模式设置。",
     ),
-    "appearanceLightHint": MessageLookupByLibrary.simpleMessage("始终使用浅色外观。"),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage("始终使用浅色。"),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · 我的"),
     "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
       "已连接 · 37 ms",
@@ -574,11 +574,14 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("深色时生效"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日出日落"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "每天早上 6 点与下午 6 点自动切换，无需定位权限。",
+      "按所在地区日出日落自动切换，不需要定位权限。",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字大小"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "长按我的主题可改名或删除。",
+      "长按「我的主题」可改名或删除",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "右键「我的主题」可改名或删除",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
@@ -613,6 +616,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("返回"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("极光"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("背景模糊"),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage("自定义图片"),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("暮色"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("星网"),
     "backgroundGold": MessageLookupByLibrary.simpleMessage("暖金"),
@@ -1163,7 +1167,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("轻点连接"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("全部测速"),
-    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("外观"),
+    "businessToolsAppearance": MessageLookupByLibrary.simpleMessage("外观模式"),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "外观与语言",
     ),
@@ -2147,7 +2151,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage("极简白"),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "切换后桌面可能需要片刻刷新，部分启动器会短暂移除图标。",
+      "切换后桌面可能稍后刷新",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("桌面图标"),
     "layout": MessageLookupByLibrary.simpleMessage("布局"),
@@ -3003,7 +3007,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("饱和度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("是否保存更改？"),
-    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("把当前搭配存为我的主题"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("存为我的主题"),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage("保存失败，请稍后重试。"),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("扫码绑定"),
     "scene": MessageLookupByLibrary.simpleMessage("场景"),
@@ -3240,7 +3244,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMidnight": MessageLookupByLibrary.simpleMessage("深夜"),
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("极简"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("暖金"),
-    "themePresets": MessageLookupByLibrary.simpleMessage("主题套装"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("主题"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage("备用 IP 线路"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "tianjiLineIp": m157,

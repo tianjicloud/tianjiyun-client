@@ -671,19 +671,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Synchronisé avec votre compte",
     ),
     "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
-      "Libère de l’espace lorsque la fenêtre est étroite.",
+      "Libère de l’espace lorsque la fenêtre est étroite",
     ),
     "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Couleurs et arrière-plan",
     ),
     "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
-      "Toujours utiliser l’apparence sombre.",
+      "Toujours utiliser le mode sombre.",
     ),
     "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
       "Suivre le réglage d’apparence de votre appareil.",
     ),
     "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
-      "Toujours utiliser l’apparence claire.",
+      "Toujours utiliser le mode clair.",
     ),
     "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
       " · Mon thème",
@@ -706,13 +706,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Lever et coucher du soleil",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Bascule automatiquement à 6 h et 18 h, sans accès à la localisation.",
+      "Bascule automatiquement au lever et au coucher du soleil de votre région, sans accès à la localisation.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
       "Taille du texte",
     ),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
-      "Maintenez un thème enregistré pour le renommer ou le supprimer.",
+      "Appui long sur « Mon thème » pour le renommer ou le supprimer",
+    ),
+    "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
+      "Clic droit sur « Mon thème » pour le renommer ou le supprimer",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Ajouter le DNS du système",
@@ -768,6 +771,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Aurore"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage(
       "Flou d’arrière-plan",
+    ),
+    "backgroundCustomImage": MessageLookupByLibrary.simpleMessage(
+      "Image personnalisée",
     ),
     "backgroundDusk": MessageLookupByLibrary.simpleMessage("Crépuscule"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Globe"),
@@ -1562,7 +1568,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("Tout tester"),
     "businessToolsAppearance": MessageLookupByLibrary.simpleMessage(
-      "Apparence",
+      "Mode d’apparence",
     ),
     "businessToolsAppearanceLanguage": MessageLookupByLibrary.simpleMessage(
       "Apparence et langue",
@@ -3023,7 +3029,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Blanc minimal",
     ),
     "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
-      "Le lanceur peut mettre un instant à s’actualiser ; certaines interfaces masquent brièvement l’icône.",
+      "L’écran d’accueil peut mettre un moment à s’actualiser après le changement",
     ),
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
       "Icône de l’application",
@@ -4204,7 +4210,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enregistrer les modifications ?",
     ),
     "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
-      "Enregistrer l’apparence actuelle",
+      "Enregistrer comme mon thème",
     ),
     "saveLookFailed": MessageLookupByLibrary.simpleMessage(
       "Impossible d’enregistrer cette apparence. Réessayez.",
@@ -4552,7 +4558,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Minuit"),
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimaliste"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Or chaud"),
-    "themePresets": MessageLookupByLibrary.simpleMessage("Thèmes prédéfinis"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Thèmes"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),
