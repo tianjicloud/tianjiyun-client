@@ -173,7 +173,7 @@ void main() {
     );
     expect(find.text(l.tianjiLineTitle), findsNothing);
     expect(
-      find.textContaining(appVersionLabel(globalState.packageInfo.version)),
+      find.textContaining(globalState.packageInfo.version),
       findsOneWidget,
     );
   });

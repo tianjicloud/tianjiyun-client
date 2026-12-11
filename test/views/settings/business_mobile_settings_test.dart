@@ -110,4 +110,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ThemeView), findsOneWidget);
   });
+
+  testWidgets('mobile home shows each category summary and the channel', (
+    tester,
+  ) async {
+    await _pumpSettings(tester);
+    final l = currentAppLocalizations;
+    expect(find.text(l.businessSettingsGeneralSummary), findsOneWidget);
+    expect(find.text(l.businessSettingsNetworkSummary), findsOneWidget);
+    expect(find.text(l.businessSettingsUpdateSummary), findsOneWidget);
+    expect(find.text(l.businessSettingsAdvancedSummary), findsOneWidget);
+    expect(
+      find.textContaining(l.businessSettingsChannelStable),
+      findsOneWidget,
+    );
+  });
 }
