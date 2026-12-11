@@ -387,7 +387,6 @@ jobs:
       !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' &&
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ${{ matrix.os }}
-    env:
     strategy:
       fail-fast: false
       # A test build skips Linux and Intel macOS; tags and previews ship every target.
