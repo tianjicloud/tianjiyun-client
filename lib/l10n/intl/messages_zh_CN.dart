@@ -496,6 +496,35 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage("出口不可用"),
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("仅保存在本机"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("已与账号同步"),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "窗口较小时更省空间。",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "配色与背景",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("始终使用深色外观。"),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "跟随手机的深色模式设置。",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage("始终使用浅色外观。"),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · 我的"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "已连接 · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage("当前线路"),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "东京家宽 · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "纯黑背景",
+    ),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日出日落"),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "每天早上 6 点与下午 6 点自动切换，无需定位权限。",
+    ),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "长按我的主题可改名或删除。",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),

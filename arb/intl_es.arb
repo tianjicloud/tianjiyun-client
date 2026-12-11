@@ -2251,5 +2251,18 @@
   "backgroundOverlay": "Intensidad de la capa",
   "backgroundOverlayLight": "Suave",
   "backgroundOverlayStrong": "Intensa",
-  "currentThemeSet": "Tema actual"
+  "currentThemeSet": "Tema actual",
+  "appearancePreviewLineLabel": "Línea actual",
+  "appearancePreviewLineName": "Residencial de Tokio · 04",
+  "appearancePreviewConnectedDelay": "Conectado · 37 ms",
+  "appearanceCustomDescription": "Colores y fondo",
+  "appearanceMyThemeSuffix": " · Mi tema",
+  "appearanceThemeHelp": "Mantén pulsado un tema guardado para cambiarle el nombre o eliminarlo.",
+  "appearanceSunriseSunset": "Amanecer y atardecer",
+  "appearanceLightHint": "Usar siempre la apariencia clara.",
+  "appearanceDarkHint": "Usar siempre la apariencia oscura.",
+  "appearanceFollowSystemHint": "Seguir el ajuste de apariencia del dispositivo.",
+  "appearanceSunriseSunsetHint": "Cambiar automáticamente a las 6:00 y a las 18:00, sin acceder a la ubicación.",
+  "appearanceCompactSidebarDescription": "Ahorra espacio cuando la ventana es estrecha.",
+  "appearancePureBlackBackground": "Fondo negro puro"
 }

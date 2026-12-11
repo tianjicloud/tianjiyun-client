@@ -2251,5 +2251,18 @@
   "backgroundOverlay": "Intensité du voile",
   "backgroundOverlayLight": "Léger",
   "backgroundOverlayStrong": "Fort",
-  "currentThemeSet": "Thème actuel"
+  "currentThemeSet": "Thème actuel",
+  "appearancePreviewLineLabel": "Ligne actuelle",
+  "appearancePreviewLineName": "Résidentiel Tokyo · 04",
+  "appearancePreviewConnectedDelay": "Connecté · 37 ms",
+  "appearanceCustomDescription": "Couleurs et arrière-plan",
+  "appearanceMyThemeSuffix": " · Mon thème",
+  "appearanceThemeHelp": "Maintenez un thème enregistré pour le renommer ou le supprimer.",
+  "appearanceSunriseSunset": "Lever et coucher du soleil",
+  "appearanceLightHint": "Toujours utiliser l’apparence claire.",
+  "appearanceDarkHint": "Toujours utiliser l’apparence sombre.",
+  "appearanceFollowSystemHint": "Suivre le réglage d’apparence de votre appareil.",
+  "appearanceSunriseSunsetHint": "Bascule automatiquement à 6 h et 18 h, sans accès à la localisation.",
+  "appearanceCompactSidebarDescription": "Libère de l’espace lorsque la fenêtre est étroite.",
+  "appearancePureBlackBackground": "Fond noir pur"
 }

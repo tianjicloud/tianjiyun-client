@@ -2251,5 +2251,18 @@
   "backgroundOverlay": "Затемнение фона",
   "backgroundOverlayLight": "Слабое",
   "backgroundOverlayStrong": "Сильное",
-  "currentThemeSet": "Текущий набор"
+  "currentThemeSet": "Текущий набор",
+  "appearancePreviewLineLabel": "Текущая линия",
+  "appearancePreviewLineName": "Токио, резидентская · 04",
+  "appearancePreviewConnectedDelay": "Подключено · 37 мс",
+  "appearanceCustomDescription": "Цвета и фон",
+  "appearanceMyThemeSuffix": " · Моя тема",
+  "appearanceThemeHelp": "Нажмите и удерживайте сохранённую тему, чтобы переименовать или удалить её.",
+  "appearanceSunriseSunset": "Рассвет и закат",
+  "appearanceLightHint": "Всегда использовать светлое оформление.",
+  "appearanceDarkHint": "Всегда использовать тёмное оформление.",
+  "appearanceFollowSystemHint": "Следовать настройке оформления устройства.",
+  "appearanceSunriseSunsetHint": "Автоматическое переключение в 6:00 и 18:00 без доступа к геолокации.",
+  "appearanceCompactSidebarDescription": "Экономит место в узком окне.",
+  "appearancePureBlackBackground": "Чёрный фон"
 }

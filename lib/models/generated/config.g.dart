@@ -502,6 +502,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   themeMode:
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
       ThemeMode.light,
+  followSunriseSunset: json['followSunriseSunset'] as bool? ?? false,
   colorStyle:
       $enumDecodeNullable(
         _$ColorStyleEnumMap,
@@ -535,6 +536,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'primaryColor': instance.primaryColor,
       'primaryColors': instance.primaryColors,
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
+      'followSunriseSunset': instance.followSunriseSunset,
       'colorStyle': _$ColorStyleEnumMap[instance.colorStyle]!,
       'background': instance.background,
       'customBackgroundOverlay': instance.customBackgroundOverlay,

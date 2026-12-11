@@ -584,6 +584,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesSynced": MessageLookupByLibrary.simpleMessage(
       "Synced with your account",
     ),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "Saves space when the window is narrow.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "Colors and background",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "Always use the dark appearance.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "Follow your device’s appearance setting.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "Always use the light appearance.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · My"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "Connected · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "Current line",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "Tokyo Residential · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "Pure black background",
+    ),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
+      "Sunrise and sunset",
+    ),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "Switch automatically at 6 AM and 6 PM, without location access.",
+    ),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "Long press a saved theme to rename or delete it.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
     ),
@@ -650,9 +687,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Background residential check",
     ),
-    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
-      "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
-    ),
+    "backgroundResidentialCheckDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
+        ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Solid color"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage("Starfield"),
     "backup": MessageLookupByLibrary.simpleMessage("Backup"),
@@ -995,9 +1033,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renew now",
     ),
-    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
-      "Your previous configuration is saved, and the client can continue to work.",
-    ),
+    "businessOnboardingFailedRetainedConfig":
+        MessageLookupByLibrary.simpleMessage(
+          "Your previous configuration is saved, and the client can continue to work.",
+        ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Revalidate",
     ),
@@ -1094,9 +1133,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Delete this subscription",
     ),
-    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
-      "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
-    ),
+    "businessProfileEditDeleteDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
+        ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Delete subscription",
     ),
@@ -2395,9 +2435,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificate installed",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -3020,9 +3061,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Import failed",
     ),
-    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
-      "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
-    ),
+    "onboardingFailureUnreachableDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
+        ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Can’t reach the subscription address",
     ),

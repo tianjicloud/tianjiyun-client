@@ -2251,5 +2251,18 @@
   "backgroundOverlay": "遮罩深浅",
   "backgroundOverlayLight": "浅",
   "backgroundOverlayStrong": "深",
-  "currentThemeSet": "当前套装"
+  "currentThemeSet": "当前套装",
+  "appearancePreviewLineLabel": "当前线路",
+  "appearancePreviewLineName": "东京家宽 · 04",
+  "appearancePreviewConnectedDelay": "已连接 · 37 ms",
+  "appearanceCustomDescription": "配色与背景",
+  "appearanceMyThemeSuffix": " · 我的",
+  "appearanceThemeHelp": "长按我的主题可改名或删除。",
+  "appearanceSunriseSunset": "日出日落",
+  "appearanceLightHint": "始终使用浅色外观。",
+  "appearanceDarkHint": "始终使用深色外观。",
+  "appearanceFollowSystemHint": "跟随手机的深色模式设置。",
+  "appearanceSunriseSunsetHint": "每天早上 6 点与下午 6 点自动切换，无需定位权限。",
+  "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
+  "appearancePureBlackBackground": "纯黑背景"
 }

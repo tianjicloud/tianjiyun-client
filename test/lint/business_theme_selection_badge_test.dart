@@ -9,13 +9,15 @@ void main() {
       'lib/ui/feedback/business_selection_badge.dart',
     ).readAsStringSync();
     for (final name in const [
+      '_AppearanceChoice',
       '_ThemeSetCard',
+      '_CustomThemeCard',
       '_BackgroundChoiceCard',
       '_AndroidLauncherIconSectionState',
     ]) {
       expect(
         _classSource(source, name),
-        contains('BusinessSelectionBadge()'),
+        matches(RegExp(r'BusinessSelectionBadge\s*\(')),
         reason: '$name must use the shared selection badge',
       );
       expect(_classSource(source, name), isNot(contains('DrawnCheck(')));

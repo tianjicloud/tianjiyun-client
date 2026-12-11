@@ -510,6 +510,39 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("この端末のみに保存"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("アカウントと同期済み"),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "ウィンドウが小さいときにスペースを節約します。",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "配色と背景",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage("常にダーク表示を使います。"),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "端末の表示設定に従います。",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "常にライト表示を使います。",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · マイテーマ"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "接続済み · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "現在のライン",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "東京レジデンシャル · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "純黒の背景",
+    ),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日の出と日の入り"),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "位置情報を使わず、毎日6時と18時に自動で切り替えます。",
+    ),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "マイテーマを長押しすると、名前の変更や削除ができます。",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),

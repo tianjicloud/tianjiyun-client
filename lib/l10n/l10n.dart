@@ -7988,8 +7988,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16484,8 +16483,7 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc:
-          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }
@@ -17130,6 +17128,136 @@ class AppLocalizations {
     return Intl.message(
       'Current set',
       name: 'currentThemeSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current line`
+  String get appearancePreviewLineLabel {
+    return Intl.message(
+      'Current line',
+      name: 'appearancePreviewLineLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tokyo Residential · 04`
+  String get appearancePreviewLineName {
+    return Intl.message(
+      'Tokyo Residential · 04',
+      name: 'appearancePreviewLineName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected · 37 ms`
+  String get appearancePreviewConnectedDelay {
+    return Intl.message(
+      'Connected · 37 ms',
+      name: 'appearancePreviewConnectedDelay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Colors and background`
+  String get appearanceCustomDescription {
+    return Intl.message(
+      'Colors and background',
+      name: 'appearanceCustomDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// ` · My`
+  String get appearanceMyThemeSuffix {
+    return Intl.message(
+      ' · My',
+      name: 'appearanceMyThemeSuffix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Long press a saved theme to rename or delete it.`
+  String get appearanceThemeHelp {
+    return Intl.message(
+      'Long press a saved theme to rename or delete it.',
+      name: 'appearanceThemeHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sunrise and sunset`
+  String get appearanceSunriseSunset {
+    return Intl.message(
+      'Sunrise and sunset',
+      name: 'appearanceSunriseSunset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the light appearance.`
+  String get appearanceLightHint {
+    return Intl.message(
+      'Always use the light appearance.',
+      name: 'appearanceLightHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the dark appearance.`
+  String get appearanceDarkHint {
+    return Intl.message(
+      'Always use the dark appearance.',
+      name: 'appearanceDarkHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow your device’s appearance setting.`
+  String get appearanceFollowSystemHint {
+    return Intl.message(
+      'Follow your device’s appearance setting.',
+      name: 'appearanceFollowSystemHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch automatically at 6 AM and 6 PM, without location access.`
+  String get appearanceSunriseSunsetHint {
+    return Intl.message(
+      'Switch automatically at 6 AM and 6 PM, without location access.',
+      name: 'appearanceSunriseSunsetHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saves space when the window is narrow.`
+  String get appearanceCompactSidebarDescription {
+    return Intl.message(
+      'Saves space when the window is narrow.',
+      name: 'appearanceCompactSidebarDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pure black background`
+  String get appearancePureBlackBackground {
+    return Intl.message(
+      'Pure black background',
+      name: 'appearancePureBlackBackground',
       desc: '',
       args: [],
     );
