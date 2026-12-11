@@ -296,8 +296,8 @@ class AppTray implements TrayPort {
           label: switch (coreStatus) {
             CoreStatus.connecting => l10n.connecting,
             CoreStatus.connected when connected && currentLine != null =>
-              '${l10n.connected} · ${currentLine.displayName}',
-            CoreStatus.connected when connected => l10n.connected,
+              '● ${l10n.connected} · ${currentLine.displayName}',
+            CoreStatus.connected when connected => '● ${l10n.connected}',
             _ => l10n.trayNotConnected,
           },
           enabled: false,
@@ -310,7 +310,7 @@ class AppTray implements TrayPort {
         TrayMenuAction(
           label: switch (coreStatus) {
             CoreStatus.connecting => l10n.connecting,
-            CoreStatus.connected when connected => l10n.connected,
+            CoreStatus.connected when connected => '● ${l10n.connected}',
             _ => l10n.trayNotConnected,
           },
           enabled: false,
@@ -331,9 +331,8 @@ class AppTray implements TrayPort {
       if (connected) menu.add(macMetrics);
     }
     menu.add(
-      TrayMenuCheckbox(
+      TrayMenuAction(
         label: running ? l10n.trayDisconnect : l10n.connection,
-        checked: false,
         detail: shortcut(HotAction.start),
         onSelected: commonAction.toggleRunning,
       ),
@@ -401,6 +400,7 @@ class AppTray implements TrayPort {
             TrayMenuCheckbox(
               label: line.displayName,
               checked: line.current,
+              detail: _lineDelayText(line.delay),
               onSelected: () {
                 if (line.residential) {
                   read(residentialActionProvider.notifier).select(line.name);
@@ -553,6 +553,15 @@ class AppTray implements TrayPort {
     }
     return delay > 0
         ? '$delay'
+        : delayFailureText(delay, currentAppLocalizations);
+  }
+
+  String? _lineDelayText(int? delay) {
+    if (delay == null) {
+      return null;
+    }
+    return delay > 0
+        ? '$delay ms'
         : delayFailureText(delay, currentAppLocalizations);
   }
 

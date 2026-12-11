@@ -2273,5 +2273,17 @@
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow.",
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",
-  "appearancePureBlackDescriptionDesktop": "Effective in dark mode"
+  "appearancePureBlackDescriptionDesktop": "Effective in dark mode",
+  "disconnectAll": "Disconnect all",
+  "advancedConfigNotice": "These changes can break the connection. Only modify them with guidance from support.",
+  "overrideConfig": "Override config",
+  "overrideConfigDescription": "Override subscription settings with your own YAML snippet",
+  "editOverrideContent": "Edit override content",
+  "notEnabled": "Off",
+  "runtimeConfigDescription": "The full configuration in effect (read-only)",
+  "restoreDefaultSettings": "Restore defaults",
+  "restoreDefaultSettingsConfirm": "This clears all overrides and scripts for this subscription and restores its original settings.",
+  "configuration": "Configuration",
+  "viewRuntimeConfig": "View runtime config",
+  "line": "Line"
 }

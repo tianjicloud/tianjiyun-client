@@ -19,6 +19,7 @@ class TjNotice extends StatelessWidget {
     this.actionBusy = false,
     this.onClose,
     this.compact = false,
+    this.dense = false,
   });
 
   final TjNoticeLevel level;
@@ -31,6 +32,10 @@ class TjNotice extends StatelessWidget {
 
   /// One line with no message, for a fixed-height slot that stays put.
   final bool compact;
+
+  /// The smaller single-line notice the advanced pages use: 14 dp corners,
+  /// 10/14 padding and a 17 dp glyph.
+  final bool dense;
 
   Glyph get _glyph => switch (level) {
     TjNoticeLevel.info => AppGlyphs.info,
@@ -65,6 +70,32 @@ class TjNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final accent = _accentOf(scheme);
+    if (dense) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: _containerOf(scheme),
+          shape: AppShape.all(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              IconTheme(
+                data: IconThemeData(size: 17, color: accent),
+                child: GlyphIcon(_glyph),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TjText.footnote(context).copyWith(height: 18 / 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final decoration = ShapeDecoration(
       color: _containerOf(scheme),
       shape: TjRadius.cardShape,

@@ -512,6 +512,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration avancée",
     ),
+    "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
+      "These changes can break the connection. Only modify them with guidance from support.",
+    ),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage(
       "Profil chiffré",
     ),
@@ -730,10 +733,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Vérification résidentielle en arrière-plan",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Vérifie la sortie résidentielle actuelle toutes les 10 minutes en arrière-plan. Utilise un peu de trafic.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Vérifie la sortie résidentielle actuelle toutes les 10 minutes en arrière-plan. Utilise un peu de trafic.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Couleur unie"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Champ d’étoiles",
@@ -1106,10 +1108,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renouveler",
     ),
-    "businessOnboardingFailedRetainedConfig":
-        MessageLookupByLibrary.simpleMessage(
-          "Votre configuration précédente est conservée et le client peut continuer à fonctionner.",
-        ),
+    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
+      "Votre configuration précédente est conservée et le client peut continuer à fonctionner.",
+    ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Revérifier",
     ),
@@ -1206,10 +1207,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Supprimer cet abonnement",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Supprime uniquement cette configuration locale. Votre compte et votre forfait Tianji Cloud ne sont pas affectés.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Supprime uniquement cette configuration locale. Votre compte et votre forfait Tianji Cloud ne sont pas affectés.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Supprimer l’abonnement",
     ),
@@ -1234,10 +1234,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditManage": MessageLookupByLibrary.simpleMessage("Gérer"),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Ouvrir"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Forfait"),
-    "businessProfileEditPreviewDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Aperçu en lecture seule. Utilisez la configuration personnalisée pour modifier.",
-        ),
+    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
+      "Aperçu en lecture seule. Utilisez la configuration personnalisée pour modifier.",
+    ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Ce lien contient un jeton personnel. Ne le partagez pas.",
     ),
@@ -1669,6 +1668,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Barre latérale compacte",
     ),
     "compatible": MessageLookupByLibrary.simpleMessage("Mode de compatibilité"),
+    "configuration": MessageLookupByLibrary.simpleMessage("Configuration"),
     "confirm": MessageLookupByLibrary.simpleMessage("Confirmer"),
     "confirmClearAllData": MessageLookupByLibrary.simpleMessage(
       "Voulez-vous vraiment effacer toutes les données ?",
@@ -2164,6 +2164,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage(
       "Absence de garantie",
     ),
+    "disconnectAll": MessageLookupByLibrary.simpleMessage("Disconnect all"),
     "disconnected": MessageLookupByLibrary.simpleMessage("Déconnecté"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "Nouvelle version disponible",
@@ -2228,6 +2229,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "editGlobalRules": MessageLookupByLibrary.simpleMessage(
       "Modifier les règles globales",
+    ),
+    "editOverrideContent": MessageLookupByLibrary.simpleMessage(
+      "Edit override content",
     ),
     "editProxy": MessageLookupByLibrary.simpleMessage("Modifier le proxy"),
     "editProxyGroup": MessageLookupByLibrary.simpleMessage(
@@ -2600,10 +2604,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificat installé",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "L’autorisation de la liste des apps a été refusée ; les apps installées ne peuvent donc pas être listées. Veuillez l’accorder manuellement dans les réglages du système.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Ce système masque la liste des apps installées tant que l’autorisation n’est pas accordée. Accordez-la pour configurer le proxy par app.",
     ),
@@ -2779,6 +2782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Disposition"),
     "light": MessageLookupByLibrary.simpleMessage("Clair"),
+    "line": MessageLookupByLibrary.simpleMessage("Line"),
     "lineIssueTip": m86,
     "lineRate": MessageLookupByLibrary.simpleMessage("Taux"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage(
@@ -3193,6 +3197,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cette ressource externe n’est pas un fichier texte",
     ),
     "none": MessageLookupByLibrary.simpleMessage("Aucun"),
+    "notEnabled": MessageLookupByLibrary.simpleMessage("Off"),
     "notRunning": MessageLookupByLibrary.simpleMessage("À l’arrêt"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "Le groupe de proxys actuel n’est pas sélectionnable",
@@ -3272,10 +3277,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "L’importation a échoué",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Votre réseau actuel bloque peut-être ce domaine. La page d’état propose des adresses de secours, ou réessayez plus tard.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Votre réseau actuel bloque peut-être ce domaine. La page d’état propose des adresses de secours, ou réessayez plus tard.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Impossible d’atteindre l’adresse d’abonnement",
     ),
@@ -3360,6 +3364,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "outboundModeRestoreRule": MessageLookupByLibrary.simpleMessage(
       "Rétablir les règles",
+    ),
+    "overrideConfig": MessageLookupByLibrary.simpleMessage("Override config"),
+    "overrideConfigDescription": MessageLookupByLibrary.simpleMessage(
+      "Override subscription settings with your own YAML snippet",
     ),
     "overrideDestination": MessageLookupByLibrary.simpleMessage(
       "Remplacer la destination",
@@ -3750,6 +3758,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "restoreAllData": MessageLookupByLibrary.simpleMessage(
       "Restaurer toutes les données",
     ),
+    "restoreDefaultSettings": MessageLookupByLibrary.simpleMessage(
+      "Restore defaults",
+    ),
+    "restoreDefaultSettingsConfirm": MessageLookupByLibrary.simpleMessage(
+      "This clears all overrides and scripts for this subscription and restores its original settings.",
+    ),
     "restoreOnlyConfig": MessageLookupByLibrary.simpleMessage(
       "Restaurer uniquement les profils",
     ),
@@ -3934,6 +3948,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "running": MessageLookupByLibrary.simpleMessage("En cours d’exécution"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration d’exécution",
+    ),
+    "runtimeConfigDescription": MessageLookupByLibrary.simpleMessage(
+      "The full configuration in effect (read-only)",
     ),
     "safeMode": MessageLookupByLibrary.simpleMessage("Mode sans échec"),
     "safeModeAppTitle": m136,
@@ -4452,6 +4469,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "value": MessageLookupByLibrary.simpleMessage("Valeur"),
     "view": MessageLookupByLibrary.simpleMessage("Afficher"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Tout afficher"),
+    "viewRuntimeConfig": MessageLookupByLibrary.simpleMessage(
+      "View runtime config",
+    ),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("IPv4 virtuelle"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("Vif"),
     "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(

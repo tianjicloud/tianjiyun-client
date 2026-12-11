@@ -434,6 +434,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "カードの順序変更、追加、非表示",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("詳細設定"),
+    "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
+      "These changes can break the connection. Only modify them with guidance from support.",
+    ),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("暗号化されたプロファイル"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 秘密鍵"),
     "ageSecretKeyRequiredTip": MessageLookupByLibrary.simpleMessage(
@@ -1331,6 +1334,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "compact": MessageLookupByLibrary.simpleMessage("コンパクト"),
     "compactSidebar": MessageLookupByLibrary.simpleMessage("コンパクトなサイドバー"),
     "compatible": MessageLookupByLibrary.simpleMessage("互換モード"),
+    "configuration": MessageLookupByLibrary.simpleMessage("Configuration"),
     "confirm": MessageLookupByLibrary.simpleMessage("OK"),
     "confirmClearAllData": MessageLookupByLibrary.simpleMessage(
       "すべてのデータを消去してもよろしいですか？",
@@ -1722,6 +1726,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本ソフトウェアは「現状のまま」かつ「提供可能な範囲で」提供され、商品性、特定目的への適合性、非侵害、継続的な可用性、エラーやセキュリティ上の脆弱性がないことの保証を含め、明示または黙示を問わずいかなる保証も伴いません。\n\n開発者は、本ソフトウェアが利用者の要件を満たすこと、また中断やエラーなく動作することを保証しません。",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage("無保証"),
+    "disconnectAll": MessageLookupByLibrary.simpleMessage("Disconnect all"),
     "disconnected": MessageLookupByLibrary.simpleMessage("切断済み"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "新しいバージョンが見つかりました",
@@ -1767,6 +1772,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "edit": MessageLookupByLibrary.simpleMessage("編集"),
     "editDashboard": MessageLookupByLibrary.simpleMessage("ダッシュボードを編集"),
     "editGlobalRules": MessageLookupByLibrary.simpleMessage("グローバルルールを編集"),
+    "editOverrideContent": MessageLookupByLibrary.simpleMessage(
+      "Edit override content",
+    ),
     "editProxy": MessageLookupByLibrary.simpleMessage("プロキシを編集"),
     "editProxyGroup": MessageLookupByLibrary.simpleMessage("プロキシグループを編集"),
     "editRule": MessageLookupByLibrary.simpleMessage("ルールを編集"),
@@ -2199,6 +2207,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("アプリアイコン"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
+    "line": MessageLookupByLibrary.simpleMessage("Line"),
     "lineIssueTip": m86,
     "lineRate": MessageLookupByLibrary.simpleMessage("倍率"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage("回線を変更"),
@@ -2527,6 +2536,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "この外部リソースはテキストファイルではありません",
     ),
     "none": MessageLookupByLibrary.simpleMessage("なし"),
+    "notEnabled": MessageLookupByLibrary.simpleMessage("Off"),
     "notRunning": MessageLookupByLibrary.simpleMessage("停止中"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "現在のプロキシグループは選択できません",
@@ -2663,6 +2673,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "グローバルモードが有効です",
     ),
     "outboundModeRestoreRule": MessageLookupByLibrary.simpleMessage("ルールに戻す"),
+    "overrideConfig": MessageLookupByLibrary.simpleMessage("Override config"),
+    "overrideConfigDescription": MessageLookupByLibrary.simpleMessage(
+      "Override subscription settings with your own YAML snippet",
+    ),
     "overrideDestination": MessageLookupByLibrary.simpleMessage("宛先を上書き"),
     "overrideEntries": MessageLookupByLibrary.simpleMessage("上書き項目"),
     "overridesLabel": MessageLookupByLibrary.simpleMessage("オーバーライド"),
@@ -2968,6 +2982,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "restartService": MessageLookupByLibrary.simpleMessage("サービスを再起動"),
     "restore": MessageLookupByLibrary.simpleMessage("復元"),
     "restoreAllData": MessageLookupByLibrary.simpleMessage("すべてのデータを復元"),
+    "restoreDefaultSettings": MessageLookupByLibrary.simpleMessage(
+      "Restore defaults",
+    ),
+    "restoreDefaultSettingsConfirm": MessageLookupByLibrary.simpleMessage(
+      "This clears all overrides and scripts for this subscription and restores its original settings.",
+    ),
     "restoreOnlyConfig": MessageLookupByLibrary.simpleMessage("プロファイルのみ復元"),
     "restoreStrategy": MessageLookupByLibrary.simpleMessage("復元方式"),
     "restoreStrategyCompatible": MessageLookupByLibrary.simpleMessage("互換"),
@@ -3125,6 +3145,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "runTime": MessageLookupByLibrary.simpleMessage("稼働時間"),
     "running": MessageLookupByLibrary.simpleMessage("実行中"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("ランタイム設定"),
+    "runtimeConfigDescription": MessageLookupByLibrary.simpleMessage(
+      "The full configuration in effect (read-only)",
+    ),
     "safeMode": MessageLookupByLibrary.simpleMessage("セーフモード"),
     "safeModeAppTitle": m136,
     "saturation": MessageLookupByLibrary.simpleMessage("彩度"),
@@ -3544,6 +3567,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "value": MessageLookupByLibrary.simpleMessage("値"),
     "view": MessageLookupByLibrary.simpleMessage("表示"),
     "viewAll": MessageLookupByLibrary.simpleMessage("すべて表示"),
+    "viewRuntimeConfig": MessageLookupByLibrary.simpleMessage(
+      "View runtime config",
+    ),
     "virtualIpv4": MessageLookupByLibrary.simpleMessage("仮想 IPv4"),
     "vividStyle": MessageLookupByLibrary.simpleMessage("ビビッド"),
     "vpnConfigChangeDetected": MessageLookupByLibrary.simpleMessage(
