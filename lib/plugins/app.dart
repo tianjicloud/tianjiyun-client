@@ -62,6 +62,12 @@ class App {
     return methodChannel.invokeMethod<bool>('moveTaskToBack');
   }
 
+  Future<String?> getLauncherIcon() =>
+      methodChannel.invokeMethod<String>('getLauncherIcon');
+
+  Future<void> setLauncherIcon(String icon) =>
+      methodChannel.invokeMethod<void>('setLauncherIcon', icon);
+
   Future<String?> takeInitialRoute() =>
       methodChannel.invokeMethod<String>('takeInitialRoute');
 

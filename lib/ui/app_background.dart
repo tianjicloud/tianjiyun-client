@@ -1,15 +1,21 @@
+import 'dart:io';
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 class AppBackgroundScope extends InheritedWidget {
   const AppBackgroundScope({
     super.key,
     required this.preset,
+    this.customOverlay = 1,
+    this.customBackground,
     required super.child,
   });
 
   final String preset;
+  final int customOverlay;
+  final Future<File?>? customBackground;
 
   static String of(BuildContext context) =>
       context
@@ -18,20 +24,22 @@ class AppBackgroundScope extends InheritedWidget {
       'solid';
 
   static const imagePresets = [
-    'orbit',
-    'mountains',
-    'planet',
+    'starfield',
+    'mist',
     'aurora',
-    'nebula',
-    'globe',
+    'gold',
+    'halo',
+    'dusk',
   ];
 
   static bool hasImage(BuildContext context) =>
-      imagePresets.contains(of(context));
+      imagePresets.contains(of(context)) || of(context) == 'custom';
 
   @override
   bool updateShouldNotify(AppBackgroundScope oldWidget) =>
-      preset != oldWidget.preset;
+      preset != oldWidget.preset ||
+      customOverlay != oldWidget.customOverlay ||
+      customBackground != oldWidget.customBackground;
 }
 
 class AppBackground extends StatelessWidget {
@@ -51,7 +59,14 @@ class AppBackground extends StatelessWidget {
         false;
     final visible = enabled && AppBackgroundScope.hasImage(context);
     final preset = AppBackgroundScope.of(context);
-    final dark = scheme.brightness == Brightness.dark;
+    final customOverlay =
+        context
+            .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
+            ?.customOverlay ??
+        1;
+    final customBackground = context
+        .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
+        ?.customBackground;
     return Stack(
       children: [
         Positioned.fill(
@@ -59,56 +74,66 @@ class AppBackground extends StatelessWidget {
             child: RepaintBoundary(
               child: !visible || inherited
                   ? const SizedBox.shrink()
-                  : LayoutBuilder(
-                      builder: (context, constraints) {
-                        final planet = preset == 'planet';
-                        final deep = planet && dark;
-                        final wide = constraints.maxWidth >= 640;
+                  : preset == 'custom'
+                  ? FutureBuilder<File?>(
+                      future: customBackground ?? Future<File?>.value(null),
+                      builder: (context, snapshot) {
+                        final file = snapshot.data;
+                        if (file == null) {
+                          return ColoredBox(
+                            color: SurfaceLevel.page.colorOf(scheme),
+                          );
+                        }
+                        final alpha = switch (customOverlay.clamp(0, 2)) {
+                          0 => 0.58,
+                          1 => 0.72,
+                          _ => 0.84,
+                        };
                         return Stack(
                           fit: StackFit.expand,
                           children: [
-                            if (deep) const ColoredBox(color: _planetDeep),
-                            if (const [
-                              'planet',
-                              'aurora',
-                              'nebula',
-                              'globe',
-                            ].contains(preset))
-                              deep
-                                  ? Opacity(
-                                      opacity: 0.55,
-                                      child: Image.asset(
-                                        'assets/images/background_$preset.jpg',
-                                        fit: BoxFit.cover,
-                                        alignment: wide
-                                            ? Alignment.center
-                                            : Alignment.topCenter,
-                                        excludeFromSemantics: true,
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      'assets/images/background_$preset.jpg',
-                                      fit: BoxFit.cover,
-                                      excludeFromSemantics: true,
-                                    )
-                            else
-                              SvgPicture.asset(
-                                'assets/images/background_$preset.svg',
-                                fit: BoxFit.cover,
-                                excludeFromSemantics: true,
+                            ImageFiltered(
+                              imageFilter: ImageFilter.blur(
+                                sigmaX: 3,
+                                sigmaY: 3,
                               ),
-                            if (deep)
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: _planetVeil(wide: wide),
-                                ),
-                              )
-                            else
-                              ColoredBox(
-                                color: SurfaceLevel.page
-                                    .colorOf(scheme)
-                                    .withValues(alpha: dark ? 0.64 : 0.86),
-                              ),
+                              child: Image.file(file, fit: BoxFit.cover),
+                            ),
+                            ColoredBox(
+                              color: SurfaceLevel.page
+                                  .colorOf(scheme)
+                                  .withValues(alpha: alpha),
+                            ),
+                          ],
+                        );
+                      },
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final deep = const [
+                          'starfield',
+                          'aurora',
+                          'gold',
+                          'dusk',
+                        ].contains(preset);
+                        final wide = constraints.maxWidth >= 640;
+                        final overlay = deep ? 0.64 : 0.86;
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              'assets/images/backgrounds/$preset.jpg',
+                              fit: BoxFit.cover,
+                              alignment: wide
+                                  ? Alignment.center
+                                  : Alignment.topCenter,
+                              excludeFromSemantics: true,
+                            ),
+                            ColoredBox(
+                              color: SurfaceLevel.page
+                                  .colorOf(scheme)
+                                  .withValues(alpha: overlay),
+                            ),
                           ],
                         );
                       },
@@ -121,28 +146,6 @@ class AppBackground extends StatelessWidget {
     );
   }
 }
-
-const _planetDeep = Color(0xFF070B1F);
-
-/// Nearly black on the content side, letting the planet show through the other.
-LinearGradient _planetVeil({required bool wide}) => wide
-    ? const LinearGradient(
-        begin: Alignment(-1, -0.18),
-        end: Alignment(1, 0.18),
-        colors: [
-          Color(0xE0070B1F),
-          Color(0xE0070B1F),
-          Color(0x8C070B1F),
-          Color(0x59070B1F),
-        ],
-        stops: [0, 0.30, 0.65, 1],
-      )
-    : const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xB8070B1F), Color(0xE6070B1F)],
-        stops: [0, 0.55],
-      );
 
 class _PaintedBackground extends InheritedWidget {
   const _PaintedBackground({required this.visible, required super.child});

@@ -538,10 +538,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("戻る"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("オーロラ"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("背景のぼかし"),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("夕暮れ"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("グローブ"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("暖かな金色"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("光輪"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("朝霧"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("山々"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("星雲"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("軌道"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage("オーバーレイの濃さ"),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("薄い"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("濃い"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("惑星"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "バックグラウンドで住宅回線を確認",
@@ -551,6 +558,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "バックグラウンドで10分ごとに現在の住宅回線出口を確認します。少量の通信量を使用します。",
         ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("単色"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage("星軌"),
     "backup": MessageLookupByLibrary.simpleMessage("バックアップ"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage("バックアップと復元"),
     "backupFromNewerVersion": MessageLookupByLibrary.simpleMessage(
@@ -852,6 +860,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("出力"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションの上書き",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "外観とカスタマイズ",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "ポート 7890 は他のプログラムが使用中のため、天機雲は待ち受けできません。ネットワーク設定は変更されていないため、通常どおり閲覧できます。",
@@ -1364,6 +1375,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "起動ボタンがあるため削除できません",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("現在"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("現在のセット"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("今月の使用量"),
     "custom": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("プロキシを追加"),
@@ -1480,6 +1492,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayTest": MessageLookupByLibrary.simpleMessage("遅延テスト"),
     "delayTestTimeout": MessageLookupByLibrary.simpleMessage("遅延テストのタイムアウト"),
     "delete": MessageLookupByLibrary.simpleMessage("削除"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("削除"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -2117,6 +2130,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "前回、アプリは起動中に予期せず終了しました。今回の自動セットアップはスキップしました。手動で起動して再試行できます。",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("ブルーに白"),
+    "launcherIconChangeFailed": MessageLookupByLibrary.simpleMessage(
+      "アイコンを変更できませんでした。もう一度お試しください。",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("デフォルト"),
+    "launcherIconLoadFailed": MessageLookupByLibrary.simpleMessage(
+      "現在のアイコンを読み込めませんでした。下から選択できます。",
+    ),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "ミニマルホワイト",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "ホーム画面の更新に少し時間がかかる場合があります。一部のランチャーではアイコンが一時的に消えることがあります。",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage("アプリアイコン"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "lineIssueTip": m86,
@@ -2393,6 +2421,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("その他"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("マイ外観"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("マイテーマ"),
     "name": MessageLookupByLibrary.simpleMessage("名前"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "既定で使う DNS サーバーです。例：223.5.5.5、tls://1.1.1.1、https://dns.google/dns-query",
@@ -2728,7 +2758,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("公開鍵"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("ピュアブラック"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "ダークモードでのみ適用され、OLED 画面では消費電力を抑えます",
+      "システムに合わせる場合も含め、画面がダーク表示のときだけ適用されます。",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("ピュアブラックモード"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QRコード"),
@@ -2769,6 +2799,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("削除"),
     "rename": MessageLookupByLibrary.simpleMessage("名前を変更"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("名前を変更"),
     "renew": MessageLookupByLibrary.simpleMessage("更新する"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage("更新 / プランをアップグレード"),
     "replace": MessageLookupByLibrary.simpleMessage("置換"),
@@ -3047,6 +3078,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("彩度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage("現在の外観を保存"),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "外観を保存できませんでした。もう一度お試しください。",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("QRコードでバインド"),
     "scene": MessageLookupByLibrary.simpleMessage("シーン"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("AI"),
@@ -3317,6 +3352,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("テーマ"),
     "themeColor": MessageLookupByLibrary.simpleMessage("テーマカラー"),
     "themeMode": MessageLookupByLibrary.simpleMessage("テーマモード"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("オーロラ"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("デフォルト"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("深夜"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("ミニマル"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("ウォームゴールド"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("テーマセット"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("通常回線"),

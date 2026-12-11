@@ -1,6 +1,10 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:fl_clash/common/context.dart';
+import 'package:fl_clash/common/theme_background.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -173,6 +177,12 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
     final themeMode = ref.watch(
       themeSettingProvider.select((state) => state.themeMode),
     );
+    final background = ref.watch(
+      themeSettingProvider.select((state) => state.background),
+    );
+    final customBackgroundId = ref.watch(
+      themeSettingProvider.select((state) => state.customBackgroundId),
+    );
     final brightness = switch (themeMode) {
       ThemeMode.light => Brightness.light,
       ThemeMode.dark => Brightness.dark,
@@ -190,6 +200,15 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
         (state) => state.liquidGlass != LiquidGlassMode.none,
       ),
     );
+    if (!context.isMobileView) {
+      return _DesktopThemePreview(
+        colorScheme: colorScheme,
+        background: background,
+        customBackground: background == 'custom'
+            ? existingThemeBackground(id: customBackgroundId)
+            : null,
+      );
+    }
     final corner = AppCorner.fit(_phoneWidth);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -231,6 +250,425 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
       ),
     );
   }
+}
+
+class _DesktopThemePreview extends StatelessWidget {
+  const _DesktopThemePreview({
+    required this.colorScheme,
+    required this.background,
+    required this.customBackground,
+  });
+
+  final ColorScheme colorScheme;
+  final String background;
+  final Future<File?>? customBackground;
+
+  @override
+  Widget build(BuildContext context) {
+    final localized = context.appLocalizations;
+    final muted = colorScheme.onSurfaceVariant.withValues(alpha: 0.42);
+    final faint = colorScheme.onSurfaceVariant.withValues(alpha: 0.16);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        shape: AppShape.xxl,
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.md,
+        child: AspectRatio(
+          aspectRatio: 2.1,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (const [
+                'starfield',
+                'mist',
+                'aurora',
+                'gold',
+                'halo',
+                'dusk',
+              ].contains(background))
+                Image.asset(
+                  'assets/images/backgrounds/$background.jpg',
+                  fit: BoxFit.cover,
+                ),
+              if (background == 'custom' && customBackground != null)
+                FutureBuilder<File?>(
+                  future: customBackground,
+                  builder: (context, snapshot) => snapshot.data == null
+                      ? const SizedBox.shrink()
+                      : Image.file(snapshot.data!, fit: BoxFit.cover),
+                ),
+              ColoredBox(
+                color: SurfaceLevel.page
+                    .colorOf(colorScheme)
+                    .withValues(
+                      alpha:
+                          const [
+                            'starfield',
+                            'aurora',
+                            'gold',
+                            'dusk',
+                          ].contains(background)
+                          ? 0.64
+                          : 0.86,
+                    ),
+              ),
+              Column(
+                children: [
+                  SizedBox(
+                    height: 22,
+                    child: ColoredBox(
+                      color: colorScheme.surfaceContainerHighest,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          children: [
+                            for (final color in [
+                              colorScheme.error.withValues(alpha: 0.65),
+                              colorScheme.tertiary.withValues(alpha: 0.65),
+                              colorScheme.primary.withValues(alpha: 0.65),
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(right: 4),
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: color,
+                                    shape: AppShape.circle,
+                                  ),
+                                  child: const SizedBox.square(dimension: 5),
+                                ),
+                              ),
+                            const Spacer(),
+                            _PreviewLine(color: muted, width: 52, height: 4),
+                            const Spacer(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 58,
+                          child: ColoredBox(
+                            color: colorScheme.surfaceContainerLow,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Column(
+                                children: [
+                                  _PreviewLine(
+                                    color: colorScheme.primary,
+                                    width: 28,
+                                    height: 7,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  for (var index = 0; index < 4; index++) ...[
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: DecoratedBox(
+                                        decoration: ShapeDecoration(
+                                          color: index == 0
+                                              ? colorScheme.primary.withValues(
+                                                  alpha: 0.14,
+                                                )
+                                              : const Color(0x00000000),
+                                          shape: AppShape.all(AppCorner.xs),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: _PreviewLine(
+                                            color: index == 0
+                                                ? colorScheme.primary
+                                                : faint,
+                                            width: 34,
+                                            height: 4,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 5),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      localized.businessCurrentLine,
+                                      style: TjText.footnoteStrong(context),
+                                    ),
+                                    const Spacer(),
+                                    _PreviewLine(
+                                      color: colorScheme.primary,
+                                      width: 24,
+                                      height: 10,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Expanded(
+                                  child: DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      color: colorScheme.surfaceContainerLow,
+                                      shape: AppShape.lg,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Column(
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        localized.proxies,
+                                                        style: TjText.footnote(
+                                                          context,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 5),
+                                                      _PreviewLine(
+                                                        color: colorScheme
+                                                            .onSurface
+                                                            .withValues(
+                                                              alpha: 0.72,
+                                                            ),
+                                                        width: 76,
+                                                        height: 9,
+                                                      ),
+                                                      const SizedBox(height: 4),
+                                                      _PreviewLine(
+                                                        color: colorScheme
+                                                            .onSurfaceVariant
+                                                            .withValues(
+                                                              alpha: 0.48,
+                                                            ),
+                                                        width: 52,
+                                                        height: 6,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 2,
+                                                  child: Center(
+                                                    child: _ConnectionButton(
+                                                      colorScheme: colorScheme,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.end,
+                                                    children: [
+                                                      _MiniMetric(
+                                                        label: localized.delay,
+                                                        value: '38 ms',
+                                                        colorScheme:
+                                                            colorScheme,
+                                                      ),
+                                                      const SizedBox(height: 8),
+                                                      _MiniMetric(
+                                                        label:
+                                                            localized.traffic,
+                                                        value: '12.8 GB',
+                                                        colorScheme:
+                                                            colorScheme,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Row(
+                                            children: [
+                                              for (
+                                                var index = 0;
+                                                index < 3;
+                                                index++
+                                              )
+                                                Expanded(
+                                                  child: Padding(
+                                                    padding: EdgeInsets.only(
+                                                      right: index == 2 ? 0 : 8,
+                                                    ),
+                                                    child: _QuickLineCard(
+                                                      key: ValueKey(
+                                                        'desktop-preview-quick-line-$index',
+                                                      ),
+                                                      index: index,
+                                                      colorScheme: colorScheme,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConnectionButton extends StatelessWidget {
+  const _ConnectionButton({required this.colorScheme});
+
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('desktop-preview-connect'),
+    width: 58,
+    height: 58,
+    decoration: ShapeDecoration(
+      color: colorScheme.primary.withValues(alpha: 0.1),
+      shape: AppShape.circle.copyWith(
+        side: BorderSide(color: colorScheme.primary, width: 2.5),
+      ),
+    ),
+    padding: const EdgeInsets.all(7),
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colorScheme.primary,
+        shape: AppShape.circle,
+      ),
+      child: Center(
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colorScheme.onPrimary,
+            shape: AppShape.circle,
+          ),
+          child: const SizedBox.square(dimension: 9),
+        ),
+      ),
+    ),
+  );
+}
+
+class _MiniMetric extends StatelessWidget {
+  const _MiniMetric({
+    required this.label,
+    required this.value,
+    required this.colorScheme,
+  });
+
+  final String label;
+  final String value;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Text(
+        label,
+        style: TjText.caption(
+          context,
+        ).copyWith(color: colorScheme.onSurfaceVariant),
+      ),
+      Text(value, style: TjText.footnoteStrong(context)),
+    ],
+  );
+}
+
+class _QuickLineCard extends StatelessWidget {
+  const _QuickLineCard({
+    super.key,
+    required this.index,
+    required this.colorScheme,
+  });
+
+  final int index;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: SurfaceLevel.card.colorOf(colorScheme),
+      shape: AppShape.md,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _PreviewLine(
+            color: colorScheme.onSurface.withValues(alpha: 0.68),
+            width: 38 - index * 4,
+            height: 6,
+          ),
+          const SizedBox(height: 5),
+          _PreviewLine(
+            color: index == 0
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+            width: 24 + index * 4,
+            height: 4,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _PreviewLine extends StatelessWidget {
+  const _PreviewLine({
+    required this.color,
+    required this.width,
+    required this.height,
+  });
+
+  final Color color;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(color: color, shape: AppShape.full),
+    child: SizedBox(width: width, height: height),
+  );
 }
 
 enum _MiniPage { dashboard, proxies, profiles, tools }

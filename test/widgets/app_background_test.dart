@@ -4,7 +4,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -33,7 +32,7 @@ class _ContentState extends State<_Content> {
 void main() {
   setUp(() => _mounts = 0);
   test('background round trips without changing the chosen primary color', () {
-    for (final preset in ['solid', 'orbit', 'mountains']) {
+    for (final preset in ['solid', 'starfield', 'mist']) {
       final props = ThemeProps(background: preset, primaryColor: 0xFF123456);
       final restored = ThemeProps.fromJson(
         jsonDecode(jsonEncode(props.toJson())),
@@ -50,12 +49,7 @@ void main() {
     ) async {
       for (final preset in [
         'solid',
-        'orbit',
-        'mountains',
-        'planet',
-        'aurora',
-        'nebula',
-        'globe',
+        ...AppBackgroundScope.imagePresets,
         'unknown',
         'solid',
       ]) {
@@ -76,14 +70,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.byType(SvgPicture),
-          ['orbit', 'mountains'].contains(preset)
-              ? findsOneWidget
-              : findsNothing,
-        );
-        expect(
           find.byType(Image),
-          ['planet', 'aurora', 'nebula', 'globe'].contains(preset)
+          AppBackgroundScope.imagePresets.contains(preset)
               ? findsOneWidget
               : findsNothing,
         );

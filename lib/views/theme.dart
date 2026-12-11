@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/theme_background.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -15,10 +19,11 @@ import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/theme_preview.dart';
+import 'package:fl_clash/views/theme_presets.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:uuid/uuid.dart';
 
 class ThemeView extends StatelessWidget {
   const ThemeView({super.key, this.business = false});
@@ -29,7 +34,7 @@ class ThemeView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (business) {
       return BaseScaffold(
-        title: context.appLocalizations.businessToolsAppearanceLanguage,
+        title: context.appLocalizations.businessPersonalizationTitle,
         body: const _BusinessThemeContent(),
       );
     }
@@ -126,9 +131,6 @@ class _BusinessThemeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final locale = ref.watch(
-      appSettingProvider.select((state) => state.locale),
-    );
     return ListView(
       padding: EdgeInsets.only(
         top: context.contentTopPadding,
@@ -144,12 +146,13 @@ class _BusinessThemeContent extends ConsumerWidget {
                 const ThemeLivePreview(),
                 TjSection(
                   first: true,
-                  title: l10n.businessToolsAppearance,
-                  children: const [_AppearanceSelector()],
+                  title: l10n.themePresets,
+                  children: const [_ThemePresetPicker()],
                 ),
                 TjSection(
-                  title: l10n.pureBlackMode,
+                  title: l10n.businessToolsAppearance,
                   children: [
+                    const _AppearanceSelector(),
                     TjRow.toggle(
                       leading: const GlyphIcon(AppGlyphs.pureBlack),
                       title: l10n.pureBlackMode,
@@ -167,31 +170,14 @@ class _BusinessThemeContent extends ConsumerWidget {
                   title: l10n.businessAccentColor,
                   children: const [_AccentColorPicker()],
                 ),
+                const _BackgroundItem(),
+                if (system.isAndroid) const _AndroidLauncherIconSection(),
                 TjSection(
                   title: l10n.textScale,
                   children: const [_TextSizeSelector()],
                 ),
-                const _MoreAppearanceSection(),
-                if (context.isMobileView)
-                  TjSection(
-                    title: l10n.language,
-                    children: [
-                      for (final option in [
-                        null,
-                        ...AppLocalizations.delegate.supportedLocales,
-                      ])
-                        TjRow.check(
-                          title: _localeOptionLabel(l10n, option),
-                          selected: locale == option?.toString(),
-                          onTap: () => ref
-                              .read(appSettingProvider.notifier)
-                              .update(
-                                (state) =>
-                                    state.copyWith(locale: option?.toString()),
-                              ),
-                        ),
-                    ],
-                  ),
+                if (system.isDesktop)
+                  const TjSection(children: [_CompactSidebarItem()]),
               ],
             ),
           ),
@@ -200,13 +186,6 @@ class _BusinessThemeContent extends ConsumerWidget {
     );
   }
 }
-
-String _localeOptionLabel(AppLocalizations l10n, Locale? locale) =>
-    switch (locale?.toString()) {
-      null => l10n.businessFollowSystem,
-      'zh_CN' => l10n.businessToolsSimplifiedChinese,
-      _ => locale!.label,
-    };
 
 class _AppearanceSelector extends ConsumerWidget {
   const _AppearanceSelector();
@@ -233,6 +212,388 @@ class _AppearanceSelector extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _ThemePresetPicker extends ConsumerWidget {
+  const _ThemePresetPicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(themeSettingProvider);
+    final selected = matchingThemePreset(theme, desktop: system.isDesktop);
+    final selectedSaved = theme.savedThemes
+        .where((saved) => matchesSavedTheme(saved, theme))
+        .firstOrNull;
+    final l10n = context.appLocalizations;
+    final names = {
+      'default': l10n.themePresetDefault,
+      'midnight': l10n.themePresetMidnight,
+      'aurora': l10n.themePresetAurora,
+      'minimal': l10n.themePresetMinimal,
+      'warmGold': l10n.themePresetWarmGold,
+    };
+    final selectedName =
+        selectedSaved?.name ??
+        (selected == null ? l10n.custom : names[selected.id]!);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TjRow.value(title: l10n.currentThemeSet, value: selectedName),
+        SizedBox(
+          height: 142,
+          child: PrismListView(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
+            scrollDirection: Axis.horizontal,
+            itemCount: themePresets.length + theme.savedThemes.length,
+            gap: TjSpace.sm,
+            itemBuilder: (context, index) {
+              if (index < themePresets.length) {
+                final preset = themePresets[index];
+                return _ThemeSetCard(
+                  name: names[preset.id]!,
+                  background: preset.background,
+                  color: Color(preset.primaryColor),
+                  selected: selected?.id == preset.id,
+                  onPressed: () async {
+                    if (theme.background == 'custom' &&
+                        theme.customBackgroundId == null) {
+                      await removeThemeBackground();
+                    }
+                    ref
+                        .read(themeSettingProvider.notifier)
+                        .update(
+                          (state) => applyThemePreset(
+                            state,
+                            preset,
+                            desktop: system.isDesktop,
+                          ),
+                        );
+                  },
+                );
+              }
+              final saved = theme.savedThemes[index - themePresets.length];
+              final card = _ThemeSetCard(
+                name: saved.name,
+                background: saved.background,
+                customBackgroundId: saved.customBackgroundId,
+                color: Color(saved.primaryColor ?? defaultPrimaryColor),
+                selected: matchesSavedTheme(saved, theme),
+                onPressed: () => ref
+                    .read(themeSettingProvider.notifier)
+                    .update((state) => applySavedTheme(state, saved)),
+              );
+              return ContextMenuRegion(
+                menuItems: [
+                  PopupMenuItem(
+                    glyph: AppGlyphs.settings,
+                    label: l10n.renameLook,
+                    onPressed: () =>
+                        unawaited(_renameSavedTheme(context, ref, saved)),
+                  ),
+                  PopupMenuItem(
+                    danger: true,
+                    glyph: AppGlyphs.delete,
+                    label: l10n.deleteLook,
+                    onPressed: () =>
+                        unawaited(_deleteSavedTheme(ref, theme, saved)),
+                  ),
+                ],
+                child: card,
+              );
+            },
+          ),
+        ),
+        TjRow.value(
+          title: l10n.myThemes,
+          value: '${theme.savedThemes.length}/3',
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TjSpace.md,
+            0,
+            TjSpace.md,
+            TjSpace.sm,
+          ),
+          child: _DashedThemeSaveButton(
+            label: l10n.saveCurrentLook,
+            enabled: theme.savedThemes.length < 3,
+            onPressed: () => unawaited(_saveCurrentTheme(context, ref, theme)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ThemeSetCard extends StatelessWidget {
+  const _ThemeSetCard({
+    required this.name,
+    required this.background,
+    this.customBackgroundId,
+    required this.color,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String name;
+  final String background;
+  final String? customBackgroundId;
+  final Color color;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSurface(
+    fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+    shape: AppShape.all(AppCorner.md).copyWith(
+      side: BorderSide(
+        color: selected
+            ? context.colorScheme.primary
+            : context.colorScheme.outlineVariant,
+        width: selected ? 2 : 1,
+      ),
+    ),
+    onPressed: onPressed,
+    child: SizedBox(
+      width: 132,
+      child: Padding(
+        padding: const EdgeInsets.all(TjSpace.xs),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ClipRSuperellipse(
+                borderRadius: AppRadius.sm,
+                child: ColoredBox(
+                  color: context.colorScheme.surface,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: background == 'solid'
+                            ? const SizedBox.shrink()
+                            : background == 'custom'
+                            ? ValueListenableBuilder<int>(
+                                valueListenable: themeBackgroundRevision,
+                                builder: (context, _, _) =>
+                                    FutureBuilder<File?>(
+                                      future: existingThemeBackground(
+                                        id: customBackgroundId,
+                                      ),
+                                      builder: (context, snapshot) =>
+                                          snapshot.data == null
+                                          ? const SizedBox.shrink()
+                                          : Image.file(
+                                              snapshot.data!,
+                                              fit: BoxFit.cover,
+                                            ),
+                                    ),
+                              )
+                            : Image.asset(
+                                'assets/images/backgrounds/$background.jpg',
+                                fit: BoxFit.cover,
+                                cacheHeight:
+                                    (80 *
+                                            MediaQuery.devicePixelRatioOf(
+                                              context,
+                                            ))
+                                        .round(),
+                              ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.all(TjSpace.sm),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: color,
+                              shape: AppShape.full,
+                            ),
+                            child: const SizedBox(width: 38, height: 8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: TjSpace.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TjText.footnoteStrong(context),
+                  ),
+                ),
+                if (selected) const DrawnCheck(size: 16),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Future<void> _saveCurrentTheme(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeProps theme,
+) async {
+  final l10n = context.appLocalizations;
+  final id = const Uuid().v4();
+  try {
+    if (theme.background == 'custom') {
+      final image = await saveThemeBackground(
+        id,
+        sourceId: theme.customBackgroundId,
+      );
+      if (image == null) throw StateError('Missing custom background');
+    }
+    final saved = saveThemeProps(
+      theme,
+      id: id,
+      name: '${l10n.myThemeName} ${theme.savedThemes.length + 1}',
+    );
+    ref
+        .read(themeSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            savedThemes: [...state.savedThemes, saved],
+            customBackgroundId: saved.customBackgroundId,
+          ),
+        );
+  } catch (_) {
+    dialogs.showBanner(l10n.saveLookFailed, level: BannerLevel.error);
+  }
+}
+
+Future<void> _renameSavedTheme(
+  BuildContext context,
+  WidgetRef ref,
+  SavedThemeProps saved,
+) async {
+  final l10n = context.appLocalizations;
+  final name = await dialogs.showCommonDialog<String>(
+    child: InputDialog(
+      title: l10n.renameLook,
+      value: saved.name,
+      labelText: l10n.name,
+      inputFormatters: TextInputLimits.limit(TextInputLimits.name),
+      validator: (value) =>
+          value?.trim().isNotEmpty == true ? null : l10n.emptyTip(l10n.name),
+    ),
+  );
+  if (name == null) return;
+  ref
+      .read(themeSettingProvider.notifier)
+      .update(
+        (state) => state.copyWith(
+          savedThemes: [
+            for (final item in state.savedThemes)
+              if (item.id == saved.id)
+                item.copyWith(name: name.trim())
+              else
+                item,
+          ],
+        ),
+      );
+}
+
+Future<void> _deleteSavedTheme(
+  WidgetRef ref,
+  ThemeProps theme,
+  SavedThemeProps saved,
+) async {
+  final active =
+      theme.background == 'custom' &&
+      theme.customBackgroundId == saved.customBackgroundId &&
+      saved.customBackgroundId != null;
+  if (active) await restoreSavedThemeBackground(saved.id);
+  ref
+      .read(themeSettingProvider.notifier)
+      .update(
+        (state) => state.copyWith(
+          savedThemes: [
+            for (final item in state.savedThemes)
+              if (item.id != saved.id) item,
+          ],
+          customBackgroundId: active ? null : state.customBackgroundId,
+        ),
+      );
+  if (saved.background == 'custom') {
+    await removeThemeBackground(id: saved.id);
+  }
+}
+
+class _DashedThemeSaveButton extends StatelessWidget {
+  const _DashedThemeSaveButton({
+    required this.label,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: _DashedThemeBorder(
+      enabled
+          ? context.colorScheme.outlineVariant
+          : context.colorScheme.surface,
+    ),
+    child: PressSurface(
+      fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+      shape: AppShape.all(AppCorner.md),
+      onPressed: enabled ? onPressed : null,
+      child: SizedBox(
+        height: 44,
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const GlyphIcon(AppGlyphs.add, size: 18),
+              const SizedBox(width: TjSpace.xs),
+              Text(label, style: TjText.footnoteStrong(context)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _DashedThemeBorder extends CustomPainter {
+  const _DashedThemeBorder(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.7);
+    final path = AppShape.all(AppCorner.md).getOuterPath(rect);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = min(distance + 5, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += 9;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedThemeBorder oldDelegate) =>
+      color != oldDelegate.color;
 }
 
 class _AppearanceCard extends ConsumerWidget {
@@ -458,13 +819,13 @@ void _addCustomAccent(BuildContext context, WidgetRef ref) {
 class _TextSizeSelector extends ConsumerWidget {
   const _TextSizeSelector();
 
-  static const _scales = [1.0, 1.1, 1.2];
+  static const _scales = [null, 1.0, 1.1, 1.2];
 
   int _indexOf(TextScale textScale) {
     if (!textScale.enable) return 0;
-    if (textScale.scale < 1.05) return 0;
-    if (textScale.scale < 1.15) return 1;
-    return 2;
+    if (textScale.scale < 1.05) return 1;
+    if (textScale.scale < 1.15) return 2;
+    return 3;
   }
 
   @override
@@ -475,7 +836,12 @@ class _TextSizeSelector extends ConsumerWidget {
       themeSettingProvider.select((state) => state.textScale),
     );
     final selected = _indexOf(textScale);
-    final labels = [l10n.standard, l10n.large, l10n.extraLarge];
+    final labels = [
+      l10n.businessFollowSystem,
+      l10n.standard,
+      l10n.large,
+      l10n.extraLarge,
+    ];
     return Padding(
       padding: const EdgeInsets.all(TjSpace.md),
       child: Column(
@@ -500,10 +866,12 @@ class _TextSizeSelector extends ConsumerWidget {
                         .read(themeSettingProvider.notifier)
                         .update(
                           (state) => state.copyWith(
-                            textScale: TextScale(
-                              enable: true,
-                              scale: _scales[index],
-                            ),
+                            textScale: _scales[index] == null
+                                ? const TextScale(enable: false)
+                                : TextScale(
+                                    enable: true,
+                                    scale: _scales[index]!,
+                                  ),
                           ),
                         ),
                     child: SizedBox(
@@ -541,279 +909,6 @@ class _TextSizeSelector extends ConsumerWidget {
     );
   }
 }
-
-class _MoreAppearanceSection extends ConsumerStatefulWidget {
-  const _MoreAppearanceSection();
-
-  @override
-  ConsumerState<_MoreAppearanceSection> createState() =>
-      _MoreAppearanceSectionState();
-}
-
-class _MoreAppearanceSectionState
-    extends ConsumerState<_MoreAppearanceSection> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final scheme = context.colorScheme;
-    final followsSystemAccent = ref.watch(
-      themeSettingProvider.select((state) => state.followSystemAccent),
-    );
-    final fontFamily = ref.watch(
-      themeSettingProvider.select((state) => state.fontFamily),
-    );
-    final colorStyle = ref.watch(
-      themeSettingProvider.select((state) => state.colorStyle),
-    );
-    final floatingBar = ref.watch(
-      appSettingProvider.select((state) => state.floatingNavigationBar),
-    );
-    final tabAnimation = ref.watch(
-      appSettingProvider.select((state) => state.tabAnimation),
-    );
-    final liquidGlass = ref.watch(
-      themeSettingProvider.select((state) => state.liquidGlass),
-    );
-    final background = ref.watch(
-      themeSettingProvider.select((state) => state.background),
-    );
-    final proxiesStyle = ref.watch(proxiesStyleSettingProvider);
-    final sidebarExpanded = ref.watch(
-      appSettingProvider.select((state) => state.sidebarExpanded),
-    );
-    final sidebarBlur = ref.watch(
-      themeSettingProvider.select((state) => state.sidebarBlur),
-    );
-    return TjSection(
-      children: [
-        TjRow(
-          leading: const GlyphIcon(AppGlyphs.paintbrush),
-          title: l10n.businessMoreAppearance,
-          trailing: GlyphIcon(
-            _expanded ? AppGlyphs.chevronUp : AppGlyphs.chevronDown,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
-          onTap: () => setState(() => _expanded = !_expanded),
-        ),
-        if (_expanded) ...[
-          TjRow.nav(
-            title: l10n.colorStyle,
-            value: colorStyle.label,
-            onTap: () => _showChoiceSheet<ColorStyle>(
-              context,
-              title: l10n.colorStyle,
-              options: [
-                for (final style in ColorStyle.values) (style, style.label),
-              ],
-              value: colorStyle,
-              onSelected: (style) => ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(colorStyle: style)),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.fontFamily,
-            value: fontFamily ?? l10n.defaultText,
-            onTap: () => _openFontFamily(context),
-          ),
-          TjRow.nav(
-            title: l10n.navigationBarStyle,
-            value: floatingBar ? l10n.floating : l10n.docked,
-            onTap: () => _showChoiceSheet<bool>(
-              context,
-              title: l10n.navigationBarStyle,
-              options: [(true, l10n.floating), (false, l10n.docked)],
-              value: floatingBar,
-              onSelected: (value) => ref
-                  .read(appSettingProvider.notifier)
-                  .update(
-                    (state) => state.copyWith(floatingNavigationBar: value),
-                  ),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.tabAnimation,
-            value: switch (tabAnimation) {
-              TabAnimation.slide => l10n.slide,
-              TabAnimation.fade => l10n.fade,
-            },
-            onTap: () => _showChoiceSheet<TabAnimation>(
-              context,
-              title: l10n.tabAnimation,
-              options: [
-                (TabAnimation.slide, l10n.slide),
-                (TabAnimation.fade, l10n.fade),
-              ],
-              value: tabAnimation,
-              onSelected: (value) => ref
-                  .read(appSettingProvider.notifier)
-                  .update((state) => state.copyWith(tabAnimation: value)),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.liquidGlass,
-            value: switch (liquidGlass) {
-              LiquidGlassMode.none => l10n.none,
-              LiquidGlassMode.standard => l10n.standard,
-              LiquidGlassMode.ultra => l10n.ultra,
-            },
-            onTap: () => _showChoiceSheet<LiquidGlassMode>(
-              context,
-              title: l10n.liquidGlass,
-              options: [
-                (LiquidGlassMode.none, l10n.none),
-                (LiquidGlassMode.standard, l10n.standard),
-                (LiquidGlassMode.ultra, l10n.ultra),
-              ],
-              value: liquidGlass,
-              onSelected: (value) => ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(liquidGlass: value)),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.appBackground,
-            value: _backgroundLabel(l10n, background),
-            onTap: () => _showChoiceSheet<String>(
-              context,
-              title: l10n.appBackground,
-              options: _backgroundOptions(l10n),
-              value: AppBackgroundScope.imagePresets.contains(background)
-                  ? background
-                  : 'solid',
-              onSelected: (value) => ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(background: value)),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.businessProxyCardDensity,
-            value: proxiesStyle.cardType.label,
-            onTap: () => _showChoiceSheet<ProxyCardType>(
-              context,
-              title: l10n.businessProxyCardDensity,
-              options: [
-                for (final type in ProxyCardType.values) (type, type.label),
-              ],
-              value: proxiesStyle.cardType,
-              onSelected: (value) => ref
-                  .read(proxiesStyleSettingProvider.notifier)
-                  .update((state) => state.copyWith(cardType: value)),
-            ),
-          ),
-          TjRow.nav(
-            title: l10n.businessProxyIcons,
-            value: switch (proxiesStyle.iconStyle) {
-              ProxiesIconStyle.filled => l10n.iconStyleFilled,
-              ProxiesIconStyle.plain => l10n.iconStylePlain,
-              ProxiesIconStyle.hidden => l10n.iconStyleHidden,
-            },
-            onTap: () => _showChoiceSheet<ProxiesIconStyle>(
-              context,
-              title: l10n.businessProxyIcons,
-              options: [
-                (ProxiesIconStyle.filled, l10n.iconStyleFilled),
-                (ProxiesIconStyle.plain, l10n.iconStylePlain),
-                (ProxiesIconStyle.hidden, l10n.iconStyleHidden),
-              ],
-              value: proxiesStyle.iconStyle,
-              onSelected: (value) => ref
-                  .read(proxiesStyleSettingProvider.notifier)
-                  .update((state) => state.copyWith(iconStyle: value)),
-            ),
-          ),
-          if (MacOSStyle.of(context))
-            TjRow.toggle(
-              title: l10n.followSystemAccent,
-              value: followsSystemAccent,
-              onChanged: (value) => ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(followSystemAccent: value)),
-            ),
-          if (system.isDesktop)
-            TjRow.toggle(
-              title: l10n.compactSidebar,
-              value: !sidebarExpanded,
-              onChanged: (value) => ref
-                  .read(appSettingProvider.notifier)
-                  .update((state) => state.copyWith(sidebarExpanded: !value)),
-            ),
-          if (system.isWindows)
-            TjRow.toggle(
-              title: l10n.backgroundBlur,
-              value: sidebarBlur,
-              onChanged: (value) => ref
-                  .read(themeSettingProvider.notifier)
-                  .update((state) => state.copyWith(sidebarBlur: value)),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-Future<void> _showChoiceSheet<T>(
-  BuildContext context, {
-  required String title,
-  required List<(T, String)> options,
-  required T value,
-  required ValueChanged<T> onSelected,
-}) {
-  return showTjSheet<void>(
-    context,
-    title: title,
-    child: TjSection(
-      first: true,
-      gutter: 0,
-      children: [
-        for (final option in options)
-          TjRow.check(
-            title: option.$2,
-            selected: option.$1 == value,
-            onTap: () {
-              onSelected(option.$1);
-              Navigator.of(context).pop();
-            },
-          ),
-      ],
-    ),
-  );
-}
-
-void _openFontFamily(BuildContext context) {
-  if (context.isMobileView) {
-    BaseNavigator.push(
-      context,
-      BaseScaffold(
-        title: context.appLocalizations.fontFamily,
-        body: const FontFamilyView(),
-      ),
-    );
-    return;
-  }
-  showSheet<void>(context: context, builder: (_) => const FontFamilyView());
-}
-
-String _backgroundLabel(AppLocalizations l10n, String background) =>
-    _backgroundOptions(l10n)
-        .firstWhere(
-          (option) => option.$1 == background,
-          orElse: () => ('solid', l10n.backgroundSolid),
-        )
-        .$2;
-
-List<(String, String)> _backgroundOptions(AppLocalizations l10n) => [
-  ('solid', l10n.backgroundSolid),
-  ('orbit', l10n.backgroundOrbit),
-  ('planet', l10n.backgroundPlanet),
-  ('aurora', l10n.backgroundAurora),
-  ('nebula', l10n.backgroundNebula),
-  ('globe', l10n.backgroundGlobe),
-  ('mountains', l10n.backgroundMountains),
-];
 
 class _ThemeModeItem extends ConsumerWidget {
   const _ThemeModeItem();
@@ -1153,8 +1248,8 @@ class _ColorSwatch extends StatelessWidget {
     this.menuItems,
   });
 
-  static const double size = 44;
-  static const double dot = 32;
+  static const double size = 56;
+  static const double dot = 44;
   static const double _ring = 2.5;
   static const _duration = Duration(milliseconds: 200);
 
@@ -1969,50 +2064,353 @@ class _BackgroundItem extends ConsumerWidget {
     final background = ref.watch(
       themeSettingProvider.select((state) => state.background),
     );
-    return PreviewChoiceGroup<String>(
-      info: Info(label: strings.appBackground, glyph: AppGlyphs.sun),
-      value: AppBackgroundScope.imagePresets.contains(background)
-          ? background
-          : 'solid',
-      choices: [
-        for (final (value, label) in [
-          ('solid', strings.backgroundSolid),
-          ('orbit', strings.backgroundOrbit),
-          ('planet', strings.backgroundPlanet),
-          ('aurora', strings.backgroundAurora),
-          ('nebula', strings.backgroundNebula),
-          ('globe', strings.backgroundGlobe),
-          ('mountains', strings.backgroundMountains),
-        ])
-          PreviewChoice(
-            value: value,
-            label: label,
-            // Raw asset: a nested AppBackground is suppressed, and veiled.
-            pictogram: SizedBox(
-              width: 96,
-              height: 64,
-              child: ClipRSuperellipse(
-                borderRadius: AppRadius.sm,
-                child: switch (value) {
-                  'solid' => ColoredBox(color: context.colorScheme.surface),
-                  'orbit' || 'mountains' => SvgPicture.asset(
-                    'assets/images/background_$value.svg',
-                    fit: BoxFit.cover,
+    final overlay = ref.watch(
+      themeSettingProvider.select((state) => state.customBackgroundOverlay),
+    );
+    final customBackgroundId = ref.watch(
+      themeSettingProvider.select((state) => state.customBackgroundId),
+    );
+    return TjSection(
+      title: strings.appBackground,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TjSpace.md,
+            0,
+            TjSpace.md,
+            TjSpace.md,
+          ),
+          child: GridView(
+            padding: EdgeInsets.zero,
+            gridDelegate: system.isDesktop
+                ? SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 128,
+                    crossAxisSpacing: TjSpace.sm,
+                    mainAxisSpacing: TjSpace.sm,
+                    // A 16:10 thumbnail of the widest cell plus the label,
+                    // which grows with the text scale.
+                    mainAxisExtent:
+                        84 + MediaQuery.textScalerOf(context).scale(26),
+                  )
+                : const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: TjSpace.sm,
+                    mainAxisSpacing: TjSpace.sm,
+                    childAspectRatio: 0.72,
                   ),
-                  _ => Image.asset(
-                    'assets/images/background_$value.jpg',
-                    fit: BoxFit.cover,
-                    cacheHeight: (64 * MediaQuery.devicePixelRatioOf(context))
-                        .round(),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final (value, label) in [
+                ('solid', strings.backgroundSolid),
+                ('starfield', strings.backgroundStarfield),
+                ('mist', strings.backgroundMist),
+                ('aurora', strings.backgroundAurora),
+                ('gold', strings.backgroundGold),
+                ('halo', strings.backgroundHalo),
+                ('dusk', strings.backgroundDusk),
+                ('custom', strings.custom),
+              ])
+                ValueListenableBuilder<int>(
+                  valueListenable: themeBackgroundRevision,
+                  builder: (context, _, _) => FutureBuilder<File?>(
+                    future: value == 'custom'
+                        ? existingThemeBackground(id: customBackgroundId)
+                        : Future<File?>.value(null),
+                    builder: (context, snapshot) => _BackgroundChoiceCard(
+                      label: label,
+                      selected:
+                          background == value ||
+                          (value == 'solid' &&
+                              !AppBackgroundScope.imagePresets.contains(
+                                background,
+                              ) &&
+                              background != 'custom'),
+                      image: _backgroundThumbnail(
+                        context,
+                        value,
+                        file: snapshot.data,
+                      ),
+                      onPressed: () async {
+                        if (value == 'custom') {
+                          final size = MediaQuery.sizeOf(context);
+                          final ratio = MediaQuery.devicePixelRatioOf(context);
+                          await globalState.safeRun(() async {
+                            final file = await pickAndStoreThemeBackground(
+                              maxWidth: min((size.width * ratio).round(), 2560),
+                              maxHeight: min(
+                                (size.height * ratio).round(),
+                                2560,
+                              ),
+                            );
+                            if (file != null && context.mounted) {
+                              ref
+                                  .read(themeSettingProvider.notifier)
+                                  .update(
+                                    (state) => state.copyWith(
+                                      background: 'custom',
+                                      customBackgroundId: null,
+                                    ),
+                                  );
+                            }
+                          });
+                        } else {
+                          if (background == 'custom' &&
+                              customBackgroundId == null) {
+                            await removeThemeBackground();
+                          }
+                          ref
+                              .read(themeSettingProvider.notifier)
+                              .update(
+                                (state) => state.copyWith(
+                                  background: value,
+                                  customBackgroundId: null,
+                                ),
+                              );
+                        }
+                      },
+                    ),
                   ),
-                },
-              ),
+                ),
+            ],
+          ),
+        ),
+        if (background == 'custom')
+          TjRow(
+            title: strings.backgroundOverlay,
+            trailing: BusinessSegmented<int>(
+              items: [
+                BusinessSegment(
+                  value: 0,
+                  label: strings.backgroundOverlayLight,
+                ),
+                BusinessSegment(value: 1, label: strings.standard),
+                BusinessSegment(
+                  value: 2,
+                  label: strings.backgroundOverlayStrong,
+                ),
+              ],
+              selected: overlay,
+              onSelected: (value) => ref
+                  .read(themeSettingProvider.notifier)
+                  .update(
+                    (state) => state.copyWith(customBackgroundOverlay: value),
+                  ),
             ),
           ),
       ],
-      onChanged: (value) => ref
-          .read(themeSettingProvider.notifier)
-          .update((state) => state.copyWith(background: value)),
     );
+  }
+}
+
+class _BackgroundChoiceCard extends StatelessWidget {
+  const _BackgroundChoiceCard({
+    required this.label,
+    required this.selected,
+    required this.image,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final Widget image;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSurface(
+    fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+    shape: AppShape.all(AppCorner.sm),
+    onPressed: onPressed,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        TjSpace.xxs,
+        0,
+        TjSpace.xxs,
+        TjSpace.xxs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _thumbnail(selected, image)),
+          const SizedBox(height: TjSpace.xxs),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TjText.caption(context),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _thumbnail(bool selected, Widget image) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ClipRSuperellipse(
+        borderRadius: AppRadius.xs,
+        child: SizedBox.expand(child: image),
+      ),
+      if (selected)
+        const Positioned(top: 2, right: 2, child: DrawnCheck(size: 16)),
+    ],
+  );
+}
+
+Widget _backgroundThumbnail(BuildContext context, String value, {File? file}) =>
+    SizedBox(
+      width: 96,
+      height: 64,
+      key: ValueKey('background-thumbnail-$value'),
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.sm,
+        child: switch (value) {
+          'solid' => ColoredBox(color: context.colorScheme.surface),
+          'custom' when file != null => Image.file(file, fit: BoxFit.cover),
+          'custom' => ColoredBox(
+            color: context.colorScheme.surfaceContainerHighest,
+            child: const Center(child: GlyphIcon(AppGlyphs.add, size: 24)),
+          ),
+          _ => Image.asset(
+            'assets/images/backgrounds/$value.jpg',
+            fit: BoxFit.cover,
+            cacheHeight: (64 * MediaQuery.devicePixelRatioOf(context)).round(),
+          ),
+        },
+      ),
+    );
+
+class _AndroidLauncherIconSection extends StatefulWidget {
+  const _AndroidLauncherIconSection();
+
+  @override
+  State<_AndroidLauncherIconSection> createState() =>
+      _AndroidLauncherIconSectionState();
+}
+
+class _AndroidLauncherIconSectionState
+    extends State<_AndroidLauncherIconSection> {
+  String? _selected = 'default';
+  bool _loading = true;
+  bool _changing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadSelected());
+  }
+
+  Future<void> _loadSelected() async {
+    try {
+      final selected = await App().getLauncherIcon();
+      if (selected == null) throw StateError('No launcher icon returned');
+      if (mounted) setState(() => _selected = selected);
+    } catch (_) {
+      if (mounted) setState(() => _selected = 'default');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final labels = {
+      'default': l10n.launcherIconDefault,
+      'midnight': l10n.themePresetMidnight,
+      'minimalWhite': l10n.launcherIconMinimalWhite,
+      'blueWhite': l10n.launcherIconBlueWhite,
+      'aurora': l10n.themePresetAurora,
+      'warmGold': l10n.themePresetWarmGold,
+    };
+    return TjSection(
+      title: l10n.launcherIconTitle,
+      footer: l10n.launcherIconRefreshNote,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TjSpace.md,
+            0,
+            TjSpace.md,
+            TjSpace.md,
+          ),
+          child: GridView.count(
+            padding: EdgeInsets.zero,
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: TjSpace.sm,
+            mainAxisSpacing: TjSpace.sm,
+            childAspectRatio: 1.2,
+            children: [
+              for (final entry in labels.entries)
+                PressSurface(
+                  key: ValueKey('launcher-icon-${entry.key}'),
+                  fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+                  shape: AppShape.all(AppCorner.sm),
+                  onPressed: _loading || _changing || _selected == entry.key
+                      ? null
+                      : () => _selectIcon(entry.key),
+                  child: Stack(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TjSpace.xxs,
+                          0,
+                          TjSpace.xxs,
+                          TjSpace.xxs,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/images/launcher_icons/${entry.key}.png',
+                                width: 48,
+                                height: 48,
+                              ),
+                              const SizedBox(height: TjSpace.xxs),
+                              Text(
+                                entry.value,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TjText.footnote(context),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (!_loading && _selected == entry.key)
+                        const Positioned(
+                          top: TjSpace.xxs,
+                          right: TjSpace.xxs,
+                          child: DrawnCheck(size: 16),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _selectIcon(String id) async {
+    setState(() => _changing = true);
+    try {
+      await App().setLauncherIcon(id);
+      if (mounted) setState(() => _selected = id);
+    } catch (_) {
+      if (mounted) {
+        dialogs.showBanner(
+          context.appLocalizations.launcherIconChangeFailed,
+          level: BannerLevel.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _changing = false);
+    }
   }
 }

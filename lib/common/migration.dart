@@ -114,7 +114,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 10;
+  static const upgradeVersion = 11;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -127,6 +127,7 @@ class Migration {
     8: _enableAntiLeakByDefault,
     9: _migrateAppProxyRules,
     10: _restoreDesktopSystemProxy,
+    11: _resetRemovedAppearanceOptions,
   };
 
   Future<Config> run() async {
@@ -289,7 +290,6 @@ Config _replaceOldBrandDefaults(Config config) {
         ? defaultPrimaryColor
         : theme.primaryColor,
     primaryColors: matchesOldColors ? defaultPrimaryColors : oldColors,
-    background: theme.background == 'orbit' ? 'solid' : theme.background,
   );
 }
 
@@ -395,3 +395,20 @@ Config _restoreDesktopSystemProxy(Config config) {
     tunAuthorizationDeclined: false,
   );
 }
+
+Config _resetRemovedAppearanceOptions(Config config) => config.copyWith(
+  appSettingProps: config.appSettingProps.copyWith(
+    floatingNavigationBar: true,
+    tabAnimation: TabAnimation.fade,
+  ),
+  themeProps: config.themeProps.copyWith(
+    colorStyle: ColorStyle.vivid,
+    liquidGlass: LiquidGlassMode.none,
+    sidebarBlur: false,
+    followSystemAccent: false,
+    fontFamily: null,
+  ),
+  proxiesStyleProps: config.proxiesStyleProps.copyWith(
+    cardType: ProxyCardType.standard,
+  ),
+);
