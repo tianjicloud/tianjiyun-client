@@ -2113,7 +2113,7 @@
     }
   },
   "ipNodesSwitchedNotice": "检测到当前网络无法连接常规线路，已自动切换到 IP 线路",
-  "tianjiLineTitle": "线路（使用备用线路时出现）",
+  "tianjiLineTitle": "线路",
   "tianjiCurrentLine": "当前线路",
   "tianjiLineRegular": "常规线路",
   "tianjiLineIp": "IP 线路 · {region}",
