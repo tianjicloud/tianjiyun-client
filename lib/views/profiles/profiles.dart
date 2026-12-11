@@ -331,13 +331,13 @@ const _subsContentTop = 10.0;
 const _subsHeaderBottom = 6.0;
 const _subsCardRadius = 20.0;
 const _subsCardPaddingMobile = 18.0;
-const _subsCardPaddingDesktop = 20.0;
+const _subsCardPaddingDesktop = 22.0;
 const _subsCardGap = 12.0;
+const _subsDesktopCardGap = 14.0;
 const _subsBlockGap = 10.0;
 const _subsDesktopGap = 16.0;
-const _subsActionsWidth = 220.0;
 const _subsActionHeightMobile = 44.0;
-const _subsActionHeightDesktop = 40.0;
+const _subsTitleActionHeight = 36.0;
 const _subsBackSize = 36.0;
 
 class _BusinessProfilesPage extends ConsumerWidget {
@@ -1327,153 +1327,146 @@ class _BusinessCurrentCard extends ConsumerWidget {
     required String? maskedUrl,
   }) {
     final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final profile = item.profile;
     final expire = info?.expireDate;
     final daysLeft = expire
         ?.difference(DateTime.now())
         .inDays
         .clamp(0, 999999)
         .toInt();
+    final residential = isResidentialPolicyActive(profile);
     final intervalLabel = _subsUpdateIntervalLabel(
       context,
-      item.profile,
+      profile,
       updateInterval,
       serverHours,
-      withSource: false,
+      withSource: true,
     );
     final usedText = info == null || used == null
         ? '—'
         : formatTianjiTrafficUsage(used.traffic, info.total.traffic);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _SubsCard(
-            child: Padding(
-              padding: const EdgeInsets.all(_subsCardPaddingDesktop),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: _subsCardGap,
-                children: [
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          item.profile.realLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _subsPlanStyle(context),
-                        ),
-                      ),
-                      _SubsTag(label: l10n.inUse, tone: _SubsTagTone.inUse),
-                    ],
+    final valueStyle = _subsDesktopValueStyle(context);
+    final footnoteStyle = _subsRowSubtitleStyle(context);
+    return _SubsCard(
+      child: Padding(
+        padding: const EdgeInsets.all(_subsCardPaddingDesktop),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _subsDesktopCardGap,
+          children: [
+            Row(
+              spacing: 10,
+              children: [
+                Flexible(
+                  child: Text(
+                    profile.realLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _subsPlanDesktopStyle(context),
                   ),
-                  if (maskedUrl != null)
-                    Text(
+                ),
+                _SubsTag(label: l10n.inUse, tone: _SubsTagTone.inUse),
+                if (residential)
+                  _SubsTag(
+                    label: l10n.residentialOutbound,
+                    tone: _SubsTagTone.success,
+                  ),
+                const Spacer(),
+                BusyAction(
+                  busy: isUpdating,
+                  action: () => item.updateProfile(ref),
+                  builder: (context, phase, onPressed) =>
+                      _SubsActionButton.secondary(
+                        label: l10n.immediateUpdate,
+                        height: _subsTitleActionHeight,
+                        phase: phase,
+                        onPressed: onPressed,
+                      ),
+                ),
+                _SubsActionButton.primary(
+                  label: l10n.renewUpgrade,
+                  height: _subsTitleActionHeight,
+                  onPressed: () => dialogs.openUrl(
+                    ref.read(remoteSupportLinksProvider).renewUrl,
+                  ),
+                ),
+                _SubscriptionMenuButton(
+                  items: _subscriptionMenuItems(context, ref, item),
+                ),
+              ],
+            ),
+            if (maskedUrl != null)
+              Row(
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: Text(
                       maskedUrl,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _subsMaskedUrlStyle(context),
                     ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _SubsMetric(
-                          label: l10n.currentUsage,
-                          value: Text(
-                            usedText,
-                            style: _subsValueStyle(context),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _SubsMetric(
-                          label: l10n.currentExpiry,
-                          value: Text(
-                            expire?.show ?? '—',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _subsValueStyle(context),
-                          ),
-                          footnote: daysLeft == null
-                              ? null
-                              : l10n.profileDaysLeft(daysLeft),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _SubsMetric(
-                          label: l10n.lastUpdated,
-                          value: item.profile.lastUpdateDate == null
-                              ? Text('—', style: _subsValueStyle(context))
-                              : LastUpdateTimeText(
-                                  lastUpdateDate: item.profile.lastUpdateDate,
-                                  compact: true,
-                                  style: _subsValueStyle(context),
-                                ),
-                          footnote: intervalLabel,
-                        ),
-                      ),
-                    ],
                   ),
-                  if (usage != null)
-                    _SubsProgress(
-                      fraction: usage,
-                      color: context.colorScheme.primary,
+                  if (!profile.sealed)
+                    _SubsCopyLinkButton(
+                      onPressed: () => item._handleCopyLink(context),
                     ),
                 ],
               ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
+                children: [
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.currentUsage,
+                      value: Text(usedText, style: valueStyle),
+                      footnote: usage == null
+                          ? null
+                          : l10n.businessUsagePercent((usage * 100).round()),
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.currentExpiry,
+                      value: Text(
+                        expire?.show ?? '—',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: valueStyle,
+                      ),
+                      footnote: daysLeft == null
+                          ? null
+                          : l10n.profileDaysLeft(daysLeft),
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                  Expanded(
+                    child: _SubsMetric(
+                      label: l10n.lastUpdated,
+                      value: profile.lastUpdateDate == null
+                          ? Text('—', style: valueStyle)
+                          : LastUpdateTimeText(
+                              lastUpdateDate: profile.lastUpdateDate,
+                              compact: true,
+                              style: valueStyle,
+                            ),
+                      footnote: intervalLabel,
+                      footnoteStyle: footnoteStyle,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            if (usage != null)
+              _SubsProgress(fraction: usage, color: scheme.primary),
+          ],
         ),
-        const SizedBox(width: _subsDesktopGap),
-        SizedBox(
-          width: _subsActionsWidth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              _SubsActionButton.primary(
-                label: l10n.renewUpgrade,
-                height: _subsActionHeightDesktop,
-                onPressed: () => dialogs.openUrl(
-                  ref.read(remoteSupportLinksProvider).renewUrl,
-                ),
-              ),
-              BusyAction(
-                busy: isUpdating,
-                action: () => item.updateProfile(ref),
-                builder: (context, phase, onPressed) => SizedBox(
-                  height: _subsActionHeightDesktop,
-                  child: TjButton.secondary(
-                    label: l10n.immediateUpdate,
-                    phase: phase,
-                    onPressed: onPressed,
-                  ),
-                ),
-              ),
-              if (!item.profile.sealed)
-                SizedBox(
-                  height: _subsActionHeightDesktop,
-                  child: TjButton.secondary(
-                    label: l10n.copySubscriptionLink,
-                    onPressed: () => item._handleCopyLink(context),
-                  ),
-                ),
-              if (!item.profile.sealed)
-                SizedBox(
-                  height: _subsActionHeightDesktop,
-                  child: TjButton.secondary(
-                    label: l10n.edit,
-                    onPressed: () => item._handleEdit(context),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1624,11 +1617,17 @@ class _SubsPill extends StatelessWidget {
 }
 
 class _SubsMetric extends StatelessWidget {
-  const _SubsMetric({required this.label, required this.value, this.footnote});
+  const _SubsMetric({
+    required this.label,
+    required this.value,
+    this.footnote,
+    this.footnoteStyle,
+  });
 
   final String label;
   final Widget value;
   final String? footnote;
+  final TextStyle? footnoteStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -1649,7 +1648,7 @@ class _SubsMetric extends StatelessWidget {
             footnote,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _subsFootnoteStyle(context),
+            style: footnoteStyle ?? _subsFootnoteStyle(context),
           ),
       ],
     );
@@ -1716,6 +1715,45 @@ class _SubsUpdateLine extends StatelessWidget {
           style: style,
         );
       },
+    );
+  }
+}
+
+class _SubsCopyLinkButton extends StatelessWidget {
+  const _SubsCopyLinkButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final foreground = accentInkOf(scheme);
+    return SizedBox(
+      height: 26,
+      child: PressSurface(
+        fill: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.sm,
+        onPressed: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GlyphIcon(AppGlyphs.profiles, size: 13, color: foreground),
+              const SizedBox(width: 4),
+              Text(
+                context.appLocalizations.copyLink,
+                maxLines: 1,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 12,
+                  leading: 16,
+                ).copyWith(color: foreground),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1922,6 +1960,13 @@ TextStyle _subsPlanStyle(BuildContext context) => AppTextStyle.custom(
   weight: FontWeight.w700,
 ).copyWith(color: context.colorScheme.onSurface);
 
+TextStyle _subsPlanDesktopStyle(BuildContext context) => AppTextStyle.custom(
+  context,
+  size: 20,
+  leading: 26,
+  weight: FontWeight.w700,
+).copyWith(color: context.colorScheme.onSurface);
+
 TextStyle _subsGroupLabelStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
@@ -1969,6 +2014,15 @@ TextStyle _subsValueStyle(BuildContext context) => TjText.number(
   ).copyWith(color: context.colorScheme.onSurface),
 );
 
+TextStyle _subsDesktopValueStyle(BuildContext context) => TjText.number(
+  AppTextStyle.custom(
+    context,
+    size: 20,
+    leading: 26,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface),
+);
+
 TextStyle _subsFootnoteStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 11,
@@ -1990,7 +2044,7 @@ TextStyle _subsButtonStyle(BuildContext context) => AppTextStyle.custom(
 
 TextStyle _subsMaskedUrlStyle(BuildContext context) => AppTextStyle.custom(
   context,
-  size: 12,
+  size: 12.5,
   leading: 16,
 ).copyWith(color: context.colorScheme.onSurfaceVariant).toJetBrainsMono;
 

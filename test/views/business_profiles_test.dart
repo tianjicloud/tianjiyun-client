@@ -189,11 +189,47 @@ void main() {
     expect(find.text(l10n.lastUpdated), findsOneWidget);
     expect(find.text(l10n.renewUpgrade), findsOneWidget);
     expect(find.text(l10n.immediateUpdate), findsOneWidget);
-    expect(find.text(l10n.copySubscriptionLink), findsOneWidget);
-    expect(find.text(l10n.edit), findsOneWidget);
+    expect(find.text(l10n.copyLink), findsOneWidget);
+    expect(find.text(l10n.businessUsagePercent(23)), findsOneWidget);
     expect(find.text(l10n.otherProfilesTitle), findsOneWidget);
     expect(find.text(l10n.switchProfileShort), findsOneWidget);
     expect(find.textContaining('••••'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop subscription overflow menu shows every action', (
+    tester,
+  ) async {
+    await _pumpBusinessProfiles(
+      tester,
+      const Size(1280, 800),
+      withSubscriptionInfo: true,
+    );
+    final l10n = currentAppLocalizations;
+    final more = find.byTooltip(l10n.more);
+    expect(
+      find.descendant(
+        of: more,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.byType(TjMenu), findsOneWidget);
+    for (final label in [
+      l10n.edit,
+      l10n.copySubscriptionLink,
+      l10n.qrcode,
+      l10n.exportFile,
+      l10n.sync,
+      l10n.delete,
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -303,6 +339,7 @@ void main() {
     final l10n = currentAppLocalizations;
     expect(find.text(l10n.edit), findsNothing);
     expect(find.text(l10n.copySubscriptionLink), findsNothing);
+    expect(find.text(l10n.copyLink), findsNothing);
     expect(find.text(l10n.immediateUpdate), findsOneWidget);
     expect(find.text(l10n.renewUpgrade), findsOneWidget);
   });
