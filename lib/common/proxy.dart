@@ -37,6 +37,24 @@ class SystemProxyQueue {
     });
   }
 
+  /// A proxy another run left on a loopback port nobody listens on, after a
+  /// crash or a forced quit, cuts the whole machine off until it is cleared.
+  /// Queued like any change, so it runs before this run sets its own.
+  Future<void> clearStale() {
+    return _enqueue(() async {
+      if (_closed || _applied) {
+        return;
+      }
+      final cleared = await _proxy.clearStaleProxy();
+      if (cleared.isNotEmpty) {
+        commonPrint.log(
+          'cleared a system proxy left on a dead port: ${cleared.join('; ')}',
+          logLevel: LogLevel.warning,
+        );
+      }
+    });
+  }
+
   Future<void> close() {
     _closed = true;
     return _enqueue(_stop);

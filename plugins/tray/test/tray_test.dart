@@ -213,28 +213,4 @@ void main() {
       expect([oldSelected, newSelected], [0, 1]);
     },
   );
-
-  test(
-    'notify passes title, body and route, and a click reports the route',
-    () async {
-      final sent = await Tray.instance.notify(
-        title: 'Line down',
-        body: 'Switch nodes',
-        route: 'lines',
-      );
-      expect(sent, isTrue);
-      final call = calls.singleWhere((call) => call.method == 'notify');
-      expect(call.arguments, {
-        'title': 'Line down',
-        'body': 'Switch nodes',
-        'route': 'lines',
-      });
-
-      final clicked = Tray.instance.events.first;
-      await _emit('onNotificationClicked', <String, Object?>{'route': 'lines'});
-      final event = await clicked;
-      expect(event, isA<TrayNotificationClicked>());
-      expect((event as TrayNotificationClicked).route, 'lines');
-    },
-  );
 }

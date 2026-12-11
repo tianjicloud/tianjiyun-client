@@ -210,29 +210,6 @@ void main() {
     expect(await file.readAsString(), '{not json');
   });
 
-  test('signing and reading the public key never create a key', () async {
-    final tempDir = await Directory.current.createTemp('oc_no_create_');
-    addTearDown(() => tempDir.delete(recursive: true));
-    final store = FileSoftwareKeyStore(rootDirectory: () async => tempDir.path);
-    final provider = SoftwareDeviceKeyProvider(store: store);
-
-    await expectLater(
-      provider.signMessageSha256(Uint8List(8)),
-      throwsA(isA<DeviceBindingException>()),
-    );
-    await expectLater(
-      provider.publicKeySpki(),
-      throwsA(isA<DeviceBindingException>()),
-    );
-    expect(await store.read(), isNull);
-
-    final material = await provider.ensureKey(
-      attestationChallenge: Uint8List(32),
-    );
-    expect(await provider.publicKeySpki(), material.spkiDer);
-    expect(await provider.signMessageSha256(Uint8List(8)), isNotEmpty);
-  });
-
   test('exportPrivateScalar returns the stored 32-byte scalar', () async {
     final tempDir = await Directory.current.createTemp('oc_export_scalar_');
     addTearDown(() => tempDir.delete(recursive: true));

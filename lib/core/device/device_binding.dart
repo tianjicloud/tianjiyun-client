@@ -322,7 +322,7 @@ class P256SoftwareKey {
 // signing). Linux uses Secret Service (SecretServiceKeyStore); where no keyring
 // is reachable the key stays in a 0600 file and reports software protection.
 class SoftwareDeviceKeyProvider
-    implements DeviceKeyProvider, ExportableDeviceKey, BoundKeyReader {
+    implements DeviceKeyProvider, ExportableDeviceKey {
   SoftwareDeviceKeyProvider({
     required this.store,
     this.protectionLevel = DeviceKeyProtectionLevel.software,
@@ -352,38 +352,14 @@ class SoftwareDeviceKeyProvider
     );
   }
 
-  // Signing never creates a key: only binding may (through ensureKey). A
-  // store that fails to read (a locked keyring) must not be taken for an
-  // empty one, or a new key would silently replace the bound key.
   @override
   Future<Uint8List> signMessageSha256(Uint8List message) async {
-    final key = await _loadBound();
+    final key = await _loadOrCreateKey();
     return key.signSha256Der(message);
   }
 
   @override
-  Future<Uint8List> publicKeySpki() async => (await _loadBound()).spkiDer;
-
-  @override
   Future<void> deleteKey() => store.clear();
-
-  Future<P256SoftwareKey> _loadBound() async {
-    final saved = await store.read();
-    if (saved == null) {
-      throw const DeviceBindingException(
-        kind: DeviceBindingErrorKind.unknown,
-        message: 'no bound device key could be read',
-      );
-    }
-    return _fromSaved(saved);
-  }
-
-  P256SoftwareKey _fromSaved(Map<String, String> saved) =>
-      P256SoftwareKey.fromStored(
-        d: _bytesToBigInt(base64Decode(saved['d']!)),
-        x: _bytesToBigInt(base64Decode(saved['x']!)),
-        y: _bytesToBigInt(base64Decode(saved['y']!)),
-      );
 
   @override
   Future<Uint8List?> exportPrivateScalar() async {
@@ -394,7 +370,13 @@ class SoftwareDeviceKeyProvider
 
   Future<P256SoftwareKey> _loadOrCreateKey() async {
     final saved = await store.read();
-    if (saved != null) return _fromSaved(saved);
+    if (saved != null) {
+      return P256SoftwareKey.fromStored(
+        d: _bytesToBigInt(base64Decode(saved['d']!)),
+        x: _bytesToBigInt(base64Decode(saved['x']!)),
+        y: _bytesToBigInt(base64Decode(saved['y']!)),
+      );
+    }
     final generated = P256SoftwareKey.generate();
     await store.write({
       'd': base64Encode(_bigIntToBytes32(generated.d)),
@@ -405,28 +387,7 @@ class SoftwareDeviceKeyProvider
   }
 }
 
-/// A provider whose bound public key can be read without touching the key;
-/// [DeviceKeyProvider.ensureKey] on a hardware keystore replaces it.
-abstract interface class BoundKeyReader {
-  Future<Uint8List> publicKeySpki();
-}
-
-/// A provider whose device-auth signing goes through a platform keystore
-/// alias instead of an exported scalar. Windows returns null while the bound
-/// key is still the legacy file key, because the core then signs with the
-/// exported scalar.
-abstract interface class AliasSignedDeviceKey {
-  Future<String?> platformKeyAlias();
-}
-
-/// A provider that can mint a replacement for a key the server still holds
-/// (a reinstall keeps the machine KSP key but loses the local binding).
-abstract interface class ReplaceableDeviceKey {
-  Future<void> prepareReplacement();
-}
-
-class AndroidKeystoreDeviceKeyProvider
-    implements DeviceKeyProvider, BoundKeyReader, AliasSignedDeviceKey {
+class AndroidKeystoreDeviceKeyProvider implements DeviceKeyProvider {
   AndroidKeystoreDeviceKeyProvider({
     MethodChannel? channel,
     this.alias = 'tianji_device_auth_p256',
@@ -490,35 +451,16 @@ class AndroidKeystoreDeviceKeyProvider
   Future<void> deleteKey() async {
     await _channel.invokeMethod<void>('deleteKey', {'alias': alias});
   }
-
-  @override
-  Future<Uint8List> publicKeySpki() async {
-    final spki = await _channel.invokeMethod<Uint8List>('publicKey', {
-      'alias': alias,
-    });
-    if (spki == null || spki.isEmpty) {
-      throw const DeviceBindingException(
-        kind: DeviceBindingErrorKind.unknown,
-        message: 'Android Keystore has no bound device key',
-      );
-    }
-    return spki;
-  }
-
-  @override
-  Future<String?> platformKeyAlias() async => alias;
 }
 
 enum DeviceBindingErrorKind {
   codeInvalid,
   deviceLimit,
-  keyInUse,
   rateLimited,
   invalidSignature,
   deviceRevoked,
   replay,
   network,
-  adminRequired,
   unknown,
 }
 
@@ -755,65 +697,42 @@ class DeviceBindingClient {
         statusCode: HttpStatus.notFound,
       );
     }
-    Future<DeviceBindResult> attempt() async {
-      final challenge = bindingAttestationChallenge(code);
-      final material = await keyProvider.ensureKey(
-        attestationChallenge: challenge,
-      );
-      final spkiB64 = base64UrlNoPad(material.spkiDer);
-      final signingInput = buildBindSigningInput(
-        normalizedCode: code,
-        platform: platform,
-        spkiBase64Url: spkiB64,
-      );
-      final sigDer = await keyProvider.signMessageSha256(
-        Uint8List.fromList(utf8.encode(signingInput)),
-      );
-      final safeName = deviceName.trim().isEmpty
-          ? platform
-          : (deviceName.trim().length > 64
-                ? deviceName.trim().substring(0, 64)
-                : deviceName.trim());
-      final info = deviceInfo?.toJson();
-      final payload = utf8.encode(
-        json.encode({
-          'v': 1,
-          'code': code,
-          'platform': platform.toLowerCase(),
-          'name': safeName,
-          'app_version': appVersion,
-          'spki': spkiB64,
-          'sig': base64UrlNoPad(sigDer),
-          'key_protection': _keyProtectionFor(platform, material),
-          'attestation_chain': [
-            for (final cert in material.attestationChainDer)
-              base64UrlNoPad(cert),
-          ],
-          if (info != null && info.isNotEmpty) 'device_info': info,
-        }),
-      );
-      return _sendBind(payload, hostCandidates);
-    }
+    final challenge = bindingAttestationChallenge(code);
+    final material = await keyProvider.ensureKey(
+      attestationChallenge: challenge,
+    );
+    final spkiB64 = base64UrlNoPad(material.spkiDer);
+    final signingInput = buildBindSigningInput(
+      normalizedCode: code,
+      platform: platform,
+      spkiBase64Url: spkiB64,
+    );
+    final sigDer = await keyProvider.signMessageSha256(
+      Uint8List.fromList(utf8.encode(signingInput)),
+    );
+    final safeName = deviceName.trim().isEmpty
+        ? platform
+        : (deviceName.trim().length > 64
+              ? deviceName.trim().substring(0, 64)
+              : deviceName.trim());
+    final info = deviceInfo?.toJson();
+    final payload = utf8.encode(
+      json.encode({
+        'v': 1,
+        'code': code,
+        'platform': platform.toLowerCase(),
+        'name': safeName,
+        'app_version': appVersion,
+        'spki': spkiB64,
+        'sig': base64UrlNoPad(sigDer),
+        'key_protection': _keyProtectionFor(platform, material),
+        'attestation_chain': [
+          for (final cert in material.attestationChainDer) base64UrlNoPad(cert),
+        ],
+        if (info != null && info.isNotEmpty) 'device_info': info,
+      }),
+    );
 
-    try {
-      return await attempt();
-    } on DeviceBindingException catch (error) {
-      // A clean reinstall loses the local binding but keeps the machine key;
-      // the server still holds it and answers key_in_use. Mint a fresh key and
-      // retry exactly once. Other platforms keep their original behavior.
-      if (error.kind == DeviceBindingErrorKind.keyInUse &&
-          keyProvider is ReplaceableDeviceKey) {
-        await (keyProvider as ReplaceableDeviceKey).prepareReplacement();
-        return attempt();
-      }
-      rethrow;
-    }
-  }
-
-  Future<DeviceBindResult> _sendBind(
-    List<int> payload,
-    List<String>? hostCandidates,
-  ) async {
     final hosts = _resolveHosts(hostCandidates);
     Object? lastTransportError;
     for (var i = 0; i < hosts.length; i++) {
@@ -919,17 +838,6 @@ class DeviceBindingClient {
           statusCode: response.statusCode,
         );
       case HttpStatus.conflict:
-        // key_in_use is not the device limit: the server still recognises this
-        // machine key from an earlier install. Report it separately so the
-        // Windows flow can replace the key instead of telling the user the
-        // device list is full.
-        if (code == 'key_in_use') {
-          throw DeviceBindingException(
-            kind: DeviceBindingErrorKind.keyInUse,
-            message: msg,
-            statusCode: response.statusCode,
-          );
-        }
         throw DeviceBindingException(
           kind: DeviceBindingErrorKind.deviceLimit,
           message: msg,

@@ -280,22 +280,11 @@ class ProxiesAction extends _$ProxiesAction {
   Future<bool> changeProxy({
     required String groupName,
     required String proxyName,
-  }) {
-    unawaited(_wakeAssuredLine());
-    return _changeProxy(
-      groupName: groupName,
-      proxyName: proxyName,
-      syncParent: true,
-    );
-  }
-
-  Future<void> _wakeAssuredLine() async {
-    try {
-      await ref
-          .read(setupActionProvider.notifier)
-          .refreshDeviceAuth(resetBackoff: true);
-    } catch (_) {}
-  }
+  }) => _changeProxy(
+    groupName: groupName,
+    proxyName: proxyName,
+    syncParent: true,
+  );
 
   Future<bool> _changeProxy({
     required String groupName,
@@ -799,7 +788,6 @@ class ProxiesAction extends _$ProxiesAction {
     if (targets.isEmpty) {
       return;
     }
-    // The core lifts an assured line's backoff for a requested test itself.
     final pending = ref.read(pendingDelayTestsProvider.notifier);
     final job = _DelayTestJob(
       targets.map((target) => target.key),

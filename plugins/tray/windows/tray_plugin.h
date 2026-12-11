@@ -36,7 +36,6 @@ class TrayPlugin : public flutter::Plugin {
   bool Show(const flutter::EncodableMap& arguments);
   void Hide();
   bool OpenMenu();
-  bool Notify(const flutter::EncodableMap& arguments);
   bool ApplyIcon(bool add);
   void RestoreIcon();
   void ScheduleRestore();
@@ -57,8 +56,6 @@ class TrayPlugin : public flutter::Plugin {
   std::wstring tool_tip_;
   bool visible_ = false;
   bool icon_requested_ = false;
-  // Route of the last balloon shown; a click on it reports this back.
-  std::string notification_route_;
 
   UINT taskbar_created_message_ = 0;
   void(WINAPI* flush_menu_themes_)() = nullptr;

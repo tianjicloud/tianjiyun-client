@@ -17,9 +17,3 @@ final class TrayMenuItemSelected extends TrayEvent {
 
   final TrayMenuItem item;
 }
-
-final class TrayNotificationClicked extends TrayEvent {
-  const TrayNotificationClicked(this.route);
-
-  final String route;
-}

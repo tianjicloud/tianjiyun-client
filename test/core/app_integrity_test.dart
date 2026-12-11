@@ -84,8 +84,6 @@ void main() {
       final keyProvider = SoftwareDeviceKeyProvider(
         store: _MemorySoftwareKeyStore(),
       );
-      // Signing needs a bound key; only binding creates one.
-      await keyProvider.ensureKey(attestationChallenge: Uint8List(32));
       late Map<String, String> captured;
       final client = DeviceBindingClient(
         integrityProbe: probe,

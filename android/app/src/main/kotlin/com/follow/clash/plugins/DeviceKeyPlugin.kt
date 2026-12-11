@@ -71,22 +71,6 @@ class DeviceKeyPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 run(result) { generateAttestedKey(alias, challenge) }
             }
 
-            "publicKey" -> {
-                val alias = call.argument<String>("alias")
-                if (alias == null) {
-                    result.error(ERROR_CODE, "alias is required", null)
-                    return
-                }
-                // Reads the bound key only; never creates or replaces it.
-                run(result) {
-                    val certificate = loadKeyStore().getCertificate(alias)
-                        ?: throw IllegalStateException("no device key for $alias")
-                    requireNotNull(certificate.publicKey?.encoded) {
-                        "no encoded public key for $alias"
-                    }
-                }
-            }
-
             "signMessageSha256" -> {
                 val alias = call.argument<String>("alias")
                 val message = call.argument<ByteArray>("message")

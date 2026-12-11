@@ -203,7 +203,6 @@ enum CoreEventType {
   routeChanged,
   tunState,
   dialerLoop,
-  deviceAuth,
 }
 
 enum FindProcessMode { always, off }
@@ -459,7 +458,6 @@ enum FunctionTag {
   suspend,
   coreErrorNotifier,
   dialerLoopNotifier,
-  deviceAuthNotifier,
   reloadPackages,
   networkChange,
 }

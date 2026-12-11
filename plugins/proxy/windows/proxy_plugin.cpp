@@ -262,10 +262,13 @@ bool IsPortListening(int port)
 }
 
 // taskkill /f returns once TerminateProcess has been issued, which is before
-// the killed Core has released its listening socket.
-bool IsPortReleased(int port)
+// the killed Core has released its listening socket, so the installer waits.
+// The app's own startup check does not: nothing of ours was just killed, and a
+// wait would hold up the window whenever another proxy is listening.
+bool IsPortReleased(int port, bool waitForRelease)
 {
-  for (int attempt = 0; attempt < 20; attempt++)
+  const int attempts = waitForRelease ? 20 : 1;
+  for (int attempt = 0; attempt < attempts; attempt++)
   {
     if (!IsPortListening(port))
     {
@@ -278,7 +281,8 @@ bool IsPortReleased(int port)
 
 bool ClearStaleProxyForConnection(
     LPTSTR connection,
-    std::map<int, bool>& releasedPorts)
+    std::map<int, bool>& releasedPorts,
+    bool waitForRelease)
 {
   std::vector<INTERNET_PER_CONN_OPTION> options(2);
   options[0].dwOption = INTERNET_PER_CONN_FLAGS;
@@ -313,7 +317,7 @@ bool ClearStaleProxyForConnection(
   auto [released, unchecked] = releasedPorts.try_emplace(*port, false);
   if (unchecked)
   {
-    released->second = IsPortReleased(*port);
+    released->second = IsPortReleased(*port, waitForRelease);
   }
   if (!released->second)
   {
@@ -332,13 +336,14 @@ bool ClearStaleProxyForConnection(
 namespace proxy
 {
 
-  bool ClearStaleProxy()
+  bool ClearStaleProxy(bool waitForRelease)
   {
     std::map<int, bool> releasedPorts;
     const bool cleared = ForEachConnection(
-        [&releasedPorts](LPTSTR connection)
+        [&releasedPorts, waitForRelease](LPTSTR connection)
         {
-          return ClearStaleProxyForConnection(connection, releasedPorts);
+          return ClearStaleProxyForConnection(
+              connection, releasedPorts, waitForRelease);
         });
     const bool settingsNotified = NotifySettingsChanged();
     return cleared && settingsNotified;
@@ -403,7 +408,11 @@ namespace proxy
       const flutter::MethodCall<flutter::EncodableValue> &method_call,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result)
   {
-    if (method_call.method_name() == "StopProxy")
+    if (method_call.method_name() == "ClearStaleProxy")
+    {
+      result->Success(ClearStaleProxy(false));
+    }
+    else if (method_call.method_name() == "StopProxy")
     {
       const bool stopped = stopProxy();
       proxy_applied_ = proxy_applied_ && !stopped;

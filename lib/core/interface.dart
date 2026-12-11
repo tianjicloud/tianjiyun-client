@@ -190,31 +190,13 @@ abstract class CoreHandlerInterface {
     );
   }
 
-  /// Exactly one of [privateKey] (an exportable P-256 scalar) or [keyAlias]
-  /// (a platform keystore key the core signs through) carries the key.
   Future<void> setDeviceAuth({
     required String certChainPem,
-    String? privateKey,
-    String? keyAlias,
-    bool resetBackoff = false,
+    required String privateKey,
   }) {
-    assert((privateKey == null) != (keyAlias == null));
     return _command(
       CoreMethod.deviceAuthSet,
-      arguments: {
-        'certChainPem': certChainPem,
-        'privateKey': ?privateKey,
-        'keyAlias': ?keyAlias,
-        if (resetBackoff) 'resetBackoff': true,
-      },
-    );
-  }
-
-  /// Whether an assured gateway has stopped retrying this device.
-  Future<bool> deviceAuthUnavailable() {
-    return _query(
-      CoreMethod.deviceAuthStatus,
-      (data) => _json(data)['unavailable'] == true,
+      arguments: {'certChainPem': certChainPem, 'privateKey': privateKey},
     );
   }
 

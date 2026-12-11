@@ -338,20 +338,6 @@ class _CoreContainerState extends ConsumerState<CoreManager>
   }
 
   @override
-  void onDeviceAuth(String state) {
-    commonPrint.log('[ASSURED] core event: $state', logLevel: LogLevel.warning);
-    final setup = ref.read(setupActionProvider.notifier);
-    if (state == 'failing') {
-      // A refusal may only mean the certificate is stale: check it now rather
-      // than at the next hourly pass. A new certificate lifts the backoff.
-      unawaited(setup.refreshDeviceAuth());
-    } else if (state == 'unavailable') {
-      setup.showAssuredUnavailableBanner();
-    }
-    super.onDeviceAuth(state);
-  }
-
-  @override
   void onRequest(TrackerInfo trackerInfo) async {
     ref.read(requestsProvider.notifier).addRequest(trackerInfo);
     ref.read(requestCountProvider.notifier).update((count) => count + 1);

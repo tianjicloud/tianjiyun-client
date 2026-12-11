@@ -1,40 +1,15 @@
 package com.follow.clash.core
 
-import com.follow.clash.core.mobile.DeviceSigner
 import com.follow.clash.core.mobile.Mobile
 import com.follow.clash.core.mobile.ResultHandler
 import com.follow.clash.core.mobile.TunHandler
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
-import java.security.KeyStore
-import java.security.PrivateKey
-import java.security.Signature
 
 object Core {
     /** Loads the Go library and runs its package init, which the first call otherwise pays for. */
-    fun load() {
-        Mobile.touch()
-        Mobile.setDeviceSigner(KeystoreDeviceSigner)
-    }
-
-    /**
-     * Signs the assured-line device-auth handshake with the bound Keystore key, which never
-     * leaves the keystore. The digest is already hashed (TLS 1.3 CertificateVerify), so it is
-     * signed as-is; the key was generated with DIGEST_NONE allowed.
-     */
-    private object KeystoreDeviceSigner : DeviceSigner {
-        override fun signDigest(alias: String, digest: ByteArray): ByteArray {
-            val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-            val key = keyStore.getKey(alias, null) as? PrivateKey
-                ?: throw IllegalStateException("no device key for $alias")
-            return Signature.getInstance("NONEwithECDSA").run {
-                initSign(key)
-                update(digest)
-                sign()
-            }
-        }
-    }
+    fun load() = Mobile.touch()
 
     fun forceGC() = Mobile.forceGC()
 

@@ -67,37 +67,6 @@ class _LevelKeyProvider implements DeviceKeyProvider {
       Uint8List.fromList(List<int>.filled(64, 1));
 }
 
-class _ReplaceableKeyProvider
-    implements DeviceKeyProvider, ReplaceableDeviceKey {
-  int ensureCalls = 0;
-  int prepareCalls = 0;
-
-  @override
-  Future<void> prepareReplacement() async => prepareCalls++;
-
-  @override
-  Future<DeviceKeyMaterial> ensureKey({
-    required Uint8List attestationChallenge,
-  }) async {
-    ensureCalls++;
-    return DeviceKeyMaterial(
-      spkiDer: Uint8List.fromList(List<int>.filled(91, ensureCalls)),
-      attestationChainDer: const [],
-      protectionLevel: DeviceKeyProtectionLevel.osKeystore,
-    );
-  }
-
-  @override
-  Future<bool> hasKey() async => true;
-
-  @override
-  Future<Uint8List> signMessageSha256(Uint8List message) async =>
-      Uint8List.fromList(List<int>.filled(64, 1));
-
-  @override
-  Future<void> deleteKey() async {}
-}
-
 void main() {
   test('fixed signing input vectors match contract byte-for-byte', () {
     expect(normalizeBindingCode('abcd-efgh'), 'ABCDEFGH');
@@ -382,8 +351,6 @@ void main() {
     () async {
       final store = _MemorySoftwareKeyStore();
       final keyProvider = SoftwareDeviceKeyProvider(store: store);
-      // Signing needs a bound key; only binding creates one.
-      await keyProvider.ensureKey(attestationChallenge: Uint8List(32));
       Map<String, String>? capturedHeaders;
       var status = HttpStatus.ok;
       var body = json.encode({'revoked': true});
@@ -486,77 +453,4 @@ void main() {
       expect(sentBody?['key_protection'], 'software_file');
     },
   );
-
-  test(
-    'a key_in_use 409 replaces a replaceable key and retries once',
-    () async {
-      final provider = _ReplaceableKeyProvider();
-      var calls = 0;
-      final client = DeviceBindingClient(
-        transport: _FakeDeviceTransport((
-          method,
-          endpoint,
-          headers,
-          body,
-        ) async {
-          calls++;
-          if (calls == 1) {
-            return DeviceHttpResponse(
-              statusCode: HttpStatus.conflict,
-              body: json.encode({'status': 'fail', 'code': 'key_in_use'}),
-            );
-          }
-          return DeviceHttpResponse(
-            statusCode: HttpStatus.ok,
-            body: json.encode({
-              'device_id': 'dv_new',
-              'subscription_url': 'https://bslvn.divinations.top/s/subToken',
-              'limit': 6,
-              'used': 2,
-            }),
-          );
-        }),
-      );
-
-      final result = await client.bind(
-        rawCode: 'abcd-efgh',
-        platform: 'windows',
-        deviceName: 'PC',
-        appVersion: '0.9.90',
-        keyProvider: provider,
-        hostCandidates: const ['bslvn.divinations.top'],
-      );
-      expect(result.deviceId, 'dv_new');
-      expect(calls, 2);
-      expect(provider.prepareCalls, 1);
-      expect(provider.ensureCalls, 2);
-    },
-  );
-
-  test('a key_in_use 409 is not reported as the device limit', () async {
-    final client = DeviceBindingClient(
-      transport: _FakeDeviceTransport(
-        (method, endpoint, headers, body) async => DeviceHttpResponse(
-          statusCode: HttpStatus.conflict,
-          body: json.encode({'status': 'fail', 'code': 'key_in_use'}),
-        ),
-      ),
-    );
-
-    await expectLater(
-      client.bind(
-        rawCode: 'abcd-efgh',
-        platform: 'linux',
-        deviceName: 'Laptop',
-        appVersion: '0.9.90',
-        keyProvider: _LevelKeyProvider(DeviceKeyProtectionLevel.software),
-        hostCandidates: const ['bslvn.divinations.top'],
-      ),
-      throwsA(
-        isA<DeviceBindingException>()
-            .having((e) => e.kind, 'kind', DeviceBindingErrorKind.keyInUse)
-            .having((e) => e.statusCode, 'statusCode', HttpStatus.conflict),
-      ),
-    );
-  });
 }
