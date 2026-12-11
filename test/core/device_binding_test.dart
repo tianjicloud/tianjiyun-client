@@ -70,7 +70,10 @@ class _LevelKeyProvider implements DeviceKeyProvider {
 void main() {
   test('fixed signing input vectors match contract byte-for-byte', () {
     expect(normalizeBindingCode('abcd-efgh'), 'ABCDEFGH');
-    expect(normalizeBindingCode('ABCD-EFGI'), isNull);
+    expect(normalizeBindingCode('ABCD-EFGU'), isNull);
+    // Look-alike letters read as the server reads them.
+    expect(normalizeBindingCode('OP5F-CO23'), '0P5FC023');
+    expect(normalizeBindingCode('ilab-cdef'), '11ABCDEF');
     expect(parseBindingCodeInput('tianji://bind?code=ab cd-efgh'), 'ABCDEFGH');
 
     final bindInput = buildBindSigningInput(
@@ -96,6 +99,83 @@ void main() {
     final challenge = bindingAttestationChallenge('ABCDEFGH');
     expect(challenge.length, 32);
   });
+
+  test(
+    'a bare 404 from an entry without the route moves on to the next',
+    () async {
+      final keyProvider = SoftwareDeviceKeyProvider(
+        store: _MemorySoftwareKeyStore(),
+      );
+      final asked = <String>[];
+      final client = DeviceBindingClient(
+        transport: _FakeDeviceTransport((
+          method,
+          endpoint,
+          headers,
+          body,
+        ) async {
+          asked.add(endpoint.host);
+          if (endpoint.host == 'backup.example') {
+            return const DeviceHttpResponse(statusCode: 404, body: 'Not Found');
+          }
+          return DeviceHttpResponse(
+            statusCode: 200,
+            body: json.encode({
+              'device_id': 'dv_ok',
+              'subscription_url': 'https://good.example/s/t',
+              'limit': 6,
+              'used': 1,
+            }),
+          );
+        }),
+      );
+      final ok = await client.bind(
+        rawCode: 'abcd-efgh',
+        platform: 'windows',
+        deviceName: 'PC',
+        appVersion: '0.9.104',
+        keyProvider: keyProvider,
+        hostCandidates: const ['backup.example', 'good.example'],
+      );
+      expect(ok.deviceId, 'dv_ok');
+      expect(asked, ['backup.example', 'good.example']);
+
+      // Our own code_invalid is final: the next entry is not tried.
+      asked.clear();
+      final strict = DeviceBindingClient(
+        transport: _FakeDeviceTransport((
+          method,
+          endpoint,
+          headers,
+          body,
+        ) async {
+          asked.add(endpoint.host);
+          return DeviceHttpResponse(
+            statusCode: 404,
+            body: json.encode({'status': 'fail', 'code': 'code_invalid'}),
+          );
+        }),
+      );
+      await expectLater(
+        strict.bind(
+          rawCode: 'abcd-efgh',
+          platform: 'windows',
+          deviceName: 'PC',
+          appVersion: '0.9.104',
+          keyProvider: keyProvider,
+          hostCandidates: const ['a.example', 'b.example'],
+        ),
+        throwsA(
+          isA<DeviceBindingException>().having(
+            (e) => e.kind,
+            'kind',
+            DeviceBindingErrorKind.codeInvalid,
+          ),
+        ),
+      );
+      expect(asked, ['a.example']);
+    },
+  );
 
   test(
     'bind covers 200, 404, 409, 429, 401 and software protection level',

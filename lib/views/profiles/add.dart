@@ -24,7 +24,7 @@ class AddProfileMenu extends ConsumerWidget {
       targetBuilder: builder,
       popupBuilder: (_) => PopupMenu(
         items: [
-          if (!system.isTV)
+          if (canScanBindQr)
             PopupMenuItem(
               glyph: AppGlyphs.qrCode,
               label: scanBindLabel(l10n),
@@ -40,6 +40,11 @@ class AddProfileMenu extends ConsumerWidget {
     );
   }
 }
+
+/// Reading a QR image needs mobile_scanner's image analysis, which has no
+/// Windows or Linux implementation; there the button would only raise a
+/// MissingPluginException, so it is not offered and the code is typed instead.
+bool get canScanBindQr => !system.isTV && !system.isWindows && !system.isLinux;
 
 /// Desktop has no camera page; its scan reads a saved QR image.
 String scanBindLabel(AppLocalizations l10n) =>
