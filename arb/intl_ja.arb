@@ -2045,7 +2045,7 @@
   "businessStatusExpiringSoon": "まもなく期限切れ",
   "businessNoSubscription": "まだデバイスがバインドされていません",
   "businessUnboundDescription": "デバイスをバインドすると、プラン・残り日数・通信量がここに表示されます。",
-  "businessExpiredNotice": "プランの有効期限が切れています。更新すると自動的に復元され、回線と設定は保持されます。",
+  "businessExpiredNotice": "プランの期限切れ。更新後すぐに復元します。",
   "businessDeleteSubscriptionConfirm": "現在のサブスクリプションを削除しますか？",
   "businessTrafficPerMonth": "{quota} / 月",
   "businessEveryHours": "{hours} 時間ごと",

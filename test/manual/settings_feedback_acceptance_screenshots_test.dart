@@ -9,6 +9,8 @@ import 'package:fl_clash/manager/theme_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/tools.dart';
@@ -129,7 +131,9 @@ void main() {
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(backgroundResidentialCheck: true));
       const child = BusinessTheme(
-        child: BusinessSettingsDesktopView(developerMode: false),
+        child: _SettingsDesktopShell(
+          child: BusinessSettingsDesktopView(developerMode: false),
+        ),
       );
       await _pump(tester, container: container, child: child, dark: false);
     },
@@ -149,7 +153,9 @@ void main() {
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(backgroundResidentialCheck: true));
       const child = BusinessTheme(
-        child: BusinessSettingsDesktopView(developerMode: false),
+        child: _SettingsDesktopShell(
+          child: BusinessSettingsDesktopView(developerMode: false),
+        ),
       );
       await _pump(tester, container: container, child: child, dark: true);
     },
@@ -409,4 +415,53 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);
   _chineseFontLoaded = true;
+}
+
+class _SettingsDesktopShell extends StatelessWidget {
+  const _SettingsDesktopShell({required this.child});
+
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const BusinessNavigationSidebar(
+          items: _items,
+          currentIndex: 3,
+          expanded: true,
+          onSelected: _ignoreIndex,
+          windowControls: Size.zero,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }

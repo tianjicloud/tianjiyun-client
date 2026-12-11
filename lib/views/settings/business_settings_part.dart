@@ -11,10 +11,10 @@ extension BusinessSettingsCategoryLabels on BusinessSettingsCategory {
   };
 
   Glyph get glyph => switch (this) {
-    BusinessSettingsCategory.general => AppGlyphs.settings,
-    BusinessSettingsCategory.network => AppGlyphs.vpn,
+    BusinessSettingsCategory.general => AppGlyphs.sun,
+    BusinessSettingsCategory.network => AppGlyphs.wifi,
     BusinessSettingsCategory.update => AppGlyphs.refresh,
-    BusinessSettingsCategory.advanced => AppGlyphs.iconTile,
+    BusinessSettingsCategory.advanced => AppGlyphs.tools,
   };
 
   String summary(AppLocalizations l10n) => switch (this) {
@@ -320,7 +320,7 @@ class BusinessSettingsMobileView extends ConsumerWidget {
           gutter: 0,
           children: [
             TjRow.nav(
-              leading: const GlyphIcon(AppGlyphs.paintbrush),
+              leading: const GlyphIcon(AppGlyphs.palette),
               title: l10n.businessPersonalizationTitle,
               value: themeName,
               onTap: () =>
@@ -555,7 +555,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
       children: [
         if (!mobile)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.paintbrush),
+            leading: const GlyphIcon(AppGlyphs.palette),
             title: l10n.businessPersonalizationTitle,
             value: themeLabel,
             onTap: () =>

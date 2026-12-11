@@ -1020,7 +1020,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Salida verificada",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Tu plan ha caducado. Se recupera automáticamente al renovar; tus líneas y ajustes se mantienen.",
+      "Plan caducado. Se restaura al renovar.",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(

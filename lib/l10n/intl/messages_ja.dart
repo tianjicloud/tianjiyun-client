@@ -827,7 +827,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "出口を確認済み",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "プランの有効期限が切れています。更新すると自動的に復元され、回線と設定は保持されます。",
+      "プランの期限切れ。更新後すぐに復元します。",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage("有効期限"),

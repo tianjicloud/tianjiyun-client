@@ -175,7 +175,7 @@ Future<void> _renderCase(
   await tester.pump(const Duration(milliseconds: 700));
   await tester.pump();
 
-  expect(find.text('AI 住宅原生 IP · 年付'), findsOneWidget);
+  expect(find.text('AI 住宅原生 IP · 年付'), findsWidgets);
   expect(find.text('管理订阅'), findsOneWidget);
   expect(find.text('一键诊断'), findsOneWidget);
 

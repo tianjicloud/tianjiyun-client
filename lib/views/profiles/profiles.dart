@@ -338,7 +338,6 @@ const _subsBlockGap = 10.0;
 const _subsDesktopGap = 16.0;
 const _subsActionHeightMobile = 44.0;
 const _subsTitleActionHeight = 36.0;
-const _subsBackSize = 36.0;
 
 class _BusinessProfilesPage extends ConsumerWidget {
   const _BusinessProfilesPage({
@@ -503,6 +502,24 @@ class _BusinessHeader extends StatelessWidget {
             weight: FontWeight.w700,
           ).copyWith(color: scheme.onSurface);
     final canPop = Navigator.of(context).canPop();
+    if (canPop) {
+      return MacOSWindowDragArea(
+        enabled: MacOSStyle.of(context),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            gutter,
+            TjPageToolbar.topOf(context),
+            gutter,
+            _subsHeaderBottom,
+          ),
+          child: TjSubpageHeader(
+            title: context.appLocalizations.businessSubscriptions,
+            onBack: () => context.safeNestedPop(),
+            actions: actions,
+          ),
+        ),
+      );
+    }
     return MacOSWindowDragArea(
       enabled: MacOSStyle.of(context),
       child: Padding(
@@ -516,10 +533,6 @@ class _BusinessHeader extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 40),
           child: Row(
             children: [
-              if (canPop) ...[
-                const _BusinessBackButton(),
-                SizedBox(width: mobile ? 10 : TjSpace.xs),
-              ],
               Expanded(
                 child: DefaultTextStyle(
                   style: style,
@@ -533,33 +546,6 @@ class _BusinessHeader extends StatelessWidget {
                 action,
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BusinessBackButton extends StatelessWidget {
-  const _BusinessBackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return Tooltip(
-      message: UiLocalizations.of(context).back,
-      child: PressSurface(
-        fill: context.raisedSurfaceLevel.colorOf(scheme),
-        shape: AppShape.all(12),
-        onPressed: () => context.safeNestedPop(),
-        child: SizedBox.square(
-          dimension: _subsBackSize,
-          child: Center(
-            child: GlyphIcon(
-              AppGlyphs.chevronBack,
-              size: 20,
-              color: scheme.onSurface,
-            ),
           ),
         ),
       ),
@@ -1919,7 +1905,7 @@ List<TjMenuItem> _subscriptionMenuItems(
       ),
     if (!sealed)
       TjMenuItem(
-        glyph: AppGlyphs.export,
+        glyph: AppGlyphs.upload,
         label: l10n.exportFile,
         onPressed: () => item._handleExportFile(context),
       ),

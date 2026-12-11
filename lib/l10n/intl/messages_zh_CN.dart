@@ -781,7 +781,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitVerifiedDetail": m17,
     "businessExitVerifiedShort": MessageLookupByLibrary.simpleMessage("出口已校验"),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "套餐已过期，续费后自动恢复，线路和设置都会保留。",
+      "套餐已过期，续费后立即恢复",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage("到期日期"),

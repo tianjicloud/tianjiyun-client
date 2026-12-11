@@ -32,12 +32,6 @@ const _desktopBlockGap = 16.0;
 const _columnGap = 16.0;
 const _groupTitleIndent = 16.0;
 const _groupTitleGap = 6.0;
-const _wellSize = 30.0;
-const _wellRadius = 9.0;
-const _rowIconSize = 17.0;
-const _chevronSize = 16.0;
-const _rowGap = 12.0;
-const _rowMinHeight = 52.0;
 const _buttonHeight = 44.0;
 const _buttonGap = 10.0;
 const _buttonRadius = 14.0;
@@ -438,6 +432,8 @@ class _ExpiredNotice extends ConsumerWidget {
             Expanded(
               child: Text(
                 l10n.businessExpiredNotice,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: _noticeTextStyle(context, accent),
               ),
             ),
@@ -686,7 +682,7 @@ class _HelpSection extends ConsumerWidget {
       title: l10n.businessHelp,
       children: [
         _NavRow(
-          glyph: AppGlyphs.target,
+          glyph: AppGlyphs.status,
           title: l10n.diagnosticsTitle,
           onTap: () => BaseNavigator.push(context, const DiagnosticsView()),
         ),
@@ -702,18 +698,18 @@ class _HelpSection extends ConsumerWidget {
             onTap: () => dialogs.openUrl(supportLinks.telegram!),
           ),
         _NavRow(
-          glyph: AppGlyphs.status,
+          glyph: AppGlyphs.shield,
           title: l10n.serviceStatus,
           onTap: () => dialogs.openUrl(statusPageUrl),
         ),
         _NavRow(
-          glyph: AppGlyphs.upload,
+          glyph: AppGlyphs.edit,
           title: l10n.feedbackTitle,
           onTap: () => showFeedbackSheet(context: context),
         ),
         if (bound)
           _NavRow(
-            glyph: AppGlyphs.logs,
+            glyph: AppGlyphs.upload,
             title: l10n.logUploadRecords,
             onTap: () => BaseNavigator.push(context, const LogRecordsView()),
           ),
@@ -824,84 +820,11 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final subtitle = this.subtitle;
-    return PressSurface(
-      fill: Colors.transparent,
-      shape: AppShape.none,
-      onPressed: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _rowMinHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TjSpace.md,
-            vertical: 10,
-          ),
-          child: Row(
-            children: [
-              _GlyphWell(glyph),
-              const SizedBox(width: _rowGap),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: _rowTitleStyle(context),
-                    ),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: _rowSubtitleStyle(context),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: _rowGap),
-              GlyphIcon(
-                AppGlyphs.chevronForward,
-                size: _chevronSize,
-                color: scheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GlyphWell extends StatelessWidget {
-  const _GlyphWell(this.glyph);
-
-  final Glyph glyph;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return SizedBox.square(
-      dimension: _wellSize,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: SurfaceLevel.block.colorOf(scheme),
-          shape: AppShape.all(_wellRadius),
-        ),
-        child: Center(
-          child: GlyphIcon(
-            glyph,
-            size: _rowIconSize,
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      ),
+    return TjRow.nav(
+      leading: GlyphIcon(glyph),
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
     );
   }
 }
@@ -977,18 +900,6 @@ TextStyle _noticeActionStyle(BuildContext context, Color color) =>
       leading: 18,
       weight: FontWeight.w600,
     ).copyWith(color: color);
-
-TextStyle _rowTitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 15,
-  leading: 20,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _rowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 16,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _buttonStyle(BuildContext context) => AppTextStyle.custom(
   context,

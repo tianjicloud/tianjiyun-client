@@ -2045,7 +2045,7 @@
   "businessStatusExpiringSoon": "Expire bientôt",
   "businessNoSubscription": "Aucun appareil lié pour l’instant",
   "businessUnboundDescription": "Votre offre, les jours restants et le trafic apparaîtront ici après l’appairage.",
-  "businessExpiredNotice": "Votre offre a expiré. Elle se rétablit automatiquement après renouvellement ; vos lignes et réglages sont conservés.",
+  "businessExpiredNotice": "Forfait expiré. Rétabli dès le renouvellement.",
   "businessDeleteSubscriptionConfirm": "Supprimer l'abonnement actuel ?",
   "businessTrafficPerMonth": "{quota} / mois",
   "businessEveryHours": "Toutes les {hours} h",

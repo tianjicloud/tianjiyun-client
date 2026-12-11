@@ -15433,10 +15433,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Your plan has expired. It recovers automatically after renewal; your lines and settings stay.`
+  /// `Plan expired. Restores right after renewal.`
   String get businessExpiredNotice {
     return Intl.message(
-      'Your plan has expired. It recovers automatically after renewal; your lines and settings stay.',
+      'Plan expired. Restores right after renewal.',
       name: 'businessExpiredNotice',
       desc: '',
       args: [],

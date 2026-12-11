@@ -831,7 +831,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "출구 확인 완료",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "요금제가 만료되었습니다. 갱신하면 자동으로 복구되며 회선과 설정은 유지됩니다.",
+      "요금제 만료. 갱신 후 바로 복구됩니다.",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage("만료일"),

@@ -961,7 +961,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Exit verified",
     ),
     "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
-      "Your plan has expired. It recovers automatically after renewal; your lines and settings stay.",
+      "Plan expired. Restores right after renewal.",
     ),
     "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(
