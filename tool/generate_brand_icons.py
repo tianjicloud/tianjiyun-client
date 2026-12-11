@@ -12,7 +12,7 @@ import argparse
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'assets_source/images/icon/tianjiyun-mark.png'
@@ -109,6 +109,15 @@ def banner(mark):
 
 def generate_windows_tray(mark):
     sizes = [(size, size) for size in [16, 20, 24, 32, 40, 48, 64, 128, 256]]
+    for status, icon in tray_tints(mark):
+        save(
+            place(icon, 256, 0.96),
+            ROOT / f'assets/images/tray/windows/status_{status}.ico',
+            sizes=sizes,
+        )
+
+
+def tray_tints(mark):
     for status, tint in [(1, '#8490a2'), (2, None), (3, '#13b89d'), (4, '#e99a23')]:
         icon = mark.copy()
         if tint is not None:
@@ -116,11 +125,14 @@ def generate_windows_tray(mark):
                 ImageOps.grayscale(mark), '#172235', tint
             ).convert('RGBA')
             icon.putalpha(mark.getchannel('A'))
-        save(
-            place(icon, 256, 0.96),
-            ROOT / f'assets/images/tray/windows/status_{status}.ico',
-            sizes=sizes,
-        )
+        yield status, icon
+
+
+def generate_unix_tray(mark):
+    unix = ROOT / 'assets/images/tray/unix'
+    for status, icon in tray_tints(mark):
+        for folder, scale in [('', 1), ('2.0x/', 2), ('3.0x/', 3), ('4.0x/', 4)]:
+            save(place(icon, 18 * scale, 0.96), unix / f'{folder}status_{status}.png')
 
 
 def generate_macos_tray(shape):
@@ -148,6 +160,30 @@ def _tint(image, color):
     tinted = Image.new('RGBA', image.size, color)
     tinted.putalpha(image.getchannel('A'))
     return tinted
+
+
+def macos_plate(mark):
+    """The mark on a white rounded plate, on Apple's 824-in-1024 icon grid."""
+    canvas, plate, radius = 1024, 824, 185
+    offset = (canvas - plate) // 2
+    mask = Image.new('L', (canvas, canvas), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (offset, offset, offset + plate, offset + plate), radius, fill=255
+    )
+    shadow = Image.new('RGBA', (canvas, canvas), (15, 23, 42, 0))
+    shadow.putalpha(
+        ImageOps.expand(mask, border=0)
+        .transform(mask.size, Image.AFFINE, (1, 0, 0, 0, 1, -12))
+        .filter(ImageFilter.GaussianBlur(14))
+        .point(lambda v: v * 56 // 255)
+    )
+    fill = Image.new('RGBA', (1, 2))
+    fill.putpixel((0, 0), (255, 255, 255, 255))
+    fill.putpixel((0, 1), (0xEE, 0xF2, 0xF8, 255))
+    fill = fill.resize((canvas, canvas), Image.BILINEAR)
+    fill.putalpha(mask)
+    icon = Image.alpha_composite(shadow, fill)
+    return Image.alpha_composite(icon, place(mark, canvas, plate / canvas * 0.76))
 
 
 def main():
@@ -204,7 +240,7 @@ def main():
     entries = json.loads((iconset / 'Contents.json').read_text())['images']
     for filename in sorted({entry['filename'] for entry in entries}):
         size = int(Path(filename).stem.removeprefix('app_icon_'))
-        save(place(mark, size, 0.80), iconset / filename)
+        save(macos_plate(mark).resize((size, size), Image.LANCZOS), iconset / filename)
 
 
 if __name__ == '__main__':
@@ -220,5 +256,6 @@ if __name__ == '__main__':
         generate_macos_tray(silhouette(load_mark()))
     else:
         generate_windows_tray(load_mark())
+        generate_unix_tray(load_mark())
         if not args.tray_only:
             main()
