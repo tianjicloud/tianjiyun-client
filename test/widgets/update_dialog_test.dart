@@ -10,11 +10,11 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:fl_clash/widgets/business_dialog.dart';
 import 'package:prism_ui/common_button.dart';
 
 import '../helpers/app_paths.dart';
@@ -93,11 +93,11 @@ Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
 /// The dialog blocks until the user answers, so tests must close it before
 /// awaiting the call that opened it.
 Future<void> tapCancel(WidgetTester tester) async {
-  final quiet = find.byType(TjButton);
+  final dialogButtons = find.byType(BusinessDialogButton);
   await tester.tap(
-    quiet.evaluate().isEmpty
+    dialogButtons.evaluate().isEmpty
         ? find.byType(TextButton).first
-        : find.byType(TjButton).first,
+        : dialogButtons.first,
   );
   await tester.pumpAndSettle();
 }
@@ -158,7 +158,7 @@ void main() {
         .checkUpdateResultHandle(data: release(_bulletsOnly));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('- Override scripts'), findsOneWidget);
+    expect(find.textContaining('· Override scripts'), findsOneWidget);
 
     await tapCancel(tester);
     await shown;
@@ -173,7 +173,8 @@ void main() {
         .read(commonActionProvider.notifier)
         .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
     await tester.pumpAndSettle();
-    await tapCancel(tester);
+    await tester.tap(find.text("Don't remind me again"));
+    await tester.pumpAndSettle();
     await shown;
 
     expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
@@ -222,7 +223,7 @@ void main() {
           .read(commonActionProvider.notifier)
           .checkUpdateResultHandle(data: release(_bulletsOnly), isUser: true);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TjButton, 'Update'));
+      await tester.tap(find.text('Update'));
       await tester.pump();
       return (container, shown);
     }
@@ -238,7 +239,7 @@ void main() {
         container.read(updateDownloadStateProvider),
         isA<UpdateDownloading>(),
       );
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
       await shown;
       await settleUntil(tester, () => shows('Update failed'));
@@ -268,7 +269,7 @@ void main() {
         isA<UpdateDownloading>(),
       );
       expect(find.text('Downloading update'), findsOneWidget);
-      expect(find.widgetWithText(TjButton, 'Cancel'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
       await settleUntil(
         tester,
         () => container.read(updateDownloadStateProvider) is UpdateReady,
@@ -280,9 +281,9 @@ void main() {
       expect(File(ready.path).readAsBytesSync(), package);
       expect(shows('Update failed'), isFalse);
       expect(find.text('Update ready'), findsOneWidget);
-      expect(find.widgetWithText(TjButton, 'Update now'), findsOneWidget);
+      expect(find.text('Update now'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(TjButton, 'Later'));
+      await tester.tap(find.text('Later').first);
       await tester.pumpAndSettle();
       await shown;
       await tester.runAsync(
@@ -304,7 +305,7 @@ void main() {
 
       final (container, shown) = await startUpdate(tester);
       await settleUntil(tester, () => File(partial).existsSync());
-      await tester.tap(find.widgetWithText(TjButton, 'Cancel'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       await shown;
       await settleUntil(

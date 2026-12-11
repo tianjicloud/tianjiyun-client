@@ -1,0 +1,65 @@
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
+import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+/// A pushed page's bar: a 36 square card-back plus a 17 title, two actions at
+/// most.
+class TjSubpageHeader extends StatelessWidget {
+  const TjSubpageHeader({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.actions = const [],
+  });
+
+  final String title;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final fill = context.raisedSurfaceLevel.colorOf(scheme);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        TjSpace.xxs,
+        0,
+        TjSpace.xxs,
+        6,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Row(
+          spacing: TjSpace.sm - 2,
+          children: [
+            SizedBox.square(
+              dimension: 36,
+              child: PressSurface(
+                fill: fill,
+                shape: AppShape.all(12),
+                look: PressLook.tint,
+                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                child: Center(
+                  child: IconTheme(
+                    data: IconThemeData(size: 20, color: scheme.onSurface),
+                    child: const GlyphIcon(AppGlyphs.arrowBack),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TjText.title2(context),
+              ),
+            ),
+            ...actions,
+          ],
+        ),
+      ),
+    );
+  }
+}

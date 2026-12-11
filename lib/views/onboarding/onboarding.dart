@@ -14,6 +14,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/widgets/vpn_authorization_sheet.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -663,7 +664,7 @@ class _ImportedView extends ConsumerWidget {
 
   Future<void> _connect(BuildContext context, WidgetRef ref) async {
     if (system.isAndroid) {
-      final proceed = await _showVpnAuthorizationSheet(context);
+      final proceed = await showVpnAuthorizationSheet(context);
       if (!proceed) return;
     }
     ref.read(onboardingProvider.notifier).connecting();
@@ -706,31 +707,6 @@ class _ImportedView extends ConsumerWidget {
       ],
     );
   }
-}
-
-Future<bool> _showVpnAuthorizationSheet(BuildContext context) async {
-  final appLocalizations = context.appLocalizations;
-  final proceed = await showTjSheet<bool>(
-    context,
-    title: appLocalizations.onboardingVpnTitle,
-    child: Text(
-      appLocalizations.onboardingVpnDescription,
-      style: TjText.body(context),
-    ),
-    secondary: Builder(
-      builder: (sheetContext) => TjButton.secondary(
-        label: appLocalizations.onboardingNotNow,
-        onPressed: () => Navigator.of(sheetContext).pop(false),
-      ),
-    ),
-    primary: Builder(
-      builder: (sheetContext) => TjButton.primary(
-        label: appLocalizations.onboardingContinue,
-        onPressed: () => Navigator.of(sheetContext).pop(true),
-      ),
-    ),
-  );
-  return proceed == true;
 }
 
 class _FailedView extends ConsumerWidget {

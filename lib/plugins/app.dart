@@ -273,6 +273,11 @@ class App {
     return methodChannel.invokeMethod<bool>('openVpnSettings');
   }
 
+  Future<bool?> isVpnPermissionGranted() async {
+    if (!Platform.isAndroid) return true;
+    return methodChannel.invokeMethod<bool>('isVpnPermissionGranted');
+  }
+
   Future<({bool user, bool system, bool root})> locateCaCertificate(
     List<int> der,
   ) async {

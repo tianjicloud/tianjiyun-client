@@ -69,6 +69,53 @@ abstract final class TjText {
     weight: FontWeight.w500,
   ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
+  static TextStyle captionStrong(BuildContext context) => _style(
+    context,
+    size: 12,
+    leading: 16,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+  static TextStyle subheadline(BuildContext context) => _style(
+    context,
+    size: 15,
+    leading: 20,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle subheadlineStrong(BuildContext context) => _style(
+    context,
+    size: 15,
+    leading: 20,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle bodySmall(BuildContext context) => _style(
+    context,
+    size: 14,
+    leading: 21,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle bodySmallStrong(BuildContext context) => _style(
+    context,
+    size: 14,
+    leading: 21,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle title3(BuildContext context) => _style(
+    context,
+    size: 20,
+    leading: 25,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
+  static TextStyle codeLarge(BuildContext context) => _style(
+    context,
+    size: 26,
+    leading: 32,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface, letterSpacing: 2);
+
   static TextStyle number(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 

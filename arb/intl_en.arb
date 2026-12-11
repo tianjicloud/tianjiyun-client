@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "Update download test",
   "updateDownloadStarted": "Downloading the update. Follow its progress on the dashboard.",
   "updateReady": "Update ready",
-  "updateReadyTip": "The update has downloaded. Tap to install it.",
+  "updateReadyTip": "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
   "stopUpdateDownloadTip": "Stop downloading the update?",
   "updateInstallFailed": "The update could not be installed. You can download it from the release page instead.",
   "updateNotVerified": "The downloaded update could not be verified.",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "Connect",
   "onboardingNotNow": "Not now",
   "onboardingVpnTitle": "One system permission needed",
-  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once.",
+  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
   "onboardingContinue": "Continue",
   "onboardingConnecting": "Connecting…",
   "onboardingConnectingDescription": "Once connected, the app will make one real request to the internet to confirm.",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "Some rules could not be switched",
   "sceneSuspended": "Scenes paused in residential mode",
   "diagnosticsTitle": "One-click diagnostics",
+  "diagnosticsDnsFootnote": "Proxy domains are resolved by the line · Mainland domains by the local DNS",
+  "diagnosticsSummary": "Failed {failed} · Passed {passed} · Unverified {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "Checking…",
+  "diagnosticsRunningAction": "Diagnosing…",
+  "diagnosticsRunning": "Checking each item. This takes about 10 seconds.",
   "diagnosticsRunAgain": "Run again",
   "diagnosticsStart": "Start",
   "diagnosticsPassed": "Passed",
@@ -2080,7 +2098,9 @@
   },
   "logUploadFeedbackSubmit": "Upload logs and contact support",
   "logUploadRecords": "Log upload history",
+  "logRecordsDescription": "Send the code to support and they can find the matching logs. Tap a row to copy it.",
   "logUploadCodeGuidance": "Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.",
+  "logUploadDoneNote": "Send this code to support. The upload removed URLs and IPs.",
   "logUploadContactSupport": "Contact support",
   "logRecordsEmpty": "No logs uploaded yet",
   "logRecordsUnavailable": "Temporarily unavailable",

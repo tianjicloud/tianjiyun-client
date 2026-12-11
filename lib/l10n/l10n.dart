@@ -9267,10 +9267,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The update has downloaded. Tap to install it.`
+  /// `The update has downloaded. Tap to install it. The connection will briefly drop during installation.`
   String get updateReadyTip {
     return Intl.message(
-      'The update has downloaded. Tap to install it.',
+      'The update has downloaded. Tap to install it. The connection will briefly drop during installation.',
       name: 'updateReadyTip',
       desc: '',
       args: [],
@@ -9607,10 +9607,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once.`
+  /// `The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.`
   String get onboardingVpnDescription {
     return Intl.message(
-      'The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once.',
+      'The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.',
       name: 'onboardingVpnDescription',
       desc: '',
       args: [],
@@ -10862,6 +10862,56 @@ class AppLocalizations {
     return Intl.message(
       'One-click diagnostics',
       name: 'diagnosticsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy domains are resolved by the line · Mainland domains by the local DNS`
+  String get diagnosticsDnsFootnote {
+    return Intl.message(
+      'Proxy domains are resolved by the line · Mainland domains by the local DNS',
+      name: 'diagnosticsDnsFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Failed {failed} · Passed {passed} · Unverified {unverified}`
+  String diagnosticsSummary(int failed, int passed, int unverified) {
+    return Intl.message(
+      'Failed $failed · Passed $passed · Unverified $unverified',
+      name: 'diagnosticsSummary',
+      desc: '',
+      args: [failed, passed, unverified],
+    );
+  }
+
+  /// `Checking…`
+  String get diagnosticsChecking {
+    return Intl.message(
+      'Checking…',
+      name: 'diagnosticsChecking',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Diagnosing…`
+  String get diagnosticsRunningAction {
+    return Intl.message(
+      'Diagnosing…',
+      name: 'diagnosticsRunningAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checking each item. This takes about 10 seconds.`
+  String get diagnosticsRunning {
+    return Intl.message(
+      'Checking each item. This takes about 10 seconds.',
+      name: 'diagnosticsRunning',
       desc: '',
       args: [],
     );
@@ -15644,11 +15694,31 @@ class AppLocalizations {
     );
   }
 
+  /// `Send the code to support and they can find the matching logs. Tap a row to copy it.`
+  String get logRecordsDescription {
+    return Intl.message(
+      'Send the code to support and they can find the matching logs. Tap a row to copy it.',
+      name: 'logRecordsDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.`
   String get logUploadCodeGuidance {
     return Intl.message(
       'Send the log code to support. You can also find it later under Settings → Log upload history or in the web panel under My devices.',
       name: 'logUploadCodeGuidance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send this code to support. The upload removed URLs and IPs.`
+  String get logUploadDoneNote {
+    return Intl.message(
+      'Send this code to support. The upload removed URLs and IPs.',
+      name: 'logUploadDoneNote',
       desc: '',
       args: [],
     );

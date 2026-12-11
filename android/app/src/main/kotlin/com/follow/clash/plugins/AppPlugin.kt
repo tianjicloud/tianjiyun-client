@@ -271,6 +271,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 result.success(startSettings(Intent(Settings.ACTION_VPN_SETTINGS)))
             }
 
+            "isVpnPermissionGranted" -> {
+                result.success(VpnService.prepare(GlobalState.application) == null)
+            }
+
             "getLastExitInfo" -> reply(result) {
                 GlobalState.lastExitInfo()
             }

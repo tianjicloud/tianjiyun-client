@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "更新下载测试",
   "updateDownloadStarted": "已开始下载更新，可在首页查看进度",
   "updateReady": "更新已就绪",
-  "updateReadyTip": "更新已下载，点击安装",
+  "updateReadyTip": "更新已下载，点击安装。安装时会短暂断开连接。",
   "stopUpdateDownloadTip": "要停止下载更新吗？",
   "updateInstallFailed": "无法安装更新，可以前往发布页手动下载。",
   "updateNotVerified": "下载的更新未通过校验。",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "连接",
   "onboardingNotNow": "暂不连接",
   "onboardingVpnTitle": "需要一次系统授权",
-  "onboardingVpnDescription": "接下来系统会询问是否允许天机云创建 VPN 连接，请点「确定」。只需要授权这一次。",
+  "onboardingVpnDescription": "接下来系统会询问是否允许天机云建立 VPN 连接，点「确定」即可。只需授权一次，天机云不会读取你的浏览内容。",
   "onboardingContinue": "继续",
   "onboardingConnecting": "正在连接…",
   "onboardingConnectingDescription": "连上后会实际访问一次外网来确认",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "部分规则未能切换",
   "sceneSuspended": "家宽模式下，场景切换已暂停",
   "diagnosticsTitle": "一键诊断",
+  "diagnosticsDnsFootnote": "代理流量的域名由线路端解析 · 大陆域名由本地 DNS 解析",
+  "diagnosticsSummary": "未通过 {failed} · 通过 {passed} · 未能检测 {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "检测中…",
+  "diagnosticsRunningAction": "诊断中…",
+  "diagnosticsRunning": "正在逐项检查，大约需要 10 秒。",
   "diagnosticsRunAgain": "重新诊断",
   "diagnosticsStart": "开始诊断",
   "diagnosticsPassed": "通过",
@@ -1942,7 +1960,7 @@
   "providerUpdateFailedUsingOld": "更新失败，使用旧版",
   "businessContactSupport": "联系客服",
   "remoteUpdateRequiredTitle": "需要更新",
-  "remoteUpdateRequiredMessage": "当前版本过旧，请更新后继续使用",
+  "remoteUpdateRequiredMessage": "当前版本过旧，请更新后继续使用。",
   "remoteTelegramSupport": "Telegram 客服群",
   "service": "服务",
   "restartService": "重启服务",
@@ -2080,7 +2098,9 @@
   },
   "logUploadFeedbackSubmit": "上传日志并联系客服",
   "logUploadRecords": "日志上传记录",
+  "logRecordsDescription": "把记录码发给客服，客服就能找到对应的日志。点一行即可复制。",
   "logUploadCodeGuidance": "请把日志码发给客服。之后也可以在『设置 → 日志上传记录』或网页面板『我的设备』里找到它。",
+  "logUploadDoneNote": "把这串记录码发给客服即可。上传前已去掉网址和 IP。",
   "logUploadContactSupport": "联系客服",
   "logRecordsEmpty": "还没有上传过日志",
   "logRecordsUnavailable": "暂时无法获取",
