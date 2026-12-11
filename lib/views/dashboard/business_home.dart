@@ -113,13 +113,17 @@ class _MobileHome extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: _mobileGap,
+              // No Column spacing here: hidden notices would still take a gap.
+              // Each visible block owns its bottom gap instead.
               children: [
                 const _MobileHeader(),
                 const RemoteNoticeBanner(),
-                const _HomeExpiryNotice(),
-                const _MobileTrafficNotice(),
-                const _MainCard(desktop: false),
+                const _HomeExpiryNotice(gapBelow: _mobileGap),
+                const _MobileTrafficNotice(gapBelow: _mobileGap),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: _mobileGap),
+                  child: _MainCard(desktop: false),
+                ),
                 _HomeCards(desktop: false, platform: platform, cards: cards),
               ],
             ),
@@ -172,7 +176,7 @@ class _MobileHeader extends ConsumerWidget {
     final status = profileExpiryStatus(profile);
     final due = profileExpiryDue(profile) && !status.expired;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8 + _mobileGap),
       child: Row(
         children: [
           const TjBetaLogo(
@@ -260,7 +264,9 @@ class _ExpiryPill extends ConsumerWidget {
 }
 
 class _HomeExpiryNotice extends ConsumerWidget {
-  const _HomeExpiryNotice();
+  const _HomeExpiryNotice({this.gapBelow = 0});
+
+  final double gapBelow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -268,22 +274,28 @@ class _HomeExpiryNotice extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider);
     final status = profileExpiryStatus(profile);
     if (status.expired) {
-      return _HomeNoticeBar(
-        error: true,
-        message: strings.homeExpiredNotice,
-        actionLabel: strings.homeRenewNow,
-        onAction: () => unawaited(
-          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+      return _withGap(
+        gapBelow,
+        _HomeNoticeBar(
+          error: true,
+          message: strings.homeExpiredNotice,
+          actionLabel: strings.homeRenewNow,
+          onAction: () => unawaited(
+            dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+          ),
         ),
       );
     }
     if (profileExpiryDue(profile) && status.daysLeft != null) {
-      return _HomeNoticeBar(
-        error: false,
-        message: strings.homeSoonNotice(status.daysLeft!),
-        actionLabel: strings.renew,
-        onAction: () => unawaited(
-          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+      return _withGap(
+        gapBelow,
+        _HomeNoticeBar(
+          error: false,
+          message: strings.homeSoonNotice(status.daysLeft!),
+          actionLabel: strings.renew,
+          onAction: () => unawaited(
+            dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+          ),
         ),
       );
     }
@@ -893,8 +905,18 @@ class _PowerToggle extends ConsumerWidget {
   }
 }
 
+/// Adds the gap under a notice only while it is visible.
+Widget _withGap(double gap, Widget child) => gap == 0
+    ? child
+    : Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: child,
+      );
+
 class _MobileTrafficNotice extends ConsumerStatefulWidget {
-  const _MobileTrafficNotice();
+  const _MobileTrafficNotice({this.gapBelow = 0});
+
+  final double gapBelow;
 
   @override
   ConsumerState<_MobileTrafficNotice> createState() =>
@@ -930,13 +952,16 @@ class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
     );
     if (enabled) return const SizedBox.shrink();
     final strings = context.appLocalizations;
-    return TjNotice(
-      level: TjNoticeLevel.warn,
-      title: strings.mobileTrafficNotProxiedTitle,
-      message: strings.mobileTrafficNotProxiedDesc,
-      actionLabel: strings.turnOn,
-      actionBusy: _busy,
-      onAction: () => unawaited(_enable()),
+    return _withGap(
+      widget.gapBelow,
+      TjNotice(
+        level: TjNoticeLevel.warn,
+        title: strings.mobileTrafficNotProxiedTitle,
+        message: strings.mobileTrafficNotProxiedDesc,
+        actionLabel: strings.turnOn,
+        actionBusy: _busy,
+        onAction: () => unawaited(_enable()),
+      ),
     );
   }
 }

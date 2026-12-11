@@ -19,6 +19,15 @@ const _expandedSidebarWidth = 220.0;
 const _compactSidebarWidth = 56.0;
 const _dockHeight = 64.0;
 
+/// 业务导航字形与设计稿统一：首页=房子、线路=路线、账户/我的=人像、设置=齿轮。
+Glyph _businessGlyph(NavigationItem item) => switch (item.label) {
+  PageLabel.dashboard => AppGlyphs.home,
+  PageLabel.proxies => AppGlyphs.route,
+  PageLabel.account => AppGlyphs.user,
+  PageLabel.tools => AppGlyphs.gear,
+  _ => item.glyph,
+};
+
 String _navigationLabel(
   BuildContext context,
   PageLabel page, {
@@ -481,7 +490,7 @@ class _BusinessSidebarItem extends StatelessWidget {
                                   : foreground,
                             ),
                             child: AnimatedGlyph(
-                              glyph: item.glyph,
+                              glyph: _businessGlyph(item),
                               filled: selected,
                             ),
                           ),
@@ -616,9 +625,7 @@ class _BusinessDockItem extends StatelessWidget {
                     IconTheme.merge(
                       data: IconThemeData(size: 21, color: color),
                       child: AnimatedGlyph(
-                        glyph: item.label == PageLabel.tools
-                            ? AppGlyphs.sliders
-                            : item.glyph,
+                        glyph: _businessGlyph(item),
                         filled: selected,
                       ),
                     ),

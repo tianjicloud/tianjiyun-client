@@ -1036,6 +1036,21 @@ abstract final class AppGlyphs {
     ),
   ]);
 
+  /// 与设计稿 kit 的 'user' 一致：头 + 肩（线性，无外圈）。
+  static const user = Glyph([
+    GlyphCircle(12, 8, 4),
+    GlyphPath('M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', role: GlyphRole.line),
+  ]);
+
+  /// 与设计稿 kit 的 'gear' 一致：中心圆 + 八向短线。
+  static const gear = Glyph([
+    GlyphCircle(12, 12, 3),
+    GlyphPath(
+      'M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+      role: GlyphRole.line,
+    ),
+  ]);
+
   static const sparkle = Glyph([
     GlyphPolyline([
       GlyphVertex(10, 6.4, 0.9),

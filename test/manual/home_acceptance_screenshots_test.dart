@@ -250,6 +250,9 @@ Future<void> _render(
   required _SidebarMode sidebar,
 }) async {
   await _loadFonts(tester);
+  // Automated tests paint BoxShadow without its blur by default, which turns
+  // the floating switch's soft glow into what reads as a second circle.
+  debugDisableShadows = false;
   await preferences.mockPreferences();
   await tester.runAsync(
     () => Directory(_acceptanceDirectory).create(recursive: true),
@@ -369,6 +372,7 @@ Future<void> _render(
       '$_acceptanceDirectory/$filename',
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
   );
+  debugDisableShadows = true;
   await tester.pumpWidget(const SizedBox.shrink());
   container.dispose();
 }
@@ -530,7 +534,7 @@ Future<void> _precacheBrand(WidgetTester tester) async {
   final context = tester.element(finder.first);
   final ratio = MediaQuery.devicePixelRatioOf(context);
   await tester.runAsync(() async {
-    for (final size in const [28.0, 34.0]) {
+    for (final size in const [28.0, 30.0, 34.0]) {
       final pixels = (size * ratio).round();
       await precacheImage(
         ResizeImage(

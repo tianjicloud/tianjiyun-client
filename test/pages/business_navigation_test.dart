@@ -168,8 +168,7 @@ void main() {
     final dashboardGlyph = find.descendant(
       of: find.byType(BusinessNavigationSidebar),
       matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is AnimatedGlyph && widget.glyph == AppGlyphs.dashboard,
+        (widget) => widget is AnimatedGlyph && widget.glyph == AppGlyphs.home,
       ),
     );
     expect(tester.getCenter(dashboardGlyph).dy, moreOrLessEquals(rowCenter));

@@ -26,7 +26,7 @@ class BusinessBrandMark extends StatelessWidget {
 
 void precacheBusinessBrandMarks(BuildContext context) {
   final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-  for (final size in const [28.0, 34.0]) {
+  for (final size in const [28.0, 30.0, 34.0]) {
     final cacheSize = (size * devicePixelRatio).round();
     unawaited(
       precacheImage(
