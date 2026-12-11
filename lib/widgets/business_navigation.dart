@@ -17,7 +17,7 @@ import 'package:prism_ui/prism_ui.dart';
 
 const _expandedSidebarWidth = 220.0;
 const _compactSidebarWidth = 56.0;
-const _dockHeight = 72.0;
+const _dockHeight = 64.0;
 
 String _navigationLabel(
   BuildContext context,
@@ -527,23 +527,33 @@ class BusinessNavigationDock extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static double insetOf(BuildContext context) =>
-      _dockHeight + MediaQuery.paddingOf(context).bottom;
+      100 + MediaQuery.paddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return SizedBox(
-      height: _dockHeight + bottom,
-      child: Surface(
-        color: context.colorScheme.brightness == Brightness.light
-            ? BusinessPalette.dockLight
-            : BusinessPalette.dockDark,
-        shape: Border(top: Divider.createBorderSide(context)),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottom),
-          child: SizedBox(
-            key: const ValueKey('business-navigation-dock-bar'),
-            height: _dockHeight,
+    final scheme = context.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 20),
+      child: SizedBox(
+        key: const ValueKey('business-navigation-dock-bar'),
+        height: _dockHeight,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: dark
+                ? const Color.fromRGBO(28, 35, 46, 0.9)
+                : const Color.fromRGBO(255, 255, 255, 0.92),
+            shape: AppShape.full.copyWith(
+              side: BorderSide(
+                color: scheme.onSurface.withValues(alpha: dark ? 0.12 : 0.07),
+                width: 0.5,
+              ),
+            ),
+            shadows: TjElevation.card(context),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Row(
               children: [
                 for (final (index, item) in items.indexed)
@@ -576,37 +586,35 @@ class _BusinessDockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = context.colorScheme.brightness == Brightness.dark;
-    final primary = context.colorScheme.primary;
-    final color = selected
-        ? accentInkOf(context.colorScheme)
-        : context.colorScheme.onSurfaceVariant;
+    final scheme = context.colorScheme;
+    final color = selected ? accentInkOf(scheme) : scheme.onSurfaceVariant;
     return Semantics(
+      key: ValueKey('business-navigation-item-${item.label.name}'),
       button: true,
       selected: selected,
       label: _navigationLabel(context, item.label, mobile: true),
       child: FocusRing(
-        shape: AppShape.md,
+        shape: AppShape.full,
         child: PressRegion(
           onTap: onTap,
           overlay: PressRegion.hoverOverlay,
-          child: SizedBox(
-            height: _dockHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme.merge(
-                  data: IconThemeData(size: 20, color: color),
-                  child: Container(
-                    width: 56,
-                    height: 30,
-                    decoration: ShapeDecoration(
-                      color: selected
-                          ? primary.withValues(alpha: dark ? 0.2 : 0.1)
-                          : Colors.transparent,
-                      shape: AppShape.full,
-                    ),
-                    child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: SizedBox(
+              height: 50,
+              child: DecoratedBox(
+                key: ValueKey(
+                  'business-navigation-item-${item.label.name}-indicator',
+                ),
+                decoration: ShapeDecoration(
+                  color: selected ? accentSoftOf(scheme) : Colors.transparent,
+                  shape: AppShape.full,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(size: 21, color: color),
                       child: AnimatedGlyph(
                         glyph: item.label == PageLabel.tools
                             ? AppGlyphs.sliders
@@ -614,19 +622,19 @@ class _BusinessDockItem extends StatelessWidget {
                         filled: selected,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _navigationLabel(context, item.label, mobile: true),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BusinessText.dockLabel(
+                        context,
+                        selected: selected,
+                      ).copyWith(color: color),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _navigationLabel(context, item.label, mobile: true),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BusinessText.dockLabel(
-                    context,
-                    selected: selected,
-                  ).copyWith(color: color),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -24,8 +24,7 @@ import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
 import '../helpers/traffic_stats_store.dart';
 
-const _acceptanceDirectory =
-    '/home/nianyi778/orca/workspaces/tianjiyun-flclash/ui-mine/build/_tmp/accept';
+const _acceptanceDirectory = 'build/_tmp/accept';
 const _screenKey = ValueKey('subscriptions-acceptance-capture');
 const _runAcceptanceScreenshots = bool.fromEnvironment(
   'RUN_SUBSCRIPTIONS_ACCEPTANCE_SCREENSHOTS',
@@ -98,6 +97,16 @@ void main() {
     dock: true,
     filename: 'mine-expired.png',
   );
+  _addScreenshotCase(
+    'floating navigation phone',
+    size: const Size(390, 844),
+    mode: ViewMode.mobile,
+    dark: false,
+    page: _Page.account,
+    dock: true,
+    safeBottom: 34,
+    filename: 'nav-floating.png',
+  );
 }
 
 enum _Page { subscriptions, account }
@@ -114,6 +123,7 @@ void _addScreenshotCase(
   _ProfileKind profile = _ProfileKind.active,
   bool openMenu = false,
   bool dock = false,
+  double safeBottom = 0,
 }) {
   testWidgets(
     description,
@@ -127,6 +137,7 @@ void _addScreenshotCase(
         profile: profile,
         openMenu: openMenu,
         dock: dock,
+        safeBottom: safeBottom,
         filename: filename,
       );
     },
@@ -144,6 +155,7 @@ Future<void> _renderCase(
   required _ProfileKind profile,
   required bool openMenu,
   required bool dock,
+  required double safeBottom,
   required String filename,
 }) async {
   await _loadChineseFont(tester);
@@ -197,9 +209,11 @@ Future<void> _renderCase(
 
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPadding);
   tester.view
     ..physicalSize = size
-    ..devicePixelRatio = 1;
+    ..devicePixelRatio = 1
+    ..padding = FakeViewPadding(bottom: safeBottom);
 
   final content = switch (page) {
     _Page.subscriptions =>

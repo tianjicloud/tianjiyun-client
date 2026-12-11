@@ -468,20 +468,27 @@ class _PhoneShell extends StatelessWidget {
         builder: _emptyBuilder,
       ),
     ];
-    return Stack(
-      children: [
-        Positioned.fill(child: BottomInsetScope(inset: 72, child: child)),
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: BusinessNavigationDock(
-            items: items,
-            selectedIndex: 0,
-            onSelected: _ignoreIndex,
+    return Builder(
+      builder: (context) => Stack(
+        children: [
+          Positioned.fill(
+            child: BottomInsetScope(
+              inset: BusinessNavigationDock.insetOf(context),
+              child: child,
+            ),
           ),
-        ),
-      ],
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BusinessNavigationDock(
+              items: items,
+              selectedIndex: 0,
+              onSelected: _ignoreIndex,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

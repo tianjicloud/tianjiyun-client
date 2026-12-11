@@ -766,10 +766,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Фоновая проверка домашнего IP",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Сплошной цвет"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Звёздный путь",
@@ -1263,10 +1262,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
@@ -1295,10 +1293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Открыть"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Тариф"),
-    "businessProfileEditPreviewDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
-        ),
+    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
+      "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
+    ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Ссылка содержит личный токен. Не передавайте её другим.",
     ),
@@ -2793,10 +2790,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Сертификат установлен",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -3468,10 +3464,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Не удалось импортировать",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Не удаётся подключиться к адресу подписки",
     ),

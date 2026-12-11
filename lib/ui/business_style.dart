@@ -692,9 +692,9 @@ abstract final class BusinessText {
   static TextStyle dockLabel(BuildContext context, {bool selected = false}) =>
       AppTextStyle.custom(
         context,
-        size: 12,
-        leading: 16,
-        weight: selected ? FontWeight.w600 : FontWeight.w400,
+        size: 11.5,
+        leading: 14,
+        weight: selected ? FontWeight.w600 : FontWeight.w500,
       );
 
   static TextStyle mobileMetric(BuildContext context) => AppTextStyle.custom(

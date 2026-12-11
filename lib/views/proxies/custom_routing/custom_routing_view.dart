@@ -1952,9 +1952,8 @@ class _RulesInputFieldState extends State<_RulesInputField> {
 
   @override
   void dispose() {
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.removeListener(_onFocusChanged);
+    _focusNode.dispose();
     super.dispose();
   }
 

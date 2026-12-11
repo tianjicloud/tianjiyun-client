@@ -7988,7 +7988,8 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one:
+          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16798,7 +16799,8 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc:
+          'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }

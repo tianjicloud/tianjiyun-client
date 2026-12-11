@@ -109,7 +109,7 @@ class _MobileHome extends StatelessWidget {
               _mobileGutter,
               top + 18,
               _mobileGutter,
-              bottom + 108,
+              bottom + (bottom == 0 ? 108 : 0),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,7 +127,7 @@ class _MobileHome extends StatelessWidget {
         ),
         PositionedDirectional(
           end: 20,
-          bottom: bottom + 20,
+          bottom: bottom == 0 ? 20 : bottom,
           child: const _PowerToggle(size: 68),
         ),
       ],

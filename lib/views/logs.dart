@@ -306,12 +306,17 @@ class _LogsViewState extends ConsumerState<LogsView>
         clipper: ShapeBorderClipper(shape: shape),
         child: logs.isEmpty
             ? const SizedBox.expand()
-            : ListView.separated(
+            : PrismListView(
                 padding: EdgeInsets.only(bottom: context.bottomInset),
                 itemCount: logs.length,
-                separatorBuilder: (_, _) => const _BusinessLogDivider(),
-                itemBuilder: (_, index) =>
+                estimatedItemExtent: 64,
+                itemBuilder: (_, index) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     _BusinessLogItem(log: logs[logs.length - 1 - index]),
+                    if (index < logs.length - 1) const _BusinessLogDivider(),
+                  ],
+                ),
               ),
       ),
     );
@@ -606,8 +611,8 @@ class _BusinessLogItem extends StatelessWidget {
               Text(
                 label,
                 style: AppTextStyle.caption1
-                    .of(context)
-                    .copyWith(fontWeight: FontWeight.w600, color: color),
+                    .of(context, emphasized: true)
+                    .copyWith(color: color),
               ),
             ],
           ),

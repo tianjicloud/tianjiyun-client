@@ -6,8 +6,10 @@ import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
+import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -69,6 +71,26 @@ const _inactiveScene = ScenePolicy(
   current: null,
   suspended: false,
 );
+
+Widget _emptyNavigationPage(BuildContext context) => const SizedBox.shrink();
+
+const _businessDockItems = [
+  NavigationItem(
+    glyph: AppGlyphs.dashboard,
+    label: PageLabel.dashboard,
+    builder: _emptyNavigationPage,
+  ),
+  NavigationItem(
+    glyph: AppGlyphs.proxies,
+    label: PageLabel.proxies,
+    builder: _emptyNavigationPage,
+  ),
+  NavigationItem(
+    glyph: AppGlyphs.account,
+    label: PageLabel.account,
+    builder: _emptyNavigationPage,
+  ),
+];
 
 class _VerifiedProbe extends OutboundIpProbe {
   @override
@@ -253,6 +275,64 @@ void main() {
     await tester.tap(find.text('全局'));
     await tester.pump();
     expect(harness.container.read(patchClashConfigProvider).mode, Mode.global);
+  });
+
+  testWidgets('phone power switch rests 16 above the floating navigation', (
+    tester,
+  ) async {
+    const size = Size(390, 844);
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final harness = await _harness(size: size, desktop: false);
+    addTearDown(harness.container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: harness.container,
+        child: TestApp(
+          child: Builder(
+            builder: (context) {
+              final inset = BusinessNavigationDock.insetOf(context);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: BottomInsetScope(
+                      inset: inset,
+                      child: const BusinessDashboardView(
+                        platform: SupportPlatform.Android,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: BusinessNavigationDock(
+                      items: _businessDockItems,
+                      selectedIndex: 0,
+                      onSelected: (_) {},
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final navigation = tester.getRect(
+      find.byKey(const ValueKey('business-navigation-dock-bar')),
+    );
+    final power = tester.getRect(
+      find.byKey(const ValueKey('home-connect-toggle')),
+    );
+    expect(navigation.top - power.bottom, 16);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('phone quick line taps switch the selected proxy', (

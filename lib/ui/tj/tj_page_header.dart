@@ -40,12 +40,14 @@ class TjPageHeader extends StatelessWidget {
     this.actions = const [],
     this.gutter,
     this.titleStyle,
+    this.minHeight,
   });
 
   final String title;
   final List<Widget> actions;
   final double? gutter;
   final TextStyle? titleStyle;
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +63,7 @@ class TjPageHeader extends StatelessWidget {
       top: TjPageToolbar.topOf(context),
       gutter: gutter,
       titleStyle: titleStyle,
+      minHeight: minHeight,
     );
   }
 }
@@ -92,6 +95,7 @@ class TjPageToolbar extends StatelessWidget {
     required this.top,
     this.gutter,
     this.titleStyle,
+    this.minHeight,
   });
 
   final Widget? leading;
@@ -100,6 +104,7 @@ class TjPageToolbar extends StatelessWidget {
   final double top;
   final double? gutter;
   final TextStyle? titleStyle;
+  final double? minHeight;
 
   static const barHeight = 48.0 + TjSpace.xs;
 
@@ -116,7 +121,7 @@ class TjPageToolbar extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(gutter, top, gutter, TjSpace.xs),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: context.isMobileView ? 40 : 32,
+            minHeight: minHeight ?? (context.isMobileView ? 40 : 32),
           ),
           child: Row(
             children: [

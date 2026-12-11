@@ -55,6 +55,7 @@ class AccountView extends ConsumerWidget {
     final header = TjPageHeader(
       title: mobile ? l10n.businessMine : l10n.businessAccount,
       gutter: mobile ? _mobileHeaderGutter : _desktopGutter,
+      minHeight: 40,
       titleStyle: AppTextStyle.custom(
         context,
         size: mobile ? 26 : 22,
@@ -530,7 +531,7 @@ class _UsageBar extends StatelessWidget {
 class _AccountButton extends StatelessWidget {
   const _AccountButton._({
     required this.label,
-    required this.primary,
+    required this.isPrimary,
     required this.phase,
     this.onPressed,
   });
@@ -538,7 +539,7 @@ class _AccountButton extends StatelessWidget {
   const _AccountButton.primary({required String label, VoidCallback? onPressed})
     : this._(
         label: label,
-        primary: true,
+        isPrimary: true,
         phase: BusyPhase.idle,
         onPressed: onPressed,
       );
@@ -547,18 +548,25 @@ class _AccountButton extends StatelessWidget {
     required String label,
     VoidCallback? onPressed,
     BusyPhase phase = BusyPhase.idle,
-  }) : this._(label: label, primary: false, phase: phase, onPressed: onPressed);
+  }) : this._(
+         label: label,
+         isPrimary: false,
+         phase: phase,
+         onPressed: onPressed,
+       );
 
   final String label;
-  final bool primary;
+  final bool isPrimary;
   final BusyPhase phase;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
-    final fill = primary ? scheme.primary : SurfaceLevel.block.colorOf(scheme);
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
+    final fill = isPrimary
+        ? scheme.primary
+        : SurfaceLevel.block.colorOf(scheme);
     final style = _buttonStyle(context).copyWith(color: foreground);
     final busy = phase != BusyPhase.idle;
     final content = Stack(
@@ -585,7 +593,7 @@ class _AccountButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: AppShape.all(_buttonRadius),
-          shadows: primary && onPressed != null
+          shadows: isPrimary && onPressed != null
               ? TjElevation.accent(scheme.primary)
               : null,
         ),

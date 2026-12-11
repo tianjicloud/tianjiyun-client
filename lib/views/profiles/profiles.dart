@@ -1761,7 +1761,7 @@ class _SubsCopyLinkButton extends StatelessWidget {
 class _SubsActionButton extends StatelessWidget {
   const _SubsActionButton._({
     required this.label,
-    required this.primary,
+    required this.isPrimary,
     required this.height,
     required this.phase,
     this.onPressed,
@@ -1773,7 +1773,7 @@ class _SubsActionButton extends StatelessWidget {
     VoidCallback? onPressed,
   }) : this._(
          label: label,
-         primary: true,
+         isPrimary: true,
          height: height,
          phase: BusyPhase.idle,
          onPressed: onPressed,
@@ -1786,14 +1786,14 @@ class _SubsActionButton extends StatelessWidget {
     BusyPhase phase = BusyPhase.idle,
   }) : this._(
          label: label,
-         primary: false,
+         isPrimary: false,
          height: height,
          phase: phase,
          onPressed: onPressed,
        );
 
   final String label;
-  final bool primary;
+  final bool isPrimary;
   final double height;
   final BusyPhase phase;
   final VoidCallback? onPressed;
@@ -1801,8 +1801,10 @@ class _SubsActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
-    final fill = primary ? scheme.primary : SurfaceLevel.block.colorOf(scheme);
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
+    final fill = isPrimary
+        ? scheme.primary
+        : SurfaceLevel.block.colorOf(scheme);
     final style = _subsButtonStyle(context).copyWith(color: foreground);
     final busy = phase != BusyPhase.idle;
     return SizedBox(
@@ -1810,7 +1812,7 @@ class _SubsActionButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: AppShape.all(14),
-          shadows: primary && onPressed != null
+          shadows: isPrimary && onPressed != null
               ? TjElevation.accent(scheme.primary)
               : null,
         ),
