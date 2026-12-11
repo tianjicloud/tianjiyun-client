@@ -2345,7 +2345,7 @@
   "appearanceLightHint": "Always use light.",
   "appearanceDarkHint": "Always use dark.",
   "appearanceFollowSystemHint": "Follow your device’s appearance setting.",
-  "appearanceSunriseSunsetHint": "Switches automatically at sunrise and sunset for your region, no location access needed.",
+  "appearanceSunriseSunsetHint": "Light at 6:00 and dark at 18:00 every day.",
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow",
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",

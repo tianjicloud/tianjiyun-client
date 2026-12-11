@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "始终使用浅色。",
   "appearanceDarkHint": "始终使用深色。",
   "appearanceFollowSystemHint": "跟随手机的深色模式设置。",
-  "appearanceSunriseSunsetHint": "按所在地区日出日落自动切换，不需要定位权限。",
+  "appearanceSunriseSunsetHint": "每天 6:00 切到浅色、18:00 切到深色。",
   "appearanceCompactSidebarDescription": "窗口较小时更省空间",
   "appearancePureBlackBackground": "纯黑背景",
   "appearanceTextSize": "文字大小",

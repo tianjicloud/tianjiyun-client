@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "Usar siempre el modo claro.",
   "appearanceDarkHint": "Usar siempre el modo oscuro.",
   "appearanceFollowSystemHint": "Seguir el ajuste de apariencia del dispositivo.",
-  "appearanceSunriseSunsetHint": "Cambia automáticamente con el amanecer y el atardecer de tu región, sin permiso de ubicación.",
+  "appearanceSunriseSunsetHint": "Claro a las 6:00 y oscuro a las 18:00 cada día.",
   "appearanceCompactSidebarDescription": "Ahorra espacio cuando la ventana es estrecha",
   "appearancePureBlackBackground": "Fondo negro puro",
   "appearanceTextSize": "Tamaño del texto",

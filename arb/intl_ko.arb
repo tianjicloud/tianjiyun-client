@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "항상 밝게 사용합니다.",
   "appearanceDarkHint": "항상 어둡게 사용합니다.",
   "appearanceFollowSystemHint": "기기의 화면 설정을 따릅니다.",
-  "appearanceSunriseSunsetHint": "지역의 일출·일몰에 맞춰 자동으로 전환하며 위치 권한이 필요 없습니다.",
+  "appearanceSunriseSunsetHint": "매일 6:00에 라이트, 18:00에 다크로 전환합니다.",
   "appearanceCompactSidebarDescription": "창이 좁을 때 공간을 절약합니다",
   "appearancePureBlackBackground": "순수 검정 배경",
   "appearanceTextSize": "글자 크기",

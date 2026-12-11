@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "常にライトを使います。",
   "appearanceDarkHint": "常にダークを使います。",
   "appearanceFollowSystemHint": "端末の表示設定に従います。",
-  "appearanceSunriseSunsetHint": "お住まいの地域の日の出・日の入りに合わせて自動で切り替えます。位置情報は不要です。",
+  "appearanceSunriseSunsetHint": "毎日 6:00 にライト、18:00 にダークへ切り替えます。",
   "appearanceCompactSidebarDescription": "ウィンドウが小さいときにスペースを節約します",
   "appearancePureBlackBackground": "純黒の背景",
   "appearanceTextSize": "文字サイズ",

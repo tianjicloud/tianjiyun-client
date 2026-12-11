@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "Всегда светлая тема.",
   "appearanceDarkHint": "Всегда тёмная тема.",
   "appearanceFollowSystemHint": "Следовать настройке оформления устройства.",
-  "appearanceSunriseSunsetHint": "Переключается автоматически на восходе и закате в вашем регионе, доступ к геолокации не нужен.",
+  "appearanceSunriseSunsetHint": "Светлая тема в 6:00 и тёмная в 18:00 каждый день.",
   "appearanceCompactSidebarDescription": "Экономит место в узком окне",
   "appearancePureBlackBackground": "Чёрный фон",
   "appearanceTextSize": "Размер текста",

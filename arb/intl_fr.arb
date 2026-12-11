@@ -2338,7 +2338,7 @@
   "appearanceLightHint": "Toujours utiliser le mode clair.",
   "appearanceDarkHint": "Toujours utiliser le mode sombre.",
   "appearanceFollowSystemHint": "Suivre le réglage d’apparence de votre appareil.",
-  "appearanceSunriseSunsetHint": "Bascule automatiquement au lever et au coucher du soleil de votre région, sans accès à la localisation.",
+  "appearanceSunriseSunsetHint": "Clair à 6 h et sombre à 18 h chaque jour.",
   "appearanceCompactSidebarDescription": "Libère de l’espace lorsque la fenêtre est étroite",
   "appearancePureBlackBackground": "Fond noir pur",
   "appearanceTextSize": "Taille du texte",
