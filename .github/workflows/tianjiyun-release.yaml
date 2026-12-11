@@ -262,6 +262,15 @@ jobs:
             services/helper
             plugins/rust_api/rust
 
+      - name: Provide unzip on Windows
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip -y --no-progress
+            echo 'C:\ProgramData\chocolatey\bin' >> "$GITHUB_PATH"
+          fi
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
