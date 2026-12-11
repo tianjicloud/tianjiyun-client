@@ -1583,7 +1583,7 @@
   "accentSakura": "Sakura",
   "accentForest": "Forêt",
   "businessMoreAppearance": "Plus d'options d'apparence",
-  "pureBlackDesc": "S’applique uniquement lorsque l’interface est sombre, y compris avec le thème sombre du système.",
+  "pureBlackDesc": "S’applique en mode sombre et économise la batterie sur les écrans OLED",
   "businessProxyCardDensity": "Densité des cartes proxy",
   "businessProxyIcons": "Icônes proxy",
   "businessMinimizeToTray": "Réduire dans la zone de notification",
@@ -2264,5 +2264,7 @@
   "appearanceFollowSystemHint": "Suivre le réglage d’apparence de votre appareil.",
   "appearanceSunriseSunsetHint": "Bascule automatiquement à 6 h et 18 h, sans accès à la localisation.",
   "appearanceCompactSidebarDescription": "Libère de l’espace lorsque la fenêtre est étroite.",
-  "appearancePureBlackBackground": "Fond noir pur"
+  "appearancePureBlackBackground": "Fond noir pur",
+  "appearanceTextSize": "Taille du texte",
+  "appearancePureBlackDescriptionDesktop": "S’applique en mode sombre"
 }

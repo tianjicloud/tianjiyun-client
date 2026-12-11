@@ -644,11 +644,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "Fond noir pur",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("S’applique en mode sombre"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
       "Lever et coucher du soleil",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "Bascule automatiquement à 6 h et 18 h, sans accès à la localisation.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
+      "Taille du texte",
     ),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "Maintenez un thème enregistré pour le renommer ou le supprimer.",
@@ -3545,7 +3550,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Clé publique"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Noir pur"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "S’applique uniquement lorsque l’interface est sombre, y compris avec le thème sombre du système.",
+      "S’applique en mode sombre et économise la batterie sur les écrans OLED",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Mode noir pur"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Code QR"),

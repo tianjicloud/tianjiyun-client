@@ -544,10 +544,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "순수 검정 배경",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("다크 모드에서 적용됩니다"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("일출 및 일몰"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "위치 권한 없이 매일 오전 6시와 오후 6시에 자동 전환합니다.",
     ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("글자 크기"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "저장한 테마를 길게 눌러 이름을 바꾸거나 삭제하세요.",
     ),
@@ -2779,7 +2782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "시스템의 어두운 테마를 따르는 경우를 포함해 화면이 어두울 때만 적용됩니다.",
+      "다크 모드에서 적용되며 OLED 화면의 배터리를 절약합니다",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),

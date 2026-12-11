@@ -1583,7 +1583,7 @@
   "accentSakura": "사쿠라",
   "accentForest": "포레스트",
   "businessMoreAppearance": "추가 화면 옵션",
-  "pureBlackDesc": "시스템의 어두운 테마를 따르는 경우를 포함해 화면이 어두울 때만 적용됩니다.",
+  "pureBlackDesc": "다크 모드에서 적용되며 OLED 화면의 배터리를 절약합니다",
   "businessProxyCardDensity": "프록시 카드 밀도",
   "businessProxyIcons": "프록시 아이콘",
   "businessMinimizeToTray": "트레이로 최소화",
@@ -2264,5 +2264,7 @@
   "appearanceFollowSystemHint": "기기의 화면 설정을 따릅니다.",
   "appearanceSunriseSunsetHint": "위치 권한 없이 매일 오전 6시와 오후 6시에 자동 전환합니다.",
   "appearanceCompactSidebarDescription": "창이 좁을 때 공간을 절약합니다.",
-  "appearancePureBlackBackground": "순수 검정 배경"
+  "appearancePureBlackBackground": "순수 검정 배경",
+  "appearanceTextSize": "글자 크기",
+  "appearancePureBlackDescriptionDesktop": "다크 모드에서 적용됩니다"
 }

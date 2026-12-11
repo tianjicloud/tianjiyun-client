@@ -1583,7 +1583,7 @@
   "accentSakura": "Сакура",
   "accentForest": "Лесной",
   "businessMoreAppearance": "Другие параметры оформления",
-  "pureBlackDesc": "Действует, только когда интерфейс тёмный, в том числе при следовании тёмной теме системы.",
+  "pureBlackDesc": "Действует в тёмной теме и экономит заряд на OLED-экранах",
   "businessProxyCardDensity": "Плотность карточек прокси",
   "businessProxyIcons": "Значки прокси",
   "businessMinimizeToTray": "Свернуть в трей",
@@ -2264,5 +2264,7 @@
   "appearanceFollowSystemHint": "Следовать настройке оформления устройства.",
   "appearanceSunriseSunsetHint": "Автоматическое переключение в 6:00 и 18:00 без доступа к геолокации.",
   "appearanceCompactSidebarDescription": "Экономит место в узком окне.",
-  "appearancePureBlackBackground": "Чёрный фон"
+  "appearancePureBlackBackground": "Чёрный фон",
+  "appearanceTextSize": "Размер текста",
+  "appearancePureBlackDescriptionDesktop": "Действует в тёмной теме"
 }

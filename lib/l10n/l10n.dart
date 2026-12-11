@@ -12732,10 +12732,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only applies when the interface is dark, including when following a dark system theme.`
+  /// `Effective in dark mode; saves power on OLED screens`
   String get pureBlackDesc {
     return Intl.message(
-      'Only applies when the interface is dark, including when following a dark system theme.',
+      'Effective in dark mode; saves power on OLED screens',
       name: 'pureBlackDesc',
       desc: '',
       args: [],
@@ -17258,6 +17258,26 @@ class AppLocalizations {
     return Intl.message(
       'Pure black background',
       name: 'appearancePureBlackBackground',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Text size`
+  String get appearanceTextSize {
+    return Intl.message(
+      'Text size',
+      name: 'appearanceTextSize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Effective in dark mode`
+  String get appearancePureBlackDescriptionDesktop {
+    return Intl.message(
+      'Effective in dark mode',
+      name: 'appearancePureBlackDescriptionDesktop',
       desc: '',
       args: [],
     );

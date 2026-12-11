@@ -8,7 +8,9 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
+import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/dashboard_lines.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
@@ -203,7 +205,7 @@ class _BusinessThemeContent extends ConsumerWidget {
                           child: TjSection(
                             key: const ValueKey('appearance-text-section'),
                             gutter: 0,
-                            title: l10n.textScale,
+                            title: l10n.appearanceTextSize,
                             children: const [
                               _TextSizeSelector(),
                               _CompactSidebarItem(),
@@ -223,7 +225,7 @@ class _BusinessThemeContent extends ConsumerWidget {
                   TjSection(
                     key: const ValueKey('appearance-text-section'),
                     gutter: _appearanceGutter(context),
-                    title: l10n.textScale,
+                    title: l10n.appearanceTextSize,
                     children: const [_TextSizeSelector()],
                   ),
                 ],
@@ -254,11 +256,12 @@ class _AppearanceSection extends ConsumerWidget {
     title: l10n.businessToolsAppearance,
     children: [
       const _AppearanceSelector(),
-      const TjSectionDivider(),
       TjRow.toggle(
         leading: const GlyphIcon(AppGlyphs.pureBlack),
         title: l10n.appearancePureBlackBackground,
-        subtitle: l10n.pureBlackDesc,
+        subtitle: system.isDesktop
+            ? l10n.appearancePureBlackDescriptionDesktop
+            : l10n.pureBlackDesc,
         value: ref.watch(
           themeSettingProvider.select((state) => state.pureBlack),
         ),
@@ -359,34 +362,41 @@ class _AppearanceChoice extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      PressSurface(
-        fill: selected
-            ? context.colorScheme.primary.withValues(alpha: 0.08)
-            : context.raisedSurfaceLevel.colorOf(context.colorScheme),
-        shape: AppShape.all(context.isMobileView ? 16 : 14),
-        onPressed: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TjSpace.xxs,
-            vertical: TjSpace.sm,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(width: 34, height: 22, child: _swatch(context)),
-              const SizedBox(height: TjSpace.xxs),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TjText.caption(context),
-              ),
-            ],
+      SizedBox(
+        width: double.infinity,
+        child: PressSurface(
+          fill: selected
+              ? context.colorScheme.primary.withValues(alpha: 0.08)
+              : context.raisedSurfaceLevel.colorOf(context.colorScheme),
+          shape: AppShape.all(context.isMobileView ? 16 : 14),
+          onPressed: onPressed,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: TjSpace.xxs,
+              vertical: TjSpace.sm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(width: 34, height: 22, child: _swatch(context)),
+                const SizedBox(height: TjSpace.xxs),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TjText.caption(context),
+                ),
+              ],
+            ),
           ),
         ),
       ),
       if (selected)
-        const Positioned(top: -5, right: -5, child: BusinessSelectionBadge()),
+        const Positioned(
+          top: TjSpace.xxs,
+          right: TjSpace.xxs,
+          child: BusinessSelectionBadge(),
+        ),
     ],
   );
 
@@ -425,6 +435,11 @@ class _BusinessPreviewCard extends ConsumerWidget {
     final l10n = context.appLocalizations;
     final scheme = context.colorScheme;
     final mobile = context.isMobileView;
+    final currentLine = currentDashboardLine(ref);
+    final coreStatus = ref.watch(coreStatusProvider);
+    final trafficSamples = ref.watch(trafficsProvider).list;
+    final latestTraffic = trafficSamples.isEmpty ? null : trafficSamples.last;
+    final delay = currentLine?.delay;
     final title = _themeDisplayName(theme, l10n);
     final background = _appearanceBackground(context, theme);
     final cardColor = scheme.brightness == Brightness.dark
@@ -551,7 +566,7 @@ class _BusinessPreviewCard extends ConsumerWidget {
                                   ).copyWith(color: muted),
                                 ),
                                 Text(
-                                  l10n.appearancePreviewLineName,
+                                  currentLine?.displayName ?? '—',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TjText.bodyStrong(
@@ -560,7 +575,11 @@ class _BusinessPreviewCard extends ConsumerWidget {
                                 ),
                                 if (mobile)
                                   Text(
-                                    l10n.appearancePreviewConnectedDelay,
+                                    _businessConnectionSummary(
+                                      l10n,
+                                      coreStatus,
+                                      delay,
+                                    ),
                                     style: TjText.caption(
                                       context,
                                     ).copyWith(color: muted),
@@ -576,7 +595,7 @@ class _BusinessPreviewCard extends ConsumerWidget {
                               children: [
                                 powerButton(48),
                                 Text(
-                                  l10n.connected,
+                                  _coreStatusLabel(l10n, coreStatus),
                                   style: TjText.caption(
                                     context,
                                   ).copyWith(color: muted),
@@ -592,16 +611,18 @@ class _BusinessPreviewCard extends ConsumerWidget {
                                   style: TjText.caption(context),
                                 ),
                                 Text(
-                                  '3.2 MB/s',
+                                  latestTraffic == null
+                                      ? '—'
+                                      : '${latestTraffic.down.traffic.value} ${latestTraffic.down.traffic.unit}/s',
                                   style: TjText.footnoteStrong(context),
                                 ),
                                 const SizedBox(height: TjSpace.xxs),
                                 Text(
-                                  l10n.delayTest,
+                                  l10n.delay,
                                   style: TjText.caption(context),
                                 ),
                                 Text(
-                                  '37 ms',
+                                  delay == null ? '—' : '$delay ms',
                                   style: TjText.footnoteStrong(context),
                                 ),
                               ],
@@ -620,6 +641,21 @@ class _BusinessPreviewCard extends ConsumerWidget {
     );
   }
 }
+
+String _coreStatusLabel(AppLocalizations l10n, CoreStatus status) =>
+    switch (status) {
+      CoreStatus.connected => l10n.connected,
+      CoreStatus.connecting => l10n.connecting,
+      CoreStatus.disconnected => l10n.disconnected,
+    };
+
+String _businessConnectionSummary(
+  AppLocalizations l10n,
+  CoreStatus status,
+  int? delay,
+) => status == CoreStatus.connected
+    ? '${l10n.connected} · ${delay == null ? '—' : '$delay ms'}'
+    : _coreStatusLabel(l10n, status);
 
 Widget _appearanceBackground(BuildContext context, ThemeProps theme) {
   Widget withOverlay(Widget image) {
@@ -1012,7 +1048,7 @@ class _AppearanceDiySheet extends ConsumerWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: TjSpace.md,
+        spacing: TjSpace.sm,
         children: [
           const _DiyThemePreview(),
           Text(l10n.businessAccentColor, style: TjText.footnoteStrong(context)),
@@ -1030,6 +1066,7 @@ class _DiyThemePreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(themeSettingProvider);
+    final currentLine = currentDashboardLine(ref);
     final scheme = context.colorScheme;
     return SizedBox(
       height: context.isMobileView ? 120 : 110,
@@ -1062,20 +1099,10 @@ class _DiyThemePreview extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context
-                                  .appLocalizations
-                                  .appearancePreviewLineName,
+                              currentLine?.displayName ?? '—',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TjText.footnoteStrong(context),
-                            ),
-                            Text(
-                              context
-                                  .appLocalizations
-                                  .appearancePreviewConnectedDelay,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TjText.caption(context),
                             ),
                           ],
                         ),
@@ -1232,37 +1259,53 @@ class _AccentColorPicker extends ConsumerWidget {
         : Color(_appearanceAccentColors[0]);
     return Padding(
       padding: const EdgeInsets.all(TjSpace.md),
-      child: Wrap(
-        spacing: TjSpace.sm,
-        runSpacing: TjSpace.sm,
-        children: [
-          for (var index = 0; index < curated.length; index++)
-            _ColorSwatch(
-              key: ValueKey('appearance-accent-$index'),
-              color: Color(curated[index]),
-              systemColor: scheme.primary,
-              businessSelection: true,
-              isSelected: defaultSelected
-                  ? index == 0
-                  : selected == curated[index],
-              label: _accentLabel(l10n, index),
-              onPressed: () => ref
-                  .read(themeSettingProvider.notifier)
-                  .update(
-                    (state) => state.copyWith(primaryColor: curated[index]),
-                  ),
-            ),
-          _ColorSwatch(
-            key: const ValueKey('appearance-accent-more'),
-            color: custom,
-            systemColor: custom,
-            gradient: customSelected ? null : _appearanceCustomAccentGradient,
-            businessSelection: true,
-            isSelected: customSelected,
-            label: l10n.more,
-            onPressed: () => _addCustomAccent(context, ref),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = TjSpace.xxs;
+          final swatchSize = min(
+            _ColorSwatch._defaultSize,
+            (constraints.maxWidth - gap * (curated.length)) /
+                (curated.length + 1),
+          );
+          return Wrap(
+            spacing: gap,
+            runSpacing: TjSpace.sm,
+            children: [
+              for (var index = 0; index < curated.length; index++)
+                _ColorSwatch(
+                  key: ValueKey('appearance-accent-$index'),
+                  color: Color(curated[index]),
+                  systemColor: scheme.primary,
+                  businessSelection: true,
+                  size: swatchSize,
+                  dot: max(0, swatchSize - 2),
+                  isSelected: defaultSelected
+                      ? index == 0
+                      : selected == curated[index],
+                  label: _accentLabel(l10n, index),
+                  onPressed: () => ref
+                      .read(themeSettingProvider.notifier)
+                      .update(
+                        (state) => state.copyWith(primaryColor: curated[index]),
+                      ),
+                ),
+              _ColorSwatch(
+                key: const ValueKey('appearance-accent-more'),
+                color: custom,
+                systemColor: custom,
+                gradient: customSelected
+                    ? null
+                    : _appearanceCustomAccentGradient,
+                businessSelection: true,
+                size: swatchSize,
+                dot: max(0, swatchSize - 2),
+                isSelected: customSelected,
+                label: l10n.more,
+                onPressed: () => _addCustomAccent(context, ref),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1333,6 +1376,8 @@ class _TextSizeSelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
+    final currentLine = system.isDesktop ? null : currentDashboardLine(ref);
+    final coreStatus = ref.watch(coreStatusProvider);
     final textScale = ref.watch(
       themeSettingProvider.select((state) => state.textScale),
     );
@@ -1401,28 +1446,34 @@ class _TextSizeSelector extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: TjSpace.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            spacing: TjSpace.xs,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.appearancePreviewLineName,
+          if (!system.isDesktop) ...[
+            const SizedBox(height: TjSpace.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: TjSpace.xs,
+              children: [
+                Expanded(
+                  child: Text(
+                    currentLine?.displayName ?? '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TjText.bodyStrong(context),
+                  ),
+                ),
+                Text(
+                  _businessConnectionSummary(
+                    l10n,
+                    coreStatus,
+                    currentLine?.delay,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TjText.bodyStrong(context),
+                  style: TjText.caption(context),
                 ),
-              ),
-              Text(
-                l10n.appearancePreviewConnectedDelay,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TjText.caption(context),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -1682,7 +1733,8 @@ class _ColorSwatches extends ConsumerWidget {
   static const double _minGap = 6;
 
   // Lines the dots, not their selection rings, up with the rows' text.
-  static const double _inset = 16 - (_ColorSwatch.size - _ColorSwatch.dot) / 2;
+  static const double _inset =
+      16 - (_ColorSwatch._defaultSize - _ColorSwatch._defaultDot) / 2;
 
   final List<int?> colors;
   final int? selected;
@@ -1709,7 +1761,7 @@ class _ColorSwatches extends ConsumerWidget {
         level: level,
         child: LayoutBuilder(
           builder: (_, constraints) {
-            const cell = _ColorSwatch.size;
+            const cell = _ColorSwatch._defaultSize;
             final width = constraints.maxWidth;
             final columns = max(
               1,
@@ -1764,14 +1816,16 @@ class _ColorSwatch extends StatelessWidget {
     required this.systemColor,
     this.gradient,
     this.businessSelection = false,
+    this.size = _defaultSize,
+    this.dot = _defaultDot,
     required this.isSelected,
     required this.label,
     required this.onPressed,
     this.menuItems,
   });
 
-  static const double size = 56;
-  static const double dot = 44;
+  static const double _defaultSize = 56;
+  static const double _defaultDot = 44;
   static const _duration = Duration(milliseconds: 200);
 
   static const double _badge = 20;
@@ -1781,6 +1835,8 @@ class _ColorSwatch extends StatelessWidget {
   final Color systemColor;
   final Gradient? gradient;
   final bool businessSelection;
+  final double size;
+  final double dot;
   final bool isSelected;
   final String label;
   final VoidCallback onPressed;
@@ -1930,7 +1986,7 @@ class _AddColorButton extends StatelessWidget {
     return Tooltip(
       message: context.appLocalizations.add,
       child: SizedBox.square(
-        dimension: _ColorSwatch.size,
+        dimension: _ColorSwatch._defaultSize,
         child: PressSurface(
           fill: Colors.transparent,
           shape: AppShape.circle,
@@ -1938,8 +1994,8 @@ class _AddColorButton extends StatelessWidget {
           onPressed: onPressed,
           child: Center(
             child: Container(
-              width: _ColorSwatch.dot,
-              height: _ColorSwatch.dot,
+              width: _ColorSwatch._defaultDot,
+              height: _ColorSwatch._defaultDot,
               decoration: ShapeDecoration(
                 color: context.raisedSurfaceLevel.colorOf(colorScheme),
                 shape: AppShape.circle,
@@ -2627,6 +2683,7 @@ class _BackgroundItem extends ConsumerWidget {
     );
     return TjSection(
       gutter: gutter,
+      headerTop: gutter == 0 ? TjSpace.xs : TjSpace.xl,
       title: strings.appBackground,
       children: [
         Padding(

@@ -518,10 +518,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "纯黑背景",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("深色时生效"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日出日落"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "每天早上 6 点与下午 6 点自动切换，无需定位权限。",
     ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字大小"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "长按我的主题可改名或删除。",
     ),
@@ -2500,9 +2503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pruneCache": MessageLookupByLibrary.simpleMessage("修剪缓存"),
     "publicKey": MessageLookupByLibrary.simpleMessage("公钥"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("纯黑"),
-    "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "仅在深色界面下生效，包括跟随系统且系统处于深色时。",
-    ),
+    "pureBlackDesc": MessageLookupByLibrary.simpleMessage("深色时生效，OLED 屏幕更省电"),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("纯黑模式"),
     "qrcode": MessageLookupByLibrary.simpleMessage("二维码"),
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage("扫描绑定码二维码"),

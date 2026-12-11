@@ -631,12 +631,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "Чёрный фон",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("Действует в тёмной теме"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
       "Рассвет и закат",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "Автоматическое переключение в 6:00 и 18:00 без доступа к геолокации.",
     ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Размер текста"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "Нажмите и удерживайте сохранённую тему, чтобы переименовать или удалить её.",
     ),
@@ -3484,7 +3487,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Действует, только когда интерфейс тёмный, в том числе при следовании тёмной теме системы.",
+      "Действует в тёмной теме и экономит заряд на OLED-экранах",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),

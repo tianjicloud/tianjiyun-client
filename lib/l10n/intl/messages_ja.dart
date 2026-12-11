@@ -536,10 +536,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "純黒の背景",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("ダークモード時に有効"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日の出と日の入り"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "位置情報を使わず、毎日6時と18時に自動で切り替えます。",
     ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字サイズ"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "マイテーマを長押しすると、名前の変更や削除ができます。",
     ),
@@ -2807,7 +2810,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("公開鍵"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("ピュアブラック"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "システムに合わせる場合も含め、画面がダーク表示のときだけ適用されます。",
+      "ダークモード時に有効。OLED 画面の消費電力を節約します",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("ピュアブラックモード"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QRコード"),

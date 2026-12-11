@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/common/theme_background.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/theme_manager.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
-import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:flutter/rendering.dart';
@@ -22,6 +25,29 @@ const _acceptanceDirectory =
 const _screenKey = ValueKey('appearance-acceptance-capture');
 const _runAcceptanceScreenshots = bool.fromEnvironment(
   'RUN_APPEARANCE_ACCEPTANCE_SCREENSHOTS',
+);
+const _probeUrl = 'https://appearance.invalid/ping';
+const _acceptanceGroups = [
+  Group(
+    name: '线路',
+    type: GroupType.Selector,
+    all: [Proxy(name: '东京家宽 · 04', type: 'anytls')],
+  ),
+];
+const _inactivePolicy = ResidentialPolicy(
+  profileId: 1,
+  fingerprint: 'appearance-acceptance',
+  configuredExit: null,
+  selectedExit: null,
+  active: false,
+  rootAvailable: true,
+  choices: [],
+  catalogReady: true,
+);
+const _inactiveScene = ScenePolicy(
+  available: false,
+  current: null,
+  suspended: false,
 );
 var _chineseFontLoaded = false;
 
@@ -104,7 +130,28 @@ Future<void> _renderCase(
   await tester.runAsync(
     () => Directory(_acceptanceDirectory).create(recursive: true),
   );
-  final container = ProviderContainer();
+  final container = ProviderContainer(
+    overrides: [
+      groupsProvider.overrideWithBuild((_, _) => _acceptanceGroups),
+      currentGroupsStateProvider.overrideWithValue(
+        const GroupsState(value: _acceptanceGroups),
+      ),
+      selectedProxyNameProvider('线路').overrideWithValue('东京家宽 · 04'),
+      delayDataSourceProvider.overrideWithBuild(
+        (_, _) => {
+          _probeUrl: {'东京家宽 · 04': 37},
+        },
+      ),
+      realTestUrlProvider().overrideWithValue(_probeUrl),
+      coreStatusProvider.overrideWithValue(CoreStatus.connected),
+      residentialPolicyProvider.overrideWithValue(_inactivePolicy),
+      scenePolicyProvider.overrideWithValue(_inactiveScene),
+      tianjiApiEnabledProvider.overrideWithValue(false),
+    ],
+  );
+  container
+      .read(trafficsProvider.notifier)
+      .addTraffic(const Traffic(down: 2516582));
   container.read(viewSizeProvider.notifier).value = size;
   system.isDesktopOverride = desktop;
   system.isAndroidOverride = !desktop;
@@ -156,6 +203,22 @@ Future<void> _renderCase(
   );
   await tester.pump(const Duration(milliseconds: 500));
   await tester.pump();
+  await _precacheAppearanceImages(tester);
+
+  expect(find.text('东京家宽 · 04'), findsWidgets);
+  if (desktop) {
+    expect(find.text('文字大小'), findsOneWidget);
+    expect(find.text('2.4 MB/s'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('appearance-text-section')),
+        matching: find.text('东京家宽 · 04'),
+      ),
+      findsNothing,
+    );
+  } else {
+    expect(find.text('已连接 · 37 ms'), findsWidgets);
+  }
 
   if (diy) {
     final customTile = find.text('配色与背景');
@@ -201,4 +264,27 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);
   _chineseFontLoaded = true;
+}
+
+Future<void> _precacheAppearanceImages(WidgetTester tester) async {
+  final context = tester.element(find.byType(ThemeView));
+  await tester.runAsync(() async {
+    for (final name in [
+      'starfield',
+      'mist',
+      'aurora',
+      'gold',
+      'halo',
+      'dusk',
+    ]) {
+      await precacheImage(
+        ResizeImage(
+          AssetImage('assets/images/backgrounds/$name.jpg'),
+          height: 64,
+        ),
+        context,
+      );
+    }
+  });
+  await tester.pump();
 }

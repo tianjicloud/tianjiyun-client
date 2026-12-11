@@ -612,12 +612,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
       "Pure black background",
     ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("Effective in dark mode"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
       "Sunrise and sunset",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
       "Switch automatically at 6 AM and 6 PM, without location access.",
     ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Text size"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
       "Long press a saved theme to rename or delete it.",
     ),
@@ -3313,7 +3316,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Public key"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Pure black"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Only applies when the interface is dark, including when following a dark system theme.",
+      "Effective in dark mode; saves power on OLED screens",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Pure black mode"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR code"),

@@ -1583,7 +1583,7 @@
   "accentSakura": "Sakura",
   "accentForest": "Forest",
   "businessMoreAppearance": "More appearance options",
-  "pureBlackDesc": "Only applies when the interface is dark, including when following a dark system theme.",
+  "pureBlackDesc": "Effective in dark mode; saves power on OLED screens",
   "businessProxyCardDensity": "Proxy card density",
   "businessProxyIcons": "Proxy icons",
   "businessMinimizeToTray": "Minimize to tray",
@@ -2271,5 +2271,7 @@
   "appearanceFollowSystemHint": "Follow your device’s appearance setting.",
   "appearanceSunriseSunsetHint": "Switch automatically at 6 AM and 6 PM, without location access.",
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow.",
-  "appearancePureBlackBackground": "Pure black background"
+  "appearancePureBlackBackground": "Pure black background",
+  "appearanceTextSize": "Text size",
+  "appearancePureBlackDescriptionDesktop": "Effective in dark mode"
 }
