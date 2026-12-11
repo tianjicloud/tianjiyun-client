@@ -110,6 +110,9 @@ class ListItem<T> extends StatelessWidget {
   final bool showsHover;
   final void Function()? onTap;
 
+  /// The value a settings row shows before its chevron, in a section of rows.
+  final String? detail;
+
   const ListItem({
     super.key,
     required this.title,
@@ -124,7 +127,8 @@ class ListItem<T> extends StatelessWidget {
     this.alignment = ListRowAlignment.center,
     this.interactionShape,
     this.showsHover = true,
-  }) : _action = const _DefaultAction();
+  }) : _action = const _DefaultAction(),
+       detail = null;
 
   ListItem.open({
     super.key,
@@ -142,6 +146,7 @@ class ListItem<T> extends StatelessWidget {
     this.alignment = ListRowAlignment.center,
     this.interactionShape,
     this.showsHover = true,
+    this.detail,
   }) : _action = _OpenAction(
          widget: widget,
          onChanged: onChanged,
@@ -172,6 +177,7 @@ class ListItem<T> extends StatelessWidget {
          onChanged: onChanged,
        ),
        trailing = null,
+       detail = null,
        onTap = null;
 
   ListItem.input({
@@ -195,6 +201,7 @@ class ListItem<T> extends StatelessWidget {
     this.alignment = ListRowAlignment.center,
     this.interactionShape,
     this.showsHover = true,
+    this.detail,
   }) : _action = _InputAction(
          title: dialogTitle,
          value: value,
@@ -223,6 +230,7 @@ class ListItem<T> extends StatelessWidget {
     this.showsHover = true,
   }) : _action = _CheckboxAction(value: value, onChanged: onChanged),
        trailing = null,
+       detail = null,
        onTap = null;
 
   ListItem.toggle({
@@ -241,6 +249,7 @@ class ListItem<T> extends StatelessWidget {
     this.showsHover = true,
   }) : _action = _ToggleAction(value: value, onChanged: onChanged),
        trailing = null,
+       detail = null,
        onTap = null;
 
   Widget _buildRow(
@@ -253,11 +262,11 @@ class ListItem<T> extends StatelessWidget {
     if (sectionRow ?? TjSection.containsRow(context)) {
       return TjRowContent(
         leading: leading,
-        title: DefaultTextStyle(style: TjText.body(context), child: title),
+        title: DefaultTextStyle(style: TjText.rowTitle(context), child: title),
         subtitle: subtitle == null
             ? null
             : DefaultTextStyle(
-                style: TjText.footnote(context),
+                style: TjText.rowSubtitle(context),
                 child: subtitle!,
               ),
         trailing: trailing ?? this.trailing,
@@ -307,6 +316,7 @@ class ListItem<T> extends StatelessWidget {
 
   Widget _pageTrailing(BuildContext context) =>
       trailing ??
+      (TjSection.containsRow(context) ? TjNavTrailing(detail) : null) ??
       GlyphIcon(
         Glyphs.chevronForward,
         size: 18,
@@ -367,6 +377,11 @@ class ListItem<T> extends StatelessWidget {
           trailing: PopupAnchor(
             targetBuilder: (open) {
               openMenu = open;
+              if (TjSection.containsRow(context)) {
+                return TjNavTrailing(
+                  optionsDelegate.textBuilder(optionsDelegate.value),
+                );
+              }
               return _OptionsValueButton(
                 label: optionsDelegate.textBuilder(optionsDelegate.value),
                 onPressed: open,
@@ -388,6 +403,9 @@ class ListItem<T> extends StatelessWidget {
         return _buildRow(
           context,
           position: position,
+          trailing: detail != null && TjSection.containsRow(context)
+              ? TjNavTrailing(detail)
+              : null,
           onTap: () async {
             final value = await showFloatingDialog<String>(
               context: Navigator.of(context, rootNavigator: true).context,

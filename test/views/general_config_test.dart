@@ -29,16 +29,15 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  Future<void> pumpGeneralView(WidgetTester tester) async {
+  Future<void> pumpKernelOptions(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: GeneralView()),
+        child: const TestApp(child: GeneralOverridesView()),
       ),
     );
     await tester.pumpAndSettle();
@@ -47,7 +46,7 @@ void main() {
   PatchClashConfig config() => container.read(patchClashConfigProvider);
 
   testWidgets('lists no override until one is added', (tester) async {
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
 
     expect(find.text(l.tcpConcurrent), findsNothing);
@@ -75,10 +74,10 @@ void main() {
             generalOverrideKeys: {GeneralOverrideKey.ipv6},
           ),
         );
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
     expect(find.text('IPv6'), findsOneWidget);
-    expect(find.textContaining(l.ipv6Desc), findsOneWidget);
+    expect(find.textContaining(l.kernelIpv6Desc), findsOneWidget);
 
     await tester.tap(find.byTooltip(l.remove));
     await tester.pumpAndSettle();
@@ -95,7 +94,7 @@ void main() {
           (state) =>
               state.copyWith(generalOverrideKeys: {GeneralOverrideKey.testUrl}),
         );
-    await pumpGeneralView(tester);
+    await pumpKernelOptions(tester);
     final l = currentAppLocalizations;
 
     await tester.tap(find.text(l.testUrl));

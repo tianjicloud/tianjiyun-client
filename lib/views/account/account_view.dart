@@ -19,7 +19,6 @@ import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/tools.dart' show BusinessMobileSettingsView;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 const _mobileGutter = 12.0;
 const _desktopGutter = 32.0;
@@ -56,6 +55,13 @@ class AccountView extends ConsumerWidget {
       title: mobile ? l10n.businessMine : l10n.businessAccount,
       gutter: mobile ? _mobileHeaderGutter : _desktopGutter,
       minHeight: 40,
+      // The lines page sits its title 18 under the status bar on a phone and
+      // 14 under the caption on Windows and Linux.
+      top: mobile
+          ? MediaQuery.paddingOf(context).top + 18
+          : MacOSStyle.of(context)
+          ? null
+          : 14,
       titleStyle: AppTextStyle.custom(
         context,
         size: mobile ? 26 : 22,

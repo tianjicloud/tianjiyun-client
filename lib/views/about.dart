@@ -361,8 +361,11 @@ class AboutView extends ConsumerWidget {
                         ).copyWith(color: context.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 8),
+                      // Full width whatever the label, so the slot's rect does
+                      // not jump as the status text changes.
                       SizedBox(
                         key: const ValueKey('about-update-status-slot'),
+                        width: double.infinity,
                         height: 19,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,

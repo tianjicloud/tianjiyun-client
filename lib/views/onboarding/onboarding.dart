@@ -381,72 +381,70 @@ class _WelcomeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (desktop) return const _DesktopWelcomeView();
     final appLocalizations = context.appLocalizations;
+    // The intro centers in what the buttons leave: the column is at least as
+    // tall as the page and the free space splits evenly above and below the
+    // intro. When large text leaves less than the content needs, the page
+    // scrolls instead of overflowing.
     return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 18, 12, 30),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(0, constraints.maxHeight - 48),
-            ),
-            child: IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: _WelcomeIntro(
-                          title: appLocalizations.onboardingTitle,
-                          description: appLocalizations.onboardingDescription,
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(12, 18, 12, 30),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(0, constraints.maxHeight - 48),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox.shrink(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _WelcomeIntro(
+                  title: appLocalizations.onboardingTitle,
+                  description: appLocalizations.onboardingDescription,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    if (canScanBindQr) ...[
+                      TjButton.primary(
+                        label: scanBindLabel(appLocalizations),
+                        onPressed: () => _scan(context, ref),
+                      ),
+                      // A flat well, not a raised card, on the bare page.
+                      SurfaceScope(
+                        level: SurfaceLevel.block,
+                        child: TjButton.secondary(
+                          label: appLocalizations.enterBindCode,
+                          onPressed: () => _enterCode(context, ref),
+                        ),
+                      ),
+                    ] else
+                      TjButton.primary(
+                        label: appLocalizations.enterBindCode,
+                        onPressed: () => _enterCode(context, ref),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Center(
+                        child: _OnboardingTextLink(
+                          label: appLocalizations.onboardingNoSubscription,
+                          onPressed: _openPanel,
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
-                      children: [
-                        if (canScanBindQr) ...[
-                          TjButton.primary(
-                            label: scanBindLabel(appLocalizations),
-                            onPressed: () => _scan(context, ref),
-                          ),
-                          // A flat well, not a raised card, on the bare page.
-                          SurfaceScope(
-                            level: SurfaceLevel.block,
-                            child: TjButton.secondary(
-                              label: appLocalizations.enterBindCode,
-                              onPressed: () => _enterCode(context, ref),
-                            ),
-                          ),
-                        ] else
-                          TjButton.primary(
-                            label: appLocalizations.enterBindCode,
-                            onPressed: () => _enterCode(context, ref),
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Center(
-                            child: _OnboardingTextLink(
-                              label: appLocalizations.onboardingNoSubscription,
-                              onPressed: _openPanel,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

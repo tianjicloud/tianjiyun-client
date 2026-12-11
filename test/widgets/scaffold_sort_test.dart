@@ -65,7 +65,7 @@ void _expectSorting(WidgetTester tester) {
   expect(_back.hitTestable(), findsNothing);
   expect(find.byType(SearchField), findsNothing);
   expect(_inBar(find.text('Add')), findsNothing);
-  final toggle = _inBar(find.widgetWithGlyph(IconButton, AppGlyphs.sort));
+  final toggle = _inBar(find.widgetWithGlyph(IconButton, Glyphs.sort));
   expect(tester.widget<IconButton>(toggle).isSelected, isTrue);
 }
 

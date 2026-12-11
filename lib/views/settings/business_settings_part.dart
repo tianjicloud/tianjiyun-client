@@ -25,6 +25,12 @@ extension BusinessSettingsCategoryLabels on BusinessSettingsCategory {
   };
 }
 
+/// Pushes a page that draws its own bar (the T3 detail pages) as is, so it
+/// does not get a second header from [_openBody].
+void _openPage(BuildContext context, Widget page) {
+  BaseNavigator.push(context, page);
+}
+
 void _openBody(BuildContext context, String title, Widget body) {
   BaseNavigator.push(context, BaseScaffold(title: title, body: body));
 }
@@ -653,11 +659,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           TjRow.nav(
             title: l10n.hotkeyManagement,
             value: hotKeyLabel,
-            onTap: () => _openBody(
-              context,
-              l10n.hotkeyManagement,
-              const HotKeyView(business: true),
-            ),
+            onTap: () => _openPage(context, const HotKeyView(business: true)),
           ),
         TjRow.nav(
           leading: mobile ? const GlyphIcon(AppGlyphs.businessGlobe) : null,
@@ -668,11 +670,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           leading: mobile ? const GlyphIcon(AppGlyphs.route) : null,
           title: l10n.businessOnDemandConnection,
           subtitle: mobile ? l10n.businessOnDemandConnectionDesc : null,
-          onTap: () => _openBody(
-            context,
-            l10n.businessOnDemandConnection,
-            const OnDemandView(business: true),
-          ),
+          onTap: () => _openPage(context, const OnDemandView(business: true)),
         ),
       ],
     ),
@@ -1043,11 +1041,7 @@ List<Widget> _advancedSections(
     if (developerMode)
       TjRow.nav(
         title: l10n.developerMode,
-        onTap: () => _openBody(
-          context,
-          l10n.developerMode,
-          const DeveloperView(business: true),
-        ),
+        onTap: () => _openPage(context, const DeveloperView(business: true)),
       ),
   ];
   return [
@@ -1119,11 +1113,7 @@ List<Widget> _advancedSections(
         TjRow.nav(
           title: l10n.businessSettingsKernelOptions,
           subtitle: l10n.businessSettingsKernelOptionsDesc,
-          onTap: () => _openBody(
-            context,
-            l10n.businessSettingsKernelOptions,
-            const GeneralOverridesView(),
-          ),
+          onTap: () => _openPage(context, const GeneralOverridesView()),
         ),
         TjRow.nav(
           title: l10n.businessSettingsGeoData,
@@ -1267,8 +1257,7 @@ class _BusinessSystemServiceRow extends ConsumerWidget {
     return TjRow.nav(
       title: l10n.systemService,
       value: label,
-      onTap: () =>
-          _openBody(context, l10n.systemService, const SystemServiceView()),
+      onTap: () => _openPage(context, const SystemServiceView()),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/ntp.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -177,16 +178,23 @@ void main() {
         );
     await tester.pump();
 
-    double heightOf(String title) => tester
-        .getSize(
-          find.ancestor(of: find.text(title), matching: find.byType(ListRow)),
+    // A section row is one 52 tall line either way; what an empty entry
+    // lacks is the second text, the value.
+    int textsOf(String title) => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text(title),
+              matching: find.byType(TjRowContent),
+            ),
+            matching: find.byType(Text),
+          ),
         )
-        .height;
+        .where((text) => (text.data ?? '').isNotEmpty)
+        .length;
     expect(config().ntp.dialerProxy, isEmpty);
-    expect(
-      heightOf(currentAppLocalizations.dialerProxy),
-      lessThan(heightOf(currentAppLocalizations.server)),
-    );
+    expect(textsOf(currentAppLocalizations.dialerProxy), 1);
+    expect(textsOf(currentAppLocalizations.server), 2);
   });
 
   testWidgets('a toggle entry writes its value and can be removed', (
@@ -230,7 +238,7 @@ void main() {
     });
   });
 
-  testWidgets('a removed entry collapses out after its key is dropped', (
+  testWidgets('a removed entry leaves the list once its key is dropped', (
     tester,
   ) async {
     await pumpView(tester);
@@ -240,16 +248,12 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.ancestor(of: status, matching: find.byType(ListRow)),
+        of: find.ancestor(of: status, matching: find.byType(TjRowContent)),
         matching: find.byTooltip(currentAppLocalizations.remove),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(config().ntpOverrideKeys, {NtpOverrideKey.server});
-    expect(status, findsOneWidget);
-
     await tester.pumpAndSettle();
+    expect(config().ntpOverrideKeys, {NtpOverrideKey.server});
     expect(status, findsNothing);
   });
 
@@ -301,20 +305,13 @@ void main() {
     expect(find.text(l.ntpInterval), findsNothing);
   });
 
-  testWidgets('the add button disables while every key is listed', (
-    tester,
-  ) async {
+  testWidgets('the add row leaves while every key is listed', (tester) async {
     await pumpView(tester);
     setKeys(NtpOverrideKey.values.toSet());
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    final add = tester.widget<IconButton>(
-      find.ancestor(
-        of: find.byTooltip(currentAppLocalizations.addSettingEntry),
-        matching: find.byType(IconButton),
-      ),
-    );
-    expect(add.onPressed, isNull);
+    expect(find.byType(TjAddRow), findsNothing);
+    expect(find.text(currentAppLocalizations.addSettingEntry), findsNothing);
   });
 
   Future<EditorPage> openQuickEdit(WidgetTester tester) async {
