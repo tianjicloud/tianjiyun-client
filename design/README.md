@@ -16,6 +16,10 @@
 | [mine/](mine/README.md) | 我的（手机）/ 账户（桌面） |
 | [settings/](settings/README.md) | 设置 |
 | [feedback/](feedback/README.md) | 反馈与建议 |
+| [states/](states/README.md) | 首次使用（绑定设备）与异常状态（未绑定、过期、快到期、虚拟网卡未授权） |
+| [dialogs/](dialogs/README.md) | 更新弹窗、强制更新、安卓首次连接授权 |
+| [help/](help/README.md) | 一键诊断、日志上传记录与上传 |
+| [advanced/](advanced/README.md) | 托盘 / 菜单栏菜单、网络活动、进阶配置 |
 | [appearance/](appearance/README.md) | 外观与个性化（单独定稿，见该目录） |
 
 ## 实现约定（所有页面通用）
