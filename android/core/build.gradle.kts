@@ -119,6 +119,12 @@ abstract class GomobileBind : DefaultTask() {
 
     @TaskAction
     fun bind() {
+        if (System.getenv("FLCLASH_ANDROID_CORE_CACHE_REUSED") == "true" &&
+            aar.get().asFile.isFile && classesJar.get().asFile.isFile && hasAllRequestedAbis()
+        ) {
+            return
+        }
+
         val go = goExecutable.get()
         val tools = temporaryDir.resolve("bin")
         val executableSuffix = if (System.getProperty("os.name").startsWith("Windows")) ".exe" else ""
@@ -175,6 +181,23 @@ abstract class GomobileBind : DefaultTask() {
                 }
             }
         }
+    }
+
+    private fun hasAllRequestedAbis(): Boolean {
+        val abiByTarget =
+            mapOf(
+                "android/arm" to "armeabi-v7a",
+                "android/arm64" to "arm64-v8a",
+                "android/amd64" to "x86_64",
+            )
+        return runCatching {
+            ZipFile(aar.get().asFile).use { archive ->
+                targets.get().all { target ->
+                    val abi = abiByTarget[target] ?: return@all false
+                    archive.getEntry("jni/$abi/libgojni.so") != null
+                }
+            }
+        }.getOrDefault(false)
     }
 
     private fun ByteArray.replaceUtf8Constant(old: String, new: String): ByteArray {

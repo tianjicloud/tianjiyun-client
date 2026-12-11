@@ -39,6 +39,18 @@ class GoBuilder {
     final fileName = '${config.coreName}${target.executableExtension}';
     final outFile = p.join(outDir, fileName);
 
+    if (Platform.environment['FLCLASH_CORE_CACHE_REUSED'] == 'true' &&
+        File(outFile).existsSync()) {
+      final fingerprint = await _calculateFingerprint(target);
+      _log.info('Reusing restored Go core: $outFile');
+      return BuildExecution(
+        primaryOutput: outFile,
+        rebuilt: false,
+        inputs: fingerprint.inputs,
+        outputs: [outFile],
+      );
+    }
+
     return cache.run(
       key: '${target.platformDir}-${target.goarch}-core',
       fingerprint: () => _calculateFingerprint(target),
