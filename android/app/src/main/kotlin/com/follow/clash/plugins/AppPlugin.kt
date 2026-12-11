@@ -360,9 +360,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         "warmGold" to "LauncherIconWarmGold",
     )
 
+    // Manifest aliases resolve against the namespace, not the applicationId.
     private fun componentName(alias: String) = ComponentName(
         applicationContext,
-        "${applicationContext.packageName}.$alias",
+        "com.follow.clash.$alias",
     )
 
     private fun currentLauncherIcon(): String = launcherAliases.entries.firstOrNull { (id, alias) ->
