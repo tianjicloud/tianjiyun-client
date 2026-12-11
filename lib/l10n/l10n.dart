@@ -410,15 +410,15 @@ class AppLocalizations {
     return Intl.message('Allow LAN', name: 'allowLan', desc: '', args: []);
   }
 
-  /// `TUN`
+  /// `Virtual adapter`
   String get tun {
-    return Intl.message('TUN', name: 'tun', desc: '', args: []);
+    return Intl.message('Virtual adapter', name: 'tun', desc: '', args: []);
   }
 
-  /// `TUN works only in administrator mode.`
+  /// `The virtual adapter works only in administrator mode.`
   String get tunDesc {
     return Intl.message(
-      'TUN works only in administrator mode.',
+      'The virtual adapter works only in administrator mode.',
       name: 'tunDesc',
       desc: '',
       args: [],
@@ -2476,9 +2476,14 @@ class AppLocalizations {
     );
   }
 
-  /// `TUN`
+  /// `Virtual adapter`
   String get actionTun {
-    return Intl.message('TUN', name: 'actionTun', desc: '', args: []);
+    return Intl.message(
+      'Virtual adapter',
+      name: 'actionTun',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Rule mode`
@@ -4931,20 +4936,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Helper service unavailable; TUN mode cannot be enabled. Reinstall 天机云 to restore it.`
+  /// `Helper service unavailable; the virtual adapter cannot be enabled. Reinstall 天机云 to restore it.`
   String get helperCorruptTip {
     return Intl.message(
-      'Helper service unavailable; TUN mode cannot be enabled. Reinstall 天机云 to restore it.',
+      'Helper service unavailable; the virtual adapter cannot be enabled. Reinstall 天机云 to restore it.',
       name: 'helperCorruptTip',
       desc: '',
       args: [],
     );
   }
 
-  /// `TUN could not be authorized, so it was turned off.`
+  /// `The virtual adapter could not be authorized, so it was turned off.`
   String get tunAuthorizationFailed {
     return Intl.message(
-      'TUN could not be authorized, so it was turned off.',
+      'The virtual adapter could not be authorized, so it was turned off.',
       name: 'tunAuthorizationFailed',
       desc: '',
       args: [],
@@ -7009,10 +7014,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Strict route keeps traffic such as DNS from bypassing TUN, and with IPv6 off it blocks this device's IPv6 connections.`
+  /// `Strict route keeps traffic such as DNS from bypassing the virtual adapter, and with IPv6 off it blocks this device's IPv6 connections.`
   String get strictRouteDesc {
     return Intl.message(
-      'Strict route keeps traffic such as DNS from bypassing TUN, and with IPv6 off it blocks this device\'s IPv6 connections.',
+      'Strict route keeps traffic such as DNS from bypassing the virtual adapter, and with IPv6 off it blocks this device\'s IPv6 connections.',
       name: 'strictRouteDesc',
       desc: '',
       args: [],
@@ -7094,10 +7099,10 @@ class AppLocalizations {
     );
   }
 
-  /// `With ICMP forwarding disabled, TUN answers ping itself, so ping no longer shows the real latency.`
+  /// `With ICMP forwarding disabled, the virtual adapter answers ping itself, so ping no longer shows the real latency.`
   String get disableIcmpForwardingDesc {
     return Intl.message(
-      'With ICMP forwarding disabled, TUN answers ping itself, so ping no longer shows the real latency.',
+      'With ICMP forwarding disabled, the virtual adapter answers ping itself, so ping no longer shows the real latency.',
       name: 'disableIcmpForwardingDesc',
       desc: '',
       args: [],
@@ -7124,10 +7129,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only traffic arriving on included interfaces goes through TUN, and excluded interfaces no longer apply.`
+  /// `Only traffic arriving on included interfaces goes through the virtual adapter, and excluded interfaces no longer apply.`
   String get includeInterfaceDesc {
     return Intl.message(
-      'Only traffic arriving on included interfaces goes through TUN, and excluded interfaces no longer apply.',
+      'Only traffic arriving on included interfaces goes through the virtual adapter, and excluded interfaces no longer apply.',
       name: 'includeInterfaceDesc',
       desc: '',
       args: [],
@@ -7189,20 +7194,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Without this entry, TUN hijacks every DNS query to port 53 (any:53).`
+  /// `Without this entry, the virtual adapter hijacks every DNS query to port 53 (any:53).`
   String get dnsHijackDesc {
     return Intl.message(
-      'Without this entry, TUN hijacks every DNS query to port 53 (any:53).',
+      'Without this entry, the virtual adapter hijacks every DNS query to port 53 (any:53).',
       name: 'dnsHijackDesc',
       desc: '',
       args: [],
     );
   }
 
-  /// `Entries added here replace the TUN settings of every profile; anything not added keeps the profile's own setting. Entries a custom profile adds itself take precedence.`
+  /// `Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile's own setting. Entries a custom profile adds itself take precedence.`
   String get tunOverrideDesc {
     return Intl.message(
-      'Entries added here replace the TUN settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.',
+      'Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.',
       name: 'tunOverrideDesc',
       desc: '',
       args: [],
@@ -7219,10 +7224,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Applies to this profile only and takes precedence over the TUN override entries in the network settings.`
+  /// `Applies to this profile only and takes precedence over the virtual adapter override entries in the network settings.`
   String get profileTunSettingsDesc {
     return Intl.message(
-      'Applies to this profile only and takes precedence over the TUN override entries in the network settings.',
+      'Applies to this profile only and takes precedence over the virtual adapter override entries in the network settings.',
       name: 'profileTunSettingsDesc',
       desc: '',
       args: [],
@@ -7998,7 +8003,8 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one:
+          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -10367,10 +10373,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Traffic is not captured yet. Enable system proxy or TUN below to use your selected node.`
+  /// `Traffic is not captured yet. Enable system proxy or the virtual adapter below to use your selected node.`
   String get selectionNotCaptured {
     return Intl.message(
-      'Traffic is not captured yet. Enable system proxy or TUN below to use your selected node.',
+      'Traffic is not captured yet. Enable system proxy or the virtual adapter below to use your selected node.',
       name: 'selectionNotCaptured',
       desc: '',
       args: [],
@@ -11122,6 +11128,66 @@ class AppLocalizations {
     );
   }
 
+  /// `AI availability`
+  String get homeAiAvailability {
+    return Intl.message(
+      'AI availability',
+      name: 'homeAiAvailability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not authorized`
+  String get homeTakeoverUnauthorized {
+    return Intl.message(
+      'Not authorized',
+      name: 'homeTakeoverUnauthorized',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every app goes through Tianji Cloud`
+  String get homeTakeoverTunDesc {
+    return Intl.message(
+      'Every app goes through Tianji Cloud',
+      name: 'homeTakeoverTunDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apps that follow the system proxy, such as browsers, go through Tianji Cloud`
+  String get homeTakeoverProxyDesc {
+    return Intl.message(
+      'Apps that follow the system proxy, such as browsers, go through Tianji Cloud',
+      name: 'homeTakeoverProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change`
+  String get homeTakeoverChange {
+    return Intl.message(
+      'Change',
+      name: 'homeTakeoverChange',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Launch at login`
+  String get trayLaunchAtLogin {
+    return Intl.message(
+      'Launch at login',
+      name: 'trayLaunchAtLogin',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Outbound`
   String get businessOutboundLabel {
     return Intl.message(
@@ -11277,10 +11343,10 @@ class AppLocalizations {
     );
   }
 
-  /// `TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
+  /// `Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
   String get homeTunHint {
     return Intl.message(
-      'TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
+      'Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
       name: 'homeTunHint',
       desc: '',
       args: [],
@@ -12712,10 +12778,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual adapter TUN`
+  /// `Virtual adapter`
   String get businessSettingsTun {
     return Intl.message(
-      'Virtual adapter TUN',
+      'Virtual adapter',
       name: 'businessSettingsTun',
       desc: '',
       args: [],
@@ -14047,14 +14113,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual network adapter (TUN)`
+  /// `Virtual adapter`
   String get trayTun {
-    return Intl.message(
-      'Virtual network adapter (TUN)',
-      name: 'trayTun',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Virtual adapter', name: 'trayTun', desc: '', args: []);
   }
 
   /// `Japan`
@@ -14782,10 +14843,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Drag to reorder cards. Connection, outbound mode and scenes stay at the top.`
+  /// `Drag to reorder cards. Connection and outbound mode stay at the top.`
   String get businessDashboardEditorHint {
     return Intl.message(
-      'Drag to reorder cards. Connection, outbound mode and scenes stay at the top.',
+      'Drag to reorder cards. Connection and outbound mode stay at the top.',
       name: 'businessDashboardEditorHint',
       desc: '',
       args: [],
@@ -16169,20 +16230,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable TUN & grant permission`
+  /// `Enable the virtual adapter & grant permission`
   String get appProxyTunPromptTitle {
     return Intl.message(
-      'Enable TUN & grant permission',
+      'Enable the virtual adapter & grant permission',
       name: 'appProxyTunPromptTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.`
+  /// `Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires the virtual adapter to take over traffic. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.`
   String get appProxyTunPromptMessage {
     return Intl.message(
-      'Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.',
+      'Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires the virtual adapter to take over traffic. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.',
       name: 'appProxyTunPromptMessage',
       desc: '',
       args: [],
@@ -16828,7 +16889,8 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc:
+          'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }
@@ -17598,10 +17660,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Switches automatically at sunrise and sunset for your region, no location access needed.`
+  /// `Light at 6:00 and dark at 18:00 every day.`
   String get appearanceSunriseSunsetHint {
     return Intl.message(
-      'Switches automatically at sunrise and sunset for your region, no location access needed.',
+      'Light at 6:00 and dark at 18:00 every day.',
       name: 'appearanceSunriseSunsetHint',
       desc: '',
       args: [],

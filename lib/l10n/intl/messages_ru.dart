@@ -485,7 +485,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "actionProxy": MessageLookupByLibrary.simpleMessage("Системный прокси"),
     "actionRuleMode": MessageLookupByLibrary.simpleMessage("Режим правил"),
     "actionStart": MessageLookupByLibrary.simpleMessage("Старт/Стоп"),
-    "actionTun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "actionTun": MessageLookupByLibrary.simpleMessage("Виртуальный адаптер"),
     "actionUpdateProfiles": MessageLookupByLibrary.simpleMessage(
       "Обновить профили",
     ),
@@ -641,10 +641,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Включить и разрешить",
     ),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "Многие ИИ-программы игнорируют системный прокси. Для их работы нужен виртуальный адаптер TUN — обязательно подтвердите запрос прав администратора на следующем шаге.",
+      "Многие ИИ-программы игнорируют системный прокси. Для их работы нужен виртуальный адаптер — обязательно подтвердите запрос прав администратора на следующем шаге.",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
-      "Включите TUN и выдайте права",
+      "Включите виртуальный адаптер и выдайте права",
     ),
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
       "Выход недоступен",
@@ -691,7 +691,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Рассвет и закат",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Переключается автоматически на восходе и закате в вашем регионе, доступ к геолокации не нужен.",
+      "Светлая тема в 6:00 и тёмная в 18:00 каждый день.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Размер текста"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -773,10 +773,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Фоновая проверка домашнего IP",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Сплошной цвет"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Звёздный путь",
@@ -1270,10 +1269,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Удаляется только локальная конфигурация. Аккаунт и тариф Tianji Cloud не затрагиваются.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Удалить подписку",
     ),
@@ -1302,10 +1300,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Открыть"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Тариф"),
-    "businessProfileEditPreviewDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
-        ),
+    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
+      "Предпросмотр только для чтения. Для изменений используйте пользовательскую конфигурацию.",
+    ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Ссылка содержит личный токен. Не передавайте её другим.",
     ),
@@ -1489,7 +1486,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Запуск и окно",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage(
-      "Виртуальный адаптер TUN",
+      "Виртуальный адаптер",
     ),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
@@ -2212,7 +2209,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Отключить пересылку ICMP",
     ),
     "disableIcmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
-      "При отключённой пересылке ICMP TUN сам отвечает на ping, поэтому ping больше не показывает реальную задержку.",
+      "При отключённой пересылке ICMP виртуальный адаптер сам отвечает на ping, поэтому ping больше не показывает реальную задержку.",
     ),
     "disableKeepAlive": MessageLookupByLibrary.simpleMessage(
       "Отключить TCP keep-alive",
@@ -2326,7 +2323,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsHandling": MessageLookupByLibrary.simpleMessage("Обработка"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
-      "Без этого параметра TUN перехватывает все DNS-запросы на порт 53 (any:53).",
+      "Без этого параметра виртуальный адаптер перехватывает все DNS-запросы на порт 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Перехват DNS"),
     "dnsIpv4": MessageLookupByLibrary.simpleMessage("IPv4"),
@@ -2617,7 +2614,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapInUse": MessageLookupByLibrary.simpleMessage("Занятая куча"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "Служба Helper недоступна, поэтому TUN-режим включить нельзя. Переустановите 天机云.",
+      "Служба Helper недоступна, поэтому виртуальный адаптер включить нельзя. Переустановите 天机云.",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("Hex"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("Скрыть из списка"),
@@ -2625,6 +2622,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hidePassword": MessageLookupByLibrary.simpleMessage("Скрыть пароль"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "Скрывать прокси с таймаутом",
+    ),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage(
+      "Доступность ИИ",
     ),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage(
       "Закреплены сверху",
@@ -2679,9 +2679,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Subscription & traffic",
     ),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("Изменить"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Приложения, использующие системный прокси, например браузеры, идут через 天机云",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage(
+      "Все приложения идут через 天机云",
+    ),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage(
+      "Нет прав",
+    ),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
-      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+      "Виртуальный адаптер: весь трафик приложений идёт через 天机云, включая игры и командную строку, которые игнорируют системный прокси. Без прав он переключается на системный прокси и возвращается после разрешения.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
       "Адаптер не запустился, системный прокси",
@@ -2781,7 +2791,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Включённые интерфейсы",
     ),
     "includeInterfaceDesc": MessageLookupByLibrary.simpleMessage(
-      "Через TUN идёт только трафик с включённых интерфейсов, а исключённые интерфейсы больше не действуют.",
+      "Через виртуальный адаптер идёт только трафик с включённых интерфейсов, а исключённые интерфейсы больше не действуют.",
     ),
     "includeUid": MessageLookupByLibrary.simpleMessage(
       "Включённые ID пользователей",
@@ -2806,10 +2816,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Сертификат установлен",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "Разрешение на список приложений отклонено, поэтому установленные приложения недоступны. Предоставьте его вручную в системных настройках.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Эта система не выдаёт список установленных приложений без разрешения. Предоставьте его, чтобы настроить прокси для отдельных приложений.",
     ),
@@ -3481,10 +3490,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Не удалось импортировать",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Возможно, текущая сеть блокирует этот домен. На странице состояния есть резервные адреса, или попробуйте позже.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Не удаётся подключиться к адресу подписки",
     ),
@@ -3684,7 +3692,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "При переключении соединение будет восстановлено. При ошибке текущий профиль сохранится.",
     ),
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
-      "Действует только для этого профиля и имеет приоритет над переопределяемыми параметрами TUN в настройках сети.",
+      "Действует только для этого профиля и имеет приоритет над переопределяемыми параметрами виртуального адаптера в настройках сети.",
     ),
     "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
@@ -4194,7 +4202,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Автоматическая группа выбрала другой узел. Выберите узел вручную, чтобы закрепить его.",
     ),
     "selectionNotCaptured": MessageLookupByLibrary.simpleMessage(
-      "Трафик устройства пока не перехватывается. Включите системный прокси или TUN ниже.",
+      "Трафик устройства пока не перехватывается. Включите системный прокси или виртуальный адаптер ниже.",
     ),
     "selectionRecheck": MessageLookupByLibrary.simpleMessage("Проверить снова"),
     "selectionResidentialLocked": MessageLookupByLibrary.simpleMessage(
@@ -4397,7 +4405,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Строгая маршрутизация",
     ),
     "strictRouteDesc": MessageLookupByLibrary.simpleMessage(
-      "Строгая маршрутизация не даёт трафику вроде DNS обходить TUN, а при выключенном IPv6 блокирует IPv6-соединения этого устройства.",
+      "Строгая маршрутизация не даёт трафику вроде DNS обходить виртуальный адаптер, а при выключенном IPv6 блокирует IPv6-соединения этого устройства.",
     ),
     "style": MessageLookupByLibrary.simpleMessage("Стиль"),
     "submit": MessageLookupByLibrary.simpleMessage("Отправить"),
@@ -4530,6 +4538,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Скопировать команду прокси для терминала",
     ),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("Отключиться"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage(
+      "Автозапуск при входе",
+    ),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("Не подключено"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage(
       "Открыть Tianji Cloud…",
@@ -4538,24 +4549,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage(
       "Показать главное окно",
     ),
-    "trayTun": MessageLookupByLibrary.simpleMessage(
-      "Виртуальный сетевой адаптер (TUN)",
-    ),
+    "trayTun": MessageLookupByLibrary.simpleMessage("Виртуальный адаптер"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage(
       "Доверять сертификату",
     ),
-    "tun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "tun": MessageLookupByLibrary.simpleMessage("Виртуальный адаптер"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
-      "Не удалось получить права для TUN, поэтому он выключен.",
+      "Не удалось получить права для виртуального адаптера, поэтому он выключен.",
     ),
     "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
       "До получения разрешения для виртуального адаптера используется системный прокси.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
-      "TUN работает только в режиме администратора.",
+      "Виртуальный адаптер работает только в режиме администратора.",
     ),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
-      "Добавленные здесь параметры заменяют настройки TUN всех профилей; остальные остаются такими, как в профиле. Параметры, добавленные в самом пользовательском профиле, имеют приоритет.",
+      "Добавленные здесь параметры заменяют настройки виртуального адаптера всех профилей; остальные остаются такими, как в профиле. Параметры, добавленные в самом пользовательском профиле, имеют приоритет.",
     ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "Виртуальный сетевой адаптер не запустился, поэтому временно используется системный прокси.",

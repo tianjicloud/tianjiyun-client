@@ -1,5 +1,4 @@
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/common/l10n_labels.dart';
 import 'package:fl_clash/manager/macos_menu.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
@@ -72,6 +71,16 @@ void main() {
                 label: PageLabel.proxies,
                 builder: (_) => const SizedBox(),
               ),
+              NavigationItem(
+                glyph: AppGlyphs.dashboard,
+                label: PageLabel.account,
+                builder: (_) => const SizedBox(),
+              ),
+              NavigationItem(
+                glyph: AppGlyphs.dashboard,
+                label: PageLabel.tools,
+                builder: (_) => const SizedBox(),
+              ),
             ],
             viewMode: ViewMode.desktop,
             locale: null,
@@ -131,7 +140,13 @@ void main() {
     expect(menu('连接').menus.first.label, '断开连接');
     expect(menu('连接').menus[3].onSelected, isNull);
     final proxies = menu('查看').menus[1];
-    expect(proxies.label, PageLabel.proxies.label);
+    expect(menu('查看').menus.map((item) => item.label), [
+      '首页',
+      '线路',
+      '账户',
+      '设置',
+    ]);
+    expect(proxies.label, '线路');
     proxies.onSelected!.call();
     await tester.pump();
     expect(container.read(currentPageLabelProvider), PageLabel.proxies);

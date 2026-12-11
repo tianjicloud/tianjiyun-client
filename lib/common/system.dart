@@ -264,7 +264,7 @@ class System {
         return AuthorizeCode.error;
       }
       final shell = macOSElevationShell(appPath.corePath);
-      const prompt = '天机云需要管理员权限以启用虚拟网卡（TUN）加速';
+      const prompt = '天机云需要管理员权限以启用虚拟网卡加速';
       try {
         final reply = await const MethodChannel('tianji_macos_auth')
             .invokeMapMethod<String, Object?>('authorizeShell', {

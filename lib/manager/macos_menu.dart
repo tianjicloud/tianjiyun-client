@@ -2,11 +2,24 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The View menu names pages the way the sidebar does, not by their upstream
+/// names, so command 1 to 4 read home, lines, account and settings.
+@visibleForTesting
+String macOSViewMenuLabel(AppLocalizations strings, PageLabel page) =>
+    switch (page) {
+      PageLabel.dashboard => strings.businessHome,
+      PageLabel.proxies => strings.businessLines,
+      PageLabel.account => strings.businessAccount,
+      PageLabel.tools => strings.settings,
+      _ => page.label,
+    };
 
 class MacOSMenuBar extends ConsumerWidget {
   const MacOSMenuBar({super.key, required this.child});
@@ -151,7 +164,10 @@ class MacOSMenuBar extends ConsumerWidget {
             index++
           )
             _item(
-              navigation.navigationItems[index].label.label,
+              macOSViewMenuLabel(
+                strings,
+                navigation.navigationItems[index].label,
+              ),
               () => ref
                   .read(currentPageLabelProvider.notifier)
                   .toPage(navigation.navigationItems[index].label),

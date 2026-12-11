@@ -481,7 +481,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "actionProxy": MessageLookupByLibrary.simpleMessage("System proxy"),
     "actionRuleMode": MessageLookupByLibrary.simpleMessage("Rule mode"),
     "actionStart": MessageLookupByLibrary.simpleMessage("Start/Stop"),
-    "actionTun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "actionTun": MessageLookupByLibrary.simpleMessage("Virtual adapter"),
     "actionUpdateProfiles": MessageLookupByLibrary.simpleMessage(
       "Update profiles",
     ),
@@ -627,10 +627,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enable & authorize",
     ),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires TUN virtual adapter takeover. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.",
+      "Many desktop AI apps ignore the system proxy. Turning on App Forced Proxy requires the virtual adapter to take over traffic. Please approve the administrator/system permission prompt next so selected apps can route through the proxy.",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
-      "Enable TUN & grant permission",
+      "Enable the virtual adapter & grant permission",
     ),
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
       "Exit unavailable",
@@ -675,7 +675,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sunrise and sunset",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Switches automatically at sunrise and sunset for your region, no location access needed.",
+      "Light at 6:00 and dark at 18:00 every day.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Text size"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -753,10 +753,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Background residential check",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Solid color"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage("Starfield"),
     "backup": MessageLookupByLibrary.simpleMessage("Backup"),
@@ -901,7 +900,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("Current node"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "Drag to reorder cards. Connection, outbound mode and scenes stay at the top.",
+      "Drag to reorder cards. Connection and outbound mode stay at the top.",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("Datacenter"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage(
@@ -1121,10 +1120,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renew now",
     ),
-    "businessOnboardingFailedRetainedConfig":
-        MessageLookupByLibrary.simpleMessage(
-          "Your previous configuration is saved, and the client can continue to work.",
-        ),
+    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
+      "Your previous configuration is saved, and the client can continue to work.",
+    ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Revalidate",
     ),
@@ -1224,10 +1222,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Delete this subscription",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Only removes this local configuration. Your Tianji Cloud account and plan are unaffected.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Delete subscription",
     ),
@@ -1435,7 +1432,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Startup and window",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage(
-      "Virtual adapter TUN",
+      "Virtual adapter",
     ),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
@@ -2132,7 +2129,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Disable ICMP forwarding",
     ),
     "disableIcmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
-      "With ICMP forwarding disabled, TUN answers ping itself, so ping no longer shows the real latency.",
+      "With ICMP forwarding disabled, the virtual adapter answers ping itself, so ping no longer shows the real latency.",
     ),
     "disableKeepAlive": MessageLookupByLibrary.simpleMessage(
       "Disable TCP keep-alive",
@@ -2244,7 +2241,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsHandling": MessageLookupByLibrary.simpleMessage("Handling"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
-      "Without this entry, TUN hijacks every DNS query to port 53 (any:53).",
+      "Without this entry, the virtual adapter hijacks every DNS query to port 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("DNS hijacking"),
     "dnsIpv4": MessageLookupByLibrary.simpleMessage("IPv4"),
@@ -2513,7 +2510,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapInUse": MessageLookupByLibrary.simpleMessage("Heap in use"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "Helper service unavailable; TUN mode cannot be enabled. Reinstall 天机云 to restore it.",
+      "Helper service unavailable; the virtual adapter cannot be enabled. Reinstall 天机云 to restore it.",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("Hex"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("Hide from list"),
@@ -2521,6 +2518,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hidePassword": MessageLookupByLibrary.simpleMessage("Hide password"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "Hide timed-out proxies",
+    ),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage(
+      "AI availability",
     ),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage(
       "Fixed at the top",
@@ -2575,9 +2575,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Subscription & traffic",
     ),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("Change"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Apps that follow the system proxy, such as browsers, go through Tianji Cloud",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage(
+      "Every app goes through Tianji Cloud",
+    ),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage(
+      "Not authorized",
+    ),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
-      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+      "Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
       "Adapter failed to start; using system proxy",
@@ -2673,7 +2683,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Included interfaces",
     ),
     "includeInterfaceDesc": MessageLookupByLibrary.simpleMessage(
-      "Only traffic arriving on included interfaces goes through TUN, and excluded interfaces no longer apply.",
+      "Only traffic arriving on included interfaces goes through the virtual adapter, and excluded interfaces no longer apply.",
     ),
     "includeUid": MessageLookupByLibrary.simpleMessage("Included user IDs"),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("Never expires"),
@@ -2696,10 +2706,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificate installed",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
     ),
@@ -3329,10 +3338,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "Import failed",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Your current network may be blocking this domain. The status page has backup addresses, or try again later.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Can’t reach the subscription address",
     ),
@@ -3518,7 +3526,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Switching rebuilds the connection. If it fails, the current profile stays.",
     ),
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
-      "Applies to this profile only and takes precedence over the TUN override entries in the network settings.",
+      "Applies to this profile only and takes precedence over the virtual adapter override entries in the network settings.",
     ),
     "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
@@ -4010,7 +4018,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "This automatic group chose a different node. Select a node manually to keep a fixed choice.",
     ),
     "selectionNotCaptured": MessageLookupByLibrary.simpleMessage(
-      "Traffic is not captured yet. Enable system proxy or TUN below to use your selected node.",
+      "Traffic is not captured yet. Enable system proxy or the virtual adapter below to use your selected node.",
     ),
     "selectionRecheck": MessageLookupByLibrary.simpleMessage("Check again"),
     "selectionResidentialLocked": MessageLookupByLibrary.simpleMessage(
@@ -4205,7 +4213,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "strategy": MessageLookupByLibrary.simpleMessage("Strategy"),
     "strictRoute": MessageLookupByLibrary.simpleMessage("Strict route"),
     "strictRouteDesc": MessageLookupByLibrary.simpleMessage(
-      "Strict route keeps traffic such as DNS from bypassing TUN, and with IPv6 off it blocks this device\'s IPv6 connections.",
+      "Strict route keeps traffic such as DNS from bypassing the virtual adapter, and with IPv6 off it blocks this device\'s IPv6 connections.",
     ),
     "style": MessageLookupByLibrary.simpleMessage("Style"),
     "submit": MessageLookupByLibrary.simpleMessage("Submit"),
@@ -4332,30 +4340,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Copy terminal proxy command",
     ),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("Disconnect"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage(
+      "Launch at login",
+    ),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("Not connected"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage("Open Tianji Cloud…"),
     "trayPreferences": MessageLookupByLibrary.simpleMessage("Preferences"),
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage(
       "Show main window",
     ),
-    "trayTun": MessageLookupByLibrary.simpleMessage(
-      "Virtual network adapter (TUN)",
-    ),
+    "trayTun": MessageLookupByLibrary.simpleMessage("Virtual adapter"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage(
       "Trust certificate",
     ),
-    "tun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "tun": MessageLookupByLibrary.simpleMessage("Virtual adapter"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
-      "TUN could not be authorized, so it was turned off.",
+      "The virtual adapter could not be authorized, so it was turned off.",
     ),
     "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
       "Virtual adapter permission is needed. Using the system proxy for now.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
-      "TUN works only in administrator mode.",
+      "The virtual adapter works only in administrator mode.",
     ),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
-      "Entries added here replace the TUN settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.",
+      "Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.",
     ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "The virtual network adapter failed to start, so the system proxy is used temporarily.",

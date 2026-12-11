@@ -664,12 +664,10 @@ void main() {
         expect(labels, contains(currentAppLocalizations.outboundMode));
         expect(labels, contains(currentAppLocalizations.systemProxy));
         expect(labels, contains(currentAppLocalizations.trayTun));
-        expect(labels, contains(currentAppLocalizations.autoLaunch));
+        expect(labels, contains(currentAppLocalizations.trayLaunchAtLogin));
+        expect(labels, isNot(contains(currentAppLocalizations.autoLaunch)));
         expect(items.last['label'], currentAppLocalizations.exit);
-        expect(
-          labels,
-          isNot(contains(currentAppLocalizations.diagnosticsTitle)),
-        );
+        expect(labels, contains(currentAppLocalizations.diagnosticsTitle));
       },
     );
 
@@ -773,11 +771,13 @@ void main() {
               '规则',
               '全局',
               '直连',
+              '网络接管',
+              '虚拟网卡',
               '系统代理',
-              '虚拟网卡（TUN）',
               '常用线路',
+              '一键诊断',
               '复制终端代理命令',
-              '自启动',
+              '开机自启',
               '退出',
             ]);
             expect(labels.first, '● 已连接 · 东京家宽 · 04');
@@ -794,6 +794,7 @@ void main() {
               '断开连接',
               '场景',
               '出站模式',
+              '网络接管',
               '常用线路',
               '东京家宽 · 04',
               '香港 · 家宽',
@@ -814,6 +815,12 @@ void main() {
             expect(
               _item(call, currentAppLocalizations.outboundMode)['type'],
               'segmented',
+            );
+            final takeover = _item(call, '网络接管');
+            expect(takeover['type'], 'segmented');
+            expect(
+              (takeover['options'] as List).map((option) => option['label']),
+              ['虚拟网卡', '系统代理'],
             );
             expect(labels, contains('打开天机云…'));
             expect(labels, contains('一键诊断'));

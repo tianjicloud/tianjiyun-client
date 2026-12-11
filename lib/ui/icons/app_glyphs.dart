@@ -1527,6 +1527,41 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.detail),
   ]);
 
+  /// Six dots in two columns, the handle a card is dragged by.
+  static const grip = Glyph([
+    GlyphCircle(9, 6, 1.1, role: GlyphRole.line, solid: true),
+    GlyphCircle(15, 6, 1.1, role: GlyphRole.line, solid: true),
+    GlyphCircle(9, 12, 1.1, role: GlyphRole.line, solid: true),
+    GlyphCircle(15, 12, 1.1, role: GlyphRole.line, solid: true),
+    GlyphCircle(9, 18, 1.1, role: GlyphRole.line, solid: true),
+    GlyphCircle(15, 18, 1.1, role: GlyphRole.line, solid: true),
+  ]);
+
+  /// The virtual adapter: a network card with three ports below.
+  static const adapter = Glyph([
+    GlyphBox(3, 7, 21, 17, 2),
+    GlyphPolyline([
+      GlyphVertex(7, 17),
+      GlyphVertex(7, 20),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(12, 17),
+      GlyphVertex(12, 20),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(17, 17),
+      GlyphVertex(17, 20),
+    ], role: GlyphRole.line),
+    GlyphPolyline([
+      GlyphVertex(7, 11),
+      GlyphVertex(9, 11),
+    ], role: GlyphRole.detail),
+    GlyphPolyline([
+      GlyphVertex(11, 11),
+      GlyphVertex(13, 11),
+    ], role: GlyphRole.detail),
+  ]);
+
   static const shield = Glyph([
     GlyphPath(
       'M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z',

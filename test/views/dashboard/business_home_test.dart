@@ -361,8 +361,9 @@ void main() {
     expect(find.text('本次时长'), findsOneWidget);
     expect(find.text('02:14:24'), findsOneWidget);
     expect(find.text('网络接管'), findsOneWidget);
-    expect(find.text('系统代理'), findsOneWidget);
+    expect(find.text('系统代理'), findsNothing);
     expect(find.text('虚拟网卡'), findsOneWidget);
+    expect(find.text('更改 ›'), findsOneWidget);
     expect(find.text('实时流量'), findsOneWidget);
     expect(find.text('近 60 秒'), findsOneWidget);
     expect(find.text('出口 IP'), findsOneWidget);

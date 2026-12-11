@@ -20,7 +20,6 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
-import 'package:fl_clash/views/config/advanced.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/foundation.dart';
@@ -179,7 +178,7 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     final business = isTianjiSubscriptionProfile(
       ref.read(currentProfileProvider),
     );
-    if (business && value == 'logs' && system.isDesktop) {
+    if (notificationOpensActivityLogs(value, business: business)) {
       unawaited(openActivityLogs(ref.read));
     } else {
       final page = businessNotificationRoutePage(value, business: business);
@@ -189,12 +188,6 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (value == 'residential') showResidentialExitSheet(context);
-      if (value == 'outboundMode') {
-        showExtend(
-          context,
-          builder: (_) => const AdvancedConfigView(isAndroid: true),
-        );
-      }
       if (value == 'residentialRetry') {
         ref.read(outboundIpProbeProvider.notifier).recheck(routedOutbound);
       }
