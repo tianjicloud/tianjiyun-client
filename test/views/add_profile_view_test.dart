@@ -36,7 +36,11 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
-    expect(find.text(scanBindLabel(l10n)), findsOneWidget);
+    // Windows and Linux cannot read a QR image, so the item is left out there.
+    expect(
+      find.text(scanBindLabel(l10n)),
+      canScanBindQr ? findsOneWidget : findsNothing,
+    );
     expect(find.text(l10n.enterBindCode), findsOneWidget);
     expect(find.text(l10n.batchImport), findsNothing);
     expect(find.text(l10n.customProfile), findsNothing);
