@@ -101,6 +101,9 @@ class Bootstrap {
     commonPrint.log('[BOOT] initData start');
     await _claimDataDirectory();
     await commonPrint.attachPersistence(await appPath.homeDirPath);
+    // Before anything sets ours; a crash of any proxy app leaves the machine
+    // offline until this is undone.
+    unawaited(systemProxyQueue?.clearStale());
     if (system.isDesktop) {
       commonPrint.log('[BOOT] preloading desktop core');
       unawaited(

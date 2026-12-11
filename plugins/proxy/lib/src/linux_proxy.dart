@@ -64,6 +64,63 @@ class LinuxProxy {
     );
   }
 
+  /// GNOME and MATE only: turns the proxy mode off when it is manual and
+  /// every proxy it names is a loopback port nothing listens on. KDE's
+  /// kioslaverc is left alone.
+  Future<List<String>> clearStale(
+    ProxyPortProbe isListening, {
+    required String? desktop,
+  }) async {
+    final selection = await _resolveBackend(desktop);
+    final schema = switch (selection?.backend) {
+      LinuxProxyBackend.gnome => 'org.gnome.system.proxy',
+      LinuxProxyBackend.mate => 'org.mate.system.proxy',
+      _ => null,
+    };
+    if (schema == null) {
+      return const [];
+    }
+    Future<String?> get(String path, String key) async {
+      try {
+        final result = await _commandRunner.process('gsettings', [
+          'get',
+          path,
+          key,
+        ]);
+        return result.exitCode == 0
+            ? LinuxProxyCommands.unquoteGSetting(result.stdout.toString())
+            : null;
+      } on ProcessException {
+        return null;
+      }
+    }
+
+    if (await get(schema, 'mode') != 'manual') {
+      return const [];
+    }
+    final endpoints = <String>[];
+    for (final type in _ProxyType.values) {
+      final host = await get('$schema.${type.name}', 'host');
+      final port = int.tryParse(
+        await get('$schema.${type.name}', 'port') ?? '',
+      );
+      if (host == null || host.isEmpty || port == null || port == 0) {
+        continue;
+      }
+      if (!isLoopbackProxyHost(host) || await isListening(port)) {
+        return const [];
+      }
+      endpoints.add('$host:$port');
+    }
+    if (endpoints.isEmpty) {
+      return const [];
+    }
+    final stopped = await _commandRunner.run(
+      LinuxProxyCommands._buildGSettingsStop(schemaPrefix: schema),
+    );
+    return stopped ? ['$schema ${endpoints.toSet().join(' ')}'] : const [];
+  }
+
   Future<_LinuxBackendSelection?> _resolveBackend(String? desktop) async {
     final preferredBackend = LinuxProxyCommands.preferredBackend(desktop);
     if (preferredBackend != null) {
@@ -109,6 +166,15 @@ class LinuxProxy {
 }
 
 class LinuxProxyCommands {
+  /// `gsettings get` prints strings quoted ('manual') and numbers bare.
+  static String unquoteGSetting(String stdout) {
+    final value = stdout.trim();
+    if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
+      return value.substring(1, value.length - 1);
+    }
+    return value;
+  }
+
   static LinuxProxyBackend? preferredBackend(String? desktop) {
     final desktops = _desktops(desktop);
     if (desktops.contains('KDE')) {
