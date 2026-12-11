@@ -1821,6 +1821,13 @@
       "expected": {}
     }
   },
+  "businessExitMismatchNotice": "The exit does not match the selected line: the selected line is in {expected}, but the actual exit is in {actual}. Tap to check again.",
+  "@businessExitMismatchNotice": {
+    "placeholders": {
+      "expected": {},
+      "actual": {}
+    }
+  },
   "businessExitKindMismatch": "Le type de sortie ne correspond pas à la ligne choisie",
   "businessExitAnomaly": "Anomalie de ligne, contactez le support",
   "businessRegionLocalDns": "Les domaines de Chine continentale sont résolus localement",
@@ -2136,6 +2143,15 @@
   "businessLineGroupOrderHint": "Faites glisser les poignées pour personnaliser l'ordre des onglets de groupe.",
   "appProxyRouteMultiCount": "{count} sorties",
   "businessLineLayoutTitle": "Mise en page",
+  "businessSearchResultCount": "Found {count} lines across all groups",
+  "@businessSearchResultCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "businessSearchFilterHint": "Only lines matching a name or region are shown",
+  "businessSearchNoMatchHint": "Try another keyword, such as a region or a line name",
+  "businessSearchEscClose": "Échap pour fermer",
   "businessLineColumnsTitle": "Colonnes par ligne",
   "businessLineColumnsAuto": "Auto",
   "businessLineColumnsOne": "1 colonne",

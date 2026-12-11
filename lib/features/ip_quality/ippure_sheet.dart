@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,35 +75,25 @@ Future<void> showNodeIpPureSheet(
   required String proxyName,
   required String displayName,
 }) {
-  return showTjSheet<void>(
-    context,
-    title: '${context.appLocalizations.ipPureTitle} · $displayName',
-    child: _IpPureSheetBody(proxyName: proxyName),
-    secondary: Builder(
-      builder: (sheetContext) => TjButton.secondary(
-        label: sheetContext.appLocalizations.ipPureOpenWeb,
-        onPressed: () => dialogs.openUrl(_ipPureWebUrl),
-      ),
-    ),
-    primary: Builder(
-      builder: (sheetContext) => TjButton.primary(
-        label: sheetContext.appLocalizations.confirm,
-        onPressed: () => Navigator.of(sheetContext).pop(),
-      ),
-    ),
+  return showSheet<void>(
+    context: context,
+    props: const SheetProps(detents: [0.664, 0.9]),
+    builder: (_) =>
+        _IpPurePanel(proxyName: proxyName, displayName: displayName),
   );
 }
 
-class _IpPureSheetBody extends ConsumerStatefulWidget {
-  const _IpPureSheetBody({required this.proxyName});
+class _IpPurePanel extends ConsumerStatefulWidget {
+  const _IpPurePanel({required this.proxyName, required this.displayName});
 
   final String proxyName;
+  final String displayName;
 
   @override
-  ConsumerState<_IpPureSheetBody> createState() => _IpPureSheetBodyState();
+  ConsumerState<_IpPurePanel> createState() => _IpPurePanelState();
 }
 
-class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
+class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
   _IpPureInfo? _info;
   bool _loading = false;
   bool _failed = false;
@@ -178,48 +170,106 @@ class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
+    final mobile = context.isMobileView;
+    final panel = Padding(
+      padding: mobile
+          ? const EdgeInsets.fromLTRB(16, 8, 16, 28)
+          : const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      child: Column(
+        mainAxisSize: mobile ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (mobile) ...[
+            const Center(child: SheetDragHandle()),
+            const SizedBox(height: 9),
+          ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${l10n.ipPureTitle} · ${widget.displayName}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TjText.title2(context),
+                  ),
+                ),
+                const SizedBox(width: TjSpace.xs),
+                _PanelCloseButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _body(context),
+          const SizedBox(height: 14),
+          Center(
+            child: TjButton.plain(
+              label: l10n.ipQualityRetry,
+              size: TjButtonSize.small,
+              onPressed: _loading ? null : () => _probe(force: true),
+            ),
+          ),
+          if (mobile) const Spacer() else const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: TjButton.secondary(
+                  label: l10n.ipPureOpenWeb,
+                  onPressed: () => dialogs.openUrl(_ipPureWebUrl),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TjButton.primary(
+                  label: l10n.confirm,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!mobile) {
+      return SingleChildScrollView(child: panel);
+    }
+    return SizedBox(height: 560, child: panel);
+  }
+
+  Widget _body(BuildContext context) {
+    final l10n = context.appLocalizations;
     if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: TjSpace.xl),
+      return const SizedBox(
+        height: 260,
         child: Center(child: ActivityIndicator()),
       );
     }
     final info = _info;
     if (_failed || info == null) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: TjSpace.sm,
+      return _IpPureCard(
         children: [
-          Text(
-            l10n.ipPureFailed,
-            style: TjText.body(
-              context,
-            ).copyWith(color: context.colorScheme.error),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TjButton.plain(
-              icon: const GlyphIcon(AppGlyphs.refresh, size: 14),
-              label: l10n.ipQualityRetry,
-              size: TjButtonSize.small,
-              onPressed: () => _probe(force: true),
-            ),
+          _IpPureRow(
+            title: l10n.ipPureFailed,
+            value: const SizedBox.shrink(),
+            error: true,
           ),
         ],
       );
     }
+    final code = info.countryCode;
+    final country = code != null && code.isNotEmpty
+        ? localizedRegion(l10n, code)
+        : info.country ?? '';
+    final region = info.city?.isNotEmpty ?? false
+        ? info.city!
+        : info.region ?? '';
     final location = [
-      if (info.countryCode?.isNotEmpty ?? false) info.countryCode!,
-      if (info.city?.isNotEmpty ?? false)
-        info.city!
-      else if (info.region?.isNotEmpty ?? false)
-        info.region!,
-    ].join(' · ');
-    final org = [
-      if (info.asn != null) 'AS${info.asn}',
-      if (info.organization?.isNotEmpty ?? false) info.organization!,
-    ].join(' · ');
+      country,
+      region,
+    ].where((part) => part.isNotEmpty).join(' · ');
     final attributes = [
       if (info.isResidential == true)
         l10n.businessResidential
@@ -230,57 +280,191 @@ class _IpPureSheetBodyState extends ConsumerState<_IpPureSheetBody> {
       else if (info.isBroadcast == false)
         l10n.ipPureNative,
     ].join(' · ');
+    final org = [
+      if (info.asn != null) 'AS${info.asn}',
+      if (info.organization?.isNotEmpty ?? false) info.organization!,
+    ].join(' ');
     final risk = info.fraudScore != null
         ? _riskLabel(context, info.fraudScore!)
         : null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: TjSpace.xs,
+    return _IpPureCard(
       children: [
-        TjSection(
-          first: true,
-          gutter: 0,
-          children: [
-            TjRow(
-              title: l10n.ipAddress,
-              trailing: Text(info.ip, style: TjText.bodyStrong(context)),
-              onTap: () {
-                unawaited(Clipboard.setData(ClipboardData(text: info.ip)));
-                dialogs.showBanner(l10n.copySuccess);
-              },
-            ),
-            if (location.isNotEmpty)
-              TjRow(
-                title: l10n.country,
-                trailing: Text(location, style: TjText.body(context)),
-              ),
-            if (attributes.isNotEmpty)
-              TjRow(
-                title: l10n.ipType,
-                trailing: Text(attributes, style: TjText.body(context)),
-              ),
-            if (risk != null)
-              TjRow(
-                title: l10n.ipPureFraudScore,
-                trailing: Text(
-                  risk.$1,
-                  style: TjText.bodyStrong(context).copyWith(color: risk.$2),
+        _IpPureRow(
+          title: l10n.ipAddress,
+          value: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  info.ip,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: _valueStyle(context),
                 ),
               ),
-            if (org.isNotEmpty) TjRow(title: 'ASN', subtitle: org),
-          ],
+              const SizedBox(width: 6),
+              Text(
+                l10n.copy,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 13,
+                  leading: 18,
+                ).copyWith(color: accentInkOf(context.colorScheme)),
+              ),
+            ],
+          ),
+          onTap: () {
+            unawaited(Clipboard.setData(ClipboardData(text: info.ip)));
+            dialogs.showBanner(l10n.copySuccess);
+          },
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TjButton.plain(
-            icon: const GlyphIcon(AppGlyphs.refresh, size: 14),
-            label: l10n.ipQualityRetry,
-            size: TjButtonSize.small,
-            onPressed: () => _probe(force: true),
+        if (location.isNotEmpty)
+          _IpPureRow(title: l10n.country, text: location),
+        if (attributes.isNotEmpty)
+          _IpPureRow(title: l10n.ipType, text: attributes),
+        if (risk != null)
+          _IpPureRow(
+            title: l10n.ipPureFraudScore,
+            value: Text(risk.$1, style: _valueStyle(context, color: risk.$2)),
+          ),
+        if (org.isNotEmpty) _IpPureRow(title: l10n.ipAsn, text: org),
+      ],
+    );
+  }
+
+  TextStyle _valueStyle(BuildContext context, {Color? color}) =>
+      AppTextStyle.custom(
+        context,
+        size: 14,
+        leading: 20,
+      ).copyWith(color: color ?? context.colorScheme.onSurfaceVariant);
+}
+
+class _PanelCloseButton extends StatelessWidget {
+  const _PanelCloseButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return PressSurface(
+      fill: SurfaceLevel.block.colorOf(scheme),
+      shape: AppShape.full,
+      onPressed: onPressed,
+      child: SizedBox.square(
+        dimension: 30,
+        child: Center(
+          child: GlyphIcon(
+            AppGlyphs.close,
+            size: 15,
+            color: scheme.onSurfaceVariant,
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _IpPureCard extends StatelessWidget {
+  const _IpPureCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return ClipRSuperellipse(
+      borderRadius: AppRadius.lg,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < children.length; index++) ...[
+              if (index > 0)
+                SizedBox(
+                  height: 0.5,
+                  child: ColoredBox(
+                    color: scheme.onSurface.withValues(alpha: 0.08),
+                  ),
+                ),
+              children[index],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IpPureRow extends StatelessWidget {
+  const _IpPureRow({
+    required this.title,
+    this.text,
+    this.value,
+    this.onTap,
+    this.error = false,
+  });
+
+  final String title;
+  final String? text;
+  final Widget? value;
+  final VoidCallback? onTap;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 52),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 15,
+                  leading: 20,
+                ).copyWith(color: error ? scheme.error : scheme.onSurface),
+              ),
+            ),
+            const SizedBox(width: TjSpace.sm),
+            Flexible(
+              child:
+                  value ??
+                  Text(
+                    text ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 14,
+                      leading: 20,
+                    ).copyWith(color: scheme.onSurfaceVariant),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return row;
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: AppShape.none,
+      onPressed: onTap,
+      child: row,
     );
   }
 }

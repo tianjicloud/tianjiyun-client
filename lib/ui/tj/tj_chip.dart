@@ -23,51 +23,46 @@ class TjChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final foreground = selected ? scheme.primary : scheme.onSurface;
+    final foreground = selected ? accentInkOf(scheme) : scheme.onSurfaceVariant;
     final count = this.count;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: AppShape.full,
-        shadows: selected ? null : TjElevation.control(context),
-      ),
-      child: PressSurface(
-        fill: selected
-            ? scheme.primary.withValues(alpha: 0.12)
-            : context.raisedSurfaceLevel.colorOf(scheme),
-        shape: AppShape.full,
-        onPressed: onTap,
-        child: SizedBox(
-          height: 32,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        (selected
-                                ? TjText.footnoteStrong(context)
-                                : TjText.footnote(context))
-                            .copyWith(color: foreground),
-                  ),
+    return PressSurface(
+      fill: selected
+          ? accentSoftOf(scheme)
+          : SurfaceLevel.block.colorOf(scheme),
+      shape: AppShape.full,
+      onPressed: onTap,
+      child: SizedBox(
+        height: 30,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TjSpace.sm,
+            vertical: 6,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      (selected
+                              ? TjText.footnoteStrong(context)
+                              : TjText.footnote(context))
+                          .copyWith(color: foreground),
                 ),
-                if (count != null) ...[
-                  const SizedBox(width: TjSpace.xxs),
-                  Text(
-                    '$count',
-                    style: TjText.caption(context).copyWith(
-                      color: selected
-                          ? accentInkOf(scheme)
-                          : scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              ),
+              if (count != null) ...[
+                const SizedBox(width: TjSpace.xxs),
+                Text(
+                  '$count',
+                  style: TjText.caption(
+                    context,
+                  ).copyWith(color: scheme.onSurfaceVariant),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
