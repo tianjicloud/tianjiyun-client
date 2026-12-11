@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "システムプロキシはすべてのアプリを捕捉できず、IPv6が直接接続する場合があります。TUNを有効にしてください。",
   "diagnosticsEnableTun": "TUNを有効にする",
   "diagnosticsIpv6Direct": "IPv6はTUNまたはシステムプロキシで捕捉されず、直接接続する可能性があります。",
-  "businessDashboardEditorHint": "ドラッグして並べ替え。接続とシーンは上部に固定。",
+  "businessDashboardEditorHint": "ドラッグしてカードを並べ替えます。接続、アウトバウンドモード、シーンは上部に固定されます。",
   "customEditorPanelEmpty": "項目を選択すると、ここで設定を編集できます。",
   "residentialPageExplanation": "切り替えると、プロキシが必要なグループはすぐに選択した住宅回線から出るようになり、接続が一時的に再確立されます。中国本土と直接接続の通信は引き続きサブスクリプションに従います。一部の宛先はサーバー側の代替出口を使う場合があります。",
   "interfaceMemory": "画面のメモリ",
@@ -2202,7 +2202,7 @@
   "unbindDeviceConfirm": "この端末のバインドを解除しますか？ローカル鍵とサブスクリプションキャッシュが削除されます。",
   "unbindDeviceSuccess": "端末のバインドを解除しました",
   "customRoutingTitle": "カスタムルール",
-  "customRoutingDescription": "アプリまたはウェブサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。",
+  "customRoutingDescription": "アプリやサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。ルールはアカウントに同期され、端末を変えても引き継がれます。",
   "customRoutingAppsLocal": "アプリ · この端末のみ",
   "appRulesLocalOnly": "この端末のみに保存",
   "appRulesSynced": "アカウントと同期済み",
@@ -2299,8 +2299,6 @@
   "appearancePureBlackBackground": "純黒の背景",
   "appearanceTextSize": "文字サイズ",
   "appearancePureBlackDescriptionDesktop": "ダークモード時に有効",
-
-  "businessDashboardEditorHint": "ドラッグしてカードを並べ替えます。接続とアウトバウンドモードは上部に固定されます。",
   "homeConnectAriaOn": "接続済み。タップして切断",
   "homeConnectAriaBusy": "接続中",
   "homeConnectAriaOff": "未接続。タップして接続",
@@ -2314,5 +2312,12 @@
   "homeTunStartFailedNotice": "仮想アダプターを起動できなかったため、現在はシステムプロキシを使用しています。システムプロキシを使わないゲームやコマンドラインツールは天机云を経由しません。",
   "homeCardsTitle": "ホームカード",
   "homeCardsFixedSection": "上部に固定",
-  "homeCardsShownSection": "ホームに表示（ドラッグで並べ替え）"
+  "homeCardsShownSection": "ホームに表示（ドラッグで並べ替え）",
+  "customRoutingNextChooseExit": "次へ：回線を選択",
+  "customRoutingServicesHint": "人気サービスを選ぶと、そのアプリとサイトの両方が追加されます。",
+  "customRoutingRegionCapsule": "地域指定：{region}（最速 {delay} ms）",
+  "customRoutingRegionCapsuleNoDelay": "地域指定：{region}",
+  "customRoutingRegionAutoFastest": "{region}（最速を自動選択）",
+  "customRoutingLineCount": "{count} 件",
+  "customRoutingFastestPrefix": "現在の最速："
 }

@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "El proxy del sistema no captura todas las aplicaciones; IPv6 puede ir directamente. Activa TUN.",
   "diagnosticsEnableTun": "Activar TUN",
   "diagnosticsIpv6Direct": "Ni TUN ni el proxy del sistema capturan IPv6, que puede conectarse directamente.",
-  "businessDashboardEditorHint": "Arrastra para ordenar. Conexión y escenas quedan arriba.",
+  "businessDashboardEditorHint": "Arrastra para ordenar las tarjetas. La conexión, el modo de salida y las escenas quedan arriba.",
   "customEditorPanelEmpty": "Selecciona un elemento para editar aquí sus ajustes.",
   "residentialPageExplanation": "Al cambiar, los grupos que necesitan el proxy salen de inmediato por la línea residencial elegida y las conexiones se restablecen brevemente; el tráfico de China continental y directo sigue la suscripción. Algunos destinos pueden usar una salida sustituta del servidor.",
   "interfaceMemory": "Memoria de la interfaz",
@@ -2202,7 +2202,7 @@
   "unbindDeviceConfirm": "¿Desvincular este dispositivo? Se eliminarán la clave local y la caché.",
   "unbindDeviceSuccess": "Dispositivo desvinculado",
   "customRoutingTitle": "Reglas personalizadas",
-  "customRoutingDescription": "Elige una app o sitio y su ruta. El resto del tráfico sigue tu elección en la página Líneas.",
+  "customRoutingDescription": "Elige una app o sitio y su ruta. El resto del tráfico sigue tu elección en la página Líneas. Las reglas siguen tu cuenta al cambiar de dispositivo.",
   "customRoutingAppsLocal": "Apps · Solo este dispositivo",
   "appRulesLocalOnly": "Guardado solo en este dispositivo",
   "appRulesSynced": "Sincronizado con tu cuenta",
@@ -2299,8 +2299,6 @@
   "appearancePureBlackBackground": "Fondo negro puro",
   "appearanceTextSize": "Tamaño del texto",
   "appearancePureBlackDescriptionDesktop": "Se aplica en modo oscuro",
-
-  "businessDashboardEditorHint": "Arrastra para ordenar las tarjetas. La conexión y el modo de salida quedan arriba.",
   "homeConnectAriaOn": "Conectado. Toca para desconectar",
   "homeConnectAriaBusy": "Conectando",
   "homeConnectAriaOff": "Sin conectar. Toca para conectar",
@@ -2314,5 +2312,12 @@
   "homeTunStartFailedNotice": "El adaptador virtual no pudo iniciarse; por ahora se usa el proxy del sistema. Los juegos y las herramientas de línea de comandos que ignoran el proxy del sistema no pasarán por Tianji Cloud.",
   "homeCardsTitle": "Tarjetas de inicio",
   "homeCardsFixedSection": "Fijadas arriba",
-  "homeCardsShownSection": "Visibles en inicio (arrastra para ordenar)"
+  "homeCardsShownSection": "Visibles en inicio (arrastra para ordenar)",
+  "customRoutingNextChooseExit": "Siguiente: elegir línea",
+  "customRoutingServicesHint": "Un servicio popular añade tanto su aplicación como su sitio web.",
+  "customRoutingRegionCapsule": "Por región: {region} (más rápida {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "Por región: {region}",
+  "customRoutingRegionAutoFastest": "{region} (más rápida automática)",
+  "customRoutingLineCount": "{count} líneas",
+  "customRoutingFastestPrefix": "Más rápida ahora: "
 }

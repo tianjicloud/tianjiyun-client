@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "Le proxy système ne couvre pas toutes les applications ; IPv6 peut passer en direct. Activez TUN.",
   "diagnosticsEnableTun": "Activer TUN",
   "diagnosticsIpv6Direct": "IPv6 n’est capturé ni par TUN ni par le proxy système et peut se connecter directement.",
-  "businessDashboardEditorHint": "Faites glisser pour trier. Connexion et scènes restent en haut.",
+  "businessDashboardEditorHint": "Faites glisser pour réordonner les cartes. La connexion, le mode de sortie et les scènes restent en haut.",
   "customEditorPanelEmpty": "Sélectionnez un élément pour modifier ses réglages ici.",
   "residentialPageExplanation": "Après le changement, les groupes qui passent par le proxy sortent aussitôt par la ligne résidentielle choisie et les connexions se rétablissent brièvement ; le trafic de Chine continentale et direct suit toujours l'abonnement. Certaines destinations peuvent utiliser une sortie de remplacement côté serveur.",
   "interfaceMemory": "Mémoire de l’interface",
@@ -2202,7 +2202,7 @@
   "unbindDeviceConfirm": "Délier cet appareil ? La clé locale et le cache d’abonnement seront supprimés.",
   "unbindDeviceSuccess": "Appareil délié",
   "customRoutingTitle": "Routage personnalisé",
-  "customRoutingDescription": "Choisissez une application ou un site et son itinéraire. Le reste suit votre choix dans la page Lignes.",
+  "customRoutingDescription": "Choisissez une application ou un site et son itinéraire. Le reste suit votre choix dans la page Lignes. Les règles suivent votre compte lorsque vous changez d’appareil.",
   "customRoutingAppsLocal": "Applications · Cet appareil",
   "appRulesLocalOnly": "Enregistré sur cet appareil uniquement",
   "appRulesSynced": "Synchronisé avec votre compte",
@@ -2299,8 +2299,6 @@
   "appearancePureBlackBackground": "Fond noir pur",
   "appearanceTextSize": "Taille du texte",
   "appearancePureBlackDescriptionDesktop": "S’applique en mode sombre",
-
-  "businessDashboardEditorHint": "Faites glisser pour réordonner les cartes. La connexion et le mode de sortie restent en haut.",
   "homeConnectAriaOn": "Connecté. Appuyez pour déconnecter",
   "homeConnectAriaBusy": "Connexion",
   "homeConnectAriaOff": "Non connecté. Appuyez pour connecter",
@@ -2314,5 +2312,12 @@
   "homeTunStartFailedNotice": "La carte réseau virtuelle n’a pas pu démarrer ; le proxy système est utilisé pour l’instant. Les jeux et outils en ligne de commande qui ignorent le proxy système ne passeront pas par Tianji Cloud.",
   "homeCardsTitle": "Cartes d’accueil",
   "homeCardsFixedSection": "Fixées en haut",
-  "homeCardsShownSection": "Affichées à l’accueil (glisser pour réordonner)"
+  "homeCardsShownSection": "Affichées à l’accueil (glisser pour réordonner)",
+  "customRoutingNextChooseExit": "Suivant : choisir une ligne",
+  "customRoutingServicesHint": "Un service populaire ajoute à la fois son application et son site.",
+  "customRoutingRegionCapsule": "Par région : {region} (plus rapide {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "Par région : {region}",
+  "customRoutingRegionAutoFastest": "{region} (plus rapide automatique)",
+  "customRoutingLineCount": "{count} lignes",
+  "customRoutingFastestPrefix": "Plus rapide : "
 }

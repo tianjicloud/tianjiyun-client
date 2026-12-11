@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "시스템 프록시는 모든 앱을 가로채지 못해 IPv6가 직접 연결될 수 있습니다. TUN을 켜세요.",
   "diagnosticsEnableTun": "TUN 켜기",
   "diagnosticsIpv6Direct": "IPv6가 TUN 또는 시스템 프록시에 의해 가로채지지 않아 직접 연결될 수 있습니다.",
-  "businessDashboardEditorHint": "드래그해 정렬하세요. 연결과 장면은 상단에 고정됩니다.",
+  "businessDashboardEditorHint": "카드를 드래그해 정렬하세요. 연결, 아웃바운드 모드와 장면은 상단에 고정됩니다.",
   "customEditorPanelEmpty": "항목을 선택하면 여기서 설정을 편집할 수 있습니다.",
   "residentialPageExplanation": "전환하면 프록시가 필요한 그룹은 바로 선택한 주거용 회선으로 나가며 연결이 잠시 다시 맺어집니다. 중국 본토 및 직접 연결 트래픽은 계속 구독 설정을 따릅니다. 일부 대상은 서버 측 대체 출구를 사용할 수 있습니다.",
   "interfaceMemory": "인터페이스 메모리",
@@ -2202,7 +2202,7 @@
   "unbindDeviceConfirm": "이 기기의 바인딩을 해제하시겠습니까? 로컬 키와 구독 캐시가 삭제됩니다.",
   "unbindDeviceSuccess": "기기 바인딩이 해제되었습니다",
   "customRoutingTitle": "사용자 지정 규칙",
-  "customRoutingDescription": "앱이나 웹사이트의 경로를 선택하세요. 나머지 트래픽은 회선 페이지의 선택을 따릅니다.",
+  "customRoutingDescription": "앱이나 웹사이트의 경로를 선택하세요. 나머지 트래픽은 회선 페이지의 선택을 따릅니다. 규칙은 계정을 따라가므로 기기를 바꿔도 유지됩니다.",
   "customRoutingAppsLocal": "앱 · 이 기기만",
   "appRulesLocalOnly": "이 기기에만 저장됨",
   "appRulesSynced": "계정과 동기화됨",
@@ -2299,8 +2299,6 @@
   "appearancePureBlackBackground": "순수 검정 배경",
   "appearanceTextSize": "글자 크기",
   "appearancePureBlackDescriptionDesktop": "다크 모드에서 적용됩니다",
-
-  "businessDashboardEditorHint": "카드를 드래그하여 정렬합니다. 연결과 아웃바운드 모드는 상단에 고정됩니다.",
   "homeConnectAriaOn": "연결됨. 눌러서 연결 해제",
   "homeConnectAriaBusy": "연결 중",
   "homeConnectAriaOff": "연결 안 됨. 눌러서 연결",
@@ -2314,5 +2312,12 @@
   "homeTunStartFailedNotice": "가상 어댑터를 시작할 수 없어 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
   "homeCardsTitle": "홈 카드",
   "homeCardsFixedSection": "상단에 고정",
-  "homeCardsShownSection": "홈에 표시(드래그하여 정렬)"
+  "homeCardsShownSection": "홈에 표시(드래그하여 정렬)",
+  "customRoutingNextChooseExit": "다음: 회선 선택",
+  "customRoutingServicesHint": "인기 서비스를 선택하면 해당 앱과 웹사이트가 함께 추가됩니다.",
+  "customRoutingRegionCapsule": "지역 기준: {region} (최속 {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "지역 기준: {region}",
+  "customRoutingRegionAutoFastest": "{region} (자동 최속 선택)",
+  "customRoutingLineCount": "{count}개",
+  "customRoutingFastestPrefix": "현재 최속: "
 }

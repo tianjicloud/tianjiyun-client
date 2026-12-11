@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "System proxy does not capture every app; IPv6 may go direct. Enable TUN.",
   "diagnosticsEnableTun": "Enable TUN",
   "diagnosticsIpv6Direct": "IPv6 is not captured by TUN or the system proxy and may connect directly.",
-  "businessDashboardEditorHint": "Drag to reorder cards. Connection and scenes stay at the top.",
+  "businessDashboardEditorHint": "Drag to reorder cards. Connection, outbound mode and scenes stay at the top.",
   "customEditorPanelEmpty": "Select an item to edit its settings here.",
   "residentialPageExplanation": "After switching, groups that need the proxy leave through the chosen residential line right away and connections briefly reconnect; mainland and direct traffic still follow the subscription. Some destinations may use a server-side substitute exit.",
   "interfaceMemory": "Interface memory",
@@ -2209,7 +2209,7 @@
   "unbindDeviceConfirm": "Unbind this device? Local device key and Tianji subscription cache will be removed.",
   "unbindDeviceSuccess": "Device unbound",
   "customRoutingTitle": "Custom routing",
-  "customRoutingDescription": "Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.",
+  "customRoutingDescription": "Choose an app or website and its route. Other traffic keeps following your choice on the Lines page. Rules follow your account, so they stay when you switch devices.",
   "customRoutingAppsLocal": "Apps · This device",
   "appRulesLocalOnly": "Saved to this device only",
   "appRulesSynced": "Synced with your account",
@@ -2306,8 +2306,6 @@
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",
   "appearancePureBlackDescriptionDesktop": "Effective in dark mode",
-
-  "businessDashboardEditorHint": "Drag to reorder cards. Connection and outbound mode stay at the top.",
   "homeConnectAriaOn": "Connected. Tap to disconnect",
   "homeConnectAriaBusy": "Connecting",
   "homeConnectAriaOff": "Not connected. Tap to connect",
@@ -2321,5 +2319,12 @@
   "homeTunStartFailedNotice": "The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.",
   "homeCardsTitle": "Home cards",
   "homeCardsFixedSection": "Fixed at the top",
-  "homeCardsShownSection": "Shown on Home (drag to reorder)"
+  "homeCardsShownSection": "Shown on Home (drag to reorder)",
+  "customRoutingNextChooseExit": "Next: choose a line",
+  "customRoutingServicesHint": "A popular service adds both its app and website.",
+  "customRoutingRegionCapsule": "By region: {region} (fastest {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "By region: {region}",
+  "customRoutingRegionAutoFastest": "{region} (auto-fastest)",
+  "customRoutingLineCount": "{count} lines",
+  "customRoutingFastestPrefix": "Fastest now: "
 }

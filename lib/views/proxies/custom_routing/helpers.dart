@@ -38,12 +38,14 @@ class CustomRoutingAppIcon extends StatelessWidget {
     required this.seed,
     this.iconPath,
     this.packageName,
+    this.size = 36,
   });
 
   final String label;
   final String seed;
   final String? iconPath;
   final String? packageName;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +53,7 @@ class CustomRoutingAppIcon extends StatelessWidget {
       return BusinessPackageIcon(
         packageName: packageName!,
         label: label,
-        size: 36,
+        size: size,
       );
     }
     const fallback = '?';
@@ -64,9 +66,9 @@ class CustomRoutingAppIcon extends StatelessWidget {
     }
     const colors = BusinessPalette.connectionAppColors;
     return SizedBox.square(
-      dimension: 36,
+      dimension: size,
       child: ClipRSuperellipse(
-        borderRadius: AppRadius.all(10),
+        borderRadius: AppRadius.all(size >= 32 ? 10 : 8),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -75,9 +77,12 @@ class CustomRoutingAppIcon extends StatelessWidget {
               child: Center(
                 child: Text(
                   displayInitial,
-                  style: AppTextStyle.body
-                      .of(context, emphasized: true)
-                      .copyWith(color: BusinessPalette.onBlue),
+                  style: AppTextStyle.custom(
+                    context,
+                    size: size * 0.47,
+                    leading: size * 0.6,
+                    weight: FontWeight.w700,
+                  ).copyWith(color: BusinessPalette.onBlue),
                 ),
               ),
             ),

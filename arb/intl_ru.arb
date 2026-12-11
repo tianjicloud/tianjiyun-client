@@ -1941,7 +1941,7 @@
   "diagnosticsIpv6ProxyOnly": "Системный прокси не охватывает все приложения; IPv6 может идти напрямую. Включите TUN.",
   "diagnosticsEnableTun": "Включить TUN",
   "diagnosticsIpv6Direct": "IPv6 не перехватывается TUN или системным прокси и может подключаться напрямую.",
-  "businessDashboardEditorHint": "Перетаскивайте карточки. Подключение и сцены остаются сверху.",
+  "businessDashboardEditorHint": "Перетащите карточки, чтобы изменить порядок. Подключение, режим выхода и сцены остаются сверху.",
   "customEditorPanelEmpty": "Выберите элемент, чтобы изменить его настройки здесь.",
   "residentialPageExplanation": "После переключения группы, которым нужен прокси, сразу выходят через выбранную домашнюю линию, а соединения ненадолго переустанавливаются; трафик материкового Китая и прямой трафик по-прежнему следуют подписке. Некоторые адреса могут использовать резервный выход на стороне сервера.",
   "interfaceMemory": "Память интерфейса",
@@ -2202,7 +2202,7 @@
   "unbindDeviceConfirm": "Отвязать это устройство? Локальный ключ и кэш подписки будут удалены.",
   "unbindDeviceSuccess": "Устройство отвязано",
   "customRoutingTitle": "Пользовательские правила",
-  "customRoutingDescription": "Выберите приложение или сайт и маршрут. Остальной трафик следует выбору на странице линий.",
+  "customRoutingDescription": "Выберите приложение или сайт и маршрут. Остальной трафик следует выбору на странице линий. Правила привязаны к аккаунту и сохраняются при смене устройства.",
   "customRoutingAppsLocal": "Приложения · Только это устройство",
   "appRulesLocalOnly": "Сохранено только на этом устройстве",
   "appRulesSynced": "Синхронизировано с аккаунтом",
@@ -2299,8 +2299,6 @@
   "appearancePureBlackBackground": "Чёрный фон",
   "appearanceTextSize": "Размер текста",
   "appearancePureBlackDescriptionDesktop": "Действует в тёмной теме",
-
-  "businessDashboardEditorHint": "Перетащите, чтобы изменить порядок. Подключение и режим выхода закреплены сверху.",
   "homeConnectAriaOn": "Подключено. Нажмите, чтобы отключить",
   "homeConnectAriaBusy": "Подключение",
   "homeConnectAriaOff": "Не подключено. Нажмите, чтобы подключиться",
@@ -2314,5 +2312,12 @@
   "homeTunStartFailedNotice": "Виртуальный адаптер не удалось запустить, поэтому сейчас используется системный прокси. Игры и программы командной строки, не использующие системный прокси, не пойдут через Tianji Cloud.",
   "homeCardsTitle": "Карточки главной",
   "homeCardsFixedSection": "Закреплены сверху",
-  "homeCardsShownSection": "Показаны на главной (перетащите для сортировки)"
+  "homeCardsShownSection": "Показаны на главной (перетащите для сортировки)",
+  "customRoutingNextChooseExit": "Далее: выбрать линию",
+  "customRoutingServicesHint": "Популярный сервис добавит и приложение, и сайт.",
+  "customRoutingRegionCapsule": "По региону: {region} (быстрейший {delay} мс)",
+  "customRoutingRegionCapsuleNoDelay": "По региону: {region}",
+  "customRoutingRegionAutoFastest": "{region} (автовыбор быстрейшего)",
+  "customRoutingLineCount": "{count} линий",
+  "customRoutingFastestPrefix": "Сейчас быстрейший: "
 }
