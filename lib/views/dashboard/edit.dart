@@ -35,6 +35,21 @@ const _appearDuration = Duration(milliseconds: 200);
 const _appearScale = 0.92;
 const _liftGrowth = 0.03;
 
+const _homeBusinessCards = {
+  BusinessDashboardCard.outboundMode,
+  BusinessDashboardCard.subscription,
+  BusinessDashboardCard.networkTakeover,
+  BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.realtimeTraffic,
+  BusinessDashboardCard.exitIp,
+};
+
+const _desktopOnlyBusinessCards = {
+  BusinessDashboardCard.networkTakeover,
+  BusinessDashboardCard.realtimeTraffic,
+  BusinessDashboardCard.exitIp,
+};
+
 class BusinessDashboardEditor extends ConsumerWidget {
   const BusinessDashboardEditor({super.key, required this.cards, this.android});
 
@@ -56,26 +71,24 @@ class BusinessDashboardEditor extends ConsumerWidget {
         .update(
           (state) => state.copyWith(
             businessDashboardCards: _isAndroid && preserveHidden
-                ? _restoreHiddenCard(saved, next)
+                ? _restoreHiddenCards(saved, next)
                 : next,
           ),
         );
   }
 
-  /// The card this platform never shows keeps its place in the saved list.
-  List<BusinessDashboardCard> _restoreHiddenCard(
+  /// Cards this platform cannot show keep their place in the saved list.
+  List<BusinessDashboardCard> _restoreHiddenCards(
     List<BusinessDashboardCard> saved,
     List<BusinessDashboardCard> next,
   ) {
-    const hidden = BusinessDashboardCard.networkTakeover;
-    if (!saved.contains(hidden) || next.contains(hidden)) {
-      return next;
-    }
+    if (!_isAndroid) return next;
     final result = [...next];
     var at = 0;
     for (final card in saved) {
-      if (card == hidden) {
-        result.insert(at, card);
+      if (_desktopOnlyBusinessCards.contains(card)) {
+        if (!result.contains(card)) result.insert(at, card);
+        at = result.indexOf(card) + 1;
       } else {
         final index = result.indexOf(card);
         if (index != -1) at = index + 1;
@@ -87,14 +100,12 @@ class BusinessDashboardEditor extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
-    const hidden = BusinessDashboardCard.networkTakeover;
-    final visible = _isAndroid
-        ? cards.where((card) => card != hidden).toList()
-        : cards;
+    bool supported(BusinessDashboardCard card) =>
+        _homeBusinessCards.contains(card) &&
+        !(_isAndroid && _desktopOnlyBusinessCards.contains(card));
+    final visible = cards.where(supported).toList();
     final addable = BusinessDashboardCard.values
-        .where(
-          (card) => !cards.contains(card) && !(_isAndroid && card == hidden),
-        )
+        .where((card) => supported(card) && !visible.contains(card))
         .toList();
     final fixed = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,11 +119,6 @@ class BusinessDashboardEditor extends ConsumerWidget {
           title: strings.status,
           description: strings.currentOutboundDesc,
           icon: AppGlyphs.status,
-        ),
-        _BusinessFixedRow(
-          title: '${strings.scene} · ${strings.outboundMode}',
-          description: strings.docked,
-          icon: AppGlyphs.split,
         ),
       ],
     );

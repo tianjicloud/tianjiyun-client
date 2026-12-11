@@ -2474,6 +2474,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "Masquer les proxys expirés",
     ),
+    "homeClickToDisconnect": MessageLookupByLibrary.simpleMessage(
+      "Tap to disconnect",
+    ),
+    "homeConnected": MessageLookupByLibrary.simpleMessage("Connected"),
+    "homeEditCards": MessageLookupByLibrary.simpleMessage("Edit cards"),
+    "homeEditHomeCards": MessageLookupByLibrary.simpleMessage(
+      "Edit home cards",
+    ),
+    "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
+    "homeLast60Seconds": MessageLookupByLibrary.simpleMessage(
+      "Last 60 seconds",
+    ),
+    "homeOutboundDirectHint": MessageLookupByLibrary.simpleMessage(
+      "Proxy nothing",
+    ),
+    "homeOutboundGlobalHint": MessageLookupByLibrary.simpleMessage(
+      "Proxy everything",
+    ),
+    "homeOutboundRuleHint": MessageLookupByLibrary.simpleMessage(
+      "Domestic direct, foreign proxied",
+    ),
+    "homeRealtimeTraffic": MessageLookupByLibrary.simpleMessage("Live traffic"),
+    "homeSessionDuration": MessageLookupByLibrary.simpleMessage("This session"),
+    "homeSubscriptionTraffic": MessageLookupByLibrary.simpleMessage(
+      "Subscription & traffic",
+    ),
+    "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
+    "homeTunHint": MessageLookupByLibrary.simpleMessage(
+      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+    ),
+    "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("Intervalle de saut"),
     "host": MessageLookupByLibrary.simpleMessage("Hôte"),
     "hostname": MessageLookupByLibrary.simpleMessage("Nom d’hôte"),

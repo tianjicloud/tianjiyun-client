@@ -189,13 +189,16 @@ void main() {
           () => const AppSettingProps(businessDashboardCards: cards).toJson(),
           AppSettingProps.fromJson,
         ).businessDashboardCards,
-        cards,
+        const [
+          BusinessDashboardCard.subscription,
+          BusinessDashboardCard.realtimeTraffic,
+        ],
       );
       expect(
         AppSettingProps.fromJson({
           'businessDashboardCards': ['networkSpeed', 'futureCard'],
         }).businessDashboardCards,
-        [BusinessDashboardCard.networkSpeed],
+        [BusinessDashboardCard.realtimeTraffic],
       );
     });
 
@@ -211,7 +214,7 @@ void main() {
       expect(restored, platformDefaultBusinessDashboardCards);
     });
 
-    test('a customized business card list is kept as it was', () {
+    test('a customized business card list keeps its home cards', () {
       final restored = businessDashboardCardsFromJson([
         'residentialLines',
         'monthlyTraffic',
@@ -221,7 +224,6 @@ void main() {
 
       expect(restored, [
         BusinessDashboardCard.residentialLines,
-        BusinessDashboardCard.monthlyTraffic,
         BusinessDashboardCard.subscription,
         BusinessDashboardCard.networkTakeover,
       ]);

@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 
 extension BusinessDashboardCardView on BusinessDashboardCard {
   Glyph get glyph => switch (this) {
+    BusinessDashboardCard.outboundMode => AppGlyphs.split,
+    BusinessDashboardCard.realtimeTraffic => AppGlyphs.dataUsage,
+    BusinessDashboardCard.exitIp => AppGlyphs.devices,
     BusinessDashboardCard.residentialLines => AppGlyphs.shuffle,
     BusinessDashboardCard.monthlyTraffic => AppGlyphs.dataUsage,
     BusinessDashboardCard.subscription => AppGlyphs.profiles,
@@ -20,9 +23,12 @@ extension BusinessDashboardCardView on BusinessDashboardCard {
   String label(BuildContext context) {
     final strings = context.appLocalizations;
     return switch (this) {
+      BusinessDashboardCard.outboundMode => strings.outboundMode,
+      BusinessDashboardCard.realtimeTraffic => strings.homeRealtimeTraffic,
+      BusinessDashboardCard.exitIp => strings.homeExitIp,
       BusinessDashboardCard.residentialLines => strings.quickLines,
       BusinessDashboardCard.monthlyTraffic => strings.businessMonthUsed,
-      BusinessDashboardCard.subscription => strings.businessSubscriptions,
+      BusinessDashboardCard.subscription => strings.homeSubscriptionTraffic,
       BusinessDashboardCard.networkTakeover => strings.networkTakeover,
       BusinessDashboardCard.aiAvailability => strings.businessAiServiceLabel,
       BusinessDashboardCard.networkSpeed => strings.networkSpeed,

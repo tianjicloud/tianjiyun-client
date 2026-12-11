@@ -198,10 +198,13 @@ const _$DashboardWidgetEnumMap = {
 };
 
 const _$BusinessDashboardCardEnumMap = {
-  BusinessDashboardCard.residentialLines: 'residentialLines',
-  BusinessDashboardCard.monthlyTraffic: 'monthlyTraffic',
+  BusinessDashboardCard.outboundMode: 'outboundMode',
   BusinessDashboardCard.subscription: 'subscription',
   BusinessDashboardCard.networkTakeover: 'networkTakeover',
+  BusinessDashboardCard.residentialLines: 'residentialLines',
+  BusinessDashboardCard.realtimeTraffic: 'realtimeTraffic',
+  BusinessDashboardCard.exitIp: 'exitIp',
+  BusinessDashboardCard.monthlyTraffic: 'monthlyTraffic',
   BusinessDashboardCard.aiAvailability: 'aiAvailability',
   BusinessDashboardCard.networkSpeed: 'networkSpeed',
   BusinessDashboardCard.trafficSavings: 'trafficSavings',

@@ -11112,6 +11112,151 @@ class AppLocalizations {
     );
   }
 
+  /// `Connected`
+  String get homeConnected {
+    return Intl.message('Connected', name: 'homeConnected', desc: '', args: []);
+  }
+
+  /// `Edit cards`
+  String get homeEditCards {
+    return Intl.message(
+      'Edit cards',
+      name: 'homeEditCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit home cards`
+  String get homeEditHomeCards {
+    return Intl.message(
+      'Edit home cards',
+      name: 'homeEditHomeCards',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This session`
+  String get homeSessionDuration {
+    return Intl.message(
+      'This session',
+      name: 'homeSessionDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap to disconnect`
+  String get homeClickToDisconnect {
+    return Intl.message(
+      'Tap to disconnect',
+      name: 'homeClickToDisconnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch line`
+  String get homeSwitchLine {
+    return Intl.message(
+      'Switch line',
+      name: 'homeSwitchLine',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `this month`
+  String get homeThisMonth {
+    return Intl.message(
+      'this month',
+      name: 'homeThisMonth',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verified`
+  String get homeVerified {
+    return Intl.message('Verified', name: 'homeVerified', desc: '', args: []);
+  }
+
+  /// `Live traffic`
+  String get homeRealtimeTraffic {
+    return Intl.message(
+      'Live traffic',
+      name: 'homeRealtimeTraffic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last 60 seconds`
+  String get homeLast60Seconds {
+    return Intl.message(
+      'Last 60 seconds',
+      name: 'homeLast60Seconds',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exit IP`
+  String get homeExitIp {
+    return Intl.message('Exit IP', name: 'homeExitIp', desc: '', args: []);
+  }
+
+  /// `Subscription & traffic`
+  String get homeSubscriptionTraffic {
+    return Intl.message(
+      'Subscription & traffic',
+      name: 'homeSubscriptionTraffic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.`
+  String get homeTunHint {
+    return Intl.message(
+      'TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.',
+      name: 'homeTunHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Domestic direct, foreign proxied`
+  String get homeOutboundRuleHint {
+    return Intl.message(
+      'Domestic direct, foreign proxied',
+      name: 'homeOutboundRuleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy everything`
+  String get homeOutboundGlobalHint {
+    return Intl.message(
+      'Proxy everything',
+      name: 'homeOutboundGlobalHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy nothing`
+  String get homeOutboundDirectHint {
+    return Intl.message(
+      'Proxy nothing',
+      name: 'homeOutboundDirectHint',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Tap to connect`
   String get businessTapToConnect {
     return Intl.message(
