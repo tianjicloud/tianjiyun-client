@@ -2391,5 +2391,8 @@
   "businessOpenSourceProjects": "项目 · 内核 · FlClash",
   "businessNotSet": "未设置",
   "tianjiBackupLineActive": "备用 IP 线路",
-  "tianjiSwitchBackAction": "切回"
+  "tianjiSwitchBackAction": "切回",
+  "disconnectAll": "全部断开",
+  "advancedConfigNotice": "这里的改动可能导致无法连接，建议只在客服指导下修改。",
+  "line": "线路"
 }

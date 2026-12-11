@@ -31,8 +31,13 @@ class RequestsView extends ConsumerStatefulWidget {
     this.scrollController,
     this.initialFeed,
     this.embedded = false,
-    @visibleForTesting this.connectionsReader,
+    this.activityMode = false,
+    this.externalSearch,
+    this.connectionsReader,
   });
+
+  final bool activityMode;
+  final ValueNotifier<String>? externalSearch;
 
   @override
   ConsumerState<RequestsView> createState() => _RequestsViewState();
@@ -51,9 +56,13 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   @override
   void initState() {
     super.initState();
+    if (widget.activityMode) {
+      _feed = RequestFeed.live;
+    }
     if (_feed == RequestFeed.recent) {
       _showLatestRequests();
     }
+    widget.externalSearch?.addListener(_applyExternalSearch);
     ref.listenManual(requestsProvider.select((state) => state.revision), (
       _,
       _,
@@ -62,8 +71,13 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     });
   }
 
+  void _applyExternalSearch() {
+    _search(widget.externalSearch?.value ?? '');
+  }
+
   @override
   void dispose() {
+    widget.externalSearch?.removeListener(_applyExternalSearch);
     _recent.dispose();
     _live.dispose();
     _filters.dispose();
@@ -130,6 +144,12 @@ class _RequestsViewState extends ConsumerState<RequestsView>
       builder: (context, body) {
         final pinned = !ViewScope.isMobileOf(context);
         final businessMobile = isBusiness && !pinned;
+        if (widget.activityMode) {
+          return FloatingBarScope(
+            inset: 0,
+            child: TopInsetScope(inset: 0, child: body!),
+          );
+        }
         final column = Column(
           children: [
             if (pinned)

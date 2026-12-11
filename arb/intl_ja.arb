@@ -2384,5 +2384,8 @@
   "businessOpenSourceProjects": "Project · Core · FlClash",
   "businessNotSet": "Not set",
   "tianjiBackupLineActive": "Backup IP line",
-  "tianjiSwitchBackAction": "Switch back"
+  "tianjiSwitchBackAction": "Switch back",
+  "disconnectAll": "Disconnect all",
+  "advancedConfigNotice": "これらの変更により接続が切れることがあります。サポートの案内に従って変更してください。",
+  "line": "Line"
 }

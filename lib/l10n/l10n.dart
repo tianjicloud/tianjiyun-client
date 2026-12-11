@@ -7988,8 +7988,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16799,8 +16798,7 @@ class AppLocalizations {
     return Intl.message(
       'Could not sync $count local rules: some exits are unavailable',
       name: 'zzzAppRulesPendingSync',
-      desc:
-          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      desc: 'Local app rules that could not be uploaded because one or more exits are unavailable.',
       args: [count],
     );
   }
@@ -18058,6 +18056,31 @@ class AppLocalizations {
       desc: '',
       args: [],
     );
+  }
+
+  /// `Disconnect all`
+  String get disconnectAll {
+    return Intl.message(
+      'Disconnect all',
+      name: 'disconnectAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `These changes can break the connection. Only modify them with guidance from support.`
+  String get advancedConfigNotice {
+    return Intl.message(
+      'These changes can break the connection. Only modify them with guidance from support.',
+      name: 'advancedConfigNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Line`
+  String get line {
+    return Intl.message('Line', name: 'line', desc: '', args: []);
   }
 }
 

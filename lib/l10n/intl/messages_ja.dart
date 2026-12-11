@@ -49,350 +49,354 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m13(name, status) => "現在：${name} · ${status}";
 
-  static String m14(actual, expected) => "出口は${actual}にあり、選択した回線は${expected}です";
+  static String m14(hours) => "${hours} 時間ごと";
 
-  static String m15(expected, actual) =>
+  static String m15(actual, expected) => "出口は${actual}にあり、選択した回線は${expected}です";
+
+  static String m16(expected, actual) =>
       "The exit does not match the selected line: the selected line is in ${expected}, but the actual exit is in ${actual}. Tap to check again.";
 
-  static String m16(name, ip) => "選択した「${name}」と出口 ${ip} が一致";
+  static String m17(name, ip) => "選択した「${name}」と出口 ${ip} が一致";
 
-  static String m17(date) => "${date} に期限切れ";
+  static String m18(date) => "${date} に期限切れ";
 
-  static String m18(value) => "倍率 ${value}×";
+  static String m19(value) => "倍率 ${value}×";
 
-  static String m19(days) => "期限切れから ${days} 日";
+  static String m20(days) => "期限切れから ${days} 日";
 
-  static String m20(date) => "このプランは ${date} に期限切れになりました。更新後、同じリンクを再確認してください。";
+  static String m21(date) => "このプランは ${date} に期限切れになりました。更新後、同じリンクを再確認してください。";
 
-  static String m21(step, total) => "ステップ ${step}/${total} · サブスクリプションを確認";
+  static String m22(step, total) => "ステップ ${step}/${total} · サブスクリプションを確認";
 
-  static String m22(count) => "選択済み · ${count}";
+  static String m23(count) => "選択済み · ${count}";
 
-  static String m23(count) => "${count} 個のアプリを選択中";
+  static String m24(count) => "${count} 個のアプリを選択中";
 
-  static String m24(name) => "ホーム回線グループは「${name}」に固定されています。ホーム回線で変更してください。";
+  static String m25(name) => "ホーム回線グループは「${name}」に固定されています。ホーム回線で変更してください。";
 
-  static String m25(count) => "Found ${count} lines across all groups";
+  static String m26(count) => "Found ${count} lines across all groups";
 
-  static String m26(time) => "サブスクリプション更新 ${time}";
+  static String m27(time) => "サブスクリプション更新 ${time}";
 
-  static String m27(categories) => "次のカテゴリはデータセンターから直接接続：${categories}";
+  static String m28(categories) => "次のカテゴリはデータセンターから直接接続：${categories}";
 
-  static String m28(name) => "${name} に切り替えますか？";
+  static String m29(name) => "${name} に切り替えますか？";
 
-  static String m29(quota) => "合計 ${quota}";
+  static String m30(quota) => "${quota} / 月";
 
-  static String m30(version) => "新しいバージョン ${version} が見つかりました";
+  static String m31(quota) => "合計 ${quota}";
 
-  static String m31(percent) => "${percent}% 使用済み";
+  static String m32(version) => "新しいバージョン ${version} が見つかりました";
 
-  static String m32(detail) => "データを消去できませんでした：${detail}";
+  static String m33(percent) => "${percent}% 使用済み";
 
-  static String m33(time, platform, version) =>
+  static String m34(detail) => "データを消去できませんでした：${detail}";
+
+  static String m35(time, platform, version) =>
       "バックアップ日時: ${time}\n送信元端末: ${platform} (${version})\n\nこのバックアップから復元しますか？";
 
-  static String m34(count, download, upload) =>
+  static String m36(count, download, upload) =>
       "合計 ${count} 件の接続 · ダウンロード ${download} · アップロード ${upload} · 行を選択すると全経路と一致したルールを表示";
 
-  static String m35(code) =>
+  static String m37(code) =>
       "Windows が TianjiCloudCore.exe の実行を拒否しました（エラー ${code}）。スマート アプリ コントロールや AppLocker などのアプリ制御ポリシーは未署名のプログラムをブロックします。ポリシーで天机云を許可するか、ポリシーを無効にしてから再試行してください。";
 
-  static String m36(count) => "接続が切断されました。${count} 回自動復旧を試みましたが失敗しました";
+  static String m38(count) => "接続が切断されました。${count} 回自動復旧を試みましたが失敗しました";
 
-  static String m37(reason) => "アプリとコアの接続が切れました：${reason}";
+  static String m39(reason) => "アプリとコアの接続が切れました：${reason}";
 
-  static String m38(name) =>
+  static String m40(name) =>
       "アプリの起動が2回連続で完了しませんでした。クラッシュループを断ち切るため、プロファイル ${name} の選択を解除し、今回の自動セットアップをスキップしました。いつでも選択し直せます。";
 
-  static String m39(url) => "${url} からプロファイルを作成しますか？";
+  static String m41(url) => "${url} からプロファイルを作成しますか？";
 
-  static String m40(members, count) => "${members}、ほか ${count} 件";
+  static String m42(members, count) => "${members}、ほか ${count} 件";
 
-  static String m41(count) => "${count} 件のルールで使用";
+  static String m43(count) => "${count} 件のルールで使用";
 
-  static String m42(count, label) =>
+  static String m44(count, label) =>
       "${Intl.plural(count, other: 'カスタム設定はサブルールに対応していないため、SUB-RULE ルール ${label} 件を破棄しました')}";
 
-  static String m43(message) => "コアがこのプロキシを解析できません：${message}";
+  static String m45(message) => "コアがこのプロキシを解析できません：${message}";
 
-  static String m44(proxy, target) =>
+  static String m46(proxy, target) =>
       "${proxy} は ${target} 経由で接続しますが、${target} から再び ${proxy} に戻るため、ループになります";
 
-  static String m45(name) => "名前 ${name} は他のプロキシまたはプロキシグループで使用されています";
+  static String m47(name) => "名前 ${name} は他のプロキシまたはプロキシグループで使用されています";
 
-  static String m46(path) => "プロキシグループが循環参照しています：${path}";
+  static String m48(path) => "プロキシグループが循環参照しています：${path}";
 
-  static String m47(name) =>
+  static String m49(name) =>
       "空グループのフォールバックはプロキシである必要がありますが、${name} は存在しないかプロキシグループです";
 
-  static String m48(name, message) => "${name}は有効な正規表現ではありません：${message}";
+  static String m50(name, message) => "${name}は有効な正規表現ではありません：${message}";
 
-  static String m49(name) => "ダイヤラープロキシ ${name} が存在しません";
+  static String m51(name) => "ダイヤラープロキシ ${name} が存在しません";
 
-  static String m50(names) => "次のプロキシプロバイダーは存在しません：${names}";
+  static String m52(names) => "次のプロキシプロバイダーは存在しません：${names}";
 
-  static String m51(names) => "次のプロキシまたはポリシーは存在しません：${names}";
+  static String m53(names) => "次のプロキシまたはポリシーは存在しません：${names}";
 
-  static String m52(name) => "${name} は組み込みポリシー名のため使用できません";
+  static String m54(name) => "${name} は組み込みポリシー名のため使用できません";
 
-  static String m53(count) => "${count} 件に問題があり、プロファイルの適用に失敗する可能性があります";
+  static String m55(count) => "${count} 件に問題があり、プロファイルの適用に失敗する可能性があります";
 
-  static String m54(count) => "${count} 個のグループで使用";
+  static String m56(count) => "${count} 個のグループで使用";
 
-  static String m55(object) => "${object} の経路を選択";
+  static String m57(object) => "${object} の経路を選択";
 
-  static String m56(object, route) => "保存後すぐ反映：${object} は ${route}、他の通信はそのまま";
+  static String m58(object, route) => "保存後すぐ反映：${object} は ${route}、他の通信はそのまま";
 
-  static String m57(count, names) => "${count} 件有効 · ${names} などに指定経路";
+  static String m59(count, names) => "${count} 件有効 · ${names} などに指定経路";
 
-  static String m58(delay) => "現在最速：${delay} ms";
+  static String m60(delay) => "現在最速：${delay} ms";
 
-  static String m59(count) => "${count} 件";
+  static String m61(count) => "${count} 件";
 
-  static String m60(region) => "${region}（最速を自動選択）";
+  static String m62(region) => "${region}（最速を自動選択）";
 
-  static String m61(region, delay) => "地域指定：${region}（最速 ${delay} ms）";
+  static String m63(region, delay) => "地域指定：${region}（最速 ${delay} ms）";
 
-  static String m62(region) => "地域指定：${region}";
+  static String m64(region) => "地域指定：${region}";
 
-  static String m63(count) => "${count} 日前";
+  static String m65(count) => "${count} 日前";
 
-  static String m64(count) => "${count} 日前";
+  static String m66(count) => "${count} 日前";
 
-  static String m65(label) => "選択した${label}を削除してもよろしいですか？";
+  static String m67(label) => "選択した${label}を削除してもよろしいですか？";
 
-  static String m66(label) => "この${label}を削除してもよろしいですか？";
+  static String m68(label) => "この${label}を削除してもよろしいですか？";
 
-  static String m67(hours) =>
+  static String m69(hours) =>
       "リソースは ${hours} 時間ごとに更新を確認します。ダウンロードに失敗した場合は以前のバージョンを使用します。";
 
-  static String m68(label) => "${label}の詳細";
+  static String m70(label) => "${label}の詳細";
 
-  static String m69(failed, passed, unverified) =>
+  static String m71(failed, passed, unverified) =>
       "Failed ${failed} · Passed ${passed} · Unverified ${unverified}";
 
-  static String m70(name) => "${name} 経由の接続が使用元のプロキシに戻るため、接続を中止しました";
+  static String m72(name) => "${name} 経由の接続が使用元のプロキシに戻るため、接続を中止しました";
 
-  static String m71(label) => "${label}は空にできません";
+  static String m73(label) => "${label}は空にできません";
 
-  static String m72(label) => "${label}はすでに存在します";
+  static String m74(label) => "${label}はすでに存在します";
 
-  static String m73(count) => "${count} 件が失敗しました。タップして表示";
+  static String m75(count) => "${count} 件が失敗しました。タップして表示";
 
-  static String m74(label, message) => "${label}：${message}";
+  static String m76(label, message) => "${label}：${message}";
 
-  static String m75(minutes) => "送信が多すぎます。約 ${minutes} 分後にお試しください。";
+  static String m77(minutes) => "送信が多すぎます。約 ${minutes} 分後にお試しください。";
 
-  static String m76(name) => "${name} はすでに最新です";
+  static String m78(name) => "${name} はすでに最新です";
 
-  static String m77(name) => "${name} を更新しました";
+  static String m79(name) => "${name} を更新しました";
 
-  static String m78(count) => "${count} 個";
+  static String m80(count) => "${count} 個";
 
-  static String m79(count) => "${count} 件タイムアウト";
+  static String m81(count) => "${count} 件タイムアウト";
 
-  static String m80(days) => "プランはあと ${days} 日で期限切れになります。期限後は接続できません。";
+  static String m82(days) => "プランはあと ${days} 日で期限切れになります。期限後は接続できません。";
 
-  static String m81(action) => "「${action}」で使用中です。別のショートカットを選んでください。";
+  static String m83(action) => "「${action}」で使用中です。別のショートカットを選んでください。";
 
-  static String m82(modifiers) => "${modifiers} のいずれかを含めてください";
+  static String m84(modifiers) => "${modifiers} のいずれかを含めてください";
 
-  static String m83(count) => "${count} 時間前";
+  static String m85(count) => "${count} 時間前";
 
-  static String m84(count) => "${count} 時間前";
+  static String m86(count) => "${count} 時間前";
 
-  static String m85(encoding) => "${encoding} をデコードできないため、送信時のままのデータを表示しています。";
+  static String m87(encoding) => "${encoding} をデコードできないため、送信時のままのデータを表示しています。";
 
-  static String m86(memory, body) =>
+  static String m88(memory, body) =>
       "この件数に達するか、メモリを ${memory} 使い切ると、古い記録から削除されます。本文は先頭の ${body} のみ保持されます。";
 
-  static String m87(invalid, total) => "${total} 件中 ${invalid} 件が無効";
+  static String m89(invalid, total) => "${total} 件中 ${invalid} 件が無効";
 
-  static String m88(target) => "${target} は無効なポリシーです";
+  static String m90(target) => "${target} は無効なポリシーです";
 
-  static String m89(proxyName) => "${proxyName} は無効なプロキシです";
+  static String m91(proxyName) => "${proxyName} は無効なプロキシです";
 
-  static String m90(providerName) => "${providerName} は無効なプロキシプロバイダーです";
+  static String m92(providerName) => "${providerName} は無効なプロキシプロバイダーです";
 
-  static String m91(ruleSet) => "${ruleSet} は無効なルールセットです";
+  static String m93(ruleSet) => "${ruleSet} は無効なルールセットです";
 
-  static String m92(subRule) => "${subRule} は無効な SUB_RULE です";
+  static String m94(subRule) => "${subRule} は無効な SUB_RULE です";
 
-  static String m93(count) => "${count} 件";
+  static String m95(count) => "${count} 件";
 
-  static String m94(line, message) => "${line}行目：${message}";
+  static String m96(line, message) => "${line}行目：${message}";
 
-  static String m95(node) => "現在の回線 ${node} を利用できません";
+  static String m97(node) => "現在の回線 ${node} を利用できません";
 
-  static String m96(appName) =>
+  static String m98(appName) =>
       "1. システム設定 > プライバシーとセキュリティ を開く\n2. 位置情報サービス を選択\n3. リストで ${appName} を見つけてチェックを入れる\n\n設定が完了したらアプリに戻ると、通常どおり使用できます。ご協力ありがとうございます。";
 
-  static String m97(reason) => "サポートがログの確認を希望しています：${reason}";
+  static String m99(reason) => "サポートがログの確認を希望しています：${reason}";
 
-  static String m98(reason) => "送信に失敗しました：${reason}";
+  static String m100(reason) => "送信に失敗しました：${reason}";
 
-  static String m99(label, max) => "${label}は最大${max}文字です";
+  static String m101(label, max) => "${label}は最大${max}文字です";
 
-  static String m100(size) => "${size} を解放しました";
+  static String m102(size) => "${size} を解放しました";
 
-  static String m101(count) => "${count} 分前";
+  static String m103(count) => "${count} 分前";
 
-  static String m102(count) => "${count} 分前";
+  static String m104(count) => "${count} 分前";
 
-  static String m103(fileName) =>
+  static String m105(fileName) =>
       "${fileName} を「ダウンロード」に保存しました。設定の「セキュリティ › 暗号化と認証情報 › 証明書のインストール › CA 証明書」からインストールしてください。";
 
-  static String m104(command) =>
+  static String m106(command) =>
       "Chrome と Firefox は独自の証明書ストアを使うため、certutil が必要です：${command}";
 
-  static String m105(host) =>
+  static String m107(host) =>
       "${host} をホスト名リストに追加しますか？天机云は Cookie やパスワードを含め、このホストに送られる内容を読み取れるようになります。";
 
-  static String m106(host) => "ホスト名リストの先頭に -${host} を追加しますか？以後このホストは復号されません。";
+  static String m108(host) => "ホスト名リストの先頭に -${host} を追加しますか？以後このホストは復号されません。";
 
-  static String m107(size) => "ファイルが ${size} MB を超えています";
+  static String m109(size) => "ファイルが ${size} MB を超えています";
 
-  static String m108(stores) => "未追加：${stores}";
+  static String m110(stores) => "未追加：${stores}";
 
-  static String m109(name) => "${name} のスクリプトが変更されたためオフにしました";
+  static String m111(name) => "${name} のスクリプトが変更されたためオフにしました";
 
-  static String m110(system) =>
+  static String m112(system) =>
       "${system} 向けに書かれています。一部の行はこのデバイスのアプリに一致しない場合があります。";
 
-  static String m111(name) =>
+  static String m113(name) =>
       "古い証明書 ${name} を削除できませんでした。信頼されたルートから手動で削除してください。";
 
-  static String m112(name) =>
+  static String m114(name) =>
       "古い証明書 ${name} はシステムの信頼された証明書に残っています。root マネージャーで天机云に root を許可してから再生成するか、そこで「TianjiCloud MITM CA」モジュールを削除して再起動してください。";
 
-  static String m113(name) =>
+  static String m115(name) =>
       "設定の「セキュリティ › 暗号化と認証情報 › 信頼できる認証情報 › ユーザー」で古い証明書 ${name} を削除してから、新しい証明書をインストールしてください。";
 
-  static String m114(section) => "[${section}] セクションには対応していません";
+  static String m116(section) => "[${section}] セクションには対応していません";
 
-  static String m115(count) => "${count} か月前";
+  static String m117(count) => "${count} か月前";
 
-  static String m116(count) => "${count} か月前";
-
-  static String m117(code) =>
-      "サーバーがアクセスを拒否しました（HTTP ${code}）。リンクの期限切れか、認証情報が誤っている可能性があります";
-
-  static String m118(code) => "サーバーがリクエストを拒否しました（HTTP ${code}）";
+  static String m118(count) => "${count} か月前";
 
   static String m119(code) =>
+      "サーバーがアクセスを拒否しました（HTTP ${code}）。リンクの期限切れか、認証情報が誤っている可能性があります";
+
+  static String m120(code) => "サーバーがリクエストを拒否しました（HTTP ${code}）";
+
+  static String m121(code) =>
       "このアドレスには何も見つかりませんでした（HTTP ${code}）。URL が正しいか確認してください";
 
-  static String m120(detail) => "ネットワークリクエストに失敗しました：${detail}";
+  static String m122(detail) => "ネットワークリクエストに失敗しました：${detail}";
 
-  static String m121(code) => "サーバーで問題が発生しました（HTTP ${code}）。しばらくしてから再試行してください";
+  static String m123(code) => "サーバーで問題が発生しました（HTTP ${code}）。しばらくしてから再試行してください";
 
-  static String m122(label) => "${label}はまだありません";
+  static String m124(label) => "${label}はまだありません";
 
-  static String m123(label, min, max) => "${label}は${min}から${max}の範囲で指定してください";
+  static String m125(label, min, max) => "${label}は${min}から${max}の範囲で指定してください";
 
-  static String m124(label) => "${label}は数値である必要があります";
+  static String m126(label) => "${label}は数値である必要があります";
 
-  static String m125(count) => "インポート済み · ${count} 個のノード";
+  static String m127(count) => "インポート済み · ${count} 個のノード";
 
-  static String m126(label) => "${label} は 1024〜49151 の範囲で指定してください";
+  static String m128(label) => "${label} は 1024〜49151 の範囲で指定してください";
 
-  static String m127(port) => "ポート ${port}";
+  static String m129(port) => "ポート ${port}";
 
-  static String m128(success, updated, failed, reason) =>
+  static String m130(success, updated, failed, reason) =>
       "インポート ${success} 件、更新 ${updated} 件、失敗 ${failed} 件。最初の失敗理由: ${reason}";
 
-  static String m129(days) => "残り ${days} 日";
+  static String m131(days) => "残り ${days} 日";
 
-  static String m130(date, days) => "${date} に期限切れ、残り ${days} 日";
+  static String m132(date, days) => "${date} に期限切れ、残り ${days} 日";
 
-  static String m131(time) => "${time}に更新";
+  static String m133(time) => "${time}に更新";
 
-  static String m132(count) => "${count} 件";
+  static String m134(count) => "${count} 件";
 
-  static String m133(label, profiles) =>
+  static String m135(label, profiles) =>
       "${label} は ${profiles} でまだ使用されており、削除するとそれらが正常に動作しなくなります。削除してもよろしいですか？";
 
-  static String m134(count, label) =>
+  static String m136(count, label) =>
       "${Intl.plural(count, other: 'プロキシ ${label} 件')}";
 
-  static String m135(name, count) => "${name} など${count}件のプロキシ";
+  static String m137(name, count) => "${name} など${count}件のプロキシ";
 
-  static String m136(removed) =>
+  static String m138(removed) =>
       "次のプロキシが削除されます：${removed}。名前を変えた行は新しいプロキシとして扱われ、削除されたプロキシを参照するカスタムプロファイルでは見つからないと表示されます。適用しますか？";
 
-  static String m137(removed, added) =>
+  static String m139(removed, added) =>
       "次のプロキシが削除されます：${removed}。次のプロキシが追加されます：${added}。名前を変えた行は新しいプロキシとして扱われ、削除されたプロキシを参照するカスタムプロファイルでは見つからないと表示されます。適用しますか？";
 
-  static String m138(available, total) => "利用可能 ${available}/${total}";
+  static String m140(available, total) => "利用可能 ${available}/${total}";
 
-  static String m139(label) =>
+  static String m141(label) =>
       "${label} はこのプロファイルのルール、プロキシグループ、ダイヤラープロキシ、DNS または NTP からまだ参照されており、削除するとそれらの参照は無効になります。削除してもよろしいですか？";
 
-  static String m140(count, label) =>
+  static String m142(count, label) =>
       "${Intl.plural(count, other: 'プロキシグループ ${label} 件')}";
 
-  static String m141(line) => "「${line}」の確認に 3 回連続で失敗しました。回線を確認するか再試行してください。";
+  static String m143(line) => "「${line}」の確認に 3 回連続で失敗しました。回線を確認するか再試行してください。";
 
-  static String m142(name) => "${name}を使用";
+  static String m144(name) => "${name}を使用";
 
-  static String m143(count, label) =>
+  static String m145(count, label) =>
       "${Intl.plural(count, other: 'ルール ${label} 件')}";
 
-  static String m144(appName) => "${appName}（セーフモード）";
+  static String m146(appName) => "${appName}（セーフモード）";
 
-  static String m145(count) => "${count} 秒";
+  static String m147(count) => "${count} 秒";
 
-  static String m146(count) => "${count} 件が有効";
+  static String m148(count) => "${count} 件が有効";
 
-  static String m147(count) => "${count} 件に問題";
+  static String m149(count) => "${count} 件に問題";
 
-  static String m148(count) => "設定 ${count} 件";
+  static String m150(count) => "設定 ${count} 件";
 
-  static String m149(link) => "${link} からプロキシを読み取れませんでした";
+  static String m151(link) => "${link} からプロキシを読み取れませんでした";
 
-  static String m150(label) => "${label}は1項目のみ指定できます";
+  static String m152(label) => "${label}は1項目のみ指定できます";
 
-  static String m151(name, date) => "${name} · ${date}";
+  static String m153(name, date) => "${name} · ${date}";
 
-  static String m152(days) => "プランの有効期限まであと ${days} 日";
+  static String m154(days) => "プランの有効期限まであと ${days} 日";
 
-  static String m153(region) => "IP 回線 · ${region}";
+  static String m155(region) => "IP 回線 · ${region}";
 
-  static String m154(hours) => "${hours} 時間ごと（天機雲が設定）";
+  static String m156(hours) => "${hours} 時間ごと（天機雲が設定）";
 
-  static String m155(value) => "ピーク ${value}";
+  static String m157(value) => "ピーク ${value}";
 
-  static String m156(value) => "累計 ${value}";
+  static String m158(value) => "累計 ${value}";
 
-  static String m157(transport) => "${transport} リクエストヘッダー";
+  static String m159(transport) => "${transport} リクエストヘッダー";
 
-  static String m158(count) => "${count} 件の設定を読み取れなかったため、スキップしました。";
+  static String m160(count) => "${count} 件の設定を読み取れなかったため、スキップしました。";
 
-  static String m159(label) => "${label}はURLである必要があります";
+  static String m161(label) => "${label}はURLである必要があります";
 
-  static String m160(date) => "有効期限 ${date}";
+  static String m162(date) => "有効期限 ${date}";
 
-  static String m161(count) => "${count} 年前";
+  static String m163(count) => "${count} 年前";
 
-  static String m162(count) => "${count} 年前";
+  static String m164(count) => "${count} 年前";
 
-  static String m163(hours) => "${hours} 時間ごとに自動更新";
+  static String m165(hours) => "${hours} 時間ごとに自動更新";
 
-  static String m164(count, unit) => "${count}${unit}ごとに自動更新";
+  static String m166(count, unit) => "${count}${unit}ごとに自動更新";
 
-  static String m165(date) => "${date} に期限切れ";
+  static String m167(date) => "${date} に期限切れ";
 
-  static String m166(count) => "現在のサブスクリプションを基に · 上書きルール${count}件";
+  static String m168(count) => "現在のサブスクリプションを基に · 上書きルール${count}件";
 
-  static String m167(count) => "サブスクリプションリンク · ${count}日前に期限切れ";
+  static String m169(count) => "サブスクリプションリンク · ${count}日前に期限切れ";
 
-  static String m168(scheme) => "ブラウザーで ${scheme} のバインドリンクを開いてバインドすることもできます。";
+  static String m170(scheme) => "ブラウザーで ${scheme} のバインドリンクを開いてバインドすることもできます。";
 
-  static String m169(date) => "ローカルファイル · ${date}にインポート";
+  static String m171(date) => "ローカルファイル · ${date}にインポート";
 
-  static String m170(quota) => "合計 ${quota}";
+  static String m172(quota) => "合計 ${quota}";
 
-  static String m171(count) => "${count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません";
+  static String m173(count) => "${count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -452,6 +456,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "カードの順序変更、追加、非表示",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("詳細設定"),
+    "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
+      "これらの変更により接続が切れることがあります。サポートの案内に従って変更してください。",
+    ),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("暗号化されたプロファイル"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 秘密鍵"),
     "ageSecretKeyRequiredTip": MessageLookupByLibrary.simpleMessage(
@@ -744,6 +751,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("データセンター"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage("速度測定"),
     "businessDelayTimeout": MessageLookupByLibrary.simpleMessage("タイムアウト"),
+    "businessDeleteSubscriptionConfirm": MessageLookupByLibrary.simpleMessage(
+      "現在のサブスクリプションを削除しますか？",
+    ),
     "businessDetectedAt": MessageLookupByLibrary.simpleMessage("検出"),
     "businessDeveloperOptionsDescription": MessageLookupByLibrary.simpleMessage(
       "これらのオプションは問題の診断に使います。通常は変更する必要はありません。",
@@ -774,17 +784,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessErrorStepClosePort": MessageLookupByLibrary.simpleMessage(
       "ポート 7890 を使用中のプログラムを終了して天機雲を再起動する",
     ),
+    "businessEveryHours": m14,
     "businessExitAnomaly": MessageLookupByLibrary.simpleMessage(
       "回線に異常があります。サポートにお問い合わせください",
     ),
     "businessExitCheckPassed": MessageLookupByLibrary.simpleMessage(
       "出口確認に成功しました",
     ),
-    "businessExitCountryMismatch": m14,
+    "businessExitCountryMismatch": m15,
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "出口の種類が選択した回線と一致しません",
     ),
-    "businessExitMismatchNotice": m15,
+    "businessExitMismatchNotice": m16,
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "出口チェックの結果がありません。プロキシは動作中の可能性があります。再確認するか、診断を実行してください。",
     ),
@@ -794,11 +805,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "接続済み · 出口検証済み",
     ),
-    "businessExitVerifiedDetail": m16,
+    "businessExitVerifiedDetail": m17,
     "businessExitVerifiedShort": MessageLookupByLibrary.simpleMessage(
       "出口を確認済み",
     ),
-    "businessExpiryDate": m17,
+    "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
+      "プランの有効期限が切れています。更新すると自動的に復元され、回線と設定は保持されます。",
+    ),
+    "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage("有効期限"),
     "businessFollowSystem": MessageLookupByLibrary.simpleMessage("システムに従う"),
     "businessGroupHeader": MessageLookupByLibrary.simpleMessage("グループ"),
@@ -873,7 +887,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
       "その他の外観オプション",
     ),
-    "businessMultiplier": m18,
+    "businessMultiplier": m19,
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("ネットワークスタック"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("出口情報なし"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
@@ -905,8 +919,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedChangeLink": MessageLookupByLibrary.simpleMessage(
       "別のサブスクリプションリンクを使う",
     ),
-    "businessOnboardingFailedDays": m19,
-    "businessOnboardingFailedExpiredDescription": m20,
+    "businessOnboardingFailedDays": m20,
+    "businessOnboardingFailedExpiredDescription": m21,
     "businessOnboardingFailedExpiredTitle":
         MessageLookupByLibrary.simpleMessage("このサブスクリプションは有効期限切れです"),
     "businessOnboardingFailedPackage": MessageLookupByLibrary.simpleMessage(
@@ -928,7 +942,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedStatus": MessageLookupByLibrary.simpleMessage(
       "状態",
     ),
-    "businessOnboardingFailedStep": m21,
+    "businessOnboardingFailedStep": m22,
     "businessOnboardingHeroTitle": MessageLookupByLibrary.simpleMessage(
       "3ステップで天機雲に接続",
     ),
@@ -1077,7 +1091,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxyCardDensity": MessageLookupByLibrary.simpleMessage(
       "プロキシカードの密度",
     ),
-    "businessProxyCheckedGroup": m22,
+    "businessProxyCheckedGroup": m23,
     "businessProxyDnsRemote": MessageLookupByLibrary.simpleMessage(
       "プロキシ通信のドメインは回線側で解決されます",
     ),
@@ -1091,7 +1105,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxySelectedBypass": MessageLookupByLibrary.simpleMessage(
       "チェックしたアプリはプロキシを迂回",
     ),
-    "businessProxySelectedCount": m23,
+    "businessProxySelectedCount": m24,
     "businessProxySelectedOnly": MessageLookupByLibrary.simpleMessage(
       "チェックしたアプリのみプロキシ",
     ),
@@ -1129,7 +1143,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
       "Warn when the residential exit is abnormal",
     ),
-    "businessResidentialLockedHint": m24,
+    "businessResidentialLockedHint": m25,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "住宅回線の出口方式",
     ),
@@ -1156,7 +1170,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSearchNoMatchHint": MessageLookupByLibrary.simpleMessage(
       "Try another keyword, such as a region or a line name",
     ),
-    "businessSearchResultCount": m25,
+    "businessSearchResultCount": m26,
     "businessSelected": MessageLookupByLibrary.simpleMessage("選択中"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションまたはモードが変わりました。回線選択を開き直してください。",
@@ -1226,13 +1240,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションの詳細",
     ),
-    "businessSubscriptionUpdatedAt": m26,
+    "businessSubscriptionUpdatedAt": m27,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("サブスクリプション"),
-    "businessSubstitutedCategories": m27,
+    "businessSubstitutedCategories": m28,
     "businessSwitchConfirmBody": MessageLookupByLibrary.simpleMessage(
       "切り替えると、プロキシを使う接続は一時的に再接続します。",
     ),
-    "businessSwitchConfirmTitle": m28,
+    "businessSwitchConfirmTitle": m29,
     "businessSwitchMode": MessageLookupByLibrary.simpleMessage("モードを切り替え"),
     "businessSystemProxyDescription": MessageLookupByLibrary.simpleMessage(
       "HTTP 通信をシステムプロキシ経由にします。",
@@ -1266,10 +1280,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTrafficNotOnTianji": MessageLookupByLibrary.simpleMessage(
       "通信が天机回線を経由していません",
     ),
+    "businessTrafficPerMonth": m30,
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
       "この端末の統計 · サブスクリプション使用量には含まれません",
     ),
-    "businessTrafficTotal": m29,
+    "businessTrafficTotal": m31,
     "businessTunCaption": MessageLookupByLibrary.simpleMessage("すべてのアプリ通信を処理"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("アダプター名"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("除外ルート"),
@@ -1303,12 +1318,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "文字とレイアウト",
     ),
-    "businessUpdateAvailable": m30,
+    "businessUnboundDescription": MessageLookupByLibrary.simpleMessage(
+      "デバイスをバインドすると、プラン・残り日数・通信量がここに表示されます。",
+    ),
+    "businessUpdateAvailable": m32,
     "businessUpdateDaily": MessageLookupByLibrary.simpleMessage("毎日"),
     "businessUpdateHour1": MessageLookupByLibrary.simpleMessage("1 時間ごと"),
     "businessUpdateHour12": MessageLookupByLibrary.simpleMessage("12 時間ごと"),
     "businessUpdateHour6": MessageLookupByLibrary.simpleMessage("6 時間ごと"),
-    "businessUsagePercent": m31,
+    "businessUsagePercent": m33,
     "businessVersion": MessageLookupByLibrary.simpleMessage("バージョン"),
     "businessViewDiagnostics": MessageLookupByLibrary.simpleMessage("診断を見る"),
     "businessVpn": MessageLookupByLibrary.simpleMessage("VPN"),
@@ -1364,7 +1382,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearDataAndExitTip": MessageLookupByLibrary.simpleMessage(
       "すべてのプロファイル、設定、ローカルデータを削除してアプリを終了します。もう一度開くと最初から始められます。",
     ),
-    "clearDataFailed": m32,
+    "clearDataFailed": m34,
     "clearDnsCache": MessageLookupByLibrary.simpleMessage("DNSキャッシュをクリア"),
     "clearDnsCacheFailed": MessageLookupByLibrary.simpleMessage(
       "DNSキャッシュのクリアに失敗しました",
@@ -1400,7 +1418,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cloudBackupNow": MessageLookupByLibrary.simpleMessage("今すぐバックアップ"),
     "cloudBackupOverwrite": MessageLookupByLibrary.simpleMessage("クラウドを上書き"),
     "cloudBackupRestoreFirst": MessageLookupByLibrary.simpleMessage("先に復元"),
-    "cloudBackupRestorePreview": m33,
+    "cloudBackupRestorePreview": m35,
     "cloudBackupTitle": MessageLookupByLibrary.simpleMessage(
       "Tianji クラウドバックアップ",
     ),
@@ -1456,7 +1474,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "connectionStatsDesc": MessageLookupByLibrary.simpleMessage(
       "ライブ接続、最近のリクエスト、DNS クエリ",
     ),
-    "connectionSummary": m34,
+    "connectionSummary": m36,
     "connectionSustained": MessageLookupByLibrary.simpleMessage("経過"),
     "connectionTargetIp": MessageLookupByLibrary.simpleMessage("宛先 IP"),
     "connectionTrafficPath": MessageLookupByLibrary.simpleMessage("通信経路"),
@@ -1484,11 +1502,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "copySuccess": MessageLookupByLibrary.simpleMessage("コピーしました"),
     "core": MessageLookupByLibrary.simpleMessage("コア"),
-    "coreBlockedByPolicyTip": m35,
+    "coreBlockedByPolicyTip": m37,
     "coreBlockedBySmartAppControlTip": MessageLookupByLibrary.simpleMessage(
       "Windows のスマート アプリ コントロールが、署名されていない TianjiCloudCore.exe をブロックしました。Windows セキュリティ → アプリとブラウザーの制御 → スマート アプリ コントロールの設定で「オフ」を選び、天机云を再起動してください。一度オフにすると、Windows を再インストールしない限り再度オンにはできません。",
     ),
-    "coreRecoveryFailed": m36,
+    "coreRecoveryFailed": m38,
     "coreRecoveryInterrupted": MessageLookupByLibrary.simpleMessage(
       "接続が切断されました。自動的に復旧しています…",
     ),
@@ -1497,13 +1515,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreStatus": MessageLookupByLibrary.simpleMessage("コアの状態"),
     "coreStopped": MessageLookupByLibrary.simpleMessage("コアが停止しました"),
     "coreStoppedDesc": MessageLookupByLibrary.simpleMessage("アプリとコアの接続が切れました"),
-    "coreStoppedWithReason": m37,
+    "coreStoppedWithReason": m39,
     "country": MessageLookupByLibrary.simpleMessage("地域"),
     "crashDetected": MessageLookupByLibrary.simpleMessage("クラッシュを検出しました"),
-    "crashDetectedTip": m38,
+    "crashDetectedTip": m40,
     "crashTest": MessageLookupByLibrary.simpleMessage("クラッシュテスト"),
     "create": MessageLookupByLibrary.simpleMessage("作成"),
-    "createProfileFromUrlTip": m39,
+    "createProfileFromUrlTip": m41,
     "creationTime": MessageLookupByLibrary.simpleMessage("作成日時"),
     "currentExpiry": MessageLookupByLibrary.simpleMessage("有効期限"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
@@ -1518,33 +1536,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "customEditorPanelEmpty": MessageLookupByLibrary.simpleMessage(
       "項目を選択すると、ここで設定を編集できます。",
     ),
-    "customGroupMemberSummary": m40,
-    "customGroupRuleUsage": m41,
+    "customGroupMemberSummary": m42,
+    "customGroupRuleUsage": m43,
     "customGroupsLabel": MessageLookupByLibrary.simpleMessage("グループ"),
-    "customImportDroppedSubRules": m42,
+    "customImportDroppedSubRules": m44,
     "customImportFromLink": MessageLookupByLibrary.simpleMessage("リンクから読み込む"),
-    "customIssueCoreRejected": m43,
-    "customIssueDialerLoop": m44,
-    "customIssueDuplicateName": m45,
+    "customIssueCoreRejected": m45,
+    "customIssueDialerLoop": m46,
+    "customIssueDuplicateName": m47,
     "customIssueEmptyName": MessageLookupByLibrary.simpleMessage("名前が空です"),
-    "customIssueGroupLoop": m46,
-    "customIssueInvalidEmptyFallback": m47,
-    "customIssueInvalidFilter": m48,
-    "customIssueMissingDialer": m49,
-    "customIssueMissingProviders": m50,
-    "customIssueMissingProxies": m51,
+    "customIssueGroupLoop": m48,
+    "customIssueInvalidEmptyFallback": m49,
+    "customIssueInvalidFilter": m50,
+    "customIssueMissingDialer": m51,
+    "customIssueMissingProviders": m52,
+    "customIssueMissingProxies": m53,
     "customIssueNoProxySource": MessageLookupByLibrary.simpleMessage(
       "プロキシもプロキシプロバイダーも選択されていないため、コアはこのグループを拒否します",
     ),
-    "customIssueReservedName": m52,
-    "customIssuesSummary": m53,
+    "customIssueReservedName": m54,
+    "customIssuesSummary": m55,
     "customPreviewMerged": MessageLookupByLibrary.simpleMessage("統合結果をプレビュー"),
     "customProfile": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customProvidersAndDialers": MessageLookupByLibrary.simpleMessage(
       "プロバイダーとダイヤル",
     ),
     "customProxyCardTitle": MessageLookupByLibrary.simpleMessage("カスタムプロキシ"),
-    "customProxyGroupUsage": m54,
+    "customProxyGroupUsage": m56,
     "customProxySubscriptionNote": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションのプロキシは、ここにあるプロキシと一緒に表示されます。",
     ),
@@ -1559,38 +1577,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingByRegion": MessageLookupByLibrary.simpleMessage(
       "地域別（最速を自動選択）",
     ),
-    "customRoutingChooseExit": m55,
+    "customRoutingChooseExit": m57,
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "アプリやサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。ルールはアカウントに同期され、端末を変えても引き継がれます。",
     ),
     "customRoutingDirect": MessageLookupByLibrary.simpleMessage(
       "プロキシを使わない（直接）",
     ),
-    "customRoutingEffect": m56,
+    "customRoutingEffect": m58,
     "customRoutingEmptyDescription": MessageLookupByLibrary.simpleMessage(
       "例：ChatGPT は米国、Telegram は日本へ。他の通信には影響しません。",
     ),
-    "customRoutingEntryCount": m57,
+    "customRoutingEntryCount": m59,
     "customRoutingEntryEmpty": MessageLookupByLibrary.simpleMessage(
       "アプリやサイトの経路を指定",
     ),
-    "customRoutingFastestDelay": m58,
+    "customRoutingFastestDelay": m60,
     "customRoutingFastestPrefix": MessageLookupByLibrary.simpleMessage(
       "現在の最速：",
     ),
     "customRoutingFollowGlobal": MessageLookupByLibrary.simpleMessage(
       "全体設定に従う",
     ),
-    "customRoutingLineCount": m59,
+    "customRoutingLineCount": m61,
     "customRoutingMore": MessageLookupByLibrary.simpleMessage(
       "その他：回線 / グループ / 複数自動選択",
     ),
     "customRoutingNextChooseExit": MessageLookupByLibrary.simpleMessage(
       "次へ：回線を選択",
     ),
-    "customRoutingRegionAutoFastest": m60,
-    "customRoutingRegionCapsule": m61,
-    "customRoutingRegionCapsuleNoDelay": m62,
+    "customRoutingRegionAutoFastest": m62,
+    "customRoutingRegionCapsule": m63,
+    "customRoutingRegionCapsuleNoDelay": m64,
     "customRoutingSave": MessageLookupByLibrary.simpleMessage("ルールを保存"),
     "customRoutingServiceTab": MessageLookupByLibrary.simpleMessage("よく使うサービス"),
     "customRoutingServicesHint": MessageLookupByLibrary.simpleMessage(
@@ -1618,8 +1636,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "変更の保存に失敗したため、元に戻しました",
     ),
-    "daysAgo": m63,
-    "daysAgoShort": m64,
+    "daysAgo": m65,
+    "daysAgoShort": m66,
     "daysUnit": MessageLookupByLibrary.simpleMessage("日"),
     "decryptUntrusted": MessageLookupByLibrary.simpleMessage(
       "ローカルで信頼されていなくても復号",
@@ -1641,8 +1659,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayTestTimeout": MessageLookupByLibrary.simpleMessage("遅延テストのタイムアウト"),
     "delete": MessageLookupByLibrary.simpleMessage("削除"),
     "deleteLook": MessageLookupByLibrary.simpleMessage("削除"),
-    "deleteMultipTip": m65,
-    "deleteTip": m66,
+    "deleteMultipTip": m67,
+    "deleteTip": m68,
     "desc": MessageLookupByLibrary.simpleMessage(
       "ClashMetaベースのマルチプラットフォーム対応プロキシクライアント。シンプルで使いやすく、オープンソースで広告もありません。",
     ),
@@ -1659,14 +1677,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "ドメイン分類データベース",
     ),
     "desktopResourceLatest": MessageLookupByLibrary.simpleMessage("最新です"),
-    "desktopResourceUpdateNote": m67,
+    "desktopResourceUpdateNote": m69,
     "desktopRuleSetDescription": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションから配信",
     ),
     "destination": MessageLookupByLibrary.simpleMessage("宛先"),
     "destinationGeoIP": MessageLookupByLibrary.simpleMessage("宛先GeoIP"),
     "destinationIPASN": MessageLookupByLibrary.simpleMessage("宛先IP ASN"),
-    "details": m68,
+    "details": m70,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "サードパーティAPIに依存しているため、参考値です",
     ),
@@ -1729,7 +1747,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsSubscriptionCheck": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションを利用可能",
     ),
-    "diagnosticsSummary": m69,
+    "diagnosticsSummary": m71,
     "diagnosticsTitle": MessageLookupByLibrary.simpleMessage("ワンクリック診断"),
     "diagnosticsUnavailableNotice": MessageLookupByLibrary.simpleMessage(
       "DNS 出口、ブラウザーの WebRTC、NTP の検査は利用できません。",
@@ -1739,7 +1757,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ウェブサイトを開けるか",
     ),
     "dialerProxy": MessageLookupByLibrary.simpleMessage("ダイヤラープロキシ"),
-    "dialerProxyLoopStopped": m70,
+    "dialerProxyLoopStopped": m72,
     "dialog": MessageLookupByLibrary.simpleMessage("ダイアログ"),
     "direct": MessageLookupByLibrary.simpleMessage("ダイレクト"),
     "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -1829,6 +1847,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本ソフトウェアは「現状のまま」かつ「提供可能な範囲で」提供され、商品性、特定目的への適合性、非侵害、継続的な可用性、エラーやセキュリティ上の脆弱性がないことの保証を含め、明示または黙示を問わずいかなる保証も伴いません。\n\n開発者は、本ソフトウェアが利用者の要件を満たすこと、また中断やエラーなく動作することを保証しません。",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage("無保証"),
+    "disconnectAll": MessageLookupByLibrary.simpleMessage("Disconnect all"),
     "disconnected": MessageLookupByLibrary.simpleMessage("切断済み"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
       "新しいバージョンが見つかりました",
@@ -1881,7 +1900,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editorUnavailable": MessageLookupByLibrary.simpleMessage("エディターを利用できません"),
     "elapsed": MessageLookupByLibrary.simpleMessage("所要時間"),
     "emptyFallback": MessageLookupByLibrary.simpleMessage("空グループのフォールバック"),
-    "emptyTip": m71,
+    "emptyTip": m73,
     "en": MessageLookupByLibrary.simpleMessage("英語"),
     "enabled": MessageLookupByLibrary.simpleMessage("有効"),
     "enterBindCode": MessageLookupByLibrary.simpleMessage("バインドコードを入力"),
@@ -1900,7 +1919,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "除外した SSID の Wi-Fi に接続すると、アプリの実行状態が自動的に切り替わります。",
     ),
     "excludeUid": MessageLookupByLibrary.simpleMessage("除外ユーザー ID"),
-    "existsTip": m72,
+    "existsTip": m74,
     "exit": MessageLookupByLibrary.simpleMessage("終了"),
     "exitFullScreen": MessageLookupByLibrary.simpleMessage("全画面表示を終了"),
     "exitNodes": MessageLookupByLibrary.simpleMessage("出口ノード"),
@@ -1930,8 +1949,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "externalLink": MessageLookupByLibrary.simpleMessage("外部リンク"),
     "extraLarge": MessageLookupByLibrary.simpleMessage("特大"),
     "fade": MessageLookupByLibrary.simpleMessage("フェード"),
-    "failedCount": m73,
-    "failedItem": m74,
+    "failedCount": m75,
+    "failedItem": m76,
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IPフィルター"),
     "fakeipFilterDesc": MessageLookupByLibrary.simpleMessage(
       "これらのドメインには Fake-IP ではなく実際の IP を返します。whitelist モードでは、これらだけが Fake-IP を使います。",
@@ -1982,7 +2001,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedbackTooFrequent": MessageLookupByLibrary.simpleMessage(
       "送信が多すぎます。しばらくしてからお試しください。",
     ),
-    "feedbackTooFrequentMinutes": m75,
+    "feedbackTooFrequentMinutes": m77,
     "feedbackType": MessageLookupByLibrary.simpleMessage("種類"),
     "feedbackUnavailable": MessageLookupByLibrary.simpleMessage(
       "現在送信できません。しばらくしてからお試しください。",
@@ -2025,8 +2044,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "generateCertificate": MessageLookupByLibrary.simpleMessage("証明書を生成"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m76,
-    "geoUpdated": m77,
+    "geoSkipped": m78,
+    "geoUpdated": m79,
     "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo低メモリモード"),
     "global": MessageLookupByLibrary.simpleMessage("グローバル"),
     "go": MessageLookupByLibrary.simpleMessage("開く"),
@@ -2037,9 +2056,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "goToConfigureScript": MessageLookupByLibrary.simpleMessage("スクリプト設定へ移動"),
     "grid": MessageLookupByLibrary.simpleMessage("グリッド"),
     "groupBy": MessageLookupByLibrary.simpleMessage("グループ"),
-    "groupCount": m78,
+    "groupCount": m80,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("個"),
-    "groupTimeoutCount": m79,
+    "groupTimeoutCount": m81,
     "groupTypeAutomatic": MessageLookupByLibrary.simpleMessage("自動選択"),
     "groupTypeFallback": MessageLookupByLibrary.simpleMessage("障害時に切替"),
     "groupTypeLoadBalance": MessageLookupByLibrary.simpleMessage("負荷分散"),
@@ -2104,7 +2123,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeRealtimeTraffic": MessageLookupByLibrary.simpleMessage("Live traffic"),
     "homeRenewNow": MessageLookupByLibrary.simpleMessage("更新"),
     "homeSessionDuration": MessageLookupByLibrary.simpleMessage("This session"),
-    "homeSoonNotice": m80,
+    "homeSoonNotice": m82,
     "homeSubscriptionTraffic": MessageLookupByLibrary.simpleMessage(
       "Subscription & traffic",
     ),
@@ -2123,19 +2142,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("ホップ間隔"),
     "host": MessageLookupByLibrary.simpleMessage("ホスト"),
     "hostname": MessageLookupByLibrary.simpleMessage("ホスト名"),
-    "hotkeyConflictWith": m81,
+    "hotkeyConflictWith": m83,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "グローバルホットキーはウィンドウが非表示でも有効です。アクションをタップしてキーの組み合わせを記録します。",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("ホットキー管理"),
-    "hotkeyNeedsModifier": m82,
+    "hotkeyNeedsModifier": m84,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("未設定"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "登録できませんでした。他のアプリが使用している可能性があります",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("時間"),
-    "hoursAgo": m83,
-    "hoursAgoShort": m84,
+    "hoursAgo": m85,
+    "hoursAgoShort": m86,
     "http2": MessageLookupByLibrary.simpleMessage("HTTP/2"),
     "httpBodyNotKept": MessageLookupByLibrary.simpleMessage(
       "メモリ不足のため記録されていません。",
@@ -2146,13 +2165,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpBodyTruncated": MessageLookupByLibrary.simpleMessage(
       "このボディは先頭部分のみ記録されています。",
     ),
-    "httpBodyUndecoded": m85,
+    "httpBodyUndecoded": m87,
     "httpCapture": MessageLookupByLibrary.simpleMessage("HTTP キャプチャ"),
     "httpCaptureDesc": MessageLookupByLibrary.simpleMessage(
       "ホスト名に記載したホストへのリクエストを記録し、接続の詳細で確認できます。記録はメモリ上にのみ保持されます。",
     ),
     "httpCaptureLimit": MessageLookupByLibrary.simpleMessage("最大記録数"),
-    "httpCaptureLimitDesc": m86,
+    "httpCaptureLimitDesc": m88,
     "httpCaptureNoHosts": MessageLookupByLibrary.simpleMessage(
       "ホストが記載されていないため、何も記録されません。MITM ページの「ホスト名」または接続の詳細から追加してください。",
     ),
@@ -2267,21 +2286,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "tcp または udp のみ対応しています",
     ),
-    "invalidOfCount": m87,
-    "invalidPolicy": m88,
+    "invalidOfCount": m89,
+    "invalidPolicy": m90,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 や 8000-9000 のようなポートまたは範囲を入力してください",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "この QR コードにはバインドコードがありません",
     ),
-    "invalidProxy": m89,
-    "invalidProxyProvider": m90,
+    "invalidProxy": m91,
+    "invalidProxyProvider": m92,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "80 や 8000-9000 のような数値または範囲を / 区切りで入力してください",
     ),
-    "invalidRuleSet": m91,
-    "invalidSubRule": m92,
+    "invalidRuleSet": m93,
+    "invalidSubRule": m94,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP アドレス"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("不正利用の履歴"),
@@ -2332,7 +2351,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "IPv6 トラフィックは IPv6 が有効なときだけ受信します。",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6タイムアウト（ms）"),
-    "itemsCount": m93,
+    "itemsCount": m95,
     "ja": MessageLookupByLibrary.simpleMessage("日本語"),
     "justNow": MessageLookupByLibrary.simpleMessage("たった今"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP キープアライブ待機時間"),
@@ -2369,10 +2388,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("アプリアイコン"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
-    "lineIssueTip": m94,
+    "line": MessageLookupByLibrary.simpleMessage("Line"),
+    "lineIssueTip": m96,
     "lineRate": MessageLookupByLibrary.simpleMessage("倍率"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage("回線を変更"),
-    "lineUnavailableNotice": m95,
+    "lineUnavailableNotice": m97,
     "lineWrap": MessageLookupByLibrary.simpleMessage("折り返し"),
     "link": MessageLookupByLibrary.simpleMessage("リンク"),
     "liquidGlass": MessageLookupByLibrary.simpleMessage("リキッドグラス"),
@@ -2399,7 +2419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "システムの要件により、Wi-Fi 名の取得には位置情報の権限が必要です。Android では「常に許可」を選択してください。そうしないと、アプリがバックグラウンドにあるときに Wi-Fi 名を取得できません。",
     ),
-    "locationPermissionGuide": m96,
+    "locationPermissionGuide": m98,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "位置情報の権限が必要です",
     ),
@@ -2422,7 +2442,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "logRequestAgree": MessageLookupByLibrary.simpleMessage("同意して送信"),
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("今はしない"),
-    "logRequestReason": m97,
+    "logRequestReason": m99,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage("サポートがログを要求しています"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("サポートにログを送信"),
     "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
@@ -2440,7 +2460,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage(
       "ファイルに書き出す",
     ),
-    "logUploadFailed": m98,
+    "logUploadFailed": m100,
     "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
       "ログをアップロードしてサポートに連絡",
     ),
@@ -2484,7 +2504,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchedRule": MessageLookupByLibrary.simpleMessage("一致したルール"),
     "matchedRules": MessageLookupByLibrary.simpleMessage("一致したルール"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("最大失敗回数"),
-    "maxLengthTip": m99,
+    "maxLengthTip": m101,
     "maximize": MessageLookupByLibrary.simpleMessage("最大化"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage("常駐メモリ"),
     "memoryAppShared": MessageLookupByLibrary.simpleMessage("アプリと共有"),
@@ -2504,7 +2524,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfo": MessageLookupByLibrary.simpleMessage("メモリ情報"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("アプリとコアが使用するメモリ"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("メモリを解放しました"),
-    "memoryReleasedSize": m100,
+    "memoryReleasedSize": m102,
     "menuConnect": MessageLookupByLibrary.simpleMessage("接続"),
     "menuContactSupport": MessageLookupByLibrary.simpleMessage("お問い合わせ"),
     "menuDisconnect": MessageLookupByLibrary.simpleMessage("切断"),
@@ -2520,8 +2540,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("最小化"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("終了時に最小化"),
     "minutes": MessageLookupByLibrary.simpleMessage("分"),
-    "minutesAgo": m101,
-    "minutesAgoShort": m102,
+    "minutesAgo": m103,
+    "minutesAgoShort": m104,
     "mitm": MessageLookupByLibrary.simpleMessage("MITM"),
     "mitmAddLocalFile": MessageLookupByLibrary.simpleMessage("ローカルファイルを追加"),
     "mitmAddMapLocalRule": MessageLookupByLibrary.simpleMessage(
@@ -2541,19 +2561,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmCertificateLinuxTip": MessageLookupByLibrary.simpleMessage(
       "Flatpak 版ブラウザには、エクスポートした証明書を手動でインポートする必要があります。",
     ),
-    "mitmCertificateSavedTip": m103,
-    "mitmCertutilMissing": m104,
+    "mitmCertificateSavedTip": m105,
+    "mitmCertutilMissing": m106,
     "mitmClientRefusedCertificate": MessageLookupByLibrary.simpleMessage(
       "クライアントが証明書を拒否しました。証明書をインストールするか、アプリが証明書を固定している場合はこのホストを除外してください。",
     ),
     "mitmDecryptHost": MessageLookupByLibrary.simpleMessage("このホストを復号"),
-    "mitmDecryptHostTip": m105,
+    "mitmDecryptHostTip": m107,
     "mitmEnableTip": MessageLookupByLibrary.simpleMessage(
       "オンにすると、天机云は復号するホストに送られるすべての内容（Cookie やパスワードを含む）を読み取れます。書き換えが必要なホストに限ってオンにしてください。",
     ),
     "mitmExcludeHost": MessageLookupByLibrary.simpleMessage("復号から除外"),
-    "mitmExcludeHostTip": m106,
-    "mitmFileTooLarge": m107,
+    "mitmExcludeHostTip": m108,
+    "mitmFileTooLarge": m109,
     "mitmHostnameDesc": MessageLookupByLibrary.simpleMessage(
       "先頭の - は除外を表し、最初に一致した項目が優先されます。",
     ),
@@ -2564,7 +2584,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmInstallUserCaTip": MessageLookupByLibrary.simpleMessage(
       "root が見つからないため、ユーザー証明書としてのみインストールできます。復号されるのはユーザー証明書を信頼するアプリ（主にブラウザ）だけで、他のアプリは記載したホストへの接続に失敗するため、それらのホストは記載しないでください。Android 11 以降はシステム設定で手動でインストールを完了します。",
     ),
-    "mitmMissingStores": m108,
+    "mitmMissingStores": m110,
     "mitmModule": MessageLookupByLibrary.simpleMessage("モジュール"),
     "mitmModuleInvalid": MessageLookupByLibrary.simpleMessage(
       "Surge モジュール、Loon プラグイン、Quantumult X スニペット、Stash オーバーライドのいずれでもありません",
@@ -2572,13 +2592,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmModuleRulesDesc": MessageLookupByLibrary.simpleMessage(
       "ルーティングルールはプロファイル自身のルールより前に入ります。",
     ),
-    "mitmModuleScriptsChanged": m109,
-    "mitmModuleSystemTip": m110,
+    "mitmModuleScriptsChanged": m111,
+    "mitmModuleSystemTip": m112,
     "mitmModules": MessageLookupByLibrary.simpleMessage("モジュール"),
     "mitmNewModule": MessageLookupByLibrary.simpleMessage("モジュールを新規作成"),
-    "mitmOldCertificateLeftTip": m111,
-    "mitmOldSystemCertificateLeftTip": m112,
-    "mitmRemoveOldCertificateTip": m113,
+    "mitmOldCertificateLeftTip": m113,
+    "mitmOldSystemCertificateLeftTip": m114,
+    "mitmRemoveOldCertificateTip": m115,
     "mitmRootPendingReboot": MessageLookupByLibrary.simpleMessage(
       "証明書は端末の再起動後に有効になります。",
     ),
@@ -2624,7 +2644,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmSkipScriptType": MessageLookupByLibrary.simpleMessage(
       "この種類のスクリプトには対応していません",
     ),
-    "mitmSkipSection": m114,
+    "mitmSkipSection": m116,
     "mitmSkipSetting": MessageLookupByLibrary.simpleMessage("この設定には対応していません"),
     "mitmSkipUnreadable": MessageLookupByLibrary.simpleMessage("この行を読み取れません"),
     "mitmSystemStoreFailed": MessageLookupByLibrary.simpleMessage(
@@ -2646,8 +2666,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "mode": MessageLookupByLibrary.simpleMessage("モード"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("モノクロームアイコン"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("モノクローム"),
-    "monthsAgo": m115,
-    "monthsAgoShort": m116,
+    "monthsAgo": m117,
+    "monthsAgoShort": m118,
     "more": MessageLookupByLibrary.simpleMessage("その他"),
     "myThemeName": MessageLookupByLibrary.simpleMessage("マイ外観"),
     "myThemes": MessageLookupByLibrary.simpleMessage("マイテーマ"),
@@ -2660,8 +2680,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("ボトムバー"),
     "network": MessageLookupByLibrary.simpleMessage("ネットワーク"),
-    "networkAccessDeniedError": m117,
-    "networkBadResponseError": m118,
+    "networkAccessDeniedError": m119,
+    "networkBadResponseError": m120,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "リクエストはキャンセルされました",
     ),
@@ -2672,13 +2692,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "サーバーのアドレスを解決できませんでした。URL が正しいこと、DNS が使えることを確認してください",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("ネットワーク名"),
-    "networkNotFoundError": m119,
+    "networkNotFoundError": m121,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "リクエストが多すぎます（HTTP 429）。しばらく待ってから再試行してください",
     ),
-    "networkRequestFailed": m120,
+    "networkRequestFailed": m122,
     "networkSecret": MessageLookupByLibrary.simpleMessage("ネットワークシークレット"),
-    "networkServerError": m121,
+    "networkServerError": m123,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("ネットワーク速度"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("トラフィックの引き継ぎ"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -2711,9 +2731,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "プロファイルを追加して始めましょう",
     ),
-    "nullTip": m122,
-    "numberRangeTip": m123,
-    "numberTip": m124,
+    "nullTip": m124,
+    "numberRangeTip": m125,
+    "numberTip": m126,
     "obfs": MessageLookupByLibrary.simpleMessage("難読化"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("難読化ホスト"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("難読化モード"),
@@ -2779,7 +2799,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションアドレスに接続できません",
     ),
-    "onboardingImported": m125,
+    "onboardingImported": m127,
     "onboardingImporting": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションを取得しています…",
     ),
@@ -2869,8 +2889,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "port": MessageLookupByLibrary.simpleMessage("ポート"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("別のポートを入力してください"),
     "portHopping": MessageLookupByLibrary.simpleMessage("ポートホッピング"),
-    "portTip": m126,
-    "portValue": m127,
+    "portTip": m128,
+    "portValue": m129,
     "ports": MessageLookupByLibrary.simpleMessage("ポート"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("事前共有鍵"),
     "preferred": MessageLookupByLibrary.simpleMessage("優先"),
@@ -2902,9 +2922,9 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("有効な間隔を入力してください"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("自動更新間隔を入力してください"),
-    "profileBatchImportSummary": m128,
-    "profileDaysLeft": m129,
-    "profileExpiresIn": m130,
+    "profileBatchImportSummary": m130,
+    "profileDaysLeft": m131,
+    "profileExpiresIn": m132,
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "有効期限とデータ使用量の通知",
     ),
@@ -2931,7 +2951,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
       "このプロファイルにのみ適用され、ネットワーク設定の TUN 上書き項目より優先されます。",
     ),
-    "profileUpdatedAt": m131,
+    "profileUpdatedAt": m133,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "有効なプロファイルURLを入力してください",
     ),
@@ -2945,8 +2965,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocolParam": MessageLookupByLibrary.simpleMessage("プロトコルパラメータ"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("プロトコルバージョン"),
     "providerBuiltIn": MessageLookupByLibrary.simpleMessage("内蔵"),
-    "providerCount": m132,
-    "providerInUse": m133,
+    "providerCount": m134,
+    "providerInUse": m135,
     "providerLocalFile": MessageLookupByLibrary.simpleMessage("ローカルファイル"),
     "providerOnlineSubscription": MessageLookupByLibrary.simpleMessage(
       "オンライン購読",
@@ -2957,11 +2977,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "providerUrlTip": MessageLookupByLibrary.simpleMessage("リモートリソースのみ対応しています"),
     "providers": MessageLookupByLibrary.simpleMessage("外部リソース"),
     "proxies": MessageLookupByLibrary.simpleMessage("プロキシ"),
-    "proxiesCount": m134,
-    "proxiesProfileLabel": m135,
-    "proxiesRemovedTip": m136,
-    "proxiesReplacedTip": m137,
-    "proxyAvailability": m138,
+    "proxiesCount": m136,
+    "proxiesProfileLabel": m137,
+    "proxiesRemovedTip": m138,
+    "proxiesReplacedTip": m139,
+    "proxyAvailability": m140,
     "proxyChains": MessageLookupByLibrary.simpleMessage("プロキシチェーン"),
     "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
       "オフ · オンにすると天機雲ノード経由で転送されます",
@@ -2972,11 +2992,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyConnectionTitle": MessageLookupByLibrary.simpleMessage("プロキシ接続"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("プロキシグループ"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("プロキシグループが空です"),
-    "proxyGroupInUse": m139,
+    "proxyGroupInUse": m141,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "起動するとここにグループが表示されます",
     ),
-    "proxyGroupsCount": m140,
+    "proxyGroupsCount": m142,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("プロキシプロバイダー"),
     "proxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "プロキシサーバーのドメイン名の解決にのみ使います。",
@@ -3097,7 +3117,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialNoPlanDesc": MessageLookupByLibrary.simpleMessage(
       "このサブスクリプションには現在利用できる住宅出口がありません。サブスクリプションのポリシーを使うか、サブスクリプションパネルを確認してください。",
     ),
-    "residentialNoticeBody": m141,
+    "residentialNoticeBody": m143,
     "residentialNoticeChange": MessageLookupByLibrary.simpleMessage("別の住宅回線"),
     "residentialNoticeRetry": MessageLookupByLibrary.simpleMessage("再試行"),
     "residentialNoticeTitle": MessageLookupByLibrary.simpleMessage(
@@ -3122,7 +3142,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "residentialTitle": MessageLookupByLibrary.simpleMessage("住宅回線"),
     "residentialUnavailable": MessageLookupByLibrary.simpleMessage("利用不可"),
-    "residentialUseExit": m142,
+    "residentialUseExit": m144,
     "residentialUseSubscription": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションのポリシーを使用",
     ),
@@ -3300,12 +3320,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "ルールは対応する種類で始めてください。例：DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("ルール"),
-    "rulesCount": m143,
+    "rulesCount": m145,
     "runTime": MessageLookupByLibrary.simpleMessage("稼働時間"),
     "running": MessageLookupByLibrary.simpleMessage("実行中"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("ランタイム設定"),
     "safeMode": MessageLookupByLibrary.simpleMessage("セーフモード"),
-    "safeModeAppTitle": m144,
+    "safeModeAppTitle": m146,
     "saturation": MessageLookupByLibrary.simpleMessage("彩度"),
     "save": MessageLookupByLibrary.simpleMessage("保存"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("変更を保存しますか？"),
@@ -3343,9 +3363,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("選択項目へスクロール"),
     "search": MessageLookupByLibrary.simpleMessage("検索"),
     "seconds": MessageLookupByLibrary.simpleMessage("秒"),
-    "secondsCount": m145,
+    "secondsCount": m147,
     "secretKey": MessageLookupByLibrary.simpleMessage("キー"),
-    "sectionsInEffect": m146,
+    "sectionsInEffect": m148,
     "select": MessageLookupByLibrary.simpleMessage("選択"),
     "selectAll": MessageLookupByLibrary.simpleMessage("すべて選択"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("ルールセットを選択してください"),
@@ -3394,7 +3414,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "server": MessageLookupByLibrary.simpleMessage("サーバー"),
     "service": MessageLookupByLibrary.simpleMessage("サービス"),
-    "serviceAbnormalCount": m147,
+    "serviceAbnormalCount": m149,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("すべて利用可能"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("利用可能"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("ブロック済み"),
@@ -3417,8 +3437,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "serviceUnsupportedRegion": MessageLookupByLibrary.simpleMessage("対象外の地域"),
     "settingEntries": MessageLookupByLibrary.simpleMessage("設定項目"),
     "settings": MessageLookupByLibrary.simpleMessage("設定"),
-    "settingsCount": m148,
-    "shareLinkUnreadable": m149,
+    "settingsCount": m150,
+    "shareLinkUnreadable": m151,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "リンクからプロキシを読み取れませんでした",
     ),
@@ -3438,7 +3458,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "ここにはリンクを 1 つだけ入力してください。複数の場合は一覧のクイック編集を使ってください",
     ),
-    "singleValueTip": m150,
+    "singleValueTip": m152,
     "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("ドメインを追加"),
     "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
       "別の場所でルールが更新されたため、再読み込みしました。",
@@ -3538,8 +3558,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "サブスクリプションの更新に失敗しました：どの回線エントリにも現在接続できません",
     ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("詳細"),
-    "subscriptionExpiryNoticeBody": m151,
-    "subscriptionExpiryNoticeTitle": m152,
+    "subscriptionExpiryNoticeBody": m153,
+    "subscriptionExpiryNoticeTitle": m154,
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("サブスクリプション情報"),
     "subscriptionLink": MessageLookupByLibrary.simpleMessage("サブスクリプションリンク"),
     "subscriptionUserAgent": MessageLookupByLibrary.simpleMessage(
@@ -3593,13 +3613,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Backup IP line",
     ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
-    "tianjiLineIp": m153,
+    "tianjiLineIp": m155,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("通常回線"),
     "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("回線"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
       "TianjiCloud サブスクリプションのみ対応しています",
     ),
-    "tianjiSubscriptionUpdateInterval": m154,
+    "tianjiSubscriptionUpdateInterval": m156,
     "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage(
       "Switch back",
     ),
@@ -3626,7 +3646,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "今月の中国本土への直接通信",
     ),
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage("直接通信（地域未確認）"),
-    "trafficPeak": m155,
+    "trafficPeak": m157,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage("今月の節約"),
     "trafficStats": MessageLookupByLibrary.simpleMessage("通信統計"),
     "trafficStatsDesc": MessageLookupByLibrary.simpleMessage(
@@ -3635,10 +3655,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "この端末の今月分のみを集計します。アプリが取得した通信が対象です。",
     ),
-    "trafficTotal": m156,
+    "trafficTotal": m158,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
-    "transportHeaders": m157,
+    "transportHeaders": m159,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "ターミナル用プロキシコマンドをコピー",
     ),
@@ -3688,7 +3708,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("元に戻す"),
     "unnamed": MessageLookupByLibrary.simpleMessage("名称未設定"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("固定を解除"),
-    "unreadableProfileRows": m158,
+    "unreadableProfileRows": m160,
     "update": MessageLookupByLibrary.simpleMessage("更新"),
     "updateAll": MessageLookupByLibrary.simpleMessage("すべて更新"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3718,14 +3738,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 書き換え"),
-    "urlTip": m159,
+    "urlTip": m161,
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムのHostsを使用"),
     "usedShort": MessageLookupByLibrary.simpleMessage("使用済み"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("ユーザー名"),
-    "validUntil": m160,
+    "validUntil": m162,
     "value": MessageLookupByLibrary.simpleMessage("値"),
     "view": MessageLookupByLibrary.simpleMessage("表示"),
     "viewAll": MessageLookupByLibrary.simpleMessage("すべて表示"),
@@ -3747,24 +3767,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",
     ),
-    "yearsAgo": m161,
-    "yearsAgoShort": m162,
+    "yearsAgo": m163,
+    "yearsAgoShort": m164,
     "yes": MessageLookupByLibrary.simpleMessage("はい"),
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
-    "zzAutoUpdateHours": m163,
-    "zzAutoUpdateIntervalLabel": m164,
-    "zzExpiryDate": m165,
-    "zzProfileBasedOnOverrides": m166,
-    "zzProfileExpiredDays": m167,
-    "zzProfileImportHint": m168,
-    "zzProfileImportedOn": m169,
+    "zzAutoUpdateHours": m165,
+    "zzAutoUpdateIntervalLabel": m166,
+    "zzExpiryDate": m167,
+    "zzProfileBasedOnOverrides": m168,
+    "zzProfileExpiredDays": m169,
+    "zzProfileImportHint": m170,
+    "zzProfileImportedOn": m171,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("クリップボード"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("ローカルファイル"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("スキャン"),
     "zzRemaining": MessageLookupByLibrary.simpleMessage("残り"),
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("日"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("更新 / アップグレード"),
-    "zzTotalQuota": m170,
-    "zzzAppRulesPendingSync": m171,
+    "zzTotalQuota": m172,
+    "zzzAppRulesPendingSync": m173,
   };
 }
