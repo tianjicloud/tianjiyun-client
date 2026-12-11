@@ -14,7 +14,7 @@ import 'models/models.dart';
 class GlobalState {
   static GlobalState? _instance;
   GlobalKey<NavigatorState> get navigatorKey => rootNavigatorKey;
-  late String appEnv;
+  String appEnv = 'stable';
   int previewBuild = 0;
   late PackageInfo packageInfo;
   late Measure measure;

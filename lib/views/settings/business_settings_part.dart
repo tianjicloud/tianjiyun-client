@@ -620,28 +620,20 @@ class _BusinessVersionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
+    final versionLabel = installedVersionLabel(
+      globalState.packageInfo.version,
+      isPreview: globalState.isPreview,
+      previewBuild: globalState.previewBuild,
+      previewLabel: l10n.preview,
+    );
     return TjRow(
       leading: const GlyphIcon(AppGlyphs.info),
       title: l10n.businessVersion,
-      subtitle: l10n.businessClientVersionDesc,
+      subtitle: '$versionLabel · ${l10n.businessClientVersionDesc}',
+      subtitleMaxLines: 1,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 220),
-            child: Text(
-              installedVersionLabel(
-                globalState.packageInfo.version,
-                isPreview: globalState.isPreview,
-                previewBuild: globalState.previewBuild,
-                previewLabel: l10n.preview,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.footnote(context),
-            ),
-          ),
-          const SizedBox(width: TjSpace.xs),
           SizedBox(
             width: 120,
             child: TjButton.plain(
