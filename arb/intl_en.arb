@@ -1805,6 +1805,13 @@
       "expected": {}
     }
   },
+  "businessExitMismatchNotice": "The exit does not match the selected line: the selected line is in {expected}, but the actual exit is in {actual}. Tap to check again.",
+  "@businessExitMismatchNotice": {
+    "placeholders": {
+      "expected": {},
+      "actual": {}
+    }
+  },
   "businessExitKindMismatch": "The exit type does not match the selected line",
   "businessExitAnomaly": "Line anomaly. Contact support.",
   "businessRegionLocalDns": "Mainland domains are resolved locally",
@@ -2146,6 +2153,15 @@
     }
   },
   "businessLineLayoutTitle": "Display layout",
+  "businessSearchResultCount": "Found {count} lines across all groups",
+  "@businessSearchResultCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "businessSearchFilterHint": "Only lines matching a name or region are shown",
+  "businessSearchNoMatchHint": "Try another keyword, such as a region or a line name",
+  "businessSearchEscClose": "Esc to close",
   "businessLineColumnsTitle": "Columns per row",
   "businessLineColumnsAuto": "Auto",
   "businessLineColumnsOne": "1 column",

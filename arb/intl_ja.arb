@@ -1805,6 +1805,13 @@
       "expected": {}
     }
   },
+  "businessExitMismatchNotice": "The exit does not match the selected line: the selected line is in {expected}, but the actual exit is in {actual}. Tap to check again.",
+  "@businessExitMismatchNotice": {
+    "placeholders": {
+      "expected": {},
+      "actual": {}
+    }
+  },
   "businessExitKindMismatch": "出口の種類が選択した回線と一致しません",
   "businessExitAnomaly": "回線に異常があります。サポートにお問い合わせください",
   "businessRegionLocalDns": "中国本土のドメインはローカル DNS で解決されます",
@@ -2139,6 +2146,15 @@
   "businessLineGroupOrderHint": "ハンドルをドラッグして上部グループタブの順序を変更できます。",
   "appProxyRouteMultiCount": "{count} 件の回線",
   "businessLineLayoutTitle": "表示レイアウト",
+  "businessSearchResultCount": "Found {count} lines across all groups",
+  "@businessSearchResultCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "businessSearchFilterHint": "Only lines matching a name or region are shown",
+  "businessSearchNoMatchHint": "Try another keyword, such as a region or a line name",
+  "businessSearchEscClose": "Esc で閉じる",
   "businessLineColumnsTitle": "1行あたりの列数",
   "businessLineColumnsAuto": "自動",
   "businessLineColumnsOne": "1列",
