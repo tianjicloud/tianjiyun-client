@@ -57,7 +57,7 @@ const themePresets = [
   ),
   ThemePreset(
     id: 'minimal',
-    primaryColor: 0xFF8A93A6,
+    primaryColor: 0xFF475569,
     colorStyle: ColorStyle.soft,
     background: 'solid',
     liquidGlass: LiquidGlassMode.none,
