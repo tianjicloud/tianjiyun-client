@@ -3,7 +3,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:fl_clash/common/theme_background.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 class AppBackgroundScope extends InheritedWidget {
@@ -11,11 +10,13 @@ class AppBackgroundScope extends InheritedWidget {
     super.key,
     required this.preset,
     this.customOverlay = 1,
+    this.customBackgroundId,
     required super.child,
   });
 
   final String preset;
   final int customOverlay;
+  final String? customBackgroundId;
 
   static String of(BuildContext context) =>
       context
@@ -24,12 +25,12 @@ class AppBackgroundScope extends InheritedWidget {
       'solid';
 
   static const imagePresets = [
-    'orbit',
-    'mountains',
-    'planet',
+    'starfield',
+    'mist',
     'aurora',
-    'nebula',
-    'globe',
+    'gold',
+    'halo',
+    'dusk',
   ];
 
   static bool hasImage(BuildContext context) =>
@@ -37,7 +38,9 @@ class AppBackgroundScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppBackgroundScope oldWidget) =>
-      preset != oldWidget.preset || customOverlay != oldWidget.customOverlay;
+      preset != oldWidget.preset ||
+      customOverlay != oldWidget.customOverlay ||
+      customBackgroundId != oldWidget.customBackgroundId;
 }
 
 class AppBackground extends StatelessWidget {
@@ -62,7 +65,9 @@ class AppBackground extends StatelessWidget {
             .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
             ?.customOverlay ??
         1;
-    final dark = scheme.brightness == Brightness.dark;
+    final customBackgroundId = context
+        .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
+        ?.customBackgroundId;
     return Stack(
       children: [
         Positioned.fill(
@@ -74,7 +79,7 @@ class AppBackground extends StatelessWidget {
                   ? ValueListenableBuilder<int>(
                       valueListenable: themeBackgroundRevision,
                       builder: (context, revision, _) => FutureBuilder<File?>(
-                        future: existingThemeBackground(),
+                        future: existingThemeBackground(id: customBackgroundId),
                         builder: (context, snapshot) {
                           final file = snapshot.data;
                           if (file == null) {
@@ -109,54 +114,30 @@ class AppBackground extends StatelessWidget {
                     )
                   : LayoutBuilder(
                       builder: (context, constraints) {
-                        final planet = preset == 'planet';
-                        final deep = planet && dark;
+                        final deep = const [
+                          'starfield',
+                          'aurora',
+                          'gold',
+                          'dusk',
+                        ].contains(preset);
                         final wide = constraints.maxWidth >= 640;
+                        final overlay = deep ? 0.64 : 0.86;
                         return Stack(
                           fit: StackFit.expand,
                           children: [
-                            if (deep) const ColoredBox(color: _planetDeep),
-                            if (const [
-                              'planet',
-                              'aurora',
-                              'nebula',
-                              'globe',
-                            ].contains(preset))
-                              deep
-                                  ? Opacity(
-                                      opacity: 0.55,
-                                      child: Image.asset(
-                                        'assets/images/background_$preset.jpg',
-                                        fit: BoxFit.cover,
-                                        alignment: wide
-                                            ? Alignment.center
-                                            : Alignment.topCenter,
-                                        excludeFromSemantics: true,
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      'assets/images/background_$preset.jpg',
-                                      fit: BoxFit.cover,
-                                      excludeFromSemantics: true,
-                                    )
-                            else
-                              SvgPicture.asset(
-                                'assets/images/background_$preset.svg',
-                                fit: BoxFit.cover,
-                                excludeFromSemantics: true,
-                              ),
-                            if (deep)
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: _planetVeil(wide: wide),
-                                ),
-                              )
-                            else
-                              ColoredBox(
-                                color: SurfaceLevel.page
-                                    .colorOf(scheme)
-                                    .withValues(alpha: dark ? 0.64 : 0.86),
-                              ),
+                            Image.asset(
+                              'assets/images/backgrounds/$preset.jpg',
+                              fit: BoxFit.cover,
+                              alignment: wide
+                                  ? Alignment.center
+                                  : Alignment.topCenter,
+                              excludeFromSemantics: true,
+                            ),
+                            ColoredBox(
+                              color: SurfaceLevel.page
+                                  .colorOf(scheme)
+                                  .withValues(alpha: overlay),
+                            ),
                           ],
                         );
                       },
@@ -169,28 +150,6 @@ class AppBackground extends StatelessWidget {
     );
   }
 }
-
-const _planetDeep = Color(0xFF070B1F);
-
-/// Nearly black on the content side, letting the planet show through the other.
-LinearGradient _planetVeil({required bool wide}) => wide
-    ? const LinearGradient(
-        begin: Alignment(-1, -0.18),
-        end: Alignment(1, 0.18),
-        colors: [
-          Color(0xE0070B1F),
-          Color(0xE0070B1F),
-          Color(0x8C070B1F),
-          Color(0x59070B1F),
-        ],
-        stops: [0, 0.30, 0.65, 1],
-      )
-    : const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xB8070B1F), Color(0xE6070B1F)],
-        stops: [0, 0.55],
-      );
 
 class _PaintedBackground extends InheritedWidget {
   const _PaintedBackground({required this.visible, required super.child});

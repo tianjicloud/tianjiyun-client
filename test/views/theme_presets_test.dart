@@ -66,4 +66,23 @@ void main() {
       'default',
     );
   });
+
+  test('saved looks snapshot and restore accent, background, and overlay', () {
+    const theme = ThemeProps(
+      primaryColor: 0xFF112233,
+      background: 'custom',
+      customBackgroundOverlay: 2,
+      customBackgroundId: 'current-image',
+    );
+    final saved = saveThemeProps(theme, id: 'look-1', name: 'Warm room');
+    expect(saved.customBackgroundId, 'look-1');
+    expect(matchesSavedTheme(saved, theme), isFalse);
+
+    final applied = applySavedTheme(theme, saved);
+    expect(matchesSavedTheme(saved, applied), isTrue);
+    expect(applied.primaryColor, 0xFF112233);
+    expect(applied.background, 'custom');
+    expect(applied.customBackgroundOverlay, 2);
+    expect(applied.customBackgroundId, 'look-1');
+  });
 }

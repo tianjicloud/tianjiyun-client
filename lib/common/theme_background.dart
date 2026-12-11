@@ -6,9 +6,13 @@ import 'package:image/image.dart' as image;
 
 final themeBackgroundRevision = ValueNotifier(0);
 Future<File?>? _themeBackgroundFuture;
+final _savedThemeBackgrounds = <String, Future<File?>>{};
 @visibleForTesting
 Future<String> Function() themeBackgroundPath = () =>
     appPath.customThemeBackgroundPath;
+@visibleForTesting
+Future<String> Function(String id) savedThemeBackgroundPath = (id) =>
+    appPath.savedThemeBackgroundPath(id);
 @visibleForTesting
 Future<File?> Function()? themeBackgroundPickerOverride;
 
@@ -43,22 +47,58 @@ Future<File> storeThemeBackground(
   return target;
 }
 
-Future<void> removeThemeBackground() async {
-  await File(await themeBackgroundPath()).safeDelete();
+Future<File?> saveThemeBackground(String id, {String? sourceId}) async {
+  final source = await existingThemeBackground(id: sourceId);
+  if (source == null) return null;
+  final target = File(await savedThemeBackgroundPath(id));
+  final temporary = File('${target.path}.tmp');
+  await target.parent.create(recursive: true);
+  await source.copy(temporary.path);
+  await target.safeDelete();
+  await temporary.rename(target.path);
+  refreshThemeBackground();
+  return target;
+}
+
+Future<void> restoreSavedThemeBackground(String id) async {
+  final source = await existingThemeBackground(id: id);
+  if (source == null) return;
+  final target = File(await themeBackgroundPath());
+  final temporary = File('${target.path}.tmp');
+  await target.parent.create(recursive: true);
+  await source.copy(temporary.path);
+  await target.safeDelete();
+  await temporary.rename(target.path);
   refreshThemeBackground();
 }
 
-Future<File?> existingThemeBackground() {
-  return _themeBackgroundFuture ??= _loadThemeBackground();
+Future<void> removeThemeBackground({String? id}) async {
+  final path = id == null
+      ? await themeBackgroundPath()
+      : await savedThemeBackgroundPath(id);
+  await File(path).safeDelete();
+  refreshThemeBackground();
+}
+
+Future<File?> existingThemeBackground({String? id}) {
+  if (id == null) {
+    return _themeBackgroundFuture ??= _loadThemeBackground();
+  }
+  return _savedThemeBackgrounds[id] ??= _loadThemeBackground(id: id);
 }
 
 void refreshThemeBackground() {
   _themeBackgroundFuture = null;
+  _savedThemeBackgrounds.clear();
   themeBackgroundRevision.value++;
 }
 
-Future<File?> _loadThemeBackground() async {
-  final file = File(await themeBackgroundPath());
+Future<File?> _loadThemeBackground({String? id}) async {
+  final file = File(
+    id == null
+        ? await themeBackgroundPath()
+        : await savedThemeBackgroundPath(id),
+  );
   return await file.exists() ? file : null;
 }
 

@@ -642,7 +642,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("Назад"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Сияние"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("Размытие фона"),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("Сумерки"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Глобус"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("Тёплое золото"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("Сияние"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("Утренний туман"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Горы"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Туманность"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Орбита"),
@@ -659,6 +663,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Проверять текущий домашний IP каждые 10 минут в фоне. Используется небольшой объём трафика.",
     ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Сплошной цвет"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
+      "Звёздный путь",
+    ),
     "backup": MessageLookupByLibrary.simpleMessage("Резервное копирование"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
       "Резервное копирование и восстановление",
@@ -1838,6 +1845,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Тайм-аут теста задержки",
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Удалить"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("Удалить"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -3005,6 +3013,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("Ещё"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("Мой вид"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("Мои темы"),
     "name": MessageLookupByLibrary.simpleMessage("Название"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "DNS-серверы по умолчанию, например 223.5.5.5, tls://1.1.1.1 или https://dns.google/dns-query.",
@@ -3403,7 +3413,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Действует только в тёмной теме и экономит энергию на OLED-экранах",
+      "Действует, только когда интерфейс тёмный, в том числе при следовании тёмной теме системы.",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
@@ -3454,6 +3464,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("Убрать"),
     "rename": MessageLookupByLibrary.simpleMessage("Переименовать"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("Переименовать"),
     "renew": MessageLookupByLibrary.simpleMessage("Продлить"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage(
       "Продлить / сменить план",
@@ -3784,6 +3795,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
+      "Сохранить текущий вид",
+    ),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось сохранить этот вид. Попробуйте ещё раз.",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("Привязать по QR-коду"),
     "scene": MessageLookupByLibrary.simpleMessage("Сценарий"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("AI"),

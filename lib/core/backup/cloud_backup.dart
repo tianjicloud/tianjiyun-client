@@ -398,6 +398,23 @@ Map<String, Object?> buildCloudBackupData({
   if (themeSetting.background == 'custom') {
     sanitizedTheme['background'] = 'solid';
   }
+  sanitizedTheme['customBackgroundId'] = null;
+  final savedThemes = sanitizedTheme['savedThemes'];
+  if (savedThemes is List) {
+    sanitizedTheme['savedThemes'] = [
+      for (final saved in savedThemes)
+        if (saved is Map<String, Object?>)
+          {
+            ...saved,
+            'background': saved['background'] == 'custom'
+                ? 'solid'
+                : saved['background'],
+            'customBackgroundId': null,
+          }
+        else
+          saved,
+    ];
+  }
   final Map<String, Object?>? profilePrefs = tianjiProfile == null
       ? null
       : {

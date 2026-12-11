@@ -12683,10 +12683,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only affects dark mode; saves power on OLED screens`
+  /// `Only applies when the interface is dark, including when following a dark system theme.`
   String get pureBlackDesc {
     return Intl.message(
-      'Only affects dark mode; saves power on OLED screens',
+      'Only applies when the interface is dark, including when following a dark system theme.',
       name: 'pureBlackDesc',
       desc: '',
       args: [],
@@ -16889,6 +16889,86 @@ class AppLocalizations {
     return Intl.message(
       'Couldn’t change the app icon. Please try again.',
       name: 'launcherIconChangeFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Starfield`
+  String get backgroundStarfield {
+    return Intl.message(
+      'Starfield',
+      name: 'backgroundStarfield',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Morning mist`
+  String get backgroundMist {
+    return Intl.message(
+      'Morning mist',
+      name: 'backgroundMist',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warm gold`
+  String get backgroundGold {
+    return Intl.message(
+      'Warm gold',
+      name: 'backgroundGold',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Halo`
+  String get backgroundHalo {
+    return Intl.message('Halo', name: 'backgroundHalo', desc: '', args: []);
+  }
+
+  /// `Dusk`
+  String get backgroundDusk {
+    return Intl.message('Dusk', name: 'backgroundDusk', desc: '', args: []);
+  }
+
+  /// `My themes`
+  String get myThemes {
+    return Intl.message('My themes', name: 'myThemes', desc: '', args: []);
+  }
+
+  /// `Save current look`
+  String get saveCurrentLook {
+    return Intl.message(
+      'Save current look',
+      name: 'saveCurrentLook',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `My look`
+  String get myThemeName {
+    return Intl.message('My look', name: 'myThemeName', desc: '', args: []);
+  }
+
+  /// `Rename`
+  String get renameLook {
+    return Intl.message('Rename', name: 'renameLook', desc: '', args: []);
+  }
+
+  /// `Delete`
+  String get deleteLook {
+    return Intl.message('Delete', name: 'deleteLook', desc: '', args: []);
+  }
+
+  /// `Couldn’t save this look. Please try again.`
+  String get saveLookFailed {
+    return Intl.message(
+      'Couldn’t save this look. Please try again.',
+      name: 'saveLookFailed',
       desc: '',
       args: [],
     );

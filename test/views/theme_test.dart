@@ -55,10 +55,10 @@ void main() {
   testWidgets('background presets apply and return to solid', (tester) async {
     await pumpThemeView(tester);
     expect(readTheme().background, 'solid');
-    await tester.ensureVisible(find.text('Orbit'));
-    await tester.tap(find.text('Orbit'));
+    await tester.ensureVisible(find.text('Starfield'));
+    await tester.tap(find.text('Starfield'));
     await tester.pumpAndSettle();
-    expect(readTheme().background, 'orbit');
+    expect(readTheme().background, 'starfield');
     await tester.tap(find.text('Solid color'));
     await tester.pumpAndSettle();
     expect(readTheme().background, 'solid');

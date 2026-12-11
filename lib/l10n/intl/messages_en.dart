@@ -621,7 +621,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "back": MessageLookupByLibrary.simpleMessage("Back"),
     "backgroundAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
     "backgroundBlur": MessageLookupByLibrary.simpleMessage("Background blur"),
+    "backgroundDusk": MessageLookupByLibrary.simpleMessage("Dusk"),
     "backgroundGlobe": MessageLookupByLibrary.simpleMessage("Globe"),
+    "backgroundGold": MessageLookupByLibrary.simpleMessage("Warm gold"),
+    "backgroundHalo": MessageLookupByLibrary.simpleMessage("Halo"),
+    "backgroundMist": MessageLookupByLibrary.simpleMessage("Morning mist"),
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Mountains"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Nebula"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Orbit"),
@@ -638,6 +642,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Check the current residential exit every 10 minutes in the background. Uses a small amount of residential data.",
     ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Solid color"),
+    "backgroundStarfield": MessageLookupByLibrary.simpleMessage("Starfield"),
     "backup": MessageLookupByLibrary.simpleMessage("Backup"),
     "backupAndRestore": MessageLookupByLibrary.simpleMessage(
       "Backup and restore",
@@ -1763,6 +1768,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Delay test timeout",
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Delete"),
+    "deleteLook": MessageLookupByLibrary.simpleMessage("Delete"),
     "deleteMultipTip": m59,
     "deleteTip": m60,
     "desc": MessageLookupByLibrary.simpleMessage(
@@ -2854,6 +2860,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthsAgo": m107,
     "monthsAgoShort": m108,
     "more": MessageLookupByLibrary.simpleMessage("More"),
+    "myThemeName": MessageLookupByLibrary.simpleMessage("My look"),
+    "myThemes": MessageLookupByLibrary.simpleMessage("My themes"),
     "name": MessageLookupByLibrary.simpleMessage("Name"),
     "nameserverDesc": MessageLookupByLibrary.simpleMessage(
       "The default DNS servers, such as 223.5.5.5, tls://1.1.1.1 or https://dns.google/dns-query.",
@@ -3238,7 +3246,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Public key"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Pure black"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Only affects dark mode; saves power on OLED screens",
+      "Only applies when the interface is dark, including when following a dark system theme.",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Pure black mode"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR code"),
@@ -3289,6 +3297,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "remove": MessageLookupByLibrary.simpleMessage("Remove"),
     "rename": MessageLookupByLibrary.simpleMessage("Rename"),
+    "renameLook": MessageLookupByLibrary.simpleMessage("Rename"),
     "renew": MessageLookupByLibrary.simpleMessage("Renew"),
     "renewUpgrade": MessageLookupByLibrary.simpleMessage(
       "Renew / upgrade plan",
@@ -3603,6 +3612,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "saturation": MessageLookupByLibrary.simpleMessage("Saturation"),
     "save": MessageLookupByLibrary.simpleMessage("Save"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Save the changes?"),
+    "saveCurrentLook": MessageLookupByLibrary.simpleMessage(
+      "Save current look",
+    ),
+    "saveLookFailed": MessageLookupByLibrary.simpleMessage(
+      "Couldn’t save this look. Please try again.",
+    ),
     "scanBindQr": MessageLookupByLibrary.simpleMessage("Scan QR to bind"),
     "scene": MessageLookupByLibrary.simpleMessage("Scene"),
     "sceneAi": MessageLookupByLibrary.simpleMessage("AI"),

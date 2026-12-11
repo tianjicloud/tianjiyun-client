@@ -360,13 +360,28 @@ void main() {
       clashConfig: const PatchClashConfig(),
       networkSetting: const NetworkProps(),
       vpnSetting: const VpnProps(),
-      themeSetting: const ThemeProps(background: 'custom'),
+      themeSetting: const ThemeProps(
+        background: 'custom',
+        customBackgroundId: 'private-active-image',
+        savedThemes: [
+          SavedThemeProps(
+            id: 'look-1',
+            name: 'My look',
+            background: 'custom',
+            customBackgroundId: 'private-image-id',
+          ),
+        ],
+      ),
     );
 
-    expect(
-      (data['theme_setting'] as Map<String, Object?>)['background'],
-      'solid',
-    );
+    final theme = data['theme_setting'] as Map<String, Object?>;
+    expect(theme['background'], 'solid');
+    expect(theme['customBackgroundId'], isNull);
+    final saved = (theme['savedThemes'] as List).single as Map<String, Object?>;
+    expect(saved['background'], 'solid');
+    expect(saved['customBackgroundId'], isNull);
     expect(json.encode(data), isNot(contains('customThemeBackground')));
+    expect(json.encode(data), isNot(contains('private-image-id')));
+    expect(json.encode(data), isNot(contains('private-active-image')));
   });
 }
