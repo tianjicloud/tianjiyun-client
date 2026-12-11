@@ -75,6 +75,7 @@ void main() {
 
     expect(find.text('IPPure 纯净度 · 东京家宽 · 04'), findsOneWidget);
     expect(find.text('IP 地址'), findsOneWidget);
+    expect(find.text('203.0.113.9'), findsOneWidget);
     expect(find.text('复制'), findsOneWidget);
     expect(find.text('区域'), findsOneWidget);
     expect(find.text('日本 · 东京'), findsOneWidget);

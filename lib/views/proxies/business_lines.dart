@@ -456,7 +456,7 @@ class _InlineSearchField extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (focusNode.hasFocus) ...[
+                if (!context.isMobileView && focusNode.hasFocus) ...[
                   const SizedBox(width: 8),
                   Text(
                     context.appLocalizations.businessSearchEscClose,

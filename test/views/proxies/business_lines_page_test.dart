@@ -564,7 +564,7 @@ void main() {
     expect(find.text('Osaka'), findsNothing);
     expect(find.text(l10n.businessSearchResultCount(1)), findsOneWidget);
     expect(find.text(l10n.businessSearchFilterHint), findsOneWidget);
-    expect(find.text(l10n.businessSearchEscClose), findsOneWidget);
+    expect(find.text(l10n.businessSearchEscClose), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'nothing-matches');
     await tester.pump();

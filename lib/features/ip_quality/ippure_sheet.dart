@@ -291,13 +291,28 @@ class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
       children: [
         _IpPureRow(
           title: l10n.ipAddress,
-          value: Text(
-            l10n.copy,
-            style: AppTextStyle.custom(
-              context,
-              size: 13,
-              leading: 18,
-            ).copyWith(color: accentInkOf(context.colorScheme)),
+          value: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  info.ip,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: _valueStyle(context),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                l10n.copy,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 13,
+                  leading: 18,
+                ).copyWith(color: accentInkOf(context.colorScheme)),
+              ),
+            ],
           ),
           onTap: () {
             unawaited(Clipboard.setData(ClipboardData(text: info.ip)));
