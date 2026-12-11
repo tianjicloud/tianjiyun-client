@@ -195,12 +195,9 @@ List<BusinessDashboardCard> businessDashboardCardsFromJson(
       BusinessDashboardCard.trafficSavings =>
         BusinessDashboardCard.realtimeTraffic,
       BusinessDashboardCard.intranetIp => BusinessDashboardCard.exitIp,
-      BusinessDashboardCard.aiAvailability ||
-      BusinessDashboardCard.proxyGroups ||
-      BusinessDashboardCard.connectionStats => null,
       _ => card,
     };
-    if (mapped != null && !normalized.contains(mapped)) {
+    if (!normalized.contains(mapped)) {
       normalized.add(mapped);
     }
   }

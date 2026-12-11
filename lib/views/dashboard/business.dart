@@ -29,7 +29,13 @@ class BusinessDashboardView extends StatelessWidget {
   final SupportPlatform platform;
 
   @override
-  Widget build(BuildContext context) => BusinessHomeView(platform: platform);
+  Widget build(BuildContext context) => Stack(
+    children: [
+      BusinessHomeView(platform: platform),
+      if (platform == SupportPlatform.Android)
+        const BusinessOutboundModeWarning(),
+    ],
+  );
 }
 
 class BusinessOutboundModeWarning extends ConsumerStatefulWidget {

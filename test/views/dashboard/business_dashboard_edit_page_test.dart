@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
@@ -75,6 +76,20 @@ void main() {
       find.descendant(
         of: find.byType(BusinessDashboardEditor),
         matching: find.text('订阅与流量'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BusinessDashboardEditor),
+        matching: find.text('策略组'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BusinessDashboardEditor),
+        matching: find.text('连接统计'),
       ),
       findsOneWidget,
     );
@@ -166,6 +181,81 @@ void main() {
     expect(quickLines, lessThan(outbound));
     await _disposeTestApp(tester);
   });
+
+  testWidgets('hidden desktop cards keep their place while editing on Android', (
+    tester,
+  ) async {
+    system.isAndroidOverride = true;
+    addTearDown(() => system.isAndroidOverride = null);
+    await preferences.mockPreferences();
+    await tester.pumpWidget(
+      const TestApp(
+        locale: Locale('zh', 'CN'),
+        wrapInProviderScope: true,
+        child: BusinessDashboardEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(BusinessDashboardEditPage)),
+    );
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [
+          BusinessDashboardCard.networkTakeover,
+          BusinessDashboardCard.subscription,
+          BusinessDashboardCard.realtimeTraffic,
+          BusinessDashboardCard.exitIp,
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('网络接管'), findsNothing);
+    expect(find.text('实时流量'), findsNothing);
+    expect(find.text('出口 IP'), findsNothing);
+    await tester.tap(find.byTooltip('移除').first);
+    await tester.pumpAndSettle();
+    expect(
+      container.read(appSettingProvider).businessDashboardCards,
+      const [
+        BusinessDashboardCard.networkTakeover,
+        BusinessDashboardCard.realtimeTraffic,
+        BusinessDashboardCard.exitIp,
+      ],
+    );
+    await _disposeTestApp(tester);
+  });
+
+  testWidgets('the editor reset restores the phone home cards', (tester) async {
+    system.isAndroidOverride = true;
+    addTearDown(() => system.isAndroidOverride = null);
+    await preferences.mockPreferences();
+    await tester.pumpWidget(
+      const TestApp(
+        locale: Locale('zh', 'CN'),
+        wrapInProviderScope: true,
+        child: BusinessDashboardEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(BusinessDashboardEditPage)),
+    );
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [BusinessDashboardCard.subscription],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('重置'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(appSettingProvider).businessDashboardCards,
+      platformDefaultBusinessDashboardCards,
+    );
+    await _disposeTestApp(tester);
+  });
+
 }
 
 Future<void> _disposeTestApp(WidgetTester tester) async {

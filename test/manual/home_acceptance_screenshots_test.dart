@@ -11,7 +11,6 @@ import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
-import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
@@ -211,6 +210,9 @@ Future<void> _render(
         ),
       ),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
+      vpnSettingProvider.overrideWithBuild(
+        (_, _) => const VpnProps(enable: true),
+      ),
       hotKeyActionsProvider.overrideWith(_HotKeys.new),
     ],
   );
@@ -317,8 +319,8 @@ class _PhoneShell extends StatelessWidget {
         builder: _emptyBuilder,
       ),
       NavigationItem(
-        glyph: AppGlyphs.profiles,
-        label: PageLabel.profiles,
+        glyph: AppGlyphs.account,
+        label: PageLabel.account,
         builder: _emptyBuilder,
       ),
     ];
@@ -366,8 +368,19 @@ Future<void> _loadFonts(WidgetTester tester) async {
 
 Future<void> _precacheBrand(WidgetTester tester) async {
   final context = tester.element(find.byType(BusinessDashboardView).first);
+  final ratio = MediaQuery.devicePixelRatioOf(context);
   await tester.runAsync(() async {
-    precacheBusinessBrandMarks(context);
+    for (final size in const [28.0, 34.0]) {
+      final pixels = (size * ratio).round();
+      await precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/icon.png'),
+          width: pixels,
+          height: pixels,
+        ),
+        context,
+      );
+    }
   });
   await tester.pump();
 }

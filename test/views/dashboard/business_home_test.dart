@@ -175,6 +175,9 @@ Future<_Harness> _harness({required Size size, required bool desktop}) async {
         ),
       ),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
+      vpnSettingProvider.overrideWithBuild(
+        (_, _) => const VpnProps(enable: true),
+      ),
       commonActionProvider.overrideWith(() => common),
       proxiesActionProvider.overrideWith(() => proxies),
       hotKeyActionsProvider.overrideWith(_TestHotKeyActions.new),
@@ -245,6 +248,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-connect-toggle')));
     await tester.pump();
     expect(harness.common.toggles, 1);
+
+    await tester.tap(find.text('全局'));
+    await tester.pump();
+    expect(
+      harness.container.read(patchClashConfigProvider).mode,
+      Mode.global,
+    );
   });
 
   testWidgets('phone quick line taps switch the selected proxy', (tester) async {

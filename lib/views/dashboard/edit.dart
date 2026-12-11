@@ -42,6 +42,9 @@ const _homeBusinessCards = {
   BusinessDashboardCard.residentialLines,
   BusinessDashboardCard.realtimeTraffic,
   BusinessDashboardCard.exitIp,
+  BusinessDashboardCard.aiAvailability,
+  BusinessDashboardCard.proxyGroups,
+  BusinessDashboardCard.connectionStats,
 };
 
 const _desktopOnlyBusinessCards = {

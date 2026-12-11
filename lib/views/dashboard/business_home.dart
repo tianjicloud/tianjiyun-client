@@ -18,10 +18,17 @@ import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
+import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/line_data.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
+import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
+import 'package:fl_clash/views/dashboard/widgets/proxy_groups.dart';
+import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
+import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
+import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,12 +79,17 @@ class BusinessHomeView extends ConsumerWidget {
     final cards = ref.watch(
       appSettingProvider.select((state) => state.businessDashboardCards),
     );
+    final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
     return ColoredBox(
       color: DashboardColors.of(context).page,
-      child: BusinessAppearance(
-        child: mobile
-            ? _MobileHome(platform: platform, cards: cards)
-            : _DesktopHome(platform: platform, cards: cards),
+      child: DashboardDensityScope(
+        density: mobile ? DashboardDensity.mobile : DashboardDensity.standard,
+        scale: scale,
+        child: BusinessAppearance(
+          child: mobile
+              ? _MobileHome(platform: platform, cards: cards)
+              : _DesktopHome(platform: platform, cards: cards),
+        ),
       ),
     );
   }
@@ -108,6 +120,8 @@ class _MobileHome extends StatelessWidget {
               spacing: _mobileGap,
               children: [
                 const _MobileHeader(),
+                const RemoteNoticeBanner(),
+                const _MobileTrafficNotice(),
                 const _MainCard(desktop: false),
                 _HomeCards(desktop: false, platform: platform, cards: cards),
               ],
@@ -124,14 +138,14 @@ class _MobileHome extends StatelessWidget {
   }
 }
 
-class _DesktopHome extends StatelessWidget {
+class _DesktopHome extends ConsumerWidget {
   const _DesktopHome({required this.platform, required this.cards});
 
   final SupportPlatform platform;
   final List<BusinessDashboardCard> cards;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final top = MacOSStyle.of(context) ? 20.0 : 10.0;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(_desktopGutter, top, _desktopGutter, 28),
@@ -140,6 +154,9 @@ class _DesktopHome extends StatelessWidget {
         spacing: _desktopGap,
         children: [
           const _DesktopHeader(),
+          const RemoteNoticeBanner(),
+          if (ref.watch(showTunFallbackNoticeProvider))
+            const TunFallbackNotice(),
           const _MainCard(desktop: true),
           _HomeCards(desktop: true, platform: platform, cards: cards),
         ],
@@ -176,6 +193,8 @@ class _MobileHeader extends StatelessWidget {
               ),
             ),
           ),
+          const UpdateStatusButton(),
+          const SizedBox(width: 8),
           const _EditCardsButton(mobile: true),
         ],
       ),
@@ -198,6 +217,8 @@ class _DesktopHeader extends StatelessWidget {
             style: BusinessText.pageTitle(context),
           ),
         ),
+        const UpdateStatusButton(),
+        const SizedBox(width: 12),
         const _EditCardsButton(mobile: false),
       ],
     );
@@ -701,9 +722,11 @@ class _PowerToggle extends ConsumerWidget {
         : active
         ? (dark ? const Color(0xFF06231A) : const Color(0xFFFFFFFF))
         : context.colorScheme.onSurfaceVariant;
-    final glow = active || connecting
-        ? const Color(0x5912985F)
-        : const Color(0x2E0E1726);
+    final glow = connecting
+        ? context.colorScheme.primary.withValues(alpha: 0.3)
+        : active
+        ? const Color.fromRGBO(14, 138, 95, 0.35)
+        : const Color.fromRGBO(14, 23, 38, 0.18);
     final label = connecting
         ? strings.connecting
         : state.suspended
@@ -711,53 +734,110 @@ class _PowerToggle extends ConsumerWidget {
         : state.active
         ? strings.stop
         : strings.start;
+    final button = FocusRing(
+      shape: AppShape.circle,
+      standsOff: true,
+      child: PressRegion(
+        key: const ValueKey('home-connect-toggle'),
+        onTap: connecting
+            ? null
+            : () => ref.read(commonActionProvider.notifier).toggleRunning(),
+        shape: AppShape.circle,
+        fill: fill,
+        overlay: PressRegion.pressOverlay,
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: connecting
+                ? ActivityIndicator(size: size * 0.36, color: iconColor)
+                : GlyphIcon(
+                    state.suspended ? AppGlyphs.wifiOff : AppGlyphs.power,
+                    size: size * 0.41,
+                    color: iconColor,
+                  ),
+          ),
+        ),
+      ),
+    );
     return Tooltip(
       message: label,
       child: Semantics(
         button: true,
         label: label,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: AppShape.circle,
-            shadows: [
-              BoxShadow(
-                color: glow,
-                offset: const Offset(0, 10),
-                blurRadius: 24,
-              ),
-            ],
-          ),
-          child: FocusRing(
-            shape: AppShape.circle,
-            standsOff: true,
-            child: PressRegion(
-              key: const ValueKey('home-connect-toggle'),
-              onTap: connecting
-                  ? null
-                  : () => ref
-                        .read(commonActionProvider.notifier)
-                        .toggleRunning(),
-              shape: AppShape.circle,
-              fill: fill,
-              overlay: PressRegion.pressOverlay,
-              child: SizedBox.square(
-                dimension: size,
-                child: Center(
-                  child: connecting
-                      ? ActivityIndicator(size: size * 0.36, color: iconColor)
-                      : GlyphIcon(
-                          state.suspended
-                              ? AppGlyphs.wifiOff
-                              : AppGlyphs.power,
-                          size: size * 0.41,
-                          color: iconColor,
-                        ),
+        child: SizedBox.square(
+          dimension: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                top: 10 - 28,
+                left: -28,
+                width: size + 56,
+                height: size + 56,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: AppShape.circle,
+                    gradient: RadialGradient(
+                      colors: [glow, glow.withValues(alpha: 0)],
+                      stops: const [0.54, 1],
+                    ),
+                  ),
                 ),
               ),
-            ),
+              button,
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MobileTrafficNotice extends ConsumerStatefulWidget {
+  const _MobileTrafficNotice();
+
+  @override
+  ConsumerState<_MobileTrafficNotice> createState() =>
+      _MobileTrafficNoticeState();
+}
+
+class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
+  bool _busy = false;
+
+  Future<void> _enable() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      ref
+          .read(vpnSettingProvider.notifier)
+          .update((state) => state.copyWith(enable: true));
+      if (ref.read(isStartProvider)) {
+        await ref.read(setupActionProvider.notifier).restartVpn();
+      }
+    } catch (error) {
+      dialogs.showBanner(error.toString(), level: BannerLevel.error);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = ref.watch(
+      vpnSettingProvider.select((state) => state.enable),
+    );
+    if (enabled) return const SizedBox.shrink();
+    final strings = context.appLocalizations;
+    return TjNotice(
+      level: TjNoticeLevel.warn,
+      title: strings.mobileTrafficNotProxiedTitle,
+      message: strings.mobileTrafficNotProxiedDesc,
+      actionLabel: strings.turnOn,
+      actionBusy: _busy,
+      onAction: () => unawaited(_enable()),
     );
   }
 }
@@ -820,6 +900,12 @@ List<BusinessDashboardCard> _visibleCards(
   return result;
 }
 
+const _optionalHomeCards = {
+  BusinessDashboardCard.aiAvailability,
+  BusinessDashboardCard.proxyGroups,
+  BusinessDashboardCard.connectionStats,
+};
+
 const _desktopOnlyCards = {
   BusinessDashboardCard.networkTakeover,
   BusinessDashboardCard.realtimeTraffic,
@@ -841,7 +927,7 @@ BusinessDashboardCard? _mappedCard(BusinessDashboardCard card) {
     BusinessDashboardCard.intranetIp => BusinessDashboardCard.exitIp,
     BusinessDashboardCard.aiAvailability ||
     BusinessDashboardCard.proxyGroups ||
-    BusinessDashboardCard.connectionStats => null,
+    BusinessDashboardCard.connectionStats => card,
   };
 }
 
@@ -857,7 +943,10 @@ int _spanOf(BusinessDashboardCard card, {required bool desktop}) {
     BusinessDashboardCard.outboundMode ||
     BusinessDashboardCard.subscription ||
     BusinessDashboardCard.networkTakeover ||
-    BusinessDashboardCard.exitIp => 2,
+    BusinessDashboardCard.exitIp ||
+    BusinessDashboardCard.aiAvailability ||
+    BusinessDashboardCard.proxyGroups ||
+    BusinessDashboardCard.connectionStats => 2,
     BusinessDashboardCard.realtimeTraffic => 4,
     _ => 6,
   };
@@ -874,21 +963,35 @@ List<Widget> _rows(
   var used = 0;
   void flush() {
     if (current.isEmpty) return;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < current.length; index++) ...[
+          if (index > 0) SizedBox(width: gap),
+          Expanded(
+            flex: _spanOf(current[index], desktop: desktop),
+            child: _cardWidget(current[index], desktop: desktop),
+          ),
+        ],
+      ],
+    );
     rows.add(
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var index = 0; index < current.length; index++) ...[
-              if (index > 0) SizedBox(width: gap),
-              Expanded(
-                flex: _spanOf(current[index], desktop: desktop),
-                child: _cardWidget(current[index], desktop: desktop),
+      current.any(_optionalHomeCards.contains)
+          ? row
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var index = 0; index < current.length; index++) ...[
+                    if (index > 0) SizedBox(width: gap),
+                    Expanded(
+                      flex: _spanOf(current[index], desktop: desktop),
+                      child: _cardWidget(current[index], desktop: desktop),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
     current = <BusinessDashboardCard>[];
     used = 0;
@@ -913,6 +1016,12 @@ Widget _cardWidget(BusinessDashboardCard card, {required bool desktop}) {
     BusinessDashboardCard.residentialLines => _QuickLinesCard(desktop: desktop),
     BusinessDashboardCard.realtimeTraffic => const _RealtimeTrafficCard(),
     BusinessDashboardCard.exitIp => const _ExitIpCard(),
+    BusinessDashboardCard.aiAvailability => const KeyedSubtree(
+      key: ValueKey('home-ai-card'),
+      child: BusinessAIStatusCard(),
+    ),
+    BusinessDashboardCard.proxyGroups => const ProxyGroupsSummaryCard(home: true),
+    BusinessDashboardCard.connectionStats => const ConnectionStatsCard(home: true),
     _ => const SizedBox.shrink(),
   };
 }

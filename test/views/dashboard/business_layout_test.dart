@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/app_update.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -5,11 +6,15 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
+import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
 
 import '../../helpers/preferences.dart' as preferences;
 import '../../helpers/test_app.dart';
@@ -79,8 +84,37 @@ class _Probe extends OutboundIpProbe {
   void unwatch(String target) {}
 }
 
+class _FakeSetupAction extends SetupAction {
+  int restarts = 0;
+  Exception? error;
+
+  @override
+  Future<void> restartVpn() async {
+    restarts++;
+    final error = this.error;
+    if (error != null) throw error;
+  }
+}
+
+class _UpdateAction extends CommonAction {
+  int installs = 0;
+
+  @override
+  void build() {}
+
+  @override
+  Future<void> installUpdate() async {
+    installs++;
+  }
+}
+
 Future<ProviderContainer> _container({
   required bool connected,
+  bool vpnEnabled = true,
+  bool pinTakeover = true,
+  SetupAction? setup,
+  CommonAction? commonAction,
+  List<Override> extraOverrides = const [],
 }) async {
   await preferences.mockPreferences();
   final container = ProviderContainer(
@@ -116,9 +150,18 @@ Future<ProviderContainer> _container({
           type: IpType.residential,
         ),
       ),
-      desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
+      if (pinTakeover)
+        desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
+      vpnSettingProvider.overrideWithBuild(
+        (_, _) => VpnProps(enable: vpnEnabled),
+      ),
+      if (setup != null) setupActionProvider.overrideWith(() => setup),
+      if (commonAction != null)
+        commonActionProvider.overrideWith(() => commonAction),
+      ...extraOverrides,
     ],
   );
+  container.listen(appSettingProvider, (_, _) {});
   container.read(viewSizeProvider.notifier).value = const Size(1280, 3000);
   container.read(trafficsProvider.notifier).addTraffic(
     const Traffic(down: 2516582, up: 319488),
@@ -235,5 +278,292 @@ void main() {
     expect(find.text('实时流量'), findsOneWidget);
     expect(find.text('出口 IP'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saved cards decide the home order and visibility', (
+    tester,
+  ) async {
+    final container = await _container(connected: true);
+    addTearDown(container.dispose);
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [
+          BusinessDashboardCard.residentialLines,
+          BusinessDashboardCard.outboundMode,
+        ],
+      ),
+    );
+    await _pump(
+      tester,
+      container,
+      size: const Size(1280, 1800),
+      platform: SupportPlatform.Windows,
+    );
+
+    expect(find.byKey(const ValueKey('home-quick-lines-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-outbound-card')), findsOneWidget);
+    expect(find.text('订阅与流量'), findsNothing);
+    expect(find.text('网络接管'), findsNothing);
+    expect(find.text('实时流量'), findsNothing);
+    expect(find.text('出口 IP'), findsNothing);
+
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [
+          BusinessDashboardCard.subscription,
+          BusinessDashboardCard.outboundMode,
+        ],
+      ),
+    );
+    await tester.pump();
+    final subscription = tester.getTopLeft(find.text('订阅与流量'));
+    final outbound = tester.getTopLeft(find.text('出站模式'));
+    expect(subscription.dy, outbound.dy);
+    expect(subscription.dx, lessThan(outbound.dx));
+  });
+
+  testWidgets('desktop-only saved cards are skipped on a phone', (
+    tester,
+  ) async {
+    final container = await _container(connected: true);
+    addTearDown(container.dispose);
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [
+          BusinessDashboardCard.networkTakeover,
+          BusinessDashboardCard.subscription,
+        ],
+      ),
+    );
+    await _pump(
+      tester,
+      container,
+      size: const Size(390, 844),
+      platform: SupportPlatform.Android,
+    );
+
+    expect(find.text('网络接管'), findsNothing);
+    expect(find.text('订阅与流量'), findsOneWidget);
+  });
+
+  testWidgets('legacy optional cards keep rendering in the home style', (
+    tester,
+  ) async {
+    final container = await _container(
+      connected: false,
+      extraOverrides: [
+        enabledServiceTargetsProvider.overrideWithValue(const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(appSettingProvider.notifier).update(
+      (state) => state.copyWith(
+        businessDashboardCards: const [
+          BusinessDashboardCard.aiAvailability,
+          BusinessDashboardCard.proxyGroups,
+          BusinessDashboardCard.connectionStats,
+        ],
+      ),
+    );
+    await _pump(
+      tester,
+      container,
+      size: const Size(1280, 1200),
+      platform: SupportPlatform.Windows,
+    );
+
+    expect(find.byKey(const ValueKey('home-ai-card')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('home-proxy-groups-card')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('home-connection-stats-card')),
+      findsOneWidget,
+    );
+    expect(find.text('策略组'), findsOneWidget);
+    expect(find.text('连接统计'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the home takeover card switches system proxy and TUN', (
+    tester,
+  ) async {
+    final container = await _container(connected: true, pinTakeover: false);
+    addTearDown(container.dispose);
+    await _pump(
+      tester,
+      container,
+      size: const Size(1280, 1200),
+      platform: SupportPlatform.Windows,
+    );
+
+    expect(
+      container.read(desktopTakeoverProvider),
+      DesktopTakeover.systemProxy,
+    );
+    await tester.tap(find.text('虚拟网卡'));
+    await tester.pump();
+    expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+    await tester.tap(find.text('系统代理'));
+    await tester.pump();
+    expect(
+      container.read(desktopTakeoverProvider),
+      DesktopTakeover.systemProxy,
+    );
+  });
+
+  testWidgets('the phone home warns while Android VPN is off and can turn it on', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction();
+    final container = await _container(
+      connected: false,
+      vpnEnabled: false,
+      setup: setup,
+    );
+    addTearDown(container.dispose);
+    await _pump(
+      tester,
+      container,
+      size: const Size(390, 844),
+      platform: SupportPlatform.Android,
+    );
+
+    expect(find.text('手机流量未经过天机云'), findsOneWidget);
+    await tester.tap(find.text('开启'));
+    await tester.pump();
+    expect(container.read(vpnSettingProvider).enable, isTrue);
+    expect(setup.restarts, 0);
+  });
+
+  testWidgets('turning the phone notice on while running restarts the VPN', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction();
+    final container = await _container(
+      connected: true,
+      vpnEnabled: false,
+      setup: setup,
+    );
+    addTearDown(container.dispose);
+    await _pump(
+      tester,
+      container,
+      size: const Size(390, 844),
+      platform: SupportPlatform.Android,
+    );
+
+    await tester.tap(find.text('开启'));
+    await tester.pump();
+    await tester.pump();
+    expect(setup.restarts, 1);
+  });
+
+  testWidgets('the new home fits its cards at large text', (tester) async {
+    for (final (size, platform, scale) in [
+      (const Size(390, 844), SupportPlatform.Android, 1.6),
+      (const Size(1280, 900), SupportPlatform.Windows, 1.3),
+    ]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      final container = await _container(connected: true);
+      addTearDown(container.dispose);
+      await _pump(tester, container, size: size, platform: platform);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('home-main-card')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  testWidgets('unsafe outbound warning restores rule mode', (tester) async {
+    final container = await _container(connected: true);
+    addTearDown(container.dispose);
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith(mode: Mode.global));
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(
+          locale: Locale('zh', 'CN'),
+          child: BannerHost(
+            stacked: false,
+            topInset: 0,
+            child: BusinessDashboardView(platform: SupportPlatform.Android),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('当前为全局模式'), findsOneWidget);
+    await tester.tap(find.text('当前为全局模式'));
+    await tester.pump();
+    expect(container.read(patchClashConfigProvider).mode, Mode.rule);
+  });
+
+  testWidgets('a failed one-tap VPN enable reports through the banner', (
+    tester,
+  ) async {
+    final setup = _FakeSetupAction()..error = Exception('restart failed');
+    final container = await _container(
+      connected: true,
+      vpnEnabled: false,
+      setup: setup,
+    );
+    addTearDown(container.dispose);
+    await _pump(
+      tester,
+      container,
+      size: const Size(390, 844),
+      platform: SupportPlatform.Android,
+    );
+    await tester.tap(find.text('开启'));
+    await tester.pump();
+    await tester.pump();
+    expect(setup.restarts, 1);
+    expect(find.textContaining('restart failed'), findsOneWidget);
+  });
+
+  testWidgets('the home header keeps the update action visible', (
+    tester,
+  ) async {
+    final update = _UpdateAction();
+    final container = await _container(
+      connected: true,
+      commonAction: update,
+    );
+    addTearDown(container.dispose);
+    await _pump(
+      tester,
+      container,
+      size: const Size(1200, 900),
+      platform: SupportPlatform.Windows,
+    );
+
+    expect(find.byType(UpdateStatusButton), findsOneWidget);
+    final download = container.read(updateDownloadStateProvider.notifier);
+    download.value = const UpdateDownloading(
+      'v0.9.10',
+      received: 1,
+      total: 4,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('25%'), findsOneWidget);
+    download.value = const UpdateReady('v0.9.10', '/test/update.exe');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('更新已就绪'), findsWidgets);
+    download.value = null;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('更新已就绪'), findsNothing);
   });
 }
