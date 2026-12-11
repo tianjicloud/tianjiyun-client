@@ -33,17 +33,20 @@ class TjSubpageHeader extends StatelessWidget {
         child: Row(
           spacing: TjSpace.sm - 2,
           children: [
-            SizedBox.square(
-              dimension: 36,
-              child: PressSurface(
-                fill: fill,
-                shape: AppShape.all(12),
-                look: PressLook.tint,
-                onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                child: Center(
-                  child: IconTheme(
-                    data: IconThemeData(size: 20, color: scheme.onSurface),
-                    child: const GlyphIcon(AppGlyphs.arrowBack),
+            Tooltip(
+              message: UiLocalizations.of(context).back,
+              child: SizedBox.square(
+                dimension: 36,
+                child: PressSurface(
+                  fill: fill,
+                  shape: AppShape.all(12),
+                  look: PressLook.tint,
+                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  child: Center(
+                    child: IconTheme(
+                      data: IconThemeData(size: 20, color: scheme.onSurface),
+                      child: const GlyphIcon(AppGlyphs.arrowBack),
+                    ),
                   ),
                 ),
               ),

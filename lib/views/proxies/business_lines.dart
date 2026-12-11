@@ -1142,13 +1142,16 @@ class _LineLayoutSheet extends ConsumerWidget {
                       style: TjText.title2(context),
                     ),
                   ),
-                  _PanelPill(
-                    circle: true,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: GlyphIcon(
-                      AppGlyphs.close,
-                      size: 15,
-                      color: context.colorScheme.onSurfaceVariant,
+                  Tooltip(
+                    message: l10n.close,
+                    child: _PanelPill(
+                      circle: true,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: GlyphIcon(
+                        AppGlyphs.close,
+                        size: 15,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

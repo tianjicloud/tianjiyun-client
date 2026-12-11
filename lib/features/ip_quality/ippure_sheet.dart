@@ -349,17 +349,20 @@ class _PanelCloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    return PressSurface(
-      fill: SurfaceLevel.block.colorOf(scheme),
-      shape: AppShape.full,
-      onPressed: onPressed,
-      child: SizedBox.square(
-        dimension: 30,
-        child: Center(
-          child: GlyphIcon(
-            AppGlyphs.close,
-            size: 15,
-            color: scheme.onSurfaceVariant,
+    return Tooltip(
+      message: context.appLocalizations.close,
+      child: PressSurface(
+        fill: SurfaceLevel.block.colorOf(scheme),
+        shape: AppShape.full,
+        onPressed: onPressed,
+        child: SizedBox.square(
+          dimension: 30,
+          child: Center(
+            child: GlyphIcon(
+              AppGlyphs.close,
+              size: 15,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),

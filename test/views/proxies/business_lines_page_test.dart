@@ -705,6 +705,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     expect(find.text(l10n.businessLineLayoutTitle), findsOneWidget);
+    expect(find.byTooltip(l10n.close), findsOneWidget);
     expect(find.text(l10n.businessProxyCardDensity), findsOneWidget);
     expect(find.text(l10n.businessLineColumnsTitle), findsOneWidget);
     expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
