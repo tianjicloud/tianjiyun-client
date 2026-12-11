@@ -143,6 +143,7 @@ Future<void> _renderCase(
       ),
     ),
   );
+  await _precacheBrandMark(tester);
   await tester.pump(const Duration(milliseconds: 300));
   await tester.pump();
 
@@ -174,6 +175,22 @@ Future<void> _renderCase(
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
   );
   await tester.pumpWidget(const SizedBox.shrink());
+}
+
+Future<void> _precacheBrandMark(WidgetTester tester) async {
+  final context = tester.element(find.byType(OnboardingView));
+  await tester.runAsync(() async {
+    for (final cacheSize in [46, 125]) {
+      await precacheImage(
+        ResizeImage(
+          const AssetImage('assets/images/icon.png'),
+          width: cacheSize,
+          height: cacheSize,
+        ),
+        context,
+      );
+    }
+  });
 }
 
 Future<void> _loadChineseFont(WidgetTester tester) async {

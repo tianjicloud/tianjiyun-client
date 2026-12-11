@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
@@ -17,7 +18,6 @@ import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'plan_card.dart';
 
@@ -159,8 +159,6 @@ const _brandGradient = LinearGradient(
   colors: [Color(0xFF1F5BFF), Color(0xFF2BD4FF)],
 );
 
-const _brandMarkAsset = 'assets_source/images/icon/tianjiyun-mark-v2.svg';
-
 class _OnboardingBrandPanel extends StatelessWidget {
   const _OnboardingBrandPanel();
 
@@ -187,7 +185,7 @@ class _OnboardingBrandPanel extends StatelessWidget {
               ),
               child: const SizedBox.square(
                 dimension: 64,
-                child: Center(child: _OnboardingMark(width: 44, height: 32)),
+                child: Center(child: BusinessBrandMark(size: 46)),
               ),
             ),
             Text(
@@ -232,23 +230,6 @@ class _OnboardingBrandPanel extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _OnboardingMark extends StatelessWidget {
-  const _OnboardingMark({required this.width, required this.height});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      _brandMarkAsset,
-      width: width,
-      height: height,
-      fit: BoxFit.contain,
     );
   }
 }
@@ -477,7 +458,7 @@ class _WelcomeIntro extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: TjSpace.md,
       children: [
-        const _OnboardingMark(width: 120, height: 87),
+        const BusinessBrandMark(size: 125),
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
