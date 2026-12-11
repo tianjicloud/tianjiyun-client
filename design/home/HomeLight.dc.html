@@ -14,7 +14,7 @@ button{font:inherit;cursor:pointer}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{c.page}}; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: {{c.fg}}">
-  <div style="position: absolute; inset: 0 0 84px 0; overflow: hidden; padding: 18px 12px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+  <div style="position: absolute; inset: 0; overflow: hidden; padding: 18px 12px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
 
     <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px">
       <div style="display: flex; align-items: center; gap: 9px">
@@ -78,14 +78,14 @@ button{font:inherit;cursor:pointer}
     </section>
   </div>
 
-  <button onClick="{{toggle}}" aria-label="{{aria}}" style="position: absolute; right: 20px; bottom: 104px; width: 68px; height: 68px; border-radius: 999px; border: 0; background: {{btn}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 28px {{glow}}; transition: background-color 240ms cubic-bezier(.22,1,.36,1)">
+  <button onClick="{{toggle}}" aria-label="{{aria}}" style="position: absolute; right: 20px; bottom: 100px; width: 68px; height: 68px; border-radius: 999px; border: 0; background: {{btn}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 28px {{glow}}; transition: background-color 240ms cubic-bezier(.22,1,.36,1)">
     <svg width="{{icSize}}" height="{{icSize}}" viewBox="0 0 24 24" fill="none" stroke="{{icon}}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d1}}" fill="{{shieldFill}}"></path><path d="{{d2}}"></path></svg>
   </button>
 
-  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: {{c.dock}}; box-shadow: 0 -1px 0 {{c.divider}}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding-bottom: 12px; box-sizing: border-box">
+  <nav style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 64px; border-radius: 999px; background: {{c.glass}}; box-shadow: 0 0 0 0.5px {{c.edge}}, 0 10px 30px {{c.dockShadow}}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 0 3px; box-sizing: border-box">
     <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
-      <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: {{tb.fg}}; font-weight: {{tb.weight}}">
-        <span style="width: 56px; height: 30px; border-radius: 999px; background: {{tb.pill}}; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 18px; border-radius: 5px; border: 2px solid {{tb.fg}}; box-sizing: border-box"></span></span>{{tb.label}}</span>
+      <span style="height: 50px; margin: 0 4px; border-radius: 999px; background: {{tb.pill}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; color: {{tb.fg}}; font-weight: {{tb.weight}}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="{{tb.fill}}" fill-opacity="0.22" stroke="{{tb.fg}}" stroke-width="{{tb.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.d1}}"></path><path d="{{tb.d2}}"></path><path d="{{tb.d3}}"></path></svg>{{tb.label}}</span>
     </sc-for>
   </nav>
 </div>
@@ -96,8 +96,8 @@ class Component extends DCLogic {
   renderVals() {
     const dark = 'light' === 'dark';
     const c = dark
-      ? { page: '#0B0F14', card: '#131A22', inset: '#1F2733', fg: '#ECEFF5', sub: '#9AA3B5', good: '#5ADBB1', accent: '#4F86FF', accentInk: '#AEB9FF', dock: '#131921', divider: 'rgba(255,255,255,0.06)', shadow: '0 0 0 0.75px rgba(255,255,255,0.07)' }
-      : { page: '#F2F2F7', card: '#FFFFFF', inset: '#EEF1F4', fg: '#0E1726', sub: '#56616F', good: '#0B6E4B', accent: '#0A55F5', accentInk: '#0842C2', dock: '#FFFFFF', divider: 'rgba(14,23,38,0.08)', shadow: '0 0 0 0.5px rgba(14,23,38,0.05), 0 1px 2px rgba(14,23,38,0.04), 0 6px 18px -8px rgba(14,23,38,0.08)' };
+      ? { page: '#0B0F14', card: '#131A22', inset: '#1F2733', fg: '#ECEFF5', sub: '#9AA3B5', good: '#5ADBB1', accent: '#4F86FF', accentInk: '#AEB9FF', dock: '#131921', divider: 'rgba(255,255,255,0.06)', glass: 'rgba(28,35,46,0.90)', edge: 'rgba(255,255,255,0.09)', dockShadow: 'rgba(0,0,0,0.45)', shadow: '0 0 0 0.75px rgba(255,255,255,0.07)' }
+      : { page: '#F2F2F7', card: '#FFFFFF', inset: '#EEF1F4', fg: '#0E1726', sub: '#56616F', good: '#0B6E4B', accent: '#0A55F5', accentInk: '#0842C2', dock: '#FFFFFF', divider: 'rgba(14,23,38,0.08)', glass: 'rgba(255,255,255,0.92)', edge: 'rgba(14,23,38,0.07)', dockShadow: 'rgba(0,0,0,0.12)', shadow: '0 0 0 0.5px rgba(14,23,38,0.05), 0 1px 2px rgba(14,23,38,0.04), 0 6px 18px -8px rgba(14,23,38,0.08)' };
     const on = this.state.on;
     const ok = dark ? '#5ADBB1' : '#0E8A5F';
     const lines = [['东京家宽 · 04', '37 ms', '0.50x', true], ['香港家宽', '42 ms', '1.50x', false], ['新加坡 01', '159 ms', '1.00x', false], ['洛杉矶住宅', '342 ms', '1.50x', false]];
@@ -110,7 +110,7 @@ class Component extends DCLogic {
       d1: on ? 'M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z' : 'M12 3v8', d2: on ? 'M8.6 12.2l2.4 2.4 4.6-4.8' : 'M6.3 7.3a8 8 0 1 0 11.4 0', shieldFill: on ? (dark ? 'rgba(6,35,26,0.16)' : 'rgba(255,255,255,0.18)') : 'none',
       modes: ['规则', '全局', '直连'].map((label, i) => ({ label, pick: () => this.setState({ mode: i }), ring: this.state.mode === i ? c.accent : c.sub, dot: this.state.mode === i ? c.accent : 'transparent', weight: this.state.mode === i ? 600 : 400 })),
       lines: lines.map(([name, ms, rate, sel]) => ({ name, ms, rate, color: tone(ms), bg: sel ? (dark ? 'rgba(79,134,255,0.16)' : 'rgba(10,85,245,0.08)') : c.inset })),
-      tabs: ['首页', '线路', '我的'].map((label, i) => ({ label, fg: i === 0 ? c.accentInk : c.sub, weight: i === 0 ? 600 : 400, pill: i === 0 ? (dark ? 'rgba(79,134,255,0.20)' : 'rgba(10,85,245,0.10)') : 'transparent' }))
+      tabs: [['首页', 'M4 11l8-7 8 7v9H4z', '', ''], ['线路', 'M3.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5'], ['我的', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', '']].map(([label, d1, d2, d3], i) => ({ label, d1, d2, d3, fg: i === 0 ? c.accentInk : c.sub, fill: i === 0 ? c.accentInk : 'none', sw: i === 0 ? 2.2 : 1.9, weight: i === 0 ? 600 : 500, pill: i === 0 ? (dark ? 'rgba(79,134,255,0.20)' : 'rgba(10,85,245,0.10)') : 'transparent' }))
     };
   }
 }
