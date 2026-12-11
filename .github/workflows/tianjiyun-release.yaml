@@ -12,6 +12,10 @@ on:
         description: Publish preview packages to GitHub Releases
         type: boolean
         default: false
+      warm_cache:
+        description: Build and cache native cores without packaging or release
+        type: boolean
+        default: false
       preview_notes:
         description: Release notes for the preview build (Chinese)
         type: string
@@ -28,6 +32,7 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.47.6'
   GO_VERSION: '1.27.1'
+  CACHE_WRITE: ${{ github.ref == 'refs/heads/tianjiyun-dev' }}
   NDK_VERSION: r28c
   APPLICATION_ID: org.tianjiyun.app
   # The release certificate kept in ~/.config/tianji/credentials/android-signing.
@@ -39,7 +44,7 @@ jobs:
   # Nothing is packaged unless the full test suite passes on the tagged commit.
   tests:
     name: Tests ${{ matrix.shard }}
-    if: github.repository == 'tianjicloud/tianjiyun-client'
+    if: github.repository == 'tianjicloud/tianjiyun-client' && !inputs.warm_cache
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -59,7 +64,14 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          cache: ${{ env.CACHE_WRITE }}
+
+      - name: Restore Flutter package cache
+        id: flutter-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
       - name: Install dependencies
         run: flutter pub get
@@ -85,7 +97,7 @@ jobs:
   # One job by this name is what the release job and tool/merge_gate.sh --ci read.
   checks:
     needs: tests
-    if: ${{ !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' }}
+    if: ${{ !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' && !inputs.warm_cache }}
     runs-on: ubuntu-latest
     steps:
       - name: Every test shard passed
@@ -97,7 +109,7 @@ jobs:
     name: Prepare preview
     if: >-
       github.repository == 'tianjicloud/tianjiyun-client' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish_preview
+      github.event_name == 'workflow_dispatch' && inputs.publish_preview && !inputs.warm_cache
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.next.outputs.build }}
@@ -134,7 +146,13 @@ jobs:
       !cancelled() && github.repository == 'tianjicloud/tianjiyun-client' &&
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ubuntu-latest
+    env:
+      ANDROID_CORE_ABIS: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache && 'arm64' || 'all' }}
     steps:
+      - name: Point the Go build cache at the runner's temp dir
+        shell: bash
+        run: echo "GOCACHE=$RUNNER_TEMP/go-build-cache" >> "$GITHUB_ENV"
+
       - name: Free disk space
         run: |
           df -h
@@ -168,6 +186,7 @@ jobs:
           bash tool/release_notes.sh verify-tag "$GITHUB_REF_NAME"
 
       - name: Setup Android signing
+        if: ${{ !inputs.warm_cache }}
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -191,17 +210,48 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: core/go.sum
+          cache: false
+
+      - name: Restore Go build and module caches
+        id: go-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/go-build-cache
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ env.GO_VERSION }}-${{ hashFiles('core/go.sum', 'core/Clash.Meta/go.sum') }}
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/tianjiyun-dev' }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          cache: ${{ env.CACHE_WRITE }}
+
+      - name: Restore Flutter package cache
+        id: flutter-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+
+      - name: Identify native core cache
+        id: core-cache-key
+        run: |
+          echo "submodule=$(git -C core/Clash.Meta rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "go=$(go version | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Android gomobile outputs
+        id: core-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: android/core/build/gomobile
+          key: core-android-abis-${{ env.ANDROID_CORE_ABIS }}-v2-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
 
       - name: Setup NDK
         uses: nttld/setup-ndk@v1
@@ -226,15 +276,32 @@ jobs:
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
+      - name: Build Android Core for every ABI
+        if: ${{ inputs.warm_cache }}
+        working-directory: android
+        env:
+          ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
+          FLCLASH_ANDROID_CORE_CACHE_REUSED: ${{ steps.core-cache.outputs.cache-hit }}
+        run: |
+          {
+            echo "flutter.sdk=$FLUTTER_ROOT"
+            echo "sdk.dir=$ANDROID_HOME"
+          } > local.properties
+          # The repo does not keep the Gradle wrapper; let Flutter write it.
+          (cd .. && flutter build apk --config-only)
+          ./gradlew :core:bindCore -Ptarget-platform=android-arm,android-arm64,android-x64
+
       - name: Pin the preview build number
         if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
         run: dart tool/preview_release.dart pin-build --build ${{ needs.preview.outputs.build }}
 
       - name: Build
+        if: ${{ !inputs.warm_cache }}
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
           PREVIEW_BUILD: ${{ needs.preview.outputs.build }}
-          TEST_BUILD: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview }}
+          TEST_BUILD: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache }}
+          FLCLASH_ANDROID_CORE_CACHE_REUSED: ${{ steps.core-cache.outputs.cache-hit }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             env_args="--env stable"
@@ -250,6 +317,7 @@ jobs:
           dart setup.dart android $env_args -v
 
       - name: Verify package id and signature
+        if: ${{ !inputs.warm_cache }}
         run: |
           build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           shopt -s nullglob
@@ -275,12 +343,14 @@ jobs:
           done
 
       - name: Generate SHA256SUMS
+        if: ${{ !inputs.warm_cache }}
         run: |
           cd dist
           sha256sum *.apk > SHA256SUMS
           cat SHA256SUMS
 
       - name: Upload
+        if: ${{ !inputs.warm_cache }}
         uses: actions/upload-artifact@v4
         with:
           name: android
@@ -288,6 +358,29 @@ jobs:
             dist/*.apk
             dist/SHA256SUMS
           if-no-files-found: error
+
+      - name: Save Android gomobile outputs
+        if: ${{ env.CACHE_WRITE == 'true' && steps.core-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: android/core/build/gomobile
+          key: core-android-abis-${{ env.ANDROID_CORE_ABIS }}-v2-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
+
+      - name: Save Go build and module caches
+        if: ${{ env.CACHE_WRITE == 'true' && steps.go-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/go-build-cache
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ env.GO_VERSION }}-${{ hashFiles('core/go.sum', 'core/Clash.Meta/go.sum') }}
+
+      - name: Save Flutter package cache
+        if: ${{ env.CACHE_WRITE == 'true' && steps.flutter-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
   desktop:
     name: Package ${{ matrix.platform }} ${{ matrix.arch }}
@@ -300,8 +393,12 @@ jobs:
       fail-fast: false
       # A test build skips Linux and Intel macOS; tags and previews ship every target.
       matrix:
-        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.publish_preview && '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]' || '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","targets":"deb,appimage,rpm"},{"platform":"macos","os":"macos-15-intel","arch":"amd64","targets":"dmg"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]') }}
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache && '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]' || '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","targets":"deb,appimage,rpm"},{"platform":"macos","os":"macos-15-intel","arch":"amd64","targets":"dmg"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]') }}
     steps:
+      - name: Point the Go build cache at the runner's temp dir
+        shell: bash
+        run: echo "GOCACHE=$RUNNER_TEMP/go-build-cache" >> "$GITHUB_ENV"
+
       - name: Enable git long paths
         if: matrix.platform == 'windows'
         run: git config --global core.longpaths true
@@ -318,12 +415,22 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: core/go.sum
+          cache: false
+
+      - name: Restore Go build and module caches
+        id: go-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/go-build-cache
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ env.GO_VERSION }}-${{ hashFiles('core/go.sum', 'core/Clash.Meta/go.sum') }}
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
         with:
           key: package-${{ matrix.platform }}-${{ matrix.arch }}
+          save-if: ${{ env.CACHE_WRITE }}
           workspaces: |
             services/helper
             plugins/rust_api/rust
@@ -342,7 +449,14 @@ jobs:
         with:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
+          cache: ${{ env.CACHE_WRITE }}
+
+      - name: Restore Flutter package cache
+        id: flutter-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
       - name: Setup Xcode
         if: matrix.platform == 'macos'
@@ -356,6 +470,20 @@ jobs:
 
       - name: Get Flutter dependencies
         run: flutter pub get
+
+      - name: Identify native core cache
+        id: core-cache-key
+        shell: bash
+        run: |
+          echo "submodule=$(git -C core/Clash.Meta rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "go=$(go version | awk '{print $3}')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore desktop Go core
+        id: core-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: libclash/${{ matrix.platform }}
+          key: core-${{ matrix.platform }}-${{ matrix.arch }}-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'plugins/setup/setup_hooks/lib/src/go_builder.dart') }}
 
       - name: Disable Impeller on Intel macOS
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
@@ -383,9 +511,11 @@ jobs:
         run: dart tool/preview_release.dart pin-build --build ${{ needs.preview.outputs.build }}
 
       - name: Build packages
+        if: ${{ !inputs.warm_cache }}
         shell: bash
         env:
           PREVIEW_BUILD: ${{ needs.preview.outputs.build }}
+          FLCLASH_CORE_CACHE_REUSED: ${{ steps.core-cache.outputs.cache-hit }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             env_args="--env stable"
@@ -396,7 +526,20 @@ jobs:
           fi
           dart setup.dart ${{ matrix.platform }} --targets ${{ matrix.targets }} $env_args -v
 
+      - name: Install Linux build dependencies for the warm build
+        if: inputs.warm_cache && matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libayatana-appindicator3-dev libsecret-1-dev
+
+      - name: Warm native build hooks
+        if: ${{ inputs.warm_cache }}
+        env:
+          FLCLASH_CORE_CACHE_REUSED: ${{ steps.core-cache.outputs.cache-hit }}
+        run: flutter build ${{ matrix.platform }} --debug
+
       - name: Verify packages and generate SHA256SUMS
+        if: ${{ !inputs.warm_cache }}
         shell: bash
         env:
           PACKAGE_TARGETS: ${{ matrix.targets }}
@@ -414,11 +557,35 @@ jobs:
           fi
 
       - name: Upload
+        if: ${{ !inputs.warm_cache }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
+
+      - name: Save desktop Go core
+        if: ${{ env.CACHE_WRITE == 'true' && steps.core-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: libclash/${{ matrix.platform }}
+          key: core-${{ matrix.platform }}-${{ matrix.arch }}-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'plugins/setup/setup_hooks/lib/src/go_builder.dart') }}
+
+      - name: Save Go build and module caches
+        if: ${{ env.CACHE_WRITE == 'true' && steps.go-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/go-build-cache
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ env.GO_VERSION }}-${{ hashFiles('core/go.sum', 'core/Clash.Meta/go.sum') }}
+
+      - name: Save Flutter package cache
+        if: ${{ env.CACHE_WRITE == 'true' && steps.flutter-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
   release:
     needs: [checks, android, desktop, preview]

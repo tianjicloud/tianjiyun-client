@@ -30,6 +30,9 @@ Read these only when the task touches their area:
 - [.agents/worktrees.md](.agents/worktrees.md): worktree hygiene across Claude Code, Codex, and Gemini.
 - [.agents/flutter-upgrade.md](.agents/flutter-upgrade.md): SDK-pinned workarounds to recheck before changing the
   Flutter version.
+- [design/README.md](design/README.md): the signed-off designs (design system, home, lines, custom rules, account,
+  settings, feedback) and their acceptance checklists; every customer-facing UI change is built to and accepted
+  against them, so read the page's README first.
 - [.agents/skills.md](.agents/skills.md): index of repo-scoped skills in `.agents/skills/`.
 
 ## Highest Priority Rules
