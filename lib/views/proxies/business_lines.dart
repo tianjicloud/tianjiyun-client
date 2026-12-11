@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/core/residential.dart';
@@ -22,6 +23,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
+
+const double _headerActionGlyphSize = 24;
 
 ButtonStyle _headerActionStyle(BuildContext context) {
   final size = context.isMobileView ? 40.0 : 32.0;
@@ -146,7 +149,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
               tooltip: _searchOpen ? l10n.close : l10n.search,
               onPressed: _toggleSearch,
               style: actionStyle,
-              icon: GlyphIcon(_searchOpen ? AppGlyphs.close : AppGlyphs.search),
+              icon: GlyphIcon(
+                _searchOpen ? AppGlyphs.close : AppGlyphs.search,
+                size: _headerActionGlyphSize,
+              ),
             ),
             _DelayTestButton(groupName: selected?.name, style: actionStyle),
           ],
@@ -387,7 +393,7 @@ class _DelayTestButton extends ConsumerWidget {
                 .read(proxiesActionProvider.notifier)
                 .delayTestPageGroup(groupName),
       style: style,
-      icon: TestingBolt(testing: testing, size: 12),
+      icon: TestingBolt(testing: testing, size: _headerActionGlyphSize),
     );
   }
 }
@@ -430,7 +436,7 @@ class _MoreButton extends StatelessWidget {
       targetBuilder: (open) => IconButton(
         tooltip: l10n.more,
         onPressed: open,
-        icon: const GlyphIcon(AppGlyphs.more),
+        icon: const GlyphIcon(AppGlyphs.more, size: _headerActionGlyphSize),
       ),
       popupBuilder: (_) => PopupMenu(
         items: [

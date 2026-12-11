@@ -12733,10 +12733,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Only applies when the interface is dark, including when following a dark system theme.`
+  /// `Effective in dark mode; saves power on OLED screens`
   String get pureBlackDesc {
     return Intl.message(
-      'Only applies when the interface is dark, including when following a dark system theme.',
+      'Effective in dark mode; saves power on OLED screens',
       name: 'pureBlackDesc',
       desc: '',
       args: [],
@@ -17130,6 +17130,156 @@ class AppLocalizations {
     return Intl.message(
       'Current set',
       name: 'currentThemeSet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current line`
+  String get appearancePreviewLineLabel {
+    return Intl.message(
+      'Current line',
+      name: 'appearancePreviewLineLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tokyo Residential · 04`
+  String get appearancePreviewLineName {
+    return Intl.message(
+      'Tokyo Residential · 04',
+      name: 'appearancePreviewLineName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected · 37 ms`
+  String get appearancePreviewConnectedDelay {
+    return Intl.message(
+      'Connected · 37 ms',
+      name: 'appearancePreviewConnectedDelay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Colors and background`
+  String get appearanceCustomDescription {
+    return Intl.message(
+      'Colors and background',
+      name: 'appearanceCustomDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// ` · My`
+  String get appearanceMyThemeSuffix {
+    return Intl.message(
+      ' · My',
+      name: 'appearanceMyThemeSuffix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Long press a saved theme to rename or delete it.`
+  String get appearanceThemeHelp {
+    return Intl.message(
+      'Long press a saved theme to rename or delete it.',
+      name: 'appearanceThemeHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sunrise and sunset`
+  String get appearanceSunriseSunset {
+    return Intl.message(
+      'Sunrise and sunset',
+      name: 'appearanceSunriseSunset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the light appearance.`
+  String get appearanceLightHint {
+    return Intl.message(
+      'Always use the light appearance.',
+      name: 'appearanceLightHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always use the dark appearance.`
+  String get appearanceDarkHint {
+    return Intl.message(
+      'Always use the dark appearance.',
+      name: 'appearanceDarkHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Follow your device’s appearance setting.`
+  String get appearanceFollowSystemHint {
+    return Intl.message(
+      'Follow your device’s appearance setting.',
+      name: 'appearanceFollowSystemHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch automatically at 6 AM and 6 PM, without location access.`
+  String get appearanceSunriseSunsetHint {
+    return Intl.message(
+      'Switch automatically at 6 AM and 6 PM, without location access.',
+      name: 'appearanceSunriseSunsetHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saves space when the window is narrow.`
+  String get appearanceCompactSidebarDescription {
+    return Intl.message(
+      'Saves space when the window is narrow.',
+      name: 'appearanceCompactSidebarDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pure black background`
+  String get appearancePureBlackBackground {
+    return Intl.message(
+      'Pure black background',
+      name: 'appearancePureBlackBackground',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Text size`
+  String get appearanceTextSize {
+    return Intl.message(
+      'Text size',
+      name: 'appearanceTextSize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Effective in dark mode`
+  String get appearancePureBlackDescriptionDesktop {
+    return Intl.message(
+      'Effective in dark mode',
+      name: 'appearancePureBlackDescriptionDesktop',
       desc: '',
       args: [],
     );

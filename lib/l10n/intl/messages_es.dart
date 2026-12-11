@@ -610,6 +610,50 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesSynced": MessageLookupByLibrary.simpleMessage(
       "Sincronizado con tu cuenta",
     ),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "Ahorra espacio cuando la ventana es estrecha.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "Colores y fondo",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "Usar siempre la apariencia oscura.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "Seguir el ajuste de apariencia del dispositivo.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "Usar siempre la apariencia clara.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
+      " · Mi tema",
+    ),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "Conectado · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "Línea actual",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "Residencial de Tokio · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "Fondo negro puro",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("Se aplica en modo oscuro"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
+      "Amanecer y atardecer",
+    ),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "Cambiar automáticamente a las 6:00 y a las 18:00, sin acceder a la ubicación.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
+      "Tamaño del texto",
+    ),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "Mantén pulsado un tema guardado para cambiarle el nombre o eliminarlo.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Añadir DNS del sistema",
     ),
@@ -3487,7 +3531,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Clave pública"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Negro puro"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Solo se aplica cuando la interfaz está en modo oscuro, también al seguir el tema oscuro del sistema.",
+      "Se aplica en modo oscuro y ahorra batería en pantallas OLED",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Modo negro puro"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Código QR"),

@@ -208,6 +208,11 @@ class ApplicationState extends ConsumerState<Application>
         );
         final themeProps = ref.watch(themeSettingProvider);
         final textScale = themeProps.textScale;
+        final themeMode = themeProps.followSunriseSunset
+            ? ref.watch(currentBrightnessProvider) == Brightness.dark
+                  ? ThemeMode.dark
+                  : ThemeMode.light
+            : themeProps.themeMode;
         return PrismApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: globalState.navigatorKey,
@@ -228,7 +233,7 @@ class ApplicationState extends ConsumerState<Application>
           title: appName,
           locale: getLocaleForString(locale),
           supportedLocales: AppLocalizations.delegate.supportedLocales,
-          themeMode: themeProps.themeMode,
+          themeMode: themeMode,
           theme: watchAppTheme(ref, Brightness.light),
           darkTheme: watchAppTheme(ref, Brightness.dark),
           textScale: textScale.enable ? textScale.scale : null,

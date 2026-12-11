@@ -21,6 +21,7 @@ class TestApp extends StatelessWidget {
   final bool remoteFocus;
   final LiquidGlassQuality? liquidGlass;
   final double? textScale;
+  final bool debugShowCheckedModeBanner;
 
   const TestApp({
     super.key,
@@ -36,6 +37,7 @@ class TestApp extends StatelessWidget {
     this.remoteFocus = false,
     this.liquidGlass,
     this.textScale,
+    this.debugShowCheckedModeBanner = true,
   });
 
   static Widget _identity(Widget child) => child;
@@ -58,6 +60,7 @@ class TestApp extends StatelessWidget {
       emojiFont: (family: FontFamily.twEmoji.value, pattern: emojiPattern),
       remoteFocus: remoteFocus,
       liquidGlass: liquidGlass,
+      debugShowCheckedModeBanner: debugShowCheckedModeBanner,
       builder: (context, child) =>
           MacOSPlatformStyle(child: wrapViewScopes(context, child!)),
       home: homeBuilder(child),

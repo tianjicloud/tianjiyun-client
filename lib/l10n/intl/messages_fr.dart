@@ -614,6 +614,50 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesSynced": MessageLookupByLibrary.simpleMessage(
       "Synchronisé avec votre compte",
     ),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "Libère de l’espace lorsque la fenêtre est étroite.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "Couleurs et arrière-plan",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "Toujours utiliser l’apparence sombre.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "Suivre le réglage d’apparence de votre appareil.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "Toujours utiliser l’apparence claire.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
+      " · Mon thème",
+    ),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "Connecté · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "Ligne actuelle",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "Résidentiel Tokyo · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "Fond noir pur",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("S’applique en mode sombre"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
+      "Lever et coucher du soleil",
+    ),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "Bascule automatiquement à 6 h et 18 h, sans accès à la localisation.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
+      "Taille du texte",
+    ),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "Maintenez un thème enregistré pour le renommer ou le supprimer.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Ajouter le DNS du système",
     ),
@@ -3500,7 +3544,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Clé publique"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Noir pur"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "S’applique uniquement lorsque l’interface est sombre, y compris avec le thème sombre du système.",
+      "S’applique en mode sombre et économise la batterie sur les écrans OLED",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Mode noir pur"),
     "qrcode": MessageLookupByLibrary.simpleMessage("Code QR"),

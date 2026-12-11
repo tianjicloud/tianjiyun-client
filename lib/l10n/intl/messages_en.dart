@@ -584,6 +584,46 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesSynced": MessageLookupByLibrary.simpleMessage(
       "Synced with your account",
     ),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "Saves space when the window is narrow.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "Colors and background",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "Always use the dark appearance.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "Follow your device’s appearance setting.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "Always use the light appearance.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · My"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "Connected · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "Current line",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "Tokyo Residential · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "Pure black background",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("Effective in dark mode"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
+      "Sunrise and sunset",
+    ),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "Switch automatically at 6 AM and 6 PM, without location access.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Text size"),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "Long press a saved theme to rename or delete it.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
     ),
@@ -3271,7 +3311,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Public key"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Pure black"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Only applies when the interface is dark, including when following a dark system theme.",
+      "Effective in dark mode; saves power on OLED screens",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Pure black mode"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR code"),

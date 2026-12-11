@@ -518,6 +518,42 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("이 기기에만 저장됨"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("계정과 동기화됨"),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "창이 좁을 때 공간을 절약합니다.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "색상 및 배경",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "항상 어두운 화면을 사용합니다.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "기기의 화면 설정을 따릅니다.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "항상 밝은 화면을 사용합니다.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · 내 테마"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "연결됨 · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage("현재 라인"),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "도쿄 가정용 회선 · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "순수 검정 배경",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("다크 모드에서 적용됩니다"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("일출 및 일몰"),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "위치 권한 없이 매일 오전 6시와 오후 6시에 자동 전환합니다.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("글자 크기"),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "저장한 테마를 길게 눌러 이름을 바꾸거나 삭제하세요.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),
@@ -2746,7 +2782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "시스템의 어두운 테마를 따르는 경우를 포함해 화면이 어두울 때만 적용됩니다.",
+      "다크 모드에서 적용되며 OLED 화면의 배터리를 절약합니다",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),

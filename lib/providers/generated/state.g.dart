@@ -1128,7 +1128,46 @@ final class CurrentBrightnessProvider
   }
 }
 
-String _$currentBrightnessHash() => r'ab56c47af4fcae773c8f9f81c91800c1e1890b70';
+String _$currentBrightnessHash() => r'40b04d9b1d46fb4217df35cd3ac767f7e21438be';
+
+@ProviderFor(sunriseSunsetBrightness)
+final sunriseSunsetBrightnessProvider = SunriseSunsetBrightnessProvider._();
+
+final class SunriseSunsetBrightnessProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Brightness>,
+          Brightness,
+          Stream<Brightness>
+        >
+    with $FutureModifier<Brightness>, $StreamProvider<Brightness> {
+  SunriseSunsetBrightnessProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sunriseSunsetBrightnessProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sunriseSunsetBrightnessHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Brightness> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Brightness> create(Ref ref) {
+    return sunriseSunsetBrightness(ref);
+  }
+}
+
+String _$sunriseSunsetBrightnessHash() =>
+    r'd59467d33e3ad3cae4257c8d421bb10cdbb4b034';
 
 @ProviderFor(appProviderNames)
 final appProviderNamesProvider = AppProviderNamesFamily._();

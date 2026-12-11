@@ -601,6 +601,48 @@ class MessageLookup extends MessageLookupByLibrary {
     "appRulesSynced": MessageLookupByLibrary.simpleMessage(
       "Синхронизировано с аккаунтом",
     ),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "Экономит место в узком окне.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "Цвета и фон",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "Всегда использовать тёмное оформление.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "Следовать настройке оформления устройства.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "Всегда использовать светлое оформление.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(
+      " · Моя тема",
+    ),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "Подключено · 37 мс",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage(
+      "Текущая линия",
+    ),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "Токио, резидентская · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "Чёрный фон",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("Действует в тёмной теме"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage(
+      "Рассвет и закат",
+    ),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "Автоматическое переключение в 6:00 и 18:00 без доступа к геолокации.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("Размер текста"),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "Нажмите и удерживайте сохранённую тему, чтобы переименовать или удалить её.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Добавлять системный DNS",
     ),
@@ -3440,7 +3482,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("Открытый ключ"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("Чисто чёрный"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "Действует, только когда интерфейс тёмный, в том числе при следовании тёмной теме системы.",
+      "Действует в тёмной теме и экономит заряд на OLED-экранах",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("Чисто чёрный режим"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR-код"),
