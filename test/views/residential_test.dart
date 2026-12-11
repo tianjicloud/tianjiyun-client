@@ -123,7 +123,11 @@ void main() {
     expect(row, findsOneWidget);
     final initial = tester.getRect(row);
     void expectRowRect() {
-      expect(tester.getRect(find.byType(TjLineRow)), initial);
+      expect(
+        tester.getRect(find.byType(TjLineRow)),
+        initial,
+        reason: 'verdict ${container.read(selectionCheckProvider)}',
+      );
     }
 
     container

@@ -17,7 +17,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import '../helpers/test_app.dart';
 import '../helpers/traffic_stats_store.dart';
 
@@ -456,8 +455,10 @@ void main() {
   ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 34);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
     final container = _container(_profile(business: true));
     addTearDown(container.dispose);
     _setSize(tester, container, const Size(390, 844));
@@ -472,13 +473,21 @@ void main() {
 
     final dockBar = find.byKey(const ValueKey('business-navigation-dock-bar'));
     final dockRect = tester.getRect(dockBar);
-    expect(dockRect.width, 390);
-    expect(dockRect.height, 72);
-    expect(dockRect.bottom, 844);
+    expect(dockRect.width, 358);
+    expect(dockRect.height, 64);
+    expect(dockRect.left, 16);
+    expect(dockRect.bottom, 790);
+    final dockDecoration = tester.widget<DecoratedBox>(
+      find.descendant(of: dockBar, matching: find.byType(DecoratedBox)).first,
+    );
+    final dockShape = dockDecoration.decoration as ShapeDecoration;
+    expect(dockShape.shape, isA<RoundedSuperellipseBorder>());
+    expect((dockShape.shape as RoundedSuperellipseBorder).side.width, 0.5);
+    expect(dockShape.shadows, isNotEmpty);
     final insetContext = tester.element(
       find.byKey(const ValueKey('bottom-content')),
     );
-    expect(BottomInsetScope.of(insetContext), 72);
+    expect(BottomInsetScope.of(insetContext), 134);
     expect(find.text('Orders'), findsNothing);
     expect(find.text('Tianji Plan'), findsNothing);
     expect(find.text('Home'), findsOneWidget);
@@ -492,6 +501,49 @@ void main() {
       find.byKey(const ValueKey('bottom-content')),
     );
     expect(contentRect.bottom, lessThanOrEqualTo(dockRect.top));
+    final selectedItem = find.byKey(
+      const ValueKey('business-navigation-item-dashboard'),
+    );
+    final indicator = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: selectedItem,
+        matching: find.byKey(
+          const ValueKey('business-navigation-item-dashboard-indicator'),
+        ),
+      ),
+    );
+    final decoration = indicator.decoration as ShapeDecoration;
+    expect(decoration.shape, isA<RoundedSuperellipseBorder>());
+    final label = tester.widget<Text>(
+      find.descendant(of: selectedItem, matching: find.text('Home')),
+    );
+    expect(label.style?.fontSize, 11.5);
+    expect(label.style?.fontWeight, FontWeight.w600);
+    expect(
+      tester
+          .widget<AnimatedGlyph>(
+            find.descendant(
+              of: selectedItem,
+              matching: find.byType(AnimatedGlyph),
+            ),
+          )
+          .filled,
+      isTrue,
+    );
+    final unselectedItem = find.byKey(
+      const ValueKey('business-navigation-item-proxies'),
+    );
+    expect(
+      tester
+          .widget<AnimatedGlyph>(
+            find.descendant(
+              of: unselectedItem,
+              matching: find.byType(AnimatedGlyph),
+            ),
+          )
+          .filled,
+      isFalse,
+    );
 
     await tester.tap(find.text('Lines'));
     await tester.pumpAndSettle();

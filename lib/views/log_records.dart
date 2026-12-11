@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/health/log_records.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 class LogRecordsView extends ConsumerWidget {
   const LogRecordsView({super.key});
@@ -16,62 +20,139 @@ class LogRecordsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final data = ref.watch(logRecordsProvider);
-    return BaseScaffold(
-      title: l10n.logUploadRecords,
-      body: data.when(
-        loading: () => const Center(child: ActivityIndicator()),
-        error: (_, _) => _RetryMessage(
-          message: l10n.logRecordsUnavailable,
-          onRetry: () => ref.invalidate(logRecordsProvider),
-        ),
-        data: (value) {
-          if (value.items.isEmpty) {
-            if (value.remoteFailed) {
-              return _RetryMessage(
-                message: l10n.logRecordsUnavailable,
-                onRetry: () => ref.invalidate(logRecordsProvider),
-              );
-            }
-            return Center(child: Text(l10n.logRecordsEmpty));
-          }
-          return ListView(
-            padding: EdgeInsets.only(
-              top: context.sectionsTopPadding,
-              bottom: context.bottomInset + TjSpace.xl,
-            ),
+    final scheme = context.colorScheme;
+    final level = context.raisedSurfaceLevel;
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(scheme),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            TjSpace.sm,
+            18,
+            TjSpace.sm,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (value.remoteFailed)
-                TjSection(
-                  first: true,
-                  children: [
-                    TjRow.nav(
-                      leading: const GlyphIcon(AppGlyphs.sync),
-                      title: l10n.logRecordsUnavailable,
-                      onTap: () => ref.invalidate(logRecordsProvider),
-                    ),
-                  ],
+              TjSubpageHeader(title: l10n.logUploadRecords),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
+                child: Text(
+                  l10n.logRecordsDescription,
+                  style: TjText.footnote(context),
                 ),
-              TjSection(
-                first: !value.remoteFailed,
-                children: [
-                  for (final record in value.items)
-                    _LogRecordRow(record: record),
-                ],
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: data.when(
+                      loading: () =>
+                          const Center(child: ActivityIndicator.page()),
+                      error: (_, _) => _RetryMessage(
+                        message: l10n.logRecordsUnavailable,
+                        onRetry: () => ref.invalidate(logRecordsProvider),
+                      ),
+                      data: (value) {
+                        if (value.items.isEmpty) {
+                          if (value.remoteFailed) {
+                            return _RetryMessage(
+                              message: l10n.logRecordsUnavailable,
+                              onRetry: () => ref.invalidate(logRecordsProvider),
+                            );
+                          }
+                          return TjEmpty(message: l10n.logRecordsEmpty);
+                        }
+                        return SingleChildScrollView(
+                          padding: EdgeInsets.only(
+                            bottom:
+                                MediaQuery.paddingOf(context).bottom +
+                                TjSpace.xl,
+                          ),
+                          child: SurfaceScope(
+                            level: level,
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                color: level.colorOf(scheme),
+                                shape: TjRadius.cardShape,
+                                shadows: TjElevation.card(context),
+                              ),
+                              child: Column(
+                                children: [
+                                  for (
+                                    var index = 0;
+                                    index < value.items.length;
+                                    index++
+                                  ) ...[
+                                    if (index > 0)
+                                      const TjSectionDivider(
+                                        startInset: TjSpace.md,
+                                      ),
+                                    _LogRecordRow(
+                                      key: ValueKey(
+                                        'log-record:${value.items[index].code}',
+                                      ),
+                                      record: value.items[index],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               ),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 }
 
-class _LogRecordRow extends StatelessWidget {
-  const _LogRecordRow({required this.record});
+class _LogRecordRow extends StatefulWidget {
+  const _LogRecordRow({super.key, required this.record});
 
   final LogRecord record;
 
+  @override
+  State<_LogRecordRow> createState() => _LogRecordRowState();
+}
+
+class _LogRecordRowState extends State<_LogRecordRow> {
+  static const _copiedDuration = Duration(milliseconds: 1100);
+
+  Timer? _reset;
+  var _copied = false;
+
+  @override
+  void dispose() {
+    _reset?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.record.code));
+    if (!mounted) return;
+    _reset?.cancel();
+    setState(() => _copied = true);
+    _reset = Timer(_copiedDuration, () {
+      if (mounted) {
+        setState(() => _copied = false);
+      }
+    });
+  }
+
   String get _subtitle {
+    final record = widget.record;
     final parts = <String>[
       if (record.receivedAt case final time?) time.show,
       if (record.platform case final platform? when platform.isNotEmpty)
@@ -85,16 +166,55 @@ class _LogRecordRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TjRow.nav(
-      leading: const GlyphIcon(AppGlyphs.logs),
-      title: record.code,
-      subtitle: _subtitle,
-      onTap: () async {
-        await Clipboard.setData(ClipboardData(text: record.code));
-        if (context.mounted) {
-          dialogs.showBanner(context.appLocalizations.logUploadCopied);
-        }
-      },
+    final scheme = context.colorScheme;
+    final accent = accentInkOf(scheme);
+    return PressSurface(
+      fill: const Color(0x00000000),
+      shape: AppShape.none,
+      look: PressLook.tint,
+      onPressed: _copy,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TjSpace.md,
+            vertical: 10,
+          ),
+          child: Row(
+            spacing: TjSpace.sm,
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      widget.record.code,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TjText.subheadline(context),
+                    ),
+                    Text(
+                      _subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TjText.caption(context).copyWith(height: 16 / 12),
+                    ),
+                  ],
+                ),
+              ),
+              if (_copied)
+                DrawnCheck(size: 16, color: accent)
+              else
+                Text(
+                  context.appLocalizations.logUploadCopyCode,
+                  style: TjText.footnoteStrong(context).copyWith(color: accent),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -106,19 +226,10 @@ class _RetryMessage extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: TjSpace.sm,
-        children: [
-          Text(message),
-          TjButton.secondary(
-            label: context.appLocalizations.retry,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TjEmpty(
+    message: message,
+    glyph: AppGlyphs.warning,
+    actionLabel: context.appLocalizations.retry,
+    onAction: onRetry,
+  );
 }

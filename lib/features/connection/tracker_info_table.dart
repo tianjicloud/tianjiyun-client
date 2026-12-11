@@ -23,22 +23,12 @@ List<RecordColumn<TrackerInfo>> trackerInfoColumns(
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return [
       RecordColumn(
-        TableColumn('process', appLocalizations.app, width: 120),
-        cell: (_, info) => RecordCellText(info.metadata.process),
-        sortKey: (info) => info.metadata.process.toLowerCase(),
-      ),
-      RecordColumn(
-        TableColumn('target', appLocalizations.target, flex: 1.9),
+        TableColumn('target', appLocalizations.host, flex: 2),
         cell: (_, info) => TrackerTargetText(info, mono: true),
         sortKey: (info) => info.title.toLowerCase(),
       ),
       RecordColumn(
-        TableColumn('rule', appLocalizations.rule, flex: 1),
-        cell: (context, info) => TrackerRuleChip(trackerInfo: info),
-        sortKey: (info) => '${info.rule} ${info.rulePayload}'.toLowerCase(),
-      ),
-      RecordColumn(
-        TableColumn('exit', appLocalizations.outboundExit, width: 140),
+        TableColumn('exit', appLocalizations.line, flex: 1.6),
         cell: (context, info) => _ExitText(
           exit: _isRejected(info)
               ? appLocalizations.connectionBlockedLabel
@@ -46,25 +36,23 @@ List<RecordColumn<TrackerInfo>> trackerInfoColumns(
         ),
         sortKey: (info) => (info.chains.lastOrNull ?? '').toLowerCase(),
       ),
-      _amountColumn(
-        'download',
-        appLocalizations.download,
-        (info) => info.download,
-        width: 104 * textScale,
-        speedOf: (info) => info.downloadSpeed ?? 0,
+      RecordColumn(
+        TableColumn('rule', appLocalizations.rule, flex: 1.6),
+        cell: (context, info) => TrackerRuleText(info),
+        sortKey: (info) => '${info.rule} ${info.rulePayload}'.toLowerCase(),
       ),
-      _amountColumn(
-        'upload',
-        appLocalizations.upload,
-        (info) => info.upload,
-        width: 96 * textScale,
-        speedOf: (info) => info.uploadSpeed ?? 0,
+      RecordColumn(
+        TableColumn('traffic', appLocalizations.traffic, flex: 0.8),
+        cell: (_, info) =>
+            RecordCellText(trackerTrafficText(info.download + info.upload)),
+        sortKey: (info) => info.download + info.upload,
+        descendingFirst: true,
       ),
       RecordColumn(
         TableColumn(
           'duration',
           appLocalizations.duration,
-          width: 84 * textScale,
+          width: 64 * textScale,
           end: true,
         ),
         cell: (_, info) =>

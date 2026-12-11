@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>macOS · 外观与个性化</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 860px; box-sizing: border-box; background: #0E1117; font-family: -apple-system,'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #ECEFF5; display: flex; overflow: hidden; position: relative">
+  <aside style="width: 232px; flex: none; background: #161A22; padding: 14px 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; gap: 8px; padding: 2px 4px 4px">
+      <span style="width: 12px; height: 12px; border-radius: 999px; background: #FF5F57"></span>
+      <span style="width: 12px; height: 12px; border-radius: 999px; background: #FEBC2E"></span>
+      <span style="width: 12px; height: 12px; border-radius: 999px; background: #28C840"></span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+      <svg width="34" height="25" viewBox="192 320 870 633" role="img" aria-label="天机云"><defs><linearGradient id="ml" gradientUnits="userSpaceOnUse" x1="196" y1="324" x2="1058" y2="949"><stop offset="0" stop-color="#2BD4FF"></stop><stop offset="1" stop-color="#1F5BFF"></stop></linearGradient></defs><path fill="url(#ml)" fill-rule="evenodd" d="{{mark}}"></path></svg>
+      <div style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">天机云</span><span style="font-size: 9px; letter-spacing: 1.6px; color: #8A93A6">TIANJI CLOUD</span></div>
+    </div>
+    <nav style="display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+        <span style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.weight}}">
+          <span style="width: 15px; height: 15px; border-radius: 5px; border: 1.6px solid {{n.fg}}; box-sizing: border-box"></span>{{n.label}}</span>
+      </sc-for>
+    </nav>
+    <div style="margin-top: auto; background: #1E2430; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12.5px; font-weight: 600">天机云 · AI 住宅原生 IP</span>
+      <span style="font-size: 11.5px; color: #8A93A6">剩余 186 天 · 已用 5%</span>
+      <span style="height: 4px; border-radius: 999px; background: #2A3140; display: block"><span style="display: block; width: 5%; height: 4px; border-radius: 999px; background: {{accent}}"></span></span>
+    </div>
+  </aside>
+
+  <main style="flex: 1; min-width: 0; padding: 18px 36px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">外观与个性化</h1>
+    <div style="height: 200px; flex: none; border-radius: 22px; background: {{bg}}; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center">
+      <div style="position: absolute; width: 400px; height: 400px; border-radius: 999px; border: 1px solid rgba(170,200,255,0.22)"></div>
+      <div style="position: relative; width: 440px; box-sizing: border-box; padding: 16px 20px; border-radius: 20px; background: rgba(18,24,38,0.80); display: flex; align-items: center; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 3px; flex: 1">
+          <span style="font-size: 11px; color: #A9B4C8">当前线路</span>
+          <span style="font-size: 16px; font-weight: 700">东京家宽 · 04</span>
+          <span style="font-size: 12px; color: #A9B4C8">已连接 · 37 ms</span>
+        </div>
+        <div style="width: 60px; height: 60px; border-radius: 999px; border: 3px solid {{accent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 22px {{accentGlow}}">
+          <div style="width: 44px; height: 44px; border-radius: 999px; background: {{accent}}"></div>
+        </div>
+      </div>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600">主题</h2>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{themes}}" as="th" hint-placeholder-count="5">
+          <span style="display: flex; flex-direction: column; gap: 7px">
+            <span style="position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; background: {{th.bg}}; display: flex; align-items: center; justify-content: center">
+              <span style="width: 24px; height: 24px; border-radius: 999px; border: 3px solid {{th.accent}}; box-sizing: border-box"></span>
+            </span>
+            <span style="font-size: 12.5px; color: #C8CFDC">{{th.name}}</span>
+          </span>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: #161A22; border-radius: 18px; padding: 16px; display: flex; align-items: center; justify-content: space-between; font-size: 13px">
+      <span>外观模式</span><span style="color: #8A93A6">深色 · 纯黑背景已开启</span>
+    </section>
+  </main>
+
+  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.38)"></div>
+  <section style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: 380px; background: #1B2029; border-radius: 22px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; box-shadow: -20px 0 50px rgba(0,0,0,0.35)">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 700">自定义</h2>
+      <a href="Win.dc.html" style="font-size: 14px; color: {{accent}}; text-decoration: none">完成</a>
+    </div>
+    <div style="height: 110px; border-radius: 16px; background: {{bg}}; display: flex; align-items: center; justify-content: center">
+      <span style="width: 44px; height: 44px; border-radius: 999px; border: 3px solid {{accent}}; box-sizing: border-box"></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 600; color: #C8CFDC">强调色</span>
+      <div style="display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{colors}}" as="c" hint-placeholder-count="9">
+          <button onClick="{{c.pick}}" aria-label="{{c.name}}" style="position: relative; aspect-ratio: 1; border: 0; padding: 0; border-radius: 999px; background: {{c.fill}}">
+            <sc-if value="{{c.selected}}" hint-placeholder-val="{{false}}">
+              <span style="position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 999px; background: {{accent}}; border: 2px solid #1B2029; display: flex; align-items: center; justify-content: center">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+              </span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 600; color: #C8CFDC">背景</span>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{backs}}" as="b" hint-placeholder-count="8">
+          <button onClick="{{b.pick}}" style="border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; gap: 5px; align-items: center">
+            <span style="position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; background: {{b.bg}}; display: flex; align-items: center; justify-content: center; color: #C8CFDC; font-size: 16px">{{b.glyph}}
+              <sc-if value="{{b.selected}}" hint-placeholder-val="{{false}}">
+                <span style="position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 999px; background: {{accent}}; border: 2px solid #1B2029; display: flex; align-items: center; justify-content: center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+                </span>
+              </sc-if>
+            </span>
+            <span style="font-size: 11px; color: #A9B4C8">{{b.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <button style="margin-top: auto; border: 0; border-radius: 14px; padding: 12px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">存为我的主题</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { color: 0, back: 1 }; }
+  renderVals() {
+    const colors = [['天机蓝','#2F7BFF'],['青碧','#22B3BF'],['紫罗兰','#8F6BFF'],['珊瑚','#FF6B57'],['琥珀','#E0A021'],['石墨','#7A8394'],['樱粉','#EE5FA6'],['森林','#3DAE63'],['更多','conic-gradient(#3E7BFA,#2BC3A4,#F2B33D,#E5636C,#8E6CF0,#3E7BFA)']];
+    const backs = [
+      ['纯色', '#12161E', ''], ['星轨', 'radial-gradient(circle at 60% 40%, #1E3A70, #070B14 72%)', ''], ['晨雾', 'radial-gradient(circle at 30% 30%, #FFFFFF, #DCE7F7)', ''], ['极光', 'linear-gradient(150deg, #5B3FD6, #2F6BFF 50%, #1FB8AE)', ''],
+      ['暖金', 'radial-gradient(circle at 62% 35%, #5C4522, #121115 72%)', ''], ['光晕', 'radial-gradient(circle at 50% 50%, #9FD8FF, #EEF4FB 70%)', ''], ['暮色', 'linear-gradient(160deg, #2A2F6B, #B4577A)', ''], ['自定义图片', '#252B36', '+']
+    ];
+    const accent = this.state.color < 8 ? colors[this.state.color][1] : '#2F7BFF';
+    const themes = [['默认','#141922','#2F7BFF'],['星轨','radial-gradient(circle at 60% 35%, #1E3A70, #070B14 72%)','#38A7FF'],['极光','linear-gradient(150deg, #5B3FD6, #2F6BFF 50%, #1FB8AE)','#35D0C6'],['极简','#1A1E26','#8A93A6'],['暖金','radial-gradient(circle at 62% 35%, #5C4522, #121115 72%)','#D29A3A']];
+    return {
+      mark: 'M566,949C555,947 544,938 539,929L537,924L522,927C478,936 446,940 406,942C361,944 314,939 286,930L277,927L273,930C267,933 262,935 256,934C241,933 231,919 234,906C235,902 235,901 232,896C224,885 222,871 225,859C227,852 232,840 235,836L237,833L241,836L246,839L243,843C235,856 233,866 235,875C236,882 238,886 240,890L243,892L247,890C251,888 254,888 258,888C269,888 276,892 281,901C283,905 284,907 283,912L283,918L290,920C320,929 371,934 416,930C450,928 496,922 529,914L535,913L535,909C535,903 537,894 541,889C546,880 556,874 568,871C582,868 601,877 608,890C610,893 611,895 611,895C612,897 705,865 722,857C725,855 725,855 732,858L738,861L746,857C759,852 790,837 805,829C883,789 941,748 991,700C1004,688 1004,688 1003,684C1002,681 1003,680 1010,671C1036,639 1048,613 1048,588C1048,579 1046,571 1042,564C1040,559 1031,549 1024,545L1018,541L1014,544C1009,548 1002,551 997,551C990,551 983,548 977,542C973,537 972,535 970,530C969,526 969,524 967,524C954,521 915,520 897,522C882,524 864,527 851,530C832,534 834,534 833,529C832,526 832,524 832,524C833,523 866,516 879,514C907,510 948,510 967,513C970,514 971,514 973,511C978,502 986,498 996,498C1004,497 1011,500 1016,505C1022,511 1024,516 1024,525L1024,533L1030,537C1044,546 1054,560 1057,575C1059,586 1059,602 1055,614C1049,634 1035,658 1016,681C1010,688 1006,694 1006,694C1007,698 1009,719 1008,728C1003,803 943,865 861,880C852,881 845,882 831,882C801,882 774,876 748,865L739,861L730,865C699,878 653,894 627,902C615,905 613,906 614,908C615,911 612,922 610,927C606,934 596,944 589,946C583,949 573,950 566,949Z M355,880C345,879 323,874 314,871C262,853 220,811 204,761C197,742 196,733 196,713C196,692 198,682 204,664C218,618 253,579 300,557C328,543 355,537 387,537L400,537L402,529C411,491 429,458 457,429C498,389 550,367 607,367C654,368 698,383 736,414C770,441 798,487 807,532L809,540L806,541C786,544 759,553 741,563C735,566 730,569 730,569C730,569 729,566 729,563C728,555 724,540 720,530C707,500 685,476 655,462C637,453 620,450 598,451C553,453 514,477 494,517C488,528 483,544 482,552L481,557L493,562C513,572 537,589 565,613C577,622 613,653 624,664C626,665 626,665 635,658C669,629 704,602 722,590C747,574 777,561 805,556C820,553 853,553 867,556C922,569 967,602 990,649C993,656 997,665 998,668L1001,675L995,681C990,687 976,700 960,714C949,724 913,753 912,752C912,752 912,749 913,745C918,718 909,688 889,670C854,637 801,638 747,673C735,681 728,687 703,706L685,721L689,724C698,733 724,754 737,763C773,789 797,799 825,801L833,802L826,806C812,814 768,836 747,846C724,856 727,856 714,847C698,837 675,818 635,780L623,768L600,784C559,811 529,829 495,846C454,866 424,876 393,879C385,880 362,881 355,880Z M417,810C447,804 477,788 515,759C525,751 550,729 559,722L566,715L554,704C508,661 473,637 442,627C425,621 418,620 399,620C384,620 381,620 372,623C337,632 314,651 300,681C294,693 291,712 292,723C295,746 303,764 319,781C344,806 380,817 417,810Z M858,493C854,479 849,464 845,454C836,435 820,425 784,417C775,414 768,412 768,412C768,412 772,411 777,410C782,409 792,407 798,405C823,397 837,387 845,371C849,362 855,346 858,331C859,327 860,324 860,324C860,324 862,330 864,337C871,364 876,375 887,386C897,396 916,404 943,410L956,412L948,414C919,420 907,424 896,431C881,441 872,458 863,490C862,496 860,502 860,502C860,502 859,498 858,493Z', accent, accentGlow: accent + '55', bg: backs[this.state.back][1],
+      nav: ['首页', '线路', '账户', '设置'].map((label, i) => ({ label, bg: i === 3 ? '#232A36' : 'transparent', fg: i === 3 ? '#ECEFF5' : '#9AA3B5', weight: i === 3 ? 600 : 400 })),
+      themes: themes.map(([name, bg, a]) => ({ name, bg, accent: a })),
+      colors: colors.map(([name, fill], i) => ({ name, fill, selected: this.state.color === i, pick: () => this.setState({ color: i }) })),
+      backs: backs.map(([name, b, glyph], i) => ({ name, bg: b, glyph, selected: this.state.back === i, pick: () => this.setState({ back: i }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

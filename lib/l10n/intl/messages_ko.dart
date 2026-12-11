@@ -49,339 +49,366 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m13(name, status) => "현재: ${name} · ${status}";
 
-  static String m14(actual, expected) =>
+  static String m14(hours) => "${hours}시간마다";
+
+  static String m15(actual, expected) =>
       "실제 출구는 ${actual}에 있고 선택한 회선은 ${expected}입니다";
 
-  static String m15(name, ip) => "선택한 “${name}”과 출구 ${ip}가 일치";
+  static String m16(expected, actual) =>
+      "The exit does not match the selected line: the selected line is in ${expected}, but the actual exit is in ${actual}. Tap to check again.";
 
-  static String m16(date) => "${date} 만료";
+  static String m17(name, ip) => "선택한 “${name}”과 출구 ${ip}가 일치";
 
-  static String m17(value) => "배율 ${value}×";
+  static String m18(date) => "${date} 만료";
 
-  static String m18(days) => "만료 후 ${days}일";
+  static String m19(value) => "배율 ${value}×";
 
-  static String m19(date) => "이 요금제는 ${date}에 만료되었습니다. 갱신한 뒤 같은 링크를 다시 확인하세요.";
+  static String m20(days) => "만료 후 ${days}일";
 
-  static String m20(step, total) => "${total}단계 중 ${step}단계 · 구독 확인";
+  static String m21(date) => "이 요금제는 ${date}에 만료되었습니다. 갱신한 뒤 같은 링크를 다시 확인하세요.";
 
-  static String m21(count) => "선택됨 · ${count}";
+  static String m22(step, total) => "${total}단계 중 ${step}단계 · 구독 확인";
 
-  static String m22(count) => "앱 ${count}개 선택됨";
+  static String m23(count) => "선택됨 · ${count}";
 
-  static String m23(name) => "가정용 회선 그룹은 “${name}”에 잠겨 있습니다. 가정용 회선에서 변경하세요.";
+  static String m24(count) => "앱 ${count}개 선택됨";
 
-  static String m24(time) => "구독 업데이트 ${time}";
+  static String m25(name) => "가정용 회선 그룹은 “${name}”에 잠겨 있습니다. 가정용 회선에서 변경하세요.";
 
-  static String m25(categories) => "다음 범주는 데이터센터에서 직접 나갑니다: ${categories}";
+  static String m26(count) => "Found ${count} lines across all groups";
 
-  static String m26(name) => "${name}(으)로 전환할까요?";
+  static String m27(time) => "구독 업데이트 ${time}";
 
-  static String m27(quota) => "총 ${quota}";
+  static String m28(categories) => "다음 범주는 데이터센터에서 직접 나갑니다: ${categories}";
 
-  static String m28(version) => "새 버전 ${version} 발견";
+  static String m29(name) => "${name}(으)로 전환할까요?";
 
-  static String m29(percent) => "${percent}% 사용";
+  static String m30(quota) => "${quota} / 월";
 
-  static String m30(detail) => "데이터를 지우지 못했습니다: ${detail}";
+  static String m31(quota) => "총 ${quota}";
 
-  static String m31(time, platform, version) =>
+  static String m32(version) => "새 버전 ${version} 발견";
+
+  static String m33(percent) => "${percent}% 사용";
+
+  static String m34(detail) => "데이터를 지우지 못했습니다: ${detail}";
+
+  static String m35(time, platform, version) =>
       "백업 시간: ${time}\n원본 기기: ${platform} (${version})\n\n이 백업에서 설정을 복원하시겠습니까?";
 
-  static String m32(count, download, upload) =>
+  static String m36(count, download, upload) =>
       "총 ${count}개 연결 · 다운로드 ${download} · 업로드 ${upload} · 행을 선택하면 전체 체인과 일치 규칙을 확인할 수 있습니다";
 
-  static String m33(code) =>
+  static String m37(code) =>
       "Windows에서 TianjiCloudCore.exe 실행을 거부했습니다(오류 ${code}). Smart App Control이나 AppLocker와 같은 앱 제어 정책이 서명되지 않은 프로그램을 차단합니다. 해당 정책에서 天机云를 허용하거나 정책을 끈 후 다시 시도하세요.";
 
-  static String m34(count) => "연결이 끊어졌습니다. 자동 복구를 ${count}회 시도했지만 실패했습니다";
+  static String m38(count) => "연결이 끊어졌습니다. 자동 복구를 ${count}회 시도했지만 실패했습니다";
 
-  static String m35(reason) => "앱과 코어의 연결이 끊어졌습니다: ${reason}";
+  static String m39(reason) => "앱과 코어의 연결이 끊어졌습니다: ${reason}";
 
-  static String m36(name) =>
+  static String m40(name) =>
       "앱이 두 번 연속 시작을 완료하지 못했습니다. 반복을 끊기 위해 프로필 ${name}의 선택을 해제하고 자동 설정을 건너뛰었습니다. 언제든지 다시 선택할 수 있습니다.";
 
-  static String m37(url) => "${url}에서 프로필을 만드시겠습니까?";
+  static String m41(url) => "${url}에서 프로필을 만드시겠습니까?";
 
-  static String m38(members, count) => "${members} 외 ${count}개";
+  static String m42(members, count) => "${members} 외 ${count}개";
 
-  static String m39(count) => "${count}개 규칙에서 사용";
+  static String m43(count) => "${count}개 규칙에서 사용";
 
-  static String m40(count, label) =>
+  static String m44(count, label) =>
       "${Intl.plural(count, other: '사용자 지정 프로필은 하위 규칙을 지원하지 않아 SUB-RULE 규칙 ${label}개를 제외했습니다')}";
 
-  static String m41(message) => "코어가 이 프록시를 해석할 수 없습니다: ${message}";
+  static String m45(message) => "코어가 이 프록시를 해석할 수 없습니다: ${message}";
 
-  static String m42(proxy, target) =>
+  static String m46(proxy, target) =>
       "${proxy}이(가) ${target}을(를) 거쳐 다시 ${proxy}(으)로 돌아오므로 다이얼이 순환합니다";
 
-  static String m43(name) => "다른 프록시 또는 프록시 그룹이 이미 사용 중인 이름입니다: ${name}";
+  static String m47(name) => "다른 프록시 또는 프록시 그룹이 이미 사용 중인 이름입니다: ${name}";
 
-  static String m44(path) => "프록시 그룹이 서로를 순환 참조합니다: ${path}";
+  static String m48(path) => "프록시 그룹이 서로를 순환 참조합니다: ${path}";
 
-  static String m45(name) => "빈 폴백은 프록시여야 하지만 존재하지 않거나 프록시 그룹입니다: ${name}";
+  static String m49(name) => "빈 폴백은 프록시여야 하지만 존재하지 않거나 프록시 그룹입니다: ${name}";
 
-  static String m46(name, message) => "올바른 정규식이 아닙니다(${name}): ${message}";
+  static String m50(name, message) => "올바른 정규식이 아닙니다(${name}): ${message}";
 
-  static String m47(name) => "존재하지 않는 다이얼러 프록시: ${name}";
+  static String m51(name) => "존재하지 않는 다이얼러 프록시: ${name}";
 
-  static String m48(names) => "존재하지 않는 프록시 공급자: ${names}";
+  static String m52(names) => "존재하지 않는 프록시 공급자: ${names}";
 
-  static String m49(names) => "존재하지 않는 프록시 또는 정책: ${names}";
+  static String m53(names) => "존재하지 않는 프록시 또는 정책: ${names}";
 
-  static String m50(name) => "내장 정책 이름이라 여기에서 사용할 수 없습니다: ${name}";
+  static String m54(name) => "내장 정책 이름이라 여기에서 사용할 수 없습니다: ${name}";
 
-  static String m51(count) => "문제가 있는 항목 ${count}개, 이 프로필을 적용하면 실패할 수 있습니다";
+  static String m55(count) => "문제가 있는 항목 ${count}개, 이 프로필을 적용하면 실패할 수 있습니다";
 
-  static String m52(count) => "${count}개 그룹에서 사용";
+  static String m56(count) => "${count}개 그룹에서 사용";
 
-  static String m53(object) => "${object}의 경로 선택";
+  static String m57(object) => "${object}의 경로 선택";
 
-  static String m54(object, route) =>
+  static String m58(object, route) =>
       "저장 즉시 적용: ${object}은(는) ${route} 사용, 나머지는 그대로";
 
-  static String m55(count, names) => "${count}개 적용 중 · ${names} 등은 지정 경로 사용";
+  static String m59(count, names) => "${count}개 적용 중 · ${names} 등은 지정 경로 사용";
 
-  static String m56(delay) => "현재 가장 빠름: ${delay} ms";
+  static String m60(delay) => "현재 가장 빠름: ${delay} ms";
 
-  static String m57(count) => "${Intl.plural(count, other: '${count}일 전')}";
+  static String m61(installed, selected) =>
+      "${installed} apps installed · ${selected} selected";
 
-  static String m58(count) => "${Intl.plural(count, other: '${count}일 전')}";
+  static String m62(count) => "${count}개";
 
-  static String m59(label) => "선택한 ${label}을(를) 삭제하시겠습니까?";
+  static String m63(count) => "Next: choose a line (${count})";
 
-  static String m60(label) => "이 ${label}을(를) 삭제하시겠습니까?";
+  static String m64(region) => "${region} (자동 최속 선택)";
 
-  static String m61(hours) =>
+  static String m65(region, delay) => "지역 기준: ${region} (최속 ${delay} ms)";
+
+  static String m66(region) => "지역 기준: ${region}";
+
+  static String m67(count) => "${Intl.plural(count, other: '${count}일 전')}";
+
+  static String m68(count) => "${Intl.plural(count, other: '${count}일 전')}";
+
+  static String m69(label) => "선택한 ${label}을(를) 삭제하시겠습니까?";
+
+  static String m70(label) => "이 ${label}을(를) 삭제하시겠습니까?";
+
+  static String m71(hours) =>
       "리소스는 ${hours}시간마다 업데이트를 확인하며, 다운로드에 실패하면 이전 버전을 계속 사용합니다.";
 
-  static String m62(label) => "${label} 상세 정보";
+  static String m72(label) => "${label} 상세 정보";
 
-  static String m63(name) =>
+  static String m73(failed, passed, unverified) =>
+      "Failed ${failed} · Passed ${passed} · Unverified ${unverified}";
+
+  static String m74(name) =>
       "${name}을(를) 거치는 다이얼이 이를 사용하는 프록시로 되돌아와 연결을 중단했습니다";
 
-  static String m64(label) => "${label}을(를) 입력하세요";
+  static String m75(label) => "${label}을(를) 입력하세요";
 
-  static String m65(label) => "${label}이(가) 이미 있습니다";
+  static String m76(label) => "${label}이(가) 이미 있습니다";
 
-  static String m66(count) => "${count}개 항목 실패. 눌러서 보기";
+  static String m77(count) => "${count}개 항목 실패. 눌러서 보기";
 
-  static String m67(label, message) => "${label}: ${message}";
+  static String m78(label, message) => "${label}: ${message}";
 
-  static String m68(minutes) => "제출이 너무 잦습니다. 약 ${minutes}분 후에 다시 시도하세요.";
+  static String m79(minutes) => "제출이 너무 잦습니다. 약 ${minutes}분 후에 다시 시도하세요.";
 
-  static String m69(name) => "${name}: 이미 최신 상태입니다";
+  static String m80(name) => "${name}: 이미 최신 상태입니다";
 
-  static String m70(name) => "${name}: 업데이트됨";
+  static String m81(name) => "${name}: 업데이트됨";
 
-  static String m71(count) => "${Intl.plural(count, other: '그룹 ${count}개')}";
+  static String m82(count) => "${Intl.plural(count, other: '그룹 ${count}개')}";
 
-  static String m72(count) => "${count}개 시간 초과";
+  static String m83(count) => "${count}개 시간 초과";
 
-  static String m73(action) => "이미 “${action}”에서 사용 중입니다. 다른 단축키를 선택하세요.";
+  static String m84(days) => "요금제가 ${days}일 후 만료됩니다. 만료 후에는 연결할 수 없습니다.";
 
-  static String m74(modifiers) => "${modifiers} 중 하나 이상을 포함하세요";
+  static String m85(action) => "이미 “${action}”에서 사용 중입니다. 다른 단축키를 선택하세요.";
 
-  static String m75(count) => "${Intl.plural(count, other: '${count}시간 전')}";
+  static String m86(modifiers) => "${modifiers} 중 하나 이상을 포함하세요";
 
-  static String m76(count) => "${Intl.plural(count, other: '${count}시간 전')}";
+  static String m87(count) => "${Intl.plural(count, other: '${count}시간 전')}";
 
-  static String m77(encoding) =>
+  static String m88(count) => "${Intl.plural(count, other: '${count}시간 전')}";
+
+  static String m89(encoding) =>
       "${encoding}을(를) 디코딩할 수 없어 전송된 그대로의 데이터를 표시합니다.";
 
-  static String m78(memory, body) =>
+  static String m90(memory, body) =>
       "이 개수에 도달하거나 메모리 ${memory}를 채우면 가장 오래된 기록부터 삭제됩니다. 본문은 앞부분 ${body}만 보관합니다.";
 
-  static String m79(invalid, total) => "${total}개 중 ${invalid}개 무효";
+  static String m91(invalid, total) => "${total}개 중 ${invalid}개 무효";
 
-  static String m80(target) => "올바르지 않은 정책: ${target}";
+  static String m92(target) => "올바르지 않은 정책: ${target}";
 
-  static String m81(proxyName) => "올바르지 않은 프록시: ${proxyName}";
+  static String m93(proxyName) => "올바르지 않은 프록시: ${proxyName}";
 
-  static String m82(providerName) => "올바르지 않은 프록시 공급자: ${providerName}";
+  static String m94(providerName) => "올바르지 않은 프록시 공급자: ${providerName}";
 
-  static String m83(ruleSet) => "올바르지 않은 규칙 세트: ${ruleSet}";
+  static String m95(ruleSet) => "올바르지 않은 규칙 세트: ${ruleSet}";
 
-  static String m84(subRule) => "올바르지 않은 SUB_RULE: ${subRule}";
+  static String m96(subRule) => "올바르지 않은 SUB_RULE: ${subRule}";
 
-  static String m85(count) => "${Intl.plural(count, other: '항목 ${count}개')}";
+  static String m97(count) => "${Intl.plural(count, other: '항목 ${count}개')}";
 
-  static String m86(line, message) => "${line}행: ${message}";
+  static String m98(line, message) => "${line}행: ${message}";
 
-  static String m87(node) => "현재 회선 ${node}을(를) 사용할 수 없습니다";
+  static String m99(node) => "현재 회선 ${node}을(를) 사용할 수 없습니다";
 
-  static String m88(appName) =>
+  static String m100(appName) =>
       "1. 시스템 설정 > 개인정보 보호 및 보안을 엽니다\n2. 위치 서비스를 선택합니다\n3. 목록에서 ${appName}을(를) 찾아 체크합니다\n\n완료되면 앱으로 돌아와 계속하세요. 협조해 주셔서 감사합니다.";
 
-  static String m89(reason) => "고객센터에서 로그를 확인하려 합니다: ${reason}";
+  static String m101(reason) => "고객센터에서 로그를 확인하려 합니다: ${reason}";
 
-  static String m90(reason) => "업로드 실패: ${reason}";
+  static String m102(reason) => "업로드 실패: ${reason}";
 
-  static String m91(label, max) => "${label}은(는) 최대 ${max}자까지 입력할 수 있습니다";
+  static String m103(label, max) => "${label}은(는) 최대 ${max}자까지 입력할 수 있습니다";
 
-  static String m92(size) => "${size} 해제됨";
+  static String m104(size) => "${size} 해제됨";
 
-  static String m93(count) => "${Intl.plural(count, other: '${count}분 전')}";
+  static String m105(count) => "${Intl.plural(count, other: '${count}분 전')}";
 
-  static String m94(count) => "${Intl.plural(count, other: '${count}분 전')}";
+  static String m106(count) => "${Intl.plural(count, other: '${count}분 전')}";
 
-  static String m95(fileName) =>
+  static String m107(fileName) =>
       "${fileName}을(를) 다운로드에 저장했습니다. 설정의 \'보안 › 암호화 및 사용자 인증 정보 › 인증서 설치 › CA 인증서\'에서 설치하세요.";
 
-  static String m96(command) =>
+  static String m108(command) =>
       "Chrome과 Firefox는 자체 인증서 저장소를 쓰며, 여기에는 certutil이 필요합니다: ${command}";
 
-  static String m97(host) =>
+  static String m109(host) =>
       "${host}을(를) 호스트 이름 목록에 추가할까요? 天机云가 쿠키와 비밀번호를 포함해 이 호스트로 보내는 내용을 읽을 수 있습니다.";
 
-  static String m98(host) =>
+  static String m110(host) =>
       "호스트 이름 목록 맨 위에 -${host}을(를) 추가할까요? 이후 이 호스트는 복호화되지 않습니다.";
 
-  static String m99(size) => "파일이 ${size}MB보다 큽니다";
+  static String m111(size) => "파일이 ${size}MB보다 큽니다";
 
-  static String m100(stores) => "아직 추가되지 않음: ${stores}";
+  static String m112(stores) => "아직 추가되지 않음: ${stores}";
 
-  static String m101(name) => "${name}의 스크립트가 변경되어 껐습니다";
+  static String m113(name) => "${name}의 스크립트가 변경되어 껐습니다";
 
-  static String m102(system) =>
+  static String m114(system) =>
       "${system}용으로 작성되었습니다. 일부 줄은 이 기기의 앱과 맞지 않을 수 있습니다.";
 
-  static String m103(name) =>
+  static String m115(name) =>
       "이전 인증서 ${name}을(를) 제거하지 못했습니다. 신뢰할 수 있는 루트에서 직접 제거하세요.";
 
-  static String m104(name) =>
+  static String m116(name) =>
       "이전 인증서 ${name}이(가) 시스템의 신뢰할 수 있는 인증서에 남아 있습니다. 루트 관리자에서 天机云의 루트 권한을 허용한 뒤 다시 생성하거나, 그곳에서 \'TianjiCloud MITM CA\' 모듈을 제거하고 다시 시작하세요.";
 
-  static String m105(name) =>
+  static String m117(name) =>
       "설정의 \'보안 › 암호화 및 사용자 인증 정보 › 신뢰할 수 있는 자격증명 › 사용자\'에서 이전 인증서 ${name}을(를) 제거한 뒤 새 인증서를 설치하세요.";
 
-  static String m106(section) => "[${section}] 섹션은 지원되지 않습니다";
+  static String m118(section) => "[${section}] 섹션은 지원되지 않습니다";
 
-  static String m107(count) => "${Intl.plural(count, other: '${count}개월 전')}";
+  static String m119(count) => "${Intl.plural(count, other: '${count}개월 전')}";
 
-  static String m108(count) => "${Intl.plural(count, other: '${count}개월 전')}";
+  static String m120(count) => "${Intl.plural(count, other: '${count}개월 전')}";
 
-  static String m109(code) =>
+  static String m121(code) =>
       "서버가 접근을 거부했습니다(HTTP ${code}). 링크가 만료되었거나 자격 증명이 잘못되었을 수 있습니다";
 
-  static String m110(code) => "서버가 요청을 거부했습니다(HTTP ${code})";
+  static String m122(code) => "서버가 요청을 거부했습니다(HTTP ${code})";
 
-  static String m111(code) =>
+  static String m123(code) =>
       "이 주소에서 아무것도 찾지 못했습니다(HTTP ${code}). URL이 올바른지 확인하세요";
 
-  static String m112(detail) => "네트워크 요청 실패: ${detail}";
+  static String m124(detail) => "네트워크 요청 실패: ${detail}";
 
-  static String m113(code) => "서버에 문제가 발생했습니다(HTTP ${code}). 나중에 다시 시도하세요";
+  static String m125(code) => "서버에 문제가 발생했습니다(HTTP ${code}). 나중에 다시 시도하세요";
 
-  static String m114(label) => "${label}이(가) 아직 없습니다";
+  static String m126(label) => "${label}이(가) 아직 없습니다";
 
-  static String m115(label, min, max) =>
+  static String m127(label, min, max) =>
       "${label}은(는) ${min}에서 ${max} 사이여야 합니다";
 
-  static String m116(label) => "${label}은(는) 숫자여야 합니다";
+  static String m128(label) => "${label}은(는) 숫자여야 합니다";
 
-  static String m117(count) => "가져옴 · 노드 ${count}개";
+  static String m129(count) => "가져옴 · 노드 ${count}개";
 
-  static String m118(label) => "${label}은(는) 1024에서 49151 사이여야 합니다";
+  static String m130(label) => "${label}은(는) 1024에서 49151 사이여야 합니다";
 
-  static String m119(port) => "포트 ${port}";
+  static String m131(port) => "포트 ${port}";
 
-  static String m120(success, updated, failed, reason) =>
+  static String m132(success, updated, failed, reason) =>
       "가져옴 ${success}개, 업데이트 ${updated}개, 실패 ${failed}개. 첫 실패 원인: ${reason}";
 
-  static String m121(days) => "${Intl.plural(days, other: '${days}일 남음')}";
+  static String m133(days) => "${Intl.plural(days, other: '${days}일 남음')}";
 
-  static String m122(date, days) =>
+  static String m134(date, days) =>
       "${date} 만료, ${Intl.plural(days, other: '${days}일')} 남음";
 
-  static String m123(time) => "${time} 업데이트";
+  static String m135(time) => "${time} 업데이트";
 
-  static String m124(count) => "${count}개 항목";
+  static String m136(count) => "${count}개 항목";
 
-  static String m125(label, profiles) =>
+  static String m137(label, profiles) =>
       "${label}은(는) 아직 ${profiles}에서 사용 중이며, 삭제하면 해당 프로필이 제대로 작동하지 않습니다. 삭제하시겠습니까?";
 
-  static String m126(count, label) =>
+  static String m138(count, label) =>
       "${Intl.plural(count, other: '프록시 ${label}개')}";
 
-  static String m127(name, count) => "${name} 외 (프록시 ${count}개)";
+  static String m139(name, count) => "${name} 외 (프록시 ${count}개)";
 
-  static String m128(removed) =>
+  static String m140(removed) =>
       "다음 프록시가 삭제됩니다: ${removed}. 이름이 바뀐 줄은 새 프록시로 간주되며, 삭제된 프록시를 지정한 사용자 지정 프로필에는 누락으로 표시됩니다. 그래도 적용하시겠습니까?";
 
-  static String m129(removed, added) =>
+  static String m141(removed, added) =>
       "다음 프록시가 삭제됩니다: ${removed}. 다음 프록시가 추가됩니다: ${added}. 이름이 바뀐 줄은 새 프록시로 간주되며, 삭제된 프록시를 지정한 사용자 지정 프로필에는 누락으로 표시됩니다. 그래도 적용하시겠습니까?";
 
-  static String m130(available, total) => "사용 가능 ${available}/${total}";
+  static String m142(available, total) => "사용 가능 ${available}/${total}";
 
-  static String m131(label) =>
+  static String m143(label) =>
       "${label}은(는) 이 프로필의 규칙, 프록시 그룹, 다이얼러 프록시, DNS 또는 NTP에서 아직 참조 중이며, 삭제하면 작동하지 않게 됩니다. 삭제하시겠습니까?";
 
-  static String m132(count, label) =>
+  static String m144(count, label) =>
       "${Intl.plural(count, other: '프록시 그룹 ${label}개')}";
 
-  static String m133(line) =>
+  static String m145(line) =>
       "“${line}” 회선 검사가 3회 연속 실패했습니다. 회선을 확인하거나 다시 시도하세요.";
 
-  static String m134(name) => "${name} 사용";
+  static String m146(name) => "${name} 사용";
 
-  static String m135(count, label) =>
+  static String m147(count, label) =>
       "${Intl.plural(count, other: '규칙 ${label}개')}";
 
-  static String m136(appName) => "${appName} (안전 모드)";
+  static String m148(appName) => "${appName} (안전 모드)";
 
-  static String m137(count) => "${Intl.plural(count, other: '${count}초')}";
+  static String m149(count) => "${Intl.plural(count, other: '${count}초')}";
 
-  static String m138(count) => "${count}개 적용 중";
+  static String m150(count) => "${count}개 적용 중";
 
-  static String m139(count) => "${Intl.plural(count, other: '문제 ${count}건')}";
+  static String m151(count) => "${Intl.plural(count, other: '문제 ${count}건')}";
 
-  static String m140(count) => "${Intl.plural(count, other: '설정 ${count}개')}";
+  static String m152(count) => "${Intl.plural(count, other: '설정 ${count}개')}";
 
-  static String m141(link) => "읽을 수 있는 프록시가 없습니다: ${link}";
+  static String m153(link) => "읽을 수 있는 프록시가 없습니다: ${link}";
 
-  static String m142(label) => "${label}은(는) 하나만 입력해야 합니다";
+  static String m154(label) => "${label}은(는) 하나만 입력해야 합니다";
 
-  static String m143(name, date) => "${name} · ${date}";
+  static String m155(name, date) => "${name} · ${date}";
 
-  static String m144(days) => "요금제가 ${days}일 후 만료됩니다";
+  static String m156(days) => "요금제가 ${days}일 후 만료됩니다";
 
-  static String m145(region) => "IP 회선 · ${region}";
+  static String m157(region) => "IP 회선 · ${region}";
 
-  static String m146(hours) => "${hours}시간마다 (톈지윤에서 설정)";
+  static String m158(hours) => "${hours}시간마다 (톈지윤에서 설정)";
 
-  static String m147(value) => "최고 ${value}";
+  static String m159(value) => "최고 ${value}";
 
-  static String m148(value) => "합계 ${value}";
+  static String m160(value) => "합계 ${value}";
 
-  static String m149(transport) => "${transport} 요청 헤더";
+  static String m161(transport) => "${transport} 요청 헤더";
 
-  static String m150(count) => "읽을 수 없는 프로필 ${count}개를 건너뛰었습니다.";
+  static String m162(count) => "읽을 수 없는 프로필 ${count}개를 건너뛰었습니다.";
 
-  static String m151(label) => "${label}은(는) URL이어야 합니다";
+  static String m163(label) => "${label}은(는) URL이어야 합니다";
 
-  static String m152(date) => "${date}까지 유효";
+  static String m164(date) => "${date}까지 유효";
 
-  static String m153(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m165(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
-  static String m154(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m166(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
-  static String m155(hours) => "${hours}시간마다 자동 업데이트";
+  static String m167(hours) => "${hours}시간마다 자동 업데이트";
 
-  static String m156(count, unit) => "${count}${unit}마다 자동 업데이트";
+  static String m168(count, unit) => "${count}${unit}마다 자동 업데이트";
 
-  static String m157(date) => "${date} 만료";
+  static String m169(date) => "${date} 만료";
 
-  static String m158(count) => "현재 구독 기반 · 재정의 규칙 ${count}개";
+  static String m170(count) => "현재 구독 기반 · 재정의 규칙 ${count}개";
 
-  static String m159(count) => "구독 링크 · ${count}일 전에 만료";
+  static String m171(count) => "구독 링크 · ${count}일 전에 만료";
 
-  static String m160(scheme) => "브라우저에서 ${scheme} 바인딩 링크를 열어 기기를 바인딩할 수도 있습니다.";
+  static String m172(scheme) => "브라우저에서 ${scheme} 바인딩 링크를 열어 기기를 바인딩할 수도 있습니다.";
 
-  static String m161(date) => "로컬 파일 · ${date} 가져옴";
+  static String m173(date) => "로컬 파일 · ${date} 가져옴";
 
-  static String m162(quota) => "총 ${quota}";
+  static String m174(quota) => "총 ${quota}";
 
-  static String m163(count) =>
+  static String m175(count) =>
       "기기에 저장된 규칙 ${count}개를 동기화하지 못했습니다. 일부 출구를 사용할 수 없습니다";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -440,6 +467,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "카드 순서 변경, 추가 또는 숨기기",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("고급 구성"),
+    "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
+      "이 설정은 연결을 끊을 수 있으므로 고객 지원의 안내에 따라 변경하세요.",
+    ),
     "ageEncryptedProfile": MessageLookupByLibrary.simpleMessage("암호화된 프로필"),
     "ageSecretKey": MessageLookupByLibrary.simpleMessage("age 비밀 키"),
     "ageSecretKeyRequiredTip": MessageLookupByLibrary.simpleMessage(
@@ -461,7 +491,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "항상 켜기가 켜져 있습니다. ‘VPN 없는 연결 차단’도 켜는 것이 좋습니다",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "시스템 설정에서 천기운을 사용 설정하세요",
+      "시스템 설정에서 천기운을 사용 설정하면 연결이 끊겨도 천기운을 우회하는 트래픽을 막을 수 있습니다.",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("시스템 설정으로"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
@@ -484,6 +514,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
       "참고: 네트워크 계층의 유출은 차단되지만 브라우저 내부 JS·WebGL·Canvas 지문은 브라우저 설정이나 확장으로 제한해야 합니다.",
     ),
+    "antiLeakModeBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure",
+    ),
+    "antiLeakModeBusinessDescDesktop": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected",
+    ),
+    "antiLeakModeBusinessNote": MessageLookupByLibrary.simpleMessage(
+      "With leak protection on, there is no internet while disconnected until you reconnect or turn it off.",
+    ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
       "Fake-IP 규칙 DNS, 엄격 라우팅, IPv6 차단을 적용하고 WebRTC STUN·QUIC·DoT 우회 유출을 차단합니다.",
     ),
@@ -495,10 +534,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyAddFromFile": MessageLookupByLibrary.simpleMessage(
       "앱 또는 실행 파일 선택",
     ),
+    "appProxyAddFromFileApp": MessageLookupByLibrary.simpleMessage(
+      "Choose software from this computer (.app)",
+    ),
+    "appProxyAddFromFileExe": MessageLookupByLibrary.simpleMessage(
+      "Choose software from this computer (.exe)",
+    ),
     "appProxyAddManual": MessageLookupByLibrary.simpleMessage("프로세스 이름 직접 입력"),
     "appProxyAddedBadge": MessageLookupByLibrary.simpleMessage("추가됨"),
     "appProxyManualHint": MessageLookupByLibrary.simpleMessage(
       "예: Cursor.exe, ChatGPT*, */Cursor.app/*",
+    ),
+    "appProxyManualInlineHint": MessageLookupByLibrary.simpleMessage(
+      "e.g. Cursor.exe, ChatGPT*",
+    ),
+    "appProxyManualInlineLabel": MessageLookupByLibrary.simpleMessage(
+      "Or enter a process name or rule",
     ),
     "appProxyPatternLabel": MessageLookupByLibrary.simpleMessage(
       "프로세스 또는 경로 패턴",
@@ -518,6 +569,42 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("이 기기에만 저장됨"),
     "appRulesSynced": MessageLookupByLibrary.simpleMessage("계정과 동기화됨"),
+    "appearanceCompactSidebarDescription": MessageLookupByLibrary.simpleMessage(
+      "창이 좁을 때 공간을 절약합니다.",
+    ),
+    "appearanceCustomDescription": MessageLookupByLibrary.simpleMessage(
+      "색상 및 배경",
+    ),
+    "appearanceDarkHint": MessageLookupByLibrary.simpleMessage(
+      "항상 어두운 화면을 사용합니다.",
+    ),
+    "appearanceFollowSystemHint": MessageLookupByLibrary.simpleMessage(
+      "기기의 화면 설정을 따릅니다.",
+    ),
+    "appearanceLightHint": MessageLookupByLibrary.simpleMessage(
+      "항상 밝은 화면을 사용합니다.",
+    ),
+    "appearanceMyThemeSuffix": MessageLookupByLibrary.simpleMessage(" · 내 테마"),
+    "appearancePreviewConnectedDelay": MessageLookupByLibrary.simpleMessage(
+      "연결됨 · 37 ms",
+    ),
+    "appearancePreviewLineLabel": MessageLookupByLibrary.simpleMessage("현재 라인"),
+    "appearancePreviewLineName": MessageLookupByLibrary.simpleMessage(
+      "도쿄 가정용 회선 · 04",
+    ),
+    "appearancePureBlackBackground": MessageLookupByLibrary.simpleMessage(
+      "순수 검정 배경",
+    ),
+    "appearancePureBlackDescriptionDesktop":
+        MessageLookupByLibrary.simpleMessage("다크 모드에서 적용됩니다"),
+    "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("일출 및 일몰"),
+    "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
+      "위치 권한 없이 매일 오전 6시와 오후 6시에 자동 전환합니다.",
+    ),
+    "appearanceTextSize": MessageLookupByLibrary.simpleMessage("글자 크기"),
+    "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
+      "저장한 테마를 길게 눌러 이름을 바꾸거나 삭제하세요.",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),
@@ -593,7 +680,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("베타 참여"),
     "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "새 기능을 먼저 사용해 보세요. 안정성이 낮을 수 있습니다",
+      "새 기능과 버전을 먼저 체험할 수 있으며 언제든지 나갈 수 있습니다. 안정성이 낮을 수 있습니다.",
     ),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("베타 업데이트 사용 가능"),
     "binaryData": MessageLookupByLibrary.simpleMessage("바이너리 데이터"),
@@ -625,6 +712,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivity": MessageLookupByLibrary.simpleMessage("활동"),
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "연결하면 실시간 연결이 여기에 표시됩니다",
+    ),
+    "businessActivityDesc": MessageLookupByLibrary.simpleMessage(
+      "Runtime logs, connections, DNS queries",
     ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
       "일반적으로 수정할 필요가 없습니다. 잘못된 값은 연결을 끊을 수 있으며, 여기에서 언제든지 기본값으로 복원할 수 있습니다.",
@@ -679,11 +769,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("현재 노드"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "드래그해 정렬하세요. 연결과 장면은 상단에 고정됩니다.",
+      "카드를 드래그해 정렬하세요. 연결, 아웃바운드 모드와 장면은 상단에 고정됩니다.",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("데이터센터"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage("속도 측정"),
     "businessDelayTimeout": MessageLookupByLibrary.simpleMessage("시간 초과"),
+    "businessDeleteSubscriptionConfirm": MessageLookupByLibrary.simpleMessage(
+      "현재 구독을 삭제할까요?",
+    ),
     "businessDetectedAt": MessageLookupByLibrary.simpleMessage("확인"),
     "businessDeveloperOptionsDescription": MessageLookupByLibrary.simpleMessage(
       "이 옵션은 문제 진단에 사용하며, 일반적으로 변경할 필요가 없습니다.",
@@ -714,14 +807,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessErrorStepClosePort": MessageLookupByLibrary.simpleMessage(
       "포트 7890을 사용하는 프로그램을 종료한 뒤 TianjiCloud를 다시 여세요",
     ),
+    "businessEveryHours": m14,
     "businessExitAnomaly": MessageLookupByLibrary.simpleMessage(
       "회선 이상입니다. 고객 지원에 문의하세요",
     ),
     "businessExitCheckPassed": MessageLookupByLibrary.simpleMessage("출구 확인 통과"),
-    "businessExitCountryMismatch": m14,
+    "businessExitCountryMismatch": m15,
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "출구 유형이 선택한 회선과 일치하지 않습니다",
     ),
+    "businessExitMismatchNotice": m16,
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "출구 확인 결과가 없습니다. 프록시는 계속 작동 중일 수 있습니다. 다시 확인하거나 진단을 실행해 보세요.",
     ),
@@ -731,11 +826,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "연결됨 · 출구 검증됨",
     ),
-    "businessExitVerifiedDetail": m15,
+    "businessExitVerifiedDetail": m17,
     "businessExitVerifiedShort": MessageLookupByLibrary.simpleMessage(
       "출구 확인 완료",
     ),
-    "businessExpiryDate": m16,
+    "businessExpiredNotice": MessageLookupByLibrary.simpleMessage(
+      "요금제가 만료되었습니다. 갱신하면 자동으로 복구되며 회선과 설정은 유지됩니다.",
+    ),
+    "businessExpiryDate": m18,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage("만료일"),
     "businessFollowSystem": MessageLookupByLibrary.simpleMessage("시스템 설정 따르기"),
     "businessGroupHeader": MessageLookupByLibrary.simpleMessage("그룹"),
@@ -747,6 +845,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessImportAgain": MessageLookupByLibrary.simpleMessage("다시 가져오기"),
     "businessImportRenew": MessageLookupByLibrary.simpleMessage("갱신"),
+    "businessInstalled": MessageLookupByLibrary.simpleMessage("Installed"),
     "businessIntercept": MessageLookupByLibrary.simpleMessage("차단"),
     "businessKernelRestart": MessageLookupByLibrary.simpleMessage("코어 재시작"),
     "businessKernelStartFailed": MessageLookupByLibrary.simpleMessage(
@@ -782,6 +881,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage(
       "사용 가능한 회선을 불러오는 중…",
     ),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Printers, NAS, and other local devices bypass the proxy",
+    ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage("로컬 파일로 내보내기"),
     "businessLocalPorts": MessageLookupByLibrary.simpleMessage("로컬 포트"),
     "businessLocked": MessageLookupByLibrary.simpleMessage("잠김"),
@@ -802,15 +904,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMonthTraffic": MessageLookupByLibrary.simpleMessage("이 기기 트래픽 통계"),
     "businessMonthUsed": MessageLookupByLibrary.simpleMessage("이번 달 사용량"),
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage("추가 화면 옵션"),
-    "businessMultiplier": m17,
+    "businessMultiplier": m19,
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage("네트워크 스택"),
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("출구 정보 없음"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage(
       "아직 바인딩된 기기가 없습니다",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("연결 안 됨"),
+    "businessNotInstalled": MessageLookupByLibrary.simpleMessage(
+      "Not installed",
+    ),
+    "businessNotSet": MessageLookupByLibrary.simpleMessage("Not set"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
       "필요 시 연결",
+    ),
+    "businessOnDemandConnectionDesc": MessageLookupByLibrary.simpleMessage(
+      "Disconnect automatically when the chosen Wi-Fi is connected",
     ),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
       "Wi-Fi 네트워크를 추가하면 연결 시 앱을 일시 중지합니다.",
@@ -827,8 +936,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedChangeLink": MessageLookupByLibrary.simpleMessage(
       "다른 구독 링크 사용",
     ),
-    "businessOnboardingFailedDays": m18,
-    "businessOnboardingFailedExpiredDescription": m19,
+    "businessOnboardingFailedDays": m20,
+    "businessOnboardingFailedExpiredDescription": m21,
     "businessOnboardingFailedExpiredTitle":
         MessageLookupByLibrary.simpleMessage("이 구독은 만료되었습니다"),
     "businessOnboardingFailedPackage": MessageLookupByLibrary.simpleMessage(
@@ -850,7 +959,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedStatus": MessageLookupByLibrary.simpleMessage(
       "상태",
     ),
-    "businessOnboardingFailedStep": m20,
+    "businessOnboardingFailedStep": m22,
     "businessOnboardingHeroTitle": MessageLookupByLibrary.simpleMessage(
       "세 단계로 Tianji Cloud에 연결",
     ),
@@ -867,6 +976,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOpenSource": MessageLookupByLibrary.simpleMessage("오픈 소스 라이선스"),
     "businessOpenSourceDescription": MessageLookupByLibrary.simpleMessage(
       "FlClash 기반 · GPL-3.0",
+    ),
+    "businessOpenSourceProjects": MessageLookupByLibrary.simpleMessage(
+      "Project · Core · FlClash",
     ),
     "businessOrdinaryWebExit": MessageLookupByLibrary.simpleMessage(
       "일반 웹사이트 출구",
@@ -986,7 +1098,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxyCardDensity": MessageLookupByLibrary.simpleMessage(
       "프록시 카드 밀도",
     ),
-    "businessProxyCheckedGroup": m21,
+    "businessProxyCheckedGroup": m23,
     "businessProxyDnsRemote": MessageLookupByLibrary.simpleMessage(
       "프록시 트래픽 도메인은 회선 측에서 확인됩니다",
     ),
@@ -1000,7 +1112,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxySelectedBypass": MessageLookupByLibrary.simpleMessage(
       "선택한 앱은 프록시 우회",
     ),
-    "businessProxySelectedCount": m22,
+    "businessProxySelectedCount": m24,
     "businessProxySelectedOnly": MessageLookupByLibrary.simpleMessage(
       "선택한 앱만 프록시",
     ),
@@ -1037,7 +1149,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "가정용 광대역",
     ),
-    "businessResidentialLockedHint": m23,
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "Warn when the residential exit is abnormal",
+    ),
+    "businessResidentialLockedHint": m25,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "주거용 회선 출구 방식",
     ),
@@ -1056,9 +1171,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
       "바인딩 QR 코드를 프레임 안에 넣으세요",
     ),
+    "businessSearchEscClose": MessageLookupByLibrary.simpleMessage("Esc 닫기"),
+    "businessSearchFilterHint": MessageLookupByLibrary.simpleMessage(
+      "Only lines matching a name or region are shown",
+    ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "회선 이름 또는 지역 검색",
     ),
+    "businessSearchNoMatchHint": MessageLookupByLibrary.simpleMessage(
+      "Try another keyword, such as a region or a line name",
+    ),
+    "businessSearchResultCount": m26,
     "businessSelected": MessageLookupByLibrary.simpleMessage("선택됨"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "구독 또는 모드가 변경되었습니다. 회선 선택을 다시 여세요.",
@@ -1067,9 +1190,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "정보 및 업데이트",
     ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("고급"),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter, DNS, rules and overrides",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("모양"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("동작"),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage(
+      "Beta channel",
+    ),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "Stable channel",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("일반"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "Home cards, language, reminders, privacy",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("단축키"),
     "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("아이콘"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
@@ -1077,6 +1212,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "네트워크 (고급)",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6, LAN direct, residential check",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("기타"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("개인정보"),
@@ -1087,6 +1225,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "시작 및 창",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("가상 어댑터 TUN"),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "Beta, auto-update, version",
+    ),
+    "businessSilentLaunchDesc": MessageLookupByLibrary.simpleMessage(
+      "Start without showing the main window",
+    ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("스마트 라우팅"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("지연 시간순 정렬"),
     "businessSortDefault": MessageLookupByLibrary.simpleMessage("정렬: 기본"),
@@ -1105,19 +1249,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "구독 세부정보",
     ),
-    "businessSubscriptionUpdatedAt": m24,
+    "businessSubscriptionUpdatedAt": m27,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("구독"),
-    "businessSubstitutedCategories": m25,
+    "businessSubstitutedCategories": m28,
     "businessSwitchConfirmBody": MessageLookupByLibrary.simpleMessage(
       "전환하면 프록시를 사용하는 연결이 잠시 다시 연결됩니다.",
     ),
-    "businessSwitchConfirmTitle": m26,
+    "businessSwitchConfirmTitle": m29,
     "businessSwitchMode": MessageLookupByLibrary.simpleMessage("모드 전환"),
     "businessSystemProxyDescription": MessageLookupByLibrary.simpleMessage(
       "HTTP 트래픽을 시스템 프록시로 전달합니다.",
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "시스템 프록시(HTTP)",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Only apps that honor the system proxy (browsers, etc.)",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("탭하여 연결"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("모두 측정"),
@@ -1140,10 +1287,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTrafficNotOnTianji": MessageLookupByLibrary.simpleMessage(
       "트래픽이 Tianji 회선을 통과하지 않습니다",
     ),
+    "businessTrafficPerMonth": m30,
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
       "이 기기 통계 · 구독 사용량에 포함되지 않음",
     ),
-    "businessTrafficTotal": m27,
+    "businessTrafficTotal": m31,
     "businessTunCaption": MessageLookupByLibrary.simpleMessage("모든 앱 트래픽 처리"),
     "businessTunDevice": MessageLookupByLibrary.simpleMessage("어댑터 이름"),
     "businessTunExcludedRoutes": MessageLookupByLibrary.simpleMessage("제외된 경로"),
@@ -1168,18 +1316,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "트래픽 처리 방식",
     ),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended · All apps go through Tianji Cloud, including games and the command line",
+    ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "가상 어댑터 미승인",
     ),
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "텍스트 및 레이아웃",
     ),
-    "businessUpdateAvailable": m28,
+    "businessUnboundDescription": MessageLookupByLibrary.simpleMessage(
+      "기기를 바인딩하면 요금제, 남은 일수, 트래픽이 여기에 표시됩니다.",
+    ),
+    "businessUpdateAvailable": m32,
     "businessUpdateDaily": MessageLookupByLibrary.simpleMessage("매일"),
     "businessUpdateHour1": MessageLookupByLibrary.simpleMessage("매시간"),
     "businessUpdateHour12": MessageLookupByLibrary.simpleMessage("12시간마다"),
     "businessUpdateHour6": MessageLookupByLibrary.simpleMessage("6시간마다"),
-    "businessUsagePercent": m29,
+    "businessUsagePercent": m33,
     "businessVersion": MessageLookupByLibrary.simpleMessage("버전"),
     "businessViewDiagnostics": MessageLookupByLibrary.simpleMessage("진단 보기"),
     "businessVpn": MessageLookupByLibrary.simpleMessage("VPN"),
@@ -1231,7 +1385,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearDataAndExitTip": MessageLookupByLibrary.simpleMessage(
       "모든 프로필, 설정, 로컬 데이터를 삭제한 후 앱을 종료합니다. 앱을 다시 열면 처음부터 시작합니다.",
     ),
-    "clearDataFailed": m30,
+    "clearDataFailed": m34,
     "clearDnsCache": MessageLookupByLibrary.simpleMessage("DNS 캐시 지우기"),
     "clearDnsCacheFailed": MessageLookupByLibrary.simpleMessage(
       "DNS 캐시를 지우지 못했습니다",
@@ -1265,7 +1419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cloudBackupNow": MessageLookupByLibrary.simpleMessage("지금 백업"),
     "cloudBackupOverwrite": MessageLookupByLibrary.simpleMessage("클라우드 덮어쓰기"),
     "cloudBackupRestoreFirst": MessageLookupByLibrary.simpleMessage("먼저 복원"),
-    "cloudBackupRestorePreview": m31,
+    "cloudBackupRestorePreview": m35,
     "cloudBackupTitle": MessageLookupByLibrary.simpleMessage("Tianji 클라우드 백업"),
     "cloudBackupTooLarge": MessageLookupByLibrary.simpleMessage(
       "백업 데이터가 256 KiB 제한을 초과했습니다",
@@ -1315,7 +1469,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "connectionStatsDesc": MessageLookupByLibrary.simpleMessage(
       "실시간 연결, 최근 요청, DNS 쿼리",
     ),
-    "connectionSummary": m32,
+    "connectionSummary": m36,
     "connectionSustained": MessageLookupByLibrary.simpleMessage("지속 시간"),
     "connectionTargetIp": MessageLookupByLibrary.simpleMessage("대상 IP"),
     "connectionTrafficPath": MessageLookupByLibrary.simpleMessage("트래픽 경로"),
@@ -1341,11 +1495,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "copySubscriptionLink": MessageLookupByLibrary.simpleMessage("구독 링크 복사"),
     "copySuccess": MessageLookupByLibrary.simpleMessage("복사했습니다"),
     "core": MessageLookupByLibrary.simpleMessage("코어"),
-    "coreBlockedByPolicyTip": m33,
+    "coreBlockedByPolicyTip": m37,
     "coreBlockedBySmartAppControlTip": MessageLookupByLibrary.simpleMessage(
       "서명되지 않아 Windows Smart App Control이 TianjiCloudCore.exe를 차단했습니다. Windows 보안 → 앱 및 브라우저 컨트롤 → Smart App Control 설정에서 끔을 선택한 후 天机云를 다시 시작하세요. Smart App Control은 Windows를 다시 설치하지 않으면 다시 켤 수 없습니다.",
     ),
-    "coreRecoveryFailed": m34,
+    "coreRecoveryFailed": m38,
     "coreRecoveryInterrupted": MessageLookupByLibrary.simpleMessage(
       "연결이 끊어졌습니다. 자동으로 복구 중…",
     ),
@@ -1358,13 +1512,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreStoppedDesc": MessageLookupByLibrary.simpleMessage(
       "앱과 코어의 연결이 끊어졌습니다",
     ),
-    "coreStoppedWithReason": m35,
+    "coreStoppedWithReason": m39,
     "country": MessageLookupByLibrary.simpleMessage("지역"),
     "crashDetected": MessageLookupByLibrary.simpleMessage("비정상 종료 감지됨"),
-    "crashDetectedTip": m36,
+    "crashDetectedTip": m40,
     "crashTest": MessageLookupByLibrary.simpleMessage("비정상 종료 테스트"),
     "create": MessageLookupByLibrary.simpleMessage("만들기"),
-    "createProfileFromUrlTip": m37,
+    "createProfileFromUrlTip": m41,
     "creationTime": MessageLookupByLibrary.simpleMessage("생성 시간"),
     "currentExpiry": MessageLookupByLibrary.simpleMessage("만료"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
@@ -1379,33 +1533,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "customEditorPanelEmpty": MessageLookupByLibrary.simpleMessage(
       "항목을 선택하면 여기서 설정을 편집할 수 있습니다.",
     ),
-    "customGroupMemberSummary": m38,
-    "customGroupRuleUsage": m39,
+    "customGroupMemberSummary": m42,
+    "customGroupRuleUsage": m43,
     "customGroupsLabel": MessageLookupByLibrary.simpleMessage("그룹"),
-    "customImportDroppedSubRules": m40,
+    "customImportDroppedSubRules": m44,
     "customImportFromLink": MessageLookupByLibrary.simpleMessage("링크에서 가져오기"),
-    "customIssueCoreRejected": m41,
-    "customIssueDialerLoop": m42,
-    "customIssueDuplicateName": m43,
+    "customIssueCoreRejected": m45,
+    "customIssueDialerLoop": m46,
+    "customIssueDuplicateName": m47,
     "customIssueEmptyName": MessageLookupByLibrary.simpleMessage("이름이 비어 있습니다"),
-    "customIssueGroupLoop": m44,
-    "customIssueInvalidEmptyFallback": m45,
-    "customIssueInvalidFilter": m46,
-    "customIssueMissingDialer": m47,
-    "customIssueMissingProviders": m48,
-    "customIssueMissingProxies": m49,
+    "customIssueGroupLoop": m48,
+    "customIssueInvalidEmptyFallback": m49,
+    "customIssueInvalidFilter": m50,
+    "customIssueMissingDialer": m51,
+    "customIssueMissingProviders": m52,
+    "customIssueMissingProxies": m53,
     "customIssueNoProxySource": MessageLookupByLibrary.simpleMessage(
       "선택한 프록시나 프록시 공급자가 없어 코어가 이 그룹을 거부합니다",
     ),
-    "customIssueReservedName": m50,
-    "customIssuesSummary": m51,
+    "customIssueReservedName": m54,
+    "customIssuesSummary": m55,
     "customPreviewMerged": MessageLookupByLibrary.simpleMessage("병합 결과 미리보기"),
     "customProfile": MessageLookupByLibrary.simpleMessage("사용자 지정"),
     "customProvidersAndDialers": MessageLookupByLibrary.simpleMessage(
       "제공자 및 다이얼링",
     ),
     "customProxyCardTitle": MessageLookupByLibrary.simpleMessage("사용자 지정 프록시"),
-    "customProxyGroupUsage": m52,
+    "customProxyGroupUsage": m56,
     "customProxySubscriptionNote": MessageLookupByLibrary.simpleMessage(
       "구독 프록시는 여기에 있는 프록시와 함께 표시됩니다.",
     ),
@@ -1418,37 +1572,70 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingByRegion": MessageLookupByLibrary.simpleMessage(
       "지역별(가장 빠른 경로)",
     ),
-    "customRoutingChooseExit": m53,
+    "customRoutingChooseExit": m57,
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
-      "앱이나 웹사이트의 경로를 선택하세요. 나머지 트래픽은 회선 페이지의 선택을 따릅니다.",
+      "앱이나 웹사이트의 경로를 선택하세요. 나머지 트래픽은 회선 페이지의 선택을 따릅니다. 규칙은 계정을 따라가므로 기기를 바꿔도 유지됩니다.",
     ),
     "customRoutingDirect": MessageLookupByLibrary.simpleMessage(
       "프록시 사용 안 함(직접 연결)",
     ),
-    "customRoutingEffect": m54,
+    "customRoutingDomainHelper": MessageLookupByLibrary.simpleMessage(
+      "Subdomains apply too (e.g. chat.openai.com).",
+    ),
+    "customRoutingEffect": m58,
     "customRoutingEmptyDescription": MessageLookupByLibrary.simpleMessage(
       "예: ChatGPT는 미국, Telegram은 일본으로 보내고 나머지는 그대로 둡니다.",
     ),
-    "customRoutingEntryCount": m55,
+    "customRoutingEntryCount": m59,
     "customRoutingEntryEmpty": MessageLookupByLibrary.simpleMessage(
       "앱이나 웹사이트의 경로 지정",
     ),
-    "customRoutingFastestDelay": m56,
+    "customRoutingFastestDelay": m60,
+    "customRoutingFastestPrefix": MessageLookupByLibrary.simpleMessage(
+      "현재 최속: ",
+    ),
     "customRoutingFollowGlobal": MessageLookupByLibrary.simpleMessage(
       "전체 선택 따르기",
     ),
+    "customRoutingInstalledCount": m61,
+    "customRoutingLineCount": m62,
     "customRoutingMore": MessageLookupByLibrary.simpleMessage(
       "더보기: 회선 / 그룹 / 여러 회선 자동 선택",
     ),
+    "customRoutingNextChooseExit": MessageLookupByLibrary.simpleMessage(
+      "다음: 회선 선택",
+    ),
+    "customRoutingNextChooseExitCount": m63,
+    "customRoutingPermissionDesc": MessageLookupByLibrary.simpleMessage(
+      "Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.",
+    ),
+    "customRoutingPermissionLater": MessageLookupByLibrary.simpleMessage(
+      "You can also start with Services",
+    ),
+    "customRoutingPermissionTitle": MessageLookupByLibrary.simpleMessage(
+      "Access to installed apps is needed",
+    ),
+    "customRoutingRegionAutoFastest": m64,
+    "customRoutingRegionCapsule": m65,
+    "customRoutingRegionCapsuleNoDelay": m66,
     "customRoutingSave": MessageLookupByLibrary.simpleMessage("규칙 저장"),
+    "customRoutingSearchAppsHint": MessageLookupByLibrary.simpleMessage(
+      "Search apps",
+    ),
     "customRoutingServiceTab": MessageLookupByLibrary.simpleMessage(
       "자주 쓰는 서비스",
+    ),
+    "customRoutingServicesHint": MessageLookupByLibrary.simpleMessage(
+      "인기 서비스를 선택하면 해당 앱과 웹사이트가 함께 추가됩니다.",
     ),
     "customRoutingSitesAccount": MessageLookupByLibrary.simpleMessage(
       "웹사이트 · 계정 동기화",
     ),
     "customRoutingSitesDescription": MessageLookupByLibrary.simpleMessage(
       "웹사이트 규칙은 계정에 동기화되어 기기를 바꿔도 유지됩니다.",
+    ),
+    "customRoutingSitesNotice": MessageLookupByLibrary.simpleMessage(
+      "Website rules follow your account, so they also apply on other devices signed in to the same account.",
     ),
     "customRoutingTitle": MessageLookupByLibrary.simpleMessage("사용자 지정 규칙"),
     "customRoutingTunEnable": MessageLookupByLibrary.simpleMessage("켜기"),
@@ -1466,8 +1653,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "변경 사항을 저장하지 못해 되돌렸습니다",
     ),
-    "daysAgo": m57,
-    "daysAgoShort": m58,
+    "daysAgo": m67,
+    "daysAgoShort": m68,
     "daysUnit": MessageLookupByLibrary.simpleMessage("일"),
     "decryptUntrusted": MessageLookupByLibrary.simpleMessage("로컬 신뢰 없이 복호화"),
     "defaultNameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -1487,8 +1674,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "delayTestTimeout": MessageLookupByLibrary.simpleMessage("지연 테스트 시간 제한"),
     "delete": MessageLookupByLibrary.simpleMessage("삭제"),
     "deleteLook": MessageLookupByLibrary.simpleMessage("삭제"),
-    "deleteMultipTip": m59,
-    "deleteTip": m60,
+    "deleteMultipTip": m69,
+    "deleteTip": m70,
     "desc": MessageLookupByLibrary.simpleMessage(
       "ClashMeta 기반의 멀티 플랫폼 프록시 클라이언트로, 간편하게 사용할 수 있으며 오픈 소스이고 광고가 없습니다.",
     ),
@@ -1505,14 +1692,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "도메인 분류 데이터베이스",
     ),
     "desktopResourceLatest": MessageLookupByLibrary.simpleMessage("최신 상태"),
-    "desktopResourceUpdateNote": m61,
+    "desktopResourceUpdateNote": m71,
     "desktopRuleSetDescription": MessageLookupByLibrary.simpleMessage(
       "구독에서 전달된 규칙",
     ),
     "destination": MessageLookupByLibrary.simpleMessage("목적지"),
     "destinationGeoIP": MessageLookupByLibrary.simpleMessage("목적지 GeoIP"),
     "destinationIPASN": MessageLookupByLibrary.simpleMessage("목적지 IP ASN"),
-    "details": m62,
+    "details": m72,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "서드파티 API에 의존하므로 참고용으로만 사용하세요",
     ),
@@ -1525,6 +1712,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "diagnosticsCheckLine": MessageLookupByLibrary.simpleMessage(
       "선택한 회선을 확인한 뒤 재시도하세요.",
+    ),
+    "diagnosticsChecking": MessageLookupByLibrary.simpleMessage("Checking…"),
+    "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
+      "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
     "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("TUN 켜기"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("통과하지 못함"),
@@ -1561,6 +1752,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "서비스를 다시 시작한 뒤 재시도하세요.",
     ),
     "diagnosticsRunAgain": MessageLookupByLibrary.simpleMessage("다시 진단"),
+    "diagnosticsRunning": MessageLookupByLibrary.simpleMessage(
+      "Checking each item. This takes about 10 seconds.",
+    ),
+    "diagnosticsRunningAction": MessageLookupByLibrary.simpleMessage(
+      "Diagnosing…",
+    ),
     "diagnosticsSelection": MessageLookupByLibrary.simpleMessage("기본 경로 출구 검증"),
     "diagnosticsServiceCheck": MessageLookupByLibrary.simpleMessage(
       "서비스가 실행 중인지",
@@ -1569,6 +1766,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsSubscriptionCheck": MessageLookupByLibrary.simpleMessage(
       "구독을 사용할 수 있는지",
     ),
+    "diagnosticsSummary": m73,
     "diagnosticsTitle": MessageLookupByLibrary.simpleMessage("원클릭 진단"),
     "diagnosticsUnavailableNotice": MessageLookupByLibrary.simpleMessage(
       "DNS 출구, 브라우저 WebRTC 및 NTP 검사는 제공되지 않습니다.",
@@ -1578,7 +1776,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "웹사이트를 열 수 있는지",
     ),
     "dialerProxy": MessageLookupByLibrary.simpleMessage("다이얼러 프록시"),
-    "dialerProxyLoopStopped": m63,
+    "dialerProxyLoopStopped": m74,
     "dialog": MessageLookupByLibrary.simpleMessage("대화상자"),
     "direct": MessageLookupByLibrary.simpleMessage("직접"),
     "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -1672,6 +1870,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "본 소프트웨어는 “있는 그대로”, “이용 가능한 상태로” 제공되며, 상품성, 특정 목적에의 적합성, 비침해성, 중단 없는 이용 가능성, 오류 없음, 보안 취약점 없음에 대한 보증을 포함하되 이에 국한되지 않고 명시적이든 묵시적이든 어떠한 종류의 보증도 하지 않습니다.\n\n개발자는 본 소프트웨어가 사용자의 요구를 충족하거나 중단 및 오류 없이 실행될 것임을 보증하지 않습니다.",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage("보증 부인"),
+    "disconnectAll": MessageLookupByLibrary.simpleMessage("Disconnect all"),
     "disconnected": MessageLookupByLibrary.simpleMessage("연결 끊김"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage("새 버전 발견"),
     "dnsAnswerResults": MessageLookupByLibrary.simpleMessage("해석 결과"),
@@ -1722,7 +1921,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "editorUnavailable": MessageLookupByLibrary.simpleMessage("편집기를 사용할 수 없음"),
     "elapsed": MessageLookupByLibrary.simpleMessage("소요"),
     "emptyFallback": MessageLookupByLibrary.simpleMessage("빈 폴백"),
-    "emptyTip": m64,
+    "emptyTip": m75,
     "en": MessageLookupByLibrary.simpleMessage("영어"),
     "enabled": MessageLookupByLibrary.simpleMessage("사용"),
     "enterBindCode": MessageLookupByLibrary.simpleMessage("바인딩 코드 입력"),
@@ -1741,7 +1940,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "제외 SSID의 Wi-Fi에 연결되면 앱의 실행 상태가 자동으로 전환됩니다.",
     ),
     "excludeUid": MessageLookupByLibrary.simpleMessage("제외할 사용자 ID"),
-    "existsTip": m65,
+    "existsTip": m76,
     "exit": MessageLookupByLibrary.simpleMessage("종료"),
     "exitFullScreen": MessageLookupByLibrary.simpleMessage("전체 화면 종료"),
     "exitNodes": MessageLookupByLibrary.simpleMessage("출구 노드"),
@@ -1773,8 +1972,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "externalLink": MessageLookupByLibrary.simpleMessage("외부 링크"),
     "extraLarge": MessageLookupByLibrary.simpleMessage("매우 크게"),
     "fade": MessageLookupByLibrary.simpleMessage("페이드"),
-    "failedCount": m66,
-    "failedItem": m67,
+    "failedCount": m77,
+    "failedItem": m78,
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Fake-IP 필터"),
     "fakeipFilterDesc": MessageLookupByLibrary.simpleMessage(
       "이 도메인에는 Fake-IP 대신 실제 IP를 반환합니다. whitelist 모드에서는 이 도메인만 Fake-IP를 사용합니다.",
@@ -1809,6 +2008,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage(
       "접수되었습니다. 곧 답변드리겠습니다.",
     ),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply.",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply. Logs were uploaded too.",
+    ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "내용이 올바르지 않거나 너무 깁니다. 수정한 후 다시 시도하세요.",
     ),
@@ -1819,7 +2024,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedbackTooFrequent": MessageLookupByLibrary.simpleMessage(
       "제출이 너무 잦습니다. 잠시 후 다시 시도하세요.",
     ),
-    "feedbackTooFrequentMinutes": m68,
+    "feedbackTooFrequentMinutes": m79,
     "feedbackType": MessageLookupByLibrary.simpleMessage("유형"),
     "feedbackUnavailable": MessageLookupByLibrary.simpleMessage(
       "지금은 제출할 수 없습니다. 잠시 후 다시 시도하세요.",
@@ -1860,8 +2065,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "generateCertificate": MessageLookupByLibrary.simpleMessage("인증서 생성"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m69,
-    "geoUpdated": m70,
+    "geoSkipped": m80,
+    "geoUpdated": m81,
     "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo 저메모리 모드"),
     "global": MessageLookupByLibrary.simpleMessage("전역"),
     "go": MessageLookupByLibrary.simpleMessage("이동"),
@@ -1872,9 +2077,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "goToConfigureScript": MessageLookupByLibrary.simpleMessage("스크립트 구성으로 이동"),
     "grid": MessageLookupByLibrary.simpleMessage("격자"),
     "groupBy": MessageLookupByLibrary.simpleMessage("그룹 기준"),
-    "groupCount": m71,
+    "groupCount": m82,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("개"),
-    "groupTimeoutCount": m72,
+    "groupTimeoutCount": m83,
     "groupTypeAutomatic": MessageLookupByLibrary.simpleMessage("자동 선택"),
     "groupTypeFallback": MessageLookupByLibrary.simpleMessage("장애 시 전환"),
     "groupTypeLoadBalance": MessageLookupByLibrary.simpleMessage("부하 분산"),
@@ -1883,6 +2088,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hashByInUser": MessageLookupByLibrary.simpleMessage("인바운드 사용자별 해시"),
     "headerRewrite": MessageLookupByLibrary.simpleMessage("헤더 재작성"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("상태 확인"),
+    "healthTelemetryBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Helps us improve stability; no browsing content is included",
+    ),
     "healthTelemetryDescription": MessageLookupByLibrary.simpleMessage(
       "천지 클라우드가 불안정한 회선을 찾도록 돕습니다. 회선 성공률과 지연만 전송하며 방문 기록과 IP는 포함하지 않습니다.",
     ),
@@ -1898,22 +2106,82 @@ class MessageLookup extends MessageLookupByLibrary {
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "시간 초과된 프록시 숨기기",
     ),
+    "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage("상단에 고정"),
+    "homeCardsShownSection": MessageLookupByLibrary.simpleMessage(
+      "홈에 표시(드래그하여 정렬)",
+    ),
+    "homeCardsTitle": MessageLookupByLibrary.simpleMessage("홈 카드"),
+    "homeClickToDisconnect": MessageLookupByLibrary.simpleMessage(
+      "Tap to disconnect",
+    ),
+    "homeConnectAriaBusy": MessageLookupByLibrary.simpleMessage("연결 중"),
+    "homeConnectAriaOff": MessageLookupByLibrary.simpleMessage(
+      "연결 안 됨. 눌러서 연결",
+    ),
+    "homeConnectAriaOn": MessageLookupByLibrary.simpleMessage("연결됨. 눌러서 연결 해제"),
+    "homeConnectHintBusy": MessageLookupByLibrary.simpleMessage("연결 중…"),
+    "homeConnectHintOn": MessageLookupByLibrary.simpleMessage(
+      "보호 중 · 눌러서 연결 해제",
+    ),
+    "homeConnected": MessageLookupByLibrary.simpleMessage("Connected"),
+    "homeEditCards": MessageLookupByLibrary.simpleMessage("Edit cards"),
+    "homeEditHomeCards": MessageLookupByLibrary.simpleMessage(
+      "Edit home cards",
+    ),
+    "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
+    "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
+      "요금제가 만료되어 지금은 연결할 수 없습니다. 갱신하면 자동으로 복구됩니다.",
+    ),
+    "homeExpiredStatus": MessageLookupByLibrary.simpleMessage(
+      "연결 안 됨 · 요금제 만료",
+    ),
+    "homeLast60Seconds": MessageLookupByLibrary.simpleMessage(
+      "Last 60 seconds",
+    ),
+    "homeOutboundDirectHint": MessageLookupByLibrary.simpleMessage(
+      "Proxy nothing",
+    ),
+    "homeOutboundGlobalHint": MessageLookupByLibrary.simpleMessage(
+      "Proxy everything",
+    ),
+    "homeOutboundRuleHint": MessageLookupByLibrary.simpleMessage(
+      "Domestic direct, foreign proxied",
+    ),
+    "homeRealtimeTraffic": MessageLookupByLibrary.simpleMessage("Live traffic"),
+    "homeRenewNow": MessageLookupByLibrary.simpleMessage("갱신"),
+    "homeSessionDuration": MessageLookupByLibrary.simpleMessage("This session"),
+    "homeSoonNotice": m84,
+    "homeSubscriptionTraffic": MessageLookupByLibrary.simpleMessage(
+      "Subscription & traffic",
+    ),
+    "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
+    "homeTunHint": MessageLookupByLibrary.simpleMessage(
+      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+    ),
+    "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
+      "가상 어댑터를 시작할 수 없어 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+    ),
+    "homeTunUnauthorizedNotice": MessageLookupByLibrary.simpleMessage(
+      "가상 어댑터 권한이 필요하여 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+    ),
+    "homeVerified": MessageLookupByLibrary.simpleMessage("Verified"),
     "hopInterval": MessageLookupByLibrary.simpleMessage("호핑 간격"),
     "host": MessageLookupByLibrary.simpleMessage("호스트"),
     "hostname": MessageLookupByLibrary.simpleMessage("호스트 이름"),
-    "hotkeyConflictWith": m73,
+    "hotkeyConflictWith": m85,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "전역 단축키는 창이 숨겨져 있어도 작동합니다. 동작을 눌러 키 조합을 기록하세요.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("단축키 관리"),
-    "hotkeyNeedsModifier": m74,
+    "hotkeyNeedsModifier": m86,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("설정 안 됨"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "등록되지 않음: 다른 앱이 사용 중일 수 있습니다",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("시간"),
-    "hoursAgo": m75,
-    "hoursAgoShort": m76,
+    "hoursAgo": m87,
+    "hoursAgoShort": m88,
     "http2": MessageLookupByLibrary.simpleMessage("HTTP/2"),
     "httpBodyNotKept": MessageLookupByLibrary.simpleMessage(
       "메모리가 부족해 기록되지 않았습니다.",
@@ -1924,13 +2192,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpBodyTruncated": MessageLookupByLibrary.simpleMessage(
       "이 본문은 앞부분만 기록되었습니다.",
     ),
-    "httpBodyUndecoded": m77,
+    "httpBodyUndecoded": m89,
     "httpCapture": MessageLookupByLibrary.simpleMessage("HTTP 캡처"),
     "httpCaptureDesc": MessageLookupByLibrary.simpleMessage(
       "호스트 이름에 나열한 호스트의 요청을 기록하며, 연결 세부 정보에서 볼 수 있습니다. 기록은 메모리에만 보관됩니다.",
     ),
     "httpCaptureLimit": MessageLookupByLibrary.simpleMessage("최대 기록 수"),
-    "httpCaptureLimitDesc": m78,
+    "httpCaptureLimitDesc": m90,
     "httpCaptureNoHosts": MessageLookupByLibrary.simpleMessage(
       "나열된 호스트가 없어 아무것도 기록되지 않습니다. MITM 페이지의 호스트 이름이나 연결 세부 정보에서 추가하세요.",
     ),
@@ -2043,21 +2311,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "tcp 또는 udp만 지원합니다",
     ),
-    "invalidOfCount": m79,
-    "invalidPolicy": m80,
+    "invalidOfCount": m91,
+    "invalidPolicy": m92,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "443 또는 8000-9000과 같은 포트나 범위를 입력하세요",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "이 QR 코드에는 바인딩 코드가 없습니다",
     ),
-    "invalidProxy": m81,
-    "invalidProxyProvider": m82,
+    "invalidProxy": m93,
+    "invalidProxyProvider": m94,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "80 또는 8000-9000과 같은 숫자나 범위를 /로 구분하여 입력하세요",
     ),
-    "invalidRuleSet": m83,
-    "invalidSubRule": m84,
+    "invalidRuleSet": m95,
+    "invalidSubRule": m96,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP 주소"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("악용 이력"),
@@ -2106,7 +2374,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "IPv6 트래픽은 IPv6가 켜져 있을 때만 수신됩니다.",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("IPv6 타임아웃(ms)"),
-    "itemsCount": m85,
+    "itemsCount": m97,
     "ja": MessageLookupByLibrary.simpleMessage("일본어"),
     "justNow": MessageLookupByLibrary.simpleMessage("방금"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP 킵얼라이브 유휴 시간"),
@@ -2141,10 +2409,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "launcherIconTitle": MessageLookupByLibrary.simpleMessage("앱 아이콘"),
     "layout": MessageLookupByLibrary.simpleMessage("레이아웃"),
     "light": MessageLookupByLibrary.simpleMessage("라이트"),
-    "lineIssueTip": m86,
+    "line": MessageLookupByLibrary.simpleMessage("Line"),
+    "lineIssueTip": m98,
     "lineRate": MessageLookupByLibrary.simpleMessage("배율"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage("회선 변경"),
-    "lineUnavailableNotice": m87,
+    "lineUnavailableNotice": m99,
     "lineWrap": MessageLookupByLibrary.simpleMessage("자동 줄 바꿈"),
     "link": MessageLookupByLibrary.simpleMessage("링크"),
     "liquidGlass": MessageLookupByLibrary.simpleMessage("Liquid Glass"),
@@ -2171,7 +2440,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에서 Wi-Fi 이름을 읽으려면 위치 권한이 필요합니다. Android에서는 “항상 허용”을 선택해야 하며, 그렇지 않으면 앱이 백그라운드에 있을 때 Wi-Fi 이름을 읽을 수 없습니다.",
     ),
-    "locationPermissionGuide": m88,
+    "locationPermissionGuide": m100,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "위치 권한 필요",
     ),
@@ -2180,6 +2449,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("정보"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("경고"),
     "logLevel": MessageLookupByLibrary.simpleMessage("로그 수준"),
+    "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
+      "Send the code to support and they can find the matching logs. Tap a row to copy it.",
+    ),
     "logRecordsEmpty": MessageLookupByLibrary.simpleMessage("아직 업로드한 로그가 없습니다"),
     "logRecordsUnavailable": MessageLookupByLibrary.simpleMessage(
       "일시적으로 가져올 수 없습니다",
@@ -2189,7 +2461,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "logRequestAgree": MessageLookupByLibrary.simpleMessage("동의하고 업로드"),
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("나중에"),
-    "logRequestReason": m89,
+    "logRequestReason": m101,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "고객센터에서 로그를 요청했습니다",
     ),
@@ -2203,8 +2475,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "logUploadContactSupport": MessageLookupByLibrary.simpleMessage("고객센터 연결"),
     "logUploadCopied": MessageLookupByLibrary.simpleMessage("복사됨"),
     "logUploadCopyCode": MessageLookupByLibrary.simpleMessage("복사"),
+    "logUploadDoneNote": MessageLookupByLibrary.simpleMessage(
+      "Send this code to support. The upload removed URLs and IPs.",
+    ),
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage("파일로 내보내기"),
-    "logUploadFailed": m90,
+    "logUploadFailed": m102,
     "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
       "로그 업로드 및 고객센터 연결",
     ),
@@ -2248,7 +2523,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "matchedRule": MessageLookupByLibrary.simpleMessage("일치한 규칙"),
     "matchedRules": MessageLookupByLibrary.simpleMessage("일치한 규칙"),
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage("최대 실패 횟수"),
-    "maxLengthTip": m91,
+    "maxLengthTip": m103,
     "maximize": MessageLookupByLibrary.simpleMessage("최대화"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage("상주 메모리"),
     "memoryAppShared": MessageLookupByLibrary.simpleMessage("앱 및 공유"),
@@ -2268,7 +2543,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryInfo": MessageLookupByLibrary.simpleMessage("메모리 정보"),
     "memoryInfoDesc": MessageLookupByLibrary.simpleMessage("앱과 코어가 사용하는 메모리"),
     "memoryReleased": MessageLookupByLibrary.simpleMessage("메모리를 해제했습니다"),
-    "memoryReleasedSize": m92,
+    "memoryReleasedSize": m104,
     "menuConnect": MessageLookupByLibrary.simpleMessage("연결"),
     "menuContactSupport": MessageLookupByLibrary.simpleMessage("고객 지원 문의"),
     "menuDisconnect": MessageLookupByLibrary.simpleMessage("연결 해제"),
@@ -2284,8 +2559,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "minimize": MessageLookupByLibrary.simpleMessage("최소화"),
     "minimizeOnExit": MessageLookupByLibrary.simpleMessage("종료 시 최소화"),
     "minutes": MessageLookupByLibrary.simpleMessage("분"),
-    "minutesAgo": m93,
-    "minutesAgoShort": m94,
+    "minutesAgo": m105,
+    "minutesAgoShort": m106,
     "mitm": MessageLookupByLibrary.simpleMessage("MITM"),
     "mitmAddLocalFile": MessageLookupByLibrary.simpleMessage("로컬 파일 추가"),
     "mitmAddMapLocalRule": MessageLookupByLibrary.simpleMessage("로컬 매핑 규칙 추가"),
@@ -2303,19 +2578,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmCertificateLinuxTip": MessageLookupByLibrary.simpleMessage(
       "Flatpak 브라우저에는 내보낸 인증서를 직접 가져와야 합니다.",
     ),
-    "mitmCertificateSavedTip": m95,
-    "mitmCertutilMissing": m96,
+    "mitmCertificateSavedTip": m107,
+    "mitmCertutilMissing": m108,
     "mitmClientRefusedCertificate": MessageLookupByLibrary.simpleMessage(
       "클라이언트가 인증서를 거부했습니다. 인증서를 설치하거나, 앱이 인증서를 고정한 경우 이 호스트를 제외하세요.",
     ),
     "mitmDecryptHost": MessageLookupByLibrary.simpleMessage("이 호스트 복호화"),
-    "mitmDecryptHostTip": m97,
+    "mitmDecryptHostTip": m109,
     "mitmEnableTip": MessageLookupByLibrary.simpleMessage(
       "켜면 天机云가 복호화되는 호스트로 보내는 모든 내용을 읽을 수 있습니다(쿠키와 비밀번호 포함). 재작성이 필요한 호스트에만 켜세요.",
     ),
     "mitmExcludeHost": MessageLookupByLibrary.simpleMessage("복호화에서 제외"),
-    "mitmExcludeHostTip": m98,
-    "mitmFileTooLarge": m99,
+    "mitmExcludeHostTip": m110,
+    "mitmFileTooLarge": m111,
     "mitmHostnameDesc": MessageLookupByLibrary.simpleMessage(
       "앞에 -를 붙이면 제외하며, 처음 일치하는 항목이 적용됩니다.",
     ),
@@ -2326,7 +2601,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmInstallUserCaTip": MessageLookupByLibrary.simpleMessage(
       "root가 감지되지 않아 사용자 인증서로만 설치할 수 있습니다. 사용자 인증서를 신뢰하는 앱(주로 브라우저)만 복호화되고 다른 앱은 나열한 호스트에 연결하지 못하므로 해당 호스트는 나열하지 마세요. Android 11부터는 시스템 설정에서 직접 설치를 마쳐야 합니다.",
     ),
-    "mitmMissingStores": m100,
+    "mitmMissingStores": m112,
     "mitmModule": MessageLookupByLibrary.simpleMessage("모듈"),
     "mitmModuleInvalid": MessageLookupByLibrary.simpleMessage(
       "Surge 모듈, Loon 플러그인, Quantumult X 스니펫, Stash 오버라이드가 아닙니다",
@@ -2334,13 +2609,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmModuleRulesDesc": MessageLookupByLibrary.simpleMessage(
       "라우팅 규칙은 프로필 자체 규칙보다 앞에 적용됩니다.",
     ),
-    "mitmModuleScriptsChanged": m101,
-    "mitmModuleSystemTip": m102,
+    "mitmModuleScriptsChanged": m113,
+    "mitmModuleSystemTip": m114,
     "mitmModules": MessageLookupByLibrary.simpleMessage("모듈"),
     "mitmNewModule": MessageLookupByLibrary.simpleMessage("새 모듈"),
-    "mitmOldCertificateLeftTip": m103,
-    "mitmOldSystemCertificateLeftTip": m104,
-    "mitmRemoveOldCertificateTip": m105,
+    "mitmOldCertificateLeftTip": m115,
+    "mitmOldSystemCertificateLeftTip": m116,
+    "mitmRemoveOldCertificateTip": m117,
     "mitmRootPendingReboot": MessageLookupByLibrary.simpleMessage(
       "인증서는 기기를 다시 시작한 후 적용됩니다.",
     ),
@@ -2386,7 +2661,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmSkipScriptType": MessageLookupByLibrary.simpleMessage(
       "이 유형의 스크립트는 지원되지 않습니다",
     ),
-    "mitmSkipSection": m106,
+    "mitmSkipSection": m118,
     "mitmSkipSetting": MessageLookupByLibrary.simpleMessage("이 설정은 지원되지 않습니다"),
     "mitmSkipUnreadable": MessageLookupByLibrary.simpleMessage(
       "이 줄을 읽을 수 없습니다",
@@ -2412,8 +2687,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "mode": MessageLookupByLibrary.simpleMessage("모드"),
     "monochromeIcon": MessageLookupByLibrary.simpleMessage("모노크롬 아이콘"),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("모노크롬"),
-    "monthsAgo": m107,
-    "monthsAgoShort": m108,
+    "monthsAgo": m119,
+    "monthsAgoShort": m120,
     "more": MessageLookupByLibrary.simpleMessage("더 보기"),
     "myThemeName": MessageLookupByLibrary.simpleMessage("내 스타일"),
     "myThemes": MessageLookupByLibrary.simpleMessage("내 테마"),
@@ -2426,8 +2701,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("하단 바"),
     "network": MessageLookupByLibrary.simpleMessage("네트워크"),
-    "networkAccessDeniedError": m109,
-    "networkBadResponseError": m110,
+    "networkAccessDeniedError": m121,
+    "networkBadResponseError": m122,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "요청이 취소되었습니다",
     ),
@@ -2438,13 +2713,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "서버 주소를 확인할 수 없습니다. URL이 올바른지, DNS가 정상인지 확인하세요",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("네트워크 이름"),
-    "networkNotFoundError": m111,
+    "networkNotFoundError": m123,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "요청이 너무 많습니다(HTTP 429). 잠시 후 다시 시도하세요",
     ),
-    "networkRequestFailed": m112,
+    "networkRequestFailed": m124,
     "networkSecret": MessageLookupByLibrary.simpleMessage("네트워크 시크릿"),
-    "networkServerError": m113,
+    "networkServerError": m125,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("네트워크 속도"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("트래픽 가로채기"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -2475,9 +2750,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "ntpInterval": MessageLookupByLibrary.simpleMessage("동기화 간격(분)"),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("프로필을 추가하여 시작하세요"),
-    "nullTip": m114,
-    "numberRangeTip": m115,
-    "numberTip": m116,
+    "nullTip": m126,
+    "numberRangeTip": m127,
+    "numberTip": m128,
     "obfs": MessageLookupByLibrary.simpleMessage("난독화"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("난독화 호스트"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("난독화 모드"),
@@ -2543,7 +2818,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "구독 주소에 연결할 수 없습니다",
     ),
-    "onboardingImported": m117,
+    "onboardingImported": m129,
     "onboardingImporting": MessageLookupByLibrary.simpleMessage("구독을 가져오는 중…"),
     "onboardingImportingDescription": MessageLookupByLibrary.simpleMessage(
       "노드 목록과 요금제 정보를 읽는 중",
@@ -2576,7 +2851,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "onboardingViewStatus": MessageLookupByLibrary.simpleMessage("예비 주소 보기"),
     "onboardingVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "다음으로 Tianji Cloud가 VPN 연결을 만들 수 있는지 시스템이 묻습니다. 「확인」을 누르세요. 이 권한은 한 번만 허용하면 됩니다.",
+      "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
     ),
     "onboardingVpnTitle": MessageLookupByLibrary.simpleMessage("시스템 권한이 필요합니다"),
     "onlyStatisticsProxy": MessageLookupByLibrary.simpleMessage("프록시 트래픽만 집계"),
@@ -2631,8 +2906,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "port": MessageLookupByLibrary.simpleMessage("포트"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("다른 포트를 입력하세요"),
     "portHopping": MessageLookupByLibrary.simpleMessage("포트 호핑"),
-    "portTip": m118,
-    "portValue": m119,
+    "portTip": m130,
+    "portValue": m131,
     "ports": MessageLookupByLibrary.simpleMessage("포트"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("사전 공유 키"),
     "preferred": MessageLookupByLibrary.simpleMessage("우선"),
@@ -2664,11 +2939,14 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("올바른 간격을 입력하세요"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("자동 업데이트 간격을 입력하세요"),
-    "profileBatchImportSummary": m120,
-    "profileDaysLeft": m121,
-    "profileExpiresIn": m122,
+    "profileBatchImportSummary": m132,
+    "profileDaysLeft": m133,
+    "profileExpiresIn": m134,
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "만료 및 데이터 사용량 알림",
+    ),
+    "profileExpiryNotificationsDesc": MessageLookupByLibrary.simpleMessage(
+      "Notifies you when the plan or traffic is nearly used up",
     ),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "프로필이 수정되었습니다. 자동 업데이트를 끄시겠습니까?",
@@ -2688,7 +2966,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
       "이 프로필에만 적용되며 네트워크 설정의 TUN 덮어쓰기 항목보다 우선합니다.",
     ),
-    "profileUpdatedAt": m123,
+    "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "올바른 프로필 URL을 입력하세요",
     ),
@@ -2702,8 +2980,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocolParam": MessageLookupByLibrary.simpleMessage("프로토콜 매개변수"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("프로토콜 버전"),
     "providerBuiltIn": MessageLookupByLibrary.simpleMessage("내장"),
-    "providerCount": m124,
-    "providerInUse": m125,
+    "providerCount": m136,
+    "providerInUse": m137,
     "providerLocalFile": MessageLookupByLibrary.simpleMessage("로컬 파일"),
     "providerOnlineSubscription": MessageLookupByLibrary.simpleMessage(
       "온라인 구독",
@@ -2714,11 +2992,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "providerUrlTip": MessageLookupByLibrary.simpleMessage("원격 공급자만 지원합니다"),
     "providers": MessageLookupByLibrary.simpleMessage("외부 리소스"),
     "proxies": MessageLookupByLibrary.simpleMessage("프록시"),
-    "proxiesCount": m126,
-    "proxiesProfileLabel": m127,
-    "proxiesRemovedTip": m128,
-    "proxiesReplacedTip": m129,
-    "proxyAvailability": m130,
+    "proxiesCount": m138,
+    "proxiesProfileLabel": m139,
+    "proxiesRemovedTip": m140,
+    "proxiesReplacedTip": m141,
+    "proxyAvailability": m142,
     "proxyChains": MessageLookupByLibrary.simpleMessage("프록시 체인"),
     "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
       "꺼짐 · 켜면 기기 트래픽이 천기운 노드를 통해 전달됩니다",
@@ -2729,11 +3007,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyConnectionTitle": MessageLookupByLibrary.simpleMessage("프록시 연결"),
     "proxyGroup": MessageLookupByLibrary.simpleMessage("프록시 그룹"),
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage("프록시 그룹이 비어 있습니다"),
-    "proxyGroupInUse": m131,
+    "proxyGroupInUse": m143,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "코어가 시작되면 그룹이 여기에 표시됩니다",
     ),
-    "proxyGroupsCount": m132,
+    "proxyGroupsCount": m144,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("프록시 공급자"),
     "proxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "프록시 서버의 도메인 확인에만 사용합니다.",
@@ -2746,7 +3024,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "publicKey": MessageLookupByLibrary.simpleMessage("공개 키"),
     "pureBlack": MessageLookupByLibrary.simpleMessage("퓨어 블랙"),
     "pureBlackDesc": MessageLookupByLibrary.simpleMessage(
-      "시스템의 어두운 테마를 따르는 경우를 포함해 화면이 어두울 때만 적용됩니다.",
+      "다크 모드에서 적용되며 OLED 화면의 배터리를 절약합니다",
     ),
     "pureBlackMode": MessageLookupByLibrary.simpleMessage("퓨어 블랙 모드"),
     "qrcode": MessageLookupByLibrary.simpleMessage("QR 코드"),
@@ -2780,7 +3058,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Telegram 고객 지원",
     ),
     "remoteUpdateRequiredMessage": MessageLookupByLibrary.simpleMessage(
-      "이 버전은 너무 오래되었습니다. 계속하려면 업데이트하세요.",
+      "This version is too old. Please update to continue.",
     ),
     "remoteUpdateRequiredTitle": MessageLookupByLibrary.simpleMessage(
       "업데이트 필요",
@@ -2854,7 +3132,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialNoPlanDesc": MessageLookupByLibrary.simpleMessage(
       "이 구독에는 현재 사용할 수 있는 주거용 출구가 없습니다. 구독 정책을 계속 사용하거나 구독 패널을 확인하세요.",
     ),
-    "residentialNoticeBody": m133,
+    "residentialNoticeBody": m145,
     "residentialNoticeChange": MessageLookupByLibrary.simpleMessage("다른 회선 선택"),
     "residentialNoticeRetry": MessageLookupByLibrary.simpleMessage("다시 시도"),
     "residentialNoticeTitle": MessageLookupByLibrary.simpleMessage(
@@ -2879,7 +3157,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "residentialTitle": MessageLookupByLibrary.simpleMessage("주거용 출구"),
     "residentialUnavailable": MessageLookupByLibrary.simpleMessage("사용할 수 없음"),
-    "residentialUseExit": m134,
+    "residentialUseExit": m146,
     "residentialUseSubscription": MessageLookupByLibrary.simpleMessage(
       "구독 정책 사용",
     ),
@@ -3049,12 +3327,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "규칙은 DOMAIN,example.com,DIRECT처럼 지원하는 유형으로 시작해야 합니다",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("규칙"),
-    "rulesCount": m135,
+    "rulesCount": m147,
     "runTime": MessageLookupByLibrary.simpleMessage("실행 시간"),
     "running": MessageLookupByLibrary.simpleMessage("실행 중"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage("런타임 구성"),
     "safeMode": MessageLookupByLibrary.simpleMessage("안전 모드"),
-    "safeModeAppTitle": m136,
+    "safeModeAppTitle": m148,
     "saturation": MessageLookupByLibrary.simpleMessage("채도"),
     "save": MessageLookupByLibrary.simpleMessage("저장"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("변경 사항을 저장하시겠습니까?"),
@@ -3094,9 +3372,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "scrollToSelected": MessageLookupByLibrary.simpleMessage("선택 항목으로 스크롤"),
     "search": MessageLookupByLibrary.simpleMessage("검색"),
     "seconds": MessageLookupByLibrary.simpleMessage("초"),
-    "secondsCount": m137,
+    "secondsCount": m149,
     "secretKey": MessageLookupByLibrary.simpleMessage("키"),
-    "sectionsInEffect": m138,
+    "sectionsInEffect": m150,
     "select": MessageLookupByLibrary.simpleMessage("선택"),
     "selectAll": MessageLookupByLibrary.simpleMessage("모두 선택"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage("규칙 세트를 선택하세요"),
@@ -3143,7 +3421,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "server": MessageLookupByLibrary.simpleMessage("서버"),
     "service": MessageLookupByLibrary.simpleMessage("서비스"),
-    "serviceAbnormalCount": m139,
+    "serviceAbnormalCount": m151,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("모두 사용 가능"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("사용 가능"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("차단됨"),
@@ -3166,8 +3444,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("설정"),
     "settings": MessageLookupByLibrary.simpleMessage("설정"),
-    "settingsCount": m140,
-    "shareLinkUnreadable": m141,
+    "settingsCount": m152,
+    "shareLinkUnreadable": m153,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "링크에서 읽을 수 있는 프록시가 없습니다",
     ),
@@ -3187,7 +3465,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "여기에는 링크를 하나만 입력하세요. 여러 개는 목록의 빠른 편집에서 편집하세요",
     ),
-    "singleValueTip": m142,
+    "singleValueTip": m154,
     "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage("도메인 추가"),
     "siteRulesConflict": MessageLookupByLibrary.simpleMessage(
       "다른 곳에서 규칙이 변경되어 새로고침했습니다.",
@@ -3287,8 +3565,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "구독 업데이트 실패: 현재 모든 회선 입구에 연결할 수 없습니다",
     ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("상세"),
-    "subscriptionExpiryNoticeBody": m143,
-    "subscriptionExpiryNoticeTitle": m144,
+    "subscriptionExpiryNoticeBody": m155,
+    "subscriptionExpiryNoticeTitle": m156,
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage("구독 정보"),
     "subscriptionLink": MessageLookupByLibrary.simpleMessage("구독 링크"),
     "subscriptionUserAgent": MessageLookupByLibrary.simpleMessage(
@@ -3338,14 +3616,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("미니멀"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("웜 골드"),
     "themePresets": MessageLookupByLibrary.simpleMessage("테마 세트"),
+    "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
+      "Backup IP line",
+    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("현재 회선"),
-    "tianjiLineIp": m145,
+    "tianjiLineIp": m157,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("일반 회선"),
     "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("회선"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
       "TianjiCloud 구독만 지원됩니다",
     ),
-    "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSubscriptionUpdateInterval": m158,
+    "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage(
+      "Switch back",
+    ),
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
       "일반 회선으로 전환",
     ),
@@ -3371,7 +3655,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "직접 연결 (지역 미확인)",
     ),
-    "trafficPeak": m147,
+    "trafficPeak": m159,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage("이번 달 절약"),
     "trafficStats": MessageLookupByLibrary.simpleMessage("트래픽 통계"),
     "trafficStatsDesc": MessageLookupByLibrary.simpleMessage(
@@ -3380,10 +3664,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "이 기기의 이번 달만 집계합니다. 앱이 캡처한 트래픽이 대상입니다.",
     ),
-    "trafficTotal": m148,
+    "trafficTotal": m160,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
-    "transportHeaders": m149,
+    "transportHeaders": m161,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "터미널 프록시 명령 복사",
     ),
@@ -3435,7 +3719,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("이전 크기로 복원"),
     "unnamed": MessageLookupByLibrary.simpleMessage("이름 없음"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("창 고정 해제"),
-    "unreadableProfileRows": m150,
+    "unreadableProfileRows": m162,
     "update": MessageLookupByLibrary.simpleMessage("업데이트"),
     "updateAll": MessageLookupByLibrary.simpleMessage("모두 업데이트"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -3454,7 +3738,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "updateReady": MessageLookupByLibrary.simpleMessage("업데이트 준비 완료"),
     "updateReadyTip": MessageLookupByLibrary.simpleMessage(
-      "업데이트를 다운로드했습니다. 눌러서 설치하세요.",
+      "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
     ),
     "updateRestartTip": MessageLookupByLibrary.simpleMessage(
       "업데이트를 설치하기 위해 天机云가 종료되며, 완료되면 다시 열립니다.",
@@ -3463,14 +3747,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 재작성"),
-    "urlTip": m151,
+    "urlTip": m163,
     "useHosts": MessageLookupByLibrary.simpleMessage("hosts 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 hosts 사용"),
     "usedShort": MessageLookupByLibrary.simpleMessage("사용"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("사용자 이름"),
-    "validUntil": m152,
+    "validUntil": m164,
     "value": MessageLookupByLibrary.simpleMessage("값"),
     "view": MessageLookupByLibrary.simpleMessage("보기"),
     "viewAll": MessageLookupByLibrary.simpleMessage("모두 보기"),
@@ -3492,24 +3776,24 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",
     ),
-    "yearsAgo": m153,
-    "yearsAgoShort": m154,
+    "yearsAgo": m165,
+    "yearsAgoShort": m166,
     "yes": MessageLookupByLibrary.simpleMessage("예"),
     "zhCN": MessageLookupByLibrary.simpleMessage("중국어 간체"),
-    "zzAutoUpdateHours": m155,
-    "zzAutoUpdateIntervalLabel": m156,
-    "zzExpiryDate": m157,
-    "zzProfileBasedOnOverrides": m158,
-    "zzProfileExpiredDays": m159,
-    "zzProfileImportHint": m160,
-    "zzProfileImportedOn": m161,
+    "zzAutoUpdateHours": m167,
+    "zzAutoUpdateIntervalLabel": m168,
+    "zzExpiryDate": m169,
+    "zzProfileBasedOnOverrides": m170,
+    "zzProfileExpiredDays": m171,
+    "zzProfileImportHint": m172,
+    "zzProfileImportedOn": m173,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("클립보드"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("로컬 파일"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("스캔"),
     "zzRemaining": MessageLookupByLibrary.simpleMessage("남은 기간"),
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("일"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("갱신 / 업그레이드"),
-    "zzTotalQuota": m162,
-    "zzzAppRulesPendingSync": m163,
+    "zzTotalQuota": m174,
+    "zzzAppRulesPendingSync": m175,
   };
 }

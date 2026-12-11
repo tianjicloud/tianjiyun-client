@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/providers/service_status.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -20,6 +21,7 @@ import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 const _diagnosticServices = [
   ServiceTarget.chatgpt,
@@ -90,68 +92,135 @@ class DiagnosticsView extends ConsumerWidget {
     final strings = context.appLocalizations;
     final isLoading = _isLoading(ref);
     final hasResult = _hasDiagnosticResult(ref);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ColoredBox(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TjPageHeader(title: strings.diagnosticsTitle),
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: MacOSMetrics.narrowPageWidth(
-                    context,
-                    fallback: double.infinity,
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.only(
-                    top: TjSpace.xs,
-                    bottom: TjSpace.md,
-                  ),
-                  child: DiagnosticsPanel(
-                    onRun: () => refreshDiagnostics(ref),
-                    isLoading: isLoading,
-                    showRunButton: false,
-                    mobileLayout: ViewScope.isMobileOf(context),
-                  ),
-                ),
-              ),
-            ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            TjSpace.sm,
+            18,
+            TjSpace.sm,
+            0,
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              TjSpace.pageGutter(context),
-              TjSpace.xs,
-              TjSpace.pageGutter(context),
-              TjSpace.md + context.bottomInset,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: TjSpace.xs,
-              children: [
-                KeyedSubtree(
-                  key: const ValueKey('diagnosticsRunButtonLabel'),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: TjButton.primary(
-                      key: const ValueKey('diagnosticsRunButton'),
-                      label: hasResult
-                          ? strings.diagnosticsRunAgain
-                          : strings.diagnosticsStart,
-                      busy: isLoading,
-                      onPressed: isLoading
-                          ? null
-                          : () => refreshDiagnostics(ref),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TjSubpageHeader(title: strings.diagnosticsTitle),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: TjSpace.xs),
+                      child: DiagnosticsPanel(
+                        onRun: () => refreshDiagnostics(ref),
+                        isLoading: isLoading,
+                        showRunButton: false,
+                        mobileLayout: ViewScope.isMobileOf(context),
+                      ),
                     ),
                   ),
                 ),
-                const LogUploadButton(),
-              ],
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  0,
+                  TjSpace.xs,
+                  0,
+                  TjSpace.xxl - TjSpace.xs + bottomInset,
+                ),
+                child: isLoading
+                    ? const _FooterButton(isPrimary: false, enabled: false)
+                    : Row(
+                        spacing: 10,
+                        children: [
+                          Expanded(
+                            child: _FooterButton(
+                              label: strings.logUploadAction,
+                              isPrimary: false,
+                              onPressed: () => showLogUploadSheet(
+                                context: context,
+                                ref: ref,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: KeyedSubtree(
+                              key: const ValueKey('diagnosticsRunButtonLabel'),
+                              child: _FooterButton(
+                                label: hasResult
+                                    ? strings.diagnosticsRunAgain
+                                    : strings.diagnosticsStart,
+                                isPrimary: true,
+                                onPressed: () => refreshDiagnostics(ref),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FooterButton extends StatelessWidget {
+  const _FooterButton({
+    this.label,
+    required this.isPrimary,
+    this.enabled = true,
+    this.onPressed,
+  });
+
+  final String? label;
+  final bool isPrimary;
+  final bool enabled;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final strings = context.appLocalizations;
+    final text = label ?? strings.diagnosticsRunningAction;
+    final fill = isPrimary
+        ? scheme.primary
+        : context.raisedSurfaceLevel.colorOf(scheme);
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
+    final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
+    return SizedBox(
+      height: 48,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: AppShape.all(TjRadius.button),
+          shadows: isPrimary && enabled
+              ? TjElevation.accent(scheme.primary)
+              : null,
+        ),
+        child: PressSurface(
+          fill: enabled ? fill : context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(TjRadius.button),
+          foreground: enabled ? foreground : scheme.onSurface,
+          textStyle: style,
+          look: PressLook.tint,
+          padding: const EdgeInsets.symmetric(horizontal: TjSpace.sm),
+          onPressed: enabled ? onPressed : null,
+          childFills: true,
+          child: Center(
+            child: Text(
+              text,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: enabled ? style : style.copyWith(color: scheme.onSurface),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -216,7 +285,6 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
       tianjiNodeProvider(outbound.stamp?.chains.firstOrNull ?? ''),
     );
     final services = ref.watch(serviceStatusProvider);
-    final dns = ref.watch(patchClashConfigProvider).dns;
     final ipv6 = ref.watch(patchClashConfigProvider).ipv6;
     final globalIpv6 = ref.watch(globalIpv6Provider);
     final tunConfigured = ref.watch(patchClashConfigProvider).tun.enable;
@@ -234,17 +302,6 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
             : ref.watch(authorizedTunEnableProvider) ==
                       TunAuthorizationState.authorized &&
                   !ref.watch(tunStartFailedProvider));
-    final mainlandPolicy = dns.nameserverPolicy.entries.any((entry) {
-      final key = entry.key.toLowerCase();
-      final server = entry.value;
-      return (key.contains('cn') || key.endsWith('.cn')) &&
-          (server.contains('114.114.114.114') || server.contains('223.5.5.5'));
-    });
-    final dnsDetail = [
-      if (dns.enhancedMode == DnsMode.fakeIp || dns.nameserver.isNotEmpty)
-        strings.businessProxyDnsRemote,
-      if (mainlandPolicy) strings.businessRegionLocalDns,
-    ].join(' · ');
     final route = ref.watch(routeTrackerProvider);
     final outboundResult = outboundDiagnosticResult(
       active: active,
@@ -370,79 +427,348 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         .where((check) => check.result == DiagnosticResult.failed)
         .length;
     final unverified = checks.length - passed - failed;
-    final gutter = TjSpace.pageGutter(context);
-    final summary = isLoading
-        ? strings.loading
-        : failed > 0
-        ? '${strings.diagnosticsFailed} $failed · ${strings.diagnosticsPassed} $passed'
-        : '${strings.diagnosticsPassed} $passed · ${strings.diagnosticsUnverified} $unverified';
-    final notice = Padding(
-      padding: EdgeInsets.symmetric(horizontal: gutter),
-      child: TjNotice(
-        compact: true,
-        level: failed > 0 ? TjNoticeLevel.danger : TjNoticeLevel.info,
-        title: summary,
+    final summary = strings.diagnosticsSummary(failed, passed, unverified);
+    final footnote = strings.diagnosticsDnsFootnote;
+    final level = context.raisedSurfaceLevel;
+    final scheme = context.colorScheme;
+    final runLabel = hasResult
+        ? strings.diagnosticsRunAgain
+        : strings.diagnosticsStart;
+    final list = SurfaceScope(
+      level: level,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: level.colorOf(scheme),
+          shape: TjRadius.cardShape,
+          shadows: TjElevation.card(context),
+        ),
+        child: Column(
+          children: [
+            for (var index = 0; index < checks.length; index++) ...[
+              if (index > 0) const TjSectionDivider(startInset: TjSpace.md),
+              _DiagnosticRow(
+                key: ValueKey('diagnostic-row:${checks[index].title}'),
+                check: checks[index],
+                running: isLoading,
+                runIndex: isLoading ? index : -1,
+                currentIndex: isLoading ? _currentIndex(checks) : -1,
+              ),
+            ],
+          ],
+        ),
       ),
     );
-    final counts = Padding(
-      padding: EdgeInsets.symmetric(horizontal: gutter),
-      child: Wrap(
-        spacing: TjSpace.xs,
-        runSpacing: TjSpace.xs,
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isLoading) ...[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: TjSpace.xxs),
+            child: Text(
+              strings.diagnosticsRunning,
+              style: TjText.footnote(context),
+            ),
+          ),
+          const SizedBox(height: 10),
+          list,
+        ] else ...[
+          _SummaryBanner(failed: failed, summary: summary),
+          const SizedBox(height: 10),
+          list,
+          const SizedBox(height: TjSpace.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
+            child: Text(footnote, style: TjText.caption(context)),
+          ),
+        ],
+        if (widget.showRunButton) ...[
+          const SizedBox(height: TjSpace.sm),
+          SizedBox(
+            width: double.infinity,
+            child: _FooterButton(
+              label: runLabel,
+              isPrimary: true,
+              enabled: !isLoading,
+              onPressed: widget.onRun,
+            ),
+          ),
+        ],
+      ],
+    );
+    return body;
+  }
+}
+
+int _currentIndex(List<_DiagnosticCheck> checks) {
+  final index = checks.indexWhere(
+    (check) => check.result == DiagnosticResult.unverified,
+  );
+  return index;
+}
+
+class _SummaryBanner extends StatelessWidget {
+  const _SummaryBanner({required this.failed, required this.summary});
+
+  final int failed;
+  final String summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final dangerous = failed > 0;
+    final accent = dangerous
+        ? BusinessPalette.errorForegroundFor(scheme.brightness)
+        : accentInkOf(scheme);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: accent.withValues(alpha: 0.12),
+        shape: AppShape.all(TjRadius.highlight),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          spacing: 10,
+          children: [
+            IconTheme(
+              data: IconThemeData(size: 17, color: accent),
+              child: GlyphIcon(dangerous ? AppGlyphs.error : AppGlyphs.info),
+            ),
+            Expanded(
+              child: Text(
+                summary,
+                style: TjText.footnote(
+                  context,
+                ).copyWith(color: accent, height: 18 / 13),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiagnosticRow extends StatelessWidget {
+  const _DiagnosticRow({
+    super.key,
+    required this.check,
+    required this.running,
+    required this.currentIndex,
+    required this.runIndex,
+  });
+
+  final _DiagnosticCheck check;
+  final bool running;
+  final int currentIndex;
+  final int runIndex;
+
+  bool get _pending =>
+      running &&
+      check.result == DiagnosticResult.unverified &&
+      runIndex > currentIndex;
+  bool get _current =>
+      running &&
+      check.result == DiagnosticResult.unverified &&
+      runIndex == currentIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final level = context.surfaceLevel;
+    final detail = _rowDetail(check, strings);
+    final action = check.onAction;
+    final subtitle = detail == null && action == null
+        ? null
+        : Row(
+            spacing: TjSpace.xs,
+            children: [
+              if (detail != null)
+                Flexible(
+                  child: Text(
+                    detail,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TjText.caption(
+                      context,
+                    ).copyWith(height: 16 / 12, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              if (action != null)
+                PressSurface(
+                  fill: const Color(0x00000000),
+                  shape: AppShape.sm,
+                  look: PressLook.tint,
+                  onPressed: action,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Text(
+                    strings.diagnosticsEnableTun,
+                    style: TjText.captionStrong(
+                      context,
+                    ).copyWith(color: accentInkOf(scheme)),
+                  ),
+                ),
+            ],
+          );
+    final trailing = running
+        ? (check.result != DiagnosticResult.unverified
+              ? Text(
+                  check.result == DiagnosticResult.passed
+                      ? strings.diagnosticsPassed
+                      : strings.diagnosticsFailed,
+                  style: TjText.caption(context),
+                )
+              : _current
+              ? Text(
+                  strings.diagnosticsChecking,
+                  style: TjText.caption(context),
+                )
+              : null)
+        : _statusPill(context, check.result);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: TjSpace.md,
+        vertical: running ? 13 : 11,
+      ),
+      child: Row(
+        spacing: TjSpace.sm,
         children: [
-          TjChip(
-            label: '$passed ${strings.diagnosticsPassed}',
-            tone: TjChipTone.ok,
-            dot: true,
+          _rowLeading(context, level),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  check.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TjText.subheadline(context).copyWith(
+                    color: _pending
+                        ? scheme.onSurfaceVariant
+                        : scheme.onSurface,
+                  ),
+                ),
+                if (!running && subtitle != null) subtitle,
+              ],
+            ),
           ),
-          TjChip(
-            label: '$failed ${strings.diagnosticsFailed}',
-            tone: TjChipTone.danger,
-            dot: true,
-          ),
-          TjChip(
-            label: '$unverified ${strings.diagnosticsUnverified}',
-            tone: TjChipTone.neutral,
-            dot: true,
-          ),
+          if (trailing != null) ...[
+            const SizedBox(width: TjSpace.xxs),
+            trailing,
+          ],
         ],
       ),
     );
-    final rows = TjSection(
-      first: true,
-      footer: dnsDetail.isEmpty ? null : dnsDetail,
-      children: [
-        for (final check in checks)
-          _DiagnosticRow(
-            key: ValueKey('diagnostic-row:${check.title}'),
-            check: check,
-          ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: TjSpace.sm,
-      children: [
-        notice,
-        counts,
-        rows,
-        if (widget.showRunButton)
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: SizedBox(
-              width: double.infinity,
-              child: TjButton.primary(
-                label: hasResult
-                    ? strings.diagnosticsRunAgain
-                    : strings.diagnosticsStart,
-                busy: isLoading,
-                onPressed: isLoading ? null : widget.onRun,
+  }
+
+  Widget _rowLeading(BuildContext context, SurfaceLevel level) {
+    final scheme = context.colorScheme;
+    if (_pending) {
+      return SizedBox.square(
+        dimension: 22,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: AppShape.circle.copyWith(
+              side: BorderSide(
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
+                width: 2,
               ),
             ),
           ),
-      ],
-    );
+        ),
+      );
+    }
+    if (_current) {
+      return SizedBox.square(
+        dimension: 22,
+        child: ActivityIndicator(size: 22, color: scheme.primary),
+      );
+    }
+    return switch (check.result) {
+      DiagnosticResult.passed => BusinessSelectionBadge(
+        size: 22,
+        outlineColor: level.colorOf(scheme),
+      ),
+      DiagnosticResult.failed => SizedBox.square(
+        dimension: 22,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: BusinessPalette.errorForegroundFor(scheme.brightness),
+            shape: AppShape.circle,
+          ),
+          child: const Center(
+            child: IconTheme(
+              data: IconThemeData(size: 12, color: Color(0xFFFFFFFF)),
+              child: GlyphIcon(AppGlyphs.close),
+            ),
+          ),
+        ),
+      ),
+      DiagnosticResult.unverified => SizedBox.square(
+        dimension: 22,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: context.raisedSurfaceLevel.colorOf(scheme),
+            shape: AppShape.circle,
+          ),
+          child: Center(child: Text('–', style: TjText.captionStrong(context))),
+        ),
+      ),
+    };
   }
+}
+
+Widget _statusPill(BuildContext context, DiagnosticResult result) {
+  final strings = context.appLocalizations;
+  final scheme = context.colorScheme;
+  final (label, foreground) = switch (result) {
+    DiagnosticResult.passed => (
+      strings.diagnosticsPassed,
+      BusinessPalette.okForegroundFor(scheme.brightness),
+    ),
+    DiagnosticResult.failed => (
+      strings.diagnosticsFailed,
+      BusinessPalette.errorForegroundFor(scheme.brightness),
+    ),
+    DiagnosticResult.unverified => (
+      strings.diagnosticsUnverified,
+      scheme.onSurfaceVariant,
+    ),
+  };
+  final fill = result == DiagnosticResult.unverified
+      ? context.raisedSurfaceLevel.colorOf(scheme)
+      : foreground.withValues(alpha: 0.12);
+  return DecoratedBox(
+    decoration: ShapeDecoration(color: fill, shape: AppShape.sm),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: TjText.captionStrong(context).copyWith(color: foreground),
+      ),
+    ),
+  );
+}
+
+String? _rowDetail(_DiagnosticCheck check, AppLocalizations strings) {
+  if (check.result == DiagnosticResult.passed) return null;
+  final status = switch (check.result) {
+    DiagnosticResult.passed => strings.diagnosticsPassed,
+    DiagnosticResult.failed => strings.diagnosticsFailed,
+    DiagnosticResult.unverified => strings.diagnosticsUnverified,
+  };
+  final suggestion = check.suggestion;
+  if (check.result == DiagnosticResult.failed && suggestion != null) {
+    return suggestion;
+  }
+  final detail = check.detail;
+  if (detail != null && detail != status && detail != strings.servicePending) {
+    return detail;
+  }
+  return suggestion;
 }
 
 bool _isLoading(WidgetRef ref) {
@@ -597,69 +923,3 @@ String _selectionDetail(
         : strings.businessExitCountryMismatch(actual, expected),
   SelectionVerdict.egressAnomaly => strings.businessExitAnomaly,
 };
-
-class _DiagnosticRow extends StatelessWidget {
-  const _DiagnosticRow({super.key, required this.check});
-
-  final _DiagnosticCheck check;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.appLocalizations;
-    final glyph = switch (check.result) {
-      DiagnosticResult.passed => DrawnCheck(
-        size: 18,
-        color: FeedbackTokens.success(context),
-      ),
-      DiagnosticResult.failed => const GlyphIcon(AppGlyphs.close),
-      DiagnosticResult.unverified => const GlyphIcon(AppGlyphs.remove),
-    };
-    final status = switch (check.result) {
-      DiagnosticResult.passed => strings.diagnosticsPassed,
-      DiagnosticResult.failed => strings.diagnosticsFailed,
-      DiagnosticResult.unverified => strings.diagnosticsUnverified,
-    };
-    final tone = switch (check.result) {
-      DiagnosticResult.passed => TjChipTone.ok,
-      DiagnosticResult.failed => TjChipTone.danger,
-      DiagnosticResult.unverified => TjChipTone.neutral,
-    };
-    final action = check.onAction;
-    return TjRow(
-      leading: glyph,
-      title: check.title,
-      subtitle: _rowDetail(check, status, strings),
-      subtitleMaxLines: 1,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TjChip(label: status, tone: tone, dot: true),
-          if (action != null) ...[
-            const SizedBox(width: TjSpace.xs),
-            TjButton.plain(
-              label: strings.diagnosticsEnableTun,
-              size: TjButtonSize.small,
-              onPressed: action,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-String _rowDetail(
-  _DiagnosticCheck check,
-  String status,
-  AppLocalizations strings,
-) {
-  final suggestion = check.suggestion;
-  if (check.result == DiagnosticResult.failed && suggestion != null) {
-    return suggestion;
-  }
-  final detail = check.detail;
-  if (detail != null && detail != status && detail != strings.servicePending) {
-    return detail;
-  }
-  return suggestion ?? ' ';
-}

@@ -255,6 +255,12 @@ ColorScheme readablePrimaryScheme(ColorScheme scheme) {
   );
 }
 
+/// The accent at the weight of a selected row or chip. Dark surfaces need more
+/// of it to read as a step from the card.
+Color accentSoftOf(ColorScheme scheme) => scheme.primary.withValues(
+  alpha: scheme.brightness == Brightness.dark ? 0.16 : 0.08,
+);
+
 /// The accent as text or a small icon. A fill deep enough for a white label is
 /// too dark to read as text on a dark card, so this moves the accent away from
 /// the surface until it reads, its own selection tint included.
@@ -686,9 +692,9 @@ abstract final class BusinessText {
   static TextStyle dockLabel(BuildContext context, {bool selected = false}) =>
       AppTextStyle.custom(
         context,
-        size: 12,
-        leading: 16,
-        weight: selected ? FontWeight.w600 : FontWeight.w400,
+        size: 11.5,
+        leading: 14,
+        weight: selected ? FontWeight.w600 : FontWeight.w500,
       );
 
   static TextStyle mobileMetric(BuildContext context) => AppTextStyle.custom(

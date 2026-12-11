@@ -25,6 +25,7 @@ class ThemePreset {
       theme.colorStyle == colorStyle &&
       theme.background == background &&
       theme.sidebarBlur == sidebarBlur &&
+      !theme.followSunriseSunset &&
       (!desktop || theme.liquidGlass == liquidGlass) &&
       !theme.followSystemAccent;
 }
@@ -48,7 +49,7 @@ const themePresets = [
   ),
   ThemePreset(
     id: 'aurora',
-    primaryColor: 0xFF35C8C0,
+    primaryColor: 0xFF35D0C6,
     colorStyle: ColorStyle.vivid,
     background: 'aurora',
     liquidGlass: LiquidGlassMode.standard,
@@ -64,7 +65,7 @@ const themePresets = [
   ),
   ThemePreset(
     id: 'warmGold',
-    primaryColor: 0xFFC08A2E,
+    primaryColor: 0xFFD29A3A,
     colorStyle: ColorStyle.vivid,
     background: 'gold',
     liquidGlass: LiquidGlassMode.standard,
@@ -88,6 +89,7 @@ ThemeProps applyThemePreset(
   colorStyle: preset.colorStyle,
   background: preset.background,
   customBackgroundId: null,
+  followSunriseSunset: false,
   liquidGlass: desktop ? preset.liquidGlass : theme.liquidGlass,
   sidebarBlur: preset.sidebarBlur,
   followSystemAccent: false,

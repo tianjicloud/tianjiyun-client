@@ -124,7 +124,7 @@
   "themeColor": "主题色彩",
   "preview": "内测",
   "betaChannel": "参与内测",
-  "betaChannelDesc": "抢先体验新功能，可能不够稳定",
+  "betaChannelDesc": "提前体验新功能和版本，可随时退出，但稳定性可能较低。",
   "betaChannelConfirmTitle": "参与内测",
   "betaChannelConfirmDesc": "内测版本可能不够稳定。你可以随时关闭“参与内测”退出，之后将只接收正式版更新。",
   "betaReleaseTitle": "发现内测版更新",
@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "更新下载测试",
   "updateDownloadStarted": "已开始下载更新，可在首页查看进度",
   "updateReady": "更新已就绪",
-  "updateReadyTip": "更新已下载，点击安装",
+  "updateReadyTip": "更新已下载，点击安装。安装时会短暂断开连接。",
   "stopUpdateDownloadTip": "要停止下载更新吗？",
   "updateInstallFailed": "无法安装更新，可以前往发布页手动下载。",
   "updateNotVerified": "下载的更新未通过校验。",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "连接",
   "onboardingNotNow": "暂不连接",
   "onboardingVpnTitle": "需要一次系统授权",
-  "onboardingVpnDescription": "接下来系统会询问是否允许天机云创建 VPN 连接，请点「确定」。只需要授权这一次。",
+  "onboardingVpnDescription": "接下来系统会询问是否允许天机云建立 VPN 连接，点「确定」即可。只需授权一次，天机云不会读取你的浏览内容。",
   "onboardingContinue": "继续",
   "onboardingConnecting": "正在连接…",
   "onboardingConnectingDescription": "连上后会实际访问一次外网来确认",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "部分规则未能切换",
   "sceneSuspended": "家宽模式下，场景切换已暂停",
   "diagnosticsTitle": "一键诊断",
+  "diagnosticsDnsFootnote": "代理流量的域名由线路端解析 · 大陆域名由本地 DNS 解析",
+  "diagnosticsSummary": "未通过 {failed} · 通过 {passed} · 未能检测 {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "检测中…",
+  "diagnosticsRunningAction": "诊断中…",
+  "diagnosticsRunning": "正在逐项检查，大约需要 10 秒。",
   "diagnosticsRunAgain": "重新诊断",
   "diagnosticsStart": "开始诊断",
   "diagnosticsPassed": "通过",
@@ -1338,6 +1356,22 @@
     }
   },
   "businessNotConnected": "未连接",
+  "homeConnected": "已连接",
+  "homeEditCards": "编辑卡片",
+  "homeEditHomeCards": "编辑首页卡片",
+  "homeSessionDuration": "本次时长",
+  "homeClickToDisconnect": "点击断开",
+  "homeSwitchLine": "切换线路",
+  "homeThisMonth": "本月",
+  "homeVerified": "已校验",
+  "homeRealtimeTraffic": "实时流量",
+  "homeLast60Seconds": "近 60 秒",
+  "homeExitIp": "出口 IP",
+  "homeSubscriptionTraffic": "订阅与流量",
+  "homeTunHint": "虚拟网卡：所有软件都经过天机云，包括不认系统代理的游戏和命令行。没授权时自动退回系统代理，授权后恢复。",
+  "homeOutboundRuleHint": "国内直连，国外走代理",
+  "homeOutboundGlobalHint": "全部走代理",
+  "homeOutboundDirectHint": "全部不走代理",
   "businessTapToConnect": "轻点连接",
   "businessClickToConnect": "点击连接",
   "businessConnectVia": "将从「{line}」出去",
@@ -1583,7 +1617,7 @@
   "accentSakura": "樱粉",
   "accentForest": "森林",
   "businessMoreAppearance": "更多外观选项",
-  "pureBlackDesc": "仅在深色界面下生效，包括跟随系统且系统处于深色时。",
+  "pureBlackDesc": "深色时生效，OLED 屏幕更省电",
   "businessProxyCardDensity": "线路卡片密度",
   "businessProxyIcons": "线路图标",
   "businessMinimizeToTray": "最小化到托盘",
@@ -1805,6 +1839,13 @@
       "expected": {}
     }
   },
+  "businessExitMismatchNotice": "出口与所选不一致：所选线路在{expected}，实际出口在{actual}。点此重新检测。",
+  "@businessExitMismatchNotice": {
+    "placeholders": {
+      "expected": {},
+      "actual": {}
+    }
+  },
   "businessExitKindMismatch": "出口类型与所选线路不一致",
   "businessExitAnomaly": "线路异常，请联系客服",
   "businessRegionLocalDns": "大陆域名由本地 DNS 解析",
@@ -1896,7 +1937,7 @@
   "profileShowPlanInfo": "在首页显示套餐信息",
   "profileExpiryNotifications": "到期与流量提醒",
   "alwaysOnVpn": "始终开启 VPN",
-  "alwaysOnVpnDescription": "在系统设置中为天机云开启",
+  "alwaysOnVpnDescription": "在系统设置中为天机云开启，断网时也不会绕过天机云。",
   "alwaysOnVpnProtected": "已开启断线保护",
   "alwaysOnVpnAlwaysOnOnly": "已始终开启，建议再打开「屏蔽未使用 VPN 的连接」",
   "alwaysOnVpnRecommended": "建议开启：VPN 断开时不让流量漏出，降低谷歌判定为中国地区的概率",
@@ -1918,7 +1959,7 @@
   "diagnosticsIpv6ProxyOnly": "仅系统代理无法接管所有应用，IPv6 可能直连。请开启 TUN。",
   "diagnosticsEnableTun": "开启 TUN",
   "diagnosticsIpv6Direct": "IPv6 未由 TUN 或系统代理接管，可能直接访问。",
-  "businessDashboardEditorHint": "拖动卡片排序，连接和场景固定在顶部。",
+  "businessDashboardEditorHint": "拖动卡片排序，连接、出站模式和场景固定在顶部。",
   "customEditorPanelEmpty": "选择列表中的项目，在此处编辑其设置。",
   "residentialPageExplanation": "切换后，需要代理的分组立刻改从所选家宽出去，连接会短暂重建；大陆与直连流量仍按订阅分流。部分目标可能由服务端使用替代出口。",
   "interfaceMemory": "界面内存",
@@ -1942,7 +1983,7 @@
   "providerUpdateFailedUsingOld": "更新失败，使用旧版",
   "businessContactSupport": "联系客服",
   "remoteUpdateRequiredTitle": "需要更新",
-  "remoteUpdateRequiredMessage": "当前版本过旧，请更新后继续使用",
+  "remoteUpdateRequiredMessage": "当前版本过旧，请更新后继续使用。",
   "remoteTelegramSupport": "Telegram 客服群",
   "service": "服务",
   "restartService": "重启服务",
@@ -2003,6 +2044,25 @@
   "businessStatusActive": "生效中",
   "businessStatusExpiringSoon": "即将到期",
   "businessNoSubscription": "还没有绑定设备",
+  "businessUnboundDescription": "绑定后这里显示套餐、剩余天数和流量。",
+  "businessExpiredNotice": "套餐已过期，续费后自动恢复，线路和设置都会保留。",
+  "businessDeleteSubscriptionConfirm": "确定删除当前订阅吗？",
+  "businessTrafficPerMonth": "{quota} / 月",
+  "businessEveryHours": "每 {hours} 小时",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count} 个配置",
   "businessRemainingLabel": "剩余",
   "businessExpiryDateLabel": "到期日期",
@@ -2080,7 +2140,9 @@
   },
   "logUploadFeedbackSubmit": "上传日志并联系客服",
   "logUploadRecords": "日志上传记录",
+  "logRecordsDescription": "把记录码发给客服，客服就能找到对应的日志。点一行即可复制。",
   "logUploadCodeGuidance": "请把日志码发给客服。之后也可以在『设置 → 日志上传记录』或网页面板『我的设备』里找到它。",
+  "logUploadDoneNote": "把这串记录码发给客服即可。上传前已去掉网址和 IP。",
   "logUploadContactSupport": "联系客服",
   "logRecordsEmpty": "还没有上传过日志",
   "logRecordsUnavailable": "暂时无法获取",
@@ -2120,6 +2182,15 @@
   "businessLineGroupOrderHint": "拖动右侧把手调整顶部分组标签顺序。",
   "appProxyRouteMultiCount": "{count} 条线路",
   "businessLineLayoutTitle": "显示布局",
+  "businessSearchResultCount": "在全部分组中找到 {count} 条",
+  "@businessSearchResultCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "businessSearchFilterHint": "只显示名称或地区匹配的线路",
+  "businessSearchNoMatchHint": "换个关键词，比如地区「日本」或线路名",
+  "businessSearchEscClose": "Esc 关闭",
   "businessLineColumnsTitle": "每行列数",
   "businessLineColumnsAuto": "自动",
   "businessLineColumnsOne": "单列",
@@ -2170,7 +2241,7 @@
   "unbindDeviceConfirm": "确认解除此设备的绑定？解绑后将删除本机设备密钥和天机订阅缓存。",
   "unbindDeviceSuccess": "已解除设备绑定",
   "customRoutingTitle": "自定义规则",
-  "customRoutingDescription": "选一个 App 或网站，指定它走哪条线路。其余流量继续走你在线路页的选择。",
+  "customRoutingDescription": "选一个 App 或网站，指定它走哪条线路。其余流量继续走你在线路页的选择。规则跟着账号走，换设备也会保留。",
   "customRoutingAppsLocal": "App · 仅本机",
   "appRulesLocalOnly": "仅保存在本机",
   "appRulesSynced": "已与账号同步",
@@ -2251,5 +2322,89 @@
   "backgroundOverlay": "遮罩深浅",
   "backgroundOverlayLight": "浅",
   "backgroundOverlayStrong": "深",
-  "currentThemeSet": "当前套装"
+  "currentThemeSet": "当前套装",
+  "appearancePreviewLineLabel": "当前线路",
+  "appearancePreviewLineName": "东京家宽 · 04",
+  "appearancePreviewConnectedDelay": "已连接 · 37 ms",
+  "appearanceCustomDescription": "配色与背景",
+  "appearanceMyThemeSuffix": " · 我的",
+  "appearanceThemeHelp": "长按我的主题可改名或删除。",
+  "appearanceSunriseSunset": "日出日落",
+  "appearanceLightHint": "始终使用浅色外观。",
+  "appearanceDarkHint": "始终使用深色外观。",
+  "appearanceFollowSystemHint": "跟随手机的深色模式设置。",
+  "appearanceSunriseSunsetHint": "每天早上 6 点与下午 6 点自动切换，无需定位权限。",
+  "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
+  "appearancePureBlackBackground": "纯黑背景",
+  "appearanceTextSize": "文字大小",
+  "appearancePureBlackDescriptionDesktop": "深色时生效",
+  "homeConnectAriaOn": "已连接，点击断开",
+  "homeConnectAriaBusy": "正在连接",
+  "homeConnectAriaOff": "未连接，点击连接",
+  "homeConnectHintOn": "已保护 · 点击断开",
+  "homeConnectHintBusy": "正在连接…",
+  "homeExpiredNotice": "套餐已过期，暂时无法连接。续费后自动恢复。",
+  "homeExpiredStatus": "未连接 · 套餐已过期",
+  "homeRenewNow": "去续费",
+  "homeSoonNotice": "套餐还剩 {days} 天到期，到期后将无法连接。",
+  "homeTunUnauthorizedNotice": "未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeTunStartFailedNotice": "虚拟网卡未能启动，已临时改用系统代理，游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeCardsTitle": "首页卡片",
+  "homeCardsFixedSection": "固定在顶部",
+  "homeCardsShownSection": "首页显示（拖动排序）",
+  "@homeSoonNotice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "customRoutingNextChooseExit": "下一步：选线路",
+  "customRoutingServicesHint": "常用服务会同时加上它的 App 和网站。",
+  "customRoutingRegionCapsule": "按地区：{region}（最快 {delay} ms）",
+  "customRoutingRegionCapsuleNoDelay": "按地区：{region}",
+  "customRoutingRegionAutoFastest": "{region}（自动选最快）",
+  "customRoutingLineCount": "{count} 条",
+  "customRoutingFastestPrefix": "当前最快：",
+  "businessSettingsGeneralSummary": "首页卡片、语言、提醒、隐私",
+  "businessSettingsNetworkSummary": "IPv6、局域网直连、家宽检测",
+  "businessSettingsUpdateSummary": "参与内测、自动更新、版本",
+  "businessSettingsAdvancedSummary": "虚拟网卡、DNS、规则与覆写",
+  "businessSettingsChannelBeta": "内测通道",
+  "businessSettingsChannelStable": "正式通道",
+  "businessTunTakeoverRecommended": "推荐 · 所有软件都经过天机云，含游戏和命令行",
+  "businessSystemProxyTakeoverDesc": "只接管认系统代理的软件（浏览器等）",
+  "businessLocalDirectDesc": "打印机、NAS 等本地设备不走代理",
+  "businessResidentialCheckDesc": "家宽出口异常时提醒你",
+  "feedbackSuccessDesc": "客服回复后，可在「查看回复」里看到。",
+  "feedbackSuccessDescWithLog": "客服回复后，可在「查看回复」里看到。日志已一起上传。",
+  "profileExpiryNotificationsDesc": "快到期或流量快用完时通知你",
+  "businessSilentLaunchDesc": "启动时不弹出主窗口",
+  "antiLeakModeBusinessDesc": "天机云断开时阻止流量绕过代理直连，避免暴露真实 IP",
+  "antiLeakModeBusinessDescDesktop": "天机云断开时阻止流量绕过代理直连",
+  "antiLeakModeBusinessNote": "开启防泄漏后，断开连接期间无法上网，直到重新连接或关闭此项。",
+  "healthTelemetryBusinessDesc": "帮助我们改进稳定性，不含浏览内容",
+  "businessOnDemandConnectionDesc": "连上指定 Wi-Fi 时自动断开",
+  "businessActivityDesc": "运行日志、连接与请求、DNS 查询",
+  "businessInstalled": "已安装",
+  "businessNotInstalled": "未安装",
+  "businessOpenSourceProjects": "项目 · 内核 · FlClash",
+  "businessNotSet": "未设置",
+  "tianjiBackupLineActive": "备用 IP 线路",
+  "tianjiSwitchBackAction": "切回",
+  "disconnectAll": "全部断开",
+  "advancedConfigNotice": "这里的改动可能导致无法连接，建议只在客服指导下修改。",
+  "line": "线路",
+  "customRoutingSearchAppsHint": "搜索应用名",
+  "customRoutingInstalledCount": "已安装 {installed} 个应用 · 已选 {selected} 个",
+  "customRoutingPermissionTitle": "需要读取已安装的应用",
+  "customRoutingPermissionDesc": "用来列出手机里的 App 供你选择，只在本机读取，不会上传。",
+  "customRoutingPermissionLater": "也可以先用「常用服务」",
+  "customRoutingSitesNotice": "网站规则跟着账号走，在其它设备登录同一账号也会生效。",
+  "customRoutingDomainHelper": "子域名会一起生效（如 chat.openai.com）。",
+  "customRoutingNextChooseExitCount": "下一步：选线路（{count} 个）",
+  "appProxyAddFromFileExe": "从本机选择软件（.exe）",
+  "appProxyAddFromFileApp": "从本机选择软件（.app）",
+  "appProxyManualInlineLabel": "或手动输入进程名或规则",
+  "appProxyManualInlineHint": "例如 Cursor.exe、ChatGPT*"
 }

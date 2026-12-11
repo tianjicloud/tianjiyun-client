@@ -18,8 +18,12 @@ final _dark = ThemeData(
   ),
 );
 
-String _assetName(WidgetTester tester) =>
-    (tester.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
+Iterable<Image> _images(WidgetTester tester) =>
+    tester.widgetList<Image>(find.byType(Image));
+
+String _assetName(WidgetTester tester) => _images(tester)
+    .map((image) => (image.image as AssetImage).assetName)
+    .firstWhere((name) => name.endsWith('.jpg'));
 
 void main() {
   tearDown(dialogs.releaseBanners);
@@ -87,7 +91,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text(appSlogan), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(Image), findsNWidgets(2));
     await tester.pumpAndSettle();
     expect(find.text(appSlogan), findsNothing);
     expect(find.byType(Image), findsNothing);
@@ -118,6 +122,26 @@ void main() {
     );
     await tester.pump();
     expect(_assetName(tester), 'assets/images/splash_light.jpg');
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the emblem sits apart at the native splash logo width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      TestApp(
+        theme: _light,
+        darkTheme: _dark,
+        child: const BrandSplashGate(child: Text('home')),
+      ),
+    );
+    await tester.pump();
+    final emblem = _images(tester).singleWhere(
+      (image) =>
+          (image.image as AssetImage).assetName ==
+          'assets/images/splash_emblem.png',
+    );
+    expect(emblem.width, closeTo(288 * 0.476, 0.01));
     await tester.pumpAndSettle();
   });
 }

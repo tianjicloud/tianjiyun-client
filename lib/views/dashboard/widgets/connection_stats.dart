@@ -12,7 +12,9 @@ import 'connections_table.dart';
 /// The counts of the three feeds, each opening its list, for the phone and
 /// for a desktop page too short for the table.
 class ConnectionStatsCard extends ConsumerStatefulWidget {
-  const ConnectionStatsCard({super.key});
+  const ConnectionStatsCard({super.key, this.home = false});
+
+  final bool home;
 
   @override
   ConsumerState<ConnectionStatsCard> createState() =>
@@ -32,41 +34,73 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
 
   @override
   Widget build(BuildContext context) {
-    final shape = AppShape.all(
-      dashboardCardRadius(DashboardDensityScope.of(context), context: context) -
-          _inset,
+    final home = widget.home;
+    final shape = home
+        ? AppShape.all(12)
+        : AppShape.all(
+            dashboardCardRadius(
+                  DashboardDensityScope.of(context),
+                  context: context,
+                ) -
+                _inset,
+          );
+    final stats = Row(
+      children: [
+        _Stat(
+          feed: DashboardFeed.connections,
+          shape: shape,
+          count: ValueListenableBuilder(
+            valueListenable: connectionCount,
+            builder: (context, count, _) => _Count(count),
+          ),
+        ),
+        _Stat(
+          feed: DashboardFeed.requests,
+          shape: shape,
+          count: ThrottledCount(
+            provider: requestCountProvider,
+            builder: (_, count) => _Count(count),
+          ),
+        ),
+        _Stat(
+          feed: DashboardFeed.dns,
+          shape: shape,
+          count: ThrottledCount(
+            provider: dnsQueryCountProvider,
+            builder: (_, count) => _Count(count),
+          ),
+        ),
+      ],
     );
+    if (home) {
+      return DashboardCard(
+        key: const ValueKey('home-connection-stats-card'),
+        semanticLabel: context.appLocalizations.connectionStats,
+        radius: 20,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(
+              context.appLocalizations.connectionStats,
+              maxLines: 1,
+              style: AppTextStyle.custom(
+                context,
+                size: 12,
+                leading: 16,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
+            stats,
+          ],
+        ),
+      );
+    }
     return DashboardCard(
       semanticLabel: context.appLocalizations.connectionStats,
       padding: const EdgeInsets.all(_inset),
-      child: Row(
-        children: [
-          _Stat(
-            feed: DashboardFeed.connections,
-            shape: shape,
-            count: ValueListenableBuilder(
-              valueListenable: connectionCount,
-              builder: (context, count, _) => _Count(count),
-            ),
-          ),
-          _Stat(
-            feed: DashboardFeed.requests,
-            shape: shape,
-            count: ThrottledCount(
-              provider: requestCountProvider,
-              builder: (_, count) => _Count(count),
-            ),
-          ),
-          _Stat(
-            feed: DashboardFeed.dns,
-            shape: shape,
-            count: ThrottledCount(
-              provider: dnsQueryCountProvider,
-              builder: (_, count) => _Count(count),
-            ),
-          ),
-        ],
-      ),
+      child: stats,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:fl_clash/core/health/feedback.dart';
 import 'package:fl_clash/core/health/log_uploader.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,16 @@ void main() {
     expect(find.text('同时上传日志'), findsNothing);
   });
 
+  testWidgets('the type rows use the shared selection badge', (tester) async {
+    await _pump(tester);
+    expect(find.byType(BusinessSelectionBadge), findsOneWidget);
+
+    await tester.tap(find.text('功能建议'));
+    await tester.pump();
+
+    expect(find.byType(BusinessSelectionBadge), findsOneWidget);
+  });
+
   testWidgets('the text box shows its character count', (tester) async {
     await _pump(tester);
     expect(find.text('0/1000'), findsOneWidget);
@@ -93,7 +104,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
 
     expect(find.text('已收到，我们会尽快回复'), findsOneWidget);
+    expect(find.text('客服回复后，可在「查看回复」里看到。日志已一起上传。'), findsOneWidget);
     expect(find.text('查看回复'), findsOneWidget);
+    expect(find.text('关闭'), findsOneWidget);
   });
 
   testWidgets('404 sends an issue into the old log upload flow', (

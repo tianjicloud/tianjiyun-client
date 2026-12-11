@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'print.dart';
 import 'protocol.dart';
 
+const tianjiUriScheme = 'tianji';
+
 String? profileUrlFromQrCodes(Iterable<String?> values) {
   for (final value in values) {
     final text = value?.trim();
@@ -15,7 +17,7 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
     }
     final bindCode = parseBindingCodeInput(text);
     if (bindCode != null) {
-      return 'tianji://bind?code=$bindCode';
+      return '$tianjiUriScheme://bind?code=$bindCode';
     }
   }
   return null;
@@ -97,7 +99,7 @@ class LinkManager {
     commonPrint.log('onAppLink: ${uri.scheme}://${uri.host}');
     final bindCode = bindCodeFromUri(uri);
     if (bindCode != null) {
-      installConfigCallBack('tianji://bind?code=$bindCode');
+      installConfigCallBack('$tianjiUriScheme://bind?code=$bindCode');
       return;
     }
     final url = installConfigUrl(uri);

@@ -17,7 +17,7 @@ import 'package:prism_ui/prism_ui.dart';
 
 const _expandedSidebarWidth = 220.0;
 const _compactSidebarWidth = 56.0;
-const _dockHeight = 72.0;
+const _dockHeight = 64.0;
 
 String _navigationLabel(
   BuildContext context,
@@ -262,27 +262,52 @@ class _SubscriptionSummary extends StatelessWidget {
           : context.colorScheme.onSurfaceVariant,
     );
     final semanticLabel = '${profile.realLabel} · $label';
-    final rowShape = TjRadius.highlightShape;
     if (!expanded) {
+      final days = status.daysLeft ?? 0;
+      final daysLabel = l10n.profileDaysLeft(days);
+      final daysColor = status.expired
+          ? BusinessPalette.errorForegroundFor(context.colorScheme.brightness)
+          : BusinessPalette.connectedForegroundFor(
+              context.colorScheme.brightness,
+            );
       return Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Semantics(
           button: true,
-          label: semanticLabel,
+          label: '${profile.realLabel} · $daysLabel',
           child: Tooltip(
-            message: semanticLabel,
+            message: '${profile.realLabel} · $daysLabel',
             child: FocusRing(
-              shape: rowShape,
+              shape: AppShape.all(12),
               child: PressRegion(
                 onTap: onTap,
-                shape: rowShape,
+                shape: AppShape.all(12),
                 overlay: PressRegion.hoverOverlay,
-                child: SizedBox(
-                  height: 38,
-                  child: Center(
-                    child: IconTheme.merge(
-                      data: IconThemeData(size: 18, color: stateColor),
-                      child: const GlyphIcon(AppGlyphs.clock),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                    width: 38,
+                    height: 38,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: dark
+                            ? BusinessPalette.sidebarDarkBackground
+                            : BusinessPalette.sidebarSelection,
+                        shape: AppShape.all(12),
+                        shadows: TjElevation.control(context),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$days',
+                          maxLines: 1,
+                          style: AppTextStyle.custom(
+                            context,
+                            size: 11,
+                            leading: 14,
+                            weight: FontWeight.w700,
+                          ).copyWith(color: daysColor),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -394,11 +419,11 @@ class _BusinessSidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = context.colorScheme.brightness == Brightness.dark;
     final macOS = MacOSStyle.of(context);
-    final rowShape = TjRadius.highlightShape;
+    final rowShape = expanded ? TjRadius.highlightShape : AppShape.all(10);
     final foreground = selected
         ? context.colorScheme.onSurface
         : context.colorScheme.onSurfaceVariant;
-    return Padding(
+    final child = Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         button: true,
@@ -416,6 +441,7 @@ class _BusinessSidebarItem extends StatelessWidget {
               child: SizedBox(
                 key: ValueKey('business-sidebar-${item.label.name}'),
                 height: 38,
+                width: expanded ? null : 38,
                 child: Stack(
                   alignment: AlignmentDirectional.centerStart,
                   children: [
@@ -449,7 +475,7 @@ class _BusinessSidebarItem extends StatelessWidget {
                         children: [
                           IconTheme.merge(
                             data: IconThemeData(
-                              size: 20,
+                              size: expanded ? 20 : 18,
                               color: selected
                                   ? context.colorScheme.primary
                                   : foreground,
@@ -484,6 +510,7 @@ class _BusinessSidebarItem extends StatelessWidget {
         ),
       ),
     );
+    return child;
   }
 }
 
@@ -500,23 +527,33 @@ class BusinessNavigationDock extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static double insetOf(BuildContext context) =>
-      _dockHeight + MediaQuery.paddingOf(context).bottom;
+      100 + MediaQuery.paddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return SizedBox(
-      height: _dockHeight + bottom,
-      child: Surface(
-        color: context.colorScheme.brightness == Brightness.light
-            ? BusinessPalette.dockLight
-            : BusinessPalette.dockDark,
-        shape: Border(top: Divider.createBorderSide(context)),
-        child: Padding(
-          padding: EdgeInsets.only(bottom: bottom),
-          child: SizedBox(
-            key: const ValueKey('business-navigation-dock-bar'),
-            height: _dockHeight,
+    final scheme = context.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 20),
+      child: SizedBox(
+        key: const ValueKey('business-navigation-dock-bar'),
+        height: _dockHeight,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: dark
+                ? const Color.fromRGBO(28, 35, 46, 0.9)
+                : const Color.fromRGBO(255, 255, 255, 0.92),
+            shape: AppShape.full.copyWith(
+              side: BorderSide(
+                color: scheme.onSurface.withValues(alpha: dark ? 0.12 : 0.07),
+                width: 0.5,
+              ),
+            ),
+            shadows: TjElevation.card(context),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
             child: Row(
               children: [
                 for (final (index, item) in items.indexed)
@@ -549,37 +586,35 @@ class _BusinessDockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = context.colorScheme.brightness == Brightness.dark;
-    final primary = context.colorScheme.primary;
-    final color = selected
-        ? accentInkOf(context.colorScheme)
-        : context.colorScheme.onSurfaceVariant;
+    final scheme = context.colorScheme;
+    final color = selected ? accentInkOf(scheme) : scheme.onSurfaceVariant;
     return Semantics(
+      key: ValueKey('business-navigation-item-${item.label.name}'),
       button: true,
       selected: selected,
       label: _navigationLabel(context, item.label, mobile: true),
       child: FocusRing(
-        shape: AppShape.md,
+        shape: AppShape.full,
         child: PressRegion(
           onTap: onTap,
           overlay: PressRegion.hoverOverlay,
-          child: SizedBox(
-            height: _dockHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme.merge(
-                  data: IconThemeData(size: 20, color: color),
-                  child: Container(
-                    width: 56,
-                    height: 30,
-                    decoration: ShapeDecoration(
-                      color: selected
-                          ? primary.withValues(alpha: dark ? 0.2 : 0.1)
-                          : Colors.transparent,
-                      shape: AppShape.full,
-                    ),
-                    child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: SizedBox(
+              height: 50,
+              child: DecoratedBox(
+                key: ValueKey(
+                  'business-navigation-item-${item.label.name}-indicator',
+                ),
+                decoration: ShapeDecoration(
+                  color: selected ? accentSoftOf(scheme) : Colors.transparent,
+                  shape: AppShape.full,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(size: 21, color: color),
                       child: AnimatedGlyph(
                         glyph: item.label == PageLabel.tools
                             ? AppGlyphs.sliders
@@ -587,19 +622,19 @@ class _BusinessDockItem extends StatelessWidget {
                         filled: selected,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _navigationLabel(context, item.label, mobile: true),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: BusinessText.dockLabel(
+                        context,
+                        selected: selected,
+                      ).copyWith(color: color),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _navigationLabel(context, item.label, mobile: true),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BusinessText.dockLabel(
-                    context,
-                    selected: selected,
-                  ).copyWith(color: color),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -1,9 +1,11 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/activity/activity_view.dart';
+import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,8 @@ import '../../helpers/traffic_stats_store.dart';
 Future<ProviderContainer> _pumpActivity(
   WidgetTester tester, {
   ActivityTab initial = ActivityTab.logs,
+  Future<List<TrackerInfo>> Function()? connectionsReader,
+  bool business = false,
 }) async {
   const size = Size(1400, 1000);
   tester.view.physicalSize = size;
@@ -37,7 +41,13 @@ Future<ProviderContainer> _pumpActivity(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const TestApp(child: ActivityView()),
+      child: TestApp(
+        child: business
+            ? BusinessTheme(
+                child: ActivityView(connectionsReader: connectionsReader),
+              )
+            : ActivityView(connectionsReader: connectionsReader),
+      ),
     ),
   );
   await tester.pump();
@@ -65,10 +75,10 @@ void main() {
     final l10n = currentAppLocalizations;
 
     expect(find.byType(TjPageHeader), findsOneWidget);
-    expect(find.text(l10n.businessActivity), findsOneWidget);
+    expect(find.textContaining(l10n.businessActivity), findsOneWidget);
     expect(_stackIndex(tester), ActivityTab.logs.index);
 
-    await tester.tap(find.text(l10n.connections));
+    await tester.tap(find.text(l10n.connectionsAndRequests));
     await tester.pump();
     expect(_stackIndex(tester), ActivityTab.connections.index);
     expect(container.read(activityTabProvider), ActivityTab.connections);
@@ -78,11 +88,48 @@ void main() {
     expect(_stackIndex(tester), ActivityTab.dns.index);
     expect(container.read(activityTabProvider), ActivityTab.dns);
 
-    await tester.tap(find.text(l10n.logs));
+    await tester.tap(find.text(l10n.businessToolsRuntimeLogs));
     await tester.pump();
     expect(_stackIndex(tester), ActivityTab.logs.index);
     expect(container.read(activityTabProvider), ActivityTab.logs);
 
+    await _settleTimers(tester);
+  });
+
+  testWidgets('the connections table uses the network activity columns', (
+    tester,
+  ) async {
+    await _pumpActivity(
+      tester,
+      initial: ActivityTab.connections,
+      business: true,
+      connectionsReader: () async => [
+        TrackerInfo(
+          id: 'a',
+          download: 1258291,
+          start: DateTime.now().subtract(const Duration(minutes: 2)),
+          metadata: const Metadata(
+            network: 'tcp',
+            host: 'chatgpt.com',
+            destinationIP: '1.1.1.1',
+            destinationPort: '443',
+          ),
+          chains: const ['美国家宽 · 洛杉矶'],
+          rule: 'App 规则',
+          rulePayload: 'ChatGPT',
+        ),
+      ],
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.host), findsOneWidget);
+    expect(find.text(l10n.line), findsOneWidget);
+    expect(find.text(l10n.rule), findsOneWidget);
+    expect(find.text(l10n.traffic), findsOneWidget);
+    expect(find.text(l10n.duration), findsOneWidget);
+    expect(find.textContaining('chatgpt.com'), findsWidgets);
     await _settleTimers(tester);
   });
 
@@ -93,10 +140,9 @@ void main() {
     final l10n = currentAppLocalizations;
 
     expect(find.byType(TjPageHeader), findsOneWidget);
-    expect(find.text(l10n.businessActivity), findsOneWidget);
-    expect(find.text(l10n.dnsQueries), findsOneWidget);
+    expect(find.textContaining(l10n.businessActivity), findsOneWidget);
+    expect(find.text(l10n.dnsQueries), findsWidgets);
     expect(find.text(l10n.logsAndDiagnostics), findsNothing);
-    expect(find.text(l10n.connectionsAndRequests), findsNothing);
 
     await _settleTimers(tester);
   });
@@ -128,13 +174,10 @@ void main() {
     await _pumpActivity(tester, initial: ActivityTab.connections);
     final l10n = currentAppLocalizations;
 
-    expect(
-      find.byKey(const ValueKey('embeddedRequestFeedSelector')),
-      findsOneWidget,
-    );
-    expect(find.text(l10n.closeAllConnections), findsOneWidget);
+    expect(find.text(l10n.disconnectAll), findsOneWidget);
+    expect(find.byTooltip(l10n.search), findsOneWidget);
 
-    await tester.tap(find.text(l10n.logs));
+    await tester.tap(find.text(l10n.businessToolsRuntimeLogs));
     await tester.pump();
     expect(find.byKey(const ValueKey('logsDnsSegment')), findsNothing);
 

@@ -4,10 +4,11 @@ import 'dart:ui' show lerpDouble;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart'
-    show platformDefaultBusinessDashboardCards, platformDefaultDashboardWidgets;
+    show platformDefaultDashboardWidgets;
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/business_widget_registry.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart'
@@ -35,6 +36,24 @@ const _appearDuration = Duration(milliseconds: 200);
 const _appearScale = 0.92;
 const _liftGrowth = 0.03;
 
+const _homeBusinessCards = {
+  BusinessDashboardCard.outboundMode,
+  BusinessDashboardCard.subscription,
+  BusinessDashboardCard.networkTakeover,
+  BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.realtimeTraffic,
+  BusinessDashboardCard.exitIp,
+  BusinessDashboardCard.aiAvailability,
+  BusinessDashboardCard.proxyGroups,
+  BusinessDashboardCard.connectionStats,
+};
+
+const _desktopOnlyBusinessCards = {
+  BusinessDashboardCard.networkTakeover,
+  BusinessDashboardCard.realtimeTraffic,
+  BusinessDashboardCard.exitIp,
+};
+
 class BusinessDashboardEditor extends ConsumerWidget {
   const BusinessDashboardEditor({super.key, required this.cards, this.android});
 
@@ -44,6 +63,11 @@ class BusinessDashboardEditor extends ConsumerWidget {
   final bool? android;
 
   bool get _isAndroid => android ?? system.isAndroid;
+
+  List<BusinessDashboardCard> _withFixed(List<BusinessDashboardCard> shown) => [
+    BusinessDashboardCard.outboundMode,
+    ...shown,
+  ];
 
   void _save(
     WidgetRef ref,
@@ -56,26 +80,24 @@ class BusinessDashboardEditor extends ConsumerWidget {
         .update(
           (state) => state.copyWith(
             businessDashboardCards: _isAndroid && preserveHidden
-                ? _restoreHiddenCard(saved, next)
+                ? _restoreHiddenCards(saved, next)
                 : next,
           ),
         );
   }
 
-  /// The card this platform never shows keeps its place in the saved list.
-  List<BusinessDashboardCard> _restoreHiddenCard(
+  /// Cards this platform cannot show keep their place in the saved list.
+  List<BusinessDashboardCard> _restoreHiddenCards(
     List<BusinessDashboardCard> saved,
     List<BusinessDashboardCard> next,
   ) {
-    const hidden = BusinessDashboardCard.networkTakeover;
-    if (!saved.contains(hidden) || next.contains(hidden)) {
-      return next;
-    }
+    if (!_isAndroid) return next;
     final result = [...next];
     var at = 0;
     for (final card in saved) {
-      if (card == hidden) {
-        result.insert(at, card);
+      if (_desktopOnlyBusinessCards.contains(card)) {
+        if (!result.contains(card)) result.insert(at, card);
+        at = result.indexOf(card) + 1;
       } else {
         final index = result.indexOf(card);
         if (index != -1) at = index + 1;
@@ -87,176 +109,262 @@ class BusinessDashboardEditor extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
-    const hidden = BusinessDashboardCard.networkTakeover;
-    final visible = _isAndroid
-        ? cards.where((card) => card != hidden).toList()
-        : cards;
-    final addable = BusinessDashboardCard.values
+    bool supported(BusinessDashboardCard card) =>
+        _homeBusinessCards.contains(card) &&
+        !(_isAndroid && _desktopOnlyBusinessCards.contains(card));
+    final visible = cards
         .where(
-          (card) => !cards.contains(card) && !(_isAndroid && card == hidden),
+          (card) =>
+              supported(card) && card != BusinessDashboardCard.outboundMode,
         )
         .toList();
-    final fixed = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Text(
-          strings.businessDashboardEditorHint,
-          style: TjText.footnote(context),
-        ),
-        _BusinessFixedRow(
-          title: strings.status,
-          description: strings.currentOutboundDesc,
-          icon: AppGlyphs.status,
-        ),
-        _BusinessFixedRow(
-          title: '${strings.scene} · ${strings.outboundMode}',
-          description: strings.docked,
-          icon: AppGlyphs.split,
-        ),
-      ],
-    );
-    final shown = CustomScrollView(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      slivers: [
-        SliverReorderableList(
-          itemCount: visible.length,
-          itemBuilder: (context, index) {
-            final card = visible[index];
-            return Padding(
-              key: ValueKey(card),
-              padding: const EdgeInsets.only(bottom: _rowGap),
-              child: _BusinessEditableCardRow(
-                card: card,
-                tooltip: strings.remove,
-                dragIndex: index,
-                onRemove: () =>
-                    _save(ref, visible.where((item) => item != card).toList()),
-              ),
-            );
-          },
-          onReorderItem: (from, to) =>
-              _save(ref, visible.copyAndReorder(from, to)),
-        ),
-      ],
-    );
-    final addableCards = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: _rowGap,
-      children: [
-        Text(
-          strings.dashboardAddableSection,
-          style: TjText.bodyStrong(context),
-        ),
-        for (final card in addable)
-          _BusinessEditableCardRow(
-            key: ValueKey('add-$card'),
-            card: card,
-            add: true,
-            tooltip: strings.add,
-            onAdd: () => _save(ref, [...cards, card]),
+    final addable = BusinessDashboardCard.values
+        .where(
+          (card) =>
+              supported(card) &&
+              card != BusinessDashboardCard.outboundMode &&
+              !visible.contains(card),
+        )
+        .toList();
+    final fixedSection = _BusinessSection(
+      label: strings.homeCardsFixedSection,
+      child: _BusinessCardGroup(
+        rows: [
+          _BusinessFixedRow(
+            title: strings.status,
+            description: strings.currentOutboundDesc,
           ),
-      ],
+          _BusinessFixedRow(title: strings.outboundMode),
+        ],
+      ),
+    );
+    final shownSection = _BusinessSection(
+      label: strings.homeCardsShownSection,
+      child: _BusinessCardGroup(
+        child: CustomScrollView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          slivers: [
+            SliverReorderableList(
+              itemCount: visible.length,
+              itemExtent: 52,
+              itemBuilder: (context, index) {
+                final card = visible[index];
+                return Container(
+                  key: ValueKey(card),
+                  decoration: index == 0
+                      ? null
+                      : BoxDecoration(
+                          border: Border(
+                            top: BorderSide(
+                              color: context.colorScheme.outlineVariant
+                                  .withValues(alpha: 0.5),
+                              width: 0.5,
+                            ),
+                          ),
+                        ),
+                  child: _BusinessShownRow(
+                    card: card,
+                    index: index,
+                    onRemove: () => _save(
+                      ref,
+                      _withFixed(
+                        visible.where((item) => item != card).toList(),
+                      ),
+                    ),
+                  ),
+                );
+              },
+              onReorderItem: (from, to) =>
+                  _save(ref, _withFixed(visible.copyAndReorder(from, to))),
+            ),
+          ],
+        ),
+      ),
+    );
+    final addableSection = _BusinessSection(
+      label: strings.dashboardAddableSection,
+      child: _BusinessCardGroup(
+        rows: [
+          for (final card in addable)
+            _BusinessAddRow(
+              card: card,
+              onAdd: () => _save(ref, _withFixed([...visible, card])),
+            ),
+        ],
+      ),
     );
     return LayoutBuilder(
       builder: (context, constraints) {
         final desktop = constraints.maxWidth >= 720;
         final left = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [fixed, shown],
+          spacing: 16,
+          children: [fixedSection, shownSection],
         );
+        if (desktop) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 20,
+            children: [
+              Expanded(child: left),
+              SizedBox(width: 320, child: addableSection),
+            ],
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            if (desktop)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 18,
-                children: [
-                  Expanded(child: left),
-                  SizedBox(width: 320, child: addableCards),
-                ],
-              )
-            else ...[
-              fixed,
-              shown,
-              addableCards,
-            ],
-            if (!MacOSStyle.of(context))
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TjButton.secondary(
-                  label: strings.reset,
-                  onPressed: () => _save(
-                    ref,
-                    platformDefaultBusinessDashboardCards,
-                    preserveHidden: false,
-                  ),
-                ),
-              ),
-          ],
+          spacing: 16,
+          children: [fixedSection, shownSection, addableSection],
         );
       },
     );
   }
 }
 
-class _BusinessFixedRow extends StatelessWidget {
-  const _BusinessFixedRow({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
+class _BusinessSection extends StatelessWidget {
+  const _BusinessSection({required this.label, required this.child});
 
-  final String title;
-  final String description;
-  final Glyph icon;
+  final String label;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final docked = context.appLocalizations.docked;
-    // A subtitle that already says the card is docked does not repeat it.
-    final showDocked = description != docked;
-    return DecoratedBox(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            label,
+            style: AppTextStyle.custom(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _BusinessCardGroup extends StatelessWidget {
+  const _BusinessCardGroup({this.rows, this.child});
+
+  final List<Widget>? rows;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final content =
+        child ??
+        Column(mainAxisSize: MainAxisSize.min, children: _spaced(rows!));
+    return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
         color: SurfaceLevel.card.colorOf(context.colorScheme),
-        shape: TjRadius.cardShape,
+        shape: AppShape.all(20),
+        shadows: TjElevation.card(context),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: content,
+    );
+  }
+
+  List<Widget> _spaced(List<Widget> rows) => [
+    for (var index = 0; index < rows.length; index++) ...[
+      if (index > 0) const _BusinessGroupDivider(),
+      rows[index],
+    ],
+  ];
+}
+
+class _BusinessGroupDivider extends StatelessWidget {
+  const _BusinessGroupDivider();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 0.5,
+    color: context.colorScheme.outlineVariant.withValues(alpha: 0.5),
+  );
+}
+
+class _BusinessRowLead extends StatelessWidget {
+  const _BusinessRowLead();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(width: 18, height: 18);
+}
+
+class _BusinessRowTitle extends StatelessWidget {
+  const _BusinessRowTitle({required this.title, this.description});
+
+  final String title;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    final description = this.description;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.custom(
+              context,
+              size: 15,
+              leading: 20,
+            ).copyWith(color: context.colorScheme.onSurface),
+          ),
+          if (description != null)
+            Text(
+              description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.custom(
+                context,
+                size: 12,
+                leading: 16,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BusinessRowShell extends StatelessWidget {
+  const _BusinessRowShell({
+    required this.lead,
+    required this.title,
+    this.description,
+    this.trailing,
+  });
+
+  final Widget lead;
+  final String title;
+  final String? description;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 32),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           spacing: 12,
           children: [
-            GlyphIcon(icon, size: 20),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TjText.bodyStrong(context)),
-                  Text(description, style: TjText.footnote(context)),
-                ],
-              ),
-            ),
-            if (showDocked)
-              if (MacOSStyle.of(context))
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: context.colorScheme.surfaceContainerHighest,
-                    shape: AppShape.full,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    child: Text(docked, style: TjText.caption(context)),
-                  ),
-                )
-              else
-                Text(docked, style: TjText.caption(context)),
+            lead,
+            _BusinessRowTitle(title: title, description: description),
+            ?trailing,
           ],
         ),
       ),
@@ -264,83 +372,96 @@ class _BusinessFixedRow extends StatelessWidget {
   }
 }
 
-class _BusinessEditableCardRow extends StatelessWidget {
-  const _BusinessEditableCardRow({
-    super.key,
+class _BusinessFixedRow extends StatelessWidget {
+  const _BusinessFixedRow({required this.title, this.description});
+
+  final String title;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) => _BusinessRowShell(
+    lead: const _BusinessRowLead(),
+    title: title,
+    description: description,
+    trailing: Text(
+      context.appLocalizations.docked,
+      style: AppTextStyle.custom(
+        context,
+        size: 12,
+        leading: 16,
+      ).copyWith(color: context.colorScheme.onSurfaceVariant),
+    ),
+  );
+}
+
+class _BusinessShownRow extends StatelessWidget {
+  const _BusinessShownRow({
     required this.card,
-    required this.tooltip,
-    this.onRemove,
-    this.onAdd,
-    this.add = false,
-    this.dragIndex,
+    required this.index,
+    required this.onRemove,
   });
 
   final BusinessDashboardCard card;
-  final String tooltip;
-  final VoidCallback? onRemove;
-  final VoidCallback? onAdd;
-  final bool add;
-  final int? dragIndex;
+  final int index;
+  final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: SurfaceLevel.card.colorOf(context.colorScheme),
-      shape: TjRadius.cardShape,
-    ),
-    child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-      child: Row(
-        spacing: 12,
-        children: [
-          GlyphIcon(card.glyph, size: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(card.label(context), style: TjText.bodyStrong(context)),
-                if (card.description(context) case final description?)
-                  Text(description, style: TjText.footnote(context)),
-              ],
-            ),
-          ),
-          if (add)
-            IconButton(
-              tooltip: tooltip,
-              onPressed: onAdd,
-              icon: const GlyphIcon(AppGlyphs.add, size: 18),
-            )
-          else
-            IconButton(
-              tooltip: tooltip,
-              onPressed: onRemove,
-              icon: const GlyphIcon(AppGlyphs.close, size: 18),
-            ),
-          if (dragIndex case final index?)
-            if (defaultTargetPlatform == TargetPlatform.windows ||
-                defaultTargetPlatform == TargetPlatform.macOS ||
-                defaultTargetPlatform == TargetPlatform.linux)
-              ReorderableDragStartListener(
-                index: index,
-                child: GlyphIcon(
-                  AppGlyphs.dragHandle,
-                  size: 16,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-              )
-            else
-              ReorderableDelayedDragStartListener(
-                index: index,
-                child: GlyphIcon(
-                  AppGlyphs.dragHandle,
-                  size: 16,
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-              ),
-        ],
+  Widget build(BuildContext context) {
+    final handle = GlyphIcon(
+      AppGlyphs.dragHandle,
+      size: 18,
+      color: context.colorScheme.onSurfaceVariant,
+    );
+    final pointer = switch (defaultTargetPlatform) {
+      TargetPlatform.windows ||
+      TargetPlatform.macOS ||
+      TargetPlatform.linux => true,
+      _ => false,
+    };
+    return _BusinessRowShell(
+      lead: pointer
+          ? ReorderableDragStartListener(index: index, child: handle)
+          : ReorderableDelayedDragStartListener(index: index, child: handle),
+      title: card.label(context),
+      trailing: _RoundButton(
+        glyph: AppGlyphs.close,
+        iconSize: 14,
+        tooltip: context.appLocalizations.remove,
+        background: DashboardColors.of(context).tone,
+        foreground: context.colorScheme.onSurfaceVariant,
+        onPressed: onRemove,
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _BusinessAddRow extends StatelessWidget {
+  const _BusinessAddRow({required this.card, required this.onAdd});
+
+  final BusinessDashboardCard card;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = Color.alphaBlend(
+      context.colorScheme.primary.withValues(
+        alpha: context.colorScheme.brightness == Brightness.dark ? 0.16 : 0.08,
+      ),
+      SurfaceLevel.card.colorOf(context.colorScheme),
+    );
+    return _BusinessRowShell(
+      lead: const _BusinessRowLead(),
+      title: card.label(context),
+      trailing: _RoundButton(
+        glyph: AppGlyphs.add,
+        iconSize: 15,
+        tooltip: context.appLocalizations.add,
+        background: soft,
+        foreground: accentInkOf(context.colorScheme),
+        onPressed: onAdd,
+      ),
+    );
+  }
 }
 
 /// Edits the shown cards where they stand: each sways, a removable one wears
@@ -1040,6 +1161,7 @@ class _RoundButton extends StatelessWidget {
     required this.background,
     required this.foreground,
     required this.onPressed,
+    this.iconSize = 16,
   });
 
   final Glyph glyph;
@@ -1047,6 +1169,7 @@ class _RoundButton extends StatelessWidget {
   final Color background;
   final Color foreground;
   final VoidCallback? onPressed;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -1063,7 +1186,7 @@ class _RoundButton extends StatelessWidget {
           tapTargetSize: TapTargetSize.shrinkWrap,
         ),
         onPressed: onPressed,
-        icon: GlyphIcon(glyph, size: 16, color: foreground),
+        icon: GlyphIcon(glyph, size: iconSize, color: foreground),
       ),
     );
   }

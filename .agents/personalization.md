@@ -5,10 +5,12 @@
 
 > 状态基准：`persona` 分支（2026-12-11），包含「外观与个性化」改版。改动任何客户可调的外观或布局项后同步更新本表。
 
+> 外观页的定稿设计与验收标准在 `design/appearance/`（运营方要求 100% 高保真还原），改页面前先读那里的 README。
+
 ## 入口与渲染链路
 
 - **业务外观页**：设置 › 通用 › 外观与个性化（手机端设置分类页单独一行；桌面端位于通用页首项）
-  → `ThemeView(business: true)` → `_BusinessThemeContent`（`lib/views/theme.dart`）。页面顺序：实时预览、主题套装与已保存主题、外观模式、强调色、背景、安卓桌面图标、文本缩放、桌面紧凑侧栏。
+  → `ThemeView(business: true)` → `_BusinessThemeContent`（`lib/views/theme.dart`）。页面顺序：简洁实时预览、主题套装/我的主题/自定义、外观模式（含日出日落与纯黑）、安卓桌面图标、文字大小、桌面紧凑侧栏。强调色、背景和遮罩只在自定义面板中。
 - 已保存主题最多 3 个，保存强调色、背景、背景遮罩档位；自定义图片复制到 `homeDir/theme-backgrounds/<id>.jpg`。
   右键或长按主题卡可重命名、删除。云备份保留主题色和预设背景名，自定义背景降级为纯色，不含图片文件或本机 ID。
 - `ThemeView()` 不带 `business` 是上游 FlClash 页面（经 `lib/views/tools.dart` 进入），不是客户路径，只作参考，不要往里加客户功能。
@@ -32,8 +34,9 @@
 
 | 字段 | 默认 | 可选值 | 平台 | 客户入口 | 备份 |
 |---|---|---|---|---|---|
-| `themeMode` | light | 跟随系统 / 浅色 / 深色 | 全部 | 外观页顶部 | ✔ |
-| `primaryColor` | 天机蓝 0xFF0A55F5 | 8 个精选色 `curatedAccentColors`（`lib/common/constant.dart`）+「自定义颜色」 | 全部 | 强调色 | ✔ |
+| `themeMode` | light | 跟随系统 / 浅色 / 深色 | 全部 | 外观模式 | ✔ |
+| `followSunriseSunset` | false | 按本地时间 06:00/18:00 切换浅深色 | 全部 | 外观模式 › 日出日落 | ✔ |
+| `primaryColor` | 天机蓝 0xFF0A55F5 | 8 个主题精选色 +「更多」自定义颜色 | 全部 | 自定义面板 › 强调色 | ✔ |
 | `primaryColors` | 8 个 iOS 色 | 自定义色会追加进来 | 全部 | 只能间接追加，编辑删除仅上游页 | ✔ |
 | `colorStyle` | vivid | 鲜明 / 氛围 / 柔和 / 单色 | 全部 | 主题套装内部设置 | ✔ |
 | `followSystemAccent` | false | 开关 | 仅 macOS | 不再提供客户入口 | ✔ |
@@ -47,8 +50,8 @@
 
 | 字段 | 默认 | 可选值 | 平台 | 客户入口 | 备份 |
 |---|---|---|---|---|---|
-| `background` | solid | 纯色、星轨、晨雾、极光、暖金、光晕、暮色、自定义（`assets/images/backgrounds/`） | 全部 | 外观页缩略图网格 | ✔ |
-| `customBackgroundOverlay` | 1 | 较浅 / 标准 / 较深 | 全部，仅自定义背景 | 外观页背景遮罩 | ✔ |
+| `background` | solid | 纯色、星轨、晨雾、极光、暖金、光晕、暮色、自定义（`assets/images/backgrounds/`） | 全部 | 自定义面板 › 背景缩略图 | ✔ |
+| `customBackgroundOverlay` | 1 | 较浅 / 标准 / 较深 | 全部，仅自定义背景 | 自定义面板 › 背景遮罩 | ✔ |
 | `customBackgroundId` | null | 保存主题图片 ID | 全部 | 随已保存主题应用 | 不备份 ID |
 | `savedThemes` | 空 | 最多 3 个 `SavedThemeProps` | 全部 | 外观页主题套装区 | ✔（图片降级纯色） |
 | `liquidGlass` | none | 无 / 标准 / 极致 | 桌面有效 | 主题套装内部设置 | ✔ |

@@ -4,7 +4,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/health/feedback.dart';
 import 'package:fl_clash/core/health/log_uploader.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/log_upload.dart';
@@ -24,6 +26,9 @@ typedef FeedbackIssueFallback =
     Future<void> Function(String text, String? logCode);
 
 Future<void> showFeedbackSheet({required BuildContext context}) {
+  if (context.isMobileView) {
+    return BaseNavigator.push<void>(context, const FeedbackForm());
+  }
   return showFormSheet<void>(
     context: context,
     builder: (_) => const FeedbackForm(),
@@ -53,6 +58,7 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
   bool _showFallback = false;
   String? _error;
   FeedbackResult? _success;
+  bool _successWithLog = false;
   Timer? _successTimer;
 
   @override
@@ -127,7 +133,11 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     if (failure == null) {
       _successTimer?.cancel();
       _successTimer = Timer(FeedbackTokens.resultHold, () {
-        if (mounted) setState(() => _success = result);
+        if (!mounted) return;
+        setState(() {
+          _successWithLog = logCode != null;
+          _success = result;
+        });
       });
       return true;
     }
@@ -192,112 +202,117 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     }
   }
 
+  Widget _buildSubmitButton() {
+    final l10n = context.appLocalizations;
+    return BusyAction(
+      action: _handleSubmit,
+      builder: (context, phase, onPressed) => TjButton.primary(
+        label: l10n.feedbackSubmit,
+        phase: phase,
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  Widget _buildFormContent(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final error = _error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        _FeedbackTypeSection(kind: _kind, onSelected: _setKind),
+        _FeedbackContentSection(controller: _textController),
+        if (_kind == FeedbackKind.issue)
+          TjSection(
+            first: true,
+            gutter: 0,
+            children: [
+              TjRow.toggle(
+                title: l10n.feedbackUploadLogs,
+                subtitle: l10n.feedbackUploadLogsDesc,
+                value: _uploadLogs,
+                onChanged: (value) => setState(() => _uploadLogs = value),
+              ),
+            ],
+          ),
+        if (error != null)
+          _FeedbackErrorBanner(
+            message: error,
+            actionLabel: _showFallback ? l10n.logUploadFeedbackSubmit : null,
+            onAction: _showFallback ? _openLogUploadSheet : null,
+          ),
+      ],
+    );
+  }
+
   Widget _buildForm(BuildContext context) {
     final l10n = context.appLocalizations;
-    final count = _textController.text.characters.length;
-    final error = _error;
-    return Scaffold(
-      title: l10n.feedbackTitle,
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.only(
-                top: context.contentTopPadding + TjSpace.md,
+    if (!context.isMobileView) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          TjSpace.lg,
+          TjSpace.lg + TjSpace.xxs,
+          TjSpace.lg,
+          TjSpace.xl,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _FeedbackPanelTitle(
+                title: l10n.feedbackTitle,
+                onClose: () => Navigator.of(context).maybePop(),
               ),
-              children: [
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      TjSpace.md,
-                      0,
-                      TjSpace.md,
-                      TjSpace.md,
-                    ),
-                    child: TjNotice(
-                      level: TjNoticeLevel.danger,
-                      title: error,
-                      actionLabel: _showFallback
-                          ? l10n.logUploadFeedbackSubmit
-                          : null,
-                      onAction: _showFallback ? _openLogUploadSheet : null,
-                    ),
+              const SizedBox(height: 14),
+              _buildFormContent(context),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: 10,
+                children: [
+                  TjButton.secondary(
+                    label: l10n.cancel,
+                    onPressed: () => Navigator.of(context).maybePop(),
                   ),
-                TjSection(
-                  first: true,
-                  gutter: TjSpace.md,
-                  title: l10n.feedbackType,
-                  children: [
-                    TjRow.check(
-                      title: l10n.feedbackIssue,
-                      selected: _kind == FeedbackKind.issue,
-                      onTap: () => _setKind(FeedbackKind.issue),
-                    ),
-                    TjRow.check(
-                      title: l10n.feedbackIdea,
-                      selected: _kind == FeedbackKind.idea,
-                      onTap: () => _setKind(FeedbackKind.idea),
-                    ),
-                  ],
-                ),
-                TjSection(
-                  gutter: TjSpace.md,
-                  title: l10n.feedbackContent,
-                  footer: '$count/1000',
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(TjSpace.md),
-                      child: TextField(
-                        controller: _textController,
-                        minLines: 5,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        inputFormatters: TextInputLimits.limit(
-                          TextInputLimits.feedback,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          hintText: l10n.feedbackContentHint,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (_kind == FeedbackKind.issue)
-                  TjSection(
-                    gutter: TjSpace.md,
-                    children: [
-                      TjRow.toggle(
-                        title: l10n.feedbackUploadLogs,
-                        subtitle: l10n.feedbackUploadLogsDesc,
-                        value: _uploadLogs,
-                        onChanged: (value) =>
-                            setState(() => _uploadLogs = value),
-                      ),
-                    ],
-                  ),
-              ],
+                  _buildSubmitButton(),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _FeedbackPageHeader(title: l10n.feedbackTitle),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                TjSpace.sm,
+                10,
+                TjSpace.sm,
+                10,
+              ),
+              child: _buildFormContent(context),
             ),
           ),
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                TjSpace.md,
+                TjSpace.sm,
                 TjSpace.xs,
-                TjSpace.md,
-                TjSpace.md,
+                TjSpace.sm,
+                TjSpace.xl,
               ),
-              child: BusyAction(
-                action: _handleSubmit,
-                builder: (context, phase, onPressed) => SizedBox(
-                  width: double.infinity,
-                  child: TjButton.primary(
-                    label: l10n.feedbackSubmit,
-                    phase: phase,
-                    onPressed: onPressed,
-                  ),
-                ),
+              child: SizedBox(
+                width: double.infinity,
+                child: _buildSubmitButton(),
               ),
             ),
           ),
@@ -309,65 +324,91 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
   Widget _buildSuccess(BuildContext context, FeedbackResult success) {
     final l10n = context.appLocalizations;
     final url = success.ticketUrl;
-    return Scaffold(
-      title: l10n.feedbackTitle,
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.only(
-                top: context.contentTopPadding + TjSpace.md,
-              ),
+    final description = _successWithLog
+        ? l10n.feedbackSuccessDescWithLog
+        : l10n.feedbackSuccessDesc;
+    final content = _FeedbackSuccessContent(
+      title: l10n.feedbackSuccess,
+      description: description,
+    );
+    if (!context.isMobileView) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          TjSpace.lg,
+          TjSpace.lg + TjSpace.xxs,
+          TjSpace.lg,
+          TjSpace.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _FeedbackPanelTitle(
+              title: l10n.feedbackTitle,
+              onClose: () => Navigator.of(context).maybePop(),
+            ),
+            const SizedBox(height: 14),
+            content,
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: 10,
               children: [
-                TjSection(
-                  first: true,
-                  gutter: TjSpace.md,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(TjSpace.md),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: TjSpace.sm,
-                        children: [
-                          DrawnCheck(
-                            circled: true,
-                            size: 22,
-                            color: FeedbackTokens.success(context),
-                          ),
-                          Expanded(
-                            child: Text(
-                              l10n.feedbackSuccess,
-                              style: TjText.body(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                TjButton.secondary(
+                  label: l10n.close,
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
+                if (url != null)
+                  TjButton.primary(
+                    label: l10n.feedbackViewReply,
+                    onPressed: () => dialogs.openUrl(url),
+                  ),
               ],
+            ),
+          ],
+        ),
+      );
+    }
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _FeedbackPageHeader(title: l10n.feedbackTitle),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TjSpace.xl,
+                  vertical: TjSpace.md,
+                ),
+                child: content,
+              ),
             ),
           ),
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                TjSpace.md,
+                TjSpace.sm,
                 TjSpace.xs,
-                TjSpace.md,
-                TjSpace.md,
+                TjSpace.sm,
+                TjSpace.xl,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                child: url == null
-                    ? TjButton.secondary(
-                        label: l10n.close,
-                        onPressed: () => Navigator.of(context).pop(),
-                      )
-                    : TjButton.primary(
-                        label: l10n.feedbackViewReply,
-                        onPressed: () => dialogs.openUrl(url),
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: TjSpace.xs,
+                children: [
+                  if (url != null)
+                    TjButton.primary(
+                      label: l10n.feedbackViewReply,
+                      onPressed: () => dialogs.openUrl(url),
+                    ),
+                  TjButton.secondary(
+                    label: l10n.close,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
               ),
             ),
           ),
@@ -382,5 +423,387 @@ class _FeedbackFormState extends ConsumerState<FeedbackForm> {
     return success == null
         ? _buildForm(context)
         : _buildSuccess(context, success);
+  }
+}
+
+class _FeedbackPageHeader extends StatelessWidget {
+  const _FeedbackPageHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        TjSpace.sm,
+        MediaQuery.paddingOf(context).top + 18,
+        TjSpace.sm,
+        6,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Row(
+          children: [
+            if (canPop) ...[
+              const _FeedbackBackButton(),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 17,
+                  leading: 22,
+                  weight: FontWeight.w600,
+                ).copyWith(color: context.colorScheme.onSurface),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedbackBackButton extends StatelessWidget {
+  const _FeedbackBackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return SizedBox.square(
+      dimension: 36,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(12),
+        ),
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          tooltip: context.appLocalizations.back,
+          onPressed: () => context.safeNestedPop(),
+          icon: const GlyphIcon(AppGlyphs.arrowBack, size: 20),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedbackPanelTitle extends StatelessWidget {
+  const _FeedbackPanelTitle({required this.title, required this.onClose});
+
+  final String title;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TjText.title2(context),
+          ),
+        ),
+        SizedBox.square(
+          dimension: 30,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: SurfaceLevel.inset.colorOf(scheme),
+              shape: AppShape.circle,
+            ),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: context.appLocalizations.close,
+              onPressed: onClose,
+              icon: const GlyphIcon(AppGlyphs.close, size: 15),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeedbackGroupLabel extends StatelessWidget {
+  const _FeedbackGroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(TjSpace.md, 0, TjSpace.md, 6),
+      child: Text(label, style: TjText.caption(context)),
+    );
+  }
+}
+
+class _FeedbackTypeSection extends StatelessWidget {
+  const _FeedbackTypeSection({required this.kind, required this.onSelected});
+
+  final FeedbackKind kind;
+  final ValueChanged<FeedbackKind> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _FeedbackGroupLabel(l10n.feedbackType),
+        TjSection(
+          first: true,
+          gutter: 0,
+          children: [
+            TjRow(
+              title: l10n.feedbackIssue,
+              trailing: _FeedbackSelection(
+                selected: kind == FeedbackKind.issue,
+              ),
+              onTap: () => onSelected(FeedbackKind.issue),
+            ),
+            TjRow(
+              title: l10n.feedbackIdea,
+              trailing: _FeedbackSelection(selected: kind == FeedbackKind.idea),
+              onTap: () => onSelected(FeedbackKind.idea),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FeedbackSelection extends StatelessWidget {
+  const _FeedbackSelection({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (selected) {
+      return BusinessSelectionBadge(
+        outlineColor: context.surfaceLevel.colorOf(context.colorScheme),
+      );
+    }
+    return SizedBox.square(
+      dimension: 22,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: AppShape.circle.copyWith(
+            side: BorderSide(
+              color: context.colorScheme.onSurfaceVariant.withValues(
+                alpha: 0.55,
+              ),
+              width: 2,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedbackContentSection extends StatelessWidget {
+  const _FeedbackContentSection({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final shape = AppShape.all(TjSpace.md);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _FeedbackGroupLabel(l10n.feedbackContent),
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: context.raisedSurfaceLevel.colorOf(scheme),
+            shape: shape,
+            shadows: TjElevation.card(context),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: TjSpace.md,
+              vertical: 14,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 102),
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) {
+                  final count = value.text.characters.length;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Stack(
+                        children: [
+                          if (count == 0)
+                            IgnorePointer(
+                              child: Text(
+                                l10n.feedbackContentHint,
+                                style: AppTextStyle.custom(
+                                  context,
+                                  size: 15,
+                                  leading: 22,
+                                ).copyWith(color: scheme.onSurfaceVariant),
+                              ),
+                            ),
+                          TextField(
+                            controller: controller,
+                            minLines: 4,
+                            maxLines: null,
+                            keyboardType: TextInputType.multiline,
+                            style: AppTextStyle.custom(
+                              context,
+                              size: 15,
+                              leading: 22,
+                            ).copyWith(color: scheme.onSurface),
+                            inputFormatters: TextInputLimits.limit(
+                              TextInputLimits.feedback,
+                            ),
+                            decoration: const InputDecoration.collapsed(
+                              hintText: '',
+                            ),
+                          ),
+                        ],
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          '$count/1000',
+                          style: TjText.caption(context),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeedbackErrorBanner extends StatelessWidget {
+  const _FeedbackErrorBanner({
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final error = BusinessPalette.errorForegroundFor(scheme.brightness);
+    final actionLabel = this.actionLabel;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: BusinessPalette.error.withValues(alpha: 0.10),
+        shape: AppShape.all(TjRadius.button),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              message,
+              style: AppTextStyle.custom(
+                context,
+                size: 13,
+                leading: 18,
+              ).copyWith(color: error),
+            ),
+            if (actionLabel != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: TjButton.plain(
+                  label: actionLabel,
+                  size: TjButtonSize.small,
+                  onPressed: onAction,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeedbackSuccessContent extends StatelessWidget {
+  const _FeedbackSuccessContent({
+    required this.title,
+    required this.description,
+  });
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: 72,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: scheme.primary.withValues(alpha: 0.16),
+              shape: AppShape.circle,
+            ),
+            child: Center(
+              child: DrawnCheck(
+                size: 36,
+                strokeWidth: 2.6,
+                color: FeedbackTokens.success(context),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: AppTextStyle.custom(
+            context,
+            size: 20,
+            leading: 26,
+            weight: FontWeight.w700,
+          ).copyWith(color: scheme.onSurface),
+        ),
+        const SizedBox(height: 14),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 280),
+          child: Text(
+            description,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.custom(
+              context,
+              size: 14,
+              leading: 20,
+            ).copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
   }
 }
