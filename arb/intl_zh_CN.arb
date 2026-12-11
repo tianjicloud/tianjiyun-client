@@ -2002,6 +2002,7 @@
   "businessActivity": "网络活动",
   "businessStatusActive": "生效中",
   "businessStatusExpiringSoon": "即将到期",
+  "businessServiceStatusOk": "全部正常",
   "businessNoSubscription": "还没有绑定设备",
   "businessConfigCount": "{count} 个配置",
   "businessRemainingLabel": "剩余",

@@ -2002,6 +2002,7 @@
   "businessActivity": "활동",
   "businessStatusActive": "사용 중",
   "businessStatusExpiringSoon": "곧 만료",
+  "businessServiceStatusOk": "모두 정상",
   "businessNoSubscription": "아직 바인딩된 기기가 없습니다",
   "businessConfigCount": "{count}개 구성",
   "businessRemainingLabel": "남은",

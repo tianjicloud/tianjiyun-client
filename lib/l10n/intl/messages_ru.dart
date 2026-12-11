@@ -1338,6 +1338,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "Подписка или режим изменились. Откройте выбор линии заново.",
     ),
+    "businessServiceStatusOk": MessageLookupByLibrary.simpleMessage(
+      "Всё в норме",
+    ),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "О приложении и обновлениях",
     ),

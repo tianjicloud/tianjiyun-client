@@ -15207,6 +15207,16 @@ class AppLocalizations {
     );
   }
 
+  /// `All systems normal`
+  String get businessServiceStatusOk {
+    return Intl.message(
+      'All systems normal',
+      name: 'businessServiceStatusOk',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `No device bound yet`
   String get businessNoSubscription {
     return Intl.message(

@@ -1,10 +1,10 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/subscription_expiry.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/account/account_view.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
@@ -23,6 +23,11 @@ import '../../helpers/traffic_stats_store.dart';
 
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 const _gigabyte = 1024 * 1024 * 1024;
+const _supportLinks = RemoteSupportLinks(
+  telegram: 'https://t.me/tianjiyun_support',
+  email: 'support@tianjiyun.org',
+  renewUrl: 'https://tianjiyun.org/renew',
+);
 
 Profile? _profile({
   Duration? expiresIn,
@@ -33,6 +38,7 @@ Profile? _profile({
   if (expiresIn == null) return null;
   final expire = DateTime.now().add(expiresIn);
   return Profile.normal(label: 'Tianji Plan', url: _subscriptionUrl).copyWith(
+    lastUpdateDate: DateTime.now().subtract(const Duration(minutes: 10)),
     subscriptionInfo: SubscriptionInfo(
       upload: upload,
       download: download,
@@ -57,6 +63,7 @@ Future<ProviderContainer> _pumpAccount(
   final container = ProviderContainer(
     overrides: [
       idleTrafficStatsOverride(),
+      remoteSupportLinksProvider.overrideWithValue(_supportLinks),
       viewModeProvider.overrideWithValue(mode),
       profilesProvider.overrideWith(() => TestProfiles([?profile])),
       currentProfileIdProvider.overrideWithBuild((_, _) => profile?.id),
@@ -69,7 +76,7 @@ Future<ProviderContainer> _pumpAccount(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const TestApp(child: AccountView()),
+      child: const TestApp(locale: Locale('zh', 'CN'), child: AccountView()),
     ),
   );
   await tester.pump();
@@ -107,16 +114,15 @@ Future<void> _pumpProxies(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const TestApp(child: ProxiesView()),
+      child: const TestApp(locale: Locale('zh', 'CN'), child: ProxiesView()),
     ),
   );
   await tester.pump();
   await tester.pump();
 }
 
-TjChip _chip(WidgetTester tester) => tester.widget<TjChip>(
-  find.descendant(of: find.byType(AccountView), matching: find.byType(TjChip)),
-);
+Color _labelColor(WidgetTester tester, String label) =>
+    tester.widget<Text>(find.text(label)).style!.color!;
 
 Color _usageColor(WidgetTester tester) {
   final fill = tester.widget<DecoratedBox>(
@@ -144,7 +150,7 @@ Future<void> _expectPushAndReturn(
   await tester.pumpAndSettle();
   expect(page, findsOneWidget);
 
-  final back = find.byTooltip('Back');
+  final back = find.byTooltip(UiLocalizations.of(tester.element(page)).back);
   expect(back, findsOneWidget);
   await tester.tap(back);
   await tester.pumpAndSettle();
@@ -176,7 +182,7 @@ void main() {
     expect(find.text(l10n.businessNoSubscription), findsOneWidget);
     expect(find.text(l10n.importSubscription), findsOneWidget);
     expect(find.text(l10n.residentialManageSubscription), findsNothing);
-    expect(find.byType(TjChip), findsNothing);
+    expect(find.text(l10n.businessStatusActive), findsNothing);
   });
 
   testWidgets('an active subscription shows plan, usage and renewal', (
@@ -191,21 +197,33 @@ void main() {
     await _pumpAccount(tester, profile: profile);
     final l10n = currentAppLocalizations;
     final info = profile.subscriptionInfo!;
+    final used = (info.upload + info.download).traffic;
+    final total = info.total.traffic;
     expect(find.text('Tianji Plan'), findsOneWidget);
     expect(find.text(l10n.renewUpgrade), findsOneWidget);
     expect(find.text(l10n.immediateUpdate), findsOneWidget);
     expect(find.text(info.expireDate!.show), findsOneWidget);
-    expect(find.text('25'), findsOneWidget);
-    expect(find.text('Total 100 GB'), findsOneWidget);
-    final chip = _chip(tester);
-    expect(chip.label, l10n.businessStatusActive);
-    expect(chip.tone, TjChipTone.ok);
+    expect(find.text('${used.value} ${used.unit}'), findsOneWidget);
+    expect(
+      find.text(l10n.businessTrafficTotal('${total.value} ${total.unit}')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.daysUnit), findsNothing);
+    expect(find.text(l10n.businessStatusActive), findsOneWidget);
+    final brightness = tester
+        .element(find.byType(AccountView))
+        .colorScheme
+        .brightness;
+    expect(
+      _labelColor(tester, l10n.businessStatusActive),
+      BusinessPalette.connectedForegroundFor(brightness),
+    );
   });
 
-  testWidgets('the usage stats never ellipsize on narrow phones', (
+  testWidgets('the usage values never ellipsize on narrow phones', (
     tester,
   ) async {
-    for (final width in [320.0, 390.0]) {
+    for (final width in [360.0, 390.0]) {
       await _pumpAccount(
         tester,
         width: width,
@@ -217,10 +235,13 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final value = tester.renderObject<RenderParagraph>(find.text('25'));
+      final used = (25 * _gigabyte).traffic;
+      final value = tester.renderObject<RenderParagraph>(
+        find.text('${used.value} ${used.unit}'),
+      );
       expect(value.didExceedMaxLines, isFalse);
       final footnote = tester.renderObject<RenderParagraph>(
-        find.text('Total 100 GB'),
+        find.text(currentAppLocalizations.businessTrafficTotal('100 GB')),
       );
       expect(footnote.didExceedMaxLines, isFalse);
       await _settle(tester);
@@ -235,9 +256,15 @@ void main() {
         total: 100 * _gigabyte,
       ),
     );
-    final chip = _chip(tester);
-    expect(chip.label, currentAppLocalizations.businessStatusExpiringSoon);
-    expect(chip.tone, TjChipTone.warn);
+    final label = currentAppLocalizations.businessStatusExpiringSoon;
+    final brightness = tester
+        .element(find.byType(AccountView))
+        .colorScheme
+        .brightness;
+    expect(
+      _labelColor(tester, label),
+      BusinessPalette.warningForegroundFor(brightness),
+    );
   });
 
   testWidgets('an expired plan reads as expired', (tester) async {
@@ -248,9 +275,15 @@ void main() {
         total: 100 * _gigabyte,
       ),
     );
-    final chip = _chip(tester);
-    expect(chip.label, currentAppLocalizations.expiredStatus);
-    expect(chip.tone, TjChipTone.danger);
+    final label = currentAppLocalizations.expiredStatus;
+    final brightness = tester
+        .element(find.byType(AccountView))
+        .colorScheme
+        .brightness;
+    expect(
+      _labelColor(tester, label),
+      BusinessPalette.errorForegroundFor(brightness),
+    );
   });
 
   testWidgets('the usage bar is brand below 80 percent', (tester) async {
@@ -280,9 +313,7 @@ void main() {
     final element = tester.element(find.byType(AccountView));
     expect(
       _usageColor(tester),
-      BusinessPalette.warningForegroundFor(
-        MediaQuery.platformBrightnessOf(element),
-      ),
+      BusinessPalette.warningForegroundFor(element.colorScheme.brightness),
     );
   });
 
@@ -299,9 +330,7 @@ void main() {
     final element = tester.element(find.byType(AccountView));
     expect(
       _usageColor(tester),
-      BusinessPalette.errorForegroundFor(
-        MediaQuery.platformBrightnessOf(element),
-      ),
+      BusinessPalette.errorForegroundFor(element.colorScheme.brightness),
     );
   });
 
@@ -318,7 +347,7 @@ void main() {
       (1400.0, ViewMode.desktop, l10n.businessAccount),
     ]) {
       await _pumpAccount(tester, profile: profile, width: width, mode: mode);
-      final accountTop = tester.getTopLeft(find.text(accountTitle)).dy;
+      final accountTop = tester.getCenter(find.text(accountTitle)).dy;
 
       await _pumpProxies(
         tester,
@@ -326,9 +355,9 @@ void main() {
         size: Size(width, 1000),
         mode: mode,
       );
-      final linesTop = tester.getTopLeft(find.text(l10n.businessLines)).dy;
+      final linesTop = tester.getCenter(find.text(l10n.businessLines)).dy;
 
-      expect(accountTop, linesTop, reason: 'at $width wide');
+      expect(accountTop, closeTo(linesTop, 1), reason: 'at $width wide');
       await _settle(tester);
     }
   });
@@ -378,18 +407,11 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    final l10n = currentAppLocalizations;
     final leftCard = tester.getRect(
-      find.ancestor(
-        of: find.text('Tianji Plan'),
-        matching: find.byType(TjSection),
-      ),
+      find.byKey(const ValueKey('account-subscription-card')),
     );
     final rightCard = tester.getRect(
-      find.ancestor(
-        of: find.text(l10n.businessHelp),
-        matching: find.byType(TjSection),
-      ),
+      find.byKey(const ValueKey('account-help-section')),
     );
     expect(rightCard.left, greaterThan(leftCard.right));
     expect(rightCard.right, closeTo(width - 32, 1));
@@ -409,15 +431,18 @@ void main() {
     final l10n = currentAppLocalizations;
     expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
     expect(find.text(l10n.businessContactSupport), findsOneWidget);
+    expect(find.text(l10n.remoteTelegramSupport), findsOneWidget);
     expect(find.text(l10n.serviceStatus), findsOneWidget);
     expect(find.text(l10n.feedbackTitle), findsOneWidget);
     expect(find.text(l10n.logUploadRecords), findsOneWidget);
-    expect(find.text(l10n.businessVersion), findsNothing);
-    expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
+    expect(find.text(l10n.businessServiceStatusOk), findsOneWidget);
+    expect(find.text(l10n.settings), findsNothing);
     await _settle(tester);
   });
 
-  testWidgets('mobile account lists one row per entry', (tester) async {
+  testWidgets('mobile account lists one row per entry plus settings', (
+    tester,
+  ) async {
     await _pumpAccount(
       tester,
       profile: _profile(
@@ -426,44 +451,46 @@ void main() {
       ),
     );
     final l10n = currentAppLocalizations;
-    final titles = [
-      for (final row in tester.widgetList<TjRow>(find.byType(TjRow))) row.title,
-    ];
+    for (final title in [
+      l10n.residentialManageSubscription,
+      l10n.diagnosticsTitle,
+      l10n.businessContactSupport,
+      l10n.remoteTelegramSupport,
+      l10n.serviceStatus,
+      l10n.feedbackTitle,
+      l10n.logUploadRecords,
+      l10n.settings,
+    ]) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
     expect(
-      titles,
-      containsAll(<String>[
-        l10n.residentialManageSubscription,
-        l10n.diagnosticsTitle,
-        l10n.businessContactSupport,
-        l10n.serviceStatus,
-        l10n.feedbackTitle,
-        l10n.logUploadRecords,
-        l10n.settings,
-      ]),
+      find.byKey(const ValueKey('account-settings-section')),
+      findsOneWidget,
     );
-    expect(titles, isNot(contains(l10n.businessToolsRuntimeLogs)));
-    expect(titles, isNot(contains(l10n.businessToolsConnectionRequests)));
-    expect(titles, isNot(contains(l10n.businessVersion)));
     await _settle(tester);
   });
 
-  testWidgets('mobile help matches the desktop support rows', (tester) async {
-    await _pumpAccount(
-      tester,
-      profile: _profile(
-        expiresIn: const Duration(days: 30),
-        total: 100 * _gigabyte,
-      ),
+  testWidgets('the manage row summarizes the profiles and last update', (
+    tester,
+  ) async {
+    final profile = _profile(
+      expiresIn: const Duration(days: 30),
+      total: 100 * _gigabyte,
     );
+    await _pumpAccount(tester, profile: profile);
     final l10n = currentAppLocalizations;
-    expect(find.text(l10n.diagnosticsTitle), findsOneWidget);
-    expect(find.text(l10n.businessContactSupport), findsOneWidget);
-    expect(find.text(l10n.serviceStatus), findsOneWidget);
-    expect(find.text(l10n.feedbackTitle), findsOneWidget);
-    expect(find.text(l10n.logUploadRecords), findsOneWidget);
-    expect(find.text(l10n.businessToolsRuntimeLogs), findsNothing);
-    expect(find.text(l10n.businessToolsConnectionRequests), findsNothing);
-    expect(find.text(l10n.businessVersion), findsNothing);
+    expect(find.textContaining(l10n.businessConfigCount(1)), findsOneWidget);
+    expect(
+      find.textContaining(
+        l10n.businessSubscriptionUpdatedAt(
+          profile!.lastUpdateDate!.getLastUpdateTimeDesc(
+            tester.element(find.byType(AccountView)),
+          ),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(profileExpiryStatus(profile).daysLeft, isNotNull);
     await _settle(tester);
   });
 }

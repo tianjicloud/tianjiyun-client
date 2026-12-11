@@ -1099,6 +1099,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "구독 또는 모드가 변경되었습니다. 회선 선택을 다시 여세요.",
     ),
+    "businessServiceStatusOk": MessageLookupByLibrary.simpleMessage("모두 정상"),
     "businessSettingsAboutAndUpdate": MessageLookupByLibrary.simpleMessage(
       "정보 및 업데이트",
     ),

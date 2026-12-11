@@ -2002,6 +2002,7 @@
   "businessActivity": "アクティビティ",
   "businessStatusActive": "有効",
   "businessStatusExpiringSoon": "まもなく期限切れ",
+  "businessServiceStatusOk": "すべて正常",
   "businessNoSubscription": "まだデバイスがバインドされていません",
   "businessConfigCount": "{count} 個の設定",
   "businessRemainingLabel": "残り",
