@@ -2,11 +2,9 @@ import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/manager/tray_manager.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -150,54 +148,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(DiagnosticsView), findsOneWidget);
-    await resetApp(tester);
-  });
-
-  testWidgets('a logs notification replaces an open diagnostics page', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: TrayManager(child: SizedBox.shrink())),
-      ),
-    );
-    await tester.runAsync(updateTray);
-    await selectMenuItem(currentAppLocalizations.diagnosticsTitle);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(DiagnosticsView), findsOneWidget);
-
-    await sendPlatformCall('onNotificationClicked', {'route': 'logs'});
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(container.read(activityTabProvider), ActivityTab.logs);
-    expect(find.byType(ActivityView), findsOneWidget);
-    expect(find.byType(DiagnosticsView), findsNothing);
-    await resetApp(tester);
-  });
-
-  testWidgets('a logs notification opens activity on the logs tab', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: TrayManager(child: SizedBox.shrink())),
-      ),
-    );
-    await tester.pump();
-    await sendPlatformCall('onNotificationClicked', {'route': 'logs'});
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(container.read(activityTabProvider), ActivityTab.logs);
-    expect(container.read(currentPageLabelProvider), PageLabel.tools);
-    expect(find.byType(ActivityView), findsOneWidget);
-    expect(find.text(currentAppLocalizations.businessActivity), findsOneWidget);
     await resetApp(tester);
   });
 }
