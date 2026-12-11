@@ -1428,14 +1428,13 @@ class _TextSizeSelector extends ConsumerWidget {
                               labels[index],
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TjText.caption(context).copyWith(
-                                color: selected == index
-                                    ? context.colorScheme.onSurface
-                                    : context.colorScheme.onSurfaceVariant,
-                                fontWeight: selected == index
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
+                              style: AppTextStyle.caption1
+                                  .of(context, emphasized: selected == index)
+                                  .copyWith(
+                                    color: selected == index
+                                        ? context.colorScheme.onSurface
+                                        : context.colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                           ),
                         ),

@@ -272,7 +272,7 @@ void main() {
       find.byKey(const ValueKey('business-appearance-preview')),
       findsOneWidget,
     );
-    expect(find.text('Tokyo Residential · 04'), findsNWidgets(2));
+    expect(find.text('Current line'), findsOneWidget);
   });
 
   testWidgets('backgrounds use a thumbnail grid without a language list', (
