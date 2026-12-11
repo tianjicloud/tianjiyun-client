@@ -390,7 +390,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('notice states keep the first line in place', (tester) async {
+  testWidgets('exit mismatch notice fills both country names', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -398,22 +398,32 @@ void main() {
     final profile = _profile(group: _japan.name);
     final container = _container(profile, const [_japan]);
     addTearDown(container.dispose);
-    container.read(runTimeProvider.notifier).value = 1;
 
     await _pumpPage(tester, container);
-    final first = find.byType(TjLineRow).first;
-    final initial = tester.getRect(first);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    final notifier = container.read(selectionCheckProvider.notifier);
+    notifier.egressMismatchCountries = (actual: 'SG', expected: 'JP');
+    notifier.state = SelectionVerdict.egressMismatch;
+    await tester.pump();
 
-    for (final verdict in [
-      SelectionVerdict.consistent,
-      SelectionVerdict.egressMismatch,
-      SelectionVerdict.confirming,
-    ]) {
-      container.read(selectionCheckProvider.notifier).state = verdict;
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(tester.getRect(find.byType(TjLineRow).first), initial);
-    }
+    expect(
+      find.text(
+        l10n.businessExitMismatchNotice(
+          l10n.businessRegionJP,
+          l10n.businessRegionSG,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.selectionRecheck), findsOneWidget);
+    expect(find.textContaining('出口在，'), findsNothing);
+
+    notifier.state = SelectionVerdict.consistent;
+    await tester.pump();
+    expect(find.text(l10n.selectionRecheck), findsNothing);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
@@ -546,13 +556,91 @@ void main() {
     await tester.pump();
     await tester.enterText(find.byType(TextField), 'Tokyo');
     await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      'Tokyo',
+    );
     expect(find.byType(TjLineRow), findsOneWidget);
     expect(find.text('Osaka'), findsNothing);
+    expect(find.text(l10n.businessSearchResultCount(1)), findsOneWidget);
+    expect(find.text(l10n.businessSearchFilterHint), findsOneWidget);
+    expect(find.text(l10n.businessSearchEscClose), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'nothing-matches');
     await tester.pump();
     expect(find.byType(TjLineRow), findsNothing);
     expect(find.text(l10n.noSearchResults), findsOneWidget);
+    expect(find.text(l10n.businessSearchNoMatchHint), findsOneWidget);
+    expect(find.text(l10n.businessSearchFilterHint), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('search counts lines across every group', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const other = Group(
+      name: '🇯🇵 Japan backup',
+      type: GroupType.Selector,
+      hidden: false,
+      all: [Proxy(name: '🇯🇵 Tokyo night', type: 'ss')],
+    );
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan, other]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    await tester.tap(find.byTooltip(l10n.search));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Tokyo');
+    await tester.pump();
+
+    expect(find.byType(TjLineRow), findsNWidgets(2));
+    expect(find.text(l10n.businessSearchResultCount(2)), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(TjLineRow), matching: find.text('Tokyo')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(TjLineRow),
+        matching: find.text('Tokyo night'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('desktop more opens the three-item display menu', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final profile = _profile(group: _japan.name);
+    final container = _container(profile, const [_japan, _us]);
+    addTearDown(container.dispose);
+
+    await _pumpPage(tester, container);
+    final l10n = tester
+        .element(find.byType(BusinessLinesPage))
+        .appLocalizations;
+    await tester.tap(find.byTooltip(l10n.more));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    final menu = find.byKey(const ValueKey('business-lines-desktop-menu'));
+    expect(menu, findsOneWidget);
+    expect(tester.getSize(menu).width, 220);
+    expect(find.text(l10n.businessLineLayoutTitle), findsOneWidget);
+    expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
+    expect(find.text(l10n.businessProvidersTitle), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

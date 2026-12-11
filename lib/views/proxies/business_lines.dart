@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/common/window_drag_area.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -149,32 +150,6 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
               onQueryChanged: _setQuery,
               groupName: selected?.name,
             ),
-            if (!desktop && _searchOpen)
-              AnimatedSize(
-                duration: TjMotion.stateOf(context),
-                curve: TjMotion.curve,
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                  child: CallbackShortcuts(
-                    bindings: {
-                      const SingleActivator(LogicalKeyboardKey.escape):
-                          _closeSearch,
-                    },
-                    child: SizedBox(
-                      height: 36,
-                      child: SearchField(
-                        controller: _searchController,
-                        focusNode: _searchFocusNode,
-                        autofocus: true,
-                        hintText: context.appLocalizations.businessSearchHint,
-                        onChanged: _setQuery,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            _NoticeBar(groupName: selected?.name ?? ''),
             Expanded(
               child: selected == null
                   ? _EmptyBody(
@@ -185,6 +160,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                   ? _desktopBody(
                       context,
                       groups: allGroups,
+                      filtered: filtered,
                       selected: selected,
                       proxies: proxies,
                       query: query,
@@ -192,6 +168,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                   : _mobileBody(
                       context,
                       groups: allGroups,
+                      filtered: filtered,
                       selected: selected,
                       proxies: proxies,
                       query: query,
@@ -203,14 +180,35 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     );
   }
 
+  List<({Group group, Proxy proxy})> _searchHits(
+    List<Group> groups,
+    List<Group> filtered,
+  ) {
+    final matches = {for (final group in filtered) group.name: group};
+    final seen = <String>{};
+    final hits = <({Group group, Proxy proxy})>[];
+    for (final group in groups) {
+      final match = matches[group.name];
+      if (match == null) continue;
+      for (final proxy in match.all) {
+        if (seen.add(proxy.name)) hits.add((group: group, proxy: proxy));
+      }
+    }
+    return hits;
+  }
+
   Widget _mobileBody(
     BuildContext context, {
     required List<Group> groups,
+    required List<Group> filtered,
     required Group selected,
     required List<Proxy> proxies,
     required String query,
   }) {
     final l10n = context.appLocalizations;
+    final hits = query.isEmpty
+        ? const <({Group group, Proxy proxy})>[]
+        : _searchHits(groups, filtered);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -218,68 +216,90 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: _customRoutingCard(),
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 34,
-          child: PrismListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: groups.length,
-            gap: 8,
-            itemBuilder: (_, index) {
-              final group = groups[index];
-              return Center(
-                child: TjChoiceChip(
-                  label: _cleanGroupName(group.name),
-                  count: group.all.length,
-                  selected: group.name == selected.name,
-                  onTap: () => _selectGroup(group.name),
-                ),
-              );
-            },
+        _ExitNoticeBar(groupName: selected.name),
+        if (_searchOpen)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.escape): _closeSearch,
+              },
+              child: _InlineSearchField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                onChanged: _setQuery,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: CustomScrollView(
-            key: ValueKey('business-lines:${selected.name}'),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: _GroupHeader(
+        if (query.isNotEmpty) ...[
+          if (hits.isNotEmpty) _SearchResultCount(count: hits.length),
+          Expanded(
+            child: hits.isEmpty
+                ? const _SearchNoMatch()
+                : _SearchResultsView(hits: hits),
+          ),
+        ] else ...[
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 34,
+            child: PrismListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: groups.length,
+              gap: 8,
+              itemBuilder: (_, index) {
+                final group = groups[index];
+                return Center(
+                  child: TjChoiceChip(
+                    label: _cleanGroupName(group.name),
+                    count: group.all.length,
+                    selected: group.name == selected.name,
+                    onTap: () => _selectGroup(group.name),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: CustomScrollView(
+              key: ValueKey('business-lines:${selected.name}'),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: _GroupHeader(
+                      group: selected,
+                      groups: groups,
+                      desktop: false,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                if (proxies.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: TjEmpty(
+                      message: l10n.nullTip(l10n.proxies),
+                      glyph: AppGlyphs.proxies,
+                    ),
+                  )
+                else
+                  _LineSliver(
                     group: selected,
-                    groups: groups,
-                    desktop: false,
+                    proxies: proxies,
+                    residential: selected.name == tianjiResidentialRootName,
+                    columns: _columnsOf(context, desktop: false),
+                    narrow: _columnsOf(context, desktop: false) >= 2,
+                    gutter: 12,
                   ),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: context.bottomInset + TjSpace.xxl),
                 ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 10)),
-              if (proxies.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: TjEmpty(
-                    message: query.isEmpty
-                        ? l10n.nullTip(l10n.proxies)
-                        : l10n.noSearchResults,
-                    glyph: query.isEmpty ? AppGlyphs.proxies : AppGlyphs.search,
-                  ),
-                )
-              else
-                _LineSliver(
-                  group: selected,
-                  proxies: proxies,
-                  residential: selected.name == tianjiResidentialRootName,
-                  columns: _columnsOf(context, desktop: false),
-                  narrow: _columnsOf(context, desktop: false) >= 2,
-                  gutter: 12,
-                ),
-              SliverToBoxAdapter(
-                child: SizedBox(height: context.bottomInset + TjSpace.xxl),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -287,12 +307,16 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
   Widget _desktopBody(
     BuildContext context, {
     required List<Group> groups,
+    required List<Group> filtered,
     required Group selected,
     required List<Proxy> proxies,
     required String query,
   }) {
     final l10n = context.appLocalizations;
     final columns = _columnsOf(context, desktop: true);
+    final hits = query.isEmpty
+        ? const <({Group group, Proxy proxy})>[]
+        : _searchHits(groups, filtered);
     return Padding(
       padding: EdgeInsets.fromLTRB(32, 0, 32, context.bottomInset + TjSpace.xl),
       child: Row(
@@ -312,38 +336,48 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _GroupHeader(group: selected, groups: groups, desktop: true),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: CustomScrollView(
-                    key: ValueKey('business-lines:${selected.name}'),
-                    slivers: [
-                      if (proxies.isEmpty)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: TjEmpty(
-                            message: query.isEmpty
-                                ? l10n.nullTip(l10n.proxies)
-                                : l10n.noSearchResults,
-                            glyph: query.isEmpty
-                                ? AppGlyphs.proxies
-                                : AppGlyphs.search,
+                _ExitNoticeBar(groupName: selected.name, desktop: true),
+                if (hits.isNotEmpty) _SearchResultCount(count: hits.length),
+                if (query.isNotEmpty)
+                  Expanded(
+                    child: hits.isEmpty
+                        ? const _SearchNoMatch()
+                        : _SearchResultsView(
+                            hits: hits,
+                            columns: columns,
+                            gutter: 0,
                           ),
-                        )
-                      else
-                        _LineSliver(
-                          group: selected,
-                          proxies: proxies,
-                          residential:
-                              selected.name == tianjiResidentialRootName,
-                          columns: columns,
-                          narrow: false,
-                          gutter: 0,
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 28)),
-                    ],
+                  )
+                else ...[
+                  _GroupHeader(group: selected, groups: groups, desktop: true),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: CustomScrollView(
+                      key: ValueKey('business-lines:${selected.name}'),
+                      slivers: [
+                        if (proxies.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: TjEmpty(
+                              message: l10n.nullTip(l10n.proxies),
+                              glyph: AppGlyphs.proxies,
+                            ),
+                          )
+                        else
+                          _LineSliver(
+                            group: selected,
+                            proxies: proxies,
+                            residential:
+                                selected.name == tianjiResidentialRootName,
+                            columns: columns,
+                            narrow: false,
+                            gutter: 0,
+                          ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 28)),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -359,6 +393,272 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     );
     final autoColumns = desktop ? 2 : 1;
     return savedColumns == 0 ? autoColumns : savedColumns.clamp(1, maxColumns);
+  }
+}
+
+class _InlineSearchField extends StatelessWidget {
+  const _InlineSearchField({
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final shape = AppShape.all(14);
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (_, _) => DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: shape,
+          shadows: TjElevation.card(context),
+        ),
+        child: SizedBox(
+          height: 44,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                GlyphIcon(
+                  AppGlyphs.search,
+                  size: 17,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    autofocus: true,
+                    maxLines: 1,
+                    textAlignVertical: TextAlignVertical.center,
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 15,
+                      leading: 20,
+                    ).copyWith(color: scheme.onSurface),
+                    onChanged: onChanged,
+                    decoration: InputDecoration.collapsed(
+                      hintText: controller.text.isEmpty
+                          ? context.appLocalizations.businessSearchHint
+                          : null,
+                      hintStyle: AppTextStyle.custom(
+                        context,
+                        size: 15,
+                        leading: 20,
+                      ).copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+                if (focusNode.hasFocus) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    context.appLocalizations.businessSearchEscClose,
+                    maxLines: 1,
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 12,
+                      leading: 16,
+                    ).copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchResultCount extends StatelessWidget {
+  const _SearchResultCount({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Text(
+        context.appLocalizations.businessSearchResultCount(count),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyle.custom(
+          context,
+          size: 12,
+          leading: 16,
+        ).copyWith(color: context.colorScheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
+
+class _SearchResultsView extends ConsumerWidget {
+  const _SearchResultsView({
+    required this.hits,
+    this.columns = 1,
+    this.gutter = 12,
+  });
+
+  final List<({Group group, Proxy proxy})> hits;
+  final int columns;
+  final double gutter;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cardType = ref.watch(
+      proxiesStyleSettingProvider.select((state) => state.cardType),
+    );
+    final rowHeight = switch (cardType) {
+      ProxyCardType.loose => 76.0,
+      ProxyCardType.standard => 64.0,
+      ProxyCardType.compact => 52.0,
+    };
+    final compact = cardType == ProxyCardType.compact;
+    final narrow = columns >= 2;
+    final rows = (hits.length + columns - 1) ~/ columns;
+    return CustomScrollView(
+      key: const ValueKey('business-lines-search-results'),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
+          sliver: SliverList.builder(
+            itemCount: rows,
+            itemBuilder: (context, index) => Padding(
+              padding: EdgeInsets.only(bottom: index == rows - 1 ? 0 : 8),
+              child: SizedBox(
+                height: rowHeight,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var column = 0; column < columns; column++) ...[
+                      if (column > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: _searchCell(
+                          index * columns + column,
+                          rowHeight,
+                          compact,
+                          narrow,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: _SearchFilterHint()),
+        SliverToBoxAdapter(
+          child: SizedBox(height: context.bottomInset + TjSpace.xxl),
+        ),
+      ],
+    );
+  }
+
+  Widget _searchCell(int index, double rowHeight, bool compact, bool narrow) {
+    if (index >= hits.length) return const SizedBox.shrink();
+    final hit = hits[index];
+    return _LineRow(
+      group: hit.group,
+      proxy: hit.proxy,
+      residential: hit.group.name == tianjiResidentialRootName,
+      rowHeight: rowHeight,
+      compact: compact,
+      narrow: narrow,
+    );
+  }
+}
+
+class _SearchNoMatch extends StatelessWidget {
+  const _SearchNoMatch();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 80),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: 64,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: SurfaceLevel.inset.colorOf(scheme),
+                  shape: AppShape.full,
+                ),
+                child: Center(
+                  child: GlyphIcon(
+                    AppGlyphs.search,
+                    size: 28,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.noSearchResults,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.custom(
+                context,
+                size: 16,
+                leading: 22,
+                weight: FontWeight.w600,
+              ).copyWith(color: scheme.onSurface),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.businessSearchNoMatchHint,
+              textAlign: TextAlign.center,
+              style: AppTextStyle.custom(
+                context,
+                size: 13,
+                leading: 18,
+              ).copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchFilterHint extends StatelessWidget {
+  const _SearchFilterHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlyphIcon(AppGlyphs.search, size: 26, color: scheme.onSurfaceVariant),
+          const SizedBox(height: 6),
+          Text(
+            context.appLocalizations.businessSearchFilterHint,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.custom(
+              context,
+              size: 13,
+              leading: 18,
+            ).copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -746,14 +1046,6 @@ class _MoreButton extends ConsumerWidget {
     if (!desktop) {
       return Tooltip(message: l10n.more, child: button);
     }
-    final style = ref.watch(proxiesStyleSettingProvider);
-    final notifier = ref.read(proxiesStyleSettingProvider.notifier);
-    final columnOptions = [
-      (0, l10n.businessLineColumnsAuto),
-      (1, l10n.businessLineColumnsOne),
-      (2, l10n.businessLineColumnsTwo),
-      (3, l10n.businessLineColumnsThree),
-    ];
     return PopupAnchor(
       targetBuilder: (open) => Tooltip(
         message: l10n.more,
@@ -767,51 +1059,130 @@ class _MoreButton extends ConsumerWidget {
           ),
         ),
       ),
-      popupBuilder: (_) => PopupMenu(
-        items: [
-          PopupMenuItem(
-            glyph: AppGlyphs.sliders,
-            label: l10n.businessProxyCardDensity,
-            section: const PopupMenuSection(),
-            subItems: [
-              for (final type in ProxyCardType.values)
-                PopupMenuItem(
-                  label: type.label,
-                  checked: style.cardType == type,
-                  onPressed: () => notifier.update(
-                    (state) => state.copyWith(cardType: type),
-                  ),
-                ),
-            ],
-          ),
-          PopupMenuItem(
-            glyph: AppGlyphs.dashboard,
-            label: l10n.businessLineColumnsTitle,
-            subItems: [
-              for (final (value, label) in columnOptions)
-                PopupMenuItem(
-                  label: label,
-                  checked: style.businessLineColumns == value,
-                  onPressed: () => notifier.update(
-                    (state) => state.copyWith(businessLineColumns: value),
-                  ),
-                ),
-            ],
-          ),
-          if (groups.length > 1)
-            PopupMenuItem(
-              glyph: AppGlyphs.sort,
-              label: l10n.businessLineGroupOrder,
-              section: const PopupMenuSection(),
-              onPressed: () => unawaited(_showGroupOrderSheet(context)),
+      popupBuilder: (popupContext) => _LinesDesktopMenu(
+        showGroupOrder: groups.length > 1,
+        onLayout: () {
+          Navigator.of(popupContext).maybePop();
+          unawaited(_showLineLayoutSheet(context));
+        },
+        onGroupOrder: () {
+          Navigator.of(popupContext).maybePop();
+          unawaited(_showGroupOrderSheet(context));
+        },
+        onProviders: () {
+          Navigator.of(popupContext).maybePop();
+          BaseNavigator.push<void>(context, const ClashProvidersView());
+        },
+      ),
+    );
+  }
+}
+
+class _LinesDesktopMenu extends StatelessWidget {
+  const _LinesDesktopMenu({
+    required this.showGroupOrder,
+    required this.onLayout,
+    required this.onGroupOrder,
+    required this.onProviders,
+  });
+
+  final bool showGroupOrder;
+  final VoidCallback onLayout;
+  final VoidCallback onGroupOrder;
+  final VoidCallback onProviders;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    return SizedBox(
+      key: const ValueKey('business-lines-desktop-menu'),
+      width: 220,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(16),
+          shadows: [
+            ...TjElevation.edge(context),
+            BoxShadow(
+              color: scheme.brightness == Brightness.dark
+                  ? const Color(0x66000000)
+                  : const Color(0x2E0E1726),
+              offset: const Offset(0, 12),
+              blurRadius: 32,
             ),
-          PopupMenuItem(
-            glyph: AppGlyphs.resources,
-            label: l10n.businessProvidersTitle,
-            onPressed: () =>
-                BaseNavigator.push<void>(context, const ClashProvidersView()),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LinesMenuItem(
+                glyph: AppGlyphs.dashboard,
+                label: l10n.businessLineLayoutTitle,
+                onTap: onLayout,
+              ),
+              if (showGroupOrder)
+                _LinesMenuItem(
+                  glyph: AppGlyphs.dragHandle,
+                  label: l10n.businessLineGroupOrder,
+                  onTap: onGroupOrder,
+                ),
+              _LinesMenuItem(
+                glyph: AppGlyphs.resources,
+                label: l10n.businessProvidersTitle,
+                onTap: onProviders,
+              ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LinesMenuItem extends StatelessWidget {
+  const _LinesMenuItem({
+    required this.glyph,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Glyph glyph;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: AppShape.all(10),
+      onPressed: onTap,
+      child: SizedBox(
+        height: 38,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              GlyphIcon(glyph, size: 16, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.custom(
+                    context,
+                    size: 13.5,
+                    leading: 18,
+                  ).copyWith(color: scheme.onSurface),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1491,53 +1862,108 @@ class _GroupOrderSheetBody extends ConsumerWidget {
   }
 }
 
-class _NoticeBar extends ConsumerStatefulWidget {
-  const _NoticeBar({required this.groupName});
+class _ExitNoticeBar extends ConsumerWidget {
+  const _ExitNoticeBar({required this.groupName, this.desktop = false});
 
   final String groupName;
+  final bool desktop;
+
+  ({String actual, String expected})? _mismatch(WidgetRef ref) {
+    final recorded = ref
+        .watch(selectionCheckProvider.notifier)
+        .egressMismatchCountries;
+    if (recorded != null) return recorded;
+    final info = ref.watch(
+      outboundIpProbeProvider.select(
+        (state) => state.entryOf(routedOutbound).value,
+      ),
+    );
+    final actual = info?.exit?.countryCode ?? info?.countryCode;
+    if (actual == null || actual.isEmpty) return null;
+    final group = ref.watch(groupsProvider).getGroup(groupName);
+    if (group == null) return null;
+    final selected = ref.watch(selectedProxyNameProvider(groupName)) ?? '';
+    final pick = group.type.isComputedSelected
+        ? (group.realNow.isNotEmpty ? group.realNow : selected)
+        : selected;
+    if (pick.isEmpty) return null;
+    final expected = ref
+        .watch(tianjiNodeProvider(pick))
+        ?.expectedExit
+        ?.countryCode;
+    if (expected == null || expected.isEmpty) return null;
+    if (expected == actual) return null;
+    return (actual: actual, expected: expected);
+  }
 
   @override
-  ConsumerState<_NoticeBar> createState() => _NoticeBarState();
-}
-
-class _NoticeBarState extends ConsumerState<_NoticeBar> {
-  SelectionVerdict? _lastShown;
-
-  void _maybeShow(bool running, SelectionVerdict verdict) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final verdict = ref.watch(selectionCheckProvider);
     final abnormal =
-        running &&
         verdict != SelectionVerdict.untouched &&
         verdict != SelectionVerdict.consistent &&
         verdict != SelectionVerdict.confirming &&
         verdict != SelectionVerdict.egressPending &&
         verdict != SelectionVerdict.unknownPending &&
         verdict != SelectionVerdict.unknown;
-    if (!abnormal) {
-      _lastShown = null;
-      return;
-    }
-    if (verdict == _lastShown) return;
-    _lastShown = verdict;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final text = _verdictSummary(verdict, context);
-      void onTap() =>
-          ref.read(outboundIpProbeProvider.notifier).recheck(routedOutbound);
-      final host = BannerHost.maybeOf(context);
-      if (host != null) {
-        host.show(text, level: BannerLevel.warning, onTap: onTap);
-      } else {
-        dialogs.showBanner(text, level: BannerLevel.warning, onTap: onTap);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final running = ref.watch(isStartProvider);
-    final verdict = ref.watch(selectionCheckProvider);
-    _maybeShow(running, verdict);
-    return const SizedBox.shrink();
+    if (!abnormal) return const SizedBox.shrink();
+    final l10n = context.appLocalizations;
+    final mismatch = verdict == SelectionVerdict.egressMismatch
+        ? _mismatch(ref)
+        : null;
+    final message =
+        verdict == SelectionVerdict.egressMismatch && mismatch != null
+        ? l10n.businessExitMismatchNotice(
+            localizedRegion(l10n, mismatch.expected),
+            localizedRegion(l10n, mismatch.actual),
+          )
+        : _verdictSummary(verdict, context);
+    final scheme = context.colorScheme;
+    final foreground = BusinessPalette.warningForegroundFor(scheme.brightness);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(desktop ? 0 : 12, 10, desktop ? 0 : 12, 0),
+      child: Semantics(
+        button: true,
+        label: l10n.selectionRecheck,
+        child: PressSurface(
+          fill: BusinessPalette.warningContainerFor(scheme.brightness),
+          shape: AppShape.all(14),
+          onPressed: () => ref
+              .read(outboundIpProbeProvider.notifier)
+              .recheck(routedOutbound),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                GlyphIcon(AppGlyphs.warningCircle, size: 17, color: foreground),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 13,
+                      leading: 18,
+                    ).copyWith(color: foreground),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.selectionRecheck,
+                  maxLines: 1,
+                  style: AppTextStyle.custom(
+                    context,
+                    size: 13,
+                    leading: 18,
+                    weight: FontWeight.w600,
+                  ).copyWith(color: foreground),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -1799,7 +2225,7 @@ String _verdictSummary(
   SelectionVerdict.trafficNotOnTianji =>
     context.appLocalizations.businessTrafficNotOnTianji,
   SelectionVerdict.egressMismatch =>
-    context.appLocalizations.businessExitCountryMismatch('', ''),
+    context.appLocalizations.businessExitKindMismatch,
   SelectionVerdict.egressAnomaly =>
     context.appLocalizations.businessExitAnomaly,
 };

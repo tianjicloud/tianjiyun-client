@@ -1805,6 +1805,13 @@
       "expected": {}
     }
   },
+  "businessExitMismatchNotice": "出口与所选不一致：所选线路在{expected}，实际出口在{actual}。点此重新检测。",
+  "@businessExitMismatchNotice": {
+    "placeholders": {
+      "expected": {},
+      "actual": {}
+    }
+  },
   "businessExitKindMismatch": "出口类型与所选线路不一致",
   "businessExitAnomaly": "线路异常，请联系客服",
   "businessRegionLocalDns": "大陆域名由本地 DNS 解析",
@@ -2120,6 +2127,15 @@
   "businessLineGroupOrderHint": "拖动右侧把手调整顶部分组标签顺序。",
   "appProxyRouteMultiCount": "{count} 条线路",
   "businessLineLayoutTitle": "显示布局",
+  "businessSearchResultCount": "在全部分组中找到 {count} 条",
+  "@businessSearchResultCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "businessSearchFilterHint": "只显示名称或地区匹配的线路",
+  "businessSearchNoMatchHint": "换个关键词，比如地区「日本」或线路名",
+  "businessSearchEscClose": "Esc 关闭",
   "businessLineColumnsTitle": "每行列数",
   "businessLineColumnsAuto": "自动",
   "businessLineColumnsOne": "单列",

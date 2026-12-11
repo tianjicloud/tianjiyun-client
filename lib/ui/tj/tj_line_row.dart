@@ -103,7 +103,7 @@ class TjLineRow extends StatelessWidget {
             child: Row(
               children: [
                 if (showRegion) ...[
-                  _RegionBadge(code: regionCode),
+                  _RegionBadge(code: regionCode, selected: selected),
                   const SizedBox(width: TjSpace.sm),
                 ],
                 Expanded(
@@ -179,9 +179,10 @@ class TjLineRow extends StatelessWidget {
 }
 
 class _RegionBadge extends StatelessWidget {
-  const _RegionBadge({required this.code});
+  const _RegionBadge({required this.code, required this.selected});
 
   final String code;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +191,9 @@ class _RegionBadge extends StatelessWidget {
       dimension: 30,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: SurfaceLevel.inset.colorOf(scheme),
+          color: selected
+              ? context.raisedSurfaceLevel.colorOf(scheme)
+              : SurfaceLevel.inset.colorOf(scheme),
           shape: AppShape.all(9),
         ),
         child: Center(

@@ -54,371 +54,376 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m14(actual, expected) =>
       "Выход находится в регионе «${actual}», а выбранная линия — в регионе «${expected}»";
 
-  static String m15(name, ip) =>
+  static String m15(expected, actual) =>
+      "The exit does not match the selected line: the selected line is in ${expected}, but the actual exit is in ${actual}. Tap to check again.";
+
+  static String m16(name, ip) =>
       "Выбранная линия «${name}» совпадает с выходом ${ip}";
 
-  static String m16(date) => "Срок истекает ${date}";
+  static String m17(date) => "Срок истекает ${date}";
 
-  static String m17(value) => "Коэффициент ${value}×";
+  static String m18(value) => "Коэффициент ${value}×";
 
-  static String m18(days) => "Истёк ${days} дн. назад";
+  static String m19(days) => "Истёк ${days} дн. назад";
 
-  static String m19(date) =>
+  static String m20(date) =>
       "Срок действия плана истёк ${date}. Продлите его и повторно проверьте ту же ссылку.";
 
-  static String m20(step, total) =>
+  static String m21(step, total) =>
       "Шаг ${step} из ${total} · Проверка подписки";
 
-  static String m21(count) => "Отмечено · ${count}";
+  static String m22(count) => "Отмечено · ${count}";
 
-  static String m22(count) => "Выбрано приложений: ${count}";
+  static String m23(count) => "Выбрано приложений: ${count}";
 
-  static String m23(name) =>
+  static String m24(name) =>
       "Домашняя группа закреплена за «${name}». Измените её в списке домашних линий.";
 
-  static String m24(time) => "Подписка обновлена ${time}";
+  static String m25(count) => "Found ${count} lines across all groups";
 
-  static String m25(categories) =>
+  static String m26(time) => "Подписка обновлена ${time}";
+
+  static String m27(categories) =>
       "Категории с прямым выходом через дата-центр: ${categories}";
 
-  static String m26(name) => "Переключиться на ${name}?";
+  static String m28(name) => "Переключиться на ${name}?";
 
-  static String m27(quota) => "Всего ${quota}";
+  static String m29(quota) => "Всего ${quota}";
 
-  static String m28(version) => "Доступна новая версия: ${version}";
+  static String m30(version) => "Доступна новая версия: ${version}";
 
-  static String m29(percent) => "Использовано ${percent}%";
+  static String m31(percent) => "Использовано ${percent}%";
 
-  static String m30(detail) => "Не удалось очистить данные: ${detail}";
+  static String m32(detail) => "Не удалось очистить данные: ${detail}";
 
-  static String m31(time, platform, version) =>
+  static String m33(time, platform, version) =>
       "Время копии: ${time}\nУстройство: ${platform} (${version})\n\nВосстановить настройки из этой копии?";
 
-  static String m32(count, download, upload) =>
+  static String m34(count, download, upload) =>
       "Всего подключений: ${count} · Загрузка ${download} · Отправка ${upload} · Выберите строку, чтобы увидеть цепочку и совпавшее правило";
 
-  static String m33(code) =>
+  static String m35(code) =>
       "Windows отказалась запускать TianjiCloudCore.exe (ошибка ${code}). Политики контроля приложений, такие как Smart App Control или AppLocker, блокируют неподписанные программы; разрешите 天机云 в этой политике или отключите её и повторите попытку.";
 
-  static String m34(count) =>
+  static String m36(count) =>
       "Соединение прервано. Автоматическое восстановление не удалось после ${count} попыток";
 
-  static String m35(reason) => "Приложение потеряло связь с ядром: ${reason}";
+  static String m37(reason) => "Приложение потеряло связь с ядром: ${reason}";
 
-  static String m36(name) =>
+  static String m38(name) =>
       "Приложение два раза подряд не смогло завершить запуск. Чтобы разорвать цикл, профиль ${name} снят с выбора, а автоматическая настройка пропущена. Вы можете выбрать его снова в любой момент.";
 
-  static String m37(url) => "Создать профиль по ссылке ${url}?";
+  static String m39(url) => "Создать профиль по ссылке ${url}?";
 
-  static String m38(members, count) => "${members} и ещё ${count}";
+  static String m40(members, count) => "${members} и ещё ${count}";
 
-  static String m39(count) => "Используется в правилах: ${count}";
+  static String m41(count) => "Используется в правилах: ${count}";
 
-  static String m40(count, label) =>
+  static String m42(count, label) =>
       "${Intl.plural(count, one: 'Пользовательские профили не поддерживают подправила, поэтому отброшено ${label} правило SUB-RULE', few: 'Пользовательские профили не поддерживают подправила, поэтому отброшено ${label} правила SUB-RULE', many: 'Пользовательские профили не поддерживают подправила, поэтому отброшено ${label} правил SUB-RULE', other: 'Пользовательские профили не поддерживают подправила, поэтому отброшено ${label} правила SUB-RULE')}";
 
-  static String m41(message) =>
+  static String m43(message) =>
       "Ядро не может разобрать этот прокси: ${message}";
 
-  static String m42(proxy, target) =>
+  static String m44(proxy, target) =>
       "${proxy} подключается через ${target}, а ${target} снова ведёт к ${proxy}, поэтому подключение зацикливается";
 
-  static String m43(name) =>
+  static String m45(name) =>
       "Имя ${name} уже занято другим прокси или группой прокси";
 
-  static String m44(path) =>
+  static String m46(path) =>
       "Группы прокси ссылаются друг на друга по кругу: ${path}";
 
-  static String m45(name) =>
+  static String m47(name) =>
       "Резервом для пустой группы может быть только прокси, а ${name} не существует или является группой прокси";
 
-  static String m46(name, message) =>
+  static String m48(name, message) =>
       "${name}: недопустимое регулярное выражение: ${message}";
 
-  static String m47(name) => "Прокси для подключения ${name} не существует";
+  static String m49(name) => "Прокси для подключения ${name} не существует";
 
-  static String m48(names) => "Эти провайдеры прокси не существуют: ${names}";
+  static String m50(names) => "Эти провайдеры прокси не существуют: ${names}";
 
-  static String m49(names) => "Эти прокси или политики не существуют: ${names}";
+  static String m51(names) => "Эти прокси или политики не существуют: ${names}";
 
-  static String m50(name) =>
+  static String m52(name) =>
       "${name} — встроенное имя политики, его нельзя использовать";
 
-  static String m51(count) =>
+  static String m53(count) =>
       "Проблем: ${count}, применение профиля может завершиться ошибкой";
 
-  static String m52(count) => "Используется в группах: ${count}";
+  static String m54(count) => "Используется в группах: ${count}";
 
-  static String m53(object) => "Куда направлять ${object}?";
+  static String m55(object) => "Куда направлять ${object}?";
 
-  static String m54(object, route) =>
+  static String m56(object, route) =>
       "Применяется сразу: ${object} использует ${route}, остальной трафик без изменений";
 
-  static String m55(count, names) =>
+  static String m57(count, names) =>
       "Активно правил: ${count} · ${names} и другие";
 
-  static String m56(delay) => "Сейчас быстрее всего: ${delay} мс";
+  static String m58(delay) => "Сейчас быстрее всего: ${delay} мс";
 
-  static String m57(count) =>
+  static String m59(count) =>
       "${Intl.plural(count, one: '${count} день назад', few: '${count} дня назад', many: '${count} дней назад', other: '${count} дня назад')}";
 
-  static String m58(count) => "${count} дн. назад";
+  static String m60(count) => "${count} дн. назад";
 
-  static String m59(label) =>
+  static String m61(label) =>
       "Вы уверены, что хотите удалить выбранные элементы (${label})?";
 
-  static String m60(label) => "Вы уверены, что хотите удалить «${label}»?";
+  static String m62(label) => "Вы уверены, что хотите удалить «${label}»?";
 
-  static String m61(hours) =>
+  static String m63(hours) =>
       "Ресурсы проверяются каждые ${hours} ч.; при ошибке загрузки продолжает использоваться предыдущая версия.";
 
-  static String m62(label) => "Сведения: ${label}";
+  static String m64(label) => "Сведения: ${label}";
 
-  static String m63(name) =>
+  static String m65(name) =>
       "Подключение через ${name} ведёт обратно к прокси, который его использует, поэтому соединение остановлено";
 
-  static String m64(label) => "Поле «${label}» не может быть пустым";
+  static String m66(label) => "Поле «${label}» не может быть пустым";
 
-  static String m65(label) => "«${label}» уже существует";
+  static String m67(label) => "«${label}» уже существует";
 
-  static String m66(count) => "Ошибок: ${count}. Нажмите, чтобы посмотреть";
+  static String m68(count) => "Ошибок: ${count}. Нажмите, чтобы посмотреть";
 
-  static String m67(label, message) => "${label}: ${message}";
+  static String m69(label, message) => "${label}: ${message}";
 
-  static String m68(minutes) =>
+  static String m70(minutes) =>
       "Слишком частые отправки. Повторите примерно через ${minutes} мин.";
 
-  static String m69(name) => "${name}: уже последняя версия";
+  static String m71(name) => "${name}: уже последняя версия";
 
-  static String m70(name) => "${name}: обновлено";
+  static String m72(name) => "${name}: обновлено";
 
-  static String m71(count) => "Групп: ${count}";
+  static String m73(count) => "Групп: ${count}";
 
-  static String m72(count) => "Тайм-аут: ${count}";
+  static String m74(count) => "Тайм-аут: ${count}";
 
-  static String m73(action) =>
+  static String m75(action) =>
       "Уже используется для «${action}». Выберите другое сочетание.";
 
-  static String m74(modifiers) =>
+  static String m76(modifiers) =>
       "Добавьте хотя бы одну из клавиш: ${modifiers}";
 
-  static String m75(count) =>
+  static String m77(count) =>
       "${Intl.plural(count, one: '${count} час назад', few: '${count} часа назад', many: '${count} часов назад', other: '${count} часа назад')}";
 
-  static String m76(count) => "${count} ч назад";
+  static String m78(count) => "${count} ч назад";
 
-  static String m77(encoding) =>
+  static String m79(encoding) =>
       "Не удалось декодировать ${encoding}, показаны данные в том виде, в каком они были переданы.";
 
-  static String m78(memory, body) =>
+  static String m80(memory, body) =>
       "Когда записей станет столько или они займут ${memory} памяти, самые старые удаляются первыми. От каждого тела сохраняются первые ${body}.";
 
-  static String m79(invalid, total) =>
+  static String m81(invalid, total) =>
       "Недействительно: ${invalid} из ${total}";
 
-  static String m80(target) => "${target} — недопустимая политика";
+  static String m82(target) => "${target} — недопустимая политика";
 
-  static String m81(proxyName) => "${proxyName} — недопустимый прокси";
+  static String m83(proxyName) => "${proxyName} — недопустимый прокси";
 
-  static String m82(providerName) =>
+  static String m84(providerName) =>
       "${providerName} — недопустимый провайдер прокси";
 
-  static String m83(ruleSet) => "${ruleSet} — недопустимый набор правил";
+  static String m85(ruleSet) => "${ruleSet} — недопустимый набор правил";
 
-  static String m84(subRule) => "${subRule} — недопустимый SUB_RULE";
+  static String m86(subRule) => "${subRule} — недопустимый SUB_RULE";
 
-  static String m85(count) =>
+  static String m87(count) =>
       "${Intl.plural(count, one: '${count} элемент', few: '${count} элемента', many: '${count} элементов', other: '${count} элемента')}";
 
-  static String m86(line, message) => "Строка ${line}: ${message}";
+  static String m88(line, message) => "Строка ${line}: ${message}";
 
-  static String m87(node) => "Текущая линия ${node} недоступна";
+  static String m89(node) => "Текущая линия ${node} недоступна";
 
-  static String m88(appName) =>
+  static String m90(appName) =>
       "1. Откройте Системные настройки > Конфиденциальность и безопасность\n2. Выберите Службы геолокации\n3. Найдите и отметьте ${appName} в списке\n\nПосле настройки вернитесь в приложение и продолжайте работу. Спасибо за сотрудничество.";
 
-  static String m89(reason) =>
+  static String m91(reason) =>
       "Поддержка хочет просмотреть ваши журналы: ${reason}";
 
-  static String m90(reason) => "Не удалось отправить: ${reason}";
+  static String m92(reason) => "Не удалось отправить: ${reason}";
 
-  static String m91(label, max) => "«${label}» — не более ${max} символов";
+  static String m93(label, max) => "«${label}» — не более ${max} символов";
 
-  static String m92(size) => "Освобождено ${size}";
+  static String m94(size) => "Освобождено ${size}";
 
-  static String m93(count) =>
+  static String m95(count) =>
       "${Intl.plural(count, one: '${count} минуту назад', few: '${count} минуты назад', many: '${count} минут назад', other: '${count} минуты назад')}";
 
-  static String m94(count) => "${count} мин назад";
+  static String m96(count) => "${count} мин назад";
 
-  static String m95(fileName) =>
+  static String m97(fileName) =>
       "Файл ${fileName} сохранён в «Загрузки». Установите его в настройках: Безопасность › Шифрование и учётные данные › Установка сертификата › Сертификат ЦС.";
 
-  static String m96(command) =>
+  static String m98(command) =>
       "Chrome и Firefox используют собственные хранилища сертификатов, для которых нужен certutil: ${command}";
 
-  static String m97(host) =>
+  static String m99(host) =>
       "Добавить ${host} в список имён хостов? 天机云 сможет читать всё, что на него отправляется, включая cookie и пароли.";
 
-  static String m98(host) =>
+  static String m100(host) =>
       "Добавить -${host} в начало списка имён хостов? После этого узел никогда не будет расшифровываться.";
 
-  static String m99(size) => "Файл больше ${size} МБ";
+  static String m101(size) => "Файл больше ${size} МБ";
 
-  static String m100(stores) => "Ещё не добавлен в: ${stores}";
-
-  static String m101(name) =>
-      "Скрипты модуля ${name} изменились, модуль выключен";
-
-  static String m102(system) =>
-      "Написан для ${system}; некоторые строки могут не подходить к приложениям на этом устройстве.";
+  static String m102(stores) => "Ещё не добавлен в: ${stores}";
 
   static String m103(name) =>
-      "Не удалось удалить старый сертификат ${name}. Удалите его из доверенных корневых сертификатов вручную.";
+      "Скрипты модуля ${name} изменились, модуль выключен";
 
-  static String m104(name) =>
-      "Старый сертификат ${name} всё ещё среди доверенных системных сертификатов. Разрешите 天机云 доступ root в менеджере root и создайте сертификат заново или удалите там модуль «TianjiCloud MITM CA» и перезагрузите устройство.";
+  static String m104(system) =>
+      "Написан для ${system}; некоторые строки могут не подходить к приложениям на этом устройстве.";
 
   static String m105(name) =>
+      "Не удалось удалить старый сертификат ${name}. Удалите его из доверенных корневых сертификатов вручную.";
+
+  static String m106(name) =>
+      "Старый сертификат ${name} всё ещё среди доверенных системных сертификатов. Разрешите 天机云 доступ root в менеджере root и создайте сертификат заново или удалите там модуль «TianjiCloud MITM CA» и перезагрузите устройство.";
+
+  static String m107(name) =>
       "Удалите старый сертификат ${name} в настройках: Безопасность › Шифрование и учётные данные › Надёжные учётные данные › Пользователь, затем установите новый.";
 
-  static String m106(section) => "Раздел [${section}] не поддерживается";
+  static String m108(section) => "Раздел [${section}] не поддерживается";
 
-  static String m107(count) =>
+  static String m109(count) =>
       "${Intl.plural(count, one: '${count} месяц назад', few: '${count} месяца назад', many: '${count} месяцев назад', other: '${count} месяца назад')}";
 
-  static String m108(count) => "${count} мес. назад";
-
-  static String m109(code) =>
-      "Сервер запретил доступ (HTTP ${code}). Возможно, ссылка устарела или учётные данные неверны";
-
-  static String m110(code) => "Сервер отклонил запрос (HTTP ${code})";
+  static String m110(count) => "${count} мес. назад";
 
   static String m111(code) =>
-      "По этому адресу ничего не найдено (HTTP ${code}). Проверьте правильность URL";
+      "Сервер запретил доступ (HTTP ${code}). Возможно, ссылка устарела или учётные данные неверны";
 
-  static String m112(detail) => "Сетевой запрос не выполнен: ${detail}";
+  static String m112(code) => "Сервер отклонил запрос (HTTP ${code})";
 
   static String m113(code) =>
+      "По этому адресу ничего не найдено (HTTP ${code}). Проверьте правильность URL";
+
+  static String m114(detail) => "Сетевой запрос не выполнен: ${detail}";
+
+  static String m115(code) =>
       "На сервере произошла ошибка (HTTP ${code}). Повторите попытку позже";
 
-  static String m114(label) => "Пока нет: ${label}";
+  static String m116(label) => "Пока нет: ${label}";
 
-  static String m115(label, min, max) =>
+  static String m117(label, min, max) =>
       "Значение «${label}» должно быть от ${min} до ${max}";
 
-  static String m116(label) => "Значение «${label}» должно быть числом";
+  static String m118(label) => "Значение «${label}» должно быть числом";
 
-  static String m117(count) => "Импортировано · ${count} узлов";
+  static String m119(count) => "Импортировано · ${count} узлов";
 
-  static String m118(label) =>
+  static String m120(label) =>
       "Значение «${label}» должно быть от 1024 до 49151";
 
-  static String m119(port) => "Порт ${port}";
+  static String m121(port) => "Порт ${port}";
 
-  static String m120(success, updated, failed, reason) =>
+  static String m122(success, updated, failed, reason) =>
       "Импортировано: ${success}, обновлено: ${updated}, ошибок: ${failed}. Первая ошибка: ${reason}";
 
-  static String m121(days) => "Осталось дней: ${days}";
+  static String m123(days) => "Осталось дней: ${days}";
 
-  static String m122(date, days) => "Истекает ${date}, осталось дней: ${days}";
+  static String m124(date, days) => "Истекает ${date}, осталось дней: ${days}";
 
-  static String m123(time) => "Обновлено ${time}";
+  static String m125(time) => "Обновлено ${time}";
 
-  static String m124(count) => "${count} элементов";
+  static String m126(count) => "${count} элементов";
 
-  static String m125(label, profiles) =>
+  static String m127(label, profiles) =>
       "«${label}» всё ещё используется профилями: ${profiles}. После удаления они будут работать неправильно. Вы уверены, что хотите удалить его?";
 
-  static String m126(count, label) =>
+  static String m128(count, label) =>
       "${Intl.plural(count, other: '${label} прокси')}";
 
-  static String m127(name, count) => "${name} и другие (${count} прокси)";
+  static String m129(name, count) => "${name} и другие (${count} прокси)";
 
-  static String m128(removed) =>
+  static String m130(removed) =>
       "Будут удалены прокси: ${removed}. Строка с изменённым именем считается новым прокси, а пользовательские профили, ссылающиеся на удалённые, пометят их как отсутствующие. Применить?";
 
-  static String m129(removed, added) =>
+  static String m131(removed, added) =>
       "Будут удалены прокси: ${removed}. Будут добавлены: ${added}. Строка с изменённым именем считается новым прокси, а пользовательские профили, ссылающиеся на удалённые, пометят их как отсутствующие. Применить?";
 
-  static String m130(available, total) => "Доступно ${available}/${total}";
+  static String m132(available, total) => "Доступно ${available}/${total}";
 
-  static String m131(label) =>
+  static String m133(label) =>
       "На «${label}» всё ещё ссылаются правила, группы прокси, прокси для подключения, DNS или NTP этого профиля, и после удаления эти ссылки перестанут работать. Вы уверены, что хотите удалить её?";
 
-  static String m132(count, label) =>
+  static String m134(count, label) =>
       "${Intl.plural(count, one: '${label} группа прокси', few: '${label} группы прокси', many: '${label} групп прокси', other: '${label} группы прокси')}";
 
-  static String m133(line) =>
+  static String m135(line) =>
       "Три проверки линии «${line}» подряд завершились неудачно. Проверьте линию или повторите попытку.";
 
-  static String m134(name) => "Использовать ${name}";
+  static String m136(name) => "Использовать ${name}";
 
-  static String m135(count, label) =>
+  static String m137(count, label) =>
       "${Intl.plural(count, one: '${label} правило', few: '${label} правила', many: '${label} правил', other: '${label} правила')}";
 
-  static String m136(appName) => "${appName} (Безопасный режим)";
+  static String m138(appName) => "${appName} (Безопасный режим)";
 
-  static String m137(count) =>
+  static String m139(count) =>
       "${Intl.plural(count, one: '${count} секунда', few: '${count} секунды', many: '${count} секунд', other: '${count} секунды')}";
 
-  static String m138(count) => "Действуют: ${count}";
+  static String m140(count) => "Действуют: ${count}";
 
-  static String m139(count) => "Проблем: ${count}";
+  static String m141(count) => "Проблем: ${count}";
 
-  static String m140(count) =>
+  static String m142(count) =>
       "${Intl.plural(count, one: '${count} настройка', few: '${count} настройки', many: '${count} настроек', other: '${count} настройки')}";
 
-  static String m141(link) => "Не удалось прочитать прокси из ${link}";
+  static String m143(link) => "Не удалось прочитать прокси из ${link}";
 
-  static String m142(label) => "«${label}» — только одно значение";
+  static String m144(label) => "«${label}» — только одно значение";
 
-  static String m143(name, date) => "${name} · ${date}";
+  static String m145(name, date) => "${name} · ${date}";
 
-  static String m144(days) => "До окончания плана осталось ${days} дн.";
+  static String m146(days) => "До окончания плана осталось ${days} дн.";
 
-  static String m145(region) => "IP-линия · ${region}";
+  static String m147(region) => "IP-линия · ${region}";
 
-  static String m146(hours) => "Каждые ${hours} ч (задаётся Tianji Cloud)";
+  static String m148(hours) => "Каждые ${hours} ч (задаётся Tianji Cloud)";
 
-  static String m147(value) => "Пик ${value}";
+  static String m149(value) => "Пик ${value}";
 
-  static String m148(value) => "Всего ${value}";
+  static String m150(value) => "Всего ${value}";
 
-  static String m149(transport) => "Заголовки ${transport}";
+  static String m151(transport) => "Заголовки ${transport}";
 
-  static String m150(count) =>
+  static String m152(count) =>
       "Не удалось прочитать профилей: ${count}; они пропущены.";
 
-  static String m151(label) => "Значение «${label}» должно быть URL";
+  static String m153(label) => "Значение «${label}» должно быть URL";
 
-  static String m152(date) => "Действителен до ${date}";
+  static String m154(date) => "Действителен до ${date}";
 
-  static String m153(count) =>
+  static String m155(count) =>
       "${Intl.plural(count, one: '${count} год назад', few: '${count} года назад', many: '${count} лет назад', other: '${count} года назад')}";
 
-  static String m154(count) =>
+  static String m156(count) =>
       "${Intl.plural(count, one: '${count} г. назад', few: '${count} г. назад', many: '${count} л. назад', other: '${count} г. назад')}";
 
-  static String m155(hours) => "автообновление каждые ${hours} ч";
+  static String m157(hours) => "автообновление каждые ${hours} ч";
 
-  static String m156(count, unit) => "Автообновление каждые ${count} ${unit}";
+  static String m158(count, unit) => "Автообновление каждые ${count} ${unit}";
 
-  static String m157(date) => "Истекает ${date}";
+  static String m159(date) => "Истекает ${date}";
 
-  static String m158(count) =>
+  static String m160(count) =>
       "На основе текущей подписки · правил переопределения: ${count}";
 
-  static String m159(count) => "Ссылка подписки · истекла ${count} дн. назад";
+  static String m161(count) => "Ссылка подписки · истекла ${count} дн. назад";
 
-  static String m160(scheme) =>
+  static String m162(scheme) =>
       "Можно также открыть ссылку привязки ${scheme} в браузере, чтобы привязать устройство.";
 
-  static String m161(date) => "Локальный файл · импортирован ${date}";
+  static String m163(date) => "Локальный файл · импортирован ${date}";
 
-  static String m162(quota) => "Всего ${quota}";
+  static String m164(quota) => "Всего ${quota}";
 
-  static String m163(count) =>
+  static String m165(count) =>
       "Не удалось синхронизировать локальные правила (${count}): некоторые выходы недоступны";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -921,6 +926,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitKindMismatch": MessageLookupByLibrary.simpleMessage(
       "Тип выхода не совпадает с выбранной линией",
     ),
+    "businessExitMismatchNotice": m15,
     "businessExitProbeDescription": MessageLookupByLibrary.simpleMessage(
       "Проверка выхода не вернула результат. Прокси может продолжать работать. Повторите проверку или запустите диагностику.",
     ),
@@ -930,11 +936,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessExitVerified": MessageLookupByLibrary.simpleMessage(
       "Подключено · Выход проверен",
     ),
-    "businessExitVerifiedDetail": m15,
+    "businessExitVerifiedDetail": m16,
     "businessExitVerifiedShort": MessageLookupByLibrary.simpleMessage(
       "Выход проверен",
     ),
-    "businessExpiryDate": m16,
+    "businessExpiryDate": m17,
     "businessExpiryDateLabel": MessageLookupByLibrary.simpleMessage(
       "Дата истечения",
     ),
@@ -1041,7 +1047,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessMoreAppearance": MessageLookupByLibrary.simpleMessage(
       "Другие параметры оформления",
     ),
-    "businessMultiplier": m17,
+    "businessMultiplier": m18,
     "businessNetworkStack": MessageLookupByLibrary.simpleMessage(
       "Сетевой стек",
     ),
@@ -1072,8 +1078,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedChangeLink": MessageLookupByLibrary.simpleMessage(
       "Использовать другую ссылку подписки",
     ),
-    "businessOnboardingFailedDays": m18,
-    "businessOnboardingFailedExpiredDescription": m19,
+    "businessOnboardingFailedDays": m19,
+    "businessOnboardingFailedExpiredDescription": m20,
     "businessOnboardingFailedExpiredTitle":
         MessageLookupByLibrary.simpleMessage("Срок действия подписки истёк"),
     "businessOnboardingFailedPackage": MessageLookupByLibrary.simpleMessage(
@@ -1095,7 +1101,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedStatus": MessageLookupByLibrary.simpleMessage(
       "Статус",
     ),
-    "businessOnboardingFailedStep": m20,
+    "businessOnboardingFailedStep": m21,
     "businessOnboardingHeroTitle": MessageLookupByLibrary.simpleMessage(
       "Подключение к Tianji Cloud за три шага",
     ),
@@ -1249,7 +1255,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxyCardDensity": MessageLookupByLibrary.simpleMessage(
       "Плотность карточек прокси",
     ),
-    "businessProxyCheckedGroup": m21,
+    "businessProxyCheckedGroup": m22,
     "businessProxyDnsRemote": MessageLookupByLibrary.simpleMessage(
       "Домены прокси-трафика разрешаются на стороне линии",
     ),
@@ -1269,7 +1275,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProxySelectedBypass": MessageLookupByLibrary.simpleMessage(
       "Обходить прокси для отмеченных приложений",
     ),
-    "businessProxySelectedCount": m22,
+    "businessProxySelectedCount": m23,
     "businessProxySelectedOnly": MessageLookupByLibrary.simpleMessage(
       "Проксировать отмеченные приложения",
     ),
@@ -1306,7 +1312,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "Домашний широкополосный доступ",
     ),
-    "businessResidentialLockedHint": m23,
+    "businessResidentialLockedHint": m24,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "Режим резидентного выхода",
     ),
@@ -1331,9 +1337,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessScanPrompt": MessageLookupByLibrary.simpleMessage(
       "Поместите QR-код привязки в рамку",
     ),
+    "businessSearchEscClose": MessageLookupByLibrary.simpleMessage(
+      "Esc — закрыть",
+    ),
+    "businessSearchFilterHint": MessageLookupByLibrary.simpleMessage(
+      "Only lines matching a name or region are shown",
+    ),
     "businessSearchHint": MessageLookupByLibrary.simpleMessage(
       "Поиск линии или региона",
     ),
+    "businessSearchNoMatchHint": MessageLookupByLibrary.simpleMessage(
+      "Try another keyword, such as a region or a line name",
+    ),
+    "businessSearchResultCount": m25,
     "businessSelected": MessageLookupByLibrary.simpleMessage("Выбрано"),
     "businessSelectionStale": MessageLookupByLibrary.simpleMessage(
       "Подписка или режим изменились. Откройте выбор линии заново.",
@@ -1406,13 +1422,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSubscriptionDetails": MessageLookupByLibrary.simpleMessage(
       "Сведения о подписке",
     ),
-    "businessSubscriptionUpdatedAt": m24,
+    "businessSubscriptionUpdatedAt": m26,
     "businessSubscriptions": MessageLookupByLibrary.simpleMessage("Подписки"),
-    "businessSubstitutedCategories": m25,
+    "businessSubstitutedCategories": m27,
     "businessSwitchConfirmBody": MessageLookupByLibrary.simpleMessage(
       "Подключения через прокси ненадолго переподключатся.",
     ),
-    "businessSwitchConfirmTitle": m26,
+    "businessSwitchConfirmTitle": m28,
     "businessSwitchMode": MessageLookupByLibrary.simpleMessage("Сменить режим"),
     "businessSystemProxyDescription": MessageLookupByLibrary.simpleMessage(
       "Направлять HTTP через системный прокси.",
@@ -1452,7 +1468,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTrafficScope": MessageLookupByLibrary.simpleMessage(
       "Только это устройство · Не входит в лимит подписки",
     ),
-    "businessTrafficTotal": m27,
+    "businessTrafficTotal": m29,
     "businessTunCaption": MessageLookupByLibrary.simpleMessage(
       "Маршрутизировать трафик всех приложений",
     ),
@@ -1487,7 +1503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessTypographyLayout": MessageLookupByLibrary.simpleMessage(
       "Текст и макет",
     ),
-    "businessUpdateAvailable": m28,
+    "businessUpdateAvailable": m30,
     "businessUpdateDaily": MessageLookupByLibrary.simpleMessage("Ежедневно"),
     "businessUpdateHour1": MessageLookupByLibrary.simpleMessage("Каждый час"),
     "businessUpdateHour12": MessageLookupByLibrary.simpleMessage(
@@ -1496,7 +1512,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessUpdateHour6": MessageLookupByLibrary.simpleMessage(
       "Каждые 6 часов",
     ),
-    "businessUsagePercent": m29,
+    "businessUsagePercent": m31,
     "businessVersion": MessageLookupByLibrary.simpleMessage("Версия"),
     "businessViewDiagnostics": MessageLookupByLibrary.simpleMessage(
       "Открыть диагностику",
@@ -1564,7 +1580,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "clearDataAndExitTip": MessageLookupByLibrary.simpleMessage(
       "Все профили, настройки и локальные данные будут удалены, после чего приложение закроется. Откройте его снова, чтобы начать заново.",
     ),
-    "clearDataFailed": m30,
+    "clearDataFailed": m32,
     "clearDnsCache": MessageLookupByLibrary.simpleMessage("Очистить кэш DNS"),
     "clearDnsCacheFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось очистить кэш DNS",
@@ -1616,7 +1632,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "cloudBackupRestoreFirst": MessageLookupByLibrary.simpleMessage(
       "Сначала восстановить",
     ),
-    "cloudBackupRestorePreview": m31,
+    "cloudBackupRestorePreview": m33,
     "cloudBackupTitle": MessageLookupByLibrary.simpleMessage(
       "Облачное резервное копирование Tianji",
     ),
@@ -1694,7 +1710,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "connectionStatsDesc": MessageLookupByLibrary.simpleMessage(
       "Подключения, запросы и DNS-запросы",
     ),
-    "connectionSummary": m32,
+    "connectionSummary": m34,
     "connectionSustained": MessageLookupByLibrary.simpleMessage("Длительность"),
     "connectionTargetIp": MessageLookupByLibrary.simpleMessage("IP назначения"),
     "connectionTrafficPath": MessageLookupByLibrary.simpleMessage(
@@ -1736,11 +1752,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "copySuccess": MessageLookupByLibrary.simpleMessage("Скопировано"),
     "core": MessageLookupByLibrary.simpleMessage("Ядро"),
-    "coreBlockedByPolicyTip": m33,
+    "coreBlockedByPolicyTip": m35,
     "coreBlockedBySmartAppControlTip": MessageLookupByLibrary.simpleMessage(
       "Smart App Control в Windows заблокировал неподписанный TianjiCloudCore.exe. Откройте Безопасность Windows → Управление приложениями и браузером → Параметры Smart App Control, выберите «Выкл.» и снова запустите 天机云. Повторно включить Smart App Control без переустановки Windows нельзя.",
     ),
-    "coreRecoveryFailed": m34,
+    "coreRecoveryFailed": m36,
     "coreRecoveryInterrupted": MessageLookupByLibrary.simpleMessage(
       "Соединение прервано. Выполняется автоматическое восстановление…",
     ),
@@ -1755,13 +1771,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "coreStoppedDesc": MessageLookupByLibrary.simpleMessage(
       "Приложение потеряло связь с ядром",
     ),
-    "coreStoppedWithReason": m35,
+    "coreStoppedWithReason": m37,
     "country": MessageLookupByLibrary.simpleMessage("Регион"),
     "crashDetected": MessageLookupByLibrary.simpleMessage("Обнаружен сбой"),
-    "crashDetectedTip": m36,
+    "crashDetectedTip": m38,
     "crashTest": MessageLookupByLibrary.simpleMessage("Тест сбоя"),
     "create": MessageLookupByLibrary.simpleMessage("Создать"),
-    "createProfileFromUrlTip": m37,
+    "createProfileFromUrlTip": m39,
     "creationTime": MessageLookupByLibrary.simpleMessage("Время создания"),
     "currentExpiry": MessageLookupByLibrary.simpleMessage("Истекает"),
     "currentOutboundDesc": MessageLookupByLibrary.simpleMessage(
@@ -1778,30 +1794,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "customEditorPanelEmpty": MessageLookupByLibrary.simpleMessage(
       "Выберите элемент, чтобы изменить его настройки здесь.",
     ),
-    "customGroupMemberSummary": m38,
-    "customGroupRuleUsage": m39,
+    "customGroupMemberSummary": m40,
+    "customGroupRuleUsage": m41,
     "customGroupsLabel": MessageLookupByLibrary.simpleMessage("Группы"),
-    "customImportDroppedSubRules": m40,
+    "customImportDroppedSubRules": m42,
     "customImportFromLink": MessageLookupByLibrary.simpleMessage(
       "Импортировать по ссылке",
     ),
-    "customIssueCoreRejected": m41,
-    "customIssueDialerLoop": m42,
-    "customIssueDuplicateName": m43,
+    "customIssueCoreRejected": m43,
+    "customIssueDialerLoop": m44,
+    "customIssueDuplicateName": m45,
     "customIssueEmptyName": MessageLookupByLibrary.simpleMessage(
       "Имя не задано",
     ),
-    "customIssueGroupLoop": m44,
-    "customIssueInvalidEmptyFallback": m45,
-    "customIssueInvalidFilter": m46,
-    "customIssueMissingDialer": m47,
-    "customIssueMissingProviders": m48,
-    "customIssueMissingProxies": m49,
+    "customIssueGroupLoop": m46,
+    "customIssueInvalidEmptyFallback": m47,
+    "customIssueInvalidFilter": m48,
+    "customIssueMissingDialer": m49,
+    "customIssueMissingProviders": m50,
+    "customIssueMissingProxies": m51,
     "customIssueNoProxySource": MessageLookupByLibrary.simpleMessage(
       "Не выбраны ни прокси, ни провайдеры прокси, поэтому ядро отклонит эту группу",
     ),
-    "customIssueReservedName": m50,
-    "customIssuesSummary": m51,
+    "customIssueReservedName": m52,
+    "customIssuesSummary": m53,
     "customPreviewMerged": MessageLookupByLibrary.simpleMessage(
       "Предпросмотр итоговой конфигурации",
     ),
@@ -1812,7 +1828,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customProxyCardTitle": MessageLookupByLibrary.simpleMessage(
       "Пользовательские прокси",
     ),
-    "customProxyGroupUsage": m52,
+    "customProxyGroupUsage": m54,
     "customProxySubscriptionNote": MessageLookupByLibrary.simpleMessage(
       "Прокси подписки будут показаны вместе с этими прокси.",
     ),
@@ -1833,22 +1849,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "customRoutingByRegion": MessageLookupByLibrary.simpleMessage(
       "По региону (самый быстрый)",
     ),
-    "customRoutingChooseExit": m53,
+    "customRoutingChooseExit": m55,
     "customRoutingDescription": MessageLookupByLibrary.simpleMessage(
       "Выберите приложение или сайт и маршрут. Остальной трафик следует выбору на странице линий.",
     ),
     "customRoutingDirect": MessageLookupByLibrary.simpleMessage(
       "Без прокси (напрямую)",
     ),
-    "customRoutingEffect": m54,
+    "customRoutingEffect": m56,
     "customRoutingEmptyDescription": MessageLookupByLibrary.simpleMessage(
       "Например, ChatGPT через США, Telegram через Японию; остальной трафик не меняется.",
     ),
-    "customRoutingEntryCount": m55,
+    "customRoutingEntryCount": m57,
     "customRoutingEntryEmpty": MessageLookupByLibrary.simpleMessage(
       "Выберите маршрут для приложения или сайта",
     ),
-    "customRoutingFastestDelay": m56,
+    "customRoutingFastestDelay": m58,
     "customRoutingFollowGlobal": MessageLookupByLibrary.simpleMessage(
       "Следовать общему выбору",
     ),
@@ -1891,8 +1907,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "Не удалось сохранить изменение; оно отменено",
     ),
-    "daysAgo": m57,
-    "daysAgoShort": m58,
+    "daysAgo": m59,
+    "daysAgoShort": m60,
     "daysUnit": MessageLookupByLibrary.simpleMessage("дн."),
     "decryptUntrusted": MessageLookupByLibrary.simpleMessage(
       "Расшифровывать без локального доверия",
@@ -1918,8 +1934,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "delete": MessageLookupByLibrary.simpleMessage("Удалить"),
     "deleteLook": MessageLookupByLibrary.simpleMessage("Удалить"),
-    "deleteMultipTip": m59,
-    "deleteTip": m60,
+    "deleteMultipTip": m61,
+    "deleteTip": m62,
     "desc": MessageLookupByLibrary.simpleMessage(
       "Многоплатформенный прокси-клиент на основе ClashMeta: простой и удобный, с открытым исходным кодом и без рекламы.",
     ),
@@ -1936,7 +1952,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "База категорий доменов",
     ),
     "desktopResourceLatest": MessageLookupByLibrary.simpleMessage("Актуально"),
-    "desktopResourceUpdateNote": m61,
+    "desktopResourceUpdateNote": m63,
     "desktopRuleSetDescription": MessageLookupByLibrary.simpleMessage(
       "Правила из подписки",
     ),
@@ -1947,7 +1963,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationIPASN": MessageLookupByLibrary.simpleMessage(
       "ASN IP назначения",
     ),
-    "details": m62,
+    "details": m64,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Использует сторонний API; только для справки",
     ),
@@ -2023,7 +2039,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "dialerProxy": MessageLookupByLibrary.simpleMessage(
       "Прокси для подключения",
     ),
-    "dialerProxyLoopStopped": m63,
+    "dialerProxyLoopStopped": m65,
     "dialog": MessageLookupByLibrary.simpleMessage("Диалог"),
     "direct": MessageLookupByLibrary.simpleMessage("Прямой"),
     "directNameserverDesc": MessageLookupByLibrary.simpleMessage(
@@ -2209,7 +2225,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "emptyFallback": MessageLookupByLibrary.simpleMessage(
       "Резерв для пустой группы",
     ),
-    "emptyTip": m64,
+    "emptyTip": m66,
     "en": MessageLookupByLibrary.simpleMessage("Английский"),
     "enabled": MessageLookupByLibrary.simpleMessage("Включено"),
     "enterBindCode": MessageLookupByLibrary.simpleMessage(
@@ -2240,7 +2256,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "excludeUid": MessageLookupByLibrary.simpleMessage(
       "Исключённые ID пользователей",
     ),
-    "existsTip": m65,
+    "existsTip": m67,
     "exit": MessageLookupByLibrary.simpleMessage("Выход"),
     "exitFullScreen": MessageLookupByLibrary.simpleMessage(
       "Выйти из полноэкранного режима",
@@ -2278,8 +2294,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "externalLink": MessageLookupByLibrary.simpleMessage("Внешняя ссылка"),
     "extraLarge": MessageLookupByLibrary.simpleMessage("Очень крупный"),
     "fade": MessageLookupByLibrary.simpleMessage("Растворение"),
-    "failedCount": m66,
-    "failedItem": m67,
+    "failedCount": m68,
+    "failedItem": m69,
     "fakeipFilter": MessageLookupByLibrary.simpleMessage("Фильтр Fake-IP"),
     "fakeipFilterDesc": MessageLookupByLibrary.simpleMessage(
       "Эти домены получают реальные IP вместо Fake-IP. В режиме whitelist Fake-IP получают только они.",
@@ -2330,7 +2346,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedbackTooFrequent": MessageLookupByLibrary.simpleMessage(
       "Слишком частые отправки. Повторите позже.",
     ),
-    "feedbackTooFrequentMinutes": m68,
+    "feedbackTooFrequentMinutes": m70,
     "feedbackType": MessageLookupByLibrary.simpleMessage("Тип"),
     "feedbackUnavailable": MessageLookupByLibrary.simpleMessage(
       "Сейчас отправить нельзя. Повторите позже.",
@@ -2383,8 +2399,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Создать сертификат",
     ),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
-    "geoSkipped": m69,
-    "geoUpdated": m70,
+    "geoSkipped": m71,
+    "geoUpdated": m72,
     "geodataLoader": MessageLookupByLibrary.simpleMessage(
       "Geo: экономия памяти",
     ),
@@ -2399,9 +2415,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "grid": MessageLookupByLibrary.simpleMessage("Сетка"),
     "groupBy": MessageLookupByLibrary.simpleMessage("Группировать"),
-    "groupCount": m71,
+    "groupCount": m73,
     "groupCountUnit": MessageLookupByLibrary.simpleMessage("групп"),
-    "groupTimeoutCount": m72,
+    "groupTimeoutCount": m74,
     "groupTypeAutomatic": MessageLookupByLibrary.simpleMessage("Автовыбор"),
     "groupTypeFallback": MessageLookupByLibrary.simpleMessage(
       "Переключение при сбое",
@@ -2440,19 +2456,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "hopInterval": MessageLookupByLibrary.simpleMessage("Интервал перескока"),
     "host": MessageLookupByLibrary.simpleMessage("Хост"),
     "hostname": MessageLookupByLibrary.simpleMessage("Имя хоста"),
-    "hotkeyConflictWith": m73,
+    "hotkeyConflictWith": m75,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Глобальные горячие клавиши работают, даже когда окно скрыто. Нажмите на действие, чтобы записать сочетание клавиш.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("Горячие клавиши"),
-    "hotkeyNeedsModifier": m74,
+    "hotkeyNeedsModifier": m76,
     "hotkeyNotSet": MessageLookupByLibrary.simpleMessage("Не задано"),
     "hotkeyUnavailable": MessageLookupByLibrary.simpleMessage(
       "Не зарегистрировано: сочетание может быть занято другим приложением",
     ),
     "hours": MessageLookupByLibrary.simpleMessage("часов"),
-    "hoursAgo": m75,
-    "hoursAgoShort": m76,
+    "hoursAgo": m77,
+    "hoursAgoShort": m78,
     "http2": MessageLookupByLibrary.simpleMessage("HTTP/2"),
     "httpBodyNotKept": MessageLookupByLibrary.simpleMessage(
       "Не записано: не хватало памяти.",
@@ -2463,7 +2479,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpBodyTruncated": MessageLookupByLibrary.simpleMessage(
       "Записано только начало тела.",
     ),
-    "httpBodyUndecoded": m77,
+    "httpBodyUndecoded": m79,
     "httpCapture": MessageLookupByLibrary.simpleMessage("Захват HTTP"),
     "httpCaptureDesc": MessageLookupByLibrary.simpleMessage(
       "Записывает запросы к хостам из списка имён хостов; их можно посмотреть в сведениях о соединении. Записи хранятся только в памяти.",
@@ -2471,7 +2487,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "httpCaptureLimit": MessageLookupByLibrary.simpleMessage(
       "Максимум записей",
     ),
-    "httpCaptureLimitDesc": m78,
+    "httpCaptureLimitDesc": m80,
     "httpCaptureNoHosts": MessageLookupByLibrary.simpleMessage(
       "Хосты не указаны, поэтому ничего не записывается. Добавьте их в поле «Имя хоста» на странице MITM или из сведений о соединении.",
     ),
@@ -2610,21 +2626,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "invalidNetworkContent": MessageLookupByLibrary.simpleMessage(
       "Поддерживаются только tcp и udp",
     ),
-    "invalidOfCount": m79,
-    "invalidPolicy": m80,
+    "invalidOfCount": m81,
+    "invalidPolicy": m82,
     "invalidPortRangeContent": MessageLookupByLibrary.simpleMessage(
       "Введите порт или диапазон, например 443 или 8000-9000",
     ),
     "invalidProfileQrcode": MessageLookupByLibrary.simpleMessage(
       "В этом QR-коде нет кода привязки",
     ),
-    "invalidProxy": m81,
-    "invalidProxyProvider": m82,
+    "invalidProxy": m83,
+    "invalidProxyProvider": m84,
     "invalidRangeContent": MessageLookupByLibrary.simpleMessage(
       "Введите числа или диапазоны, например 80 или 8000-9000, через /",
     ),
-    "invalidRuleSet": m83,
-    "invalidSubRule": m84,
+    "invalidRuleSet": m85,
+    "invalidSubRule": m86,
     "ipAddress": MessageLookupByLibrary.simpleMessage("IP-адрес"),
     "ipAsn": MessageLookupByLibrary.simpleMessage("ASN"),
     "ipFlagAbuser": MessageLookupByLibrary.simpleMessage("Злоупотребления"),
@@ -2677,7 +2693,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Трафик IPv6 принимается, только когда IPv6 включён.",
     ),
     "ipv6Timeout": MessageLookupByLibrary.simpleMessage("Тайм-аут IPv6 (мс)"),
-    "itemsCount": m85,
+    "itemsCount": m87,
     "ja": MessageLookupByLibrary.simpleMessage("Японский"),
     "justNow": MessageLookupByLibrary.simpleMessage("Только что"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage(
@@ -2724,12 +2740,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
-    "lineIssueTip": m86,
+    "lineIssueTip": m88,
     "lineRate": MessageLookupByLibrary.simpleMessage("Тариф"),
     "lineUnavailableAction": MessageLookupByLibrary.simpleMessage(
       "Сменить линию",
     ),
-    "lineUnavailableNotice": m87,
+    "lineUnavailableNotice": m89,
     "lineWrap": MessageLookupByLibrary.simpleMessage("Перенос строк"),
     "link": MessageLookupByLibrary.simpleMessage("Ссылка"),
     "liquidGlass": MessageLookupByLibrary.simpleMessage("Жидкое стекло"),
@@ -2764,7 +2780,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "locationPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "По требованию системы для получения имени сети Wi-Fi необходимо разрешение на геолокацию. На Android выберите «Разрешить всегда», иначе имя сети Wi-Fi нельзя получить, пока приложение в фоне.",
     ),
-    "locationPermissionGuide": m88,
+    "locationPermissionGuide": m90,
     "locationPermissionRequired": MessageLookupByLibrary.simpleMessage(
       "Требуется разрешение на геолокацию",
     ),
@@ -2786,7 +2802,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Согласиться и отправить",
     ),
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("Не сейчас"),
-    "logRequestReason": m89,
+    "logRequestReason": m91,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "Поддержка запросила журналы",
     ),
@@ -2807,7 +2823,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logUploadExportFallback": MessageLookupByLibrary.simpleMessage(
       "Экспортировать в файл",
     ),
-    "logUploadFailed": m90,
+    "logUploadFailed": m92,
     "logUploadFeedbackSubmit": MessageLookupByLibrary.simpleMessage(
       "Загрузить логи и связаться с поддержкой",
     ),
@@ -2867,7 +2883,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "maxFailedTimes": MessageLookupByLibrary.simpleMessage(
       "Макс. число неудач",
     ),
-    "maxLengthTip": m91,
+    "maxLengthTip": m93,
     "maximize": MessageLookupByLibrary.simpleMessage("Развернуть"),
     "memoryAppResident": MessageLookupByLibrary.simpleMessage(
       "Резидентная память",
@@ -2901,7 +2917,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "memoryReleased": MessageLookupByLibrary.simpleMessage(
       "Память освобождена",
     ),
-    "memoryReleasedSize": m92,
+    "memoryReleasedSize": m94,
     "menuConnect": MessageLookupByLibrary.simpleMessage("Подключиться"),
     "menuContactSupport": MessageLookupByLibrary.simpleMessage(
       "Связаться с поддержкой",
@@ -2923,8 +2939,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сворачивать при выходе",
     ),
     "minutes": MessageLookupByLibrary.simpleMessage("минут"),
-    "minutesAgo": m93,
-    "minutesAgoShort": m94,
+    "minutesAgo": m95,
+    "minutesAgoShort": m96,
     "mitm": MessageLookupByLibrary.simpleMessage("MITM"),
     "mitmAddLocalFile": MessageLookupByLibrary.simpleMessage(
       "Добавить локальный файл",
@@ -2948,23 +2964,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmCertificateLinuxTip": MessageLookupByLibrary.simpleMessage(
       "В браузеры из Flatpak экспортированный сертификат нужно импортировать вручную.",
     ),
-    "mitmCertificateSavedTip": m95,
-    "mitmCertutilMissing": m96,
+    "mitmCertificateSavedTip": m97,
+    "mitmCertutilMissing": m98,
     "mitmClientRefusedCertificate": MessageLookupByLibrary.simpleMessage(
       "Клиент отклонил сертификат. Установите сертификат или исключите этот хост, если приложение закрепляет свой сертификат.",
     ),
     "mitmDecryptHost": MessageLookupByLibrary.simpleMessage(
       "Расшифровывать этот хост",
     ),
-    "mitmDecryptHostTip": m97,
+    "mitmDecryptHostTip": m99,
     "mitmEnableTip": MessageLookupByLibrary.simpleMessage(
       "天机云 сможет читать всё, что отправляется на расшифровываемые узлы, включая cookie и пароли. Включайте только для узлов, которые нужно перезаписывать.",
     ),
     "mitmExcludeHost": MessageLookupByLibrary.simpleMessage(
       "Исключить из расшифровки",
     ),
-    "mitmExcludeHostTip": m98,
-    "mitmFileTooLarge": m99,
+    "mitmExcludeHostTip": m100,
+    "mitmFileTooLarge": m101,
     "mitmHostnameDesc": MessageLookupByLibrary.simpleMessage(
       "Префикс - исключает хост; действует первое совпадение.",
     ),
@@ -2977,7 +2993,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmInstallUserCaTip": MessageLookupByLibrary.simpleMessage(
       "Root не обнаружен: сертификат можно установить только как пользовательский. Расшифровываются только приложения, доверяющие пользовательским сертификатам, в основном браузеры; остальные не смогут подключиться к указанным узлам, поэтому не указывайте их узлы. Начиная с Android 11 установку нужно завершить вручную в настройках системы.",
     ),
-    "mitmMissingStores": m100,
+    "mitmMissingStores": m102,
     "mitmModule": MessageLookupByLibrary.simpleMessage("Модуль"),
     "mitmModuleInvalid": MessageLookupByLibrary.simpleMessage(
       "Это не модуль Surge, не плагин Loon, не фрагмент Quantumult X и не переопределение Stash",
@@ -2985,13 +3001,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmModuleRulesDesc": MessageLookupByLibrary.simpleMessage(
       "Правила маршрутизации идут перед правилами профиля.",
     ),
-    "mitmModuleScriptsChanged": m101,
-    "mitmModuleSystemTip": m102,
+    "mitmModuleScriptsChanged": m103,
+    "mitmModuleSystemTip": m104,
     "mitmModules": MessageLookupByLibrary.simpleMessage("Модули"),
     "mitmNewModule": MessageLookupByLibrary.simpleMessage("Новый модуль"),
-    "mitmOldCertificateLeftTip": m103,
-    "mitmOldSystemCertificateLeftTip": m104,
-    "mitmRemoveOldCertificateTip": m105,
+    "mitmOldCertificateLeftTip": m105,
+    "mitmOldSystemCertificateLeftTip": m106,
+    "mitmRemoveOldCertificateTip": m107,
     "mitmRootPendingReboot": MessageLookupByLibrary.simpleMessage(
       "Сертификат начнёт действовать после перезагрузки устройства.",
     ),
@@ -3047,7 +3063,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "mitmSkipScriptType": MessageLookupByLibrary.simpleMessage(
       "Этот тип скриптов не поддерживается",
     ),
-    "mitmSkipSection": m106,
+    "mitmSkipSection": m108,
     "mitmSkipSetting": MessageLookupByLibrary.simpleMessage(
       "Этот параметр не поддерживается",
     ),
@@ -3083,8 +3099,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Монохромный значок",
     ),
     "monochromeScheme": MessageLookupByLibrary.simpleMessage("Монохром"),
-    "monthsAgo": m107,
-    "monthsAgoShort": m108,
+    "monthsAgo": m109,
+    "monthsAgoShort": m110,
     "more": MessageLookupByLibrary.simpleMessage("Ещё"),
     "myThemeName": MessageLookupByLibrary.simpleMessage("Мой вид"),
     "myThemes": MessageLookupByLibrary.simpleMessage("Мои темы"),
@@ -3097,8 +3113,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "navigationBarStyle": MessageLookupByLibrary.simpleMessage("Нижняя панель"),
     "network": MessageLookupByLibrary.simpleMessage("Сеть"),
-    "networkAccessDeniedError": m109,
-    "networkBadResponseError": m110,
+    "networkAccessDeniedError": m111,
+    "networkBadResponseError": m112,
     "networkCancelledError": MessageLookupByLibrary.simpleMessage(
       "Запрос отменён",
     ),
@@ -3109,13 +3125,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось определить адрес сервера. Проверьте правильность URL и работу DNS",
     ),
     "networkName": MessageLookupByLibrary.simpleMessage("Имя сети"),
-    "networkNotFoundError": m111,
+    "networkNotFoundError": m113,
     "networkRateLimitedError": MessageLookupByLibrary.simpleMessage(
       "Слишком много запросов (HTTP 429). Подождите немного и повторите попытку",
     ),
-    "networkRequestFailed": m112,
+    "networkRequestFailed": m114,
     "networkSecret": MessageLookupByLibrary.simpleMessage("Секрет сети"),
-    "networkServerError": m113,
+    "networkServerError": m115,
     "networkSpeed": MessageLookupByLibrary.simpleMessage("Скорость сети"),
     "networkTakeover": MessageLookupByLibrary.simpleMessage("Перехват трафика"),
     "networkTimeoutError": MessageLookupByLibrary.simpleMessage(
@@ -3156,9 +3172,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage(
       "Добавьте профиль, чтобы начать",
     ),
-    "nullTip": m114,
-    "numberRangeTip": m115,
-    "numberTip": m116,
+    "nullTip": m116,
+    "numberRangeTip": m117,
+    "numberTip": m118,
     "obfs": MessageLookupByLibrary.simpleMessage("Обфускация"),
     "obfsHost": MessageLookupByLibrary.simpleMessage("Хост обфускации"),
     "obfsMode": MessageLookupByLibrary.simpleMessage("Режим обфускации"),
@@ -3228,7 +3244,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "Не удаётся подключиться к адресу подписки",
     ),
-    "onboardingImported": m117,
+    "onboardingImported": m119,
     "onboardingImporting": MessageLookupByLibrary.simpleMessage(
       "Получаем подписку…",
     ),
@@ -3352,8 +3368,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Введите другой порт",
     ),
     "portHopping": MessageLookupByLibrary.simpleMessage("Перескок портов"),
-    "portTip": m118,
-    "portValue": m119,
+    "portTip": m120,
+    "portValue": m121,
     "ports": MessageLookupByLibrary.simpleMessage("Порты"),
     "preSharedKey": MessageLookupByLibrary.simpleMessage("Общий ключ"),
     "preferred": MessageLookupByLibrary.simpleMessage("Предпочтительный"),
@@ -3393,9 +3409,9 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("Введите корректный интервал"),
     "profileAutoUpdateIntervalNullValidationDesc":
         MessageLookupByLibrary.simpleMessage("Введите интервал автообновления"),
-    "profileBatchImportSummary": m120,
-    "profileDaysLeft": m121,
-    "profileExpiresIn": m122,
+    "profileBatchImportSummary": m122,
+    "profileDaysLeft": m123,
+    "profileExpiresIn": m124,
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "Уведомления об окончании срока и трафике",
     ),
@@ -3423,7 +3439,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
       "Действует только для этого профиля и имеет приоритет над переопределяемыми параметрами TUN в настройках сети.",
     ),
-    "profileUpdatedAt": m123,
+    "profileUpdatedAt": m125,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
       "Введите корректный URL профиля",
     ),
@@ -3437,8 +3453,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "protocolParam": MessageLookupByLibrary.simpleMessage("Параметр протокола"),
     "protocolVersion": MessageLookupByLibrary.simpleMessage("Версия протокола"),
     "providerBuiltIn": MessageLookupByLibrary.simpleMessage("Встроенный"),
-    "providerCount": m124,
-    "providerInUse": m125,
+    "providerCount": m126,
+    "providerInUse": m127,
     "providerLocalFile": MessageLookupByLibrary.simpleMessage("Локальный файл"),
     "providerOnlineSubscription": MessageLookupByLibrary.simpleMessage(
       "Онлайн-подписка",
@@ -3451,11 +3467,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "providers": MessageLookupByLibrary.simpleMessage("Внешние ресурсы"),
     "proxies": MessageLookupByLibrary.simpleMessage("Прокси"),
-    "proxiesCount": m126,
-    "proxiesProfileLabel": m127,
-    "proxiesRemovedTip": m128,
-    "proxiesReplacedTip": m129,
-    "proxyAvailability": m130,
+    "proxiesCount": m128,
+    "proxiesProfileLabel": m129,
+    "proxiesRemovedTip": m130,
+    "proxiesReplacedTip": m131,
+    "proxyAvailability": m132,
     "proxyChains": MessageLookupByLibrary.simpleMessage("Цепочка прокси"),
     "proxyConnectionDisabledDesc": MessageLookupByLibrary.simpleMessage(
       "Выкл. · Включите для маршрутизации через Tianji Cloud",
@@ -3470,11 +3486,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "proxyGroupEmpty": MessageLookupByLibrary.simpleMessage(
       "Группа прокси пуста",
     ),
-    "proxyGroupInUse": m131,
+    "proxyGroupInUse": m133,
     "proxyGroupsAfterStart": MessageLookupByLibrary.simpleMessage(
       "Группы появятся здесь после запуска ядра",
     ),
-    "proxyGroupsCount": m132,
+    "proxyGroupsCount": m134,
     "proxyProviders": MessageLookupByLibrary.simpleMessage("Провайдеры прокси"),
     "proxyServerNameserverDesc": MessageLookupByLibrary.simpleMessage(
       "Используется только для разрешения имён прокси-серверов.",
@@ -3611,7 +3627,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialNoPlanDesc": MessageLookupByLibrary.simpleMessage(
       "В этой подписке сейчас нет доступного домашнего выхода. Продолжайте использовать политику подписки или проверьте панель подписки.",
     ),
-    "residentialNoticeBody": m133,
+    "residentialNoticeBody": m135,
     "residentialNoticeChange": MessageLookupByLibrary.simpleMessage(
       "Выбрать другую",
     ),
@@ -3642,7 +3658,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "residentialUnavailable": MessageLookupByLibrary.simpleMessage(
       "Недоступен",
     ),
-    "residentialUseExit": m134,
+    "residentialUseExit": m136,
     "residentialUseSubscription": MessageLookupByLibrary.simpleMessage(
       "Использовать политику подписки",
     ),
@@ -3858,14 +3874,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Правило должно начинаться с поддерживаемого типа, например DOMAIN,example.com,DIRECT",
     ),
     "rules": MessageLookupByLibrary.simpleMessage("Правила"),
-    "rulesCount": m135,
+    "rulesCount": m137,
     "runTime": MessageLookupByLibrary.simpleMessage("Время работы"),
     "running": MessageLookupByLibrary.simpleMessage("Работает"),
     "runtimeConfig": MessageLookupByLibrary.simpleMessage(
       "Конфигурация выполнения",
     ),
     "safeMode": MessageLookupByLibrary.simpleMessage("Безопасный режим"),
-    "safeModeAppTitle": m136,
+    "safeModeAppTitle": m138,
     "saturation": MessageLookupByLibrary.simpleMessage("Насыщенность"),
     "save": MessageLookupByLibrary.simpleMessage("Сохранить"),
     "saveChanges": MessageLookupByLibrary.simpleMessage("Сохранить изменения?"),
@@ -3913,9 +3929,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "search": MessageLookupByLibrary.simpleMessage("Поиск"),
     "seconds": MessageLookupByLibrary.simpleMessage("секунд"),
-    "secondsCount": m137,
+    "secondsCount": m139,
     "secretKey": MessageLookupByLibrary.simpleMessage("Ключ"),
-    "sectionsInEffect": m138,
+    "sectionsInEffect": m140,
     "select": MessageLookupByLibrary.simpleMessage("Выбрать"),
     "selectAll": MessageLookupByLibrary.simpleMessage("Выбрать всё"),
     "selectRuleSet": MessageLookupByLibrary.simpleMessage(
@@ -3970,7 +3986,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "server": MessageLookupByLibrary.simpleMessage("Сервер"),
     "service": MessageLookupByLibrary.simpleMessage("Служба"),
-    "serviceAbnormalCount": m139,
+    "serviceAbnormalCount": m141,
     "serviceAllAvailable": MessageLookupByLibrary.simpleMessage("Все доступны"),
     "serviceAvailable": MessageLookupByLibrary.simpleMessage("Доступен"),
     "serviceBlocked": MessageLookupByLibrary.simpleMessage("Заблокировано"),
@@ -4001,8 +4017,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "settingEntries": MessageLookupByLibrary.simpleMessage("параметры"),
     "settings": MessageLookupByLibrary.simpleMessage("Настройки"),
-    "settingsCount": m140,
-    "shareLinkUnreadable": m141,
+    "settingsCount": m142,
+    "shareLinkUnreadable": m143,
     "shareLinksInvalid": MessageLookupByLibrary.simpleMessage(
       "Не удалось прочитать прокси из ссылок",
     ),
@@ -4022,7 +4038,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "singleShareLinkOnly": MessageLookupByLibrary.simpleMessage(
       "Здесь укажите одну ссылку, несколько можно задать в быстром редактировании списка",
     ),
-    "singleValueTip": m142,
+    "singleValueTip": m144,
     "siteRulesAddDomain": MessageLookupByLibrary.simpleMessage(
       "Добавить домен",
     ),
@@ -4142,8 +4158,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось обновить подписку: сейчас недоступен ни один из входов линии",
     ),
     "subscriptionDetails": MessageLookupByLibrary.simpleMessage("Подробнее"),
-    "subscriptionExpiryNoticeBody": m143,
-    "subscriptionExpiryNoticeTitle": m144,
+    "subscriptionExpiryNoticeBody": m145,
+    "subscriptionExpiryNoticeTitle": m146,
     "subscriptionInfo": MessageLookupByLibrary.simpleMessage(
       "Информация о подписке",
     ),
@@ -4208,13 +4224,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "themePresets": MessageLookupByLibrary.simpleMessage("Наборы тем"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Текущая линия"),
-    "tianjiLineIp": m145,
+    "tianjiLineIp": m147,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Обычная линия"),
     "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("Линия"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage(
       "Поддерживаются только подписки TianjiCloud",
     ),
-    "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSubscriptionUpdateInterval": m148,
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
       "Вернуться на обычную линию",
     ),
@@ -4242,7 +4258,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficOtherDirect": MessageLookupByLibrary.simpleMessage(
       "Напрямую (регион не подтверждён)",
     ),
-    "trafficPeak": m147,
+    "trafficPeak": m149,
     "trafficSavedThisMonth": MessageLookupByLibrary.simpleMessage(
       "Сэкономлено за месяц",
     ),
@@ -4253,10 +4269,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "trafficStatsScope": MessageLookupByLibrary.simpleMessage(
       "Только этот устройство, за этот месяц. Учитывается трафик, перехваченный приложением.",
     ),
-    "trafficTotal": m148,
+    "trafficTotal": m150,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Статистика трафика"),
     "transport": MessageLookupByLibrary.simpleMessage("Транспорт"),
-    "transportHeaders": m149,
+    "transportHeaders": m151,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage(
       "Скопировать команду прокси для терминала",
     ),
@@ -4320,7 +4336,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unmaximize": MessageLookupByLibrary.simpleMessage("Свернуть в окно"),
     "unnamed": MessageLookupByLibrary.simpleMessage("Без названия"),
     "unpinWindow": MessageLookupByLibrary.simpleMessage("Открепить окно"),
-    "unreadableProfileRows": m150,
+    "unreadableProfileRows": m152,
     "update": MessageLookupByLibrary.simpleMessage("Обновить"),
     "updateAll": MessageLookupByLibrary.simpleMessage("Обновить все"),
     "updateDownloadFailed": MessageLookupByLibrary.simpleMessage(
@@ -4350,7 +4366,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("Скорость отдачи"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("Перезапись URL"),
-    "urlTip": m151,
+    "urlTip": m153,
     "useHosts": MessageLookupByLibrary.simpleMessage("Использовать hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Использовать системный hosts",
@@ -4361,7 +4377,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("Имя пользователя"),
-    "validUntil": m152,
+    "validUntil": m154,
     "value": MessageLookupByLibrary.simpleMessage("Значение"),
     "view": MessageLookupByLibrary.simpleMessage("Просмотр"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Показать всё"),
@@ -4389,17 +4405,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "«Записывать в систему» также устанавливает системные часы; Android это игнорирует.",
     ),
-    "yearsAgo": m153,
-    "yearsAgoShort": m154,
+    "yearsAgo": m155,
+    "yearsAgoShort": m156,
     "yes": MessageLookupByLibrary.simpleMessage("Да"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Упрощённый китайский"),
-    "zzAutoUpdateHours": m155,
-    "zzAutoUpdateIntervalLabel": m156,
-    "zzExpiryDate": m157,
-    "zzProfileBasedOnOverrides": m158,
-    "zzProfileExpiredDays": m159,
-    "zzProfileImportHint": m160,
-    "zzProfileImportedOn": m161,
+    "zzAutoUpdateHours": m157,
+    "zzAutoUpdateIntervalLabel": m158,
+    "zzExpiryDate": m159,
+    "zzProfileBasedOnOverrides": m160,
+    "zzProfileExpiredDays": m161,
+    "zzProfileImportHint": m162,
+    "zzProfileImportedOn": m163,
     "zzQuickClipboard": MessageLookupByLibrary.simpleMessage("Буфер обмена"),
     "zzQuickLocalFile": MessageLookupByLibrary.simpleMessage("Локальный файл"),
     "zzQuickScan": MessageLookupByLibrary.simpleMessage("Сканировать"),
@@ -4408,7 +4424,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage(
       "Продлить / улучшить",
     ),
-    "zzTotalQuota": m162,
-    "zzzAppRulesPendingSync": m163,
+    "zzTotalQuota": m164,
+    "zzzAppRulesPendingSync": m165,
   };
 }

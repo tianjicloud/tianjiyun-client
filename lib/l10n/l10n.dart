@@ -14067,6 +14067,16 @@ class AppLocalizations {
     );
   }
 
+  /// `The exit does not match the selected line: the selected line is in {expected}, but the actual exit is in {actual}. Tap to check again.`
+  String businessExitMismatchNotice(Object expected, Object actual) {
+    return Intl.message(
+      'The exit does not match the selected line: the selected line is in $expected, but the actual exit is in $actual. Tap to check again.',
+      name: 'businessExitMismatchNotice',
+      desc: '',
+      args: [expected, actual],
+    );
+  }
+
   /// `The exit type does not match the selected line`
   String get businessExitKindMismatch {
     return Intl.message(
@@ -15939,6 +15949,46 @@ class AppLocalizations {
     return Intl.message(
       'Display layout',
       name: 'businessLineLayoutTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Found {count} lines across all groups`
+  String businessSearchResultCount(Object count) {
+    return Intl.message(
+      'Found $count lines across all groups',
+      name: 'businessSearchResultCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Only lines matching a name or region are shown`
+  String get businessSearchFilterHint {
+    return Intl.message(
+      'Only lines matching a name or region are shown',
+      name: 'businessSearchFilterHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try another keyword, such as a region or a line name`
+  String get businessSearchNoMatchHint {
+    return Intl.message(
+      'Try another keyword, such as a region or a line name',
+      name: 'businessSearchNoMatchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Esc to close`
+  String get businessSearchEscClose {
+    return Intl.message(
+      'Esc to close',
+      name: 'businessSearchEscClose',
       desc: '',
       args: [],
     );
