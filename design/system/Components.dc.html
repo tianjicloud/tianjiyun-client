@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设计规范 · 组件</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F2F2F7; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #0E1726; display: flex; flex-direction: column; gap: 36px">
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #56616F; letter-spacing: 1px">天机云 · Tianji Quiet 设计规范</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700">二、组件：同一种东西全 APP 只有一种样子</h1>
+    <p style="margin: 0; font-size: 15px; color: #56616F; line-height: 1.6; max-width: 1000px">组件来自 lib/ui/tj/ 与 lib/ui/feedback/。页面只组合组件，不自己画按钮、选中、加载。尺寸分手机/桌面两档，macOS 业务页用 Windows 尺寸。</p>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">按钮 TjButton</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <span style="height: 48px; padding: 0 20px; border-radius: 14px; background: #0A55F5; color: #FFFFFF; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; box-shadow: 0 4px 12px -4px rgba(10,85,245,0.28)">续费 / 升级</span>
+        <span style="height: 48px; padding: 0 20px; border-radius: 14px; background: linear-gradient(#FFFFFF,#F6F7F9); color: #0E1726; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.14), 0 1px 3px rgba(14,23,38,0.10)">立即更新</span>
+        <span style="height: 48px; padding: 0 20px; border-radius: 14px; color: #0A55F5; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center">订阅详情</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <span style="height: 36px; padding: 0 14px; border-radius: 14px; background: #0A55F5; color: #FFFFFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center">小号主按钮</span>
+        <span style="height: 36px; padding: 0 14px; border-radius: 14px; background: #F6F7F9; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.14)">小号次按钮</span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">高度：常规 手机 48 / 桌面 36；小号 手机 36 / 桌面 28。圆角 14。每屏最多一个主按钮。忙碌时按钮宽度不变，图标位换成转圈。</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">列表行 TjRow</h2>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid rgba(14,23,38,0.08)">
+        <span style="width: 32px; height: 32px; border-radius: 10px; background: #F2F4F7; display: inline-flex"></span>
+        <span style="flex: 1; font-size: 16px">外观与个性化</span><span style="font-size: 13px; color: #56616F">跟随系统</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A94A3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid rgba(14,23,38,0.08)">
+        <span style="width: 32px; height: 32px; border-radius: 10px; background: #F2F4F7; display: inline-flex"></span>
+        <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 16px">开机自启</span><span style="font-size: 13px; color: #56616F">登录系统后自动启动</span></span>
+        <span style="width: 48px; height: 28px; border-radius: 999px; background: #0A55F5; display: inline-flex; justify-content: flex-end; padding: 3px; box-sizing: border-box"><span style="width: 22px; height: 22px; border-radius: 999px; background: #FFFFFF"></span></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 52px">
+        <span style="flex: 1; font-size: 16px">跟随系统</span>
+        <span style="width: 22px; height: 22px; border-radius: 999px; background: #0A55F5; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6; padding-top: 6px">四种：导航（›）、开关、单选（行尾统一选中标记：选中为强调色实心圆 + 画出的白对勾，未选中为空心圆环，位置不变不跳动）、取值。行高 52 / 带副标题 64，图标位 32，分隔线从文字起点开始。</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">分段选择 · 标签</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #EEF1F4; border-radius: 999px; padding: 4px; height: 38px; box-sizing: border-box; font-size: 14px; text-align: center; align-items: center">
+        <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 0; font-weight: 600; box-shadow: 0 0 0 0.5px rgba(14,23,38,0.06), 0 1px 3px rgba(14,23,38,0.10)">规则</span><span style="color: #56616F">全局</span><span style="color: #56616F">直连</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <span style="height: 22px; padding: 0 8px; border-radius: 8px; background: #EEF1F4; font-size: 12px; display: inline-flex; align-items: center">倍率 0.50x</span>
+        <span style="height: 22px; padding: 0 8px; border-radius: 8px; background: rgba(10,85,245,0.12); color: #0842C2; font-size: 12px; display: inline-flex; align-items: center">家宽</span>
+        <span style="height: 22px; padding: 0 8px; border-radius: 8px; background: rgba(14,138,95,0.12); color: #0B6E4B; font-size: 12px; display: inline-flex; align-items: center; gap: 4px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #0E8A5F"></span>生效中</span>
+        <span style="height: 22px; padding: 0 8px; border-radius: 8px; background: rgba(161,92,0,0.12); color: #8A4B00; font-size: 12px; display: inline-flex; align-items: center">快到期</span>
+        <span style="height: 22px; padding: 0 8px; border-radius: 8px; background: rgba(180,35,53,0.12); color: #B42335; font-size: 12px; display: inline-flex; align-items: center">已过期</span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">分段：胶囊轨道，选中块白底加 control 阴影。标签高 22、圆角 8，五种色调：中性、品牌、正常、提醒、错误。</span>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">统一选中标记</h2>
+      <div style="display: flex; gap: 22px; align-items: center; padding: 8px 4px">
+        <span style="position: relative; width: 72px; height: 88px; border-radius: 18px; background: radial-gradient(circle at 60% 35%, #1E3A70, #070B14 72%); display: inline-block">
+          <span style="position: absolute; top: -5px; right: -5px; width: 22px; height: 22px; border-radius: 999px; background: #0A55F5; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+        </span>
+        <span style="position: relative; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg,#2F6BFF,#1A3FD1); display: inline-block">
+          <span style="position: absolute; top: -5px; right: -5px; width: 22px; height: 22px; border-radius: 999px; background: #0A55F5; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+        </span>
+        <span style="position: relative; width: 34px; height: 34px; border-radius: 999px; background: #E5484D; display: inline-block">
+          <span style="position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 999px; background: #0A55F5; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+        </span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">卡片、缩略图、图标、色块的选中一律用它：右上角外偏 5，直径 22（小选项 18–20），强调色实心，2 的容器底色描边，白色对勾画出（350 ms）。列表行、线路行的选中同样用它，放在行尾、不外偏。被选中项不加描边框、不放大。</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">提示条 TjNotice</h2>
+      <div style="border-radius: 14px; padding: 12px 14px; background: rgba(10,85,245,0.08); color: #0842C2; font-size: 13px">信息：新版本已下载好，重启后生效</div>
+      <div style="border-radius: 14px; padding: 12px 14px; background: #FDF1E3; color: #8A4B00; font-size: 13px">提醒：套餐 5 天后到期 · <b>续费</b></div>
+      <div style="border-radius: 14px; padding: 12px 14px; background: #FCEBED; color: #B42335; font-size: 13px">错误：订阅更新失败 · <b>重试</b></div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">三级：信息、提醒、错误。一个问题只说一次，最多带一个动作。紧凑型高 40。</span>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">线路行 TjLineRow</h2>
+      <div style="display: grid; grid-template-columns: 34px 1fr 72px 20px; align-items: center; gap: 10px; height: 64px; border-radius: 16px; padding: 0 12px; background: rgba(10,85,245,0.08)">
+        <span style="font-size: 11px; padding: 3px 0; border-radius: 6px; background: #FFFFFF; text-align: center">JP</span>
+        <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600">东京家宽 · 04</span><span style="height: 18px; width: 72px; border-radius: 6px; background: #EEF1F4"></span></span>
+        <span style="font-size: 14px; font-weight: 600; color: #0B6E4B; text-align: right">37 ms</span>
+        <span style="width: 20px; height: 20px; border-radius: 999px; background: #0A55F5; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+      </div>
+      <div style="display: grid; grid-template-columns: 34px 1fr 72px 20px; align-items: center; gap: 10px; height: 64px; padding: 0 12px">
+        <span style="font-size: 11px; padding: 3px 0; border-radius: 6px; background: #EEF1F4; text-align: center">US</span>
+        <span style="font-size: 15px; font-weight: 600">洛杉矶住宅</span>
+        <span style="font-size: 14px; font-weight: 600; color: #B42335; text-align: right">342 ms</span><span></span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">高 64；地区 34 宽；延迟列固定 72（窄屏 48），测速中换成跳动闪电；选中行浅强调底 + 行尾统一选中标记（20）。</span>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">手机底部导航</h2>
+      <div style="height: 72px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 -1px 0 rgba(14,23,38,0.08); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #0A55F5"><span style="width: 56px; height: 30px; border-radius: 999px; background: rgba(10,85,245,0.10); display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 18px; border-radius: 5px; background: #0A55F5"></span></span>首页</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #56616F"><span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 18px; border-radius: 5px; border: 2px solid #56616F; box-sizing: border-box"></span></span>线路</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #56616F"><span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><span style="width: 18px; height: 18px; border-radius: 999px; border: 2px solid #56616F; box-sizing: border-box"></span></span>我的</span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">三项固定：首页、线路、我的（文案不得退回「仪表盘 / 代理 / 账号」）。高 72 + 底部安全区；选中项 56×30 胶囊底、强调色图标与文字。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">桌面侧边栏</h2>
+      <div style="width: 220px; background: #F7F8FA; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+        <span style="height: 38px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(14,23,38,0.10); display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 14px; font-weight: 600"><span style="width: 18px; height: 18px; border-radius: 5px; background: #0A55F5"></span>首页</span>
+        <span style="height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 14px; color: #4A5568"><span style="width: 18px; height: 18px; border-radius: 5px; border: 2px solid #4A5568; box-sizing: border-box"></span>线路</span>
+        <span style="height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 14px; color: #4A5568"><span style="width: 18px; height: 18px; border-radius: 999px; border: 2px solid #4A5568; box-sizing: border-box"></span>账户</span>
+        <span style="height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 14px; color: #4A5568"><span style="width: 18px; height: 18px; border-radius: 5px; border: 2px solid #4A5568; box-sizing: border-box"></span>设置</span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">展开 220 / 紧凑 56；项高 38、圆角 10；选中白底 + control 阴影；底部常驻套餐卡（剩余天数、已用流量，快到期橙、过期红）。macOS 顶部留红黄绿按钮区。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">悬浮开关（手机首页，方案 A）</h2>
+      <div style="display: flex; gap: 24px; align-items: center; padding: 8px">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #56616F"><span style="width: 68px; height: 68px; border-radius: 999px; background: #2BD49A; box-shadow: 0 10px 28px rgba(43,212,154,0.35); display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06231A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z" fill="rgba(6,35,26,0.16)"></path><path d="M8.6 12.2l2.4 2.4 4.6-4.8"></path></svg></span>已连接</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #56616F"><span style="width: 68px; height: 68px; border-radius: 999px; background: #232A36; box-shadow: 0 10px 28px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C8CFDC" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"></path><path d="M6.3 7.3a8 8 0 1 0 11.4 0"></path></svg></span>未连接</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #56616F"><span style="width: 68px; height: 68px; border-radius: 999px; background: #0A55F5; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #F2F2F7, 0 0 0 7px #4F86FF"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"></path><path d="M6.3 7.3a8 8 0 1 0 11.4 0"></path></svg></span>连接中</span>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">直径 68，距右 20、距底部导航上沿 20；两个图标区分开关：未连接 = 电源图标（中性底）、连接中 = 电源图标 + 外圈转动弧（强调色）、已连接 = 盾牌对勾（成功色）；切换动画见「悬浮开关」板。桌面不用悬浮开关，主卡右侧电源按钮用同一套图标与动画。</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
