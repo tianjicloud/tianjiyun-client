@@ -17518,16 +17518,6 @@ class AppLocalizations {
     return Intl.message('Not set', name: 'businessNotSet', desc: '', args: []);
   }
 
-  /// `Lines (shown when using the backup line)`
-  String get tianjiBackupLineGroup {
-    return Intl.message(
-      'Lines (shown when using the backup line)',
-      name: 'tianjiBackupLineGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Backup IP line`
   String get tianjiBackupLineActive {
     return Intl.message(

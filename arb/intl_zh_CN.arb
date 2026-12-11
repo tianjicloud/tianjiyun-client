@@ -2291,7 +2291,6 @@
   "businessNotInstalled": "未安装",
   "businessOpenSourceProjects": "项目 · 内核 · FlClash",
   "businessNotSet": "未设置",
-  "tianjiBackupLineGroup": "线路（使用备用线路时出现）",
   "tianjiBackupLineActive": "备用 IP 线路",
   "tianjiSwitchBackAction": "切回"
 }

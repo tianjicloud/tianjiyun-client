@@ -152,7 +152,7 @@ void main() {
       ],
     );
     final l = currentAppLocalizations;
-    expect(find.text(l.tianjiBackupLineGroup), findsOneWidget);
+    expect(find.text(l.tianjiLineTitle), findsOneWidget);
     expect(find.text(l.tianjiSwitchToRegularLine), findsOneWidget);
   });
 

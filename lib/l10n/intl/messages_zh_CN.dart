@@ -3087,9 +3087,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("暖金"),
     "themePresets": MessageLookupByLibrary.simpleMessage("主题套装"),
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage("备用 IP 线路"),
-    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
-      "线路（使用备用线路时出现）",
-    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("常规线路"),

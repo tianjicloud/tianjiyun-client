@@ -62,7 +62,7 @@ bool mitmFeature = const bool.fromEnvironment('FEATURE_MITM');
 
 /// The server-side cloud backup API has not shipped yet, so the app hides its
 /// UI and skips every background upload until it does.
-const kTianjiCloudBackupEnabled = false;
+bool kTianjiCloudBackupEnabled = false;
 
 const disclaimerVersion = 1;
 

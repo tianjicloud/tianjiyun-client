@@ -860,7 +860,7 @@ class _TianjiLineSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return _BusinessSettingsGroup(
-      title: l10n.tianjiBackupLineGroup,
+      title: l10n.tianjiLineTitle,
       children: [
         TjRow.value(
           title: l10n.tianjiCurrentLine,

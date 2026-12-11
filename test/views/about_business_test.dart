@@ -64,6 +64,8 @@ void main() {
   testWidgets('business about shows the design groups and version', (
     tester,
   ) async {
+    kTianjiCloudBackupEnabled = true;
+    addTearDown(() => kTianjiCloudBackupEnabled = false);
     await _pump(tester, size: const Size(390, 2000), desktop: false);
     final l = currentAppLocalizations;
     expect(find.text(l.about), findsOneWidget);
@@ -77,9 +79,21 @@ void main() {
     expect(find.text(l.businessOpenSourceDescription), findsOneWidget);
   });
 
+  testWidgets('backup rows stay hidden while the feature is off', (
+    tester,
+  ) async {
+    kTianjiCloudBackupEnabled = false;
+    await _pump(tester, size: const Size(390, 2000), desktop: false);
+    final l = currentAppLocalizations;
+    expect(find.text(l.backupAndRestore), findsNothing);
+    expect(find.text(l.businessWebDavBackup), findsNothing);
+  });
+
   testWidgets('business about desktop shows the breadcrumb and legal rows', (
     tester,
   ) async {
+    kTianjiCloudBackupEnabled = true;
+    addTearDown(() => kTianjiCloudBackupEnabled = false);
     await _pump(tester, size: const Size(1280, 2000), desktop: true);
     final l = currentAppLocalizations;
     expect(find.text('‹ ${l.settings} / ${l.about}'), findsOneWidget);

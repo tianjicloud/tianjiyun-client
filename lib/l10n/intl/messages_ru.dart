@@ -4278,9 +4278,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
       "Backup IP line",
     ),
-    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
-      "Lines (shown when using the backup line)",
-    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Текущая линия"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Обычная линия"),

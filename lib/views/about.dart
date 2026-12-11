@@ -262,7 +262,8 @@ class AboutView extends ConsumerWidget {
                               title: l10n.onboardingOpenPanel,
                               onTap: () => dialogs.openUrl(userPanelUrl),
                             ),
-                            const _LastBackupRow(),
+                            if (kTianjiCloudBackupEnabled)
+                              const _LastBackupRow(),
                           ],
                         ),
                         _AboutGroup(
@@ -369,22 +370,23 @@ class AboutView extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                _AboutGroup(
-                  title: l10n.backupAndRestore,
-                  children: [
-                    _WebDavBackupRow(
-                      onTap: () => BaseNavigator.push(context, backupPage),
-                    ),
-                    TjRow.nav(
-                      title: l10n.businessLocalExport,
-                      onTap: () => BaseNavigator.push(context, backupPage),
-                    ),
-                    TjRow.nav(
-                      title: l10n.businessRestoreFromFileWebDav,
-                      onTap: () => BaseNavigator.push(context, backupPage),
-                    ),
-                  ],
-                ),
+                if (kTianjiCloudBackupEnabled)
+                  _AboutGroup(
+                    title: l10n.backupAndRestore,
+                    children: [
+                      _WebDavBackupRow(
+                        onTap: () => BaseNavigator.push(context, backupPage),
+                      ),
+                      TjRow.nav(
+                        title: l10n.businessLocalExport,
+                        onTap: () => BaseNavigator.push(context, backupPage),
+                      ),
+                      TjRow.nav(
+                        title: l10n.businessRestoreFromFileWebDav,
+                        onTap: () => BaseNavigator.push(context, backupPage),
+                      ),
+                    ],
+                  ),
                 const SizedBox(height: 10),
                 _AboutGroup(
                   title: l10n.businessLegal,

@@ -2298,7 +2298,6 @@
   "businessNotInstalled": "Not installed",
   "businessOpenSourceProjects": "Project · Core · FlClash",
   "businessNotSet": "Not set",
-  "tianjiBackupLineGroup": "Lines (shown when using the backup line)",
   "tianjiBackupLineActive": "Backup IP line",
   "tianjiSwitchBackAction": "Switch back"
 }
