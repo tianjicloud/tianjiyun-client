@@ -143,7 +143,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(l10n.userAgent), findsOneWidget);
+    expect(find.text(l10n.userAgent), findsNothing);
     expect(find.text(l10n.checkCertificate), findsOneWidget);
 
     final before = container.read(appSettingProvider).checkCertificate;

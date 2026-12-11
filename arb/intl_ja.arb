@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "コアを再起動",
   "businessSettingsTun": "仮想アダプター TUN",
   "businessSettingsRules": "ルールと上書き",
-  "businessSettingsIconsUa": "アイコンと UA",
+  "businessSettingsIcons": "アイコン",
   "businessSettingsAboutAndUpdate": "情報とアップデート",
   "businessAutoLaunchDesc": "Windows へのサインイン後、バックグラウンドで実行",
   "businessAutoRunDesc": "前回の回線とモードを使用",

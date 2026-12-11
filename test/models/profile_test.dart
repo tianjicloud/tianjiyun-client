@@ -102,6 +102,16 @@ void main() {
         'mihomo/1.19.28',
       );
     });
+
+    test('a Tianji subscription always sends the app User-Agent', () {
+      final tianji = Profile.normal(
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+      ).copyWith(subscriptionUserAgent: ProfileUserAgent.mihomo);
+      expect(
+        tianji.subscriptionUserAgentValue(defaultUserAgent: 'tianji/1.0'),
+        'tianji/1.0',
+      );
+    });
   });
 
   group('ProfileExtension', () {

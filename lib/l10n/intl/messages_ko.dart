@@ -1043,7 +1043,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("동작"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("일반"),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("단축키"),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage("아이콘 및 UA"),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("아이콘"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "인바운드 및 포트",
     ),

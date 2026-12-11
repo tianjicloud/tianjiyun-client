@@ -1050,7 +1050,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("動作"),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("よく使う項目"),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("ショートカット"),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage("アイコンと UA"),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("アイコン"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "受信とポート",
     ),

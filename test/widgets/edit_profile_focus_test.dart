@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -204,7 +203,7 @@ void main() {
     expect(saved.autoUpdateDuration, profile.autoUpdateDuration);
   });
 
-  testWidgets('subscription editor offers only the Tianji and Mihomo agents', (
+  testWidgets('a Tianji subscription editor offers no User-Agent choice', (
     tester,
   ) async {
     final profile = _tianjiProfile();
@@ -216,17 +215,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Default (Tianji Cloud)'), findsOneWidget);
-    await tester.tap(find.text('Default (Tianji Cloud)'));
-    await tester.pump();
-    expect(find.text('Mihomo compatible'), findsOneWidget);
     expect(find.text('Default (Tianji Cloud)'), findsNothing);
-    await tester.tap(find.text(currentAppLocalizations.save));
-    await tester.pump();
-
-    expect(
-      globalState.container.read(profilesProvider).single.subscriptionUserAgent,
-      ProfileUserAgent.mihomo,
-    );
+    expect(find.text('Mihomo compatible'), findsNothing);
   });
 }

@@ -12478,11 +12478,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Icons and UA`
-  String get businessSettingsIconsUa {
+  /// `Icons`
+  String get businessSettingsIcons {
     return Intl.message(
-      'Icons and UA',
-      name: 'businessSettingsIconsUa',
+      'Icons',
+      name: 'businessSettingsIcons',
       desc: '',
       args: [],
     );
@@ -16334,96 +16334,6 @@ class AppLocalizations {
     return Intl.message(
       'This device is already bound. Unbind the current device first, check your network, and try again.',
       name: 'bindExistingNeedsUnbindError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The assured line is unavailable for now. Tap to switch to another node.`
-  String get assuredLineUnavailable {
-    return Intl.message(
-      'The assured line is unavailable for now. Tap to switch to another node.',
-      name: 'assuredLineUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Using the assured line needs administrator approval once. Bind this device again and allow the prompt.`
-  String get assuredDeviceAdminRequired {
-    return Intl.message(
-      'Using the assured line needs administrator approval once. Bind this device again and allow the prompt.',
-      name: 'assuredDeviceAdminRequired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This device cannot use the assured line yet: unbind it, then bind it again.`
-  String get assuredDeviceRebind {
-    return Intl.message(
-      'This device cannot use the assured line yet: unbind it, then bind it again.',
-      name: 'assuredDeviceRebind',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Assured line unavailable`
-  String get assuredNoticeTitle {
-    return Intl.message(
-      'Assured line unavailable',
-      name: 'assuredNoticeTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Switch to another node for now. Tap to open the node list.`
-  String get assuredNoticeBody {
-    return Intl.message(
-      'Switch to another node for now. Tap to open the node list.',
-      name: 'assuredNoticeBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This device is no longer bound. Bind it again, then update.`
-  String get sealedProfileRevokedError {
-    return Intl.message(
-      'This device is no longer bound. Bind it again, then update.',
-      name: 'sealedProfileRevokedError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Device verification failed. Bind the device again and retry.`
-  String get sealedProfileAuthError {
-    return Intl.message(
-      'Device verification failed. Bind the device again and retry.',
-      name: 'sealedProfileAuthError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your device clock is off. Turn on automatic time and retry.`
-  String get sealedProfileClockError {
-    return Intl.message(
-      'Your device clock is off. Turn on automatic time and retry.',
-      name: 'sealedProfileClockError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The service is busy. Please try again later.`
-  String get sealedProfileBusyError {
-    return Intl.message(
-      'The service is busy. Please try again later.',
-      name: 'sealedProfileBusyError',
       desc: '',
       args: [],
     );

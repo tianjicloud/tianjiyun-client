@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "重启内核",
   "businessSettingsTun": "虚拟网卡 TUN",
   "businessSettingsRules": "规则与覆写",
-  "businessSettingsIconsUa": "图标与 UA",
+  "businessSettingsIcons": "图标",
   "businessSettingsAboutAndUpdate": "关于与更新",
   "businessAutoLaunchDesc": "登录 Windows 后在后台运行",
   "businessAutoRunDesc": "使用上次的线路与模式",

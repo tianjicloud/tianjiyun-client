@@ -846,11 +846,11 @@ List<Widget> _advancedSections(
         ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.iconTile),
-          title: l10n.businessSettingsIconsUa,
+          title: l10n.businessSettingsIcons,
           onTap: () => _openBody(
             context,
-            l10n.businessSettingsIconsUa,
-            const _IconAndUaSettingsView(),
+            l10n.businessSettingsIcons,
+            const _IconSettingsView(),
           ),
         ),
       ],

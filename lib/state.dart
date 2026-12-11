@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fl_clash/providers/app.dart';
-import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -41,9 +40,9 @@ class GlobalState {
     return _instance!;
   }
 
-  String get ua => container
-      .read(patchClashConfigProvider.select((state) => state.globalUa))
-      .takeFirstValid([packageInfo.ua]);
+  /// Fixed on purpose: the backend tells the app and its version apart by it,
+  /// so a stored custom value from an older version is ignored.
+  String get ua => packageInfo.ua;
 
   Future<T?> loadingRun<T>(
     FutureOr<T> Function() futureFunction, {

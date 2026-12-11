@@ -326,7 +326,7 @@ void main() {
         l.findProcessMode,
         l.autoCloseConnections,
         l.onlyStatisticsProxy,
-        l.businessSettingsIconsUa,
+        l.businessSettingsIcons,
         l.businessActivity,
         l.systemService,
         l.developerMode,

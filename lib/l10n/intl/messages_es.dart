@@ -1282,9 +1282,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("General"),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("Atajos"),
-    "businessSettingsIconsUa": MessageLookupByLibrary.simpleMessage(
-      "Iconos y UA",
-    ),
+    "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("Iconos"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
       "Entradas y puertos",
     ),

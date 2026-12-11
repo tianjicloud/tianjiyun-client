@@ -33,7 +33,6 @@ import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/views/system_service.dart';
-import 'package:fl_clash/views/config/user_agents.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/log_records.dart';
@@ -753,16 +752,13 @@ class _TunSettingsView extends ConsumerWidget {
   }
 }
 
-class _IconAndUaSettingsView extends ConsumerWidget {
-  const _IconAndUaSettingsView();
+class _IconSettingsView extends ConsumerWidget {
+  const _IconSettingsView();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final iconSets = ref.watch(iconSetsProvider).value ?? const <IconSet>[];
-    final selectedUserAgent = ref.watch(
-      patchClashConfigProvider.select((state) => state.globalUa),
-    );
     return ListView(
       padding: EdgeInsets.only(
         left: TjSpace.pageGutter(context),
@@ -789,16 +785,6 @@ class _IconAndUaSettingsView extends ConsumerWidget {
             label: l10n.preview,
             icons: iconSets.first.icons,
           ),
-        TjSection(
-          gutter: 0,
-          children: [
-            TjRow.nav(
-              title: l10n.userAgent,
-              value: selectedUserAgent ?? l10n.defaultText,
-              onTap: () => BaseNavigator.push(context, const UserAgentsView()),
-            ),
-          ],
-        ),
       ],
     );
   }

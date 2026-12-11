@@ -1547,7 +1547,7 @@
   "businessKernelRestart": "Reiniciar núcleo",
   "businessSettingsTun": "Adaptador virtual TUN",
   "businessSettingsRules": "Reglas y sobrescrituras",
-  "businessSettingsIconsUa": "Iconos y UA",
+  "businessSettingsIcons": "Iconos",
   "businessSettingsAboutAndUpdate": "Acerca de y actualizaciones",
   "businessAutoLaunchDesc": "Se ejecuta en segundo plano al iniciar sesión en Windows",
   "businessAutoRunDesc": "Usar la línea y el modo anteriores",

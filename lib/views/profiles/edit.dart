@@ -710,12 +710,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                           _handleChanged(value);
                         },
                       ),
-                      const SizedBox(height: 12),
-                      ListItem(
-                        title: Text(l10n.subscriptionUserAgent),
-                        trailing: Text(_subscriptionUserAgentLabel(l10n)),
-                        onTap: _toggleSubscriptionUserAgent,
-                      ),
                       const SizedBox(height: 20),
                       const Divider(),
                       _BusinessEditRow(
@@ -949,11 +943,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                   () => _subscriptionExpiryNotifications =
                       !_subscriptionExpiryNotifications,
                 ),
-              ),
-              ListItem(
-                title: Text(l10n.subscriptionUserAgent),
-                trailing: Text(_subscriptionUserAgentLabel(l10n)),
-                onTap: _toggleSubscriptionUserAgent,
               ),
             ],
           ),
