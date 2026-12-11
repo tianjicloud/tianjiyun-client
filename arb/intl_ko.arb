@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "업데이트 다운로드 테스트",
   "updateDownloadStarted": "업데이트 다운로드를 시작했습니다. 진행 상황은 대시보드에서 확인하세요.",
   "updateReady": "업데이트 준비 완료",
-  "updateReadyTip": "업데이트를 다운로드했습니다. 눌러서 설치하세요.",
+  "updateReadyTip": "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
   "stopUpdateDownloadTip": "업데이트 다운로드를 중지할까요?",
   "updateInstallFailed": "업데이트를 설치할 수 없습니다. 릴리스 페이지에서 직접 다운로드할 수 있습니다.",
   "updateNotVerified": "다운로드한 업데이트를 확인할 수 없습니다.",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "연결",
   "onboardingNotNow": "나중에",
   "onboardingVpnTitle": "시스템 권한이 필요합니다",
-  "onboardingVpnDescription": "다음으로 Tianji Cloud가 VPN 연결을 만들 수 있는지 시스템이 묻습니다. 「확인」을 누르세요. 이 권한은 한 번만 허용하면 됩니다.",
+  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
   "onboardingContinue": "계속",
   "onboardingConnecting": "연결 중…",
   "onboardingConnectingDescription": "연결되면 실제로 인터넷에 한 번 접속해 확인합니다.",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "일부 규칙을 전환하지 못했습니다",
   "sceneSuspended": "가정용 회선 모드에서 시나리오 전환 일시 중지",
   "diagnosticsTitle": "원클릭 진단",
+  "diagnosticsDnsFootnote": "Proxy domains are resolved by the line · Mainland domains by the local DNS",
+  "diagnosticsSummary": "Failed {failed} · Passed {passed} · Unverified {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "Checking…",
+  "diagnosticsRunningAction": "Diagnosing…",
+  "diagnosticsRunning": "Checking each item. This takes about 10 seconds.",
   "diagnosticsRunAgain": "다시 진단",
   "diagnosticsStart": "진단 시작",
   "diagnosticsPassed": "통과",
@@ -1965,7 +1983,7 @@
   "providerUpdateFailedUsingOld": "업데이트 실패, 이전 버전 사용 중",
   "businessContactSupport": "고객 지원 문의",
   "remoteUpdateRequiredTitle": "업데이트 필요",
-  "remoteUpdateRequiredMessage": "이 버전은 너무 오래되었습니다. 계속하려면 업데이트하세요.",
+  "remoteUpdateRequiredMessage": "This version is too old. Please update to continue.",
   "remoteTelegramSupport": "Telegram 고객 지원",
   "service": "서비스",
   "restartService": "서비스 다시 시작",
@@ -2103,7 +2121,9 @@
   },
   "logUploadFeedbackSubmit": "로그 업로드 및 고객센터 연결",
   "logUploadRecords": "로그 업로드 기록",
+  "logRecordsDescription": "Send the code to support and they can find the matching logs. Tap a row to copy it.",
   "logUploadCodeGuidance": "로그 코드를 고객센터에 보내 주세요. 나중에 “설정 → 로그 업로드 기록” 또는 웹 패널의 “내 기기”에서도 확인할 수 있습니다.",
+  "logUploadDoneNote": "Send this code to support. The upload removed URLs and IPs.",
   "logUploadContactSupport": "고객센터 연결",
   "logRecordsEmpty": "아직 업로드한 로그가 없습니다",
   "logRecordsUnavailable": "일시적으로 가져올 수 없습니다",

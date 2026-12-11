@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "アップデートのダウンロードテスト",
   "updateDownloadStarted": "アップデートのダウンロードを開始しました。進行状況はダッシュボードで確認できます。",
   "updateReady": "アップデートの準備完了",
-  "updateReadyTip": "アップデートをダウンロードしました。タップしてインストールします。",
+  "updateReadyTip": "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
   "stopUpdateDownloadTip": "アップデートのダウンロードを中止しますか？",
   "updateInstallFailed": "更新をインストールできませんでした。リリースページからダウンロードできます。",
   "updateNotVerified": "ダウンロードした更新を検証できませんでした。",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "接続",
   "onboardingNotNow": "今はしない",
   "onboardingVpnTitle": "システムの許可が必要です",
-  "onboardingVpnDescription": "次に、Tianji Cloud が VPN 接続を作成してよいかシステムが確認します。「OK」を押してください。許可が必要なのは今回だけです。",
+  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
   "onboardingContinue": "続ける",
   "onboardingConnecting": "接続しています…",
   "onboardingConnectingDescription": "接続後、実際に一度インターネットへアクセスして確認します。",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "一部のルールを切り替えられませんでした",
   "sceneSuspended": "住宅回線モードではシーン切替を停止",
   "diagnosticsTitle": "ワンクリック診断",
+  "diagnosticsDnsFootnote": "Proxy domains are resolved by the line · Mainland domains by the local DNS",
+  "diagnosticsSummary": "Failed {failed} · Passed {passed} · Unverified {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "Checking…",
+  "diagnosticsRunningAction": "Diagnosing…",
+  "diagnosticsRunning": "Checking each item. This takes about 10 seconds.",
   "diagnosticsRunAgain": "再診断",
   "diagnosticsStart": "診断開始",
   "diagnosticsPassed": "成功",
@@ -1965,7 +1983,7 @@
   "providerUpdateFailedUsingOld": "更新失敗、旧バージョンを使用",
   "businessContactSupport": "サポートに連絡",
   "remoteUpdateRequiredTitle": "アップデートが必要です",
-  "remoteUpdateRequiredMessage": "このバージョンは古すぎます。続行するにはアップデートしてください。",
+  "remoteUpdateRequiredMessage": "This version is too old. Please update to continue.",
   "remoteTelegramSupport": "Telegram サポート",
   "service": "サービス",
   "restartService": "サービスを再起動",
@@ -2103,7 +2121,9 @@
   },
   "logUploadFeedbackSubmit": "ログをアップロードしてサポートに連絡",
   "logUploadRecords": "ログアップロード履歴",
+  "logRecordsDescription": "Send the code to support and they can find the matching logs. Tap a row to copy it.",
   "logUploadCodeGuidance": "ログコードをサポートにお送りください。後で「設定 → ログアップロード履歴」またはウェブパネルの「マイデバイス」でも確認できます。",
+  "logUploadDoneNote": "Send this code to support. The upload removed URLs and IPs.",
   "logUploadContactSupport": "サポートに連絡",
   "logRecordsEmpty": "まだログをアップロードしていません",
   "logRecordsUnavailable": "一時的に取得できません",

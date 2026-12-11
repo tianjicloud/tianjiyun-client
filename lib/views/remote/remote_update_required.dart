@@ -3,9 +3,10 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/widgets/business_dialog.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 /// The full-screen gate shown while the running build is below the server's
 /// minimum version. It deliberately cannot be popped.
@@ -38,6 +39,7 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
+    final scheme = context.colorScheme;
     final config = ref.watch(remoteConfigProvider);
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
     final text =
@@ -46,39 +48,37 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
         strings.remoteUpdateRequiredMessage;
     return PopScope(
       canPop: false,
-      child: ColoredBox(
-        color: SurfaceLevel.page.colorOf(context.colorScheme),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(TjSpace.xl),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: SurfaceLevel.page.colorOf(scheme)),
+          ColoredBox(color: scheme.alertScrim),
+          BusinessDialogCard(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                BusinessDialogTitle(strings.remoteUpdateRequiredTitle),
+                BusinessDialogBody(text),
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: TjSpace.md,
+                  spacing: TjSpace.xs,
                   children: [
-                    TjNotice(
-                      level: TjNoticeLevel.danger,
-                      title: strings.remoteUpdateRequiredTitle,
-                      message: text,
-                    ),
-                    TjButton.primary(
+                    BusinessDialogButton.primary(
                       label: strings.immediateUpdate,
-                      busy: loading,
                       onPressed: loading ? null : () => _update(context, ref),
                     ),
-                    TjButton.secondary(
+                    BusinessDialogButton.secondary(
                       label: strings.businessContactSupport,
                       onPressed: () => _contactSupport(ref),
                     ),
                   ],
                 ),
-              ),
+              ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

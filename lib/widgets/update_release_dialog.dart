@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/ui/feedback/feedback.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/widgets/business_dialog.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -33,31 +31,28 @@ class UpdateReleaseDialog extends ConsumerWidget {
     ChangelogType.revert || ChangelogType.unknown => TjChipTone.neutral,
   };
 
-  String _versionLabel(AppLocalizations l10n) {
-    final current = installedVersionLabel(
-      globalState.packageInfo.version,
-      isPreview: globalState.isPreview,
-      previewBuild: globalState.previewBuild,
-      previewLabel: l10n.preview,
-    );
+  String _versionLabel() {
+    final current = globalState.packageInfo.version;
     final preview = parsePreviewTag(tag);
     final target = preview == null
         ? (tag.startsWith('v') ? tag.substring(1) : tag)
-        : '${appVersionLabel(preview.version)} ${l10n.preview} ${preview.build}';
+        : '${preview.version}-preview';
     return 'v$current → v$target';
   }
 
+  String _formatMegabytes(int bytes) =>
+      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+
   String _progressText(UpdateDownloading download) {
-    final received = download.received.traffic.show;
+    final received = _formatMegabytes(download.received);
     if (download.total <= 0) return received;
     final percent = download.received * 100 ~/ download.total;
-    return '$percent% · $received / ${download.total.traffic.show}';
+    return '$percent% · $received / ${_formatMegabytes(download.total)}';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final scheme = context.colorScheme;
     final download = ref.watch(updateDownloadStateProvider);
     final action = ref.read(commonActionProvider.notifier);
     final isDownloading = download is UpdateDownloading;
@@ -65,13 +60,8 @@ class UpdateReleaseDialog extends ConsumerWidget {
     final version = parseReleaseChangelog(body);
     final groups = version?.visibleGroups ?? const <ChangelogGroup>[];
     final bullets = groups.isEmpty ? parseReleaseBody(body) : const <String>[];
-    final readyAccent = BusinessPalette.okForegroundFor(scheme.brightness);
-    final headerColor = isReady ? readyAccent : scheme.primary;
-    final headerIcon = isReady
-        ? DrawnCheck(circled: true, size: 20, color: headerColor)
-        : const GlyphIcon(AppGlyphs.cloudDownload);
     final isBetaRelease = parsePreviewTag(tag) != null;
-    final headerTitle = switch ((isReady, isDownloading, isBetaRelease)) {
+    final title = switch ((isReady, isDownloading, isBetaRelease)) {
       (true, _, true) => '${l10n.updateReady} · ${l10n.preview}',
       (true, _, false) => l10n.updateReady,
       (_, true, true) => '${l10n.downloadingUpdate} · ${l10n.preview}',
@@ -79,277 +69,297 @@ class UpdateReleaseDialog extends ConsumerWidget {
       (_, _, true) => l10n.betaReleaseTitle,
       _ => l10n.discoverNewVersion,
     };
+    final width = context.isMobileView ? 330.0 : 420.0;
 
-    final content = Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TjSpace.xl,
-          vertical: TjSpace.xl,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: SurfaceLevel.floatingOf(scheme).colorOf(scheme),
-              shape: TjRadius.cardShape,
+    return BusinessDialogCard(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          BusinessDialogTitle(title),
+          Align(
+            alignment: Alignment.center,
+            child: _VersionChip(label: _versionLabel()),
+          ),
+          if (isDownloading) ...[
+            _ProgressRail(download: download),
+            Text(
+              _progressText(download),
+              textAlign: TextAlign.center,
+              style: TjText.number(TjText.footnote(context)),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(TjSpace.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      IconTheme(
-                        data: IconThemeData(size: 20, color: headerColor),
-                        child: headerIcon,
-                      ),
-                      const SizedBox(width: TjSpace.sm),
-                      Expanded(
-                        child: Text(
-                          headerTitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TjText.title2(context),
-                        ),
-                      ),
-                      const SizedBox(width: TjSpace.xs),
-                      IconButton(
-                        tooltip: l10n.close,
-                        iconSize: 18,
-                        style: ButtonStyle.from(
-                          minimumSize: const Size.square(32),
-                          padding: const EdgeInsets.all(TjSpace.xxs),
-                          tapTargetSize: TapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const GlyphIcon(AppGlyphs.close),
-                      ),
-                    ],
+          ] else if (isReady)
+            BusinessDialogBody(
+              system.isWindows
+                  ? '${l10n.updateReadyTip}\n${l10n.updateRestartTip}'
+                  : l10n.updateReadyTip,
+            )
+          else if (groups.isNotEmpty)
+            _ChangelogBox(
+              groups: [
+                for (final group in groups)
+                  _ChangelogGroup(
+                    title: changelogGroupTitle(l10n, group.type),
+                    tone: _toneOf(group.type),
+                    entries: [for (final entry in group.entries) entry.text],
                   ),
-                  const SizedBox(height: TjSpace.sm),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TjChip(
-                      label: _versionLabel(l10n),
-                      tone: isReady ? TjChipTone.ok : TjChipTone.brand,
-                      tabular: true,
-                    ),
-                  ),
-                  const SizedBox(height: TjSpace.md),
-                  if (isDownloading) ...[
-                    ClipRSuperellipse(
-                      borderRadius: AppRadius.full,
-                      child: SizedBox(
-                        height: 6,
-                        child: ColoredBox(
-                          color: SurfaceLevel.inset.colorOf(scheme),
-                          child: download.total > 0
-                              ? FractionallySizedBox(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  widthFactor:
-                                      (download.received / download.total)
-                                          .clamp(0.0, 1.0),
-                                  child: ColoredBox(color: scheme.primary),
-                                )
-                              : const SizedBox.expand(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: TjSpace.sm),
-                    Text(
-                      _progressText(download),
-                      style: TjText.number(TjText.footnote(context)),
-                    ),
-                  ] else if (isReady)
-                    Text(
-                      system.isWindows
-                          ? '${l10n.updateReadyTip}\n${l10n.updateRestartTip}'
-                          : l10n.updateReadyTip,
-                      style: TjText.body(context),
-                    )
-                  else if (groups.isNotEmpty)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 320),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: TjSpace.sm,
-                          children: [
-                            for (final group in groups)
-                              _ChangelogGroupCard(
-                                group: group,
-                                title: changelogGroupTitle(l10n, group.type),
-                                tone: _toneOf(group.type),
-                              ),
-                          ],
-                        ),
-                      ),
-                    )
-                  else
-                    _ReleaseNotes(bullets: bullets, body: body),
-                  const SizedBox(height: TjSpace.lg),
-                  Row(
-                    spacing: TjSpace.xs,
-                    children: [
-                      if (isDownloading) ...[
-                        Expanded(
-                          child: TjButton.secondary(
-                            label: l10n.cancel,
-                            onPressed: () {
-                              action.cancelUpdateDownload();
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ),
-                        Expanded(
-                          child: TjButton.primary(
-                            label: l10n.close,
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ),
-                      ] else if (isReady) ...[
-                        Expanded(
-                          child: TjButton.secondary(
-                            label: l10n.later,
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ),
-                        Expanded(
-                          child: TjButton.primary(
-                            label: l10n.immediateUpdate,
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                              unawaited(action.installUpdate());
-                            },
-                          ),
-                        ),
-                      ] else ...[
-                        Expanded(
-                          child: TjButton.secondary(
-                            label: noLongerRemind
-                                ? l10n.noLongerRemind
-                                : l10n.later,
-                            onPressed: () => Navigator.of(context).pop(false),
-                          ),
-                        ),
-                        Expanded(
-                          child: TjButton.primary(
-                            label: selfUpdateSuffix == null
-                                ? l10n.goDownload
-                                : l10n.update,
-                            onPressed: () {
-                              if (selfUpdateSuffix == null) {
-                                Navigator.of(context).pop(true);
-                              } else {
-                                action.startUpdateDownload(tag);
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
+              ],
+            )
+          else
+            _ChangelogBox(bullets: bullets, body: body),
+          if (isDownloading)
+            BusinessDialogActions(
+              secondary: BusinessDialogButton.secondary(
+                label: l10n.cancel,
+                onPressed: () {
+                  action.cancelUpdateDownload();
+                  Navigator.of(context).pop();
+                },
+              ),
+              primary: BusinessDialogButton.secondary(
+                label: l10n.close,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            )
+          else if (isReady)
+            BusinessDialogActions(
+              secondary: BusinessDialogButton.secondary(
+                label: l10n.later,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              primary: BusinessDialogButton.primary(
+                label: l10n.immediateUpdate,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(action.installUpdate());
+                },
+              ),
+            )
+          else
+            BusinessDialogActions(
+              secondary: BusinessDialogButton.secondary(
+                label: l10n.later,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              primary: BusinessDialogButton.primary(
+                label: selfUpdateSuffix == null ? l10n.goDownload : l10n.update,
+                onPressed: () {
+                  if (selfUpdateSuffix == null) {
+                    Navigator.of(context).pop(true);
+                  } else {
+                    action.startUpdateDownload(tag);
+                  }
+                },
               ),
             ),
-          ),
-        ),
+          if (!isDownloading && !isReady && noLongerRemind)
+            _TextLink(
+              label: l10n.noLongerRemind,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+        ],
       ),
     );
-
-    if (context.findAncestorWidgetOfExactType<ViewScope>() != null) {
-      return content;
-    }
-    final size = MediaQuery.sizeOf(context);
-    return ViewScope(size: size, isMobile: size.width < 600, child: content);
   }
 }
 
-class _ChangelogGroupCard extends StatelessWidget {
-  const _ChangelogGroupCard({
-    required this.group,
-    required this.title,
-    required this.tone,
-  });
+class _VersionChip extends StatelessWidget {
+  const _VersionChip({required this.label});
 
-  final ChangelogGroup group;
-  final String title;
-  final TjChipTone tone;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: SurfaceLevel.block.colorOf(scheme),
-        shape: TjRadius.cardShape,
+        color: context.raisedSurfaceLevel.colorOf(scheme),
+        shape: AppShape.sm,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(TjSpace.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title.isNotEmpty)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TjChip(label: title, tone: tone),
-              ),
-            if (title.isNotEmpty) const SizedBox(height: TjSpace.xs),
-            for (final entry in group.entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: TjSpace.xxs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('•', style: TjText.caption(context)),
-                    const SizedBox(width: TjSpace.xs),
-                    Expanded(
-                      child: Text(entry.text, style: TjText.footnote(context)),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TjText.captionStrong(context),
         ),
       ),
     );
   }
 }
 
-class _ReleaseNotes extends StatelessWidget {
-  const _ReleaseNotes({required this.bullets, required this.body});
+class _GroupChip extends StatelessWidget {
+  const _GroupChip({required this.label, required this.tone});
 
+  final String label;
+  final TjChipTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final brightness = scheme.brightness;
+    final (foreground, background) = switch (tone) {
+      TjChipTone.neutral => (
+        scheme.onSurfaceVariant,
+        context.raisedSurfaceLevel.colorOf(scheme),
+      ),
+      TjChipTone.brand => (
+        scheme.primary,
+        scheme.primary.withValues(alpha: 0.12),
+      ),
+      TjChipTone.ok => _status(BusinessPalette.okForegroundFor(brightness)),
+      TjChipTone.warn => _status(
+        BusinessPalette.warningForegroundFor(brightness),
+      ),
+      TjChipTone.danger => _status(
+        BusinessPalette.errorForegroundFor(brightness),
+      ),
+    };
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: background, shape: AppShape.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TjText.captionStrong(context).copyWith(color: foreground),
+        ),
+      ),
+    );
+  }
+
+  static (Color, Color) _status(Color color) =>
+      (color, color.withValues(alpha: 0.12));
+}
+
+class _ChangelogGroup {
+  const _ChangelogGroup({
+    required this.title,
+    required this.tone,
+    required this.entries,
+  });
+
+  final String title;
+  final TjChipTone tone;
+  final List<String> entries;
+}
+
+class _ChangelogBox extends StatelessWidget {
+  const _ChangelogBox({
+    this.groups = const [],
+    this.bullets = const [],
+    this.body,
+  });
+
+  final List<_ChangelogGroup> groups;
   final List<String> bullets;
   final String? body;
 
   @override
   Widget build(BuildContext context) {
-    if (bullets.isNotEmpty) {
-      return ConstrainedBox(
+    final bulletStyle = TjText.footnote(context).copyWith(height: 19 / 13);
+    final blocks = <Widget>[
+      for (final group in groups)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _GroupChip(label: group.title, tone: group.tone),
+            ),
+            for (final entry in group.entries)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text('· $entry', style: bulletStyle),
+              ),
+          ],
+        ),
+      if (groups.isEmpty && bullets.isNotEmpty)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            for (final bullet in bullets)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text('· $bullet', style: bulletStyle),
+              ),
+          ],
+        ),
+      if (groups.isEmpty && bullets.isEmpty && body != null)
+        Text(body!, style: bulletStyle),
+    ];
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        shape: AppShape.md,
+      ),
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 320),
         child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: TjSpace.xxs,
-            children: [
-              for (final bullet in bullets)
-                Text('- $bullet', style: TjText.footnote(context)),
-            ],
+            spacing: 10,
+            children: blocks,
           ),
         ),
-      );
-    }
-    final body = this.body;
-    if (body == null || body.trim().isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 320),
-      child: SingleChildScrollView(
-        child: Text(body, style: TjText.footnote(context)),
       ),
     );
   }
+}
+
+class _ProgressRail extends StatelessWidget {
+  const _ProgressRail({required this.download});
+
+  final UpdateDownloading download;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return ClipRSuperellipse(
+      borderRadius: AppRadius.full,
+      child: SizedBox(
+        height: 6,
+        child: ColoredBox(
+          color: context.raisedSurfaceLevel.colorOf(scheme),
+          child: download.total > 0
+              ? FractionallySizedBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: (download.received / download.total).clamp(
+                    0.0,
+                    1.0,
+                  ),
+                  child: ColoredBox(color: scheme.primary),
+                )
+              : const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+class _TextLink extends StatelessWidget {
+  const _TextLink({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => PressSurface(
+    fill: const Color(0x00000000),
+    shape: AppShape.sm,
+    look: PressLook.tint,
+    onPressed: onPressed,
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Text(
+      label,
+      textAlign: TextAlign.center,
+      style: TjText.footnote(context),
+    ),
+  );
 }

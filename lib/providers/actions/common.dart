@@ -11,13 +11,36 @@ class CommonAction extends _$CommonAction {
 
   void toggleRunning() {
     final running = !ref.read(isStartProvider);
-    if (running && ref.read(coreStatusProvider) == CoreStatus.disconnected) {
-      ref.read(setupActionProvider.notifier).resumeOnRestart();
-      unawaited(
-        globalState.safeRun(ref.read(coreActionProvider.notifier).restartCore),
-      );
+    if (!running) {
+      _setRunning(false);
       return;
     }
+    final context = globalState.navigatorKey.currentContext;
+    unawaited(
+      runWithVpnAuthorization(
+        isAndroid: system.isAndroid,
+        permissionGranted: () async =>
+            await app?.isVpnPermissionGranted() ?? true,
+        requestAuthorization: () async => context == null || !context.mounted
+            ? true
+            : await showVpnAuthorizationSheet(context),
+        start: () {
+          if (ref.read(coreStatusProvider) == CoreStatus.disconnected) {
+            ref.read(setupActionProvider.notifier).resumeOnRestart();
+            unawaited(
+              globalState.safeRun(
+                ref.read(coreActionProvider.notifier).restartCore,
+              ),
+            );
+            return;
+          }
+          _setRunning(true);
+        },
+      ),
+    );
+  }
+
+  void _setRunning(bool running) {
     unawaited(
       globalState.safeRun(
         () => ref

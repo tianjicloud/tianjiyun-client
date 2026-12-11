@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "Prueba de descarga de actualización",
   "updateDownloadStarted": "Se inició la descarga de la actualización. Consulta el progreso en el panel.",
   "updateReady": "Actualización lista",
-  "updateReadyTip": "La actualización se descargó. Toca para instalarla.",
+  "updateReadyTip": "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
   "stopUpdateDownloadTip": "¿Detener la descarga de la actualización?",
   "updateInstallFailed": "No se pudo instalar la actualización. Puedes descargarla desde la página de la versión.",
   "updateNotVerified": "No se pudo verificar la actualización descargada.",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "Conectar",
   "onboardingNotNow": "Ahora no",
   "onboardingVpnTitle": "Se necesita un permiso del sistema",
-  "onboardingVpnDescription": "El sistema preguntará si permites que Tianji Cloud cree una conexión VPN. Pulsa «Aceptar». Solo tienes que autorizarlo una vez.",
+  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
   "onboardingContinue": "Continuar",
   "onboardingConnecting": "Conectando…",
   "onboardingConnectingDescription": "Cuando conecte, se hará una petición real a internet para confirmarlo.",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "No se pudieron cambiar algunas reglas",
   "sceneSuspended": "Escenas pausadas en modo residencial",
   "diagnosticsTitle": "Diagnóstico rápido",
+  "diagnosticsDnsFootnote": "Proxy domains are resolved by the line · Mainland domains by the local DNS",
+  "diagnosticsSummary": "Failed {failed} · Passed {passed} · Unverified {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "Checking…",
+  "diagnosticsRunningAction": "Diagnosing…",
+  "diagnosticsRunning": "Checking each item. This takes about 10 seconds.",
   "diagnosticsRunAgain": "Repetir",
   "diagnosticsStart": "Iniciar",
   "diagnosticsPassed": "Correcto",
@@ -1965,7 +1983,7 @@
   "providerUpdateFailedUsingOld": "Error al actualizar, se usa la versión anterior",
   "businessContactSupport": "Contactar con soporte",
   "remoteUpdateRequiredTitle": "Actualización necesaria",
-  "remoteUpdateRequiredMessage": "Esta versión es demasiado antigua. Actualiza para continuar.",
+  "remoteUpdateRequiredMessage": "This version is too old. Please update to continue.",
   "remoteTelegramSupport": "Soporte de Telegram",
   "service": "Servicio",
   "restartService": "Reiniciar servicio",
@@ -2103,7 +2121,9 @@
   },
   "logUploadFeedbackSubmit": "Subir registros y contactar con soporte",
   "logUploadRecords": "Historial de envíos de registros",
+  "logRecordsDescription": "Send the code to support and they can find the matching logs. Tap a row to copy it.",
   "logUploadCodeGuidance": "Envía el código del registro a soporte. También podrás encontrarlo más tarde en «Ajustes → Historial de envíos de registros» o en el panel web, en «Mis dispositivos».",
+  "logUploadDoneNote": "Send this code to support. The upload removed URLs and IPs.",
   "logUploadContactSupport": "Contactar con soporte",
   "logRecordsEmpty": "Todavía no se ha enviado ningún registro",
   "logRecordsUnavailable": "No disponible temporalmente",

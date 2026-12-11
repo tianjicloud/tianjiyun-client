@@ -11,5 +11,6 @@ export 'tj_run_card.dart';
 export 'tj_section.dart';
 export 'tj_sheet.dart';
 export 'tj_stat.dart';
+export 'tj_subpage_header.dart';
 export 'tj_switch.dart';
 export 'tokens.dart';

@@ -1123,7 +1123,7 @@
   "updateDownloadTest": "Тест загрузки обновления",
   "updateDownloadStarted": "Загрузка обновления началась. Следите за ходом на главной странице.",
   "updateReady": "Обновление готово",
-  "updateReadyTip": "Обновление загружено. Нажмите, чтобы установить.",
+  "updateReadyTip": "The update has downloaded. Tap to install it. The connection will briefly drop during installation.",
   "stopUpdateDownloadTip": "Остановить загрузку обновления?",
   "updateInstallFailed": "Не удалось установить обновление. Его можно скачать на странице релиза.",
   "updateNotVerified": "Не удалось проверить загруженное обновление.",
@@ -1157,7 +1157,7 @@
   "onboardingConnect": "Подключиться",
   "onboardingNotNow": "Не сейчас",
   "onboardingVpnTitle": "Требуется системное разрешение",
-  "onboardingVpnDescription": "Далее система спросит, разрешить ли Tianji Cloud создавать VPN-подключение. Нажмите «ОК». Разрешение нужно дать только один раз.",
+  "onboardingVpnDescription": "The system will ask whether to allow Tianji Cloud to create a VPN connection. Tap “OK”. You only need to allow it once, and Tianji Cloud never reads what you browse.",
   "onboardingContinue": "Продолжить",
   "onboardingConnecting": "Подключаемся…",
   "onboardingConnectingDescription": "После подключения приложение сделает реальный запрос в интернет для проверки.",
@@ -1299,6 +1299,24 @@
   "sceneUnconfirmed": "Не все правила удалось переключить",
   "sceneSuspended": "Сценарии приостановлены в домашнем режиме",
   "diagnosticsTitle": "Быстрая диагностика",
+  "diagnosticsDnsFootnote": "Proxy domains are resolved by the line · Mainland domains by the local DNS",
+  "diagnosticsSummary": "Failed {failed} · Passed {passed} · Unverified {unverified}",
+  "@diagnosticsSummary": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "diagnosticsChecking": "Checking…",
+  "diagnosticsRunningAction": "Diagnosing…",
+  "diagnosticsRunning": "Checking each item. This takes about 10 seconds.",
   "diagnosticsRunAgain": "Повторить",
   "diagnosticsStart": "Начать",
   "diagnosticsPassed": "Пройдено",
@@ -1965,7 +1983,7 @@
   "providerUpdateFailedUsingOld": "Не удалось обновить, используется старая версия",
   "businessContactSupport": "Связаться с поддержкой",
   "remoteUpdateRequiredTitle": "Требуется обновление",
-  "remoteUpdateRequiredMessage": "Эта версия устарела. Обновите приложение, чтобы продолжить.",
+  "remoteUpdateRequiredMessage": "This version is too old. Please update to continue.",
   "remoteTelegramSupport": "Поддержка в Telegram",
   "service": "Служба",
   "restartService": "Перезапустить службу",
@@ -2103,7 +2121,9 @@
   },
   "logUploadFeedbackSubmit": "Загрузить логи и связаться с поддержкой",
   "logUploadRecords": "История загрузок логов",
+  "logRecordsDescription": "Send the code to support and they can find the matching logs. Tap a row to copy it.",
   "logUploadCodeGuidance": "Отправьте код логов в поддержку. Позже его можно найти в разделе «Настройки → История загрузок логов» или в веб-панели в разделе «Мои устройства».",
+  "logUploadDoneNote": "Send this code to support. The upload removed URLs and IPs.",
   "logUploadContactSupport": "Связаться с поддержкой",
   "logRecordsEmpty": "Логи ещё не загружались",
   "logRecordsUnavailable": "Временно недоступно",
