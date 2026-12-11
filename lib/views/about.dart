@@ -361,10 +361,18 @@ class AboutView extends ConsumerWidget {
                         ).copyWith(color: context.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        versionParts.join(' · '),
-                        textAlign: TextAlign.center,
-                        style: TjText.footnote(context),
+                      SizedBox(
+                        key: const ValueKey('about-update-status-slot'),
+                        height: 36,
+                        child: Center(
+                          child: Text(
+                            versionParts.join(' · '),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TjText.footnote(context),
+                          ),
+                        ),
                       ),
                     ],
                   ),

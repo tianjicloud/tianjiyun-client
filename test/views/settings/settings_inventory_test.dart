@@ -525,7 +525,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ActivityView),
-        matching: find.text(l.businessActivity),
+        matching: find.text('${l.settings} / ${l.businessActivity}'),
       ),
       findsOneWidget,
     );

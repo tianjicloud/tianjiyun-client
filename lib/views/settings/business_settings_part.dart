@@ -1261,7 +1261,7 @@ List<Widget> _advancedSections(
           onTap: () => _openBody(
             context,
             l10n.advancedConfig,
-            const AdvancedConfigView(),
+            const GeneralView(advancedOnly: true),
           ),
         ),
       ],

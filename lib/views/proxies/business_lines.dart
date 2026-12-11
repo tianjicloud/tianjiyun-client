@@ -216,7 +216,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: _customRoutingCard(),
         ),
-        _ExitNoticeBar(groupName: selected.name),
+        TjNoticeSlot(
+          height: 120,
+          child: _ExitNoticeBar(groupName: selected.name),
+        ),
         if (_searchOpen)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
@@ -336,7 +339,13 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _ExitNoticeBar(groupName: selected.name, desktop: true),
+                TjNoticeSlot(
+                  height: 64,
+                  child: _ExitNoticeBar(
+                    groupName: selected.name,
+                    desktop: true,
+                  ),
+                ),
                 if (hits.isNotEmpty) _SearchResultCount(count: hits.length),
                 if (query.isNotEmpty)
                   Expanded(
