@@ -109,6 +109,15 @@ def banner(mark):
 
 def generate_windows_tray(mark):
     sizes = [(size, size) for size in [16, 20, 24, 32, 40, 48, 64, 128, 256]]
+    for status, icon in tray_tints(mark):
+        save(
+            place(icon, 256, 0.96),
+            ROOT / f'assets/images/tray/windows/status_{status}.ico',
+            sizes=sizes,
+        )
+
+
+def tray_tints(mark):
     for status, tint in [(1, '#8490a2'), (2, None), (3, '#13b89d'), (4, '#e99a23')]:
         icon = mark.copy()
         if tint is not None:
@@ -116,11 +125,14 @@ def generate_windows_tray(mark):
                 ImageOps.grayscale(mark), '#172235', tint
             ).convert('RGBA')
             icon.putalpha(mark.getchannel('A'))
-        save(
-            place(icon, 256, 0.96),
-            ROOT / f'assets/images/tray/windows/status_{status}.ico',
-            sizes=sizes,
-        )
+        yield status, icon
+
+
+def generate_unix_tray(mark):
+    unix = ROOT / 'assets/images/tray/unix'
+    for status, icon in tray_tints(mark):
+        for folder, scale in [('', 1), ('2.0x/', 2), ('3.0x/', 3), ('4.0x/', 4)]:
+            save(place(icon, 18 * scale, 0.96), unix / f'{folder}status_{status}.png')
 
 
 def generate_macos_tray(shape):
@@ -244,5 +256,6 @@ if __name__ == '__main__':
         generate_macos_tray(silhouette(load_mark()))
     else:
         generate_windows_tray(load_mark())
+        generate_unix_tray(load_mark())
         if not args.tray_only:
             main()
