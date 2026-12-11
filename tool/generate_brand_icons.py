@@ -12,7 +12,7 @@ import argparse
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'assets_source/images/icon/tianjiyun-mark.png'
@@ -150,6 +150,30 @@ def _tint(image, color):
     return tinted
 
 
+def macos_plate(mark):
+    """The mark on a white rounded plate, on Apple's 824-in-1024 icon grid."""
+    canvas, plate, radius = 1024, 824, 185
+    offset = (canvas - plate) // 2
+    mask = Image.new('L', (canvas, canvas), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (offset, offset, offset + plate, offset + plate), radius, fill=255
+    )
+    shadow = Image.new('RGBA', (canvas, canvas), (15, 23, 42, 0))
+    shadow.putalpha(
+        ImageOps.expand(mask, border=0)
+        .transform(mask.size, Image.AFFINE, (1, 0, 0, 0, 1, -12))
+        .filter(ImageFilter.GaussianBlur(14))
+        .point(lambda v: v * 56 // 255)
+    )
+    fill = Image.new('RGBA', (1, 2))
+    fill.putpixel((0, 0), (255, 255, 255, 255))
+    fill.putpixel((0, 1), (0xEE, 0xF2, 0xF8, 255))
+    fill = fill.resize((canvas, canvas), Image.BILINEAR)
+    fill.putalpha(mask)
+    icon = Image.alpha_composite(shadow, fill)
+    return Image.alpha_composite(icon, place(mark, canvas, plate / canvas * 0.76))
+
+
 def main():
     mark = load_mark()
     shape = silhouette(mark)
@@ -204,7 +228,7 @@ def main():
     entries = json.loads((iconset / 'Contents.json').read_text())['images']
     for filename in sorted({entry['filename'] for entry in entries}):
         size = int(Path(filename).stem.removeprefix('app_icon_'))
-        save(place(mark, size, 0.80), iconset / filename)
+        save(macos_plate(mark).resize((size, size), Image.LANCZOS), iconset / filename)
 
 
 if __name__ == '__main__':
