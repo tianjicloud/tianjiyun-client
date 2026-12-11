@@ -457,7 +457,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "常時接続は有効です。『VPN なしの接続をブロック』も有効にしてください",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "システム設定で天機雲を有効にしてください",
+      "Open it in system settings so traffic never bypasses Tianji Cloud when disconnected",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("システム設定へ"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
@@ -477,6 +477,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "antiLeakMode": MessageLookupByLibrary.simpleMessage("強力な漏洩防止"),
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
       "注：プロキシ層ではブラウザ内部の JS・WebGL・Canvas フィンガープリントは変更できないため、必要に応じてブラウザ側でも制限してください。",
+    ),
+    "antiLeakModeBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure",
+    ),
+    "antiLeakModeBusinessDescDesktop": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected",
+    ),
+    "antiLeakModeBusinessNote": MessageLookupByLibrary.simpleMessage(
+      "With leak protection on, there is no internet while disconnected until you reconnect or turn it off.",
     ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
       "Fake-IP ルール DNS、厳格ルーティング、IPv6 無効化を強制し、WebRTC STUN・QUIC・DoT バイパスを遮断して漏洩を防ぎます。",
@@ -658,6 +667,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "接続するとここにリアルタイムの接続が表示されます",
     ),
+    "businessActivityDesc": MessageLookupByLibrary.simpleMessage(
+      "Runtime logs, connections, DNS queries",
+    ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
       "通常は変更不要です。誤った値は接続できなくなる可能性がありますが、ここでいつでも既定値に戻せます。",
     ),
@@ -779,6 +791,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessImportAgain": MessageLookupByLibrary.simpleMessage("再インポート"),
     "businessImportRenew": MessageLookupByLibrary.simpleMessage("更新"),
+    "businessInstalled": MessageLookupByLibrary.simpleMessage("Installed"),
     "businessIntercept": MessageLookupByLibrary.simpleMessage("ブロック"),
     "businessKernelRestart": MessageLookupByLibrary.simpleMessage("コアを再起動"),
     "businessKernelStartFailed": MessageLookupByLibrary.simpleMessage(
@@ -848,8 +861,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "まだデバイスがバインドされていません",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("未接続"),
+    "businessNotInstalled": MessageLookupByLibrary.simpleMessage(
+      "Not installed",
+    ),
+    "businessNotSet": MessageLookupByLibrary.simpleMessage("Not set"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
       "オンデマンド接続",
+    ),
+    "businessOnDemandConnectionDesc": MessageLookupByLibrary.simpleMessage(
+      "Disconnect automatically when the chosen Wi-Fi is connected",
     ),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
       "Wi-Fiネットワークを追加すると、接続時にアプリを一時停止できます。",
@@ -908,6 +928,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOpenSource": MessageLookupByLibrary.simpleMessage("オープンソースライセンス"),
     "businessOpenSourceDescription": MessageLookupByLibrary.simpleMessage(
       "FlClash ベース · GPL-3.0",
+    ),
+    "businessOpenSourceProjects": MessageLookupByLibrary.simpleMessage(
+      "Project · Core · FlClash",
     ),
     "businessOrdinaryWebExit": MessageLookupByLibrary.simpleMessage(
       "一般ウェブサイトの出口",
@@ -1152,6 +1175,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("仮想アダプター TUN"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
+    ),
+    "businessSilentLaunchDesc": MessageLookupByLibrary.simpleMessage(
+      "Start without showing the main window",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("スマートルーティング"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("遅延順に並べ替え"),
@@ -1971,6 +1997,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hashByInUser": MessageLookupByLibrary.simpleMessage("インバウンドユーザーでハッシュ"),
     "headerRewrite": MessageLookupByLibrary.simpleMessage("ヘッダー書き換え"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("ヘルスチェック"),
+    "healthTelemetryBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Helps us improve stability; no browsing content is included",
+    ),
     "healthTelemetryDescription": MessageLookupByLibrary.simpleMessage(
       "天机云が不安定な回線を見つけられるよう、回線の成功率と遅延のみを送信します。閲覧履歴や IP は送信しません。",
     ),
@@ -2768,6 +2797,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "有効期限とデータ使用量の通知",
     ),
+    "profileExpiryNotificationsDesc": MessageLookupByLibrary.simpleMessage(
+      "Notifies you when the plan or traffic is nearly used up",
+    ),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "プロファイルが変更されています。自動更新を無効にしますか？",
     ),
@@ -3446,6 +3478,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("ミニマル"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("ウォームゴールド"),
     "themePresets": MessageLookupByLibrary.simpleMessage("テーマセット"),
+    "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
+      "Backup IP line",
+    ),
+    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
+      "Lines (shown when using the backup line)",
+    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("通常回線"),
@@ -3454,6 +3492,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "TianjiCloud サブスクリプションのみ対応しています",
     ),
     "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage(
+      "Switch back",
+    ),
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
       "通常回線に戻す",
     ),

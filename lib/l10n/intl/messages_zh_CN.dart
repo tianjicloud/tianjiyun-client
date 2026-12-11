@@ -447,7 +447,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "已始终开启，建议再打开「屏蔽未使用 VPN 的连接」",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "在系统设置中为天机云开启",
+      "在系统设置里打开，断网时也不绕过天机云",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("去系统设置"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
@@ -467,6 +467,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "antiLeakMode": MessageLookupByLibrary.simpleMessage("防泄漏保护"),
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
       "浏览器自身的指纹（JS、WebGL、Canvas）不在保护范围内，需要在浏览器里另行设置。",
+    ),
+    "antiLeakModeBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "天机云断开时阻止流量绕过代理直连，避免暴露真实 IP",
+    ),
+    "antiLeakModeBusinessDescDesktop": MessageLookupByLibrary.simpleMessage(
+      "天机云断开时阻止流量绕过代理直连",
+    ),
+    "antiLeakModeBusinessNote": MessageLookupByLibrary.simpleMessage(
+      "开启防泄漏后，断开连接期间无法上网，直到重新连接或关闭此项。",
     ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
       "防止网站看到你的真实 IP 和所在地。开启后会关闭 IPv6，并拦截 WebRTC、QUIC 和绕过代理的 DNS。",
@@ -628,6 +637,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "连接后这里会显示实时连接",
     ),
+    "businessActivityDesc": MessageLookupByLibrary.simpleMessage(
+      "运行日志、连接与请求、DNS 查询",
+    ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
       "一般无需修改。改错可能导致无法连接，可随时在此恢复默认。",
     ),
@@ -729,6 +741,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessHotkeyHint": MessageLookupByLibrary.simpleMessage("点击一行设置或修改快捷键"),
     "businessImportAgain": MessageLookupByLibrary.simpleMessage("重新导入"),
     "businessImportRenew": MessageLookupByLibrary.simpleMessage("续费"),
+    "businessInstalled": MessageLookupByLibrary.simpleMessage("已安装"),
     "businessIntercept": MessageLookupByLibrary.simpleMessage("拦截"),
     "businessKernelRestart": MessageLookupByLibrary.simpleMessage("重启内核"),
     "businessKernelStartFailed": MessageLookupByLibrary.simpleMessage(
@@ -786,7 +799,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessNoExitInfo": MessageLookupByLibrary.simpleMessage("无出口资料"),
     "businessNoSubscription": MessageLookupByLibrary.simpleMessage("还没有绑定设备"),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("未连接"),
+    "businessNotInstalled": MessageLookupByLibrary.simpleMessage("未安装"),
+    "businessNotSet": MessageLookupByLibrary.simpleMessage("未设置"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage("按需连接"),
+    "businessOnDemandConnectionDesc": MessageLookupByLibrary.simpleMessage(
+      "连上指定 Wi-Fi 时自动断开",
+    ),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
       "添加 Wi-Fi 网络后，连接到该网络时会暂停应用运行。",
     ),
@@ -840,6 +858,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOpenSource": MessageLookupByLibrary.simpleMessage("开源许可"),
     "businessOpenSourceDescription": MessageLookupByLibrary.simpleMessage(
       "基于 FlClash · GPL-3.0",
+    ),
+    "businessOpenSourceProjects": MessageLookupByLibrary.simpleMessage(
+      "项目 · 内核 · FlClash",
     ),
     "businessOrdinaryWebExit": MessageLookupByLibrary.simpleMessage("普通网站出口"),
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("出站"),
@@ -1044,6 +1065,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("虚拟网卡 TUN"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "参与内测、自动更新、版本",
+    ),
+    "businessSilentLaunchDesc": MessageLookupByLibrary.simpleMessage(
+      "启动时不弹出主窗口",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("智能分流"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("按延迟排序"),
@@ -1749,6 +1773,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hashByInUser": MessageLookupByLibrary.simpleMessage("按入站用户哈希"),
     "headerRewrite": MessageLookupByLibrary.simpleMessage("Header 重写"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("健康检查"),
+    "healthTelemetryBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "帮助我们改进稳定性，不含浏览内容",
+    ),
     "healthTelemetryDescription": MessageLookupByLibrary.simpleMessage(
       "帮助天机云发现不稳定的线路，只上报线路成功率与延迟，不含访问记录和 IP",
     ),
@@ -2464,6 +2491,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "到期与流量提醒",
     ),
+    "profileExpiryNotificationsDesc": MessageLookupByLibrary.simpleMessage(
+      "快到期或流量快用完时通知你",
+    ),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "配置文件已经修改，是否关闭自动更新？",
     ),
@@ -3056,12 +3086,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("极简"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("暖金"),
     "themePresets": MessageLookupByLibrary.simpleMessage("主题套装"),
+    "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage("备用 IP 线路"),
+    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
+      "线路（使用备用线路时出现）",
+    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("常规线路"),
     "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage("仅支持天机云订阅"),
     "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage("切回"),
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage("切回常规线路"),
     "tight": MessageLookupByLibrary.simpleMessage("紧凑"),
     "time": MessageLookupByLibrary.simpleMessage("时间"),

@@ -14337,10 +14337,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable Tianji Yun in system settings`
+  /// `Open it in system settings so traffic never bypasses Tianji Cloud when disconnected`
   String get alwaysOnVpnDescription {
     return Intl.message(
-      'Enable Tianji Yun in system settings',
+      'Open it in system settings so traffic never bypasses Tianji Cloud when disconnected',
       name: 'alwaysOnVpnDescription',
       desc: '',
       args: [],
@@ -17398,6 +17398,151 @@ class AppLocalizations {
     return Intl.message(
       'Once support replies, you\'ll find it in View reply. Logs were uploaded too.',
       name: 'feedbackSuccessDescWithLog',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notifies you when the plan or traffic is nearly used up`
+  String get profileExpiryNotificationsDesc {
+    return Intl.message(
+      'Notifies you when the plan or traffic is nearly used up',
+      name: 'profileExpiryNotificationsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start without showing the main window`
+  String get businessSilentLaunchDesc {
+    return Intl.message(
+      'Start without showing the main window',
+      name: 'businessSilentLaunchDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure`
+  String get antiLeakModeBusinessDesc {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure',
+      name: 'antiLeakModeBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected`
+  String get antiLeakModeBusinessDescDesktop {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected',
+      name: 'antiLeakModeBusinessDescDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `With leak protection on, there is no internet while disconnected until you reconnect or turn it off.`
+  String get antiLeakModeBusinessNote {
+    return Intl.message(
+      'With leak protection on, there is no internet while disconnected until you reconnect or turn it off.',
+      name: 'antiLeakModeBusinessNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Helps us improve stability; no browsing content is included`
+  String get healthTelemetryBusinessDesc {
+    return Intl.message(
+      'Helps us improve stability; no browsing content is included',
+      name: 'healthTelemetryBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect automatically when the chosen Wi-Fi is connected`
+  String get businessOnDemandConnectionDesc {
+    return Intl.message(
+      'Disconnect automatically when the chosen Wi-Fi is connected',
+      name: 'businessOnDemandConnectionDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Runtime logs, connections, DNS queries`
+  String get businessActivityDesc {
+    return Intl.message(
+      'Runtime logs, connections, DNS queries',
+      name: 'businessActivityDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Installed`
+  String get businessInstalled {
+    return Intl.message(
+      'Installed',
+      name: 'businessInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not installed`
+  String get businessNotInstalled {
+    return Intl.message(
+      'Not installed',
+      name: 'businessNotInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Project · Core · FlClash`
+  String get businessOpenSourceProjects {
+    return Intl.message(
+      'Project · Core · FlClash',
+      name: 'businessOpenSourceProjects',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not set`
+  String get businessNotSet {
+    return Intl.message('Not set', name: 'businessNotSet', desc: '', args: []);
+  }
+
+  /// `Lines (shown when using the backup line)`
+  String get tianjiBackupLineGroup {
+    return Intl.message(
+      'Lines (shown when using the backup line)',
+      name: 'tianjiBackupLineGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Backup IP line`
+  String get tianjiBackupLineActive {
+    return Intl.message(
+      'Backup IP line',
+      name: 'tianjiBackupLineActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch back`
+  String get tianjiSwitchBackAction {
+    return Intl.message(
+      'Switch back',
+      name: 'tianjiSwitchBackAction',
       desc: '',
       args: [],
     );

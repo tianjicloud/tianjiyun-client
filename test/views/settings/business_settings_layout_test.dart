@@ -183,6 +183,29 @@ void main() {
     expect(find.byType(BusinessSelectionBadge), findsOneWidget);
   });
 
+  testWidgets('desktop general keeps the design group order', (tester) async {
+    final container = await _pumpDesktop(tester, const Size(1280, 2400));
+    container
+        .read(macOSSettingsSelectionProvider.notifier)
+        .select(BusinessSettingsCategory.general.name);
+    await tester.pumpAndSettle();
+
+    final l = currentAppLocalizations;
+    final appearance = tester.getTopLeft(
+      find.text(l.businessToolsAppearanceLanguage),
+    );
+    final reminders = tester.getTopLeft(find.text(l.businessSettingsReminders));
+    final startup = tester.getTopLeft(find.text(l.businessSettingsStartup));
+    final privacy = tester.getTopLeft(find.text(l.businessSettingsPrivacy));
+    final general = tester.getTopLeft(find.text(l.businessToolsGeneral).last);
+    expect(appearance.dy, lessThan(reminders.dy));
+    expect(reminders.dy, lessThan(startup.dy));
+    expect(startup.dy, lessThan(privacy.dy));
+    expect(privacy.dy, lessThan(general.dy));
+    expect(find.text(l.businessCloseWindow), findsOneWidget);
+    expect(find.text(l.businessMinimizeToTray), findsOneWidget);
+  });
+
   testWidgets('a preview build shows its build number beside the version', (
     tester,
   ) async {

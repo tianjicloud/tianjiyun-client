@@ -461,7 +461,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "항상 켜기가 켜져 있습니다. ‘VPN 없는 연결 차단’도 켜는 것이 좋습니다",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "시스템 설정에서 천기운을 사용 설정하세요",
+      "Open it in system settings so traffic never bypasses Tianji Cloud when disconnected",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("시스템 설정으로"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
@@ -483,6 +483,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "antiLeakMode": MessageLookupByLibrary.simpleMessage("강력한 유출 방지"),
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
       "참고: 네트워크 계층의 유출은 차단되지만 브라우저 내부 JS·WebGL·Canvas 지문은 브라우저 설정이나 확장으로 제한해야 합니다.",
+    ),
+    "antiLeakModeBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure",
+    ),
+    "antiLeakModeBusinessDescDesktop": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected",
+    ),
+    "antiLeakModeBusinessNote": MessageLookupByLibrary.simpleMessage(
+      "With leak protection on, there is no internet while disconnected until you reconnect or turn it off.",
     ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
       "Fake-IP 규칙 DNS, 엄격 라우팅, IPv6 차단을 적용하고 WebRTC STUN·QUIC·DoT 우회 유출을 차단합니다.",
@@ -662,6 +671,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "연결하면 실시간 연결이 여기에 표시됩니다",
     ),
+    "businessActivityDesc": MessageLookupByLibrary.simpleMessage(
+      "Runtime logs, connections, DNS queries",
+    ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
       "일반적으로 수정할 필요가 없습니다. 잘못된 값은 연결을 끊을 수 있으며, 여기에서 언제든지 기본값으로 복원할 수 있습니다.",
     ),
@@ -783,6 +795,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessImportAgain": MessageLookupByLibrary.simpleMessage("다시 가져오기"),
     "businessImportRenew": MessageLookupByLibrary.simpleMessage("갱신"),
+    "businessInstalled": MessageLookupByLibrary.simpleMessage("Installed"),
     "businessIntercept": MessageLookupByLibrary.simpleMessage("차단"),
     "businessKernelRestart": MessageLookupByLibrary.simpleMessage("코어 재시작"),
     "businessKernelStartFailed": MessageLookupByLibrary.simpleMessage(
@@ -848,8 +861,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "아직 바인딩된 기기가 없습니다",
     ),
     "businessNotConnected": MessageLookupByLibrary.simpleMessage("연결 안 됨"),
+    "businessNotInstalled": MessageLookupByLibrary.simpleMessage(
+      "Not installed",
+    ),
+    "businessNotSet": MessageLookupByLibrary.simpleMessage("Not set"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
       "필요 시 연결",
+    ),
+    "businessOnDemandConnectionDesc": MessageLookupByLibrary.simpleMessage(
+      "Disconnect automatically when the chosen Wi-Fi is connected",
     ),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
       "Wi-Fi 네트워크를 추가하면 연결 시 앱을 일시 중지합니다.",
@@ -906,6 +926,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOpenSource": MessageLookupByLibrary.simpleMessage("오픈 소스 라이선스"),
     "businessOpenSourceDescription": MessageLookupByLibrary.simpleMessage(
       "FlClash 기반 · GPL-3.0",
+    ),
+    "businessOpenSourceProjects": MessageLookupByLibrary.simpleMessage(
+      "Project · Core · FlClash",
     ),
     "businessOrdinaryWebExit": MessageLookupByLibrary.simpleMessage(
       "일반 웹사이트 출구",
@@ -1146,6 +1169,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("가상 어댑터 TUN"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
+    ),
+    "businessSilentLaunchDesc": MessageLookupByLibrary.simpleMessage(
+      "Start without showing the main window",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("스마트 라우팅"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("지연 시간순 정렬"),
@@ -1955,6 +1981,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hashByInUser": MessageLookupByLibrary.simpleMessage("인바운드 사용자별 해시"),
     "headerRewrite": MessageLookupByLibrary.simpleMessage("헤더 재작성"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("상태 확인"),
+    "healthTelemetryBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Helps us improve stability; no browsing content is included",
+    ),
     "healthTelemetryDescription": MessageLookupByLibrary.simpleMessage(
       "천지 클라우드가 불안정한 회선을 찾도록 돕습니다. 회선 성공률과 지연만 전송하며 방문 기록과 IP는 포함하지 않습니다.",
     ),
@@ -2742,6 +2771,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "만료 및 데이터 사용량 알림",
     ),
+    "profileExpiryNotificationsDesc": MessageLookupByLibrary.simpleMessage(
+      "Notifies you when the plan or traffic is nearly used up",
+    ),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "프로필이 수정되었습니다. 자동 업데이트를 끄시겠습니까?",
     ),
@@ -3410,6 +3442,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("미니멀"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("웜 골드"),
     "themePresets": MessageLookupByLibrary.simpleMessage("테마 세트"),
+    "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
+      "Backup IP line",
+    ),
+    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
+      "Lines (shown when using the backup line)",
+    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("현재 회선"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("일반 회선"),
@@ -3418,6 +3456,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "TianjiCloud 구독만 지원됩니다",
     ),
     "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage(
+      "Switch back",
+    ),
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
       "일반 회선으로 전환",
     ),

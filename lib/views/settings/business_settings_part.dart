@@ -68,6 +68,51 @@ Future<void> _showLanguageSheet(BuildContext context, WidgetRef ref) {
   );
 }
 
+Future<void> _showCloseWindowSheet(
+  BuildContext context,
+  WidgetRef ref,
+  bool minimize,
+) {
+  final l10n = context.appLocalizations;
+  final minimizeLabel = MacOSStyle.of(context)
+      ? l10n.macosBusinessMinimizeToMenuBar
+      : l10n.businessMinimizeToTray;
+  void select(bool value) {
+    ref
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(minimizeOnExit: value));
+  }
+
+  return showTjSheet<void>(
+    context,
+    title: l10n.businessCloseWindow,
+    child: Builder(
+      builder: (sheetContext) => TjSection(
+        first: true,
+        gutter: 0,
+        children: [
+          TjRow(
+            title: minimizeLabel,
+            trailing: _BusinessSelectionTrailing(selected: minimize),
+            onTap: () {
+              select(true);
+              Navigator.of(sheetContext).pop();
+            },
+          ),
+          TjRow(
+            title: l10n.exit,
+            trailing: _BusinessSelectionTrailing(selected: !minimize),
+            onTap: () {
+              select(false);
+              Navigator.of(sheetContext).pop();
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class BusinessSettingsDesktopView extends ConsumerWidget {
   const BusinessSettingsDesktopView({super.key, required this.developerMode});
 
@@ -494,14 +539,17 @@ List<Widget> _sectionsFor(
 List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
   final l10n = context.appLocalizations;
   final profile = ref.watch(currentProfileProvider);
-  final themeMode = ref.watch(
-    themeSettingProvider.select((state) => state.themeMode),
+  final themeLabel = _themeDisplayNameForSettings(
+    ref.watch(themeSettingProvider),
+    l10n,
   );
-  final themeLabel = switch (themeMode) {
-    ThemeMode.system => l10n.businessFollowSystem,
-    ThemeMode.light => l10n.light,
-    ThemeMode.dark => l10n.dark,
-  };
+  final mobile = context.isMobileView;
+  final viewHotKey = ref.watch(getHotKeyActionProvider(HotAction.view));
+  final hotKeyLabel = viewHotKey.key == null
+      ? l10n.hotkeyNotSet
+      : ShortcutLabels.host()
+            .parts(viewHotKey.modifiers, viewHotKey.key!)
+            .join(' + ');
   final locale = getLocaleForString(
     ref.watch(appSettingProvider.select((state) => state.locale)),
   );
@@ -524,7 +572,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
     _BusinessSettingsGroup(
       title: l10n.businessToolsAppearanceLanguage,
       children: [
-        if (!context.isMobileView)
+        if (!mobile)
           TjRow.nav(
             leading: const GlyphIcon(AppGlyphs.paintbrush),
             title: l10n.businessPersonalizationTitle,
@@ -533,7 +581,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
                 BaseNavigator.push(context, const ThemeView(business: true)),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.dashboard),
+          leading: const GlyphIcon(AppGlyphs.iconTile),
           title: l10n.dashboardCardsTitle,
           subtitle: l10n.adjustDashboardCardsDescription,
           onTap: () =>
@@ -552,8 +600,9 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
       children: [
         if (profile != null)
           TjRow.toggle(
-            leading: const GlyphIcon(AppGlyphs.clock),
+            leading: mobile ? const GlyphIcon(AppGlyphs.info) : null,
             title: l10n.profileExpiryNotifications,
+            subtitle: l10n.profileExpiryNotificationsDesc,
             value: profile.subscriptionExpiryNotifications,
             onChanged: (value) => ref
                 .read(profilesProvider.notifier)
@@ -565,43 +614,12 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           ),
       ],
     ),
-    _BusinessSettingsGroup(
-      title: l10n.businessSettingsPrivacy,
-      footer: l10n.antiLeakModeBoundaryNote,
-      children: [
-        TjRow.toggle(
-          leading: const GlyphIcon(AppGlyphs.lock),
-          title: l10n.antiLeakMode,
-          subtitle: l10n.antiLeakModeDesc,
-          subtitleMaxLines: 3,
-          value: ref.watch(
-            networkSettingProvider.select((state) => state.antiLeakMode),
-          ),
-          onChanged: (value) => ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(antiLeakMode: value)),
-        ),
-        TjRow.toggle(
-          leading: const GlyphIcon(AppGlyphs.dataUsage),
-          title: l10n.healthTelemetryTitle,
-          subtitle: l10n.healthTelemetryDescription,
-          value: ref.watch(
-            healthServiceProvider.select((state) => state.enabled),
-          ),
-          onChanged: (value) =>
-              ref.read(healthServiceProvider.notifier).setEnabled(value),
-        ),
-      ],
-    ),
     if (system.isDesktop)
       _BusinessSettingsGroup(
         title: l10n.businessSettingsStartup,
         children: [
           TjRow.toggle(
             title: l10n.businessAutoLaunchTitle,
-            subtitle: MacOSStyle.of(context)
-                ? l10n.macosBusinessAutoLaunchDesc
-                : l10n.businessAutoLaunchDesc,
             value: ref.watch(
               appSettingProvider.select((state) => state.autoLaunch),
             ),
@@ -611,6 +629,7 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           ),
           TjRow.toggle(
             title: l10n.silentLaunch,
+            subtitle: l10n.businessSilentLaunchDesc,
             value: ref.watch(
               appSettingProvider.select((state) => state.silentLaunch),
             ),
@@ -620,7 +639,6 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
           ),
           TjRow.toggle(
             title: l10n.businessAutoRunTitle,
-            subtitle: l10n.businessAutoRunDesc,
             value: ref.watch(
               appSettingProvider.select((state) => state.autoRun),
             ),
@@ -628,23 +646,51 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
                 .read(appSettingProvider.notifier)
                 .update((state) => state.copyWith(autoRun: value)),
           ),
-          TjRow.toggle(
+          TjRow.nav(
             title: l10n.businessCloseWindow,
-            subtitle: minimizeLabel,
-            value: minimize,
-            onChanged: (value) => ref
-                .read(appSettingProvider.notifier)
-                .update((state) => state.copyWith(minimizeOnExit: value)),
+            value: minimizeLabel,
+            onTap: () =>
+                unawaited(_showCloseWindowSheet(context, ref, minimize)),
           ),
         ],
       ),
+    _BusinessSettingsGroup(
+      title: l10n.businessSettingsPrivacy,
+      footer: l10n.antiLeakModeBusinessNote,
+      children: [
+        TjRow.toggle(
+          leading: mobile ? const GlyphIcon(AppGlyphs.vpn) : null,
+          title: l10n.antiLeakMode,
+          subtitle: system.isDesktop
+              ? l10n.antiLeakModeBusinessDescDesktop
+              : l10n.antiLeakModeBusinessDesc,
+          subtitleMaxLines: 3,
+          value: ref.watch(
+            networkSettingProvider.select((state) => state.antiLeakMode),
+          ),
+          onChanged: (value) => ref
+              .read(networkSettingProvider.notifier)
+              .update((state) => state.copyWith(antiLeakMode: value)),
+        ),
+        TjRow.toggle(
+          leading: mobile ? const GlyphIcon(AppGlyphs.dataUsage) : null,
+          title: l10n.healthTelemetryTitle,
+          subtitle: l10n.healthTelemetryBusinessDesc,
+          value: ref.watch(
+            healthServiceProvider.select((state) => state.enabled),
+          ),
+          onChanged: (value) =>
+              ref.read(healthServiceProvider.notifier).setEnabled(value),
+        ),
+      ],
+    ),
     _BusinessSettingsGroup(
       title: l10n.businessToolsGeneral,
       children: [
         if (system.isDesktop)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.keyboard),
             title: l10n.hotkeyManagement,
+            value: hotKeyLabel,
             onTap: () => _openBody(
               context,
               l10n.hotkeyManagement,
@@ -652,29 +698,20 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
             ),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.sliders),
+          leading: mobile ? const GlyphIcon(AppGlyphs.target) : null,
           title: l10n.serviceManage,
           onTap: () => BaseNavigator.push(context, const ServiceManageView()),
         ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.wifi),
+          leading: mobile ? const GlyphIcon(AppGlyphs.link) : null,
           title: l10n.businessOnDemandConnection,
+          subtitle: l10n.businessOnDemandConnectionDesc,
           onTap: () => _openBody(
             context,
             l10n.businessOnDemandConnection,
             const OnDemandView(business: true),
           ),
         ),
-        if (kTianjiCloudBackupEnabled)
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.cloudSync),
-            title: l10n.backupAndRestore,
-            onTap: () => _openBody(
-              context,
-              l10n.backupAndRestore,
-              const BackupAndRestore(business: true),
-            ),
-          ),
       ],
     ),
   ];
@@ -822,19 +859,22 @@ class _TianjiLineSection extends ConsumerWidget {
     if (onlyWhenBackup && !ipLine) {
       return const SizedBox.shrink();
     }
-    final region = tianjiIpNodesEntries.firstOrNull?.region ?? '';
     return _BusinessSettingsGroup(
-      title: l10n.tianjiLineTitle,
+      title: l10n.tianjiBackupLineGroup,
       children: [
         TjRow.value(
-          leading: const GlyphIcon(AppGlyphs.link),
           title: l10n.tianjiCurrentLine,
-          value: ipLine ? l10n.tianjiLineIp(region) : l10n.tianjiLineRegular,
+          value: ipLine ? l10n.tianjiBackupLineActive : l10n.tianjiLineRegular,
         ),
         if (ipLine)
-          TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.arrowBack),
+          TjRow(
             title: l10n.tianjiSwitchToRegularLine,
+            trailing: Text(
+              l10n.tianjiSwitchBackAction,
+              style: TjText.footnoteStrong(
+                context,
+              ).copyWith(color: accentInkOf(context.colorScheme)),
+            ),
             onTap: () async {
               final switched = await ref
                   .read(profilesActionProvider.notifier)
@@ -856,11 +896,10 @@ class _BusinessVersionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
-    final versionLabel = installedVersionLabel(
+    final versionLabel = businessVersionLabel(
       globalState.packageInfo.version,
       isPreview: globalState.isPreview,
       previewBuild: globalState.previewBuild,
-      previewLabel: l10n.preview,
     );
     return TjRow(
       title: l10n.businessVersion,
@@ -989,31 +1028,35 @@ List<Widget> _advancedSections(
   final testUrl = ref.watch(
     patchClashConfigProvider.select((state) => state.testUrl),
   );
+  final mixedPort = ref.watch(
+    patchClashConfigProvider.select((state) => state.mixedPort),
+  );
   final vpn = ref.watch(vpnSettingProvider);
   final findProcess = ref.watch(
     patchClashConfigProvider.select((state) => state.findProcessMode),
   );
   const gutter = TjSpace.md;
+  final timeoutLabel = timeout % 1000 == 0
+      ? l10n.secondsCount(timeout ~/ 1000)
+      : '$timeout ms';
+  final testUrlLabel = testUrl == defaultTestUrl ? l10n.defaultText : testUrl;
   return [
-    if (mobile)
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          gutter,
-          TjSpace.md,
-          gutter,
-          TjSpace.xs,
-        ),
-        child: Text(
-          l10n.businessAdvancedFootnote,
-          style: TjText.footnote(context),
-        ),
+    Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        gutter,
+        TjSpace.md,
+        gutter,
+        TjSpace.xs,
       ),
+      child: Text(
+        l10n.businessAdvancedFootnote,
+        style: TjText.footnote(context),
+      ),
+    ),
     _BusinessSettingsGroup(
       title: l10n.connection,
-      footer: mobile ? null : l10n.businessAdvancedFootnote,
       children: [
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.vpn),
           title: l10n.businessSettingsTun,
           onTap: () => _openBody(
             context,
@@ -1023,8 +1066,8 @@ List<Widget> _advancedSections(
         ),
         if (system.isDesktop)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.importFile),
             title: l10n.businessSettingsInboundPorts,
+            value: '$mixedPort',
             onTap: () => _openBody(
               context,
               l10n.businessSettingsInboundPorts,
@@ -1032,18 +1075,15 @@ List<Widget> _advancedSections(
             ),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.dns),
           title: 'DNS',
           onTap: () => BaseNavigator.push(context, const DnsView()),
         ),
         if (profile != null)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.target),
             title: l10n.sniffer,
             onTap: () => BaseNavigator.push(context, SnifferView(profile.id)),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.rules),
           title: l10n.businessSettingsRules,
           onTap: () => _openBody(
             context,
@@ -1053,7 +1093,6 @@ List<Widget> _advancedSections(
         ),
         if (mitmFeature)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.lockOpen),
             title: l10n.mitm,
             onTap: () => _openBody(
               context,
@@ -1062,7 +1101,6 @@ List<Widget> _advancedSections(
             ),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.resources),
           title: l10n.resources,
           onTap: () => BaseNavigator.push(context, const ResourcesView()),
         ),
@@ -1073,11 +1111,7 @@ List<Widget> _advancedSections(
         title: l10n.businessVpn,
         children: [
           TjRow.toggle(
-            leading: const GlyphIcon(AppGlyphs.vpn),
             title: l10n.proxyConnectionTitle,
-            subtitle: vpn.enable
-                ? l10n.proxyConnectionEnabledDesc
-                : l10n.proxyConnectionDisabledDesc,
             value: vpn.enable,
             onChanged: (value) => ref
                 .read(vpnSettingProvider.notifier)
@@ -1085,7 +1119,6 @@ List<Widget> _advancedSections(
           ),
           TjRow.toggle(
             title: l10n.dnsHijacking,
-            subtitle: l10n.dnsHijackDesc,
             value: vpn.dnsHijacking,
             onChanged: (value) => ref
                 .read(vpnSettingProvider.notifier)
@@ -1093,7 +1126,6 @@ List<Widget> _advancedSections(
           ),
           TjRow.toggle(
             title: l10n.allowBypass,
-            subtitle: l10n.businessAllowBypassDescription,
             value: vpn.allowBypass,
             onChanged: (value) => ref
                 .read(vpnSettingProvider.notifier)
@@ -1101,7 +1133,6 @@ List<Widget> _advancedSections(
           ),
           TjRow.toggle(
             title: l10n.businessSystemProxyHttp,
-            subtitle: l10n.businessSystemProxyDescription,
             value: vpn.systemProxy,
             onChanged: (value) => ref
                 .read(vpnSettingProvider.notifier)
@@ -1113,9 +1144,8 @@ List<Widget> _advancedSections(
       title: l10n.businessSettingsBehavior,
       children: [
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.clock),
           title: l10n.delayTestTimeout,
-          value: '$timeout ms',
+          value: timeoutLabel,
           onTap: () => _openBody(
             context,
             l10n.delayTestTimeout,
@@ -1123,9 +1153,8 @@ List<Widget> _advancedSections(
           ),
         ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.link),
           title: l10n.testUrl,
-          value: testUrl,
+          value: testUrlLabel,
           onTap: () =>
               _openBody(context, l10n.testUrl, const GeneralOverridesView()),
         ),
@@ -1170,7 +1199,6 @@ List<Widget> _advancedSections(
               .update((state) => state.copyWith(onlyStatisticsProxy: value)),
         ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.iconTile),
           title: l10n.businessSettingsIcons,
           onTap: () => _openBody(
             context,
@@ -1185,17 +1213,14 @@ List<Widget> _advancedSections(
         title: l10n.businessActivity,
         children: [
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.logs),
             title: l10n.businessToolsRuntimeLogs,
             onTap: () => BaseNavigator.push(context, const LogsView()),
           ),
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.requests),
             title: l10n.businessToolsConnectionRequests,
             onTap: () => BaseNavigator.push(context, const RequestsView()),
           ),
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.dns),
             title: l10n.dnsQueries,
             onTap: () => BaseNavigator.push(context, const DnsQueriesView()),
           ),
@@ -1206,14 +1231,16 @@ List<Widget> _advancedSections(
       children: [
         if (!mobile)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.requests),
             title: l10n.businessActivity,
+            subtitle: l10n.businessActivityDesc,
             onTap: () => BaseNavigator.push(context, const ActivityView()),
           ),
         if (system.hasHelperService)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.settings),
             title: l10n.systemService,
+            value: system.hasHelperService
+                ? l10n.businessInstalled
+                : l10n.businessNotInstalled,
             onTap: () => _openBody(
               context,
               l10n.systemService,
@@ -1222,7 +1249,6 @@ List<Widget> _advancedSections(
           ),
         if (developerMode)
           TjRow.nav(
-            leading: const GlyphIcon(AppGlyphs.cpu),
             title: l10n.developerMode,
             onTap: () => _openBody(
               context,
@@ -1231,7 +1257,6 @@ List<Widget> _advancedSections(
             ),
           ),
         TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.wrench),
           title: l10n.advancedConfig,
           onTap: () => _openBody(
             context,

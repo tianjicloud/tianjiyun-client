@@ -152,7 +152,7 @@ void main() {
       ],
     );
     final l = currentAppLocalizations;
-    expect(find.text(l.tianjiLineTitle), findsOneWidget);
+    expect(find.text(l.tianjiBackupLineGroup), findsOneWidget);
     expect(find.text(l.tianjiSwitchToRegularLine), findsOneWidget);
   });
 
@@ -173,7 +173,7 @@ void main() {
     );
     expect(find.text(l.tianjiLineTitle), findsNothing);
     expect(
-      find.textContaining(appVersionLabel(globalState.packageInfo.version)),
+      find.textContaining(globalState.packageInfo.version),
       findsOneWidget,
     );
   });

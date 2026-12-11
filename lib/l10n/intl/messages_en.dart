@@ -515,7 +515,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Always-on is on. Also turn on “Block connections without VPN”.",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "Enable Tianji Yun in system settings",
+      "Open it in system settings so traffic never bypasses Tianji Cloud when disconnected",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
       "Open system settings",
@@ -541,6 +541,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "antiLeakModeBoundaryNote": MessageLookupByLibrary.simpleMessage(
       "Note: Proxies cannot alter in-browser JavaScript, Canvas, or WebGL fingerprints; pair with browser settings for full fingerprint isolation.",
+    ),
+    "antiLeakModeBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure",
+    ),
+    "antiLeakModeBusinessDescDesktop": MessageLookupByLibrary.simpleMessage(
+      "Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected",
+    ),
+    "antiLeakModeBusinessNote": MessageLookupByLibrary.simpleMessage(
+      "With leak protection on, there is no internet while disconnected until you reconnect or turn it off.",
     ),
     "antiLeakModeDesc": MessageLookupByLibrary.simpleMessage(
       "Locks Fake-IP rule DNS, strict routing, IPv6 block, and drops WebRTC STUN, QUIC, and DoT bypasses to prevent IP and location leaks.",
@@ -764,6 +773,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessActivityConnectionsEmpty": MessageLookupByLibrary.simpleMessage(
       "Live connections will appear here after you connect.",
     ),
+    "businessActivityDesc": MessageLookupByLibrary.simpleMessage(
+      "Runtime logs, connections, DNS queries",
+    ),
     "businessAdvancedFootnote": MessageLookupByLibrary.simpleMessage(
       "No changes are usually needed. A wrong value can break connectivity; defaults can be restored here at any time.",
     ),
@@ -915,6 +927,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessImportAgain": MessageLookupByLibrary.simpleMessage("Import again"),
     "businessImportRenew": MessageLookupByLibrary.simpleMessage("Renew"),
+    "businessInstalled": MessageLookupByLibrary.simpleMessage("Installed"),
     "businessIntercept": MessageLookupByLibrary.simpleMessage("Intercept"),
     "businessKernelRestart": MessageLookupByLibrary.simpleMessage(
       "Restart core",
@@ -1008,8 +1021,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessNotConnected": MessageLookupByLibrary.simpleMessage(
       "Not connected",
     ),
+    "businessNotInstalled": MessageLookupByLibrary.simpleMessage(
+      "Not installed",
+    ),
+    "businessNotSet": MessageLookupByLibrary.simpleMessage("Not set"),
     "businessOnDemandConnection": MessageLookupByLibrary.simpleMessage(
       "On-demand connection",
+    ),
+    "businessOnDemandConnectionDesc": MessageLookupByLibrary.simpleMessage(
+      "Disconnect automatically when the chosen Wi-Fi is connected",
     ),
     "businessOnDemandEmpty": MessageLookupByLibrary.simpleMessage(
       "Add a Wi-Fi network to pause the app when you connect to it.",
@@ -1070,6 +1090,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessOpenSourceDescription": MessageLookupByLibrary.simpleMessage(
       "Based on FlClash · GPL-3.0",
+    ),
+    "businessOpenSourceProjects": MessageLookupByLibrary.simpleMessage(
+      "Project · Core · FlClash",
     ),
     "businessOrdinaryWebExit": MessageLookupByLibrary.simpleMessage(
       "Ordinary web exit",
@@ -1344,6 +1367,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
+    ),
+    "businessSilentLaunchDesc": MessageLookupByLibrary.simpleMessage(
+      "Start without showing the main window",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage(
       "Smart routing",
@@ -2347,6 +2373,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "headerRewrite": MessageLookupByLibrary.simpleMessage("Header rewrite"),
     "healthCheck": MessageLookupByLibrary.simpleMessage("Health check"),
+    "healthTelemetryBusinessDesc": MessageLookupByLibrary.simpleMessage(
+      "Helps us improve stability; no browsing content is included",
+    ),
     "healthTelemetryDescription": MessageLookupByLibrary.simpleMessage(
       "Help Tianji Cloud find unstable lines. Only line success rates and latency are uploaded, never browsing records or IP addresses.",
     ),
@@ -3264,6 +3293,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "profileExpiryNotifications": MessageLookupByLibrary.simpleMessage(
       "Expiry and data usage alerts",
     ),
+    "profileExpiryNotificationsDesc": MessageLookupByLibrary.simpleMessage(
+      "Notifies you when the plan or traffic is nearly used up",
+    ),
     "profileHasUpdate": MessageLookupByLibrary.simpleMessage(
       "The profile has been modified. Turn off auto update?",
     ),
@@ -4042,6 +4074,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimal"),
     "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Warm gold"),
     "themePresets": MessageLookupByLibrary.simpleMessage("Theme sets"),
+    "tianjiBackupLineActive": MessageLookupByLibrary.simpleMessage(
+      "Backup IP line",
+    ),
+    "tianjiBackupLineGroup": MessageLookupByLibrary.simpleMessage(
+      "Lines (shown when using the backup line)",
+    ),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Current line"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Regular line"),
@@ -4050,6 +4088,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Only TianjiCloud subscriptions are supported",
     ),
     "tianjiSubscriptionUpdateInterval": m146,
+    "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage(
+      "Switch back",
+    ),
     "tianjiSwitchToRegularLine": MessageLookupByLibrary.simpleMessage(
       "Switch to regular line",
     ),
