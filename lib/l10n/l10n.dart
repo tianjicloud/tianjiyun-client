@@ -15423,6 +15423,56 @@ class AppLocalizations {
     );
   }
 
+  /// `Your plan, days left and traffic will appear here once bound.`
+  String get businessUnboundDescription {
+    return Intl.message(
+      'Your plan, days left and traffic will appear here once bound.',
+      name: 'businessUnboundDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your plan has expired. It recovers automatically after renewal; your lines and settings stay.`
+  String get businessExpiredNotice {
+    return Intl.message(
+      'Your plan has expired. It recovers automatically after renewal; your lines and settings stay.',
+      name: 'businessExpiredNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete the current subscription?`
+  String get businessDeleteSubscriptionConfirm {
+    return Intl.message(
+      'Delete the current subscription?',
+      name: 'businessDeleteSubscriptionConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{quota} / month`
+  String businessTrafficPerMonth(String quota) {
+    return Intl.message(
+      '$quota / month',
+      name: 'businessTrafficPerMonth',
+      desc: '',
+      args: [quota],
+    );
+  }
+
+  /// `Every {hours} h`
+  String businessEveryHours(int hours) {
+    return Intl.message(
+      'Every $hours h',
+      name: 'businessEveryHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
   /// `{count, plural, =1{1 configuration} other{{count} configurations}}`
   String businessConfigCount(int count) {
     return Intl.plural(

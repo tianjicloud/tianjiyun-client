@@ -2044,6 +2044,25 @@
   "businessStatusActive": "Activo",
   "businessStatusExpiringSoon": "Vence pronto",
   "businessNoSubscription": "Aún no hay ningún dispositivo vinculado",
+  "businessUnboundDescription": "Tu plan, los días restantes y el tráfico aparecerán aquí al vincular.",
+  "businessExpiredNotice": "Tu plan ha caducado. Se recupera automáticamente al renovar; tus líneas y ajustes se mantienen.",
+  "businessDeleteSubscriptionConfirm": "¿Eliminar la suscripción actual?",
+  "businessTrafficPerMonth": "{quota} / mes",
+  "businessEveryHours": "Cada {hours} h",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count, plural, =1{1 configuración} other{{count} configuraciones}}",
   "businessRemainingLabel": "Restante",
   "businessExpiryDateLabel": "Fecha de vencimiento",

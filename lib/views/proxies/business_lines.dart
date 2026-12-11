@@ -1000,17 +1000,21 @@ class _PanelPill extends StatelessWidget {
     required this.onPressed,
     required this.child,
     this.circle = false,
+    this.highlight = false,
   });
 
   final VoidCallback onPressed;
   final Widget child;
   final bool circle;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     const shape = AppShape.full;
     return PressSurface(
-      fill: SurfaceLevel.block.colorOf(context.colorScheme),
+      fill: highlight
+          ? accentSoftOf(context.colorScheme)
+          : SurfaceLevel.block.colorOf(context.colorScheme),
       shape: shape,
       onPressed: onPressed,
       child: SizedBox(
@@ -1035,155 +1039,63 @@ class _MoreButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
-    final button = _PanelPill(
-      circle: true,
-      onPressed: desktop ? () {} : () => _showLineLayoutSheet(context),
-      child: GlyphIcon(
-        AppGlyphs.moreHorizontal,
-        size: 16,
-        color: context.colorScheme.onSurfaceVariant,
-      ),
-    );
+    final scheme = context.colorScheme;
     if (!desktop) {
-      return Tooltip(message: l10n.more, child: button);
-    }
-    return PopupAnchor(
-      targetBuilder: (open) => Tooltip(
+      return Tooltip(
         message: l10n.more,
         child: _PanelPill(
           circle: true,
+          onPressed: () => _showLineLayoutSheet(context),
+          child: GlyphIcon(
+            AppGlyphs.moreHorizontal,
+            size: 16,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+    return TjMenuAnchor(
+      barrierLabel: l10n.close,
+      targetBuilder: (context, open, isOpen) => Tooltip(
+        message: l10n.more,
+        child: _PanelPill(
+          circle: true,
+          highlight: isOpen,
           onPressed: open,
           child: GlyphIcon(
             AppGlyphs.moreHorizontal,
             size: 16,
-            color: context.colorScheme.onSurfaceVariant,
+            color: isOpen ? accentInkOf(scheme) : scheme.onSurfaceVariant,
           ),
         ),
       ),
-      popupBuilder: (popupContext) => _LinesDesktopMenu(
-        showGroupOrder: groups.length > 1,
-        onLayout: () {
-          Navigator.of(popupContext).maybePop();
-          unawaited(_showLineLayoutSheet(context));
-        },
-        onGroupOrder: () {
-          Navigator.of(popupContext).maybePop();
-          unawaited(_showGroupOrderSheet(context));
-        },
-        onProviders: () {
-          Navigator.of(popupContext).maybePop();
-          BaseNavigator.push<void>(context, const ClashProvidersView());
-        },
-      ),
-    );
-  }
-}
-
-class _LinesDesktopMenu extends StatelessWidget {
-  const _LinesDesktopMenu({
-    required this.showGroupOrder,
-    required this.onLayout,
-    required this.onGroupOrder,
-    required this.onProviders,
-  });
-
-  final bool showGroupOrder;
-  final VoidCallback onLayout;
-  final VoidCallback onGroupOrder;
-  final VoidCallback onProviders;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final scheme = context.colorScheme;
-    return SizedBox(
-      key: const ValueKey('business-lines-desktop-menu'),
-      width: 220,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: AppShape.all(16),
-          shadows: [
-            ...TjElevation.edge(context),
-            BoxShadow(
-              color: scheme.brightness == Brightness.dark
-                  ? const Color(0x66000000)
-                  : const Color(0x2E0E1726),
-              offset: const Offset(0, 12),
-              blurRadius: 32,
+      menuBuilder: (_) => TjMenu(
+        key: const ValueKey('business-lines-desktop-menu'),
+        width: 220,
+        itemHeight: 38,
+        glyphSize: 16,
+        labelSize: 13.5,
+        labelLeading: 18,
+        rowPadding: 10,
+        items: [
+          TjMenuItem(
+            glyph: AppGlyphs.dashboard,
+            label: l10n.businessLineLayoutTitle,
+            onPressed: () => unawaited(_showLineLayoutSheet(context)),
+          ),
+          if (groups.length > 1)
+            TjMenuItem(
+              glyph: AppGlyphs.dragHandle,
+              label: l10n.businessLineGroupOrder,
+              onPressed: () => unawaited(_showGroupOrderSheet(context)),
             ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _LinesMenuItem(
-                glyph: AppGlyphs.dashboard,
-                label: l10n.businessLineLayoutTitle,
-                onTap: onLayout,
-              ),
-              if (showGroupOrder)
-                _LinesMenuItem(
-                  glyph: AppGlyphs.dragHandle,
-                  label: l10n.businessLineGroupOrder,
-                  onTap: onGroupOrder,
-                ),
-              _LinesMenuItem(
-                glyph: AppGlyphs.resources,
-                label: l10n.businessProvidersTitle,
-                onTap: onProviders,
-              ),
-            ],
+          TjMenuItem(
+            glyph: AppGlyphs.resources,
+            label: l10n.businessProvidersTitle,
+            onPressed: () =>
+                BaseNavigator.push<void>(context, const ClashProvidersView()),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LinesMenuItem extends StatelessWidget {
-  const _LinesMenuItem({
-    required this.glyph,
-    required this.label,
-    required this.onTap,
-  });
-
-  final Glyph glyph;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return PressSurface(
-      fill: Colors.transparent,
-      shape: AppShape.all(10),
-      onPressed: onTap,
-      child: SizedBox(
-        height: 38,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            children: [
-              GlyphIcon(glyph, size: 16, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(
-                    context,
-                    size: 13.5,
-                    leading: 18,
-                  ).copyWith(color: scheme.onSurface),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

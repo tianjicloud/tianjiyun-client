@@ -2044,6 +2044,25 @@
   "businessStatusActive": "사용 중",
   "businessStatusExpiringSoon": "곧 만료",
   "businessNoSubscription": "아직 바인딩된 기기가 없습니다",
+  "businessUnboundDescription": "기기를 바인딩하면 요금제, 남은 일수, 트래픽이 여기에 표시됩니다.",
+  "businessExpiredNotice": "요금제가 만료되었습니다. 갱신하면 자동으로 복구되며 회선과 설정은 유지됩니다.",
+  "businessDeleteSubscriptionConfirm": "현재 구독을 삭제할까요?",
+  "businessTrafficPerMonth": "{quota} / 월",
+  "businessEveryHours": "{hours}시간마다",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count}개 구성",
   "businessRemainingLabel": "남은",
   "businessExpiryDateLabel": "만료일",

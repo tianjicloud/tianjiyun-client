@@ -2044,6 +2044,25 @@
   "businessStatusActive": "生效中",
   "businessStatusExpiringSoon": "即将到期",
   "businessNoSubscription": "还没有绑定设备",
+  "businessUnboundDescription": "绑定后这里显示套餐、剩余天数和流量。",
+  "businessExpiredNotice": "套餐已过期，续费后自动恢复，线路和设置都会保留。",
+  "businessDeleteSubscriptionConfirm": "确定删除当前订阅吗？",
+  "businessTrafficPerMonth": "{quota} / 月",
+  "businessEveryHours": "每 {hours} 小时",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count} 个配置",
   "businessRemainingLabel": "剩余",
   "businessExpiryDateLabel": "到期日期",

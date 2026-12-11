@@ -2044,6 +2044,25 @@
   "businessStatusActive": "Actif",
   "businessStatusExpiringSoon": "Expire bientôt",
   "businessNoSubscription": "Aucun appareil lié pour l’instant",
+  "businessUnboundDescription": "Votre offre, les jours restants et le trafic apparaîtront ici après l’appairage.",
+  "businessExpiredNotice": "Votre offre a expiré. Elle se rétablit automatiquement après renouvellement ; vos lignes et réglages sont conservés.",
+  "businessDeleteSubscriptionConfirm": "Supprimer l'abonnement actuel ?",
+  "businessTrafficPerMonth": "{quota} / mois",
+  "businessEveryHours": "Toutes les {hours} h",
+  "@businessTrafficPerMonth": {
+    "placeholders": {
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "@businessEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "businessConfigCount": "{count, plural, =1{1 configuration} other{{count} configurations}}",
   "businessRemainingLabel": "Restant",
   "businessExpiryDateLabel": "Date d'expiration",
