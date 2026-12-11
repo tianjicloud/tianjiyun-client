@@ -510,6 +510,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "TUN 켜기 및 권한 허용",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "출구를 사용할 수 없음",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("이 기기에만 저장됨"),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage("계정과 동기화됨"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),

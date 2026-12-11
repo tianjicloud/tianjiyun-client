@@ -503,6 +503,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "TUN を有効にして権限を許可",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "出口を利用できません",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("この端末のみに保存"),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage("アカウントと同期済み"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),

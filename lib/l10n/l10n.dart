@@ -7938,8 +7938,7 @@ class AppLocalizations {
   String customImportDroppedSubRules(num count, Object label) {
     return Intl.plural(
       count,
-      one:
-          '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
+      one: '1 SUB-RULE rule was dropped, since custom profiles do not support sub-rules',
       other:
           '$label SUB-RULE rules were dropped, since custom profiles do not support sub-rules',
       name: 'customImportDroppedSubRules',
@@ -16404,6 +16403,36 @@ class AppLocalizations {
     return Intl.message(
       'Apps · This device',
       name: 'customRoutingAppsLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved to this device only`
+  String get appRulesLocalOnly {
+    return Intl.message(
+      'Saved to this device only',
+      name: 'appRulesLocalOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Synced with your account`
+  String get appRulesSynced {
+    return Intl.message(
+      'Synced with your account',
+      name: 'appRulesSynced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exit unavailable`
+  String get appRulesExitUnavailable {
+    return Intl.message(
+      'Exit unavailable',
+      name: 'appRulesExitUnavailable',
       desc: '',
       args: [],
     );

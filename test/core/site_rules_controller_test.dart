@@ -2,7 +2,10 @@ import 'dart:typed_data';
 
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/device_binding.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,11 +35,24 @@ class _FakeSiteRulesClient extends SiteRulesClient {
   @override
   Future<SiteRulesLoaded> put(
     SiteRulesLoaded current,
-    List<SiteRoutingRule> rules,
-  ) async {
+    List<SiteRoutingRule> rules, {
+    List<AppRoutingRule>? appRules,
+  }) async {
     putCount++;
     if (failPut) throw const SiteRulesException(409, 'conflict');
-    return current;
+    this.current = SiteRulesLoaded(
+      eligible: current.eligible,
+      enabled: current.enabled,
+      version: current.version + 1,
+      rules: rules,
+      presets: current.presets,
+      protected: current.protected,
+      groups: current.groups,
+      nodes: current.nodes,
+      appRules: appRules ?? current.appRules,
+      appRulesSupported: current.appRulesSupported,
+    );
+    return this.current;
   }
 }
 
@@ -60,7 +76,7 @@ class _FakeKey implements DeviceKeyProvider {
   Future<Uint8List> signMessageSha256(Uint8List message) async => Uint8List(0);
 }
 
-SiteRulesLoaded _loaded() => const SiteRulesLoaded(
+SiteRulesLoaded _loaded({bool appRulesSupported = false}) => SiteRulesLoaded(
   eligible: true,
   enabled: true,
   version: 2,
@@ -69,6 +85,7 @@ SiteRulesLoaded _loaded() => const SiteRulesLoaded(
   protected: [],
   groups: [],
   nodes: [],
+  appRulesSupported: appRulesSupported,
 );
 
 void main() {
@@ -205,4 +222,44 @@ void main() {
       const SiteRulesUnavailable(SiteRulesUnavailableReason.offline),
     );
   });
+
+  test(
+    'local rules migrate once and later remote clears stay cleared',
+    () async {
+      await mockPreferences({'boundDeviceId': 'device'});
+      final client = _FakeSiteRulesClient()
+        ..current = _loaded(appRulesSupported: true);
+      const profile = Profile(
+        id: 1,
+        type: ProfileType.url,
+        label: 'Tianji',
+        url: 'https://sub1.tianjiyun.org/s/test_subscription_001',
+        autoUpdateDuration: Duration.zero,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          siteRulesClientProvider.overrideWithValue(client),
+          deviceKeyProvider.overrideWithValue(_FakeKey()),
+          currentProfileProvider.overrideWithValue(profile),
+          networkSettingProvider.overrideWithBuild(
+            (_, _) => const NetworkProps(
+              appProxyEnabled: true,
+              appProxyPresetIds: ['chatgpt'],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(siteRulesProvider.future);
+      expect(client.putCount, 1);
+      expect(client.current.appRules, hasLength(1));
+      expect(container.read(networkSettingProvider).appRulesUploaded, isTrue);
+
+      client.current = _loaded(appRulesSupported: true);
+      await container.read(siteRulesProvider.notifier).refresh();
+      expect(client.putCount, 1);
+      expect(container.read(networkSettingProvider).appProxyPresetIds, isEmpty);
+    },
+  );
 }
