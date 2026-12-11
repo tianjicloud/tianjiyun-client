@@ -42,6 +42,18 @@ abstract final class TjText {
     leading: 22,
   ).copyWith(color: context.colorScheme.onSurface);
 
+  static TextStyle subheadline(BuildContext context) => _style(
+    context,
+    size: 15,
+    leading: 22,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
+  static TextStyle action(BuildContext context) => _style(
+    context,
+    size: 14,
+    leading: 20,
+  ).copyWith(color: context.colorScheme.onSurface);
+
   static TextStyle bodyStrong(BuildContext context) => _style(
     context,
     size: 16,
