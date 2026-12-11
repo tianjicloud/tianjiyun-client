@@ -434,6 +434,15 @@ class _FeedbackPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
+    if (canPop) {
+      return Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 18),
+        child: TjSubpageHeader(
+          title: title,
+          onBack: () => context.safeNestedPop(),
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.fromLTRB(
         TjSpace.sm,
@@ -445,10 +454,6 @@ class _FeedbackPageHeader extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 40),
         child: Row(
           children: [
-            if (canPop) ...[
-              const _FeedbackBackButton(),
-              const SizedBox(width: 10),
-            ],
             Expanded(
               child: Text(
                 title,
@@ -463,30 +468,6 @@ class _FeedbackPageHeader extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FeedbackBackButton extends StatelessWidget {
-  const _FeedbackBackButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return SizedBox.square(
-      dimension: 36,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: AppShape.all(12),
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          tooltip: context.appLocalizations.back,
-          onPressed: () => context.safeNestedPop(),
-          icon: const GlyphIcon(AppGlyphs.arrowBack, size: 20),
         ),
       ),
     );
