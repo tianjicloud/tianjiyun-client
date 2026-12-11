@@ -7,11 +7,13 @@ import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
+import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
 import 'package:prism_ui/prism_ui.dart';
 
 import '../../helpers/preferences.dart' as preferences;
@@ -45,9 +47,8 @@ final _profile = Profile(
     upload: 20 * 1024 * 1024 * 1024,
     download: 27362 * 1024 * 1024,
     total: 200 * 1024 * 1024 * 1024,
-    expire: DateTime.now()
-            .add(const Duration(days: 386))
-            .millisecondsSinceEpoch ~/
+    expire:
+        DateTime.now().add(const Duration(days: 386)).millisecondsSinceEpoch ~/
         1000,
   ),
 );
@@ -74,11 +75,7 @@ class _VerifiedProbe extends OutboundIpProbe {
   RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
     routedOutbound: ProbeEntry(
       phase: ProbePhase.fresh,
-      value: IpInfo(
-        ip: '60.66.1.43',
-        countryCode: 'JP',
-        city: 'Tokyo',
-      ),
+      value: IpInfo(ip: '60.66.1.43', countryCode: 'JP', city: 'Tokyo'),
     ),
   });
 
@@ -134,20 +131,27 @@ class _Harness {
   final _TestProxiesAction proxies;
 }
 
-Future<_Harness> _harness({required Size size, required bool desktop}) async {
+Future<_Harness> _harness({
+  required Size size,
+  required bool desktop,
+  Profile? profile,
+  bool started = true,
+  List<Override> overrides = const [],
+}) async {
   await preferences.mockPreferences();
   final common = _TestCommonAction();
   final proxies = _TestProxiesAction();
   final container = ProviderContainer(
     overrides: [
-      currentProfileProvider.overrideWithValue(_profile),
+      ...overrides,
+      currentProfileProvider.overrideWithValue(profile ?? _profile),
       groupsProvider.overrideWithBuild((_, _) => _groups),
       currentGroupsStateProvider.overrideWithValue(
         const GroupsState(value: _groups),
       ),
-      selectedProxyNameProvider(_lineGroup).overrideWithValue(
-        'JP · 东京家宽 · 04 · 0.50x',
-      ),
+      selectedProxyNameProvider(
+        _lineGroup,
+      ).overrideWithValue('JP · 东京家宽 · 04 · 0.50x'),
       delayDataSourceProvider.overrideWithBuild(
         (_, _) => const {
           _probeUrl: {
@@ -162,8 +166,10 @@ Future<_Harness> _harness({required Size size, required bool desktop}) async {
       tianjiApiEnabledProvider.overrideWithValue(false),
       residentialPolicyProvider.overrideWithValue(_residential),
       scenePolicyProvider.overrideWithValue(_inactiveScene),
-      coreStatusProvider.overrideWithValue(CoreStatus.connected),
-      isStartProvider.overrideWithValue(true),
+      coreStatusProvider.overrideWithValue(
+        started ? CoreStatus.connected : CoreStatus.disconnected,
+      ),
+      isStartProvider.overrideWithValue(started),
       runTimeProvider.overrideWithValue(8064000),
       suspendProvider.overrideWithValue(false),
       outboundIpProbeProvider.overrideWith(_VerifiedProbe.new),
@@ -184,9 +190,9 @@ Future<_Harness> _harness({required Size size, required bool desktop}) async {
     ],
   );
   container.read(viewSizeProvider.notifier).value = size;
-  container.read(trafficsProvider.notifier).addTraffic(
-    const Traffic(down: 2516582, up: 319488),
-  );
+  container
+      .read(trafficsProvider.notifier)
+      .addTraffic(const Traffic(down: 2516582, up: 319488));
   return _Harness(container, common, proxies);
 }
 
@@ -221,12 +227,7 @@ void main() {
   ) async {
     final harness = await _harness(size: const Size(390, 844), desktop: false);
     addTearDown(harness.container.dispose);
-    await _pump(
-      tester,
-      harness,
-      size: const Size(390, 844),
-      desktop: false,
-    );
+    await _pump(tester, harness, size: const Size(390, 844), desktop: false);
 
     expect(find.text('天机云'), findsOneWidget);
     expect(find.byTooltip('编辑首页卡片'), findsOneWidget);
@@ -251,21 +252,15 @@ void main() {
 
     await tester.tap(find.text('全局'));
     await tester.pump();
-    expect(
-      harness.container.read(patchClashConfigProvider).mode,
-      Mode.global,
-    );
+    expect(harness.container.read(patchClashConfigProvider).mode, Mode.global);
   });
 
-  testWidgets('phone quick line taps switch the selected proxy', (tester) async {
+  testWidgets('phone quick line taps switch the selected proxy', (
+    tester,
+  ) async {
     final harness = await _harness(size: const Size(390, 844), desktop: false);
     addTearDown(harness.container.dispose);
-    await _pump(
-      tester,
-      harness,
-      size: const Size(390, 844),
-      desktop: false,
-    );
+    await _pump(tester, harness, size: const Size(390, 844), desktop: false);
 
     await tester.tap(find.text('香港家宽'));
     await tester.pump();
@@ -275,17 +270,9 @@ void main() {
   testWidgets('desktop home shows four metrics and the three column cards', (
     tester,
   ) async {
-    final harness = await _harness(
-      size: const Size(1280, 800),
-      desktop: true,
-    );
+    final harness = await _harness(size: const Size(1280, 800), desktop: true);
     addTearDown(harness.container.dispose);
-    await _pump(
-      tester,
-      harness,
-      size: const Size(1280, 800),
-      desktop: true,
-    );
+    await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
 
     expect(find.text('首页'), findsOneWidget);
     expect(find.byTooltip('编辑卡片'), findsOneWidget);
@@ -301,7 +288,80 @@ void main() {
     expect(find.text('出口 IP'), findsOneWidget);
     expect(find.text('60.66.·.43'), findsOneWidget);
     expect(find.text('日本 · 住宅宽带 · 已校验'), findsOneWidget);
-    expect(find.text('点击断开\nCtrl + Shift + T'), findsOneWidget);
+    expect(find.text('已保护 · 点击断开\nCtrl+Shift+T'), findsOneWidget);
     expect(find.text('倍率 0.50x · 当前'), findsOneWidget);
+  });
+
+  testWidgets(
+    'expired phone home shows the pill, notice and a disabled switch',
+    (tester) async {
+      final expired = _profile.copyWith(
+        subscriptionInfo: _profile.subscriptionInfo!.copyWith(
+          expire:
+              DateTime.now()
+                  .subtract(const Duration(days: 1))
+                  .millisecondsSinceEpoch ~/
+              1000,
+        ),
+      );
+      final harness = await _harness(
+        size: const Size(390, 844),
+        desktop: false,
+        profile: expired,
+        started: false,
+      );
+      addTearDown(harness.container.dispose);
+      await _pump(tester, harness, size: const Size(390, 844), desktop: false);
+
+      expect(find.text('已过期 · 续费'), findsOneWidget);
+      expect(find.text('套餐已过期，暂时无法连接。续费后自动恢复。'), findsOneWidget);
+      expect(find.text('去续费'), findsOneWidget);
+      expect(find.text('未连接 · 套餐已过期'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('home-connect-toggle')));
+      await tester.pump();
+      expect(harness.common.toggles, 0);
+    },
+  );
+
+  testWidgets('a plan due soon shows the remaining days pill and notice', (
+    tester,
+  ) async {
+    final soon = _profile.copyWith(
+      subscriptionInfo: _profile.subscriptionInfo!.copyWith(
+        expire:
+            DateTime.now()
+                .add(const Duration(days: 5, hours: 1))
+                .millisecondsSinceEpoch ~/
+            1000,
+      ),
+    );
+    final harness = await _harness(
+      size: const Size(390, 844),
+      desktop: false,
+      profile: soon,
+    );
+    addTearDown(harness.container.dispose);
+    await _pump(tester, harness, size: const Size(390, 844), desktop: false);
+
+    expect(find.text('剩余 5 天 · 续费'), findsOneWidget);
+    expect(find.text('套餐还剩 5 天到期，到期后将无法连接。'), findsOneWidget);
+    expect(find.text('续费'), findsOneWidget);
+  });
+
+  testWidgets('desktop home shows the virtual adapter notice', (tester) async {
+    final harness = await _harness(
+      size: const Size(1280, 800),
+      desktop: true,
+      overrides: [showTunFallbackNoticeProvider.overrideWithValue(true)],
+    );
+    addTearDown(harness.container.dispose);
+    await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
+
+    expect(
+      find.text('未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。'),
+      findsOneWidget,
+    );
+    expect(find.text('授权虚拟网卡'), findsOneWidget);
   });
 }

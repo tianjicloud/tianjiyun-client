@@ -46,12 +46,8 @@ TextStyle _homeText(
   required double size,
   required double leading,
   FontWeight weight = FontWeight.w400,
-}) => AppTextStyle.custom(
-  context,
-  size: size,
-  leading: leading,
-  weight: weight,
-);
+}) =>
+    AppTextStyle.custom(context, size: size, leading: leading, weight: weight);
 
 TextStyle _tabular(TextStyle style) =>
     style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
@@ -121,6 +117,7 @@ class _MobileHome extends StatelessWidget {
               children: [
                 const _MobileHeader(),
                 const RemoteNoticeBanner(),
+                const _HomeExpiryNotice(),
                 const _MobileTrafficNotice(),
                 const _MainCard(desktop: false),
                 _HomeCards(desktop: false, platform: platform, cards: cards),
@@ -155,8 +152,8 @@ class _DesktopHome extends ConsumerWidget {
         children: [
           const _DesktopHeader(),
           const RemoteNoticeBanner(),
-          if (ref.watch(showTunFallbackNoticeProvider))
-            const TunFallbackNotice(),
+          const _HomeExpiryNotice(),
+          if (ref.watch(showTunFallbackNoticeProvider)) const _HomeTunNotice(),
           const _MainCard(desktop: true),
           _HomeCards(desktop: true, platform: platform, cards: cards),
         ],
@@ -165,12 +162,15 @@ class _DesktopHome extends ConsumerWidget {
   }
 }
 
-class _MobileHeader extends StatelessWidget {
+class _MobileHeader extends ConsumerWidget {
   const _MobileHeader();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
+    final profile = ref.watch(currentProfileProvider);
+    final status = profileExpiryStatus(profile);
+    final due = profileExpiryDue(profile) && !status.expired;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
       child: Row(
@@ -193,9 +193,166 @@ class _MobileHeader extends StatelessWidget {
               ),
             ),
           ),
+          if (status.expired)
+            _ExpiryPill(
+              label: '${strings.expiredStatus} · ${strings.renew}',
+              error: true,
+            )
+          else if (due)
+            _ExpiryPill(
+              label:
+                  '${strings.profileDaysLeft(status.daysLeft ?? 0)} · ${strings.renew}',
+              error: false,
+            ),
+          const SizedBox(width: 8),
           const UpdateStatusButton(),
           const SizedBox(width: 8),
           const _EditCardsButton(mobile: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpiryPill extends ConsumerWidget {
+  const _ExpiryPill({required this.label, required this.error});
+
+  final String label;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = context.colorScheme;
+    final foreground = error
+        ? BusinessPalette.errorForegroundFor(scheme.brightness)
+        : BusinessPalette.warningForegroundFor(scheme.brightness);
+    final background = error
+        ? BusinessPalette.errorBackgroundFor(scheme.brightness)
+        : BusinessPalette.warningContainerFor(scheme.brightness);
+    return FocusRing(
+      shape: AppShape.all(8),
+      child: PressRegion(
+        onTap: () => unawaited(
+          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+        ),
+        shape: AppShape.all(8),
+        overlay: PressRegion.hoverOverlay,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: ShapeDecoration(
+            color: background,
+            shape: AppShape.all(8),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: _homeText(
+              context,
+              size: 12,
+              leading: 16,
+              weight: FontWeight.w600,
+            ).copyWith(color: foreground),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeExpiryNotice extends ConsumerWidget {
+  const _HomeExpiryNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.appLocalizations;
+    final profile = ref.watch(currentProfileProvider);
+    final status = profileExpiryStatus(profile);
+    if (status.expired) {
+      return _HomeNoticeBar(
+        error: true,
+        message: strings.homeExpiredNotice,
+        actionLabel: strings.homeRenewNow,
+        onAction: () => unawaited(
+          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+        ),
+      );
+    }
+    if (profileExpiryDue(profile) && status.daysLeft != null) {
+      return _HomeNoticeBar(
+        error: false,
+        message: strings.homeSoonNotice(status.daysLeft!),
+        actionLabel: strings.renew,
+        onAction: () => unawaited(
+          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _HomeNoticeBar extends ConsumerWidget {
+  const _HomeNoticeBar({
+    required this.error,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final bool error;
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = context.colorScheme;
+    final foreground = error
+        ? BusinessPalette.errorForegroundFor(scheme.brightness)
+        : BusinessPalette.warningForegroundFor(scheme.brightness);
+    final background = error
+        ? BusinessPalette.errorBackgroundFor(scheme.brightness)
+        : BusinessPalette.warningContainerFor(scheme.brightness);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: ShapeDecoration(color: background, shape: AppShape.all(14)),
+      child: Row(
+        children: [
+          GlyphIcon(AppGlyphs.warningCircle, size: 17, color: foreground),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: 2,
+              style: _homeText(
+                context,
+                size: 13,
+                leading: 18,
+              ).copyWith(color: foreground),
+            ),
+          ),
+          const SizedBox(width: 10),
+          FocusRing(
+            shape: AppShape.all(8),
+            child: PressRegion(
+              onTap: onAction,
+              shape: AppShape.all(8),
+              overlay: PressRegion.hoverOverlay,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                child: Text(
+                  actionLabel,
+                  maxLines: 1,
+                  style: _homeText(
+                    context,
+                    size: 13,
+                    leading: 18,
+                    weight: FontWeight.w600,
+                  ).copyWith(color: foreground),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -241,18 +398,16 @@ class _EditCardsButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        GlyphIcon(
-          AppGlyphs.edit,
-          size: mobile ? 18 : 16,
-          color: secondary,
-        ),
+        GlyphIcon(AppGlyphs.edit, size: mobile ? 18 : 16, color: secondary),
         if (!mobile)
           Text(
             label,
             maxLines: 1,
-            style: _homeText(context, size: 13, leading: 18).copyWith(
-              color: foreground,
-            ),
+            style: _homeText(
+              context,
+              size: 13,
+              leading: 18,
+            ).copyWith(color: foreground),
           ),
       ],
     );
@@ -292,13 +447,20 @@ class _MainCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
     final state = _ConnectionState.of(ref);
+    final profile = ref.watch(currentProfileProvider);
+    final expired = profileExpiryStatus(profile).expired;
     final line = currentDashboardLine(ref);
     final entry = ref.watch(
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
     );
     final info = entry.value;
     final code = line?.countryCode ?? info?.countryCode;
-    final name = _currentLineName(ref, line, entry, strings.businessSmartRouting);
+    final name = _currentLineName(
+      ref,
+      line,
+      entry,
+      strings.businessSmartRouting,
+    );
     final delay = line?.delay;
     final traffics = ref.watch(
       trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
@@ -337,7 +499,7 @@ class _MainCard extends ConsumerWidget {
           active: active,
         ),
     ];
-    final status = _StatusRow(state: state, desktop: desktop);
+    final status = _StatusRow(state: state, desktop: desktop, expired: expired);
     final lineRow = _LineRow(code: code, name: name, desktop: desktop);
     final data = desktop
         ? LayoutBuilder(
@@ -349,8 +511,7 @@ class _MainCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 12,
                   children: [
-                    for (final metric in metrics)
-                      Expanded(child: metric),
+                    for (final metric in metrics) Expanded(child: metric),
                   ],
                 ),
               );
@@ -359,9 +520,7 @@ class _MainCard extends ConsumerWidget {
         : Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
-            children: [
-              for (final metric in metrics) Expanded(child: metric),
-            ],
+            children: [for (final metric in metrics) Expanded(child: metric)],
           );
     if (!desktop) {
       return DashboardCard(
@@ -383,15 +542,14 @@ class _MainCard extends ConsumerWidget {
     final hotkey = ref.watch(getHotKeyActionProvider(HotAction.start));
     final shortcut = hotkey.key == null
         ? null
-        : ShortcutLabels.host()
-              .parts(hotkey.modifiers, hotkey.key!)
-              .join(' + ');
-    final caption = [
-      state.active
-          ? strings.homeClickToDisconnect
-          : strings.businessClickToConnect,
-      ?shortcut,
-    ].join('\n');
+        : ShortcutLabels.host().parts(hotkey.modifiers, hotkey.key!).join('+');
+    final hint = switch (state.powerState(expired: expired)) {
+      ConnectPowerState.connecting => strings.homeConnectHintBusy,
+      ConnectPowerState.on => strings.homeConnectHintOn,
+      ConnectPowerState.off =>
+        expired ? strings.homeExpiredStatus : strings.businessClickToConnect,
+    };
+    final caption = [hint, ?shortcut].join('\n');
     return DashboardCard(
       key: const ValueKey('home-main-card'),
       radius: 20,
@@ -414,7 +572,7 @@ class _MainCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               spacing: 8,
               children: [
-                const _PowerToggle(size: 84),
+                _PowerToggle(size: 84, disabled: expired),
                 Text(
                   caption,
                   maxLines: 2,
@@ -487,9 +645,17 @@ class _ConnectionState {
   final bool suspended;
   final bool verified;
 
-  String label(BuildContext context) {
+  ConnectPowerState powerState({required bool expired}) {
+    if (expired) return ConnectPowerState.off;
+    if (connecting) return ConnectPowerState.connecting;
+    if (active && !suspended) return ConnectPowerState.on;
+    return ConnectPowerState.off;
+  }
+
+  String label(BuildContext context, {required bool expired}) {
     final strings = context.appLocalizations;
-    if (connecting) return strings.connecting;
+    if (connecting) return strings.homeConnectHintBusy;
+    if (expired) return strings.homeExpiredStatus;
     if (suspended) return strings.suspended;
     if (!active) return strings.businessNotConnected;
     return verified ? strings.businessExitVerified : strings.homeConnected;
@@ -497,14 +663,21 @@ class _ConnectionState {
 }
 
 class _StatusRow extends StatelessWidget {
-  const _StatusRow({required this.state, required this.desktop});
+  const _StatusRow({
+    required this.state,
+    required this.desktop,
+    required this.expired,
+  });
 
   final _ConnectionState state;
   final bool desktop;
+  final bool expired;
 
   @override
   Widget build(BuildContext context) {
-    final color = state.active ? _statusColor(context) : context.colorScheme.onSurfaceVariant;
+    final color = state.active && !state.suspended && !expired
+        ? _statusColor(context)
+        : context.colorScheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
@@ -515,7 +688,7 @@ class _StatusRow extends StatelessWidget {
         ),
         Flexible(
           child: Text(
-            state.label(context),
+            state.label(context, expired: expired),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _homeText(
@@ -632,11 +805,7 @@ class _LineRow extends ConsumerWidget {
                   leading: 16,
                 ).copyWith(color: secondary),
               ),
-              GlyphIcon(
-                AppGlyphs.chevronForward,
-                size: 16,
-                color: secondary,
-              ),
+              GlyphIcon(AppGlyphs.chevronForward, size: 16, color: secondary),
             ],
           ],
         ),
@@ -662,18 +831,19 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = _tabular(
-      _homeText(
-        context,
-        size: desktop ? 17 : 15,
-        leading: desktop ? 22 : 20,
-        weight: FontWeight.w600,
-      ),
-    ).copyWith(
-      color: active
-          ? color ?? context.colorScheme.onSurface
-          : context.colorScheme.onSurfaceVariant,
-    );
+    final valueStyle =
+        _tabular(
+          _homeText(
+            context,
+            size: desktop ? 17 : 15,
+            leading: desktop ? 22 : 20,
+            weight: FontWeight.w600,
+          ),
+        ).copyWith(
+          color: active
+              ? color ?? context.colorScheme.onSurface
+              : context.colorScheme.onSurfaceVariant,
+        );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -689,107 +859,36 @@ class _Metric extends StatelessWidget {
             leading: desktop ? 16 : 14,
           ).copyWith(color: context.colorScheme.onSurfaceVariant),
         ),
-        RollingNumber(
-          value: active ? value : '—',
-          style: valueStyle,
-        ),
+        RollingNumber(value: active ? value : '—', style: valueStyle),
       ],
     );
   }
 }
 
 class _PowerToggle extends ConsumerWidget {
-  const _PowerToggle({required this.size});
+  const _PowerToggle({required this.size, this.disabled = false});
 
   final double size;
+  final bool disabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = context.appLocalizations;
     final state = _ConnectionState.of(ref);
-    final dark = context.colorScheme.brightness == Brightness.dark;
-    final connecting = state.connecting;
-    final active = state.active && !state.suspended;
-    final fill = connecting
-        ? context.colorScheme.primary
-        : active
-        ? (dark ? const Color(0xFF2BD49A) : BusinessPalette.connected)
-        : (dark ? const Color(0xFF232A36) : SurfaceLevel.card.colorOf(
-            context.colorScheme,
-          ));
-    final iconColor = connecting
-        ? context.colorScheme.onPrimary
-        : active
-        ? (dark ? const Color(0xFF06231A) : const Color(0xFFFFFFFF))
-        : context.colorScheme.onSurfaceVariant;
-    final glow = connecting
-        ? context.colorScheme.primary.withValues(alpha: 0.3)
-        : active
-        ? const Color.fromRGBO(14, 138, 95, 0.35)
-        : const Color.fromRGBO(14, 23, 38, 0.18);
-    final label = connecting
-        ? strings.connecting
-        : state.suspended
-        ? strings.suspended
-        : state.active
-        ? strings.stop
-        : strings.start;
-    final button = FocusRing(
-      shape: AppShape.circle,
-      standsOff: true,
-      child: PressRegion(
-        key: const ValueKey('home-connect-toggle'),
-        onTap: connecting
-            ? null
-            : () => ref.read(commonActionProvider.notifier).toggleRunning(),
-        shape: AppShape.circle,
-        fill: fill,
-        overlay: PressRegion.pressOverlay,
-        child: SizedBox.square(
-          dimension: size,
-          child: Center(
-            child: connecting
-                ? ActivityIndicator(size: size * 0.36, color: iconColor)
-                : GlyphIcon(
-                    state.suspended ? AppGlyphs.wifiOff : AppGlyphs.power,
-                    size: size * 0.41,
-                    color: iconColor,
-                  ),
-          ),
-        ),
-      ),
-    );
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: SizedBox.square(
-          dimension: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                top: 10 - 28,
-                left: -28,
-                width: size + 56,
-                height: size + 56,
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    shape: AppShape.circle,
-                    gradient: RadialGradient(
-                      colors: [glow, glow.withValues(alpha: 0)],
-                      stops: const [0.54, 1],
-                    ),
-                  ),
-                ),
-              ),
-              button,
-            ],
-          ),
-        ),
-      ),
+    final expired =
+        disabled ||
+        profileExpiryStatus(ref.watch(currentProfileProvider)).expired;
+    return ConnectPowerButton(
+      key: const ValueKey('home-connect-toggle'),
+      state: state.powerState(expired: expired),
+      size: size,
+      disabled: expired,
+      semanticLabel: switch (state.powerState(expired: expired)) {
+        ConnectPowerState.on => context.appLocalizations.homeConnectAriaOn,
+        ConnectPowerState.connecting =>
+          context.appLocalizations.homeConnectAriaBusy,
+        ConnectPowerState.off => context.appLocalizations.homeConnectAriaOff,
+      },
+      onTap: () => ref.read(commonActionProvider.notifier).toggleRunning(),
     );
   }
 }
@@ -838,6 +937,37 @@ class _MobileTrafficNoticeState extends ConsumerState<_MobileTrafficNotice> {
       actionLabel: strings.turnOn,
       actionBusy: _busy,
       onAction: () => unawaited(_enable()),
+    );
+  }
+}
+
+class _HomeTunNotice extends ConsumerWidget {
+  const _HomeTunNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.appLocalizations;
+    final failed =
+        !ref.watch(tunAwaitingAuthorizationProvider) &&
+        ref.watch(tunStartFailedProvider);
+    final pending =
+        ref.watch(authorizedTunEnableProvider) ==
+        TunAuthorizationState.unauthorized;
+    return _HomeNoticeBar(
+      error: false,
+      message: failed
+          ? strings.homeTunStartFailedNotice
+          : strings.homeTunUnauthorizedNotice,
+      actionLabel: failed ? strings.retry : strings.businessAuthorizeTun,
+      onAction: pending
+          ? null
+          : () async {
+              try {
+                await ref.read(setupActionProvider.notifier).retryTun();
+              } catch (error) {
+                dialogs.showBanner(error.toString(), level: BannerLevel.error);
+              }
+            },
     );
   }
 }
@@ -1020,8 +1150,12 @@ Widget _cardWidget(BusinessDashboardCard card, {required bool desktop}) {
       key: ValueKey('home-ai-card'),
       child: BusinessAIStatusCard(),
     ),
-    BusinessDashboardCard.proxyGroups => const ProxyGroupsSummaryCard(home: true),
-    BusinessDashboardCard.connectionStats => const ConnectionStatsCard(home: true),
+    BusinessDashboardCard.proxyGroups => const ProxyGroupsSummaryCard(
+      home: true,
+    ),
+    BusinessDashboardCard.connectionStats => const ConnectionStatsCard(
+      home: true,
+    ),
     _ => const SizedBox.shrink(),
   };
 }
@@ -1053,9 +1187,11 @@ class _OutboundModeCard extends ConsumerWidget {
           Text(
             strings.outboundMode,
             maxLines: 1,
-            style: _homeText(context, size: 12, leading: 16).copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            style: _homeText(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           for (final item in Mode.values)
             _ModeOption(
@@ -1225,11 +1361,7 @@ class _SubscriptionCard extends ConsumerWidget {
                 Text(
                   left,
                   maxLines: 1,
-                  style: _homeText(
-                    context,
-                    size: 12,
-                    leading: 16,
-                  ).copyWith(
+                  style: _homeText(context, size: 12, leading: 16).copyWith(
                     color: BusinessPalette.expiryTone(
                       context.colorScheme,
                       expired: status.expired,
@@ -1276,7 +1408,10 @@ class _SubscriptionCard extends ConsumerWidget {
           ),
           Container(
             height: 6,
-            decoration: ShapeDecoration(color: colors.tone, shape: AppShape.full),
+            decoration: ShapeDecoration(
+              color: colors.tone,
+              shape: AppShape.full,
+            ),
             child: FractionallySizedBox(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: share,
@@ -1341,8 +1476,9 @@ class _RenewLink extends ConsumerWidget {
     return FocusRing(
       shape: AppShape.sm,
       child: PressRegion(
-        onTap: () =>
-            unawaited(dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl)),
+        onTap: () => unawaited(
+          dialogs.openUrl(ref.read(remoteSupportLinksProvider).renewUrl),
+        ),
         shape: AppShape.sm,
         overlay: PressRegion.hoverOverlay,
         child: Padding(
@@ -1370,9 +1506,8 @@ class _NetworkTakeoverCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
     final takeover = ref.watch(desktopTakeoverProvider);
-    void select(DesktopTakeover value) => ref
-        .read(systemActionProvider.notifier)
-        .setTakeover(value);
+    void select(DesktopTakeover value) =>
+        ref.read(systemActionProvider.notifier).setTakeover(value);
     return DashboardCard(
       key: const ValueKey('home-takeover-card'),
       radius: 20,
@@ -1384,9 +1519,11 @@ class _NetworkTakeoverCard extends ConsumerWidget {
           Text(
             strings.networkTakeover,
             maxLines: 1,
-            style: _homeText(context, size: 12, leading: 16).copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            style: _homeText(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           Container(
             padding: const EdgeInsets.all(3),
@@ -1460,16 +1597,17 @@ class _TakeoverSegment extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _homeText(
-              context,
-              size: 13,
-              leading: 18,
-              weight: selected ? FontWeight.w600 : FontWeight.w400,
-            ).copyWith(
-              color: selected
-                  ? context.colorScheme.onSurface
-                  : context.colorScheme.onSurfaceVariant,
-            ),
+            style:
+                _homeText(
+                  context,
+                  size: 13,
+                  leading: 18,
+                  weight: selected ? FontWeight.w600 : FontWeight.w400,
+                ).copyWith(
+                  color: selected
+                      ? context.colorScheme.onSurface
+                      : context.colorScheme.onSurfaceVariant,
+                ),
           ),
         ),
       ),
@@ -1558,9 +1696,7 @@ class _QuickLinesCard extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: gap,
-                children: [
-                  for (final tile in tiles) Expanded(child: tile),
-                ],
+                children: [for (final tile in tiles) Expanded(child: tile)],
               ),
             )
           else
@@ -1655,17 +1791,17 @@ class _QuickLineTile extends StatelessWidget {
                   Text(
                     delayText,
                     maxLines: 1,
-                    style: _tabular(
-                      _homeText(
-                        context,
-                        size: 13,
-                        leading: 17,
-                        weight: FontWeight.w600,
-                      ),
-                    ).copyWith(color: businessDelayColor(
-                      context.colorScheme,
-                      delay,
-                    )),
+                    style:
+                        _tabular(
+                          _homeText(
+                            context,
+                            size: 13,
+                            leading: 17,
+                            weight: FontWeight.w600,
+                          ),
+                        ).copyWith(
+                          color: businessDelayColor(context.colorScheme, delay),
+                        ),
                   ),
                 ],
               ),
@@ -1824,8 +1960,7 @@ class _ExitIpCard extends ConsumerWidget {
         : quality.type == IpType.residential
         ? strings.businessResidentialBroadband
         : quality.type.label(context);
-    final verified =
-        entry.phase == ProbePhase.fresh && info != null;
+    final verified = entry.phase == ProbePhase.fresh && info != null;
     final detail = [
       if (country.isNotEmpty) country,
       if (type != null && type.isNotEmpty) type,
@@ -1842,9 +1977,11 @@ class _ExitIpCard extends ConsumerWidget {
           Text(
             strings.homeExitIp,
             maxLines: 1,
-            style: _homeText(context, size: 12, leading: 16).copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            style: _homeText(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           Text(
             info == null ? '—' : _maskedIp(info.ip, hideIp),

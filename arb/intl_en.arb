@@ -2289,5 +2289,21 @@
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow.",
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",
-  "appearancePureBlackDescriptionDesktop": "Effective in dark mode"
+  "appearancePureBlackDescriptionDesktop": "Effective in dark mode",
+
+  "businessDashboardEditorHint": "Drag to reorder cards. Connection and outbound mode stay at the top.",
+  "homeConnectAriaOn": "Connected. Tap to disconnect",
+  "homeConnectAriaBusy": "Connecting",
+  "homeConnectAriaOff": "Not connected. Tap to connect",
+  "homeConnectHintOn": "Protected · Tap to disconnect",
+  "homeConnectHintBusy": "Connecting…",
+  "homeExpiredNotice": "Your plan has expired, so you can't connect right now. It resumes automatically after renewal.",
+  "homeExpiredStatus": "Not connected · Plan expired",
+  "homeRenewNow": "Renew",
+  "homeSoonNotice": "Your plan expires in {days} days. You won't be able to connect after that.",
+  "homeTunUnauthorizedNotice": "Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.",
+  "homeTunStartFailedNotice": "The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.",
+  "homeCardsTitle": "Home cards",
+  "homeCardsFixedSection": "Fixed at the top",
+  "homeCardsShownSection": "Shown on Home (drag to reorder)"
 }

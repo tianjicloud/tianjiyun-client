@@ -2282,5 +2282,21 @@
   "appearanceCompactSidebarDescription": "창이 좁을 때 공간을 절약합니다.",
   "appearancePureBlackBackground": "순수 검정 배경",
   "appearanceTextSize": "글자 크기",
-  "appearancePureBlackDescriptionDesktop": "다크 모드에서 적용됩니다"
+  "appearancePureBlackDescriptionDesktop": "다크 모드에서 적용됩니다",
+
+  "businessDashboardEditorHint": "카드를 드래그하여 정렬합니다. 연결과 아웃바운드 모드는 상단에 고정됩니다.",
+  "homeConnectAriaOn": "연결됨. 눌러서 연결 해제",
+  "homeConnectAriaBusy": "연결 중",
+  "homeConnectAriaOff": "연결 안 됨. 눌러서 연결",
+  "homeConnectHintOn": "보호 중 · 눌러서 연결 해제",
+  "homeConnectHintBusy": "연결 중…",
+  "homeExpiredNotice": "요금제가 만료되어 지금은 연결할 수 없습니다. 갱신하면 자동으로 복구됩니다.",
+  "homeExpiredStatus": "연결 안 됨 · 요금제 만료",
+  "homeRenewNow": "갱신",
+  "homeSoonNotice": "요금제가 {days}일 후 만료됩니다. 만료 후에는 연결할 수 없습니다.",
+  "homeTunUnauthorizedNotice": "가상 어댑터 권한이 필요하여 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+  "homeTunStartFailedNotice": "가상 어댑터를 시작할 수 없어 현재 시스템 프록시를 사용합니다. 시스템 프록시를 사용하지 않는 게임과 명령줄 도구는 天机云을 거치지 않습니다.",
+  "homeCardsTitle": "홈 카드",
+  "homeCardsFixedSection": "상단에 고정",
+  "homeCardsShownSection": "홈에 표시(드래그하여 정렬)"
 }

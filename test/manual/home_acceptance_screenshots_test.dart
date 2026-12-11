@@ -13,6 +13,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
+import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
+import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -25,7 +27,6 @@ import '../helpers/preferences.dart' as preferences;
 import '../helpers/test_app.dart';
 
 const _acceptanceDirectory = 'build/_tmp/accept';
-const _fontDirectory = 'build/_tmp/fonts';
 const _screenKey = ValueKey('home-acceptance-capture');
 const _runAcceptanceScreenshots = bool.fromEnvironment(
   'RUN_HOME_ACCEPTANCE_SCREENSHOTS',
@@ -47,7 +48,7 @@ const _groups = [
   ),
 ];
 
-final _profile = Profile(
+Profile _profile({required DateTime expire}) => Profile(
   id: 1,
   type: ProfileType.url,
   label: 'Tianji',
@@ -59,8 +60,7 @@ final _profile = Profile(
     upload: 20 * 1024 * 1024 * 1024,
     download: (26.7 * 1024 * 1024 * 1024).round(),
     total: 200 * 1024 * 1024 * 1024,
-    expire:
-        DateTime(2028, 1, 2).millisecondsSinceEpoch ~/ 1000,
+    expire: expire.millisecondsSinceEpoch ~/ 1000,
   ),
 );
 
@@ -115,52 +115,126 @@ var _fontsLoaded = false;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  _addCase(
-    'phone light home',
-    size: const Size(390, 844),
-    desktop: false,
-    dark: false,
-    filename: 'home-phone-light.png',
-  );
-  _addCase(
-    'phone dark home',
+  final farExpiry = DateTime(2028, 1, 2);
+  final soonExpiry = DateTime.now().add(const Duration(days: 5, hours: 1));
+  final expired = DateTime.now().subtract(const Duration(days: 1));
+
+  _case(
+    'HomeDark',
     size: const Size(390, 844),
     desktop: false,
     dark: true,
     filename: 'home-phone-dark.png',
+    profile: _profile(expire: farExpiry),
   );
-  _addCase(
-    'windows light home',
+  _case(
+    'HomeLight',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: false,
+    filename: 'home-phone-light.png',
+    profile: _profile(expire: farExpiry),
+  );
+  _case(
+    'phone off',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: true,
+    filename: 'home-phone-off.png',
+    profile: _profile(expire: farExpiry),
+    started: false,
+  );
+  _case(
+    'HomeWinOff',
     size: const Size(1280, 800),
     desktop: true,
     dark: false,
-    filename: 'home-windows-light.png',
+    filename: 'home-windows-off.png',
+    profile: _profile(expire: farExpiry),
+    started: false,
+    sidebar: _SidebarMode.collapsed,
   );
-  _addCase(
-    'macos dark home',
+  _case(
+    'EditCards',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: true,
+    filename: 'home-edit-phone.png',
+    profile: _profile(expire: farExpiry),
+    editor: true,
+  );
+  _case(
+    'EditCardsWin',
     size: const Size(1280, 800),
     desktop: true,
+    dark: false,
+    filename: 'home-edit-windows.png',
+    profile: _profile(expire: farExpiry),
+    editor: true,
+    sidebar: _SidebarMode.expanded,
+  );
+  _case(
+    'HomeExpired',
+    size: const Size(390, 844),
+    desktop: false,
     dark: true,
-    filename: 'home-macos-dark.png',
+    filename: 'home-phone-expired.png',
+    profile: _profile(expire: expired),
+    started: false,
+  );
+  _case(
+    'HomeSoon',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: false,
+    filename: 'home-phone-soon.png',
+    profile: _profile(expire: soonExpiry),
+  );
+  _case(
+    'HomeTunWin',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    filename: 'home-windows-tun.png',
+    profile: _profile(expire: farExpiry),
+    sidebar: _SidebarMode.expanded,
+    tunNotice: true,
   );
 }
 
-void _addCase(
+enum _SidebarMode { none, collapsed, expanded }
+
+void _case(
   String description, {
   required Size size,
   required bool desktop,
   required bool dark,
   required String filename,
+  required Profile profile,
+  bool started = true,
+  bool editor = false,
+  bool tunNotice = false,
+  _SidebarMode sidebar = _SidebarMode.none,
 }) {
-  testWidgets(description, (tester) async {
-    await _render(
-      tester,
-      size: size,
-      desktop: desktop,
-      dark: dark,
-      filename: filename,
-    );
-  }, skip: !_runAcceptanceScreenshots);
+  testWidgets(
+    description,
+    (tester) async {
+      await _render(
+        tester,
+        size: size,
+        desktop: desktop,
+        dark: dark,
+        filename: filename,
+        profile: profile,
+        started: started,
+        editor: editor,
+        tunNotice: tunNotice,
+        sidebar: sidebar,
+      );
+    },
+    skip: !_runAcceptanceScreenshots,
+    timeout: const Timeout(Duration(seconds: 300)),
+  );
 }
 
 Future<void> _render(
@@ -169,6 +243,11 @@ Future<void> _render(
   required bool desktop,
   required bool dark,
   required String filename,
+  required Profile profile,
+  required bool started,
+  required bool editor,
+  required bool tunNotice,
+  required _SidebarMode sidebar,
 }) async {
   await _loadFonts(tester);
   await preferences.mockPreferences();
@@ -177,7 +256,8 @@ Future<void> _render(
   );
   final container = ProviderContainer(
     overrides: [
-      currentProfileProvider.overrideWithValue(_profile),
+      if (tunNotice) showTunFallbackNoticeProvider.overrideWithValue(true),
+      currentProfileProvider.overrideWithValue(profile),
       groupsProvider.overrideWithBuild((_, _) => _groups),
       currentGroupsStateProvider.overrideWithValue(
         const GroupsState(value: _groups),
@@ -197,11 +277,13 @@ Future<void> _render(
       tianjiApiEnabledProvider.overrideWithValue(false),
       residentialPolicyProvider.overrideWithValue(_residential),
       scenePolicyProvider.overrideWithValue(_inactiveScene),
-      coreStatusProvider.overrideWithValue(CoreStatus.connected),
-      isStartProvider.overrideWithValue(true),
+      coreStatusProvider.overrideWithValue(
+        started ? CoreStatus.connected : CoreStatus.disconnected,
+      ),
+      isStartProvider.overrideWithValue(started),
       runTimeProvider.overrideWithValue(8064000),
       suspendProvider.overrideWithValue(false),
-      outboundIpProbeProvider.overrideWith(_ScreenshotProbe.new),
+      if (started) outboundIpProbeProvider.overrideWith(_ScreenshotProbe.new),
       ipQualityProvider.overrideWith(
         (_, _) async => const IpQuality(
           ip: '60.66.1.43',
@@ -217,12 +299,14 @@ Future<void> _render(
     ],
   );
   container.read(viewSizeProvider.notifier).value = size;
-  container.read(trafficsProvider.notifier).addTraffic(
-    const Traffic(down: 2516582, up: 319488),
-  );
-  container.read(appSettingProvider.notifier).update(
-    (state) => state.copyWith(hideIp: false),
-  );
+  if (started) {
+    container
+        .read(trafficsProvider.notifier)
+        .addTraffic(const Traffic(down: 2516582, up: 319488));
+  }
+  container
+      .read(appSettingProvider.notifier)
+      .update((state) => state.copyWith(hideIp: false));
   system.isDesktopOverride = desktop;
   system.isAndroidOverride = !desktop;
   addTearDown(() {
@@ -242,23 +326,17 @@ Future<void> _render(
         child: Consumer(
           builder: (context, ref, _) => TestApp(
             locale: const Locale('zh', 'CN'),
-            theme: watchAppTheme(
-              ref,
-              Brightness.light,
-            ).copyWith(fontFamily: 'Noto Sans CJK SC'),
-            darkTheme: watchAppTheme(
-              ref,
-              Brightness.dark,
-            ).copyWith(fontFamily: 'Noto Sans CJK SC'),
+            theme: watchAppTheme(ref, Brightness.light).copyWith(
+              fontFamily: 'Noto Sans CJK SC',
+              fontFamilyFallback: const ['Acceptance fallback'],
+            ),
+            darkTheme: watchAppTheme(ref, Brightness.dark).copyWith(
+              fontFamily: 'Noto Sans CJK SC',
+              fontFamilyFallback: const ['Acceptance fallback'],
+            ),
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             debugShowCheckedModeBanner: false,
-            child: desktop
-                ? const BusinessDashboardView(platform: SupportPlatform.Windows)
-                : const _PhoneShell(
-                    child: BusinessDashboardView(
-                      platform: SupportPlatform.Android,
-                    ),
-                  ),
+            child: _frame(desktop: desktop, editor: editor, sidebar: sidebar),
           ),
         ),
       ),
@@ -268,18 +346,13 @@ Future<void> _render(
   await tester.pump();
   await _precacheBrand(tester);
 
-  expect(find.text('东京家宽 · 04'), findsWidgets);
-  expect(find.text('已连接 · 出口已校验'), findsOneWidget);
-  if (desktop) {
-    expect(find.text('首页'), findsOneWidget);
-    expect(find.text('本次时长'), findsOneWidget);
-    expect(find.text('出口 IP'), findsOneWidget);
+  if (editor) {
+    expect(find.textContaining('首页卡片'), findsWidgets);
+    expect(find.text('固定在顶部'), findsOneWidget);
+  } else if (desktop) {
+    expect(find.text('首页'), findsWidgets);
   } else {
     expect(find.text('天机云'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('home-connect-toggle')),
-      findsOneWidget,
-    );
   }
 
   final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -298,6 +371,77 @@ Future<void> _render(
   );
   await tester.pumpWidget(const SizedBox.shrink());
   container.dispose();
+}
+
+Widget _frame({
+  required bool desktop,
+  required bool editor,
+  required _SidebarMode sidebar,
+}) {
+  final content = editor
+      ? const BusinessDashboardEditPage()
+      : BusinessDashboardView(
+          platform: desktop ? SupportPlatform.Windows : SupportPlatform.Android,
+        );
+  if (!desktop) {
+    if (editor) return content;
+    return _PhoneShell(child: content);
+  }
+  if (sidebar == _SidebarMode.none) return content;
+  return _DesktopShell(
+    expanded: sidebar == _SidebarMode.expanded,
+    child: content,
+  );
+}
+
+class _DesktopShell extends StatelessWidget {
+  const _DesktopShell({required this.expanded, required this.child});
+
+  final bool expanded;
+  final Widget child;
+
+  static const _items = [
+    NavigationItem(
+      glyph: AppGlyphs.dashboard,
+      label: PageLabel.dashboard,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.proxies,
+      label: PageLabel.proxies,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.account,
+      label: PageLabel.account,
+      builder: _emptyBuilder,
+    ),
+    NavigationItem(
+      glyph: AppGlyphs.settings,
+      label: PageLabel.tools,
+      builder: _emptyBuilder,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        BusinessNavigationSidebar(
+          items: _items,
+          currentIndex: 0,
+          expanded: expanded,
+          onSelected: _ignoreIndex,
+          windowControls: Size.zero,
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+
+  static Widget _emptyBuilder(BuildContext context) => const SizedBox.shrink();
+
+  static void _ignoreIndex(int index) {}
 }
 
 class _PhoneShell extends StatelessWidget {
@@ -326,9 +470,7 @@ class _PhoneShell extends StatelessWidget {
     ];
     return Stack(
       children: [
-        Positioned.fill(
-          child: BottomInsetScope(inset: 72, child: child),
-        ),
+        Positioned.fill(child: BottomInsetScope(inset: 72, child: child)),
         const Positioned(
           left: 0,
           right: 0,
@@ -353,21 +495,32 @@ Future<void> _loadFonts(WidgetTester tester) async {
   if (!Platform.isLinux) {
     throw UnsupportedError('The manual screenshot test expects Linux Noto CJK');
   }
+  const fontPath = 'test/manual/assets/NotoSansCJKSC-Acceptance.ttf';
+  final bytes = await tester.runAsync(() => File(fontPath).readAsBytes());
+  if (bytes == null) throw StateError('Could not read $fontPath');
+  final loader = FontLoader('Noto Sans CJK SC')
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+  await tester.runAsync(loader.load);
+  // The subset omits the em dash the home metrics use; Roboto fills it in.
   for (final name in ['Regular', 'Bold']) {
-    final file = File('$_fontDirectory/NotoSansCJK-$name.ttc');
-    final bytes = await tester.runAsync(file.readAsBytes);
-    if (bytes == null) {
-      throw StateError('Could not read $file');
-    }
-    final loader = FontLoader('Noto Sans CJK SC')
-      ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
-    await tester.runAsync(loader.load);
+    final file = File(
+      '${Platform.environment['HOME']}/flutter/bin/cache/artifacts/'
+      'material_fonts/Roboto-$name.ttf',
+    );
+    final roboto = await tester.runAsync(file.readAsBytes);
+    if (roboto == null) throw StateError('Could not read $file');
+    final fallback = FontLoader('Acceptance fallback')
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(roboto)));
+    await tester.runAsync(fallback.load);
   }
   _fontsLoaded = true;
 }
 
 Future<void> _precacheBrand(WidgetTester tester) async {
-  final context = tester.element(find.byType(BusinessDashboardView).first);
+  final finder = find.byType(BusinessDashboardView).evaluate().isNotEmpty
+      ? find.byType(BusinessDashboardView)
+      : find.byType(BusinessDashboardEditPage);
+  final context = tester.element(finder.first);
   final ratio = MediaQuery.devicePixelRatioOf(context);
   await tester.runAsync(() async {
     for (final size in const [28.0, 34.0]) {

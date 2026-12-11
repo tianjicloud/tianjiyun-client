@@ -2282,5 +2282,28 @@
   "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
   "appearancePureBlackBackground": "纯黑背景",
   "appearanceTextSize": "文字大小",
-  "appearancePureBlackDescriptionDesktop": "深色时生效"
+  "appearancePureBlackDescriptionDesktop": "深色时生效",
+
+  "businessDashboardEditorHint": "拖动卡片排序，连接和出站模式固定在顶部。",
+  "homeConnectAriaOn": "已连接，点击断开",
+  "homeConnectAriaBusy": "正在连接",
+  "homeConnectAriaOff": "未连接，点击连接",
+  "homeConnectHintOn": "已保护 · 点击断开",
+  "homeConnectHintBusy": "正在连接…",
+  "homeExpiredNotice": "套餐已过期，暂时无法连接。续费后自动恢复。",
+  "homeExpiredStatus": "未连接 · 套餐已过期",
+  "homeRenewNow": "去续费",
+  "homeSoonNotice": "套餐还剩 {days} 天到期，到期后将无法连接。",
+  "homeTunUnauthorizedNotice": "未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeTunStartFailedNotice": "虚拟网卡未能启动，已临时改用系统代理，游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeCardsTitle": "首页卡片",
+  "homeCardsFixedSection": "固定在顶部",
+  "homeCardsShownSection": "首页显示（拖动排序）",
+  "@homeSoonNotice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

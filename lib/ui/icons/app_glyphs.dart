@@ -1491,6 +1491,12 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.detail),
   ]);
 
+  static const shield = Glyph([
+    GlyphPath(
+      'M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z',
+    ),
+  ]);
+
   static const power = Glyph([
     GlyphArc(12, 12, 8, -math.pi / 4, math.pi * 1.5),
     GlyphPolyline([

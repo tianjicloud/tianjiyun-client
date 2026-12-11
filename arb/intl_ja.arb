@@ -2282,5 +2282,21 @@
   "appearanceCompactSidebarDescription": "ウィンドウが小さいときにスペースを節約します。",
   "appearancePureBlackBackground": "純黒の背景",
   "appearanceTextSize": "文字サイズ",
-  "appearancePureBlackDescriptionDesktop": "ダークモード時に有効"
+  "appearancePureBlackDescriptionDesktop": "ダークモード時に有効",
+
+  "businessDashboardEditorHint": "ドラッグしてカードを並べ替えます。接続とアウトバウンドモードは上部に固定されます。",
+  "homeConnectAriaOn": "接続済み。タップして切断",
+  "homeConnectAriaBusy": "接続中",
+  "homeConnectAriaOff": "未接続。タップして接続",
+  "homeConnectHintOn": "保護中 · タップして切断",
+  "homeConnectHintBusy": "接続中…",
+  "homeExpiredNotice": "プランの有効期限が切れているため、現在接続できません。更新すると自動的に復旧します。",
+  "homeExpiredStatus": "未接続 · プラン期限切れ",
+  "homeRenewNow": "更新",
+  "homeSoonNotice": "プランはあと {days} 日で期限切れになります。期限後は接続できません。",
+  "homeTunUnauthorizedNotice": "仮想アダプターの許可が必要なため、現在はシステムプロキシを使用しています。システムプロキシを使わないゲームやコマンドラインツールは天机云を経由しません。",
+  "homeTunStartFailedNotice": "仮想アダプターを起動できなかったため、現在はシステムプロキシを使用しています。システムプロキシを使わないゲームやコマンドラインツールは天机云を経由しません。",
+  "homeCardsTitle": "ホームカード",
+  "homeCardsFixedSection": "上部に固定",
+  "homeCardsShownSection": "ホームに表示（ドラッグで並べ替え）"
 }

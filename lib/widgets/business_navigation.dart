@@ -262,27 +262,52 @@ class _SubscriptionSummary extends StatelessWidget {
           : context.colorScheme.onSurfaceVariant,
     );
     final semanticLabel = '${profile.realLabel} · $label';
-    final rowShape = TjRadius.highlightShape;
     if (!expanded) {
+      final days = status.daysLeft ?? 0;
+      final daysLabel = l10n.profileDaysLeft(days);
+      final daysColor = status.expired
+          ? BusinessPalette.errorForegroundFor(context.colorScheme.brightness)
+          : BusinessPalette.connectedForegroundFor(
+              context.colorScheme.brightness,
+            );
       return Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Semantics(
           button: true,
-          label: semanticLabel,
+          label: '${profile.realLabel} · $daysLabel',
           child: Tooltip(
-            message: semanticLabel,
+            message: '${profile.realLabel} · $daysLabel',
             child: FocusRing(
-              shape: rowShape,
+              shape: AppShape.all(12),
               child: PressRegion(
                 onTap: onTap,
-                shape: rowShape,
+                shape: AppShape.all(12),
                 overlay: PressRegion.hoverOverlay,
-                child: SizedBox(
-                  height: 38,
-                  child: Center(
-                    child: IconTheme.merge(
-                      data: IconThemeData(size: 18, color: stateColor),
-                      child: const GlyphIcon(AppGlyphs.clock),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                    width: 38,
+                    height: 38,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: dark
+                            ? BusinessPalette.sidebarDarkBackground
+                            : BusinessPalette.sidebarSelection,
+                        shape: AppShape.all(12),
+                        shadows: TjElevation.control(context),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$days',
+                          maxLines: 1,
+                          style: AppTextStyle.custom(
+                            context,
+                            size: 11,
+                            leading: 14,
+                            weight: FontWeight.w700,
+                          ).copyWith(color: daysColor),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -394,11 +419,11 @@ class _BusinessSidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = context.colorScheme.brightness == Brightness.dark;
     final macOS = MacOSStyle.of(context);
-    final rowShape = TjRadius.highlightShape;
+    final rowShape = expanded ? TjRadius.highlightShape : AppShape.all(10);
     final foreground = selected
         ? context.colorScheme.onSurface
         : context.colorScheme.onSurfaceVariant;
-    return Padding(
+    final child = Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         button: true,
@@ -416,6 +441,7 @@ class _BusinessSidebarItem extends StatelessWidget {
               child: SizedBox(
                 key: ValueKey('business-sidebar-${item.label.name}'),
                 height: 38,
+                width: expanded ? null : 38,
                 child: Stack(
                   alignment: AlignmentDirectional.centerStart,
                   children: [
@@ -449,7 +475,7 @@ class _BusinessSidebarItem extends StatelessWidget {
                         children: [
                           IconTheme.merge(
                             data: IconThemeData(
-                              size: 20,
+                              size: expanded ? 20 : 18,
                               color: selected
                                   ? context.colorScheme.primary
                                   : foreground,
@@ -484,6 +510,7 @@ class _BusinessSidebarItem extends StatelessWidget {
         ),
       ),
     );
+    return child;
   }
 }
 

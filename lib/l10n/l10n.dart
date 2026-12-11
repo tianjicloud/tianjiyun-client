@@ -14692,10 +14692,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Drag to reorder cards. Connection and scenes stay at the top.`
+  /// `Drag to reorder cards. Connection and outbound mode stay at the top.`
   String get businessDashboardEditorHint {
     return Intl.message(
-      'Drag to reorder cards. Connection and scenes stay at the top.',
+      'Drag to reorder cards. Connection and outbound mode stay at the top.',
       name: 'businessDashboardEditorHint',
       desc: '',
       args: [],
@@ -17423,6 +17423,141 @@ class AppLocalizations {
     return Intl.message(
       'Effective in dark mode',
       name: 'appearancePureBlackDescriptionDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected. Tap to disconnect`
+  String get homeConnectAriaOn {
+    return Intl.message(
+      'Connected. Tap to disconnect',
+      name: 'homeConnectAriaOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting`
+  String get homeConnectAriaBusy {
+    return Intl.message(
+      'Connecting',
+      name: 'homeConnectAriaBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not connected. Tap to connect`
+  String get homeConnectAriaOff {
+    return Intl.message(
+      'Not connected. Tap to connect',
+      name: 'homeConnectAriaOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protected · Tap to disconnect`
+  String get homeConnectHintOn {
+    return Intl.message(
+      'Protected · Tap to disconnect',
+      name: 'homeConnectHintOn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting…`
+  String get homeConnectHintBusy {
+    return Intl.message(
+      'Connecting…',
+      name: 'homeConnectHintBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your plan has expired, so you can't connect right now. It resumes automatically after renewal.`
+  String get homeExpiredNotice {
+    return Intl.message(
+      'Your plan has expired, so you can\'t connect right now. It resumes automatically after renewal.',
+      name: 'homeExpiredNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not connected · Plan expired`
+  String get homeExpiredStatus {
+    return Intl.message(
+      'Not connected · Plan expired',
+      name: 'homeExpiredStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Renew`
+  String get homeRenewNow {
+    return Intl.message('Renew', name: 'homeRenewNow', desc: '', args: []);
+  }
+
+  /// `Your plan expires in {days} days. You won't be able to connect after that.`
+  String homeSoonNotice(Object days) {
+    return Intl.message(
+      'Your plan expires in $days days. You won\'t be able to connect after that.',
+      name: 'homeSoonNotice',
+      desc: '',
+      args: [days],
+    );
+  }
+
+  /// `Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  String get homeTunUnauthorizedNotice {
+    return Intl.message(
+      'Virtual adapter permission is needed, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      name: 'homeTunUnauthorizedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.`
+  String get homeTunStartFailedNotice {
+    return Intl.message(
+      'The virtual adapter could not start, so the system proxy is used for now. Games and command-line tools that ignore the system proxy will not go through Tianji Cloud.',
+      name: 'homeTunStartFailedNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home cards`
+  String get homeCardsTitle {
+    return Intl.message(
+      'Home cards',
+      name: 'homeCardsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fixed at the top`
+  String get homeCardsFixedSection {
+    return Intl.message(
+      'Fixed at the top',
+      name: 'homeCardsFixedSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shown on Home (drag to reorder)`
+  String get homeCardsShownSection {
+    return Intl.message(
+      'Shown on Home (drag to reorder)',
+      name: 'homeCardsShownSection',
       desc: '',
       args: [],
     );
