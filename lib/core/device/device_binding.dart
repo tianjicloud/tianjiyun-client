@@ -51,7 +51,13 @@ const _p256SpkiPrefix = <int>[
 ];
 
 String? normalizeBindingCode(String raw) {
-  final cleaned = raw.replaceAll(RegExp(r'[\s-]+'), '').toUpperCase();
+  // Same reading as the server: O is 0, I and L are 1, so a code typed with
+  // the look-alike letter still binds.
+  final cleaned = raw
+      .replaceAll(RegExp(r'[\s-]+'), '')
+      .toUpperCase()
+      .replaceAll('O', '0')
+      .replaceAll(RegExp('[IL]'), '1');
   if (!_crockfordCodePattern.hasMatch(cleaned)) return null;
   return cleaned;
 }

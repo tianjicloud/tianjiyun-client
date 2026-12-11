@@ -70,7 +70,10 @@ class _LevelKeyProvider implements DeviceKeyProvider {
 void main() {
   test('fixed signing input vectors match contract byte-for-byte', () {
     expect(normalizeBindingCode('abcd-efgh'), 'ABCDEFGH');
-    expect(normalizeBindingCode('ABCD-EFGI'), isNull);
+    expect(normalizeBindingCode('ABCD-EFGU'), isNull);
+    // Look-alike letters read as the server reads them.
+    expect(normalizeBindingCode('OP5F-CO23'), '0P5FC023');
+    expect(normalizeBindingCode('ilab-cdef'), '11ABCDEF');
     expect(parseBindingCodeInput('tianji://bind?code=ab cd-efgh'), 'ABCDEFGH');
 
     final bindInput = buildBindSigningInput(
