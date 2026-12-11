@@ -124,7 +124,7 @@
   "themeColor": "Theme color",
   "preview": "Beta",
   "betaChannel": "Join the beta",
-  "betaChannelDesc": "Try new features early; things may be less stable",
+  "betaChannelDesc": "Try new versions early; you can leave at any time",
   "betaChannelConfirmTitle": "Join the beta",
   "betaChannelConfirmDesc": "Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.",
   "betaReleaseTitle": "Beta update available",
@@ -2273,5 +2273,17 @@
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow.",
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",
-  "appearancePureBlackDescriptionDesktop": "Effective in dark mode"
+  "appearancePureBlackDescriptionDesktop": "Effective in dark mode",
+  "businessSettingsGeneralSummary": "Home cards, language, reminders, privacy",
+  "businessSettingsNetworkSummary": "IPv6, LAN direct, residential check",
+  "businessSettingsUpdateSummary": "Beta, auto-update, version",
+  "businessSettingsAdvancedSummary": "Virtual adapter, DNS, rules and overrides",
+  "businessSettingsChannelBeta": "Beta channel",
+  "businessSettingsChannelStable": "Stable channel",
+  "businessTunTakeoverRecommended": "Recommended · All apps go through Tianji Cloud, including games and the command line",
+  "businessSystemProxyTakeoverDesc": "Only apps that honor the system proxy (browsers, etc.)",
+  "businessLocalDirectDesc": "Printers, NAS, and other local devices bypass the proxy",
+  "businessResidentialCheckDesc": "Warn when the residential exit is abnormal",
+  "feedbackSuccessDesc": "Once support replies, you'll find it in View reply.",
+  "feedbackSuccessDescWithLog": "Once support replies, you'll find it in View reply. Logs were uploaded too."
 }

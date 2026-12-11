@@ -4,6 +4,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
@@ -154,6 +155,33 @@ void main() {
       expect(container.read(networkSettingProvider).antiLeakMode, isFalse);
     },
   );
+
+  testWidgets('network takeover uses the shared selection badge', (
+    tester,
+  ) async {
+    final container = await _pumpDesktop(tester, const Size(1280, 2000));
+    container
+        .read(macOSSettingsSelectionProvider.notifier)
+        .select(BusinessSettingsCategory.network.name);
+    await tester.pumpAndSettle();
+
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.businessTunTakeoverRecommended), findsOneWidget);
+    expect(find.text(l10n.businessSystemProxyTakeoverDesc), findsOneWidget);
+    expect(find.byType(BusinessSelectionBadge), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(l10n.tun)).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.systemProxy)).dy),
+    );
+
+    await tester.tap(find.text(l10n.systemProxy));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(desktopTakeoverProvider),
+      DesktopTakeover.systemProxy,
+    );
+    expect(find.byType(BusinessSelectionBadge), findsOneWidget);
+  });
 
   testWidgets('a preview build shows its build number beside the version', (
     tester,

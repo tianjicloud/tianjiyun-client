@@ -769,7 +769,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Participer au programme bêta",
     ),
     "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "Essayez les nouveautés en avant-première, avec une stabilité réduite",
+      "Essayez les nouvelles versions en avant-première ; vous pouvez quitter à tout moment",
     ),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
       "Mise à jour bêta disponible",
@@ -1029,6 +1029,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage(
       "Chargement des lignes disponibles…",
+    ),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Printers, NAS, and other local devices bypass the proxy",
     ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage(
       "Exporter vers un fichier local",
@@ -1325,6 +1328,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "Haut débit résidentiel",
     ),
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "Warn when the residential exit is abnormal",
+    ),
     "businessResidentialLockedHint": m23,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "Mode de sortie résidentielle",
@@ -1359,13 +1365,25 @@ class MessageLookup extends MessageLookupByLibrary {
       "À propos et mises à jour",
     ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("Avancé"),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter, DNS, rules and overrides",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage(
       "Apparence",
     ),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage(
       "Comportement",
     ),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage(
+      "Beta channel",
+    ),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "Stable channel",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("Général"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "Home cards, language, reminders, privacy",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage(
       "Raccourcis",
     ),
@@ -1375,6 +1393,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "Réseau (avancé)",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6, LAN direct, residential check",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("Autre"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage(
@@ -1394,6 +1415,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage(
       "Adaptateur virtuel TUN",
+    ),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "Beta, auto-update, version",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage(
       "Routage intelligent",
@@ -1438,6 +1462,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "Proxy système (HTTP)",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Only apps that honor the system proxy (browsers, etc.)",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage(
       "Touchez pour vous connecter",
@@ -1501,6 +1528,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Prise en charge du trafic",
+    ),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended · All apps go through Tianji Cloud, including games and the command line",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Adaptateur virtuel non autorisé",
@@ -2350,6 +2380,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage(
       "Bien reçu. Nous vous répondrons rapidement.",
+    ),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply.",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply. Logs were uploaded too.",
     ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "Le texte est invalide ou trop long. Modifiez-le et réessayez.",

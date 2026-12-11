@@ -805,10 +805,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Try new features early; things may be less stable`
+  /// `Try new versions early; you can leave at any time`
   String get betaChannelDesc {
     return Intl.message(
-      'Try new features early; things may be less stable',
+      'Try new versions early; you can leave at any time',
       name: 'betaChannelDesc',
       desc: '',
       args: [],
@@ -17278,6 +17278,126 @@ class AppLocalizations {
     return Intl.message(
       'Effective in dark mode',
       name: 'appearancePureBlackDescriptionDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home cards, language, reminders, privacy`
+  String get businessSettingsGeneralSummary {
+    return Intl.message(
+      'Home cards, language, reminders, privacy',
+      name: 'businessSettingsGeneralSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IPv6, LAN direct, residential check`
+  String get businessSettingsNetworkSummary {
+    return Intl.message(
+      'IPv6, LAN direct, residential check',
+      name: 'businessSettingsNetworkSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta, auto-update, version`
+  String get businessSettingsUpdateSummary {
+    return Intl.message(
+      'Beta, auto-update, version',
+      name: 'businessSettingsUpdateSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter, DNS, rules and overrides`
+  String get businessSettingsAdvancedSummary {
+    return Intl.message(
+      'Virtual adapter, DNS, rules and overrides',
+      name: 'businessSettingsAdvancedSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta channel`
+  String get businessSettingsChannelBeta {
+    return Intl.message(
+      'Beta channel',
+      name: 'businessSettingsChannelBeta',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stable channel`
+  String get businessSettingsChannelStable {
+    return Intl.message(
+      'Stable channel',
+      name: 'businessSettingsChannelStable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recommended · All apps go through Tianji Cloud, including games and the command line`
+  String get businessTunTakeoverRecommended {
+    return Intl.message(
+      'Recommended · All apps go through Tianji Cloud, including games and the command line',
+      name: 'businessTunTakeoverRecommended',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only apps that honor the system proxy (browsers, etc.)`
+  String get businessSystemProxyTakeoverDesc {
+    return Intl.message(
+      'Only apps that honor the system proxy (browsers, etc.)',
+      name: 'businessSystemProxyTakeoverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Printers, NAS, and other local devices bypass the proxy`
+  String get businessLocalDirectDesc {
+    return Intl.message(
+      'Printers, NAS, and other local devices bypass the proxy',
+      name: 'businessLocalDirectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warn when the residential exit is abnormal`
+  String get businessResidentialCheckDesc {
+    return Intl.message(
+      'Warn when the residential exit is abnormal',
+      name: 'businessResidentialCheckDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply.`
+  String get feedbackSuccessDesc {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply.',
+      name: 'feedbackSuccessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply. Logs were uploaded too.`
+  String get feedbackSuccessDescWithLog {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply. Logs were uploaded too.',
+      name: 'feedbackSuccessDescWithLog',
       desc: '',
       args: [],
     );

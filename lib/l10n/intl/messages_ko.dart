@@ -629,7 +629,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("베타 참여"),
     "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "새 기능을 먼저 사용해 보세요. 안정성이 낮을 수 있습니다",
+      "새 버전을 먼저 체험할 수 있으며 언제든지 나갈 수 있습니다",
     ),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("베타 업데이트 사용 가능"),
     "binaryData": MessageLookupByLibrary.simpleMessage("바이너리 데이터"),
@@ -817,6 +817,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage(
       "사용 가능한 회선을 불러오는 중…",
+    ),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Printers, NAS, and other local devices bypass the proxy",
     ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage("로컬 파일로 내보내기"),
     "businessLocalPorts": MessageLookupByLibrary.simpleMessage("로컬 포트"),
@@ -1073,6 +1076,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "가정용 광대역",
     ),
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "Warn when the residential exit is abnormal",
+    ),
     "businessResidentialLockedHint": m23,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "주거용 회선 출구 방식",
@@ -1103,9 +1109,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "정보 및 업데이트",
     ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("고급"),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter, DNS, rules and overrides",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("모양"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("동작"),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage(
+      "Beta channel",
+    ),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "Stable channel",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("일반"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "Home cards, language, reminders, privacy",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("단축키"),
     "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("아이콘"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
@@ -1113,6 +1131,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "네트워크 (고급)",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6, LAN direct, residential check",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("기타"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("개인정보"),
@@ -1123,6 +1144,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "시작 및 창",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("가상 어댑터 TUN"),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "Beta, auto-update, version",
+    ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("스마트 라우팅"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("지연 시간순 정렬"),
     "businessSortDefault": MessageLookupByLibrary.simpleMessage("정렬: 기본"),
@@ -1154,6 +1178,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "시스템 프록시(HTTP)",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Only apps that honor the system proxy (browsers, etc.)",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("탭하여 연결"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("모두 측정"),
@@ -1203,6 +1230,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "트래픽 처리 방식",
+    ),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended · All apps go through Tianji Cloud, including games and the command line",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "가상 어댑터 미승인",
@@ -1844,6 +1874,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage(
       "접수되었습니다. 곧 답변드리겠습니다.",
+    ),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply.",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply. Logs were uploaded too.",
     ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "내용이 올바르지 않거나 너무 깁니다. 수정한 후 다시 시도하세요.",

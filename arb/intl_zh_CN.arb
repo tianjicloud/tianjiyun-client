@@ -124,7 +124,7 @@
   "themeColor": "主题色彩",
   "preview": "内测",
   "betaChannel": "参与内测",
-  "betaChannelDesc": "抢先体验新功能，可能不够稳定",
+  "betaChannelDesc": "提前体验新版本，可随时退出",
   "betaChannelConfirmTitle": "参与内测",
   "betaChannelConfirmDesc": "内测版本可能不够稳定。你可以随时关闭“参与内测”退出，之后将只接收正式版更新。",
   "betaReleaseTitle": "发现内测版更新",
@@ -2266,5 +2266,17 @@
   "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
   "appearancePureBlackBackground": "纯黑背景",
   "appearanceTextSize": "文字大小",
-  "appearancePureBlackDescriptionDesktop": "深色时生效"
+  "appearancePureBlackDescriptionDesktop": "深色时生效",
+  "businessSettingsGeneralSummary": "首页卡片、语言、提醒、隐私",
+  "businessSettingsNetworkSummary": "IPv6、局域网直连、家宽检测",
+  "businessSettingsUpdateSummary": "参与内测、自动更新、版本",
+  "businessSettingsAdvancedSummary": "虚拟网卡、DNS、规则与覆写",
+  "businessSettingsChannelBeta": "内测通道",
+  "businessSettingsChannelStable": "正式通道",
+  "businessTunTakeoverRecommended": "推荐 · 所有软件都经过天机云，含游戏和命令行",
+  "businessSystemProxyTakeoverDesc": "只接管认系统代理的软件（浏览器等）",
+  "businessLocalDirectDesc": "打印机、NAS 等本地设备不走代理",
+  "businessResidentialCheckDesc": "家宽出口异常时提醒你",
+  "feedbackSuccessDesc": "客服回复后，可在「查看回复」里看到。",
+  "feedbackSuccessDescWithLog": "客服回复后，可在「查看回复」里看到。日志已一起上传。"
 }

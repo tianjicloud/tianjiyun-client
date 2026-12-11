@@ -598,7 +598,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "内测版本可能不够稳定。你可以随时关闭“参与内测”退出，之后将只接收正式版更新。",
     ),
     "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("参与内测"),
-    "betaChannelDesc": MessageLookupByLibrary.simpleMessage("抢先体验新功能，可能不够稳定"),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage("提前体验新版本，可随时退出"),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("发现内测版更新"),
     "binaryData": MessageLookupByLibrary.simpleMessage("二进制数据"),
     "bind": MessageLookupByLibrary.simpleMessage("绑定"),
@@ -760,6 +760,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "暂未读取到可用线路，请检查订阅。",
     ),
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage("正在读取可用线路…"),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "打印机、NAS 等本地设备不走代理",
+    ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage("导出到本地文件"),
     "businessLocalPorts": MessageLookupByLibrary.simpleMessage("本地端口"),
     "businessLocked": MessageLookupByLibrary.simpleMessage("锁定"),
@@ -977,6 +980,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "住宅宽带",
     ),
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "家宽出口异常时提醒你",
+    ),
     "businessResidentialLockedHint": m23,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "家宽出口方式",
@@ -1003,9 +1009,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "关于与更新",
     ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("高级"),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "虚拟网卡、DNS、规则与覆写",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("外观"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("行为"),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage("内测通道"),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "正式通道",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("常用"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "首页卡片、语言、提醒、隐私",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("快捷键"),
     "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("图标"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
@@ -1013,6 +1029,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "网络（进阶）",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6、局域网直连、家宽检测",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("其他"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("隐私"),
@@ -1023,6 +1042,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "启动与窗口",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("虚拟网卡 TUN"),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "参与内测、自动更新、版本",
+    ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("智能分流"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("按延迟排序"),
     "businessSortDefault": MessageLookupByLibrary.simpleMessage("排序：默认"),
@@ -1050,6 +1072,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "系统代理（HTTP）",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "只接管认系统代理的软件（浏览器等）",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("轻点连接"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("全部测速"),
@@ -1096,6 +1121,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "虚拟网卡接管所有应用（包括终端、游戏、不认系统代理的软件）。需要「系统服务」以管理员权限运行。",
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage("接管方式"),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "推荐 · 所有软件都经过天机云，含游戏和命令行",
+    ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡未授权",
     ),
@@ -1653,6 +1681,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "feedbackSubmit": MessageLookupByLibrary.simpleMessage("提交"),
     "feedbackSubmitFailed": MessageLookupByLibrary.simpleMessage("提交失败，请稍后再试"),
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage("已收到，我们会尽快回复"),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "客服回复后，可在「查看回复」里看到。",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "客服回复后，可在「查看回复」里看到。日志已一起上传。",
+    ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "文字内容不合法或过长，请调整后再试",
     ),

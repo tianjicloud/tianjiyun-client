@@ -754,7 +754,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Участвовать в бета-тестировании",
     ),
     "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "Новые функции раньше, но стабильность может быть ниже",
+      "Попробуйте новые версии раньше; выйти можно в любое время",
     ),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
       "Доступно бета-обновление",
@@ -1004,6 +1004,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage(
       "Загрузка доступных линий…",
+    ),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Printers, NAS, and other local devices bypass the proxy",
     ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage(
       "Экспорт в локальный файл",
@@ -1306,6 +1309,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "Домашний широкополосный доступ",
     ),
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "Warn when the residential exit is abnormal",
+    ),
     "businessResidentialLockedHint": m23,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "Режим резидентного выхода",
@@ -1344,13 +1350,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage(
       "Дополнительно",
     ),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter, DNS, rules and overrides",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage(
       "Внешний вид",
     ),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage(
       "Поведение",
     ),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage(
+      "Beta channel",
+    ),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "Stable channel",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("Основное"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "Home cards, language, reminders, privacy",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage(
       "Горячие клавиши",
     ),
@@ -1360,6 +1378,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "Сеть (дополнительно)",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6, LAN direct, residential check",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("Другое"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage(
@@ -1377,6 +1398,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage(
       "Виртуальный адаптер TUN",
+    ),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "Beta, auto-update, version",
     ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage(
       "Умная маршрутизация",
@@ -1419,6 +1443,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "Системный прокси (HTTP)",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Only apps that honor the system proxy (browsers, etc.)",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage(
       "Нажмите, чтобы подключиться",
@@ -1480,6 +1507,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "Перехват трафика",
+    ),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended · All apps go through Tianji Cloud, including games and the command line",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "Виртуальный адаптер не авторизован",
@@ -2317,6 +2347,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage(
       "Получено. Мы скоро ответим.",
+    ),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply.",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply. Logs were uploaded too.",
     ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "Текст недействителен или слишком длинный. Исправьте и повторите.",

@@ -625,7 +625,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("ベータに参加"),
     "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
-      "新機能をいち早く体験できますが、安定性が低い場合があります",
+      "新しいバージョンをいち早く体験できます。いつでも退出できます",
     ),
     "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("ベータ版の更新があります"),
     "binaryData": MessageLookupByLibrary.simpleMessage("バイナリデータ"),
@@ -815,6 +815,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessLinesLoading": MessageLookupByLibrary.simpleMessage(
       "利用可能な回線を読み込み中…",
+    ),
+    "businessLocalDirectDesc": MessageLookupByLibrary.simpleMessage(
+      "Printers, NAS, and other local devices bypass the proxy",
     ),
     "businessLocalExport": MessageLookupByLibrary.simpleMessage(
       "ローカルファイルにエクスポート",
@@ -1081,6 +1084,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessResidentialBroadband": MessageLookupByLibrary.simpleMessage(
       "住宅用ブロードバンド",
     ),
+    "businessResidentialCheckDesc": MessageLookupByLibrary.simpleMessage(
+      "Warn when the residential exit is abnormal",
+    ),
     "businessResidentialLockedHint": m23,
     "businessResidentialModeTitle": MessageLookupByLibrary.simpleMessage(
       "住宅回線の出口方式",
@@ -1109,9 +1115,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "情報とアップデート",
     ),
     "businessSettingsAdvanced": MessageLookupByLibrary.simpleMessage("詳細"),
+    "businessSettingsAdvancedSummary": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter, DNS, rules and overrides",
+    ),
     "businessSettingsAppearance": MessageLookupByLibrary.simpleMessage("外観"),
     "businessSettingsBehavior": MessageLookupByLibrary.simpleMessage("動作"),
+    "businessSettingsChannelBeta": MessageLookupByLibrary.simpleMessage(
+      "Beta channel",
+    ),
+    "businessSettingsChannelStable": MessageLookupByLibrary.simpleMessage(
+      "Stable channel",
+    ),
     "businessSettingsCommon": MessageLookupByLibrary.simpleMessage("よく使う項目"),
+    "businessSettingsGeneralSummary": MessageLookupByLibrary.simpleMessage(
+      "Home cards, language, reminders, privacy",
+    ),
     "businessSettingsHotkeys": MessageLookupByLibrary.simpleMessage("ショートカット"),
     "businessSettingsIcons": MessageLookupByLibrary.simpleMessage("アイコン"),
     "businessSettingsInboundPorts": MessageLookupByLibrary.simpleMessage(
@@ -1119,6 +1137,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSettingsNetworkAdvanced": MessageLookupByLibrary.simpleMessage(
       "ネットワーク（詳細）",
+    ),
+    "businessSettingsNetworkSummary": MessageLookupByLibrary.simpleMessage(
+      "IPv6, LAN direct, residential check",
     ),
     "businessSettingsOther": MessageLookupByLibrary.simpleMessage("その他"),
     "businessSettingsPrivacy": MessageLookupByLibrary.simpleMessage("プライバシー"),
@@ -1129,6 +1150,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "起動とウィンドウ",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage("仮想アダプター TUN"),
+    "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
+      "Beta, auto-update, version",
+    ),
     "businessSmartRouting": MessageLookupByLibrary.simpleMessage("スマートルーティング"),
     "businessSortByDelay": MessageLookupByLibrary.simpleMessage("遅延順に並べ替え"),
     "businessSortDefault": MessageLookupByLibrary.simpleMessage("並び替え：デフォルト"),
@@ -1162,6 +1186,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessSystemProxyHttp": MessageLookupByLibrary.simpleMessage(
       "システムプロキシ（HTTP）",
+    ),
+    "businessSystemProxyTakeoverDesc": MessageLookupByLibrary.simpleMessage(
+      "Only apps that honor the system proxy (browsers, etc.)",
     ),
     "businessTapToConnect": MessageLookupByLibrary.simpleMessage("タップして接続"),
     "businessTestAll": MessageLookupByLibrary.simpleMessage("すべて測定"),
@@ -1213,6 +1240,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessTunTakeoverMode": MessageLookupByLibrary.simpleMessage(
       "通信の引き継ぎ方法",
+    ),
+    "businessTunTakeoverRecommended": MessageLookupByLibrary.simpleMessage(
+      "Recommended · All apps go through Tianji Cloud, including games and the command line",
     ),
     "businessTunUnauthorizedTitle": MessageLookupByLibrary.simpleMessage(
       "仮想アダプター未承認",
@@ -1858,6 +1888,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "feedbackSuccess": MessageLookupByLibrary.simpleMessage(
       "受け付けました。できるだけ早く返信します。",
+    ),
+    "feedbackSuccessDesc": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply.",
+    ),
+    "feedbackSuccessDescWithLog": MessageLookupByLibrary.simpleMessage(
+      "Once support replies, you\'ll find it in View reply. Logs were uploaded too.",
     ),
     "feedbackTextInvalid": MessageLookupByLibrary.simpleMessage(
       "文字が無効か長すぎます。修正してからお試しください。",
