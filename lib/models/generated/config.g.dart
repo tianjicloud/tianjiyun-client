@@ -510,11 +510,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   customBackgroundOverlay:
       (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
   customBackgroundId: json['customBackgroundId'] as String?,
-  savedThemes:
-      (json['savedThemes'] as List<dynamic>?)
-          ?.map((e) => SavedThemeProps.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
+  savedThemes: json['savedThemes'] == null
+      ? const []
+      : savedThemesFromJson(json['savedThemes']),
   pureBlack: json['pureBlack'] as bool? ?? false,
   sidebarBlur: json['sidebarBlur'] as bool? ?? false,
   followSystemAccent: json['followSystemAccent'] as bool? ?? false,

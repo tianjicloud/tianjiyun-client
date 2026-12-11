@@ -3355,7 +3355,7 @@ as String?,
 /// @nodoc
 mixin _$ThemeProps {
 
- int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode;@JsonKey(readValue: _readColorStyle) ColorStyle get colorStyle; String get background; int get customBackgroundOverlay; String? get customBackgroundId; List<SavedThemeProps> get savedThemes; bool get pureBlack; bool get sidebarBlur; bool get followSystemAccent;@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode get liquidGlass; TextScale get textScale;@JsonKey(name: 'systemFontFamily') String? get fontFamily;
+ int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode;@JsonKey(readValue: _readColorStyle) ColorStyle get colorStyle; String get background; int get customBackgroundOverlay; String? get customBackgroundId;@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> get savedThemes; bool get pureBlack; bool get sidebarBlur; bool get followSystemAccent;@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode get liquidGlass; TextScale get textScale;@JsonKey(name: 'systemFontFamily') String? get fontFamily;
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3393,7 +3393,7 @@ abstract mixin class $ThemePropsCopyWith<$Res>  {
   factory $ThemePropsCopyWith(ThemeProps value, $Res Function(ThemeProps) _then) = _$ThemePropsCopyWithImpl;
 @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId, List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
 });
 
 
@@ -3520,7 +3520,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
 return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
@@ -3541,7 +3541,7 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.col
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps():
 return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
@@ -3561,7 +3561,7 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.col
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
 return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
@@ -3576,7 +3576,7 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.col
 @JsonSerializable()
 
 class _ThemeProps implements ThemeProps {
-  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.light, @JsonKey(readValue: _readColorStyle) this.colorStyle = ColorStyle.vivid, this.background = 'solid', this.customBackgroundOverlay = 1, this.customBackgroundId,  List<SavedThemeProps> savedThemes = const [], this.pureBlack = false, this.sidebarBlur = false, this.followSystemAccent = false, @JsonKey(readValue: _readLiquidGlass) this.liquidGlass = LiquidGlassMode.none, this.textScale = const TextScale(), @JsonKey(name: 'systemFontFamily') this.fontFamily}): _primaryColors = primaryColors,_savedThemes = savedThemes;
+  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.light, @JsonKey(readValue: _readColorStyle) this.colorStyle = ColorStyle.vivid, this.background = 'solid', this.customBackgroundOverlay = 1, this.customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes = const [], this.pureBlack = false, this.sidebarBlur = false, this.followSystemAccent = false, @JsonKey(readValue: _readLiquidGlass) this.liquidGlass = LiquidGlassMode.none, this.textScale = const TextScale(), @JsonKey(name: 'systemFontFamily') this.fontFamily}): _primaryColors = primaryColors,_savedThemes = savedThemes;
   factory _ThemeProps.fromJson(Map<String, dynamic> json) => _$ThemePropsFromJson(json);
 
 @override final  int? primaryColor;
@@ -3593,7 +3593,7 @@ class _ThemeProps implements ThemeProps {
 @override@JsonKey() final  int customBackgroundOverlay;
 @override final  String? customBackgroundId;
  final  List<SavedThemeProps> _savedThemes;
-@override@JsonKey() List<SavedThemeProps> get savedThemes {
+@override@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> get savedThemes {
   if (_savedThemes is EqualUnmodifiableListView) return _savedThemes;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_savedThemes);
@@ -3641,7 +3641,7 @@ abstract mixin class _$ThemePropsCopyWith<$Res> implements $ThemePropsCopyWith<$
   factory _$ThemePropsCopyWith(_ThemeProps value, $Res Function(_ThemeProps) _then) = __$ThemePropsCopyWithImpl;
 @override @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId, List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
 });
 
 
