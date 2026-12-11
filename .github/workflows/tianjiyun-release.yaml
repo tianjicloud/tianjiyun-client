@@ -295,7 +295,7 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
           PREVIEW_BUILD: ${{ needs.preview.outputs.build }}
-          TEST_BUILD: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview }}
+          TEST_BUILD: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache }}
           FLCLASH_ANDROID_CORE_CACHE_REUSED: ${{ steps.core-cache.outputs.cache-hit }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
