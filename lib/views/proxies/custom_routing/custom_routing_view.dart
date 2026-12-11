@@ -20,7 +20,6 @@ import 'package:fl_clash/views/proxies/custom_routing/helpers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 enum _ObjectKind { app, website, service }
 
@@ -50,6 +49,20 @@ Future<T?> _showRulesSheet<T>(
   ),
 );
 
+/// The add panel rests at the design's tall detent and lets its content size
+/// the sheet, so the installed app list shows without an inner scroll.
+Future<T?> _showAddSheet<T>(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+  required Widget primary,
+}) => showSheet<T>(
+  context: context,
+  props: const SheetProps(detents: [0.83]),
+  builder: (_) =>
+      TjSheet(title: title, primary: primary, mobileClose: true, child: child),
+);
+
 class _AddOutcome {
   const _AddOutcome.apps(this.candidates) : site = null;
 
@@ -61,6 +74,168 @@ class _AddOutcome {
   String objectName(AppLocalizations l10n) => candidates.length == 1
       ? candidates.single.label
       : l10n.customRoutingServiceTab;
+}
+
+/// What the sheet's primary action is while a tab owns the footer, as the
+/// permission prompt replaces "next" with its authorize action.
+class _AddFooter {
+  const _AddFooter({required this.label, this.onPressed, this.caption});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final String? caption;
+}
+
+class _AddPrimaryAction extends StatelessWidget {
+  const _AddPrimaryAction({
+    required this.outcome,
+    required this.footer,
+    required this.mobile,
+    required this.nextLabel,
+    required this.countLabel,
+  });
+
+  final ValueNotifier<_AddOutcome?> outcome;
+  final ValueNotifier<_AddFooter?> footer;
+  final bool mobile;
+  final String nextLabel;
+  final String Function(int count) countLabel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([outcome, footer]),
+    builder: (context, _) {
+      if (footer.value case final footer?) {
+        final caption = footer.caption;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TjButton.primary(label: footer.label, onPressed: footer.onPressed),
+            if (caption != null)
+              Padding(
+                padding: const EdgeInsets.only(top: TjSpace.sm),
+                child: Text(
+                  caption,
+                  textAlign: TextAlign.center,
+                  style: TjText.footnote(context),
+                ),
+              ),
+          ],
+        );
+      }
+      final value = outcome.value;
+      final count = value?.candidates.length ?? 0;
+      final label = mobile && count > 0 ? countLabel(count) : nextLabel;
+      return TjButton.primary(
+        label: label,
+        onPressed: value == null
+            ? null
+            : () => Navigator.of(context).pop(value),
+      );
+    },
+  );
+}
+
+/// The desktop add form: a centered 440 form sheet with the title row, the
+/// tab body and a right-aligned cancel and next pair.
+class _AddRuleFormSheet extends StatelessWidget {
+  const _AddRuleFormSheet({
+    required this.title,
+    required this.outcome,
+    required this.child,
+  });
+
+  final String title;
+  final ValueNotifier<_AddOutcome?> outcome;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TjText.title2(context),
+                ),
+              ),
+              const SizedBox(width: TjSpace.xs),
+              _AddFormCloseButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            ],
+          ),
+          const SizedBox(height: TjSpace.sm),
+          Flexible(child: SingleChildScrollView(child: child)),
+          const SizedBox(height: TjSpace.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TjButton.secondary(
+                label: l10n.cancel,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: 10),
+              ValueListenableBuilder<_AddOutcome?>(
+                valueListenable: outcome,
+                builder: (context, value, _) => TjButton.primary(
+                  label: l10n.customRoutingNextChooseExit,
+                  onPressed: value == null
+                      ? null
+                      : () => Navigator.of(context).pop(value),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddFormCloseButton extends StatelessWidget {
+  const _AddFormCloseButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: UiLocalizations.of(context).close,
+      child: SizedBox.square(
+        dimension: 30,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: SurfaceLevel.inset.colorOf(scheme),
+            shape: AppShape.circle,
+          ),
+          child: PressSurface(
+            fill: Colors.transparent,
+            shape: AppShape.circle,
+            onPressed: onPressed,
+            child: Center(
+              child: GlyphIcon(
+                AppGlyphs.close,
+                size: 15,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class CustomRoutingView extends ConsumerStatefulWidget {
@@ -83,24 +258,37 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
         .whenOrNull(data: (value) => value);
     final siteData = siteState is SiteRulesData ? siteState.value : null;
     final outcome = ValueNotifier<_AddOutcome?>(null);
+    final footer = ValueNotifier<_AddFooter?>(null);
     try {
-      final result = await _showRulesSheet<_AddOutcome>(
-        context,
-        detent: 0.66,
-        title: l10n.customRoutingAddTitle,
-        child: _AddRuleSheet(outcome: outcome, siteData: siteData),
-        primary: Builder(
-          builder: (sheetContext) => ValueListenableBuilder<_AddOutcome?>(
-            valueListenable: outcome,
-            builder: (context, value, _) => TjButton.primary(
-              label: l10n.customRoutingNextChooseExit,
-              onPressed: value == null
-                  ? null
-                  : () => Navigator.of(sheetContext).pop(value),
-            ),
-          ),
+      final sheet = _AddRuleSheet(
+        outcome: outcome,
+        footer: footer,
+        siteData: siteData,
+      );
+      final primary = Builder(
+        builder: (_) => _AddPrimaryAction(
+          outcome: outcome,
+          footer: footer,
+          mobile: context.isMobileView,
+          nextLabel: l10n.customRoutingNextChooseExit,
+          countLabel: l10n.customRoutingNextChooseExitCount,
         ),
       );
+      final result = context.isMobileView
+          ? await _showAddSheet<_AddOutcome>(
+              context,
+              title: l10n.customRoutingAddTitle,
+              child: sheet,
+              primary: primary,
+            )
+          : await showFormSheet<_AddOutcome>(
+              context: context,
+              builder: (_) => _AddRuleFormSheet(
+                title: l10n.customRoutingAddTitle,
+                outcome: outcome,
+                child: sheet,
+              ),
+            );
       if (result == null || !mounted) return;
       if (result.site case final match?) {
         if (siteData == null) return;
@@ -115,6 +303,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
       }
     } finally {
       outcome.dispose();
+      footer.dispose();
     }
   }
 
@@ -1164,9 +1353,14 @@ String _siteDraftSummary(
 }
 
 class _AddRuleSheet extends ConsumerStatefulWidget {
-  const _AddRuleSheet({required this.outcome, required this.siteData});
+  const _AddRuleSheet({
+    required this.outcome,
+    required this.footer,
+    required this.siteData,
+  });
 
   final ValueNotifier<_AddOutcome?> outcome;
+  final ValueNotifier<_AddFooter?> footer;
   final SiteRulesLoaded? siteData;
 
   @override
@@ -1176,6 +1370,7 @@ class _AddRuleSheet extends ConsumerStatefulWidget {
 class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
   _ObjectKind _kind = _ObjectKind.app;
   final _domainController = TextEditingController();
+  final _manualController = TextEditingController();
 
   bool _loading = true;
   bool _permission = true;
@@ -1196,6 +1391,7 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
   @override
   void dispose() {
     _domainController.dispose();
+    _manualController.dispose();
     super.dispose();
   }
 
@@ -1237,6 +1433,26 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
       _permission = permission;
       _loading = false;
     });
+    _syncFooter();
+  }
+
+  Future<void> _requestPermission() async {
+    await ref
+        .read(systemActionProvider.notifier)
+        .requestInstalledAppsPermission();
+    await _load();
+  }
+
+  void _syncFooter() {
+    if (!mounted) return;
+    final missing = _kind == _ObjectKind.app && !_permission && !_loading;
+    widget.footer.value = missing
+        ? _AddFooter(
+            label: context.appLocalizations.authorize,
+            onPressed: _requestPermission,
+            caption: context.appLocalizations.customRoutingPermissionLater,
+          )
+        : null;
   }
 
   void _emit() {
@@ -1276,6 +1492,7 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
   void _onKindChanged(_ObjectKind kind) {
     setState(() => _kind = kind);
     _emit();
+    _syncFooter();
   }
 
   void _selectApp(AppProxyCandidate candidate) {
@@ -1343,27 +1560,21 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
     final path = await pickAppProxyPath(platform);
     if (!mounted || path == null) return;
     final candidate = candidateFromPickedPath(path, platform);
-    if (candidate != null) {
-      setState(() => _selectedApp = candidate);
-      _emit();
-    }
+    if (candidate == null) return;
+    _manualController.text = candidate.pattern;
+    setState(() => _selectedApp = candidate);
+    _emit();
   }
 
-  Future<void> _addManualProcess() async {
-    final l10n = context.appLocalizations;
-    final raw = await dialogs.showCommonDialog<String>(
-      context: context,
-      child: InputDialog(
-        title: l10n.appProxyAddManual,
-        value: '',
-        labelText: l10n.appProxyPatternLabel,
-        hintText: l10n.appProxyManualHint,
-      ),
-    );
+  void _onManualChanged(String value) {
     final platform = currentAppProxyPlatform;
-    if (!mounted || raw == null || platform == null) return;
-    final pattern = sanitizeAppProxyPattern(raw);
-    if (pattern == null) return;
+    if (platform == null || platform == AppProxyPlatform.android) return;
+    final pattern = sanitizeAppProxyPattern(value);
+    if (pattern == null) {
+      setState(() => _selectedApp = null);
+      _emit();
+      return;
+    }
     final matchType = pattern.contains('/') || pattern.contains(r'\\')
         ? AppProxyMatchType.processPathWildcard
         : pattern.contains('*') || pattern.contains('?')
@@ -1384,128 +1595,187 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BusinessSegmented<_ObjectKind>(
-          selected: _kind,
-          expand: true,
-          mobile: true,
-          height: 34,
-          items: [
-            BusinessSegment(
-              value: _ObjectKind.app,
-              label: l10n.customRoutingAppTab,
-            ),
-            BusinessSegment(
-              value: _ObjectKind.website,
-              label: l10n.customRoutingWebsiteTab,
-            ),
-            BusinessSegment(
-              value: _ObjectKind.service,
-              label: l10n.customRoutingServiceTab,
-            ),
-          ],
-          onSelected: _onKindChanged,
-        ),
-        const SizedBox(height: 14),
-        switch (_kind) {
+    final gap = context.isMobileView ? 14.0 : 12.0;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fill = constraints.hasBoundedHeight;
+        final missingPermission =
+            _kind == _ObjectKind.app && !_permission && !_loading;
+        final body = switch (_kind) {
           _ObjectKind.app => _buildAppTab(context, l10n),
           _ObjectKind.website => _buildWebsiteTab(context, l10n),
           _ObjectKind.service => _buildServiceTab(context, l10n),
-        },
-      ],
+        };
+        return Column(
+          mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BusinessSegmented<_ObjectKind>(
+              selected: _kind,
+              expand: true,
+              mobile: true,
+              height: 34,
+              items: [
+                BusinessSegment(
+                  value: _ObjectKind.app,
+                  label: l10n.customRoutingAppTab,
+                ),
+                BusinessSegment(
+                  value: _ObjectKind.website,
+                  label: l10n.customRoutingWebsiteTab,
+                ),
+                BusinessSegment(
+                  value: _ObjectKind.service,
+                  label: l10n.customRoutingServiceTab,
+                ),
+              ],
+              onSelected: _onKindChanged,
+            ),
+            SizedBox(height: gap),
+            if (missingPermission)
+              if (fill)
+                Expanded(
+                  child: _PermissionPrompt(
+                    title: l10n.customRoutingPermissionTitle,
+                    description: l10n.customRoutingPermissionDesc,
+                  ),
+                )
+              else
+                SizedBox(
+                  height: context.isMobileView ? 340 : null,
+                  child: _PermissionPrompt(
+                    title: l10n.customRoutingPermissionTitle,
+                    description: l10n.customRoutingPermissionDesc,
+                  ),
+                )
+            else
+              body,
+          ],
+        );
+      },
     );
   }
 
   Widget _buildAppTab(BuildContext context, AppLocalizations l10n) {
-    final platform = currentAppProxyPlatform;
+    if (currentAppProxyPlatform != AppProxyPlatform.android) {
+      return _buildDesktopAppTab(context, l10n);
+    }
+    if (_loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: TjSpace.xxl),
+        child: Center(child: ActivityIndicator()),
+      );
+    }
+    if (!_permission) return const SizedBox.shrink();
+    final scheme = context.colorScheme;
+    final total = _candidates.length;
+    final selected = _selectedApp == null ? 0 : 1;
+    final network = ref.watch(networkSettingProvider);
+    final visible = _candidates
+        .where(
+          (item) => item.label.toLowerCase().contains(_query.toLowerCase()),
+        )
+        .toList();
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_permission && !_loading)
-          Padding(
-            padding: const EdgeInsets.only(bottom: TjSpace.xs),
-            child: SizedBox(
-              height: 40,
-              child: SearchField(
-                hintText: l10n.search,
-                onChanged: (value) => setState(() => _query = value),
-              ),
-            ),
+        _RulesInputField(
+          key: const ValueKey('rules-app-search'),
+          hintText: l10n.customRoutingSearchAppsHint,
+          prefix: const GlyphIcon(AppGlyphs.search, size: 17),
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            l10n.customRoutingInstalledCount(total, selected),
+            style: AppTextStyle.custom(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: scheme.onSurfaceVariant),
           ),
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: TjSpace.xxl),
-            child: Center(child: ActivityIndicator()),
-          )
-        else if (!_permission)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        ),
+        if (visible.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _RulesPickCard(
             children: [
-              Text(
-                l10n.installedAppsPermissionRequired,
-                style: TjText.body(context),
-              ),
-              const SizedBox(height: TjSpace.xs),
-              Text(
-                l10n.installedAppsPermissionDesc,
-                style: TjText.footnote(context),
-              ),
-              const SizedBox(height: TjSpace.sm),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TjButton.secondary(
-                  label: l10n.authorize,
-                  icon: const GlyphIcon(AppGlyphs.lockOpen),
-                  onPressed: () async {
-                    await ref
-                        .read(systemActionProvider.notifier)
-                        .requestInstalledAppsPermission();
-                    await _load();
-                  },
-                ),
-              ),
-            ],
-          )
-        else ...[
-          for (final item in _candidates.where(
-            (item) => item.label.toLowerCase().contains(_query.toLowerCase()),
-          ))
-            _AddPickRow(
-              leading: CustomRoutingAppIcon(
-                label: item.label,
-                seed:
-                    matchPresetIdForCandidate(
-                      item,
-                      currentAppProxyPlatform ?? AppProxyPlatform.android,
-                    ) ??
-                    item.pattern,
-                packageName: item.packageName,
-                size: 30,
-              ),
-              title: item.label,
-              subtitle: item.subtitle,
-              selected: _selectedApp?.specKey == item.specKey,
-              trailing:
-                  _existingKey(
+              for (final item in visible)
+                _InstalledAppRow(
+                  candidate: item,
+                  selected: _selectedApp?.specKey == item.specKey,
+                  added:
+                      _existingKey(
                         item,
-                        ref.watch(networkSettingProvider),
-                        currentAppProxyPlatform!,
+                        network,
+                        currentAppProxyPlatform ?? AppProxyPlatform.android,
                       ) !=
-                      null
-                  ? TjChip(label: l10n.appProxyAddedBadge)
-                  : null,
-              onTap: () => _selectApp(item),
-            ),
+                      null,
+                  onTap: () => _selectApp(item),
+                ),
+            ],
+          ),
         ],
-        if (platform != AppProxyPlatform.android) ...[
-          const SizedBox(height: TjSpace.xs),
-          TjRow.nav(title: l10n.appProxyAddFromFile, onTap: _addManualProgram),
-          TjRow.nav(title: l10n.appProxyAddManual, onTap: _addManualProcess),
+      ],
+    );
+  }
+
+  Widget _buildDesktopAppTab(BuildContext context, AppLocalizations l10n) {
+    final platform = currentAppProxyPlatform;
+    final fileLabel = platform == AppProxyPlatform.macos
+        ? l10n.appProxyAddFromFileApp
+        : l10n.appProxyAddFromFileExe;
+    final network = ref.watch(networkSettingProvider);
+    final visible = _candidates
+        .where(
+          (item) => item.label.toLowerCase().contains(_query.toLowerCase()),
+        )
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (visible.isNotEmpty) ...[
+          _RulesPickCard(
+            children: [
+              for (final item in visible)
+                _InstalledAppRow(
+                  candidate: item,
+                  selected: _selectedApp?.specKey == item.specKey,
+                  added:
+                      _existingKey(
+                        item,
+                        network,
+                        platform ?? AppProxyPlatform.windows,
+                      ) !=
+                      null,
+                  onTap: () => _selectApp(item),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
         ],
+        TjButton.secondary(label: fileLabel, onPressed: _addManualProgram),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            l10n.appProxyManualInlineLabel,
+            style: AppTextStyle.custom(
+              context,
+              size: 12,
+              leading: 16,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _RulesInputField(
+          key: const ValueKey('rules-manual-field'),
+          controller: _manualController,
+          hintText: l10n.appProxyManualInlineHint,
+          onChanged: _onManualChanged,
+          showFocusBorder: false,
+        ),
       ],
     );
   }
@@ -1515,29 +1785,89 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
     if (data == null) {
       return Text(l10n.siteRulesNotBound, style: TjText.footnote(context));
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final entry in data.presets.entries)
-          _AddPickRow(
-            title: entry.value,
-            selected:
-                _siteMatch?.type == 'preset' && _siteMatch?.value == entry.key,
-            onTap: () =>
-                _selectPreset(SiteRuleMatch(type: 'preset', value: entry.key)),
+    final scheme = context.colorScheme;
+    final hasError = _domainError != null;
+    final borderColor = hasError ? scheme.error : scheme.primary;
+    final errorBorder = AppInputBorder(
+      borderRadius: AppRadius.all(14),
+      borderSide: BorderSide(color: borderColor, width: 1.5),
+    );
+    final plainBorder = AppInputBorder(
+      borderRadius: AppRadius.all(14),
+      borderSide: BorderSide.none,
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 300),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _RulesInfoNotice(text: l10n.customRoutingSitesNotice),
+          if (data.presets.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            _RulesPickCard(
+              children: [
+                for (final entry in data.presets.entries)
+                  _AddPickRow(
+                    title: entry.value,
+                    selected:
+                        _siteMatch?.type == 'preset' &&
+                        _siteMatch?.value == entry.key,
+                    onTap: () => _selectPreset(
+                      SiteRuleMatch(type: 'preset', value: entry.key),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              l10n.siteRulesDomainLabel,
+              style: AppTextStyle.custom(
+                context,
+                size: 12,
+                leading: 16,
+              ).copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
-        const SizedBox(height: TjSpace.sm),
-        TextField(
-          controller: _domainController,
-          autocorrect: false,
-          decoration: InputDecoration(
-            hintText: l10n.siteRulesDomainLabel,
-            errorText: _domainError,
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 44,
+            child: TextField(
+              key: const ValueKey('rules-domain-field'),
+              controller: _domainController,
+              autocorrect: false,
+              style: AppTextStyle.custom(context, size: 15, leading: 20),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: SurfaceLevel.block.colorOf(scheme),
+                constraints: const BoxConstraints.tightFor(height: 44),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                border: plainBorder,
+                enabledBorder: hasError ? errorBorder : plainBorder,
+                disabledBorder: plainBorder,
+                focusedBorder: errorBorder,
+                errorBorder: errorBorder,
+                focusedErrorBorder: errorBorder,
+              ),
+              onChanged: _onDomainChanged,
+            ),
           ),
-          onChanged: _onDomainChanged,
-        ),
-      ],
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              _domainError ?? l10n.customRoutingDomainHelper,
+              style: AppTextStyle.custom(context, size: 12, leading: 16)
+                  .copyWith(
+                    color: hasError ? scheme.error : scheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1584,43 +1914,343 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
   }
 }
 
-class _AddPickRow extends StatelessWidget {
-  const _AddPickRow({
-    required this.title,
-    this.subtitle,
-    required this.selected,
-    required this.onTap,
-    this.leading,
-    this.trailing,
+class _RulesInputField extends StatefulWidget {
+  const _RulesInputField({
+    super.key,
+    this.controller,
+    required this.hintText,
+    this.prefix,
+    this.onChanged,
+    this.showFocusBorder = true,
   });
 
-  final String title;
-  final String? subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget? leading;
-  final Widget? trailing;
+  final TextEditingController? controller;
+  final String hintText;
+  final Widget? prefix;
+  final ValueChanged<String>? onChanged;
+  final bool showFocusBorder;
+
+  @override
+  State<_RulesInputField> createState() => _RulesInputFieldState();
+}
+
+class _RulesInputFieldState extends State<_RulesInputField> {
+  static final _plainBorder = AppInputBorder(
+    borderRadius: AppRadius.all(14),
+    borderSide: BorderSide.none,
+  );
+
+  final _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (_focused == _focusNode.hasFocus) return;
+    setState(() => _focused = _focusNode.hasFocus);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = this.subtitle;
+    final scheme = context.colorScheme;
+    final focusBorder = AppInputBorder(
+      borderRadius: AppRadius.all(14),
+      borderSide: BorderSide(color: scheme.primary, width: 1.5),
+    );
+    final prefix = widget.prefix;
+    return SizedBox(
+      height: 44,
+      child: TextField(
+        controller: widget.controller,
+        focusNode: _focusNode,
+        autocorrect: false,
+        style: AppTextStyle.custom(context, size: 15, leading: 20),
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          hintText: widget.hintText,
+          hintStyle: AppTextStyle.custom(
+            context,
+            size: 15,
+            leading: 20,
+          ).copyWith(color: scheme.onSurfaceVariant),
+          filled: true,
+          fillColor: SurfaceLevel.block.colorOf(scheme),
+          constraints: const BoxConstraints.tightFor(height: 44),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+          border: _plainBorder,
+          enabledBorder: _plainBorder,
+          disabledBorder: _plainBorder,
+          focusedBorder: widget.showFocusBorder && _focused
+              ? focusBorder
+              : _plainBorder,
+          errorBorder: _plainBorder,
+          focusedErrorBorder: _plainBorder,
+          prefixIcon: prefix == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 14),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: scheme.onSurfaceVariant),
+                    child: prefix,
+                  ),
+                ),
+          prefixIconConstraints: prefix == null
+              ? null
+              : const BoxConstraints.tightFor(width: 35, height: 44),
+        ),
+      ),
+    );
+  }
+}
+
+class _RulesPickCard extends StatelessWidget {
+  const _RulesPickCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final level = context.raisedSurfaceLevel;
+    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: level.colorOf(scheme),
+        shape: TjRadius.cardShape,
+        shadows: TjElevation.card(context),
+      ),
+      child: SurfaceScope(
+        level: level,
+        child: Column(
+          children: [
+            for (var index = 0; index < children.length; index++) ...[
+              children[index],
+              if (index < children.length - 1)
+                SizedBox(
+                  height: 0.5 / devicePixelRatio,
+                  child: ColoredBox(color: Divider.colorOf(context)),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InstalledAppRow extends StatelessWidget {
+  const _InstalledAppRow({
+    required this.candidate,
+    required this.selected,
+    required this.added,
+    required this.onTap,
+  });
+
+  final AppProxyCandidate candidate;
+  final bool selected;
+  final bool added;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Row(
+        children: [
+          CustomRoutingAppIcon(
+            label: candidate.label,
+            seed:
+                matchPresetIdForCandidate(
+                  candidate,
+                  currentAppProxyPlatform ?? AppProxyPlatform.android,
+                ) ??
+                candidate.pattern,
+            packageName: candidate.packageName,
+            size: 32,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  candidate.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.custom(context, size: 15, leading: 20),
+                ),
+                if (candidate.subtitle.isNotEmpty)
+                  Text(
+                    candidate.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 11.5,
+                      leading: 14,
+                    ).toJetBrainsMono.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          if (added)
+            Text(
+              context.appLocalizations.appProxyAddedBadge,
+              style: AppTextStyle.custom(
+                context,
+                size: 12,
+                leading: 16,
+              ).copyWith(color: scheme.onSurfaceVariant),
+            )
+          else
+            RulesSelectionMark(selected: selected, size: 22),
+        ],
+      ),
+    );
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: AppShape.all(14),
+      onPressed: onTap,
+      child: added ? Opacity(opacity: 0.55, child: content) : content,
+    );
+  }
+}
+
+class _PermissionPrompt extends StatelessWidget {
+  const _PermissionPrompt({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox.square(
+            dimension: 64,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: scheme.primary.withValues(
+                  alpha: scheme.brightness == Brightness.dark ? 0.16 : 0.08,
+                ),
+                shape: AppShape.all(20),
+              ),
+              child: Center(
+                child: GlyphIcon(
+                  AppGlyphs.appsList,
+                  size: 30,
+                  color: accentInkOf(scheme),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.custom(
+              context,
+              size: 18,
+              leading: 24,
+              weight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.custom(
+              context,
+              size: 14,
+              leading: 21,
+            ).copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RulesInfoNotice extends StatelessWidget {
+  const _RulesInfoNotice({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final accent = accentInkOf(scheme);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: scheme.primary.withValues(
+          alpha: scheme.brightness == Brightness.dark ? 0.16 : 0.08,
+        ),
+        shape: AppShape.all(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            GlyphIcon(AppGlyphs.info, size: 17, color: accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 13,
+                  leading: 18,
+                ).copyWith(color: accent),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddPickRow extends StatelessWidget {
+  const _AddPickRow({
+    required this.title,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return TjRowContent(
-      leading: leading,
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyle.subheadline.of(context),
       ),
-      subtitle: subtitle == null
-          ? null
-          : Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.footnote(context),
-            ),
-      trailing: trailing ?? RulesSelectionMark(selected: selected, size: 22),
+      trailing: RulesSelectionMark(selected: selected, size: 22),
       onTap: onTap,
     );
   }

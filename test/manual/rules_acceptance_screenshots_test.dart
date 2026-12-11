@@ -13,6 +13,8 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/fonts.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -117,6 +119,51 @@ const _appleProfile = Profile(
 const _nodes = [
   SiteRoutingNode(id: 'n1', name: '美国家宽 · 洛杉矶'),
   SiteRoutingNode(id: 'n2', name: '新加坡 01'),
+];
+
+const _packages = <Package>[
+  Package(
+    packageName: 'com.openai.chatgpt',
+    label: 'ChatGPT',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
+  Package(
+    packageName: 'com.google.android.apps.bard',
+    label: 'Gemini',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
+  Package(
+    packageName: 'org.telegram.messenger',
+    label: 'Telegram',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
+  Package(
+    packageName: 'com.google.android.youtube',
+    label: 'YouTube',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
+  Package(
+    packageName: 'com.tencent.mm',
+    label: '微信',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
+  Package(
+    packageName: 'com.netflix.mediaclient',
+    label: 'Netflix',
+    system: false,
+    internet: true,
+    lastUpdateTime: 0,
+  ),
 ];
 
 const _siteRules = SiteRulesLoaded(
@@ -232,9 +279,57 @@ void main() {
     filename: 'rules-mac.png',
     tunEnabled: true,
   );
+  _addCase(
+    'phone add app',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: true,
+    platform: TargetPlatform.android,
+    filename: 'rules-add-app-phone.png',
+    open: _OpenSheet.addApp,
+    packages: _packages,
+    grantPermission: true,
+  );
+  _addCase(
+    'phone add permission',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: false,
+    platform: TargetPlatform.android,
+    filename: 'rules-add-perm-phone.png',
+    open: _OpenSheet.addPerm,
+    packages: _packages,
+  );
+  _addCase(
+    'phone add site',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: false,
+    platform: TargetPlatform.android,
+    filename: 'rules-add-site-phone.png',
+    open: _OpenSheet.addSite,
+  );
+  _addCase(
+    'phone add site error',
+    size: const Size(390, 844),
+    desktop: false,
+    dark: true,
+    platform: TargetPlatform.android,
+    filename: 'rules-add-siteerr-phone.png',
+    open: _OpenSheet.addSiteErr,
+  );
+  _addCase(
+    'desktop add app',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rules-add-win.png',
+    open: _OpenSheet.addApp,
+  );
 }
 
-enum _OpenSheet { add, exit }
+enum _OpenSheet { add, exit, addApp, addPerm, addSite, addSiteErr }
 
 void _addCase(
   String description, {
@@ -245,6 +340,8 @@ void _addCase(
   required String filename,
   _OpenSheet? open,
   bool tunEnabled = false,
+  List<Package> packages = const [],
+  bool grantPermission = false,
 }) {
   testWidgets(
     description,
@@ -257,6 +354,8 @@ void _addCase(
       filename: filename,
       open: open,
       tunEnabled: tunEnabled,
+      packages: packages,
+      grantPermission: grantPermission,
     ),
     skip: !_runScreenshots,
   );
@@ -271,6 +370,8 @@ Future<void> _render(
   required String filename,
   required _OpenSheet? open,
   required bool tunEnabled,
+  required List<Package> packages,
+  required bool grantPermission,
 }) async {
   await _loadFonts(tester);
   await tester.runAsync(
@@ -292,6 +393,11 @@ Future<void> _render(
       patchClashConfigProvider.overrideWithBuild(
         (_, _) => PatchClashConfig(tun: Tun(enable: tunEnabled)),
       ),
+      packagesProvider.overrideWithValue(packages),
+      if (open == _OpenSheet.addPerm)
+        systemActionProvider.overrideWith(_DeniedSystemAction.new)
+      else if (grantPermission)
+        systemActionProvider.overrideWith(_GrantedSystemAction.new),
     ],
   );
   globalState.container = container;
@@ -365,6 +471,61 @@ Future<void> _render(
       for (var index = 0; index < 10; index++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
+    case _OpenSheet.addApp:
+      await tester.tap(find.text(l10n.customRoutingAdd).first);
+      await _pumpSheet(tester);
+      if (desktop) {
+        expect(find.text(l10n.appProxyAddFromFileExe), findsOneWidget);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await _pumpSheet(tester);
+      } else {
+        expect(find.text(l10n.customRoutingPermissionTitle), findsNothing);
+        await tester.tap(find.text('Gemini'));
+        for (var index = 0; index < 12; index++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+    case _OpenSheet.addPerm:
+      await tester.tap(find.text(l10n.customRoutingAdd).first);
+      await _pumpSheet(tester);
+      expect(find.text(l10n.customRoutingPermissionTitle), findsOneWidget);
+      expect(find.text(l10n.authorize), findsOneWidget);
+    case _OpenSheet.addSite:
+      await tester.tap(find.text(l10n.customRoutingAdd).first);
+      await _pumpSheet(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TjSheet),
+          matching: find.text(l10n.customRoutingWebsiteTab),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(
+        find.byKey(const ValueKey('rules-domain-field')),
+        'openai.com',
+      );
+      for (var index = 0; index < 6; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    case _OpenSheet.addSiteErr:
+      await tester.tap(find.text(l10n.customRoutingAdd).first);
+      await _pumpSheet(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TjSheet),
+          matching: find.text(l10n.customRoutingWebsiteTab),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(
+        find.byKey(const ValueKey('rules-domain-field')),
+        'openai',
+      );
+      for (var index = 0; index < 6; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
     case _OpenSheet.exit:
       await tester.ensureVisible(find.text('Claude'));
       await tester.tap(find.text('Claude'));
@@ -393,6 +554,16 @@ Future<void> _render(
   debugDefaultTargetPlatformOverride = null;
 }
 
+class _GrantedSystemAction extends SystemAction {
+  @override
+  Future<bool> isInstalledAppsPermissionGranted() async => true;
+}
+
+class _DeniedSystemAction extends SystemAction {
+  @override
+  Future<bool> isInstalledAppsPermissionGranted() async => false;
+}
+
 Future<void> _pumpSheet(WidgetTester tester) async {
   for (var index = 0; index < 24; index++) {
     await tester.pump(const Duration(milliseconds: 50));
@@ -401,14 +572,23 @@ Future<void> _pumpSheet(WidgetTester tester) async {
 
 Future<void> _loadFonts(WidgetTester tester) async {
   if (_fontsLoaded) return;
-  final font = await tester.runAsync(() => File(_fontPath).readAsBytes());
+  await _loadFont(tester, _fontFamily, _fontPath);
+  await _loadFont(
+    tester,
+    FontFamily.jetBrainsMono.value,
+    'assets/fonts/JetBrainsMono-Regular.ttf',
+  );
+  _fontsLoaded = true;
+}
+
+Future<void> _loadFont(WidgetTester tester, String family, String path) async {
+  final font = await tester.runAsync(() => File(path).readAsBytes());
   if (font == null) {
-    throw StateError('The acceptance font fixture is missing');
+    throw StateError('The acceptance font fixture $path is missing');
   }
-  final loader = FontLoader(_fontFamily)
+  final loader = FontLoader(family)
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);
-  _fontsLoaded = true;
 }
 
 class _RulesHost extends StatelessWidget {
