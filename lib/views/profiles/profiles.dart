@@ -1813,52 +1813,40 @@ class _SubsActionButton extends StatelessWidget {
 class _SubscriptionMenuButton extends StatelessWidget {
   const _SubscriptionMenuButton({required this.items});
 
-  final List<_SubsMenuItem> items;
+  final List<TjMenuItem> items;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    return PopupAnchor(
-      targetBuilder: (open) => Tooltip(
-        message: context.appLocalizations.more,
+    final l10n = context.appLocalizations;
+    return TjMenuAnchor(
+      barrierLabel: l10n.close,
+      targetBuilder: (context, open, isOpen) => Tooltip(
+        message: l10n.more,
         child: PressSurface(
-          fill: SurfaceLevel.block.colorOf(scheme),
+          fill: isOpen
+              ? accentSoftOf(scheme)
+              : SurfaceLevel.block.colorOf(scheme),
           shape: AppShape.circle,
           onPressed: open,
           child: SizedBox.square(
             dimension: 30,
             child: Center(
               child: GlyphIcon(
-                AppGlyphs.more,
+                AppGlyphs.moreHorizontal,
                 size: 18,
-                color: scheme.onSurfaceVariant,
+                color: isOpen ? accentInkOf(scheme) : scheme.onSurfaceVariant,
               ),
             ),
           ),
         ),
       ),
-      popupBuilder: (_) => _SubscriptionMenu(items: items),
+      menuBuilder: (_) => TjMenu(items: items),
     );
   }
 }
 
-class _SubsMenuItem {
-  const _SubsMenuItem({
-    required this.glyph,
-    required this.label,
-    required this.onPressed,
-    this.danger = false,
-    this.startsSection = false,
-  });
-
-  final Glyph glyph;
-  final String label;
-  final VoidCallback onPressed;
-  final bool danger;
-  final bool startsSection;
-}
-
-List<_SubsMenuItem> _subscriptionMenuItems(
+List<TjMenuItem> _subscriptionMenuItems(
   BuildContext context,
   WidgetRef ref,
   ProfileItem item,
@@ -1868,19 +1856,19 @@ List<_SubsMenuItem> _subscriptionMenuItems(
   final sealed = profile.sealed;
   return [
     if (!sealed)
-      _SubsMenuItem(
+      TjMenuItem(
         glyph: AppGlyphs.edit,
         label: l10n.edit,
         onPressed: () => item._handleEdit(context),
       ),
     if (!sealed && profile.type == ProfileType.url)
-      _SubsMenuItem(
+      TjMenuItem(
         glyph: AppGlyphs.profiles,
         label: l10n.copySubscriptionLink,
         onPressed: () => item._handleCopyLink(context),
       ),
     if (!sealed && profile.type == ProfileType.url)
-      _SubsMenuItem(
+      TjMenuItem(
         glyph: AppGlyphs.qrCode,
         label: l10n.qrcode,
         onPressed: () => dialogs.showQrCode(
@@ -1890,18 +1878,18 @@ List<_SubsMenuItem> _subscriptionMenuItems(
         ),
       ),
     if (!sealed)
-      _SubsMenuItem(
+      TjMenuItem(
         glyph: AppGlyphs.export,
         label: l10n.exportFile,
         onPressed: () => item._handleExportFile(context),
       ),
     if (profile.type == ProfileType.url)
-      _SubsMenuItem(
+      TjMenuItem(
         glyph: AppGlyphs.sync,
         label: l10n.sync,
         onPressed: () => item.updateProfile(ref),
       ),
-    _SubsMenuItem(
+    TjMenuItem(
       glyph: AppGlyphs.delete,
       label: l10n.delete,
       danger: true,
@@ -1925,103 +1913,6 @@ Future<void> _confirmDeleteSubscription(
   );
   if (confirmed != true) return;
   await ref.read(profilesActionProvider.notifier).deleteProfile(profile.id);
-}
-
-class _SubscriptionMenu extends StatelessWidget {
-  const _SubscriptionMenu({required this.items});
-
-  final List<_SubsMenuItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    return SizedBox(
-      width: 210,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: SurfaceLevel.floatingOf(scheme).colorOf(scheme),
-          shape: AppShape.all(16),
-          shadows: TjElevation.control(context),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, item) in items.indexed) ...[
-                if (item.startsSection) ...[
-                  if (index > 0) const _SubsMenuDivider(),
-                ],
-                _SubsMenuRow(item: item),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SubsMenuDivider extends StatelessWidget {
-  const _SubsMenuDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs, vertical: 4),
-      child: SizedBox(
-        height: 0.5,
-        child: ColoredBox(color: _subsDividerColor(context)),
-      ),
-    );
-  }
-}
-
-class _SubsMenuRow extends StatelessWidget {
-  const _SubsMenuRow({required this.item});
-
-  final _SubsMenuItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final color = item.danger
-        ? BusinessPalette.errorForegroundFor(scheme.brightness)
-        : scheme.onSurface;
-    return SizedBox(
-      height: 40,
-      child: PressSurface(
-        fill: Colors.transparent,
-        shape: AppShape.all(10),
-        onPressed: () {
-          Navigator.of(context).pop();
-          item.onPressed();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            children: [
-              GlyphIcon(
-                item.glyph,
-                size: 16,
-                color: item.danger ? color : scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _subsMenuStyle(context).copyWith(color: color),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 TextStyle _subsPlanStyle(BuildContext context) => AppTextStyle.custom(
@@ -2096,9 +1987,6 @@ TextStyle _subsButtonStyle(BuildContext context) => AppTextStyle.custom(
   leading: 20,
   weight: FontWeight.w600,
 );
-
-TextStyle _subsMenuStyle(BuildContext context) =>
-    AppTextStyle.custom(context, size: 14, leading: 18);
 
 TextStyle _subsMaskedUrlStyle(BuildContext context) => AppTextStyle.custom(
   context,

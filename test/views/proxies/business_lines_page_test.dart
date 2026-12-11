@@ -7,6 +7,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -632,12 +633,23 @@ void main() {
     final l10n = tester
         .element(find.byType(BusinessLinesPage))
         .appLocalizations;
-    await tester.tap(find.byTooltip(l10n.more));
+    final more = find.byTooltip(l10n.more);
+    await tester.tap(more);
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
 
     final menu = find.byKey(const ValueKey('business-lines-desktop-menu'));
     expect(menu, findsOneWidget);
     expect(tester.getSize(menu).width, 220);
+    expect(find.byType(TjMenu), findsOneWidget);
+    final scheme = Theme.of(tester.element(menu)).colorScheme;
+    expect(
+      tester
+          .widget<PressSurface>(
+            find.descendant(of: more, matching: find.byType(PressSurface)),
+          )
+          .fill,
+      accentSoftOf(scheme),
+    );
     expect(find.text(l10n.businessLineLayoutTitle), findsOneWidget);
     expect(find.text(l10n.businessLineGroupOrder), findsOneWidget);
     expect(find.text(l10n.businessProvidersTitle), findsOneWidget);

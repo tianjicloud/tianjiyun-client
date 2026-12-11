@@ -3,13 +3,15 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/tj/tj.dart' show TjButton;
+import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart' show TjButton, TjMenu;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/prism_ui.dart' show ThemeData;
+import 'package:prism_ui/prism_ui.dart' show PressSurface, Theme, ThemeData;
 
 import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
@@ -127,8 +129,29 @@ void main() {
   testWidgets('subscription overflow menu shows every action', (tester) async {
     await _pumpBusinessProfiles(tester, const Size(390, 844), mobile: true);
     final l10n = currentAppLocalizations;
-    await tester.tap(find.byTooltip(l10n.more));
+    final more = find.byTooltip(l10n.more);
+    expect(
+      find.descendant(
+        of: more,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(more);
     await tester.pumpAndSettle();
+    expect(find.byType(TjMenu), findsOneWidget);
+    final scheme = Theme.of(tester.element(find.text('Plan'))).colorScheme;
+    expect(
+      tester
+          .widget<PressSurface>(
+            find.descendant(of: more, matching: find.byType(PressSurface)),
+          )
+          .fill,
+      accentSoftOf(scheme),
+    );
     for (final label in [
       l10n.edit,
       l10n.copySubscriptionLink,
