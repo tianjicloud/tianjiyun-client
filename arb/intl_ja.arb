@@ -2170,7 +2170,7 @@
   "unbindDeviceConfirm": "この端末のバインドを解除しますか？ローカル鍵とサブスクリプションキャッシュが削除されます。",
   "unbindDeviceSuccess": "端末のバインドを解除しました",
   "customRoutingTitle": "カスタムルール",
-  "customRoutingDescription": "アプリまたはウェブサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。",
+  "customRoutingDescription": "アプリやサイトを選び、どの回線を使うか指定します。ルールはアカウントに同期され、端末を変えても引き継がれます。",
   "customRoutingAppsLocal": "アプリ · この端末のみ",
   "appRulesLocalOnly": "この端末のみに保存",
   "appRulesSynced": "アカウントと同期済み",
@@ -2201,7 +2201,7 @@
   "customRoutingSave": "ルールを保存",
   "customRoutingEntryEmpty": "アプリやサイトの経路を指定",
   "customRoutingEntryCount": "{count} 件有効 · {names} などに指定経路",
-  "customRoutingEffect": "保存後すぐ反映：{object} は {route}、他の通信はそのまま",
+  "customRoutingEffect": "保存後すぐに反映：{object} → {route}",
   "customRoutingTunNotice": "アプリルールを有効にするには仮想ネットワークをオンにしてください",
   "customRoutingTunEnable": "有効にする",
   "siteRulesNotBound": "この端末を連携するとウェブサイトルールを管理できます。",
@@ -2266,5 +2266,12 @@
   "appearanceCompactSidebarDescription": "ウィンドウが小さいときにスペースを節約します。",
   "appearancePureBlackBackground": "純黒の背景",
   "appearanceTextSize": "文字サイズ",
-  "appearancePureBlackDescriptionDesktop": "ダークモード時に有効"
+  "appearancePureBlackDescriptionDesktop": "ダークモード時に有効",
+  "customRoutingNextChooseExit": "次へ：回線を選択",
+  "customRoutingServicesHint": "人気サービスを選ぶと、そのアプリとサイトの両方が追加されます。",
+  "customRoutingRegionCapsule": "地域指定：{region}（最速 {delay} ms）",
+  "customRoutingRegionCapsuleNoDelay": "地域指定：{region}",
+  "customRoutingRegionAutoFastest": "{region}（最速を自動選択）",
+  "customRoutingLineCount": "{count} 件",
+  "customRoutingFastestPrefix": "現在の最速："
 }

@@ -16438,10 +16438,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.`
+  /// `Choose an app or website and which line it takes. Rules follow your account, so they stay when you switch devices.`
   String get customRoutingDescription {
     return Intl.message(
-      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.',
+      'Choose an app or website and which line it takes. Rules follow your account, so they stay when you switch devices.',
       name: 'customRoutingDescription',
       desc: '',
       args: [],
@@ -16663,10 +16663,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Applies immediately: {object} uses {route}; other traffic stays unchanged`
+  /// `Takes effect immediately: {object} → {route}`
   String customRoutingEffect(Object object, Object route) {
     return Intl.message(
-      'Applies immediately: $object uses $route; other traffic stays unchanged',
+      'Takes effect immediately: $object → $route',
       name: 'customRoutingEffect',
       desc: '',
       args: [object, route],
@@ -17278,6 +17278,76 @@ class AppLocalizations {
     return Intl.message(
       'Effective in dark mode',
       name: 'appearancePureBlackDescriptionDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next: choose a line`
+  String get customRoutingNextChooseExit {
+    return Intl.message(
+      'Next: choose a line',
+      name: 'customRoutingNextChooseExit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A popular service adds both its app and website.`
+  String get customRoutingServicesHint {
+    return Intl.message(
+      'A popular service adds both its app and website.',
+      name: 'customRoutingServicesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By region: {region} (fastest {delay} ms)`
+  String customRoutingRegionCapsule(Object region, Object delay) {
+    return Intl.message(
+      'By region: $region (fastest $delay ms)',
+      name: 'customRoutingRegionCapsule',
+      desc: '',
+      args: [region, delay],
+    );
+  }
+
+  /// `By region: {region}`
+  String customRoutingRegionCapsuleNoDelay(Object region) {
+    return Intl.message(
+      'By region: $region',
+      name: 'customRoutingRegionCapsuleNoDelay',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{region} (auto-fastest)`
+  String customRoutingRegionAutoFastest(Object region) {
+    return Intl.message(
+      '$region (auto-fastest)',
+      name: 'customRoutingRegionAutoFastest',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{count} lines`
+  String customRoutingLineCount(Object count) {
+    return Intl.message(
+      '$count lines',
+      name: 'customRoutingLineCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Fastest now: `
+  String get customRoutingFastestPrefix {
+    return Intl.message(
+      'Fastest now: ',
+      name: 'customRoutingFastestPrefix',
       desc: '',
       args: [],
     );

@@ -2170,7 +2170,7 @@
   "unbindDeviceConfirm": "Отвязать это устройство? Локальный ключ и кэш подписки будут удалены.",
   "unbindDeviceSuccess": "Устройство отвязано",
   "customRoutingTitle": "Пользовательские правила",
-  "customRoutingDescription": "Выберите приложение или сайт и маршрут. Остальной трафик следует выбору на странице линий.",
+  "customRoutingDescription": "Выберите приложение или сайт и линию, по которой он будет ходить. Правила привязаны к аккаунту и сохраняются при смене устройства.",
   "customRoutingAppsLocal": "Приложения · Только это устройство",
   "appRulesLocalOnly": "Сохранено только на этом устройстве",
   "appRulesSynced": "Синхронизировано с аккаунтом",
@@ -2201,7 +2201,7 @@
   "customRoutingSave": "Сохранить правило",
   "customRoutingEntryEmpty": "Выберите маршрут для приложения или сайта",
   "customRoutingEntryCount": "Активно правил: {count} · {names} и другие",
-  "customRoutingEffect": "Применяется сразу: {object} использует {route}, остальной трафик без изменений",
+  "customRoutingEffect": "Вступит в силу сразу: {object} → {route}",
   "customRoutingTunNotice": "Для правил приложений нужно включить виртуальный сетевой интерфейс",
   "customRoutingTunEnable": "Включить",
   "siteRulesNotBound": "Привяжите устройство, чтобы управлять правилами сайтов.",
@@ -2266,5 +2266,12 @@
   "appearanceCompactSidebarDescription": "Экономит место в узком окне.",
   "appearancePureBlackBackground": "Чёрный фон",
   "appearanceTextSize": "Размер текста",
-  "appearancePureBlackDescriptionDesktop": "Действует в тёмной теме"
+  "appearancePureBlackDescriptionDesktop": "Действует в тёмной теме",
+  "customRoutingNextChooseExit": "Далее: выбрать линию",
+  "customRoutingServicesHint": "Популярный сервис добавит и приложение, и сайт.",
+  "customRoutingRegionCapsule": "По региону: {region} (быстрейший {delay} мс)",
+  "customRoutingRegionCapsuleNoDelay": "По региону: {region}",
+  "customRoutingRegionAutoFastest": "{region} (автовыбор быстрейшего)",
+  "customRoutingLineCount": "{count} линий",
+  "customRoutingFastestPrefix": "Сейчас быстрейший: "
 }

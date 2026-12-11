@@ -2170,7 +2170,7 @@
   "unbindDeviceConfirm": "确认解除此设备的绑定？解绑后将删除本机设备密钥和天机订阅缓存。",
   "unbindDeviceSuccess": "已解除设备绑定",
   "customRoutingTitle": "自定义规则",
-  "customRoutingDescription": "选一个 App 或网站，指定它走哪条线路。其余流量继续走你在线路页的选择。",
+  "customRoutingDescription": "选一个 App 或网站，指定它走哪条线路。规则跟着账号走，换设备也在。",
   "customRoutingAppsLocal": "App · 仅本机",
   "appRulesLocalOnly": "仅保存在本机",
   "appRulesSynced": "已与账号同步",
@@ -2201,7 +2201,7 @@
   "customRoutingSave": "保存规则",
   "customRoutingEntryEmpty": "让某个 App 或网站走指定线路",
   "customRoutingEntryCount": "{count} 条生效 · {names} 等走指定线路",
-  "customRoutingEffect": "保存后立即生效：{object} 走 {route}，其余照旧",
+  "customRoutingEffect": "保存后立即生效：{object} → {route}",
   "customRoutingTunNotice": "App 规则需要开启虚拟网卡才能生效",
   "customRoutingTunEnable": "开启",
   "siteRulesNotBound": "绑定此设备后即可管理网站规则。",
@@ -2266,5 +2266,12 @@
   "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
   "appearancePureBlackBackground": "纯黑背景",
   "appearanceTextSize": "文字大小",
-  "appearancePureBlackDescriptionDesktop": "深色时生效"
+  "appearancePureBlackDescriptionDesktop": "深色时生效",
+  "customRoutingNextChooseExit": "下一步：选线路",
+  "customRoutingServicesHint": "常用服务会同时加上它的 App 和网站。",
+  "customRoutingRegionCapsule": "按地区：{region}（最快 {delay} ms）",
+  "customRoutingRegionCapsuleNoDelay": "按地区：{region}",
+  "customRoutingRegionAutoFastest": "{region}（自动选最快）",
+  "customRoutingLineCount": "{count} 条",
+  "customRoutingFastestPrefix": "当前最快："
 }

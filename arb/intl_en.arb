@@ -2177,7 +2177,7 @@
   "unbindDeviceConfirm": "Unbind this device? Local device key and Tianji subscription cache will be removed.",
   "unbindDeviceSuccess": "Device unbound",
   "customRoutingTitle": "Custom routing",
-  "customRoutingDescription": "Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.",
+  "customRoutingDescription": "Choose an app or website and which line it takes. Rules follow your account, so they stay when you switch devices.",
   "customRoutingAppsLocal": "Apps · This device",
   "appRulesLocalOnly": "Saved to this device only",
   "appRulesSynced": "Synced with your account",
@@ -2208,7 +2208,7 @@
   "customRoutingSave": "Save rule",
   "customRoutingEntryEmpty": "Route an app or website through a chosen line",
   "customRoutingEntryCount": "{count} active · {names} and others use chosen routes",
-  "customRoutingEffect": "Applies immediately: {object} uses {route}; other traffic stays unchanged",
+  "customRoutingEffect": "Takes effect immediately: {object} → {route}",
   "customRoutingTunNotice": "App rules need the virtual network interface to be enabled",
   "customRoutingTunEnable": "Enable",
   "siteRulesNotBound": "Bind this device to manage website rules.",
@@ -2273,5 +2273,12 @@
   "appearanceCompactSidebarDescription": "Saves space when the window is narrow.",
   "appearancePureBlackBackground": "Pure black background",
   "appearanceTextSize": "Text size",
-  "appearancePureBlackDescriptionDesktop": "Effective in dark mode"
+  "appearancePureBlackDescriptionDesktop": "Effective in dark mode",
+  "customRoutingNextChooseExit": "Next: choose a line",
+  "customRoutingServicesHint": "A popular service adds both its app and website.",
+  "customRoutingRegionCapsule": "By region: {region} (fastest {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "By region: {region}",
+  "customRoutingRegionAutoFastest": "{region} (auto-fastest)",
+  "customRoutingLineCount": "{count} lines",
+  "customRoutingFastestPrefix": "Fastest now: "
 }

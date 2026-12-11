@@ -2170,7 +2170,7 @@
   "unbindDeviceConfirm": "¿Desvincular este dispositivo? Se eliminarán la clave local y la caché.",
   "unbindDeviceSuccess": "Dispositivo desvinculado",
   "customRoutingTitle": "Reglas personalizadas",
-  "customRoutingDescription": "Elige una app o sitio y su ruta. El resto del tráfico sigue tu elección en la página Líneas.",
+  "customRoutingDescription": "Elige una aplicación o sitio y la línea que usa. Las reglas siguen tu cuenta, así que se mantienen al cambiar de dispositivo.",
   "customRoutingAppsLocal": "Apps · Solo este dispositivo",
   "appRulesLocalOnly": "Guardado solo en este dispositivo",
   "appRulesSynced": "Sincronizado con tu cuenta",
@@ -2201,7 +2201,7 @@
   "customRoutingSave": "Guardar regla",
   "customRoutingEntryEmpty": "Elige la ruta de una app o sitio",
   "customRoutingEntryCount": "{count} activas · {names} y otras usan rutas elegidas",
-  "customRoutingEffect": "Se aplica al instante: {object} usa {route}; el resto sigue igual",
+  "customRoutingEffect": "Se aplica al instante: {object} → {route}",
   "customRoutingTunNotice": "Las reglas de apps requieren activar la interfaz de red virtual",
   "customRoutingTunEnable": "Activar",
   "siteRulesNotBound": "Vincula este dispositivo para gestionar reglas de sitios.",
@@ -2266,5 +2266,12 @@
   "appearanceCompactSidebarDescription": "Ahorra espacio cuando la ventana es estrecha.",
   "appearancePureBlackBackground": "Fondo negro puro",
   "appearanceTextSize": "Tamaño del texto",
-  "appearancePureBlackDescriptionDesktop": "Se aplica en modo oscuro"
+  "appearancePureBlackDescriptionDesktop": "Se aplica en modo oscuro",
+  "customRoutingNextChooseExit": "Siguiente: elegir línea",
+  "customRoutingServicesHint": "Un servicio popular añade tanto su aplicación como su sitio web.",
+  "customRoutingRegionCapsule": "Por región: {region} (más rápida {delay} ms)",
+  "customRoutingRegionCapsuleNoDelay": "Por región: {region}",
+  "customRoutingRegionAutoFastest": "{region} (más rápida automática)",
+  "customRoutingLineCount": "{count} líneas",
+  "customRoutingFastestPrefix": "Más rápida ahora: "
 }

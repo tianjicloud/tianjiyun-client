@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
+import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -298,15 +299,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('🇭🇰 香港 · 03'), findsOneWidget);
-    expect(
-      find.text(currentAppLocalizations.customRoutingFastestDelay(45)),
-      findsOneWidget,
-    );
-    expect(
-      find.text(currentAppLocalizations.customRoutingFastestDelay(0)),
-      findsNothing,
-    );
+    expect(find.text('香港 · 03'), findsOneWidget);
+    expect(find.textContaining('45 ms'), findsOneWidget);
+    expect(find.textContaining('0 ms'), findsNothing);
     expect(find.text('⚡ 自动选择'), findsNothing);
     await tester.tap(find.text(currentAppLocalizations.customRoutingMore));
     await tester.pumpAndSettle();
@@ -314,6 +309,83 @@ void main() {
     expect(find.text('🇯🇵 东京家宽 · 01'), findsNothing);
     await tester.tap(find.text(currentAppLocalizations.residentialTitle).last);
     expect(draft.value, [tianjiResidentialRootName]);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('app group shows capsule, sync status and add row', (
+    tester,
+  ) async {
+    const size = Size(390, 844);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+    container
+        .read(networkSettingProvider.notifier)
+        .update(
+          (_) => const NetworkProps(
+            appProxyEnabled: true,
+            appProxyPresetIds: ['chatgpt'],
+            appProxyTargets: {
+              'preset:chatgpt': ['US - 1', 'US - 2'],
+            },
+          ),
+        );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: CustomRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = currentAppLocalizations;
+    expect(find.text('ChatGPT'), findsOneWidget);
+    expect(find.text(l10n.appProxyRouteMultiCount(2)), findsOneWidget);
+    expect(find.text(l10n.appRulesLocalOnly), findsOneWidget);
+    expect(find.text(l10n.customRoutingAppTab), findsWidgets);
+    expect(find.text(l10n.customRoutingWebsiteTab), findsWidgets);
+    expect(find.text(l10n.customRoutingAdd), findsWidgets);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('add rule panel multiselects services with shared badges', (
+    tester,
+  ) async {
+    const size = Size(390, 844);
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(viewSizeProvider.notifier).update((_) => size);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: CustomRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd).first);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text(l10n.customRoutingNextChooseExit), findsOneWidget);
+    await tester.tap(find.text(l10n.customRoutingServiceTab));
+    await tester.pump();
+    expect(find.text(l10n.customRoutingServicesHint), findsOneWidget);
+    expect(find.text('ChatGPT'), findsWidgets);
+    await tester.tap(find.text('ChatGPT').last);
+    await tester.pump();
+    expect(find.byType(BusinessSelectionBadge), findsWidgets);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -382,8 +454,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final l10n = currentAppLocalizations;
-      expect(find.text(l10n.customRoutingTitle), findsOneWidget);
-      expect(find.text(l10n.customRoutingEmptyDescription), findsOneWidget);
+      expect(find.textContaining(l10n.customRoutingTitle), findsOneWidget);
+      expect(find.text(l10n.customRoutingAppTab), findsWidgets);
+      expect(find.text(l10n.customRoutingWebsiteTab), findsWidgets);
+      expect(find.text(l10n.customRoutingAdd), findsWidgets);
       await tester.pumpWidget(const SizedBox.shrink());
       container
           .read(networkSettingProvider.notifier)
