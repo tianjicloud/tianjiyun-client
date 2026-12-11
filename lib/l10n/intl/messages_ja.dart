@@ -542,6 +542,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("山々"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("星雲"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("軌道"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage("オーバーレイの濃さ"),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("薄い"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("濃い"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("惑星"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "バックグラウンドで住宅回線を確認",
@@ -852,6 +855,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("出力"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "サブスクリプションの上書き",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "外観とカスタマイズ",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "ポート 7890 は他のプログラムが使用中のため、天機雲は待ち受けできません。ネットワーク設定は変更されていないため、通常どおり閲覧できます。",
@@ -1364,6 +1370,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "起動ボタンがあるため削除できません",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("現在"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("現在のセット"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("今月の使用量"),
     "custom": MessageLookupByLibrary.simpleMessage("カスタム"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("プロキシを追加"),
@@ -2117,6 +2124,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "前回、アプリは起動中に予期せず終了しました。今回の自動セットアップはスキップしました。手動で起動して再試行できます。",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage("ブルーに白"),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("デフォルト"),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "ミニマルホワイト",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "ホーム画面の更新に少し時間がかかる場合があります。一部のランチャーではアイコンが一時的に消えることがあります。",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage("アプリアイコン"),
     "layout": MessageLookupByLibrary.simpleMessage("レイアウト"),
     "light": MessageLookupByLibrary.simpleMessage("ライト"),
     "lineIssueTip": m86,
@@ -3317,6 +3333,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("テーマ"),
     "themeColor": MessageLookupByLibrary.simpleMessage("テーマカラー"),
     "themeMode": MessageLookupByLibrary.simpleMessage("テーマモード"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("オーロラ"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("デフォルト"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("深夜"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("ミニマル"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("ウォームゴールド"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("テーマセット"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("現在の回線"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("通常回線"),

@@ -16788,6 +16788,161 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Appearance and personalization`
+  String get businessPersonalizationTitle {
+    return Intl.message(
+      'Appearance and personalization',
+      name: 'businessPersonalizationTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Theme sets`
+  String get themePresets {
+    return Intl.message('Theme sets', name: 'themePresets', desc: '', args: []);
+  }
+
+  /// `Default`
+  String get themePresetDefault {
+    return Intl.message(
+      'Default',
+      name: 'themePresetDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Midnight`
+  String get themePresetMidnight {
+    return Intl.message(
+      'Midnight',
+      name: 'themePresetMidnight',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Aurora`
+  String get themePresetAurora {
+    return Intl.message(
+      'Aurora',
+      name: 'themePresetAurora',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Minimal`
+  String get themePresetMinimal {
+    return Intl.message(
+      'Minimal',
+      name: 'themePresetMinimal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warm gold`
+  String get themePresetWarmGold {
+    return Intl.message(
+      'Warm gold',
+      name: 'themePresetWarmGold',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `App icon`
+  String get launcherIconTitle {
+    return Intl.message(
+      'App icon',
+      name: 'launcherIconTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your launcher may take a moment to refresh; some launchers briefly remove the icon.`
+  String get launcherIconRefreshNote {
+    return Intl.message(
+      'Your launcher may take a moment to refresh; some launchers briefly remove the icon.',
+      name: 'launcherIconRefreshNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Default`
+  String get launcherIconDefault {
+    return Intl.message(
+      'Default',
+      name: 'launcherIconDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Minimal white`
+  String get launcherIconMinimalWhite {
+    return Intl.message(
+      'Minimal white',
+      name: 'launcherIconMinimalWhite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `White on blue`
+  String get launcherIconBlueWhite {
+    return Intl.message(
+      'White on blue',
+      name: 'launcherIconBlueWhite',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Overlay strength`
+  String get backgroundOverlay {
+    return Intl.message(
+      'Overlay strength',
+      name: 'backgroundOverlay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Light`
+  String get backgroundOverlayLight {
+    return Intl.message(
+      'Light',
+      name: 'backgroundOverlayLight',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strong`
+  String get backgroundOverlayStrong {
+    return Intl.message(
+      'Strong',
+      name: 'backgroundOverlayStrong',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current set`
+  String get currentThemeSet {
+    return Intl.message(
+      'Current set',
+      name: 'currentThemeSet',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

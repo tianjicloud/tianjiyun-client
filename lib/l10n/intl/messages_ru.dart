@@ -646,6 +646,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Горы"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Туманность"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Орбита"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage(
+      "Затемнение фона",
+    ),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("Слабое"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("Сильное"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("Планета"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Фоновая проверка домашнего IP",
@@ -1041,6 +1046,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("Выход"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "Переопределения подписки",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "Внешний вид и персонализация",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "Порт 7890 занят другой программой, поэтому TianjiCloud не может его прослушивать. Сетевые настройки не изменены, вы можете продолжить просмотр сайтов.",
@@ -1681,6 +1689,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Содержит кнопку запуска, удалить нельзя",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("Текущий"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("Текущий набор"),
     "currentUsage": MessageLookupByLibrary.simpleMessage(
       "Использовано за период",
     ),
@@ -2612,6 +2621,19 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "В прошлый раз приложение неожиданно завершилось во время запуска. Автоматическая настройка для этого запуска пропущена; вы можете запустить её вручную.",
+    ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
+      "Белый на синем",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "Минималистичный белый",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "Рабочему столу может понадобиться время для обновления; некоторые оболочки ненадолго скрывают значок.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
+      "Значок приложения",
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Макет"),
     "light": MessageLookupByLibrary.simpleMessage("Светлая"),
@@ -4080,6 +4102,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Режим темы"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("Сияние"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Полночь"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Минимализм"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage(
+      "Тёплое золото",
+    ),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Наборы тем"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Текущая линия"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Обычная линия"),

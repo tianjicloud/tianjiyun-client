@@ -276,18 +276,18 @@ List<Widget> _generalSections(BuildContext context, WidgetRef ref) {
       title: l10n.businessToolsAppearanceLanguage,
       children: [
         TjRow.nav(
+          leading: const GlyphIcon(AppGlyphs.paintbrush),
+          title: l10n.businessPersonalizationTitle,
+          value: themeLabel,
+          onTap: () =>
+              BaseNavigator.push(context, const ThemeView(business: true)),
+        ),
+        TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.dashboard),
           title: l10n.dashboardCardsTitle,
           subtitle: l10n.adjustDashboardCardsDescription,
           onTap: () =>
               BaseNavigator.push(context, const BusinessDashboardEditPage()),
-        ),
-        TjRow.nav(
-          leading: const GlyphIcon(AppGlyphs.paintbrush),
-          title: l10n.businessToolsAppearance,
-          value: themeLabel,
-          onTap: () =>
-              BaseNavigator.push(context, const ThemeView(business: true)),
         ),
         TjRow.nav(
           leading: const GlyphIcon(AppGlyphs.language),

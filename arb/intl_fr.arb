@@ -2205,5 +2205,21 @@
   "siteRulesConflict": "Les règles ont été modifiées ailleurs. Elles ont été actualisées.",
   "siteRulesInvalidDomain": "Saisissez un nom de domaine valide.",
   "siteRulesSaveFailed": "Impossible d’enregistrer les règles des sites",
-  "siteRulesRequestFailed": "La requête a échoué."
+  "siteRulesRequestFailed": "La requête a échoué.",
+  "businessPersonalizationTitle": "Apparence et personnalisation",
+  "themePresets": "Thèmes prédéfinis",
+  "themePresetDefault": "Par défaut",
+  "themePresetMidnight": "Minuit",
+  "themePresetAurora": "Aurore",
+  "themePresetMinimal": "Minimaliste",
+  "themePresetWarmGold": "Or chaud",
+  "launcherIconTitle": "Icône de l’application",
+  "launcherIconRefreshNote": "Le lanceur peut mettre un instant à s’actualiser ; certaines interfaces masquent brièvement l’icône.",
+  "launcherIconDefault": "Par défaut",
+  "launcherIconMinimalWhite": "Blanc minimal",
+  "launcherIconBlueWhite": "Blanc sur bleu",
+  "backgroundOverlay": "Intensité du voile",
+  "backgroundOverlayLight": "Léger",
+  "backgroundOverlayStrong": "Fort",
+  "currentThemeSet": "Thème actuel"
 }

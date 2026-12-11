@@ -395,6 +395,9 @@ Map<String, Object?> buildCloudBackupData({
   );
   final sanitizedVpn = _stripUrls(_toPlainJsonMap(vpnSetting.toJson()));
   final sanitizedTheme = _stripUrls(_toPlainJsonMap(themeSetting.toJson()));
+  if (themeSetting.background == 'custom') {
+    sanitizedTheme['background'] = 'solid';
+  }
   final Map<String, Object?>? profilePrefs = tianjiProfile == null
       ? null
       : {

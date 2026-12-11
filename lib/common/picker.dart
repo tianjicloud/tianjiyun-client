@@ -7,6 +7,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class Picker {
+  Future<File?> pickBackgroundImage() async {
+    if (system.isAndroid) {
+      final selected = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+      return selected == null ? null : File(selected.path);
+    }
+    final selected = await FilePicker.pickFile(type: FileType.image);
+    return selected?.path == null ? null : File(selected!.path!);
+  }
+
   Future<PlatformFile?> pickerFile() async {
     return FilePicker.pickFile(initialDirectory: await appPath.downloadDirPath);
   }

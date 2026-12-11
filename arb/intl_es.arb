@@ -2205,5 +2205,21 @@
   "siteRulesConflict": "Las reglas cambiaron en otro lugar. Se han actualizado.",
   "siteRulesInvalidDomain": "Introduce un nombre de dominio válido.",
   "siteRulesSaveFailed": "No se pudieron guardar las reglas del sitio",
-  "siteRulesRequestFailed": "La solicitud ha fallado."
+  "siteRulesRequestFailed": "La solicitud ha fallado.",
+  "businessPersonalizationTitle": "Apariencia y personalización",
+  "themePresets": "Temas",
+  "themePresetDefault": "Predeterminado",
+  "themePresetMidnight": "Medianoche",
+  "themePresetAurora": "Aurora",
+  "themePresetMinimal": "Minimalista",
+  "themePresetWarmGold": "Oro cálido",
+  "launcherIconTitle": "Icono de la aplicación",
+  "launcherIconRefreshNote": "El lanzador puede tardar un momento en actualizarse; algunos lanzadores ocultan el icono brevemente.",
+  "launcherIconDefault": "Predeterminado",
+  "launcherIconMinimalWhite": "Blanco minimalista",
+  "launcherIconBlueWhite": "Blanco sobre azul",
+  "backgroundOverlay": "Intensidad de la capa",
+  "backgroundOverlayLight": "Suave",
+  "backgroundOverlayStrong": "Intensa",
+  "currentThemeSet": "Tema actual"
 }

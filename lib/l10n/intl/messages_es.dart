@@ -657,6 +657,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Montañas"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Nebulosa"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Órbita"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage(
+      "Intensidad de la capa",
+    ),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("Suave"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("Intensa"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("Planeta"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
@@ -1059,6 +1064,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("Salida"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "Ajustes sobrescritos",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "Apariencia y personalización",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "Otro programa está usando el puerto 7890 y TianjiCloud no puede escucharlo. La configuración de red no se ha cambiado; puedes seguir navegando normalmente.",
@@ -1702,6 +1710,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Contiene el botón de inicio y no se puede quitar",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("Actual"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("Tema actual"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("Uso del periodo"),
     "custom": MessageLookupByLibrary.simpleMessage("Personalizado"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("Añadir proxy"),
@@ -2649,6 +2658,21 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "La última vez, la app se cerró inesperadamente mientras se iniciaba. En este inicio se ha omitido la configuración automática; puedes iniciarla manualmente para reintentarlo.",
+    ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
+      "Blanco sobre azul",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage(
+      "Predeterminado",
+    ),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "Blanco minimalista",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "El lanzador puede tardar un momento en actualizarse; algunos lanzadores ocultan el icono brevemente.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage(
+      "Icono de la aplicación",
     ),
     "layout": MessageLookupByLibrary.simpleMessage("Diseño"),
     "light": MessageLookupByLibrary.simpleMessage("Claro"),
@@ -4151,6 +4175,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Tema"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Color del tema"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Modo del tema"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage(
+      "Predeterminado",
+    ),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Medianoche"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimalista"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Oro cálido"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Temas"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Línea actual"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Línea normal"),

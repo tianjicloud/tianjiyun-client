@@ -2205,5 +2205,21 @@
   "siteRulesConflict": "规则已在别处更新，已刷新。",
   "siteRulesInvalidDomain": "请输入有效的域名。",
   "siteRulesSaveFailed": "无法保存网站规则",
-  "siteRulesRequestFailed": "请求失败，请稍后重试。"
+  "siteRulesRequestFailed": "请求失败，请稍后重试。",
+  "businessPersonalizationTitle": "外观与个性化",
+  "themePresets": "主题套装",
+  "themePresetDefault": "默认",
+  "themePresetMidnight": "深夜",
+  "themePresetAurora": "极光",
+  "themePresetMinimal": "极简",
+  "themePresetWarmGold": "暖金",
+  "launcherIconTitle": "桌面图标",
+  "launcherIconRefreshNote": "切换后桌面可能需要片刻刷新，部分启动器会短暂移除图标。",
+  "launcherIconDefault": "默认",
+  "launcherIconMinimalWhite": "极简白",
+  "launcherIconBlueWhite": "蓝底白",
+  "backgroundOverlay": "遮罩深浅",
+  "backgroundOverlayLight": "浅",
+  "backgroundOverlayStrong": "深",
+  "currentThemeSet": "当前套装"
 }

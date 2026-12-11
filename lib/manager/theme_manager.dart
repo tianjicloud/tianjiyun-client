@@ -114,6 +114,11 @@ class ThemeManager extends ConsumerWidget {
                 preset: ref.watch(
                   themeSettingProvider.select((state) => state.background),
                 ),
+                customOverlay: ref.watch(
+                  themeSettingProvider.select(
+                    (state) => state.customBackgroundOverlay,
+                  ),
+                ),
                 child: RepaintBoundary(child: _buildSystemUi(child)),
               );
             },

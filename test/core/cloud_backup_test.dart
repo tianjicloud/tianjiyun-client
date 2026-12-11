@@ -353,4 +353,20 @@ void main() {
       );
     },
   );
+
+  test('cloud backup replaces a custom background with a built-in preset', () {
+    final data = buildCloudBackupData(
+      appSetting: const AppSettingProps(),
+      clashConfig: const PatchClashConfig(),
+      networkSetting: const NetworkProps(),
+      vpnSetting: const VpnProps(),
+      themeSetting: const ThemeProps(background: 'custom'),
+    );
+
+    expect(
+      (data['theme_setting'] as Map<String, Object?>)['background'],
+      'solid',
+    );
+    expect(json.encode(data), isNot(contains('customThemeBackground')));
+  });
 }

@@ -621,6 +621,7 @@ abstract class ThemeProps with _$ThemeProps {
     @JsonKey(readValue: _readColorStyle)
     ColorStyle colorStyle,
     @Default('solid') String background,
+    @Default(1) int customBackgroundOverlay,
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
     @Default(false) bool followSystemAccent,

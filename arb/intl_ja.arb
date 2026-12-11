@@ -2205,5 +2205,21 @@
   "siteRulesConflict": "別の場所でルールが更新されたため、再読み込みしました。",
   "siteRulesInvalidDomain": "有効なドメイン名を入力してください。",
   "siteRulesSaveFailed": "ウェブサイトルールを保存できませんでした",
-  "siteRulesRequestFailed": "リクエストに失敗しました。"
+  "siteRulesRequestFailed": "リクエストに失敗しました。",
+  "businessPersonalizationTitle": "外観とカスタマイズ",
+  "themePresets": "テーマセット",
+  "themePresetDefault": "デフォルト",
+  "themePresetMidnight": "深夜",
+  "themePresetAurora": "オーロラ",
+  "themePresetMinimal": "ミニマル",
+  "themePresetWarmGold": "ウォームゴールド",
+  "launcherIconTitle": "アプリアイコン",
+  "launcherIconRefreshNote": "ホーム画面の更新に少し時間がかかる場合があります。一部のランチャーではアイコンが一時的に消えることがあります。",
+  "launcherIconDefault": "デフォルト",
+  "launcherIconMinimalWhite": "ミニマルホワイト",
+  "launcherIconBlueWhite": "ブルーに白",
+  "backgroundOverlay": "オーバーレイの濃さ",
+  "backgroundOverlayLight": "薄い",
+  "backgroundOverlayStrong": "濃い",
+  "currentThemeSet": "現在のセット"
 }

@@ -477,6 +477,8 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
       ) ??
       ColorStyle.vivid,
   background: json['background'] as String? ?? 'solid',
+  customBackgroundOverlay:
+      (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
   pureBlack: json['pureBlack'] as bool? ?? false,
   sidebarBlur: json['sidebarBlur'] as bool? ?? false,
   followSystemAccent: json['followSystemAccent'] as bool? ?? false,
@@ -499,6 +501,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
       'colorStyle': _$ColorStyleEnumMap[instance.colorStyle]!,
       'background': instance.background,
+      'customBackgroundOverlay': instance.customBackgroundOverlay,
       'pureBlack': instance.pureBlack,
       'sidebarBlur': instance.sidebarBlur,
       'followSystemAccent': instance.followSystemAccent,

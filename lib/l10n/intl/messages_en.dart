@@ -625,6 +625,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundMountains": MessageLookupByLibrary.simpleMessage("Mountains"),
     "backgroundNebula": MessageLookupByLibrary.simpleMessage("Nebula"),
     "backgroundOrbit": MessageLookupByLibrary.simpleMessage("Orbit"),
+    "backgroundOverlay": MessageLookupByLibrary.simpleMessage(
+      "Overlay strength",
+    ),
+    "backgroundOverlayLight": MessageLookupByLibrary.simpleMessage("Light"),
+    "backgroundOverlayStrong": MessageLookupByLibrary.simpleMessage("Strong"),
     "backgroundPlanet": MessageLookupByLibrary.simpleMessage("Planet"),
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Background residential check",
@@ -997,6 +1002,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOutboundLabel": MessageLookupByLibrary.simpleMessage("Outbound"),
     "businessOverrideSettings": MessageLookupByLibrary.simpleMessage(
       "Subscription overrides",
+    ),
+    "businessPersonalizationTitle": MessageLookupByLibrary.simpleMessage(
+      "Appearance and personalization",
     ),
     "businessPortConflictTip": MessageLookupByLibrary.simpleMessage(
       "Port 7890 is occupied by another program, so TianjiCloud can\'t listen on it. Your network settings haven\'t been changed; you can continue browsing normally.",
@@ -1614,6 +1622,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Holds the start button and can\'t be removed",
     ),
     "currentProfileLabel": MessageLookupByLibrary.simpleMessage("Current"),
+    "currentThemeSet": MessageLookupByLibrary.simpleMessage("Current set"),
     "currentUsage": MessageLookupByLibrary.simpleMessage("Current usage"),
     "custom": MessageLookupByLibrary.simpleMessage("Custom"),
     "customAddProxy": MessageLookupByLibrary.simpleMessage("Add proxy"),
@@ -2498,6 +2507,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "launchInterruptedTip": MessageLookupByLibrary.simpleMessage(
       "The app exited unexpectedly while it was starting up last time. Automatic setup was skipped for this launch; you can start it manually to retry.",
     ),
+    "launcherIconBlueWhite": MessageLookupByLibrary.simpleMessage(
+      "White on blue",
+    ),
+    "launcherIconDefault": MessageLookupByLibrary.simpleMessage("Default"),
+    "launcherIconMinimalWhite": MessageLookupByLibrary.simpleMessage(
+      "Minimal white",
+    ),
+    "launcherIconRefreshNote": MessageLookupByLibrary.simpleMessage(
+      "Your launcher may take a moment to refresh; some launchers briefly remove the icon.",
+    ),
+    "launcherIconTitle": MessageLookupByLibrary.simpleMessage("App icon"),
     "layout": MessageLookupByLibrary.simpleMessage("Layout"),
     "light": MessageLookupByLibrary.simpleMessage("Light"),
     "lineIssueTip": m86,
@@ -3889,6 +3909,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Theme"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Theme color"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Theme mode"),
+    "themePresetAurora": MessageLookupByLibrary.simpleMessage("Aurora"),
+    "themePresetDefault": MessageLookupByLibrary.simpleMessage("Default"),
+    "themePresetMidnight": MessageLookupByLibrary.simpleMessage("Midnight"),
+    "themePresetMinimal": MessageLookupByLibrary.simpleMessage("Minimal"),
+    "themePresetWarmGold": MessageLookupByLibrary.simpleMessage("Warm gold"),
+    "themePresets": MessageLookupByLibrary.simpleMessage("Theme sets"),
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("Current line"),
     "tianjiLineIp": m145,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("Regular line"),

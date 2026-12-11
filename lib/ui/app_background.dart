@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:ui' show ImageFilter;
+
+import 'package:fl_clash/common/theme_background.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -6,10 +10,12 @@ class AppBackgroundScope extends InheritedWidget {
   const AppBackgroundScope({
     super.key,
     required this.preset,
+    this.customOverlay = 1,
     required super.child,
   });
 
   final String preset;
+  final int customOverlay;
 
   static String of(BuildContext context) =>
       context
@@ -27,11 +33,11 @@ class AppBackgroundScope extends InheritedWidget {
   ];
 
   static bool hasImage(BuildContext context) =>
-      imagePresets.contains(of(context));
+      imagePresets.contains(of(context)) || of(context) == 'custom';
 
   @override
   bool updateShouldNotify(AppBackgroundScope oldWidget) =>
-      preset != oldWidget.preset;
+      preset != oldWidget.preset || customOverlay != oldWidget.customOverlay;
 }
 
 class AppBackground extends StatelessWidget {
@@ -51,6 +57,11 @@ class AppBackground extends StatelessWidget {
         false;
     final visible = enabled && AppBackgroundScope.hasImage(context);
     final preset = AppBackgroundScope.of(context);
+    final customOverlay =
+        context
+            .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
+            ?.customOverlay ??
+        1;
     final dark = scheme.brightness == Brightness.dark;
     return Stack(
       children: [
@@ -59,6 +70,43 @@ class AppBackground extends StatelessWidget {
             child: RepaintBoundary(
               child: !visible || inherited
                   ? const SizedBox.shrink()
+                  : preset == 'custom'
+                  ? ValueListenableBuilder<int>(
+                      valueListenable: themeBackgroundRevision,
+                      builder: (context, revision, _) => FutureBuilder<File?>(
+                        future: existingThemeBackground(),
+                        builder: (context, snapshot) {
+                          final file = snapshot.data;
+                          if (file == null) {
+                            return ColoredBox(
+                              color: SurfaceLevel.page.colorOf(scheme),
+                            );
+                          }
+                          final alpha = switch (customOverlay.clamp(0, 2)) {
+                            0 => 0.58,
+                            1 => 0.72,
+                            _ => 0.84,
+                          };
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ImageFiltered(
+                                imageFilter: ImageFilter.blur(
+                                  sigmaX: 3,
+                                  sigmaY: 3,
+                                ),
+                                child: Image.file(file, fit: BoxFit.cover),
+                              ),
+                              ColoredBox(
+                                color: SurfaceLevel.page
+                                    .colorOf(scheme)
+                                    .withValues(alpha: alpha),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    )
                   : LayoutBuilder(
                       builder: (context, constraints) {
                         final planet = preset == 'planet';

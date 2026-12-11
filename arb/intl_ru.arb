@@ -2205,5 +2205,21 @@
   "siteRulesConflict": "Правила изменились в другом месте. Данные обновлены.",
   "siteRulesInvalidDomain": "Введите корректное доменное имя.",
   "siteRulesSaveFailed": "Не удалось сохранить правила сайтов",
-  "siteRulesRequestFailed": "Не удалось выполнить запрос."
+  "siteRulesRequestFailed": "Не удалось выполнить запрос.",
+  "businessPersonalizationTitle": "Внешний вид и персонализация",
+  "themePresets": "Наборы тем",
+  "themePresetDefault": "По умолчанию",
+  "themePresetMidnight": "Полночь",
+  "themePresetAurora": "Сияние",
+  "themePresetMinimal": "Минимализм",
+  "themePresetWarmGold": "Тёплое золото",
+  "launcherIconTitle": "Значок приложения",
+  "launcherIconRefreshNote": "Рабочему столу может понадобиться время для обновления; некоторые оболочки ненадолго скрывают значок.",
+  "launcherIconDefault": "По умолчанию",
+  "launcherIconMinimalWhite": "Минималистичный белый",
+  "launcherIconBlueWhite": "Белый на синем",
+  "backgroundOverlay": "Затемнение фона",
+  "backgroundOverlayLight": "Слабое",
+  "backgroundOverlayStrong": "Сильное",
+  "currentThemeSet": "Текущий набор"
 }
