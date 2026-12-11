@@ -8,7 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/profiles/add.dart'
-    show scanAndBindDevice, scanBindLabel, showBindCodeDialog;
+    show canScanBindQr, scanAndBindDevice, scanBindLabel, showBindCodeDialog;
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -429,7 +429,7 @@ class _WelcomeView extends ConsumerWidget {
             icon: const GlyphIcon(AppGlyphs.qrCode),
             onPressed: () => _scan(context, ref),
           ),
-        if (!system.isTV) ...[
+        if (!system.isTV && (!system.isDesktop || canScanBindQr)) ...[
           const SizedBox(height: TjSpace.xs),
           if (system.isDesktop)
             TjButton.secondary(

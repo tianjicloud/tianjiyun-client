@@ -51,7 +51,13 @@ const _p256SpkiPrefix = <int>[
 ];
 
 String? normalizeBindingCode(String raw) {
-  final cleaned = raw.replaceAll(RegExp(r'[\s-]+'), '').toUpperCase();
+  // Same reading as the server: O is 0, I and L are 1, so a code typed with
+  // the look-alike letter still binds.
+  final cleaned = raw
+      .replaceAll(RegExp(r'[\s-]+'), '')
+      .toUpperCase()
+      .replaceAll('O', '0')
+      .replaceAll(RegExp('[IL]'), '1');
   if (!_crockfordCodePattern.hasMatch(cleaned)) return null;
   return cleaned;
 }
@@ -660,7 +666,7 @@ class DeviceBindingClient {
           body: body,
           timeout: timeout,
         );
-        if (response.statusCode >= 500 && i < hosts.length - 1) continue;
+        if (_tryNextHost(response) && i < hosts.length - 1) continue;
         return response;
       } on DeviceBindingException {
         rethrow;
@@ -749,7 +755,7 @@ class DeviceBindingClient {
           body: payload,
           timeout: timeout,
         );
-        if (response.statusCode >= 500 && i < hosts.length - 1) {
+        if (_tryNextHost(response) && i < hosts.length - 1) {
           continue;
         }
         return _parseBindResponse(response);
@@ -907,6 +913,20 @@ class DeviceBindingClient {
       return decoded is Map<String, dynamic> ? decoded : null;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// A 5xx, or a 404 the device API did not write: every answer of ours is a
+  /// JSON object with a "code", so a bare "Not Found" comes from an entry
+  /// that does not route this path, and the code is not what is wrong.
+  bool _tryNextHost(DeviceHttpResponse response) {
+    if (response.statusCode >= 500) return true;
+    if (response.statusCode != HttpStatus.notFound) return false;
+    try {
+      final body = json.decode(response.body);
+      return body is! Map || body['code'] == null;
+    } catch (_) {
+      return true;
     }
   }
 
