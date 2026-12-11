@@ -534,6 +534,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "This profile is encrypted with age and needs an age secret key to decrypt",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("Agree"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage("AI availability"),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "“AI availability” on Home and one-tap diagnosis check these services",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("All"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage(
       "All referenced proxies",
@@ -550,25 +554,56 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("Already up to date"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("Always-on VPN"),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "Always-on is on. Also turn on “Block connections without VPN”.",
+      "On; also turn on break protection",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.",
+      "Turn on in system settings so nothing leaks when it drops",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
       "Open system settings",
     ),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "Block connections without VPN",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage(
+      "Turn on both in system settings",
+    ),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage("Always-on VPN"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "Once enabled, the phone loses internet access whenever the VPN is not connected (for example, when your plan expires). You can turn it off in system settings at any time.",
     ),
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "Google also estimates location from nearby Wi-Fi and cell towers, which a proxy cannot hide. If that concerns you, turn off “Google location accuracy” in system settings.",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("Not now"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage(
+      "Offline until connected",
+    ),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "For example when the plan expires; you can turn it off in system settings any time",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage(
+      "A steadier location",
+    ),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Lowers the chance Google places you in China",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage(
+      "No leaks when it drops",
+    ),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "While the VPN is down, traffic never bypasses Tianji Cloud",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
       "Breakdown protection is on",
     ),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "Recommended: no traffic leaks when the connection drops",
+      "Recommended: no leaks when it drops",
+    ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("Off"),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("On"),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage(
+      "Partly on",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android runs the kernel in the same process, so this is combined memory.",
@@ -2068,6 +2103,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationIPASN": MessageLookupByLibrary.simpleMessage(
       "Destination IP ASN",
     ),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "A wrong change can break the connection. Edit only with support\'s guidance.",
+    ),
     "details": m73,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Relies on a third-party API; for reference only",
@@ -2503,6 +2541,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "generateCertificate": MessageLookupByLibrary.simpleMessage(
       "Generate certificate",
     ),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Geo data"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m81,
     "geoUpdated": m82,
@@ -2642,6 +2681,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyConflictWith": m86,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Global hotkeys work even while the window is hidden. Tap an action to record its key combination.",
+    ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "Tap a row, then press the new combination; press Esc to clear.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage(
       "Hotkey management",
@@ -2874,7 +2916,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage(
       "TCP keep-alive interval",
     ),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage("Connection"),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage("Resolving"),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "Whether the core handles IPv6 traffic",
+    ),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("Kernel memory"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage("Core options"),
     "key": MessageLookupByLibrary.simpleMessage("Key"),
     "ko": MessageLookupByLibrary.simpleMessage("Korean"),
     "label": MessageLookupByLibrary.simpleMessage("Label"),
@@ -2954,6 +3002,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("Info"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("Warning"),
     "logLevel": MessageLookupByLibrary.simpleMessage("Log level"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("Debug"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("Off"),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("Record level"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "Send the code to support and they can find the matching logs. Tap a row to copy it.",
     ),
@@ -2972,6 +3023,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "Support requested your logs",
     ),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage(
+      "Save logs on this device",
+    ),
+    "logSettings": MessageLookupByLibrary.simpleMessage("Log settings"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage(
       "Upload logs to support",
     ),
@@ -3324,6 +3379,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Obfuscation password",
     ),
     "onDemand": MessageLookupByLibrary.simpleMessage("On demand"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("Add Wi-Fi"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("Allowed"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "Wi-Fi that needs no proxy",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("Authorize"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Needed to read the Wi-Fi name",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("Permissions"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "Disconnect on the Wi-Fi below, resume when you leave",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "Checking internet access…",
     ),
@@ -4409,6 +4477,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Entries added here replace the virtual adapter settings of every profile; anything not added keeps the profile\'s own setting. Entries a custom profile adds itself take precedence.",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage(
+      "Virtual adapter settings",
+    ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "The virtual network adapter failed to start, so the system proxy is used temporarily.",
     ),
@@ -4432,6 +4503,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "undo": MessageLookupByLibrary.simpleMessage("Undo"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("Unified delay"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage(
+      "Leave the handshake out of delay results",
+    ),
     "unknown": MessageLookupByLibrary.simpleMessage("Unknown"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage(
       "Unknown network error",

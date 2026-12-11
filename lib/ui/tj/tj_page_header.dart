@@ -41,6 +41,8 @@ class TjPageHeader extends StatelessWidget {
     this.gutter,
     this.titleStyle,
     this.minHeight,
+    this.leading,
+    this.top,
   });
 
   final String title;
@@ -49,18 +51,27 @@ class TjPageHeader extends StatelessWidget {
   final TextStyle? titleStyle;
   final double? minHeight;
 
+  /// Replaces the back button, for a page that draws its own.
+  final Widget? leading;
+
+  /// The gap above the bar, for a page that sits its title where another
+  /// page's own bar does; [TjPageToolbar.topOf] otherwise.
+  final double? top;
+
   @override
   Widget build(BuildContext context) {
     assert(actions.length <= 2, 'A TjPageHeader holds at most two actions.');
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
     return TjPageToolbar(
-      leading: canPop
-          ? TjBackButton(onPressed: () => context.safeNestedPop())
-          : null,
+      leading:
+          leading ??
+          (canPop
+              ? TjBackButton(onPressed: () => context.safeNestedPop())
+              : null),
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       actions: actions,
-      top: TjPageToolbar.topOf(context),
+      top: top ?? TjPageToolbar.topOf(context),
       gutter: gutter,
       titleStyle: titleStyle,
       minHeight: minHeight,

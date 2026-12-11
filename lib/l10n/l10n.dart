@@ -14613,10 +14613,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.`
+  /// `Turn on in system settings so nothing leaks when it drops`
   String get alwaysOnVpnDescription {
     return Intl.message(
-      'Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.',
+      'Turn on in system settings so nothing leaks when it drops',
       name: 'alwaysOnVpnDescription',
       desc: '',
       args: [],
@@ -14633,20 +14633,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Always-on is on. Also turn on “Block connections without VPN”.`
+  /// `On; also turn on break protection`
   String get alwaysOnVpnAlwaysOnOnly {
     return Intl.message(
-      'Always-on is on. Also turn on “Block connections without VPN”.',
+      'On; also turn on break protection',
       name: 'alwaysOnVpnAlwaysOnOnly',
       desc: '',
       args: [],
     );
   }
 
-  /// `Recommended: no traffic leaks when the connection drops`
+  /// `Recommended: no leaks when it drops`
   String get alwaysOnVpnRecommended {
     return Intl.message(
-      'Recommended: no traffic leaks when the connection drops',
+      'Recommended: no leaks when it drops',
       name: 'alwaysOnVpnRecommended',
       desc: '',
       args: [],
@@ -18470,6 +18470,341 @@ class AppLocalizations {
     return Intl.message(
       'Printers, NAS and similar skip the proxy',
       name: 'businessLocalDirectDescMobile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A wrong change can break the connection. Edit only with support's guidance.`
+  String get detailRiskFootnote {
+    return Intl.message(
+      'A wrong change can break the connection. Edit only with support\'s guidance.',
+      name: 'detailRiskFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Geo data`
+  String get geoDataTitle {
+    return Intl.message('Geo data', name: 'geoDataTitle', desc: '', args: []);
+  }
+
+  /// `Core options`
+  String get kernelOptions {
+    return Intl.message(
+      'Core options',
+      name: 'kernelOptions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection`
+  String get kernelGroupConnection {
+    return Intl.message(
+      'Connection',
+      name: 'kernelGroupConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resolving`
+  String get kernelGroupResolve {
+    return Intl.message(
+      'Resolving',
+      name: 'kernelGroupResolve',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leave the handshake out of delay results`
+  String get unifiedDelayDesc {
+    return Intl.message(
+      'Leave the handshake out of delay results',
+      name: 'unifiedDelayDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Whether the core handles IPv6 traffic`
+  String get kernelIpv6Desc {
+    return Intl.message(
+      'Whether the core handles IPv6 traffic',
+      name: 'kernelIpv6Desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI availability`
+  String get aiAvailability {
+    return Intl.message(
+      'AI availability',
+      name: 'aiAvailability',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `“AI availability” on Home and one-tap diagnosis check these services`
+  String get aiChecksFootnote {
+    return Intl.message(
+      '“AI availability” on Home and one-tap diagnosis check these services',
+      name: 'aiChecksFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect on the Wi-Fi below, resume when you leave`
+  String get onDemandToggleDesc {
+    return Intl.message(
+      'Disconnect on the Wi-Fi below, resume when you leave',
+      name: 'onDemandToggleDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wi-Fi that needs no proxy`
+  String get onDemandExcludeGroup {
+    return Intl.message(
+      'Wi-Fi that needs no proxy',
+      name: 'onDemandExcludeGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add Wi-Fi`
+  String get onDemandAddWifi {
+    return Intl.message(
+      'Add Wi-Fi',
+      name: 'onDemandAddWifi',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Permissions`
+  String get onDemandPermissions {
+    return Intl.message(
+      'Permissions',
+      name: 'onDemandPermissions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Allowed`
+  String get onDemandAllowed {
+    return Intl.message('Allowed', name: 'onDemandAllowed', desc: '', args: []);
+  }
+
+  /// `Authorize`
+  String get onDemandGoAuthorize {
+    return Intl.message(
+      'Authorize',
+      name: 'onDemandGoAuthorize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Needed to read the Wi-Fi name`
+  String get onDemandLocationDesc {
+    return Intl.message(
+      'Needed to read the Wi-Fi name',
+      name: 'onDemandLocationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off`
+  String get alwaysOnVpnStatusOff {
+    return Intl.message(
+      'Off',
+      name: 'alwaysOnVpnStatusOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On`
+  String get alwaysOnVpnStatusOn {
+    return Intl.message('On', name: 'alwaysOnVpnStatusOn', desc: '', args: []);
+  }
+
+  /// `Partly on`
+  String get alwaysOnVpnStatusPartial {
+    return Intl.message(
+      'Partly on',
+      name: 'alwaysOnVpnStatusPartial',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No leaks when it drops`
+  String get alwaysOnVpnPointNoLeak {
+    return Intl.message(
+      'No leaks when it drops',
+      name: 'alwaysOnVpnPointNoLeak',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `While the VPN is down, traffic never bypasses Tianji Cloud`
+  String get alwaysOnVpnPointNoLeakDesc {
+    return Intl.message(
+      'While the VPN is down, traffic never bypasses Tianji Cloud',
+      name: 'alwaysOnVpnPointNoLeakDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Offline until connected`
+  String get alwaysOnVpnPointCutoff {
+    return Intl.message(
+      'Offline until connected',
+      name: 'alwaysOnVpnPointCutoff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `For example when the plan expires; you can turn it off in system settings any time`
+  String get alwaysOnVpnPointCutoffDesc {
+    return Intl.message(
+      'For example when the plan expires; you can turn it off in system settings any time',
+      name: 'alwaysOnVpnPointCutoffDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A steadier location`
+  String get alwaysOnVpnPointLocation {
+    return Intl.message(
+      'A steadier location',
+      name: 'alwaysOnVpnPointLocation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lowers the chance Google places you in China`
+  String get alwaysOnVpnPointLocationDesc {
+    return Intl.message(
+      'Lowers the chance Google places you in China',
+      name: 'alwaysOnVpnPointLocationDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn on both in system settings`
+  String get alwaysOnVpnHintTitle {
+    return Intl.message(
+      'Turn on both in system settings',
+      name: 'alwaysOnVpnHintTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Always-on VPN`
+  String get alwaysOnVpnHintVpn {
+    return Intl.message(
+      'Always-on VPN',
+      name: 'alwaysOnVpnHintVpn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Block connections without VPN`
+  String get alwaysOnVpnHintLockdown {
+    return Intl.message(
+      'Block connections without VPN',
+      name: 'alwaysOnVpnHintLockdown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not now`
+  String get alwaysOnVpnLater {
+    return Intl.message(
+      'Not now',
+      name: 'alwaysOnVpnLater',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Log settings`
+  String get logSettings {
+    return Intl.message(
+      'Log settings',
+      name: 'logSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Record level`
+  String get logRecordLevel {
+    return Intl.message(
+      'Record level',
+      name: 'logRecordLevel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save logs on this device`
+  String get logSaveLocal {
+    return Intl.message(
+      'Save logs on this device',
+      name: 'logSaveLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Debug`
+  String get logLevelDebug {
+    return Intl.message('Debug', name: 'logLevelDebug', desc: '', args: []);
+  }
+
+  /// `Off`
+  String get logLevelSilent {
+    return Intl.message('Off', name: 'logLevelSilent', desc: '', args: []);
+  }
+
+  /// `Tap a row, then press the new combination; press Esc to clear.`
+  String get hotkeyFootnote {
+    return Intl.message(
+      'Tap a row, then press the new combination; press Esc to clear.',
+      name: 'hotkeyFootnote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter settings`
+  String get tunParams {
+    return Intl.message(
+      'Virtual adapter settings',
+      name: 'tunParams',
       desc: '',
       args: [],
     );

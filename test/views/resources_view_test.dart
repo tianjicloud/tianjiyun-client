@@ -8,6 +8,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/resources.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -83,32 +84,6 @@ void main() {
     fail('timed out waiting for $finder');
   }
 
-  testWidgets('only a subscribed module is listed among the resources', (
-    tester,
-  ) async {
-    final date = DateTime(2026);
-    final container = createContainer(
-      modules: [
-        MitmModule(
-          id: 1,
-          name: 'Subscribed',
-          url: 'https://example.com/a.sgmodule',
-          lastUpdateTime: date,
-        ),
-        MitmModule(id: 2, name: 'Written here', lastUpdateTime: date),
-      ],
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: ResourcesView()),
-      ),
-    );
-    await pumpUntilFound(tester, find.text('Subscribed'));
-
-    expect(find.text('Written here'), findsNothing);
-  });
-
   testWidgets('a geo row opens its link editor without a per-row action', (
     tester,
   ) async {
@@ -134,13 +109,9 @@ void main() {
     for (final type in GeoResource.values) {
       final row = find.ancestor(
         of: find.text(type.name),
-        matching: find.byType(DecorationListItem),
+        matching: find.byType(TjRowContent),
       );
       expect(row, findsOneWidget);
-      expect(
-        find.ancestor(of: row, matching: find.byType(ItemPositionProvider)),
-        findsOneWidget,
-      );
       expect(
         find.descendant(of: row, matching: find.byType(Switch)),
         findsNothing,
@@ -274,7 +245,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     final geoItem = find.ancestor(
       of: find.text(GeoResource.MMDB.name),
-      matching: find.byType(DecorationListItem),
+      matching: find.byType(TjRowContent),
     );
     expect(
       find.descendant(of: geoItem, matching: find.byType(ActivityIndicator)),
@@ -317,13 +288,7 @@ void main() {
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
 
-    final iconSet = IconSet(
-      id: 1,
-      name: 'Remote icons',
-      url: 'https://example.com/icons.json',
-      lastUpdateTime: DateTime.now(),
-    );
-    final container = createContainer(iconSets: [iconSet]);
+    final container = createContainer();
     container.read(viewSizeProvider.notifier).update((_) => size);
 
     await tester.pumpWidget(
@@ -332,7 +297,7 @@ void main() {
         child: const TestApp(child: ResourcesView()),
       ),
     );
-    await pumpUntilFound(tester, find.text('Remote icons'));
+    await pumpUntilFound(tester, find.text(GeoResource.MMDB.name));
 
     final l10n = currentAppLocalizations;
     Future<void> openMenu(String title) async {
@@ -347,135 +312,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(copied, defaultGeoXUrl[GeoResource.MMDB]);
 
-    await openMenu('Remote icons');
-    expect(find.text(l10n.sync), findsOneWidget);
-    expect(find.text(l10n.edit), findsNothing);
-    await tester.tap(find.text(l10n.copyLink));
-    await tester.pumpAndSettle();
-    expect(copied, iconSet.url);
-
-    container.read(updatingKeysProvider.notifier).start(iconSet.updatingKey);
+    container
+        .read(updatingKeysProvider.notifier)
+        .start(GeoResource.MMDB.updatingKey);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    await rightClick(tester, find.text('Remote icons'));
+    await rightClick(tester, find.text(GeoResource.MMDB.name));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(l10n.copyLink), findsOneWidget);
     expect(find.text(l10n.sync), findsNothing);
-    expect(tester.takeException(), null);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
-
-  testWidgets('lists remote resources and shows which are updating', (
-    tester,
-  ) async {
-    const size = Size(1000, 1400);
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final remoteIconSet = IconSet(
-      id: 1,
-      name: 'Remote icons',
-      url: 'https://example.com/icons.json',
-      icons: const [
-        IconSetIcon(name: 'a', url: 'https://example.com/a.png'),
-        IconSetIcon(name: 'b', url: 'https://example.com/b.png'),
-      ],
-      lastUpdateTime: DateTime.now(),
-    );
-    const localIconSet = IconSet(id: 2, name: 'Local icons');
-    const remoteProvider = ClashProvider(
-      id: 3,
-      label: 'Remote set',
-      url: 'https://example.com/set.yaml',
-      behavior: RuleProviderBehavior.domain,
-    );
-    const localProvider = ClashProvider(id: 4, label: 'Local set');
-    final remoteScript = Script(
-      id: 5,
-      label: 'Remote script',
-      url: 'https://example.com/script.js',
-      lastUpdateTime: DateTime.now(),
-    );
-    final localScript = Script(
-      id: 6,
-      label: 'Local script',
-      lastUpdateTime: DateTime.now(),
-    );
-
-    final container = createContainer(
-      iconSets: [remoteIconSet, localIconSet],
-      ruleProviders: [remoteProvider, localProvider],
-      scripts: [remoteScript, localScript],
-    );
-    container.read(viewSizeProvider.notifier).update((_) => size);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: ResourcesView()),
-      ),
-    );
-    await pumpUntilFound(tester, find.text('Remote script'));
-
-    final l10n = currentAppLocalizations;
-    for (final title in [l10n.iconSets, l10n.ruleProviders, l10n.script]) {
-      expect(find.text(title), findsOneWidget);
-    }
-    for (final label in ['Remote icons', 'Remote set', 'Remote script']) {
-      expect(find.text(label), findsOneWidget);
-    }
-    for (final label in ['Local icons', 'Local set', 'Local script']) {
-      expect(find.text(label), findsNothing);
-    }
-    final iconSetItem = find.ancestor(
-      of: find.text('Remote icons'),
-      matching: find.byType(DecorationListItem),
-    );
-    final iconCount = find.descendant(
-      of: iconSetItem,
-      matching: find.widgetWithText(TonalChip, '2'),
-    );
-    expect(iconCount, findsOneWidget);
-    expect(
-      find.descendant(of: iconSetItem, matching: find.text(l10n.justNow)),
-      findsOneWidget,
-    );
-    expect(find.text(remoteIconSet.url), findsNothing);
-    await pumpUntilFound(
-      tester,
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Remote set'),
-          matching: find.byType(DecorationListItem),
-        ),
-        matching: find.text(l10n.unknown),
-      ),
-    );
-    expect(find.byType(ActivityIndicator), findsNothing);
-    expect(find.byGlyph(AppGlyphs.sync), findsOneWidget);
-
-    container
-        .read(updatingKeysProvider.notifier)
-        .start(remoteIconSet.updatingKey);
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(
-      find.descendant(
-        of: iconSetItem,
-        matching: find.byType(ActivityIndicator),
-      ),
-      findsOneWidget,
-    );
-    expect(iconCount, findsNothing);
-    expect(
-      find.descendant(of: iconSetItem, matching: find.text(l10n.justNow)),
-      findsOneWidget,
-    );
-    expect(find.byGlyph(AppGlyphs.sync), findsNothing);
     expect(tester.takeException(), null);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -488,16 +334,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final container = createContainer(
-      scripts: [
-        Script(
-          id: 1,
-          label: 'Remote script',
-          url: 'https://example.com/script.js',
-          lastUpdateTime: DateTime.now(),
-        ),
-      ],
-    );
+    final container = createContainer();
     container.read(viewSizeProvider.notifier).update((_) => size);
 
     await tester.pumpWidget(
@@ -521,7 +358,6 @@ void main() {
 
     final l10n = currentAppLocalizations;
     await pumpUntilFound(tester, find.text(GeoResource.MMDB.name));
-    expect(find.text('Remote script'), findsOneWidget);
     expect(find.text(l10n.unknown), findsNWidgets(GeoResource.values.length));
     await tester.pumpAndSettle();
     expect(tester.takeException(), null);

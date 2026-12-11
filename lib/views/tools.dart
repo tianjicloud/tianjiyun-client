@@ -234,10 +234,7 @@ class _RuleSettingsView extends ConsumerWidget {
           children: [
             _BusinessManageRow(
               title: l10n.general,
-              page: BaseScaffold(
-                title: l10n.general,
-                body: const GeneralOverridesView(showTitle: false),
-              ),
+              page: const GeneralOverridesView(),
             ),
             _BusinessManageRow(
               title: l10n.script,
@@ -618,10 +615,7 @@ class _TunSettingsView extends ConsumerWidget {
               MacOSPagedSheetRoute(
                 macOS: MacOSStyle.of(context),
                 reducedMotion: context.disableAnimations,
-                builder: (_) => BaseScaffold(
-                  title: l10n.systemService,
-                  body: const SystemServiceView(),
-                ),
+                builder: (_) => const SystemServiceView(),
               ),
             ),
             child: Padding(
@@ -979,9 +973,7 @@ class _SystemServiceItem extends StatelessWidget {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.settings),
       title: Text(title),
-      widget: context.isMobileView
-          ? BaseScaffold(title: title, body: const SystemServiceView())
-          : const SystemServiceView(),
+      widget: const SystemServiceView(),
     );
   }
 }

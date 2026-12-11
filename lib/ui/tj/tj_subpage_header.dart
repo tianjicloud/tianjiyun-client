@@ -15,7 +15,11 @@ class TjSubpageBackButton extends StatelessWidget {
     final scheme = context.colorScheme;
     final fill = context.raisedSurfaceLevel.colorOf(scheme);
     return Tooltip(
-      message: UiLocalizations.of(context).back,
+      // A page another covers keeps its bar, but only the top page's back
+      // button is one to find.
+      message: ModalRoute.of(context)?.isCurrent == false
+          ? ''
+          : UiLocalizations.of(context).back,
       child: SizedBox.square(
         dimension: 36,
         child: PressSurface(

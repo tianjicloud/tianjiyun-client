@@ -473,6 +473,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "このプロファイルは age で暗号化されており、復号には age 秘密鍵が必要です",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("同意する"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage("AI の可用性"),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "ホームの「AI の可用性」とワンタップ診断がこれらのサービスを確認します",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("すべて"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage(
       "参照されているすべてのプロキシ",
@@ -487,22 +491,47 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("最新バージョンです"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN を常時接続"),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "常時接続は有効です。『VPN なしの接続をブロック』も有効にしてください",
+      "オン。切断保護もオンに推奨",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "システム設定で天機雲を有効にすると、切断中も天機雲を経由しない通信を防げます。",
+      "システム設定でオンにすると切断時に漏れません",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("システム設定へ"),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "VPN を使わない接続をブロック",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage(
+      "システム設定で次の2つをオン",
+    ),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage("常時接続 VPN"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "有効にすると、VPN が接続されていない間はスマートフォンがインターネットに接続できなくなります（プランの期限切れなど）。必要に応じてシステム設定からいつでもオフにできます。",
     ),
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "Google は周囲の Wi-Fi や基地局からも位置を推定するため、プロキシでは防げません。気になる場合は、システム設定で「Google の位置情報の精度」をオフにしてください。",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("今はしない"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage(
+      "未接続時は通信が止まる",
+    ),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "例：プラン期限切れ時。システムでいつでもオフにできます",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage("位置が安定"),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Google に中国と判定される確率を下げます",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage("切断時に漏れない"),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "VPN 未接続時も、通信は天机云を迂回しません",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage("切断保護が有効です"),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "おすすめ：切断時にトラフィックが漏れません",
+      "オン推奨：切断時に漏れません",
     ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("オフ"),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("オン"),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage("一部オン"),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android ではコアと画面が同じプロセスで動くため、メモリを合算して表示します。",
     ),
@@ -1762,6 +1791,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destination": MessageLookupByLibrary.simpleMessage("宛先"),
     "destinationGeoIP": MessageLookupByLibrary.simpleMessage("宛先GeoIP"),
     "destinationIPASN": MessageLookupByLibrary.simpleMessage("宛先IP ASN"),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "誤って変更すると接続できなくなる場合があります。サポートの案内に従って変更してください。",
+    ),
     "details": m73,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "サードパーティAPIに依存しているため、参考値です",
@@ -2129,6 +2161,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ここで追加した項目は、すべてのプロファイルの該当設定を上書きします。追加していない項目はプロファイル自身の設定のままで、プロファイルにない場合はコアの既定値を使います。",
     ),
     "generateCertificate": MessageLookupByLibrary.simpleMessage("証明書を生成"),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Geo データ"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m81,
     "geoUpdated": m82,
@@ -2240,6 +2273,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyConflictWith": m86,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "グローバルホットキーはウィンドウが非表示でも有効です。アクションをタップしてキーの組み合わせを記録します。",
+    ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "行をタップして新しい組み合わせキーを押します。Esc でクリア。",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("ホットキー管理"),
     "hotkeyNeedsModifier": m87,
@@ -2453,7 +2489,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage(
       "TCPキープアライブ間隔",
     ),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage("接続"),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage("名前解決"),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "コアが IPv6 トラフィックを処理するか",
+    ),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("コアのメモリ"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage("コアオプション"),
     "key": MessageLookupByLibrary.simpleMessage("キー"),
     "ko": MessageLookupByLibrary.simpleMessage("韓国語"),
     "label": MessageLookupByLibrary.simpleMessage("ラベル"),
@@ -2523,6 +2565,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("情報"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("警告"),
     "logLevel": MessageLookupByLibrary.simpleMessage("ログレベル"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("デバッグ"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("記録しない"),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("記録レベル"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "Send the code to support and they can find the matching logs. Tap a row to copy it.",
     ),
@@ -2539,6 +2584,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("今はしない"),
     "logRequestReason": m102,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage("サポートがログを要求しています"),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage("ログを本機に保存"),
+    "logSettings": MessageLookupByLibrary.simpleMessage("ログ設定"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("サポートにログを送信"),
     "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
       "ログコードをサポートにお送りください。後で「設定 → ログアップロード履歴」またはウェブパネルの「マイデバイス」でも確認できます。",
@@ -2835,6 +2882,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "obfsParam": MessageLookupByLibrary.simpleMessage("難読化パラメータ"),
     "obfsPassword": MessageLookupByLibrary.simpleMessage("難読化パスワード"),
     "onDemand": MessageLookupByLibrary.simpleMessage("オンデマンド"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("Wi-Fi を追加"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("許可済み"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "プロキシ不要の Wi-Fi",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("許可する"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Wi-Fi 名の取得に必要です",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("権限"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "下の Wi-Fi に接続すると自動で切断し、離れると復帰します",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "インターネットアクセスを確認しています…",
     ),
@@ -3777,6 +3837,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "ここで追加した項目は、すべてのプロファイルの仮想アダプター設定を上書きします。追加していない項目はプロファイル自身の設定のままです。カスタムプロファイル自身が追加した項目が優先されます。",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage("仮想アダプターの設定"),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "仮想ネットワークアダプターを起動できなかったため、一時的にシステムプロキシを使用します。",
     ),
@@ -3800,6 +3861,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "undo": MessageLookupByLibrary.simpleMessage("元に戻す"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("統一遅延"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage(
+      "遅延結果からハンドシェイク時間を除く",
+    ),
     "unknown": MessageLookupByLibrary.simpleMessage("不明"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage("不明なネットワークエラー"),
     "unmaximize": MessageLookupByLibrary.simpleMessage("元に戻す"),

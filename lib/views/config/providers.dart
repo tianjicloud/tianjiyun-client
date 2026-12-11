@@ -400,29 +400,24 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
 
   Widget _buildContent(List<ClashProvider> providers, {required bool loading}) {
     final appLocalizations = context.appLocalizations;
-    return NullStatusSwitcher(
-      isLoading: loading,
-      isEmpty: providers.isEmpty,
-      nullStatus: NullStatus(
-        illustration: NullStatusIllustration.rules,
-        label: appLocalizations.nullTip(appLocalizations.ruleProviders),
-      ),
-      child: PrismReorderableListView(
-        padding: const EdgeInsets.all(16).copyWith(
-          top: context.contentTopPadding,
-          bottom: 16 + context.bottomInset,
-        ),
-        itemCount: providers.length,
-        itemBuilder: (_, index) => _buildItem(providers, index),
-        proxyDecorator: (_, index, animation) {
-          return commonProxyDecorator(
-            _buildItem(providers, index),
-            index,
-            animation,
-          );
-        },
-        onReorderItem: ref.read(clashProvidersProvider.notifier).order,
-      ),
+    if (providers.isEmpty && !loading) {
+      return TjEmpty(
+        glyph: AppGlyphs.rules,
+        message: appLocalizations.nullTip(appLocalizations.ruleProviders),
+      );
+    }
+    return PrismReorderableListView(
+      padding: TjListPage.listPadding(context),
+      itemCount: providers.length,
+      itemBuilder: (_, index) => _buildItem(providers, index),
+      proxyDecorator: (_, index, animation) {
+        return commonProxyDecorator(
+          _buildItem(providers, index),
+          index,
+          animation,
+        );
+      },
+      onReorderItem: ref.read(clashProvidersProvider.notifier).order,
     );
   }
 
@@ -542,12 +537,20 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
         ),
       );
     }
-    return Scaffold(
+    return TjListPage(
+      footnote: appLocalizations.detailRiskFootnote,
       canSort: providers.length > 1,
       isLoading: ref.watch(loadingProvider(LoadingTag.ruleProviders)),
       actions: [
         PopupAnchor(
           targetBuilder: (open) {
+            if (context.isMobileView) {
+              return TjHeaderAction(
+                glyph: AppGlyphs.addCircle,
+                tooltip: appLocalizations.add,
+                onPressed: open,
+              );
+            }
             return IconButton(
               tooltip: appLocalizations.add,
               onPressed: open,

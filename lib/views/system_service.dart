@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/ui/business_style.dart';
@@ -22,8 +20,6 @@ final systemServiceReadinessProvider = FutureProvider<String>((ref) async {
 });
 
 enum HelperServiceStatus { running, notReady, abnormal }
-
-const _serviceIconRadius = 12.0;
 
 HelperServiceStatus helperServiceStatusForName(String name) => switch (name) {
   'ready' => HelperServiceStatus.running,
@@ -112,149 +108,45 @@ class _SystemServiceViewState extends ConsumerState<SystemServiceView> {
         : status == HelperServiceStatus.abnormal
         ? AppGlyphs.warning
         : AppGlyphs.cpu;
-    final iconBackground = switch (status) {
-      HelperServiceStatus.running => BusinessPalette.connectedContainerFor(
-        brightness,
-      ),
-      HelperServiceStatus.notReady => BusinessPalette.disconnectedContainerFor(
-        brightness,
-      ),
-      HelperServiceStatus.abnormal => BusinessPalette.warningContainerFor(
-        brightness,
-      ),
-    };
-    final iconForeground = switch (status) {
-      HelperServiceStatus.running => BusinessPalette.connectedForegroundFor(
-        brightness,
-      ),
-      HelperServiceStatus.notReady => BusinessPalette.disconnectedForegroundFor(
-        brightness,
-      ),
-      HelperServiceStatus.abnormal => BusinessPalette.warningForegroundFor(
-        brightness,
-      ),
-    };
-    final page = BusinessPageStyle.useToolbar(context);
-    final gutter = page ? TjSpace.pageGutter(context) : 0.0;
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: gutter,
-          right: gutter,
-          top: page
-              ? context.contentTopPadding
-              : math.max(12.0, context.sectionsTopPadding),
-          bottom: 24,
+    final accent = accentInkOf(context.colorScheme);
+    return TjDetailPage(
+      title: l10n.systemService,
+      actions: [
+        IconButtonData(
+          glyph: AppGlyphs.refresh,
+          tooltip: l10n.systemServiceRefresh,
+          onPressed: _loading ? null : _refresh,
         ),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: brightness == Brightness.dark
-                ? context.colorScheme.surfaceContainerLow
-                : context.colorScheme.surface,
-            shape: AppShape.all(BusinessPalette.cardRadius),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: iconBackground,
-                    shape: AppShape.all(_serviceIconRadius),
-                  ),
-                  child: SizedBox.square(
-                    dimension: 44,
-                    child: Center(
-                      child: GlyphIcon(
-                        statusGlyph,
-                        size: 22,
-                        color: iconForeground,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              const TextSpan(text: '$appHelperService · '),
-                              TextSpan(
-                                text: _loading ? l10n.loading : statusLabel,
-                                style: TextStyle(
-                                  color: _loading ? null : statusColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: BusinessText.systemServiceTitle(context),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.systemServiceDescription,
-                          style: BusinessText.metaLabel(context).copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      onPressed: _loading ? null : _refresh,
-                      icon: const GlyphIcon(AppGlyphs.refresh, size: 16),
-                      tooltip: l10n.systemServiceRefresh,
-                      style: ButtonStyle.from(
-                        shape: AppShape.circle,
-                        fixedSize: const Size.square(34),
-                        minimumSize: const Size.square(34),
-                        maximumSize: const Size.square(34),
-                        padding: EdgeInsets.zero,
-                        tapTargetSize: TapTargetSize.shrinkWrap,
-                      ),
-                    ),
-                    AnimatedSize(
-                      alignment: Alignment.topCenter,
-                      duration: context.motionDuration(commonDuration),
-                      child: status != HelperServiceStatus.running
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const SizedBox(height: 8),
-                                TjButton.primary(
-                                  label: status == HelperServiceStatus.notReady
-                                      ? l10n.systemServiceInstall
-                                      : l10n.systemServiceRepair,
-                                  size: TjButtonSize.small,
-                                  icon: const GlyphIcon(AppGlyphs.wrench),
-                                  onPressed: _installing || _loading
-                                      ? null
-                                      : _install,
-                                ),
-                              ],
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ],
+      ],
+      children: [
+        TjDetailGroup(
+          children: [
+            TjRow(
+              leading: GlyphIcon(statusGlyph, color: statusColor),
+              title: appHelperService,
+              subtitle: l10n.systemServiceDescription,
+              subtitleMaxLines: 3,
+              trailing: Text(
+                _loading ? l10n.loading : statusLabel,
+                style: TjText.footnote(
+                  context,
+                ).copyWith(color: _loading ? null : statusColor),
+              ),
             ),
-          ),
+            if (status != HelperServiceStatus.running)
+              TjRowContent(
+                leading: GlyphIcon(AppGlyphs.wrench, size: 20, color: accent),
+                title: Text(
+                  status == HelperServiceStatus.notReady
+                      ? l10n.systemServiceInstall
+                      : l10n.systemServiceRepair,
+                  style: TjText.body(context).copyWith(color: accent),
+                ),
+                onTap: _installing || _loading ? null : _install,
+              ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

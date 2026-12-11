@@ -4,7 +4,6 @@ import 'dart:isolate';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/mitm/module_editor.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -13,25 +12,12 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' hide context;
-
-typedef _RemoteResources = ({
-  List<IconSet> iconSets,
-  List<ClashProvider> ruleProviders,
-  List<Script> scripts,
-  List<MitmModule> modules,
-});
-
-const _RemoteResources _noResources = (
-  iconSets: <IconSet>[],
-  ruleProviders: <ClashProvider>[],
-  scripts: <Script>[],
-  modules: <MitmModule>[],
-);
 
 final desktopResourceFileInfoProvider = Provider<Map<String, FileInfo?>>(
   (ref) => const {},
@@ -81,68 +67,22 @@ class DesktopResourceItems extends ConsumerWidget {
 }
 
 class _ResourcesViewState extends ConsumerState<ResourcesView> {
-  _RemoteResources? _resources;
-  var _fileInfos = const <String, FileInfo?>{};
+  Map<String, FileInfo?>? _fileInfos;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(iconSetsProvider, (_, _) => _refreshResources());
-    ref.listenManual(clashProvidersProvider, (_, _) => _refreshResources());
-    ref.listenManual(scriptsProvider, (_, _) => _refreshResources());
-    ref.listenManual(mitmModulesProvider, (_, _) => _refreshResources());
     unawaited(_load());
   }
 
   Future<void> _load() async {
-    await Future.wait<Object>([
-      ref.read(iconSetsProvider.future),
-      ref.read(clashProvidersProvider.future),
-      ref.read(scriptsProvider.future),
-      ref.read(mitmModulesProvider.future),
-    ]).catchError((Object _) => const <Object>[]);
+    final fileInfos = await _loadFileInfos().catchError(
+      (Object _) => const <String, FileInfo?>{},
+    );
     if (!mounted) {
       return;
     }
-    final resources = _readResources();
-    final fileInfos = await _loadFileInfos(
-      resources,
-    ).catchError((Object _) => const <String, FileInfo?>{});
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _resources = _readResources();
-      _fileInfos = fileInfos;
-    });
-  }
-
-  _RemoteResources _readResources() => (
-    iconSets: [
-      for (final iconSet in ref.read(iconSetsProvider).value ?? <IconSet>[])
-        if (iconSet.isRemote) iconSet,
-    ],
-    ruleProviders: [
-      for (final provider
-          in ref.read(clashProvidersProvider).value ?? <ClashProvider>[])
-        if (provider.isRemote) provider,
-    ],
-    scripts: [
-      for (final script in ref.read(scriptsProvider).value ?? <Script>[])
-        if (script.url != null) script,
-    ],
-    modules: [
-      for (final module
-          in ref.read(mitmModulesProvider).value ?? <MitmModule>[])
-        if (mitmFeature && module.isRemote) module,
-    ],
-  );
-
-  void _refreshResources() {
-    if (_resources == null) {
-      return;
-    }
-    setState(() => _resources = _readResources());
+    setState(() => _fileInfos = fileInfos);
   }
 
   Future<bool> _updateAll() async {
@@ -208,94 +148,49 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     final updateInterval = ref.watch(
       patchClashConfigProvider.select((state) => state.geoUpdateInterval),
     );
-    final resources = _resources;
-    final (:iconSets, :ruleProviders, :scripts, :modules) =
-        resources ?? _noResources;
-    final resourceKeys = [
-      for (final geoResource in GeoResource.values) geoResource.updatingKey,
-      for (final iconSet in iconSets) iconSet.updatingKey,
-      for (final provider in ruleProviders) provider.updatingKey,
-      for (final script in scripts) script.updatingKey,
-      for (final module in modules) module.updatingKey,
-    ];
+    final fileInfos = _fileInfos;
     final isUpdating = ref.watch(
-      updatingKeysProvider.select((keys) => resourceKeys.any(keys.contains)),
+      updatingKeysProvider.select(
+        (keys) => GeoResource.values.any(
+          (geoResource) => keys.contains(geoResource.updatingKey),
+        ),
+      ),
     );
     final body = NullStatusSwitcher(
-      isLoading: resources == null,
+      isLoading: fileInfos == null,
       loadingStatus: const NullStatus(
         illustration: NullStatusIllustration.data,
       ),
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-              top: context.sectionsTopPadding,
-              bottom: 16 + context.bottomInset,
-            ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: generateSection(
-                    items: [
-                      ListItem.toggle(
-                        title: Text(appLocalizations.autoUpdate),
-                        value: autoUpdate,
-                        onChanged: _updateAutoUpdate,
-                      ),
-                      if (autoUpdate)
-                        ListItem(
-                          title: Text(appLocalizations.resourceUpdateInterval),
-                          subtitle: Text(
-                            '$updateInterval ${appLocalizations.hours}',
-                          ),
-                          onTap: _updateInterval,
-                        ),
-                    ],
-                  ),
+      child: ListView(
+        padding: widget.embedded
+            ? const EdgeInsets.symmetric(horizontal: 16).copyWith(
+                top: context.sectionsTopPadding,
+                bottom: 16 + context.bottomInset,
+              )
+            : EdgeInsets.only(bottom: 16 + context.bottomInset),
+        children: [
+          TjDetailGroup(
+            children: [
+              TjRow.toggle(
+                title: appLocalizations.autoUpdate,
+                value: autoUpdate,
+                onChanged: _updateAutoUpdate,
+              ),
+              if (autoUpdate)
+                TjRow.nav(
+                  title: appLocalizations.resourceUpdateInterval,
+                  value: '$updateInterval ${appLocalizations.hours}',
+                  onTap: _updateInterval,
                 ),
-                SliverToBoxAdapter(
-                  child: generateSection(
-                    title: appLocalizations.geoResources,
-                    items: [
-                      for (final geoResource in GeoResource.values)
-                        _GeoResourceItem(geoResource, preloaded: _fileInfos),
-                    ],
-                  ),
-                ),
-                generateSliverSection(
-                  title: appLocalizations.iconSets,
-                  items: iconSets,
-                  itemBuilder: (iconSet) =>
-                      _IconSetItem(iconSet, key: ValueKey(iconSet.id)),
-                ),
-                generateSliverSection(
-                  title: appLocalizations.ruleProviders,
-                  items: ruleProviders,
-                  itemBuilder: (provider) => _RuleProviderItem(
-                    provider,
-                    preloaded: _fileInfos,
-                    key: ValueKey(provider.id),
-                  ),
-                ),
-                generateSliverSection(
-                  title: appLocalizations.script,
-                  items: scripts,
-                  itemBuilder: (script) => _ScriptItem(
-                    script,
-                    preloaded: _fileInfos,
-                    key: ValueKey(script.id),
-                  ),
-                ),
-                if (mitmFeature)
-                  generateSliverSection(
-                    title: appLocalizations.mitmModules,
-                    items: modules,
-                    itemBuilder: (module) =>
-                        _ModuleItem(module, key: ValueKey(module.id)),
-                  ),
-              ],
-            ),
+            ],
+          ),
+          const SizedBox(height: TjDetailPage.groupGap),
+          TjDetailGroup(
+            title: appLocalizations.geoResources,
+            children: [
+              for (final geoResource in GeoResource.values)
+                _GeoResourceItem(geoResource, preloaded: fileInfos ?? const {}),
+            ],
           ),
         ],
       ),
@@ -303,15 +198,13 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     if (widget.embedded) {
       return body;
     }
-    return Scaffold(
-      title: appLocalizations.resources,
+    return TjDetailPage.custom(
+      title: appLocalizations.geoDataTitle,
       actions: [
-        FeedbackIconButton(
+        IconButtonData(
           glyph: AppGlyphs.sync,
           tooltip: appLocalizations.update,
-          size: 24,
-          busy: isUpdating,
-          action: _updateAll,
+          onPressed: isUpdating ? null : () => unawaited(_updateAll()),
         ),
       ],
       body: body,
@@ -457,7 +350,30 @@ class _ResourceItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleStyle = context.listCaptionStyle;
+    if (!showUpdateAction) {
+      return ContextMenuRegion(
+        menuItems: _menuItems(context),
+        child: TjRowContent(
+          onTap: onEdit,
+          title: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TjText.body(context),
+          ),
+          subtitle: lastUpdateTime != null || pending
+              ? LastUpdateTimeText(
+                  lastUpdateDate: lastUpdateTime,
+                  style: TjText.footnote(context),
+                )
+              : Text(
+                  context.appLocalizations.unknown,
+                  style: TjText.footnote(context),
+                ),
+          trailing: _buildTrailing(context),
+        ),
+      );
+    }
     return ContextMenuRegion(
       menuItems: _menuItems(context),
       child: DecorationListItem(
@@ -466,28 +382,19 @@ class _ResourceItem extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: showUpdateAction
-              ? AppTextStyle.subheadline.of(context, emphasized: true)
-              : null,
+          style: AppTextStyle.subheadline.of(context, emphasized: true),
         ),
-        subtitle: showUpdateAction
-            ? Text(
-                [
-                  ?desktopDescription,
-                  if (chip case final size?) _resourceSizeLabel(size),
-                ].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.caption1
-                    .of(context)
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
-              )
-            : lastUpdateTime != null || pending
-            ? LastUpdateTimeText(
-                lastUpdateDate: lastUpdateTime,
-                style: subtitleStyle,
-              )
-            : Text(context.appLocalizations.unknown, style: subtitleStyle),
+        subtitle: Text(
+          [
+            ?desktopDescription,
+            if (chip case final size?) _resourceSizeLabel(size),
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyle.caption1
+              .of(context)
+              .copyWith(color: context.colorScheme.onSurfaceVariant),
+        ),
         trailing: _buildTrailing(context),
       ),
     );
@@ -588,39 +495,16 @@ Future<FileInfo?> _geoFileInfo(GeoResource type) async {
   return File(join(homePath, _geoFileName(type))).getFileInfo();
 }
 
-typedef _FileInfoQuery = ({
-  String homeDir,
-  String providersDir,
-  String scriptsDir,
-  List<ClashProvider> providers,
-  List<int> scriptIds,
-});
-
-/// Rule set file names are md5 hashes, so paths are built off the UI isolate
-/// along with one stat per file.
-Future<Map<String, FileInfo?>> _loadFileInfos(
-  _RemoteResources resources,
-) async {
-  final query = (
-    homeDir: await appPath.homeDirPath,
-    providersDir: await appPath.ruleProviderCacheDirPath,
-    scriptsDir: await appPath.scriptsDirPath,
-    providers: resources.ruleProviders,
-    scriptIds: [for (final script in resources.scripts) script.id],
-  );
-  final fileInfos = await _readFileInfosInIsolate(query);
+/// One stat per geo file, off the UI isolate.
+Future<Map<String, FileInfo?>> _loadFileInfos() async {
+  final homeDir = await appPath.homeDirPath;
+  final fileInfos = await Isolate.run(() => _readFileInfos(homeDir));
   return Map.fromIterables([
     for (final type in GeoResource.values) type.updatingKey,
-    for (final provider in resources.ruleProviders) provider.updatingKey,
-    for (final script in resources.scripts) script.updatingKey,
   ], fileInfos);
 }
 
-Future<List<FileInfo?>> _readFileInfosInIsolate(_FileInfoQuery query) {
-  return Isolate.run(() => _readFileInfos(query));
-}
-
-List<FileInfo?> _readFileInfos(_FileInfoQuery query) {
+List<FileInfo?> _readFileInfos(String homeDir) {
   FileInfo? read(String path) {
     try {
       return File(path).getFileInfoSync();
@@ -631,11 +515,7 @@ List<FileInfo?> _readFileInfos(_FileInfoQuery query) {
 
   return [
     for (final type in GeoResource.values)
-      read(join(query.homeDir, _geoFileName(type))),
-    for (final provider in query.providers)
-      read(join(query.providersDir, provider.fileName)),
-    for (final id in query.scriptIds)
-      read(AppPath.scriptPathIn(query.scriptsDir, id.toString())),
+      read(join(homeDir, _geoFileName(type))),
   ];
 }
 
@@ -709,25 +589,6 @@ class _GeoResourceItem extends ConsumerWidget {
   }
 }
 
-class _IconSetItem extends ConsumerWidget {
-  final IconSet iconSet;
-
-  const _IconSetItem(this.iconSet, {super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return _ResourceItem(
-      title: iconSet.name,
-      url: iconSet.url,
-      chip: iconSet.icons.length.compact,
-      lastUpdateTime: iconSet.lastUpdateTime,
-      isUpdating: ref.watch(isUpdatingProvider(iconSet.updatingKey)),
-      onSync: () =>
-          ref.read(resourcesActionProvider.notifier).updateIconSet(iconSet),
-    );
-  }
-}
-
 class _RuleProviderItem extends ConsumerWidget {
   final ClashProvider provider;
   final Map<String, FileInfo?> preloaded;
@@ -766,51 +627,6 @@ class _RuleProviderItem extends ConsumerWidget {
             ? context.appLocalizations.desktopRuleSetDescription
             : null,
       ),
-    );
-  }
-}
-
-class _ScriptItem extends ConsumerWidget {
-  final Script script;
-  final Map<String, FileInfo?> preloaded;
-
-  const _ScriptItem(this.script, {required this.preloaded, super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isUpdating = ref.watch(isUpdatingProvider(script.updatingKey));
-    return _FileInfoBuilder(
-      source: script,
-      updatingKey: script.updatingKey,
-      preloaded: preloaded,
-      load: () => script.fileInfo,
-      builder: (context, fileInfo, _) => _ResourceItem(
-        title: script.label,
-        url: script.url,
-        chip: fileInfo?.size.traffic.show,
-        lastUpdateTime: script.lastUpdateTime,
-        isUpdating: isUpdating,
-        onSync: () =>
-            ref.read(resourcesActionProvider.notifier).updateScript(script),
-      ),
-    );
-  }
-}
-
-class _ModuleItem extends ConsumerWidget {
-  final MitmModule module;
-
-  const _ModuleItem(this.module, {super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return _ResourceItem(
-      title: module.name,
-      url: module.url,
-      chip: null,
-      lastUpdateTime: module.lastUpdateTime,
-      isUpdating: ref.watch(isUpdatingProvider(module.updatingKey)),
-      onSync: () => updateMitmModule(ref, module),
     );
   }
 }

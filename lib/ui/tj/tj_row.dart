@@ -38,7 +38,7 @@ class TjRow extends StatelessWidget {
     leading: leading,
     title: title,
     subtitle: subtitle,
-    trailing: _NavTrailing(value),
+    trailing: TjNavTrailing(value),
     onTap: onTap,
     destructive: destructive,
     subtitleMaxLines: subtitleMaxLines,
@@ -283,8 +283,8 @@ class _CheckTrailing extends StatelessWidget {
   }
 }
 
-class _NavTrailing extends StatelessWidget {
-  const _NavTrailing(this.value);
+class TjNavTrailing extends StatelessWidget {
+  const TjNavTrailing(this.value, {super.key});
 
   final String? value;
 

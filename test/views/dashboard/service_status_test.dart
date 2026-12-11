@@ -16,6 +16,7 @@ import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/providers/tianji_nodes.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/widget_registry.dart';
 import 'package:fl_clash/views/dashboard/widgets/card.dart';
@@ -822,7 +823,7 @@ void main() {
   }
 
   Finder switchOf(ServiceTarget target) => find.descendant(
-    of: find.widgetWithText(DecorationListItem, target.label),
+    of: find.widgetWithText(TjRowContent, target.label),
     matching: find.byType(Switch),
   );
 
@@ -907,7 +908,7 @@ void main() {
     await openManage(tester);
 
     Finder marked(ServiceTarget target) => find.descendant(
-      of: find.widgetWithText(DecorationListItem, target.label),
+      of: find.widgetWithText(TjRowContent, target.label),
       matching: find.text('Shown on the dashboard'),
     );
     for (final target in [ServiceTarget.google, ServiceTarget.youtube]) {
@@ -939,7 +940,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Service status'));
+    await tester.tap(find.byTooltip('AI availability'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('AI check items'));
     await tester.pumpAndSettle();
@@ -985,10 +986,7 @@ void main() {
     await openManage(tester);
 
     expect(find.byGlyph(AppGlyphs.dragHandle), findsNothing);
-    final row = find.widgetWithText(
-      DecorationListItem,
-      ServiceTarget.google.label,
-    );
+    final row = find.widgetWithText(TjRowContent, ServiceTarget.google.label);
     final rowHeight = tester.getSize(row).height;
     final gesture = await tester.startGesture(
       tester.getCenter(

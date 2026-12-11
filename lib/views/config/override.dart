@@ -200,7 +200,10 @@ abstract class ValueOverrideField<M, T> extends OverrideField<M> {
 }
 
 class ToggleOverrideField<M> extends ValueOverrideField<M, bool> {
-  const ToggleOverrideField(super.select, super.update);
+  const ToggleOverrideField(super.select, super.update, {this.subtitle});
+
+  /// A line under the title, for a switch the title alone does not explain.
+  final ConfigLabel? subtitle;
 
   @override
   Widget build(
@@ -211,6 +214,7 @@ class ToggleOverrideField<M> extends ValueOverrideField<M, bool> {
     return ConfigToggleItem(
       leading: leading,
       title: title,
+      subtitle: subtitle,
       selector: model.selectModel(select),
       onChanged: model.modelWriter(update),
     );
@@ -390,6 +394,9 @@ abstract class OverrideSpec<K extends OverrideKey, M> {
     return (model: model, keys: state.keys.difference(keys));
   }
 
+  /// The one risk line at the head of the page.
+  String? riskFootnote(AppLocalizations l) => l.detailRiskFootnote;
+
   String? footerOf(Iterable<K> keys, AppLocalizations l) {
     final lines = [for (final key in keys) ?description(key)?.call(l)];
     return lines.isEmpty ? null : lines.join('\n');
@@ -545,15 +552,10 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
       ),
     );
     final addEntry = target.addEntry(appLocalizations);
-    return Scaffold(
+    return TjDetailPage.custom(
       title: spec.title(appLocalizations),
-      iconActions: [
-        if (!isEmpty)
-          IconButtonData(
-            glyph: AppGlyphs.addCircle,
-            onPressed: canAdd ? () => _handleAdd(context, ref) : null,
-            tooltip: addEntry,
-          ),
+      footnote: spec.riskFootnote(appLocalizations),
+      actions: [
         if (spec is OverrideQuickEdit<K, M>)
           IconButtonData(
             glyph: AppGlyphs.compose,
@@ -574,57 +576,61 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
             onPressed: () => _handleAdd(context, ref),
           ),
         ),
-        child: _OverrideList(spec: spec),
+        child: _OverrideList(spec: spec, canAdd: canAdd),
       ),
     );
   }
 }
 
 class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
-  const _OverrideList({required this.spec});
+  const _OverrideList({required this.spec, required this.canAdd});
 
   final OverrideSpec<K, M> spec;
+  final bool canAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final keys = ref.watch(spec.target.select((state) => state.keys));
     final entries = spec.values.where(keys.contains);
+    final addEntry = spec.target.addEntry(appLocalizations);
+    void handleAdd() => showOverrideAddSheet(context, ref, spec);
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-        top: context.sectionsTopPadding,
-        bottom: 16 + context.bottomInset,
-      ),
+      padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
       children: [
         if (spec.target.issues case final issues?)
           CustomIssuesBanner(issues: ref.watch(issues)),
-        AnimatedEntries(
-          children: [
-            for (final (title, keys) in spec.sectionsOf(
-              appLocalizations,
-              entries,
-            ))
-              KeyedSubtree(
-                key: ValueKey(title),
-                child: generateAnimatedSection(
-                  title: title,
-                  footer: spec.footerOf(keys, appLocalizations),
-                  items: [
-                    for (final key in keys)
-                      OverrideEntry(
-                        key: ValueKey(key),
-                        spec: spec,
-                        overrideKey: key,
-                      ),
-                  ],
+        for (final (title, keys) in spec.sectionsOf(appLocalizations, entries))
+          Padding(
+            padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
+            child: TjDetailGroup(
+              key: ValueKey(title),
+              title: title,
+              footer: spec.footerOf(keys, appLocalizations),
+              children: [
+                for (final key in keys)
+                  OverrideEntry(
+                    key: ValueKey(key),
+                    spec: spec,
+                    overrideKey: key,
+                  ),
+              ],
+            ),
+          ),
+        if (canAdd)
+          Padding(
+            padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
+            child: TjDetailGroup(
+              children: [
+                TjAddRow(
+                  key: const ValueKey(#add),
+                  label: addEntry,
+                  onTap: handleAdd,
                 ),
-              ),
-          ],
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: 16.mAp(context)),
-          child: ListFooter(text: spec.target.description(appLocalizations)),
-        ),
+              ],
+            ),
+          ),
+        TjFootnote(spec.target.description(appLocalizations)),
       ],
     );
   }
@@ -689,7 +695,8 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
 }
 
 /// A picked key's row, led by the button that takes it off the list.
-class OverrideEntry<K extends OverrideKey, M> extends StatelessWidget {
+class OverrideEntry<K extends OverrideKey, M> extends StatelessWidget
+    implements TjLeadingRow {
   const OverrideEntry({
     super.key,
     required this.spec,
@@ -698,6 +705,9 @@ class OverrideEntry<K extends OverrideKey, M> extends StatelessWidget {
 
   final OverrideSpec<K, M> spec;
   final K overrideKey;
+
+  @override
+  double get textStart => TjSpace.md + 36 + TjSpace.sm;
 
   @override
   Widget build(BuildContext context) {

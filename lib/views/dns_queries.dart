@@ -49,11 +49,15 @@ class DnsQueriesView extends ConsumerStatefulWidget {
   final bool embedded;
   final bool desktopPanel;
 
+  /// The activity page's own search field, which then replaces this view's.
+  final ValueNotifier<String>? externalSearch;
+
   const DnsQueriesView({
     super.key,
     this.scrollController,
     this.embedded = false,
     this.desktopPanel = false,
+    this.externalSearch,
   });
 
   @override
@@ -86,6 +90,7 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
         widget.scrollController ??
         sheetScrollController(context, initialScrollOffset: double.maxFinite);
     _setDnsQueries(ref.read(dnsQueriesProvider).list);
+    widget.externalSearch?.addListener(_applyExternalSearch);
     ref.listenManual(dnsQueriesProvider.select((state) => state.revision), (
       _,
       _,
@@ -94,8 +99,12 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
     });
   }
 
+  void _applyExternalSearch() =>
+      _listController.search(widget.externalSearch?.value ?? '');
+
   @override
   void dispose() {
+    widget.externalSearch?.removeListener(_applyExternalSearch);
     _listController.dispose();
     _filters.dispose();
     if (widget.scrollController == null) {
@@ -432,7 +441,7 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  search,
+                  if (widget.externalSearch == null) search,
                   Row(
                     spacing: 8,
                     children: [

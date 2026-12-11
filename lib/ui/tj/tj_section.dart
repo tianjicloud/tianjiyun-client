@@ -5,6 +5,12 @@ import 'tj_row.dart';
 import 'tj_page_header.dart';
 import 'tokens.dart';
 
+/// A row that is not a [TjRow] but leads with a control, so the divider under
+/// it starts at its text.
+abstract interface class TjLeadingRow {
+  double get textStart;
+}
+
 class TjSectionDivider extends StatelessWidget {
   const TjSectionDivider({
     super.key,
@@ -111,8 +117,9 @@ class TjSection extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_SectionRows>()?.enabled ??
       false;
 
-  static double _textStartOf(Widget child) =>
-      child is TjRow && child.leading != null
+  static double _textStartOf(Widget child) => child is TjLeadingRow
+      ? (child as TjLeadingRow).textStart
+      : child is TjRow && child.leading != null
       ? TjSpace.md + 30 + TjSpace.sm
       : TjSpace.md;
 

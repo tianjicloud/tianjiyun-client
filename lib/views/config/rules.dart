@@ -3,6 +3,7 @@ import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/clash_config.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,17 +119,10 @@ class _AddedRulesViewState extends ConsumerState<AddedRulesView> {
               return false;
             }
           : null,
-      child: Scaffold(
+      child: TjListPage(
         title: appLocalizations.addedRules,
+        footnote: appLocalizations.detailRiskFootnote,
         searchState: AppBarSearchState(onSearch: _handleSearch),
-        actions: [
-          if (!isSelecting)
-            IconButton(
-              tooltip: appLocalizations.add,
-              onPressed: _handleAddOrUpdate,
-              icon: const GlyphIcon(AppGlyphs.addCircle),
-            ),
-        ],
         iconActions: [
           if (!isSelecting)
             IconButtonData(
@@ -138,54 +132,63 @@ class _AddedRulesViewState extends ConsumerState<AddedRulesView> {
             ),
         ],
         selectionActions: isSelecting ? selectionActions : const [],
-        body: NullStatusSwitcher(
-          isLoading: rulesState.isLoading,
-          isEmpty: rules.isEmpty,
-          isSearching: isSearching,
-          nullStatus: NullStatus(
-            label: appLocalizations.nullTip(appLocalizations.rule),
-            illustration: NullStatusIllustration.rules,
-          ),
-          child: Builder(
-            builder: (context) => isSearching
-                ? PrismListView(
-                    padding: _listPadding(context),
-                    itemBuilder: (_, index) =>
-                        _buildRuleItem(rules, index, selectedRules),
-                    itemExtent: ruleItemHeight,
-                    itemCount: rules.length,
-                  )
-                : PrismReorderableListView(
-                    padding: _listPadding(context),
-                    itemBuilder: (_, index) => ReorderDragStartListener(
-                      key: ObjectKey(rules[index]),
-                      index: index,
-                      child: _buildRuleItem(rules, index, selectedRules),
-                    ),
-                    proxyDecorator: (child, index, animation) =>
-                        commonProxyDecorator(
-                          _buildRuleItem(rules, index, selectedRules),
-                          index,
-                          animation,
+        body: rules.isEmpty && !rulesState.isLoading
+            ? TjEmpty(
+                glyph: AppGlyphs.rules,
+                message: isSearching
+                    ? appLocalizations.noSearchResults
+                    : appLocalizations.nullTip(appLocalizations.rule),
+                actionLabel: isSearching ? null : appLocalizations.addRule,
+                onAction: isSearching ? null : _handleAddOrUpdate,
+              )
+            : Builder(
+                builder: (context) => isSearching
+                    ? PrismListView(
+                        padding: _listPadding(context),
+                        itemBuilder: (_, index) =>
+                            _buildRuleItem(rules, index, selectedRules),
+                        itemExtent: ruleItemHeight,
+                        itemCount: rules.length,
+                      )
+                    : PrismReorderableListView(
+                        padding: _listPadding(context),
+                        footer: isSelecting ? null : _buildAddRow(),
+                        itemBuilder: (_, index) => ReorderDragStartListener(
+                          key: ObjectKey(rules[index]),
+                          index: index,
+                          child: _buildRuleItem(rules, index, selectedRules),
                         ),
-                    itemExtent: ruleItemHeight,
-                    itemCount: rules.length,
-                    onReorderItem: (oldIndex, newIndex) => ref
-                        .read(globalRulesProvider.notifier)
-                        .order(oldIndex, newIndex),
-                  ),
-          ),
-        ),
+                        proxyDecorator: (child, index, animation) =>
+                            commonProxyDecorator(
+                              _buildRuleItem(rules, index, selectedRules),
+                              index,
+                              animation,
+                            ),
+                        itemExtent: ruleItemHeight,
+                        itemCount: rules.length,
+                        onReorderItem: (oldIndex, newIndex) => ref
+                            .read(globalRulesProvider.notifier)
+                            .order(oldIndex, newIndex),
+                      ),
+              ),
       ),
     );
   }
 
-  EdgeInsets _listPadding(BuildContext context) => EdgeInsets.fromLTRB(
-    16,
-    context.contentTopPadding,
-    16,
-    16 + context.bottomInset,
+  Widget _buildAddRow() => Padding(
+    padding: const EdgeInsets.only(top: TjDetailPage.groupGap),
+    child: TjDetailGroup(
+      children: [
+        TjAddRow(
+          label: context.appLocalizations.addRule,
+          onTap: _handleAddOrUpdate,
+        ),
+      ],
+    ),
   );
+
+  EdgeInsets _listPadding(BuildContext context) =>
+      TjListPage.listPadding(context);
 
   Widget _buildRuleItem(List<Rule> rules, int index, Set<dynamic> selected) {
     final rule = rules[index];

@@ -540,6 +540,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Профиль зашифрован с помощью age, для расшифровки нужен секретный ключ age",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("Согласен"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage("Доступность ИИ"),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "«Доступность ИИ» на главной и быстрая диагностика проверяют эти сервисы",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("Все"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage(
       "Все используемые прокси",
@@ -560,13 +564,22 @@ class MessageLookup extends MessageLookupByLibrary {
       "Всегда включённый VPN",
     ),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "Постоянный VPN включён. Рекомендуем также включить «Блокировать соединения без VPN»",
+      "Включено; включите ещё защиту от обрыва",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "Включите Tianji Yun в системных настройках, чтобы трафик не обходил Tianji Cloud при отключении.",
+      "Включите в системных настройках — без утечек при обрыве",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
       "Открыть настройки",
+    ),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "Блокировать соединения без VPN",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage(
+      "Включите оба пункта в настройках",
+    ),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage(
+      "Постоянная VPN",
     ),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "После включения телефон останется без интернета, пока VPN не подключён (например, когда закончится тариф). При необходимости это можно в любой момент отключить в системных настройках.",
@@ -574,11 +587,35 @@ class MessageLookup extends MessageLookupByLibrary {
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "Google также определяет местоположение по окружающим Wi-Fi и вышкам сотовой связи, и прокси на это не влияет. Если это важно, отключите «Точность геолокации Google» в системных настройках.",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("Не сейчас"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage(
+      "Без VPN сети нет",
+    ),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "Например, при окончании тарифа; отключить можно в системе в любой момент",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage(
+      "Стабильнее местоположение",
+    ),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Снижает риск, что Google определит регион как Китай",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage(
+      "Без утечек при обрыве",
+    ),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "Пока VPN не подключён, трафик не идёт в обход",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
       "Защита при обрыве включена",
     ),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "Рекомендуется: при обрыве трафик не утекает",
+      "Рекомендуется: без утечек при обрыве",
+    ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("Выкл."),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("Вкл."),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage(
+      "Частично",
     ),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "На Android ядро работает в процессе приложения, поэтому память объединена.",
@@ -2148,6 +2185,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationIPASN": MessageLookupByLibrary.simpleMessage(
       "ASN IP назначения",
     ),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "Неверное изменение может нарушить подключение. Меняйте только по рекомендации поддержки.",
+    ),
     "details": m73,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Использует сторонний API; только для справки",
@@ -2607,6 +2647,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "generateCertificate": MessageLookupByLibrary.simpleMessage(
       "Создать сертификат",
     ),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Данные Geo"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m81,
     "geoUpdated": m82,
@@ -2748,6 +2789,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyConflictWith": m86,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Глобальные горячие клавиши работают, даже когда окно скрыто. Нажмите на действие, чтобы записать сочетание клавиш.",
+    ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "Нажмите строку и затем новую комбинацию; Esc — сбросить.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("Горячие клавиши"),
     "hotkeyNeedsModifier": m87,
@@ -2990,7 +3034,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage(
       "Интервал TCP keep-alive",
     ),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage(
+      "Подключение",
+    ),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage(
+      "Разрешение имён",
+    ),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "Обрабатывает ли ядро трафик IPv6",
+    ),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("Память ядра"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage("Параметры ядра"),
     "key": MessageLookupByLibrary.simpleMessage("Ключ"),
     "ko": MessageLookupByLibrary.simpleMessage("Корейский"),
     "label": MessageLookupByLibrary.simpleMessage("Метка"),
@@ -3078,6 +3132,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("Информация"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("Предупреждения"),
     "logLevel": MessageLookupByLibrary.simpleMessage("Уровень логов"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("Отладка"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("Выкл."),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("Уровень записи"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "Send the code to support and they can find the matching logs. Tap a row to copy it.",
     ),
@@ -3098,6 +3155,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "Поддержка запросила журналы",
     ),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage(
+      "Сохранять журнал на устройстве",
+    ),
+    "logSettings": MessageLookupByLibrary.simpleMessage("Настройки журнала"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage(
       "Отправить журналы в поддержку",
     ),
@@ -3476,6 +3537,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "obfsParam": MessageLookupByLibrary.simpleMessage("Параметр обфускации"),
     "obfsPassword": MessageLookupByLibrary.simpleMessage("Пароль обфускации"),
     "onDemand": MessageLookupByLibrary.simpleMessage("По условию"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("Добавить Wi-Fi"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("Разрешено"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "Wi-Fi без прокси",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("Разрешить"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Нужно для чтения имени Wi-Fi",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("Разрешения"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "Отключается в указанных Wi-Fi и возобновляется при уходе",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "Проверяем доступ в интернет…",
     ),
@@ -4611,6 +4685,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Добавленные здесь параметры заменяют настройки виртуального адаптера всех профилей; остальные остаются такими, как в профиле. Параметры, добавленные в самом пользовательском профиле, имеют приоритет.",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage(
+      "Параметры виртуального адаптера",
+    ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "Виртуальный сетевой адаптер не запустился, поэтому временно используется системный прокси.",
     ),
@@ -4636,6 +4713,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "undo": MessageLookupByLibrary.simpleMessage("Отменить"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("Единая задержка"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage(
+      "Не учитывать время рукопожатия в задержке",
+    ),
     "unknown": MessageLookupByLibrary.simpleMessage("Неизвестно"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage(
       "Неизвестная сетевая ошибка",

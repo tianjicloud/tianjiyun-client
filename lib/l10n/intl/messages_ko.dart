@@ -479,6 +479,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "이 프로필은 age로 암호화되어 있어 복호화하려면 age 비밀 키가 필요합니다",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("동의"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage("AI 사용 가능 여부"),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "홈의 ‘AI 사용 가능 여부’와 원탭 진단이 이 서비스들을 확인합니다",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("전체"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage("참조된 모든 프록시"),
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
@@ -491,24 +495,53 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("최신 버전입니다"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN 항상 켜기"),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "항상 켜기가 켜져 있습니다. ‘VPN 없는 연결 차단’도 켜는 것이 좋습니다",
+      "켜짐, 끊김 방지도 켜기를 권장",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "시스템 설정에서 천기운을 사용 설정하면 연결이 끊겨도 천기운을 우회하는 트래픽을 막을 수 있습니다.",
+      "시스템 설정에서 켜면 끊겨도 트래픽이 새지 않습니다",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("시스템 설정으로"),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "VPN을 사용하지 않는 연결 차단",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage(
+      "시스템 설정에서 두 가지를 켜세요",
+    ),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage("상시 VPN"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "켜면 VPN이 연결되지 않은 동안 휴대폰이 인터넷에 연결되지 않습니다(예: 요금제 만료 시). 필요하면 시스템 설정에서 언제든지 끌 수 있습니다.",
     ),
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "Google은 주변 Wi-Fi와 기지국으로도 위치를 추정하므로 프록시로는 막을 수 없습니다. 신경 쓰인다면 시스템 설정에서 ‘Google 위치 정확도’를 끄세요.",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("나중에"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage(
+      "연결 전에는 오프라인",
+    ),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "예: 요금제 만료 시. 시스템에서 언제든 끌 수 있습니다",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage(
+      "위치가 더 안정적",
+    ),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "구글이 중국 지역으로 판단할 가능성을 낮춥니다",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage(
+      "끊겨도 트래픽이 새지 않음",
+    ),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "VPN이 연결되지 않아도 트래픽이 우회하지 않습니다",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
       "연결 끊김 보호가 켜져 있습니다",
     ),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "권장: 연결이 끊겨도 트래픽이 새지 않습니다",
+      "켜는 것을 권장: 끊겨도 트래픽이 새지 않음",
     ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("꺼짐"),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("켜짐"),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage("일부 켜짐"),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android에서는 코어와 앱이 같은 프로세스를 사용하므로 메모리를 합산해 표시합니다.",
     ),
@@ -1740,6 +1773,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destination": MessageLookupByLibrary.simpleMessage("목적지"),
     "destinationGeoIP": MessageLookupByLibrary.simpleMessage("목적지 GeoIP"),
     "destinationIPASN": MessageLookupByLibrary.simpleMessage("목적지 IP ASN"),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "잘못 변경하면 연결이 끊길 수 있으니 고객 지원의 안내에 따라 변경하세요.",
+    ),
     "details": m73,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "서드파티 API에 의존하므로 참고용으로만 사용하세요",
@@ -2113,6 +2149,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "여기에 추가한 항목은 모든 프로필의 해당 설정을 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지하며, 프로필에 없으면 코어 기본값을 사용합니다.",
     ),
     "generateCertificate": MessageLookupByLibrary.simpleMessage("인증서 생성"),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Geo 데이터"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m81,
     "geoUpdated": m82,
@@ -2230,6 +2267,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyConflictWith": m86,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "전역 단축키는 창이 숨겨져 있어도 작동합니다. 동작을 눌러 키 조합을 기록하세요.",
+    ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "행을 누른 뒤 새 조합키를 누르세요. Esc로 지웁니다.",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("단축키 관리"),
     "hotkeyNeedsModifier": m87,
@@ -2439,7 +2479,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage(
       "TCP 킵얼라이브 간격",
     ),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage("연결"),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage("확인"),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "코어가 IPv6 트래픽을 처리할지 여부",
+    ),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("코어 메모리"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage("코어 옵션"),
     "key": MessageLookupByLibrary.simpleMessage("키"),
     "ko": MessageLookupByLibrary.simpleMessage("한국어"),
     "label": MessageLookupByLibrary.simpleMessage("레이블"),
@@ -2507,6 +2553,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("정보"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("경고"),
     "logLevel": MessageLookupByLibrary.simpleMessage("로그 수준"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("디버그"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("기록 안 함"),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("기록 수준"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "Send the code to support and they can find the matching logs. Tap a row to copy it.",
     ),
@@ -2523,6 +2572,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "고객센터에서 로그를 요청했습니다",
     ),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage("로그를 이 기기에 저장"),
+    "logSettings": MessageLookupByLibrary.simpleMessage("로그 설정"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("고객센터에 로그 업로드"),
     "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
       "로그 코드를 고객센터에 보내 주세요. 나중에 “설정 → 로그 업로드 기록” 또는 웹 패널의 “내 기기”에서도 확인할 수 있습니다.",
@@ -2817,6 +2868,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "obfsParam": MessageLookupByLibrary.simpleMessage("난독화 매개변수"),
     "obfsPassword": MessageLookupByLibrary.simpleMessage("난독화 비밀번호"),
     "onDemand": MessageLookupByLibrary.simpleMessage("필요 시 실행"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("Wi-Fi 추가"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("허용됨"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "프록시가 필요 없는 Wi-Fi",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("허용하기"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Wi-Fi 이름을 읽는 데 필요합니다",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("권한"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "아래 Wi-Fi에 연결하면 자동으로 끊고, 벗어나면 다시 켭니다",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "인터넷 접속 확인 중…",
     ),
@@ -3749,6 +3813,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "여기에 추가한 항목은 모든 프로필의 가상 어댑터 설정을 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지합니다. 사용자 지정 프로필이 직접 추가한 항목이 우선합니다.",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage("가상 어댑터 설정"),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "가상 네트워크 어댑터를 시작하지 못해 시스템 프록시를 임시로 사용합니다.",
     ),
@@ -3772,6 +3837,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "undo": MessageLookupByLibrary.simpleMessage("실행 취소"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("통합 지연"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage(
+      "지연 결과에서 핸드셰이크 시간 제외",
+    ),
     "unknown": MessageLookupByLibrary.simpleMessage("알 수 없음"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage(
       "알 수 없는 네트워크 오류",
