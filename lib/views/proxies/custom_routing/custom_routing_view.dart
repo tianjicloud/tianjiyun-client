@@ -40,6 +40,7 @@ Future<T?> _showRulesSheet<T>(
   builder: (_) => TjSheet(
     title: title,
     primary: primary,
+    mobileClose: true,
     child: context.isMobileView
         ? SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.6,
@@ -274,6 +275,10 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
       patchClashConfigProvider.select((value) => value.tun.enable),
     );
     final showTunWarning = desktop && routes.isNotEmpty && !tunEnabled;
+    final showEmpty =
+        routes.isEmpty &&
+        siteState is SiteRulesData &&
+        siteState.value.rules.isEmpty;
     final groups = ref.watch(groupsProvider);
     final delays = ref.watch(delayDataSourceProvider);
     final testUrl = ref.watch(realTestUrlProvider());
@@ -363,7 +368,17 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                     ),
                   ],
                   const SizedBox(height: TjSpace.md),
-                  if (mobile) ...[
+                  if (showEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: TjSpace.xxl),
+                      child: TjEmpty(
+                        glyph: AppGlyphs.appsList,
+                        message: l10n.customRoutingEmptyDescription,
+                        actionLabel: l10n.customRoutingAdd,
+                        onAction: _addRule,
+                      ),
+                    )
+                  else if (mobile) ...[
                     appGroup,
                     const SizedBox(height: 10),
                     siteGroup,
@@ -1485,14 +1500,11 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
                   : null,
               onTap: () => _selectApp(item),
             ),
-          if (platform != AppProxyPlatform.android) ...[
-            const SizedBox(height: TjSpace.xs),
-            TjRow.nav(
-              title: l10n.appProxyAddFromFile,
-              onTap: _addManualProgram,
-            ),
-            TjRow.nav(title: l10n.appProxyAddManual, onTap: _addManualProcess),
-          ],
+        ],
+        if (platform != AppProxyPlatform.android) ...[
+          const SizedBox(height: TjSpace.xs),
+          TjRow.nav(title: l10n.appProxyAddFromFile, onTap: _addManualProgram),
+          TjRow.nav(title: l10n.appProxyAddManual, onTap: _addManualProcess),
         ],
       ],
     );

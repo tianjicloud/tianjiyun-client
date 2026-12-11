@@ -4,19 +4,24 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/residential.dart';
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
+import 'package:fl_clash/core/traffic/auth.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart' show ViewScope;
+import 'package:prism_ui/prism_ui.dart' show SearchField, TextField, ViewScope;
 
 import '../helpers/test_app.dart';
 import '../helpers/preferences.dart';
@@ -488,6 +493,527 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
   }
+
+  testWidgets('app tab searches installed apps and marks added ones', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final channel = App().methodChannel;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => true);
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    final container = await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+      overrides: [
+        packagesProvider.overrideWithValue(const [
+          Package(
+            packageName: 'com.openai.chatgpt',
+            label: 'ChatGPT',
+            system: false,
+            internet: true,
+            lastUpdateTime: 0,
+          ),
+          Package(
+            packageName: 'com.example.other',
+            label: 'Other',
+            system: false,
+            internet: true,
+            lastUpdateTime: 0,
+          ),
+        ]),
+      ],
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd).first);
+    await _pumpSheetFrames(tester);
+    final sheet = find.byType(TjSheet);
+    expect(sheet, findsOneWidget);
+    final otherText = find.descendant(
+      of: sheet,
+      matching: find.byWidgetPredicate((w) => w is Text && w.data == 'Other'),
+    );
+    expect(otherText, findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text(l10n.appProxyAddedBadge)),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(SearchField), 'Other');
+    await tester.pump();
+    expect(otherText, findsOneWidget);
+    expect(
+      find.descendant(of: sheet, matching: find.text('ChatGPT')),
+      findsNothing,
+    );
+    expect(container.read(networkSettingProvider).appProxyPresetIds, [
+      'chatgpt',
+    ]);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('app tab prompts for the installed apps permission', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final channel = App().methodChannel;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'isInstalledAppsPermissionGranted') return false;
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+      overrides: [
+        systemActionProvider.overrideWith(_DeniedSystemAction.new),
+        packagesProvider.overrideWithValue(const [
+          Package(
+            packageName: 'com.openai.chatgpt',
+            label: 'ChatGPT',
+            system: false,
+            internet: true,
+            lastUpdateTime: 0,
+          ),
+        ]),
+      ],
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd).first);
+    await _pumpSheetFrames(tester);
+    expect(find.text(l10n.installedAppsPermissionRequired), findsOneWidget);
+    expect(find.text(l10n.authorize), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('app tab offers desktop file and manual process actions', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd).first);
+    await _pumpSheetFrames(tester);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    expect(find.text(l10n.appProxyAddFromFile), findsOneWidget);
+    expect(find.text(l10n.appProxyAddManual), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('website tab validates the domain field', (tester) async {
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [],
+      presets: {'openai': 'ChatGPT'},
+      protected: ['protected.com'],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+    );
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      overrides: [
+        siteRulesProvider.overrideWithBuild(
+          (_, _) => const SiteRulesData(data),
+        ),
+      ],
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd));
+    await _pumpSheetFrames(tester);
+    await tester.tap(find.text(l10n.customRoutingWebsiteTab));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'not a domain');
+    await tester.pump();
+    expect(find.text(l10n.siteRulesInvalidDomain), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'protected.com');
+    await tester.pump();
+    expect(find.text(l10n.siteRulesProtected), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'example.org');
+    await tester.pump();
+    expect(find.text(l10n.siteRulesInvalidDomain), findsNothing);
+    expect(find.text(l10n.siteRulesProtected), findsNothing);
+  });
+
+  testWidgets('website rule switch reports the new value', (tester) async {
+    const rule = SiteRoutingRule(
+      id: 'site-1',
+      enabled: true,
+      note: '',
+      match: SiteRuleMatch(type: 'suffix', value: 'openai.com'),
+      target: SiteRuleTarget(type: 'direct'),
+    );
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [rule],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+    );
+    _changedRule = null;
+    _changedEnabled = null;
+    await tester.pumpWidget(
+      const TestApp(
+        wrapInProviderScope: true,
+        homeBuilder: _withViewScopes,
+        child: SiteRulesSection(
+          state: AsyncData(SiteRulesData(data)),
+          onRefresh: _refreshNothing,
+          onSubscriptionRefresh: _refreshNothing,
+          onAdd: null,
+          onRuleTap: null,
+          onRuleEnabled: _captureRuleChange,
+          onDelete: null,
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TjSwitch));
+    await tester.pump();
+    expect(_changedRule?.id, 'site-1');
+    expect(_changedEnabled, isFalse);
+  });
+
+  for (final entry in const [
+    (SiteRulesUnavailableReason.notBound, 'notBound'),
+    (SiteRulesUnavailableReason.notEligible, 'notEligible'),
+    (SiteRulesUnavailableReason.offline, 'offline'),
+  ]) {
+    testWidgets('website rules show the ${entry.$2} state and retry', (
+      tester,
+    ) async {
+      var refreshed = false;
+      await tester.pumpWidget(
+        TestApp(
+          wrapInProviderScope: true,
+          homeBuilder: _withViewScopes,
+          child: SiteRulesSection(
+            state: AsyncData(SiteRulesUnavailable(entry.$1)),
+            onRefresh: () async => refreshed = true,
+            onSubscriptionRefresh: _refreshNothing,
+            onAdd: null,
+            onRuleTap: null,
+            onRuleEnabled: null,
+            onDelete: null,
+          ),
+        ),
+      );
+      final l10n = currentAppLocalizations;
+      final message = switch (entry.$1) {
+        SiteRulesUnavailableReason.notBound => l10n.siteRulesNotBound,
+        SiteRulesUnavailableReason.notEligible => l10n.siteRulesNotEligible,
+        SiteRulesUnavailableReason.offline => l10n.siteRulesOffline,
+      };
+      expect(find.text(message), findsOneWidget);
+      await tester.tap(find.text(l10n.siteRulesRefresh));
+      expect(refreshed, isTrue);
+    });
+  }
+
+  testWidgets('sync status shows account sync and pending rules', (
+    tester,
+  ) async {
+    final profile = _tianjiProfile();
+    additionalTianjiHostMatcher = (_) => true;
+    addTearDown(() => additionalTianjiHostMatcher = null);
+    const synced = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 2,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+    );
+    final container = await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+      overrides: [
+        currentProfileProvider.overrideWithValue(profile),
+        siteRulesProvider.overrideWithBuild(
+          (_, _) => const SiteRulesData(synced),
+        ),
+      ],
+    );
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.appRulesSynced), findsOneWidget);
+    const pending = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 3,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+      appRulesPendingCount: 2,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.read(siteRulesProvider.notifier).state = const AsyncData(
+      SiteRulesData(pending),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: CustomRoutingView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.zzzAppRulesPendingSync(2)), findsOneWidget);
+  });
+
+  testWidgets('empty routing shows the starting hint', (tester) async {
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+    );
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      overrides: [
+        siteRulesProvider.overrideWithBuild(
+          (_, _) => const SiteRulesData(data),
+        ),
+      ],
+    );
+    final l10n = currentAppLocalizations;
+    expect(find.text(l10n.customRoutingEmptyDescription), findsOneWidget);
+    expect(find.text(l10n.customRoutingAdd), findsOneWidget);
+  });
+
+  testWidgets('swiping an app rule deletes it on mobile', (tester) async {
+    final container = await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+    );
+    await tester.drag(find.text('ChatGPT'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(container.read(networkSettingProvider).appProxyPresetIds, isEmpty);
+  });
+
+  testWidgets('right clicking an app rule deletes it on desktop', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    final container = await _pumpPage(
+      tester,
+      size: const Size(1280, 800),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tapAt(
+      tester.getCenter(find.text('ChatGPT')),
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.delete), findsOneWidget);
+    await tester.tap(find.text(l10n.delete));
+    await tester.pumpAndSettle();
+    expect(container.read(networkSettingProvider).appProxyPresetIds, isEmpty);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('add sheet shows the 30 circle close button', (tester) async {
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingAdd).first);
+    await _pumpSheetFrames(tester);
+    final close = find.byKey(const ValueKey('tj-sheet-close'));
+    expect(close, findsOneWidget);
+    expect(tester.getSize(close), const Size(30, 30));
+    await tester.tap(close);
+    await _pumpSheetFrames(tester);
+    expect(find.byType(TjSheet), findsNothing);
+  });
+
+  testWidgets('exit sheet shows the 30 circle close button', (tester) async {
+    await _pumpPage(
+      tester,
+      size: const Size(390, 844),
+      network: const NetworkProps(
+        appProxyEnabled: true,
+        appProxyPresetIds: ['chatgpt'],
+      ),
+    );
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text('ChatGPT').first);
+    await _pumpSheetFrames(tester);
+    expect(find.text(l10n.customRoutingChooseExit('ChatGPT')), findsOneWidget);
+    final close = find.byKey(const ValueKey('tj-sheet-close'));
+    expect(close, findsOneWidget);
+    expect(tester.getSize(close), const Size(30, 30));
+    await tester.tap(close);
+    await _pumpSheetFrames(tester);
+    expect(find.text(l10n.customRoutingChooseExit('ChatGPT')), findsNothing);
+  });
+
+  testWidgets('exit picker more multi-selects lines and groups', (
+    tester,
+  ) async {
+    const groups = [
+      Group(
+        name: '🇺🇸 美国',
+        type: GroupType.URLTest,
+        all: [Proxy(name: 'US - 1', type: 'ss')],
+      ),
+      Group(
+        name: '⚡ 自动选择',
+        type: GroupType.Selector,
+        all: [Proxy(name: 'auto-one', type: 'ss')],
+      ),
+      Group(
+        name: '📍 指定节点',
+        type: GroupType.Selector,
+        all: [Proxy(name: 'manual-one', type: 'ss')],
+      ),
+    ];
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    globalState.container = container;
+    container.read(groupsProvider.notifier).value = groups;
+    final draft = ValueNotifier<List<String>>([]);
+    addTearDown(draft.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: TestApp(
+          child: SingleChildScrollView(
+            child: CustomRoutingExitPicker(draft: draft, objectName: 'ChatGPT'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = currentAppLocalizations;
+    await tester.tap(find.text(l10n.customRoutingMore));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('⚡ 自动选择'));
+    await tester.pump();
+    await tester.tap(find.text('📍 指定节点'));
+    await tester.pump();
+    expect(draft.value, containsAll(<String>['⚡ 自动选择', '📍 指定节点']));
+    expect(draft.value.length, 2);
+  });
+}
+
+Future<ProviderContainer> _pumpPage(
+  WidgetTester tester, {
+  required Size size,
+  NetworkProps? network,
+  List<Override> overrides = const [],
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final container = ProviderContainer(
+    overrides: [
+      viewSizeProvider.overrideWithBuild((_, _) => size),
+      ...overrides,
+    ],
+  );
+  addTearDown(container.dispose);
+  globalState.container = container;
+  if (network != null) {
+    container.read(networkSettingProvider.notifier).update((_) => network);
+  }
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const TestApp(child: CustomRoutingView()),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<void> _pumpSheetFrames(WidgetTester tester) async {
+  for (var index = 0; index < 24; index++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Profile _tianjiProfile() => const Profile(
+  id: 1,
+  type: ProfileType.url,
+  label: '天机云',
+  url: 'https://api.tianjiyun.org/s/abcdefgh',
+  autoUpdateDuration: Duration(days: 1),
+  autoUpdate: false,
+);
+
+class _DeniedSystemAction extends SystemAction {
+  @override
+  Future<bool> isInstalledAppsPermissionGranted() async => false;
+}
+
+SiteRoutingRule? _changedRule;
+bool? _changedEnabled;
+
+void _captureRuleChange(SiteRoutingRule rule, bool enabled) {
+  _changedRule = rule;
+  _changedEnabled = enabled;
 }
 
 Future<void> _refreshNothing() async {}

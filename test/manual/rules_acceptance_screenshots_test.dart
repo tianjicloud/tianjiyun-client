@@ -25,8 +25,7 @@ import 'package:prism_ui/theme_data.dart' show ThemeMode;
 import '../helpers/test_app.dart';
 
 const _acceptDirectory = 'build/_tmp/accept';
-const _regularFontPath = 'build/_tmp/fonts/NotoSansCJK-Regular.ttc';
-const _boldFontPath = 'build/_tmp/fonts/NotoSansCJK-Bold.ttc';
+const _fontPath = 'test/manual/assets/NotoSansCJKSC-Acceptance.ttf';
 const _screenKey = ValueKey('rules-acceptance-capture');
 const _runScreenshots = bool.fromEnvironment(
   'RUN_RULES_ACCEPTANCE_SCREENSHOTS',
@@ -359,9 +358,13 @@ Future<void> _render(
       await _pumpSheet(tester);
       expect(find.text(l10n.customRoutingNextChooseExit), findsOneWidget);
       await tester.tap(find.text(l10n.customRoutingServiceTab));
-      await tester.pump();
+      for (var index = 0; index < 4; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       await tester.tap(find.text('Gemini'));
-      await tester.pump();
+      for (var index = 0; index < 10; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
     case _OpenSheet.exit:
       await tester.ensureVisible(find.text('Claude'));
       await tester.tap(find.text('Claude'));
@@ -398,19 +401,13 @@ Future<void> _pumpSheet(WidgetTester tester) async {
 
 Future<void> _loadFonts(WidgetTester tester) async {
   if (_fontsLoaded) return;
-  final regular = await tester.runAsync(
-    () => File(_regularFontPath).readAsBytes(),
-  );
-  final bold = await tester.runAsync(() => File(_boldFontPath).readAsBytes());
-  if (regular == null || bold == null) {
-    throw StateError('The acceptance font fixtures are missing');
+  final font = await tester.runAsync(() => File(_fontPath).readAsBytes());
+  if (font == null) {
+    throw StateError('The acceptance font fixture is missing');
   }
-  final regularLoader = FontLoader(_fontFamily)
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(regular)));
-  await tester.runAsync(regularLoader.load);
-  final boldLoader = FontLoader('$_fontFamily Bold')
-    ..addFont(Future<ByteData>.value(ByteData.sublistView(bold)));
-  await tester.runAsync(boldLoader.load);
+  final loader = FontLoader(_fontFamily)
+    ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
+  await tester.runAsync(loader.load);
   _fontsLoaded = true;
 }
 
