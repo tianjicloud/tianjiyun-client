@@ -374,6 +374,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "合計 ${quota}";
 
+  static String m163(count) => "${count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("アプリについて"),
@@ -503,6 +505,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "TUN を有効にして権限を許可",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "出口を利用できません",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("この端末のみに保存"),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage("アカウントと同期済み"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("システムDNSを追加"),
     "applied": MessageLookupByLibrary.simpleMessage("適用しました"),
     "applyNow": MessageLookupByLibrary.simpleMessage("今すぐ適用"),
@@ -3537,5 +3544,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("日"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("更新 / アップグレード"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

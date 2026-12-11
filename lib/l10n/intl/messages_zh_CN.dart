@@ -368,6 +368,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "共 ${quota}";
 
+  static String m163(count) => "有 ${count} 条本机规则未能同步：某些线路已不可用";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("关于"),
@@ -491,6 +493,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "开启虚拟网卡并授予系统权限",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage("出口不可用"),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("仅保存在本机"),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage("已与账号同步"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
@@ -3139,5 +3144,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("天"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("续费 / 升级"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

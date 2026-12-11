@@ -341,6 +341,7 @@ class ProfilesAction extends _$ProfilesAction {
         ),
       );
     }
+    unawaited(syncAccountAppRules(ref));
   }
 
   /// Once the Core has written the sealed envelope, the public YAML that the

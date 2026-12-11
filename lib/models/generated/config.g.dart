@@ -365,6 +365,7 @@ _NetworkProps _$NetworkPropsFromJson(
             MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
       ) ??
       const {},
+  appRulesUploaded: json['appRulesUploaded'] as bool? ?? false,
   authentication: json['authentication'] == null
       ? defaultAuthenticationProps
       : AuthenticationProps.fromJson(
@@ -387,6 +388,7 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
           .map((e) => e.toJson())
           .toList(),
       'appProxyTargets': instance.appProxyTargets,
+      'appRulesUploaded': instance.appRulesUploaded,
       'authentication': instance.authentication.toJson(),
     };
 

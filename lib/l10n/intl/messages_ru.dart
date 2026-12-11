@@ -418,6 +418,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "Всего ${quota}";
 
+  static String m163(count) =>
+      "Не удалось синхронизировать локальные правила (${count}): некоторые выходы недоступны";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("О программе"),
@@ -588,6 +591,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "Включите TUN и выдайте права",
+    ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Выход недоступен",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage(
+      "Сохранено только на этом устройстве",
+    ),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage(
+      "Синхронизировано с аккаунтом",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Добавлять системный DNS",
@@ -4350,5 +4362,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Продлить / улучшить",
     ),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

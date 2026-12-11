@@ -417,6 +417,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "Total ${quota}";
 
+  static String m163(count) =>
+      "Could not sync ${count} local rules: some exits are unavailable";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("About"),
@@ -571,6 +574,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "Enable TUN & grant permission",
+    ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Exit unavailable",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage(
+      "Saved to this device only",
+    ),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage(
+      "Synced with your account",
     ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
@@ -4139,5 +4151,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Renew / upgrade",
     ),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

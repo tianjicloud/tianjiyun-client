@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
+import 'package:fl_clash/core/app_proxy.dart';
+import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -83,7 +85,7 @@ const _rules = [
   ),
   SiteRoutingRule(
     id: '3',
-    enabled: false,
+    enabled: true,
     note: 'exact',
     match: SiteRuleMatch(type: 'domain', value: 'example.net'),
     target: SiteRuleTarget(type: 'node', value: 'node-1'),
@@ -93,6 +95,27 @@ const _rules = [
     enabled: true,
     note: '',
     match: SiteRuleMatch(type: 'suffix', value: 'example.org'),
+    target: SiteRuleTarget(type: 'nodes', values: ['node-1', 'node-2']),
+  ),
+];
+
+const _appRules = [
+  AppRoutingRule(
+    id: 'preset:chatgpt',
+    enabled: true,
+    label: 'ChatGPT',
+    kind: 'preset',
+    presetId: 'chatgpt',
+    target: SiteRuleTarget(type: 'direct'),
+  ),
+  AppRoutingRule(
+    id: 'custom:linux:72a9c0',
+    enabled: false,
+    label: 'Browser',
+    kind: 'custom',
+    platform: 'linux',
+    matchType: 'process_path_wildcard',
+    pattern: '*/Browser/*',
     target: SiteRuleTarget(type: 'nodes', values: ['node-1', 'node-2']),
   ),
 ];
@@ -125,6 +148,39 @@ Map<String, dynamic> _loadedJson({int version = 8}) => {
 };
 
 void main() {
+  test('app rule JSON round trips only the server fields', () {
+    final expected = [
+      {
+        'id': 'preset:chatgpt',
+        'enabled': true,
+        'label': 'ChatGPT',
+        'kind': 'preset',
+        'preset_id': 'chatgpt',
+        'target': {'type': 'direct'},
+      },
+      {
+        'id': 'custom:linux:72a9c0',
+        'enabled': false,
+        'label': 'Browser',
+        'kind': 'custom',
+        'platform': 'linux',
+        'match': {'type': 'process_path_wildcard', 'pattern': '*/Browser/*'},
+        'target': {
+          'type': 'nodes',
+          'values': ['node-1', 'node-2'],
+        },
+      },
+    ];
+    expect([for (final rule in _appRules) rule.toJson()], expected);
+    expect([
+      for (final json in expected) AppRoutingRule.fromJson(json).toJson(),
+    ], expected);
+  });
+
+  test('old GET response is marked as not supporting app rules', () {
+    expect(SiteRulesLoaded.fromJson(_loadedJson()).appRulesSupported, isFalse);
+  });
+
   test('rule JSON round trips every match and target type', () {
     for (final rule in _rules) {
       expect(SiteRoutingRule.fromJson(rule.toJson()).toJson(), rule.toJson());
@@ -216,5 +272,97 @@ void main() {
     expect(payload['base_version'], 8);
     expect(payload['enabled'], false);
     expect(payload['rules'], [for (final rule in _rules) rule.toJson()]);
+    expect(payload.containsKey('app_rules'), isFalse);
   });
+
+  test('PUT carries app rules when the GET response supported them', () async {
+    final transport = _Transport([
+      const DeviceHttpResponse(
+        statusCode: 200,
+        body: '{"data":{"version":9,"enabled":true}}',
+      ),
+    ]);
+    final client = SiteRulesClient(
+      bindingClient: DeviceBindingClient(transport: transport),
+      keyProvider: _KeyProvider(),
+      deviceIdProvider: () async => 'device',
+      hostCandidates: const ['api.example'],
+    );
+    final current = SiteRulesLoaded.fromJson({
+      ..._loadedJson(),
+      'app_rules': [for (final rule in _appRules) rule.toJson()],
+    });
+    await client.put(current, _rules);
+    final payload = json.decode(utf8.decode(transport.requests.single.body!));
+    expect(payload['app_rules'], [for (final rule in _appRules) rule.toJson()]);
+  });
+
+  test('local app cache activates presets and this platform only', () {
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+    );
+    final network = networkFromAppRules(
+      const NetworkProps(),
+      _appRules,
+      AppProxyPlatform.windows,
+      data,
+    );
+    expect(network.appProxyPresetIds, ['chatgpt']);
+    expect(network.appProxyCustomEntries, isEmpty);
+    expect(network.appRulesUploaded, isTrue);
+    expect(
+      mergeCurrentPlatformAppRules(
+        _appRules,
+        const [],
+        AppProxyPlatform.windows,
+      ),
+      contains(_appRules.last),
+    );
+  });
+
+  test(
+    'unavailable target keeps its local value and is marked unavailable',
+    () {
+      const data = SiteRulesLoaded(
+        eligible: true,
+        enabled: true,
+        version: 1,
+        rules: [],
+        presets: {},
+        protected: [],
+        groups: [],
+        nodes: [],
+        appRules: [
+          AppRoutingRule(
+            id: 'preset:chatgpt',
+            enabled: true,
+            label: 'ChatGPT',
+            kind: 'preset',
+            presetId: 'chatgpt',
+            target: SiteRuleTarget(type: 'group', value: 'missing-group'),
+          ),
+        ],
+        appRulesSupported: true,
+      );
+      final network = networkFromAppRules(
+        const NetworkProps(
+          appProxyTargets: {
+            'preset:chatgpt': ['Local group'],
+          },
+        ),
+        data.appRules,
+        AppProxyPlatform.windows,
+        data,
+      );
+      expect(network.appProxyTargets['preset:chatgpt'], ['Local group']);
+      expect(appRuleTargetAvailable(data.appRules.single, data), isFalse);
+    },
+  );
 }

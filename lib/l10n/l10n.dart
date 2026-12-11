@@ -16459,6 +16459,47 @@ class AppLocalizations {
     );
   }
 
+  /// `Saved to this device only`
+  String get appRulesLocalOnly {
+    return Intl.message(
+      'Saved to this device only',
+      name: 'appRulesLocalOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Synced with your account`
+  String get appRulesSynced {
+    return Intl.message(
+      'Synced with your account',
+      name: 'appRulesSynced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not sync {count} local rules: some exits are unavailable`
+  String zzzAppRulesPendingSync(int count) {
+    return Intl.message(
+      'Could not sync $count local rules: some exits are unavailable',
+      name: 'zzzAppRulesPendingSync',
+      desc:
+          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      args: [count],
+    );
+  }
+
+  /// `Exit unavailable`
+  String get appRulesExitUnavailable {
+    return Intl.message(
+      'Exit unavailable',
+      name: 'appRulesExitUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Websites · Synced to account`
   String get customRoutingSitesAccount {
     return Intl.message(
