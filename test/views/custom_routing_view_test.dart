@@ -21,7 +21,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/prism_ui.dart' show SearchField, TextField, ViewScope;
+import 'package:prism_ui/prism_ui.dart' show TextField, ViewScope;
 
 import '../helpers/test_app.dart';
 import '../helpers/preferences.dart';
@@ -546,7 +546,10 @@ void main() {
       find.descendant(of: sheet, matching: find.text(l10n.appProxyAddedBadge)),
       findsOneWidget,
     );
-    await tester.enterText(find.byType(SearchField), 'Other');
+    await tester.enterText(
+      find.byKey(const ValueKey('rules-app-search')),
+      'Other',
+    );
     await tester.pump();
     expect(otherText, findsOneWidget);
     expect(
@@ -556,6 +559,16 @@ void main() {
     expect(container.read(networkSettingProvider).appProxyPresetIds, [
       'chatgpt',
     ]);
+    expect(find.text(l10n.customRoutingInstalledCount(2, 0)), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('rules-app-search')), '');
+    await tester.pump();
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Other')));
+    await tester.pump();
+    expect(
+      find.descendant(of: sheet, matching: find.byType(BusinessSelectionBadge)),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.customRoutingInstalledCount(2, 1)), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -597,7 +610,9 @@ void main() {
     final l10n = currentAppLocalizations;
     await tester.tap(find.text(l10n.customRoutingAdd).first);
     await _pumpSheetFrames(tester);
-    expect(find.text(l10n.installedAppsPermissionRequired), findsOneWidget);
+    expect(find.text(l10n.customRoutingPermissionTitle), findsOneWidget);
+    expect(find.text(l10n.customRoutingPermissionDesc), findsOneWidget);
+    expect(find.text(l10n.customRoutingPermissionLater), findsOneWidget);
     expect(find.text(l10n.authorize), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
@@ -622,8 +637,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
     await tester.pump();
-    expect(find.text(l10n.appProxyAddFromFile), findsOneWidget);
-    expect(find.text(l10n.appProxyAddManual), findsOneWidget);
+    expect(find.text(l10n.appProxyAddFromFileExe), findsOneWidget);
+    expect(find.text(l10n.appProxyManualInlineLabel), findsOneWidget);
+    expect(find.text(l10n.appProxyManualInlineHint), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -653,6 +669,8 @@ void main() {
     await _pumpSheetFrames(tester);
     await tester.tap(find.text(l10n.customRoutingWebsiteTab));
     await tester.pump();
+    expect(find.text(l10n.customRoutingSitesNotice), findsOneWidget);
+    expect(find.text(l10n.customRoutingDomainHelper), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'not a domain');
     await tester.pump();
     expect(find.text(l10n.siteRulesInvalidDomain), findsOneWidget);

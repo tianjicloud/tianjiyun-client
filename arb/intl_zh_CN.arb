@@ -2394,5 +2394,17 @@
   "tianjiSwitchBackAction": "切回",
   "disconnectAll": "全部断开",
   "advancedConfigNotice": "这里的改动可能导致无法连接，建议只在客服指导下修改。",
-  "line": "线路"
+  "line": "线路",
+  "customRoutingSearchAppsHint": "搜索应用名",
+  "customRoutingInstalledCount": "已安装 {installed} 个应用 · 已选 {selected} 个",
+  "customRoutingPermissionTitle": "需要读取已安装的应用",
+  "customRoutingPermissionDesc": "用来列出手机里的 App 供你选择，只在本机读取，不会上传。",
+  "customRoutingPermissionLater": "也可以先用「常用服务」",
+  "customRoutingSitesNotice": "网站规则跟着账号走，在其它设备登录同一账号也会生效。",
+  "customRoutingDomainHelper": "子域名会一起生效（如 chat.openai.com）。",
+  "customRoutingNextChooseExitCount": "下一步：选线路（{count} 个）",
+  "appProxyAddFromFileExe": "从本机选择软件（.exe）",
+  "appProxyAddFromFileApp": "从本机选择软件（.app）",
+  "appProxyManualInlineLabel": "或手动输入进程名或规则",
+  "appProxyManualInlineHint": "例如 Cursor.exe、ChatGPT*"
 }

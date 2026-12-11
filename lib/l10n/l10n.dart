@@ -18082,6 +18082,126 @@ class AppLocalizations {
   String get line {
     return Intl.message('Line', name: 'line', desc: '', args: []);
   }
+
+  /// `Search apps`
+  String get customRoutingSearchAppsHint {
+    return Intl.message(
+      'Search apps',
+      name: 'customRoutingSearchAppsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{installed} apps installed · {selected} selected`
+  String customRoutingInstalledCount(Object installed, Object selected) {
+    return Intl.message(
+      '$installed apps installed · $selected selected',
+      name: 'customRoutingInstalledCount',
+      desc: '',
+      args: [installed, selected],
+    );
+  }
+
+  /// `Access to installed apps is needed`
+  String get customRoutingPermissionTitle {
+    return Intl.message(
+      'Access to installed apps is needed',
+      name: 'customRoutingPermissionTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.`
+  String get customRoutingPermissionDesc {
+    return Intl.message(
+      'Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.',
+      name: 'customRoutingPermissionDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can also start with Services`
+  String get customRoutingPermissionLater {
+    return Intl.message(
+      'You can also start with Services',
+      name: 'customRoutingPermissionLater',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Website rules follow your account, so they also apply on other devices signed in to the same account.`
+  String get customRoutingSitesNotice {
+    return Intl.message(
+      'Website rules follow your account, so they also apply on other devices signed in to the same account.',
+      name: 'customRoutingSitesNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Subdomains apply too (e.g. chat.openai.com).`
+  String get customRoutingDomainHelper {
+    return Intl.message(
+      'Subdomains apply too (e.g. chat.openai.com).',
+      name: 'customRoutingDomainHelper',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next: choose a line ({count})`
+  String customRoutingNextChooseExitCount(Object count) {
+    return Intl.message(
+      'Next: choose a line ($count)',
+      name: 'customRoutingNextChooseExitCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Choose software from this computer (.exe)`
+  String get appProxyAddFromFileExe {
+    return Intl.message(
+      'Choose software from this computer (.exe)',
+      name: 'appProxyAddFromFileExe',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose software from this computer (.app)`
+  String get appProxyAddFromFileApp {
+    return Intl.message(
+      'Choose software from this computer (.app)',
+      name: 'appProxyAddFromFileApp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Or enter a process name or rule`
+  String get appProxyManualInlineLabel {
+    return Intl.message(
+      'Or enter a process name or rule',
+      name: 'appProxyManualInlineLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `e.g. Cursor.exe, ChatGPT*`
+  String get appProxyManualInlineHint {
+    return Intl.message(
+      'e.g. Cursor.exe, ChatGPT*',
+      name: 'appProxyManualInlineHint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

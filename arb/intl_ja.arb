@@ -2387,5 +2387,17 @@
   "tianjiSwitchBackAction": "Switch back",
   "disconnectAll": "Disconnect all",
   "advancedConfigNotice": "これらの変更により接続が切れることがあります。サポートの案内に従って変更してください。",
-  "line": "Line"
+  "line": "Line",
+  "customRoutingSearchAppsHint": "Search apps",
+  "customRoutingInstalledCount": "{installed} apps installed · {selected} selected",
+  "customRoutingPermissionTitle": "Access to installed apps is needed",
+  "customRoutingPermissionDesc": "Used to list the apps on this phone for you to choose. Read on this device only, never uploaded.",
+  "customRoutingPermissionLater": "You can also start with Services",
+  "customRoutingSitesNotice": "Website rules follow your account, so they also apply on other devices signed in to the same account.",
+  "customRoutingDomainHelper": "Subdomains apply too (e.g. chat.openai.com).",
+  "customRoutingNextChooseExitCount": "Next: choose a line ({count})",
+  "appProxyAddFromFileExe": "Choose software from this computer (.exe)",
+  "appProxyAddFromFileApp": "Choose software from this computer (.app)",
+  "appProxyManualInlineLabel": "Or enter a process name or rule",
+  "appProxyManualInlineHint": "e.g. Cursor.exe, ChatGPT*"
 }
