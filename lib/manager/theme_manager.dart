@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/theme_background.dart';
 import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
@@ -110,10 +111,21 @@ class ThemeManager extends ConsumerWidget {
                   .updateViewSize(
                     Size(constraints.maxWidth, constraints.maxHeight),
                   );
-              return AppBackgroundScope(
-                preset: ref.watch(
-                  themeSettingProvider.select((state) => state.background),
+              final background = ref.watch(
+                themeSettingProvider.select(
+                  (state) => (
+                    state.background,
+                    state.customBackgroundOverlay,
+                    state.customBackgroundId,
+                  ),
                 ),
+              );
+              return AppBackgroundScope(
+                preset: background.$1,
+                customOverlay: background.$2,
+                customBackground: background.$1 == 'custom'
+                    ? existingThemeBackground(id: background.$3)
+                    : null,
                 child: RepaintBoundary(child: _buildSystemUi(child)),
               );
             },

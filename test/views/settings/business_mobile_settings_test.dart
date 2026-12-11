@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,5 +90,24 @@ void main() {
       expect(find.text(title), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('personalization is the first standalone mobile settings row', (
+    tester,
+  ) async {
+    await _pumpSettings(tester);
+    final appearance = find.text(
+      currentAppLocalizations.businessPersonalizationTitle,
+    );
+    final general = find.text(currentAppLocalizations.businessToolsGeneral);
+
+    expect(appearance, findsOneWidget);
+    expect(
+      tester.getTopLeft(appearance).dy,
+      lessThan(tester.getTopLeft(general).dy),
+    );
+    await tester.tap(appearance);
+    await tester.pumpAndSettle();
+    expect(find.byType(ThemeView), findsOneWidget);
   });
 }

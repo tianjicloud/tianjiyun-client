@@ -11,6 +11,61 @@ import 'package:prism_ui/prism_ui.dart';
 void main() {
   group('Migration', () {
     test(
+      'upgrade 11 resets retired appearance options and preserves user state',
+      () async {
+        addTearDown(() => system.isAndroidOverride = null);
+        for (final android in [false, true]) {
+          system.isAndroidOverride = android;
+          const config = Config(
+            currentProfileId: 42,
+            themeProps: ThemeProps(
+              primaryColor: 0xFF123456,
+              themeMode: ThemeMode.dark,
+              colorStyle: ColorStyle.monochrome,
+              background: 'aurora',
+              pureBlack: true,
+              sidebarBlur: true,
+              followSystemAccent: true,
+              liquidGlass: LiquidGlassMode.ultra,
+              fontFamily: 'Old font',
+              textScale: TextScale(enable: true, scale: 1.15),
+            ),
+            appSettingProps: AppSettingProps(
+              floatingNavigationBar: false,
+              tabAnimation: TabAnimation.slide,
+            ),
+            proxiesStyleProps: ProxiesStyleProps(
+              cardType: ProxyCardType.compact,
+            ),
+          );
+          final store = _FakeMigrationStore(
+            configMap: jsonDecode(jsonEncode(config)),
+            version: Migration.currentVersion,
+            upgradeVersion: 10,
+          );
+
+          final migrated = await Migration(store: store).run();
+
+          expect(migrated.currentProfileId, 42);
+          expect(migrated.themeProps.primaryColor, 0xFF123456);
+          expect(migrated.themeProps.background, 'aurora');
+          expect(migrated.themeProps.themeMode, ThemeMode.dark);
+          expect(migrated.themeProps.pureBlack, isTrue);
+          expect(migrated.themeProps.textScale, config.themeProps.textScale);
+          expect(migrated.themeProps.colorStyle, ColorStyle.vivid);
+          expect(migrated.themeProps.liquidGlass, LiquidGlassMode.none);
+          expect(migrated.themeProps.sidebarBlur, isFalse);
+          expect(migrated.themeProps.followSystemAccent, isFalse);
+          expect(migrated.themeProps.fontFamily, isNull);
+          expect(migrated.appSettingProps.floatingNavigationBar, isTrue);
+          expect(migrated.appSettingProps.tabAnimation, TabAnimation.fade);
+          expect(migrated.proxiesStyleProps.cardType, ProxyCardType.standard);
+          expect(store.upgradeVersion, 11);
+        }
+      },
+    );
+
+    test(
       'upgrade 10 moves only both-off desktop configs to system proxy, once',
       () async {
         addTearDown(() => system.isDesktopOverride = null);
@@ -253,8 +308,8 @@ void main() {
           expect(theme.colorStyle, ColorStyle.vivid);
           expect(theme.themeMode, ThemeMode.dark);
           expect(theme.pureBlack, isTrue);
-          expect(theme.liquidGlass, LiquidGlassMode.ultra);
-          expect(theme.fontFamily, 'Beta Serif');
+          expect(theme.liquidGlass, LiquidGlassMode.none);
+          expect(theme.fontFamily, isNull);
           expect(store.savedConfig, config);
           expect(store.version, Migration.currentVersion);
           expect(store.upgradeVersion, Migration.upgradeVersion);
@@ -279,7 +334,7 @@ void main() {
         },
       );
 
-      test('keeps standard glass on the ultra tier it became, once', () async {
+      test('resets stored glass tiers after upgrading old installs', () async {
         Future<LiquidGlassMode> upgrade(String mode, int from) async {
           final configMap = _createConfigMap();
           (configMap['themeProps']! as Map<String, Object?>)['liquidGlass'] =
@@ -292,9 +347,9 @@ void main() {
           return (await Migration(store: store).run()).themeProps.liquidGlass;
         }
 
-        expect(await upgrade('standard', 1), LiquidGlassMode.ultra);
+        expect(await upgrade('standard', 1), LiquidGlassMode.none);
         expect(await upgrade('none', 1), LiquidGlassMode.none);
-        expect(await upgrade('standard', 2), LiquidGlassMode.standard);
+        expect(await upgrade('standard', 2), LiquidGlassMode.none);
       });
 
       test(
@@ -332,7 +387,7 @@ void main() {
         },
       );
 
-      test('turns off the sidebar blur releases stored unseen, once', () async {
+      test('resets the removed sidebar blur setting', () async {
         Future<bool> upgrade(int from) async {
           final configMap = _createConfigMap();
           (configMap['themeProps']! as Map<String, Object?>)['sidebarBlur'] =
@@ -346,7 +401,7 @@ void main() {
         }
 
         expect(await upgrade(3), isFalse);
-        expect(await upgrade(4), isTrue);
+        expect(await upgrade(4), isFalse);
       });
 
       test(
@@ -369,43 +424,46 @@ void main() {
         },
       );
 
-      test('replaces only the shipped brand defaults once', () async {
-        final configMap = _createConfigMap();
-        (configMap['themeProps']! as Map<String, Object?>)
-          ..['primaryColor'] = previousDefaultPrimaryColor
-          ..['primaryColors'] = previousDefaultPrimaryColors
-          ..['themeMode'] = 'dark'
-          ..['background'] = 'orbit';
-        final store = _FakeMigrationStore(
-          configMap: configMap,
-          version: Migration.currentVersion,
-          upgradeVersion: 4,
-        );
+      test(
+        'keeps old background ids to render as the solid fallback',
+        () async {
+          final configMap = _createConfigMap();
+          (configMap['themeProps']! as Map<String, Object?>)
+            ..['primaryColor'] = previousDefaultPrimaryColor
+            ..['primaryColors'] = previousDefaultPrimaryColors
+            ..['themeMode'] = 'dark'
+            ..['background'] = 'orbit';
+          final store = _FakeMigrationStore(
+            configMap: configMap,
+            version: Migration.currentVersion,
+            upgradeVersion: 4,
+          );
 
-        final config = await Migration(store: store).run();
+          final config = await Migration(store: store).run();
 
-        expect(config.themeProps.primaryColor, defaultPrimaryColor);
-        expect(config.themeProps.primaryColors, defaultPrimaryColors);
-        expect(config.themeProps.background, 'solid');
-        expect(config.themeProps.themeMode, ThemeMode.dark);
-        expect(store.upgradeVersion, Migration.upgradeVersion);
-        expect(store.events, [
-          'getConfigMap',
-          'getVersion',
-          'saveConfig',
-          'setUpgradeVersion',
-        ]);
+          expect(config.themeProps.primaryColor, defaultPrimaryColor);
+          expect(config.themeProps.primaryColors, defaultPrimaryColors);
+          expect(config.themeProps.background, 'orbit');
+          expect(config.themeProps.themeMode, ThemeMode.dark);
+          expect(store.upgradeVersion, Migration.upgradeVersion);
+          expect(store.events, [
+            'getConfigMap',
+            'getVersion',
+            'saveConfig',
+            'setUpgradeVersion',
+          ]);
 
-        final later = _FakeMigrationStore(
-          configMap: jsonDecode(jsonEncode(config)),
-          version: store.version,
-          upgradeVersion: store.upgradeVersion,
-        );
-        final unchanged = await Migration(store: later).run();
+          final later = _FakeMigrationStore(
+            configMap: jsonDecode(jsonEncode(config)),
+            version: store.version,
+            upgradeVersion: store.upgradeVersion,
+          );
+          final unchanged = await Migration(store: later).run();
 
-        expect(unchanged.themeProps, config.themeProps);
-        expect(later.events, ['getConfigMap', 'getVersion']);
-      });
+          expect(unchanged.themeProps, config.themeProps);
+          expect(later.events, ['getConfigMap', 'getVersion']);
+        },
+      );
 
       test('keeps custom colors and backgrounds on the new upgrade', () async {
         final configMap = _createConfigMap();

@@ -612,6 +612,30 @@ Object? _readLiquidGlass(Map<dynamic, dynamic> json, String key) {
 }
 
 @freezed
+abstract class SavedThemeProps with _$SavedThemeProps {
+  const factory SavedThemeProps({
+    required String id,
+    required String name,
+    int? primaryColor,
+    @Default('solid') String background,
+    @Default(1) int customBackgroundOverlay,
+    String? customBackgroundId,
+  }) = _SavedThemeProps;
+
+  factory SavedThemeProps.fromJson(Map<String, Object?> json) =>
+      _$SavedThemePropsFromJson(json);
+}
+
+List<SavedThemeProps> savedThemesFromJson(Object? value) {
+  if (value is! List) return const [];
+  return [
+    for (final item in value.take(3))
+      if (item is Map)
+        SavedThemeProps.fromJson(Map<String, Object?>.from(item)),
+  ];
+}
+
+@freezed
 abstract class ThemeProps with _$ThemeProps {
   const factory ThemeProps({
     int? primaryColor,
@@ -621,6 +645,11 @@ abstract class ThemeProps with _$ThemeProps {
     @JsonKey(readValue: _readColorStyle)
     ColorStyle colorStyle,
     @Default('solid') String background,
+    @Default(1) int customBackgroundOverlay,
+    String? customBackgroundId,
+    @Default([])
+    @JsonKey(fromJson: savedThemesFromJson)
+    List<SavedThemeProps> savedThemes,
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
     @Default(false) bool followSystemAccent,

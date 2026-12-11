@@ -1166,7 +1166,7 @@ class _HeroBackdrop extends StatelessWidget {
         Opacity(
           opacity: mobile ? 0.3 : 0.5,
           child: Image.asset(
-            'assets/images/background_planet.jpg',
+            'assets/images/backgrounds/starfield.jpg',
             fit: BoxFit.cover,
             alignment: mobile
                 ? const Alignment(0.95, -0.85)
