@@ -25,6 +25,9 @@ class TjChoiceChip extends StatelessWidget {
     final scheme = context.colorScheme;
     final foreground = selected ? accentInkOf(scheme) : scheme.onSurfaceVariant;
     final count = this.count;
+    final labelStyle =
+        (selected ? TjText.footnoteStrong(context) : TjText.footnote(context))
+            .copyWith(color: foreground);
     return PressSurface(
       fill: selected
           ? accentSoftOf(scheme)
@@ -32,7 +35,7 @@ class TjChoiceChip extends StatelessWidget {
       shape: AppShape.full,
       onPressed: onTap,
       child: SizedBox(
-        height: 30,
+        height: 31,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: TjSpace.sm,
@@ -46,21 +49,14 @@ class TjChoiceChip extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      (selected
-                              ? TjText.footnoteStrong(context)
-                              : TjText.footnote(context))
-                          .copyWith(color: foreground),
+                  style: labelStyle,
                 ),
               ),
               if (count != null) ...[
-                const SizedBox(width: TjSpace.xxs),
-                Text(
-                  '$count',
-                  style: TjText.caption(
-                    context,
-                  ).copyWith(color: scheme.onSurfaceVariant),
-                ),
+                const SizedBox(width: 3.5),
+                // The design sets the count as part of the label: the same
+                // size, weight and color.
+                Text('$count', style: labelStyle),
               ],
             ],
           ),

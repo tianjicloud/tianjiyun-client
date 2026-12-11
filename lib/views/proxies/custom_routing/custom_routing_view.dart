@@ -15,7 +15,6 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_widgets.dart';
 import 'package:fl_clash/views/proxies/custom_routing/helpers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -26,42 +25,25 @@ enum _ObjectKind { app, website, service }
 
 enum _SyncState { synced, pending, local }
 
-/// The add and exit panels keep the heights the design signs off on rather
-/// than the shared sheet's default detents.
+/// The add and exit panels open at the design's tall detent, 700, with their
+/// action pinned to the foot rather than following the content.
 Future<T?> _showRulesSheet<T>(
   BuildContext context, {
   required String title,
   required Widget child,
   Widget? primary,
-  required double detent,
+  bool scrollable = false,
 }) => showSheet<T>(
   context: context,
-  props: SheetProps(detents: [detent]),
+  props: const SheetProps(detents: [0.83]),
   builder: (_) => TjSheet(
     title: title,
     primary: primary,
     mobileClose: true,
-    child: context.isMobileView
-        ? SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.6,
-            child: child,
-          )
-        : child,
+    fixedHeight: 700,
+    scrollBody: scrollable,
+    child: child,
   ),
-);
-
-/// The add panel rests at the design's tall detent and lets its content size
-/// the sheet, so the installed app list shows without an inner scroll.
-Future<T?> _showAddSheet<T>(
-  BuildContext context, {
-  required String title,
-  required Widget child,
-  required Widget primary,
-}) => showSheet<T>(
-  context: context,
-  props: const SheetProps(detents: [0.83]),
-  builder: (_) =>
-      TjSheet(title: title, primary: primary, mobileClose: true, child: child),
 );
 
 class _AddOutcome {
@@ -276,7 +258,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
         ),
       );
       final result = context.isMobileView
-          ? await _showAddSheet<_AddOutcome>(
+          ? await _showRulesSheet<_AddOutcome>(
               context,
               title: l10n.customRoutingAddTitle,
               child: sheet,
@@ -361,7 +343,6 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
     try {
       final saved = await _showRulesSheet<bool>(
         context,
-        detent: 0.83,
         title: l10n.customRoutingChooseExit(label),
         child: CustomRoutingExitPicker.site(
           data: data,
@@ -472,7 +453,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
     final groups = ref.watch(groupsProvider);
     final delays = ref.watch(delayDataSourceProvider);
     final testUrl = ref.watch(realTestUrlProvider());
-    final gutter = TjSpace.pageGutter(context);
+    final gutter = mobile ? 12.0 : TjSpace.pageGutter(context);
     final appGroup = _buildAppGroup(
       context,
       l10n,
@@ -543,13 +524,16 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.customRoutingDescription,
-                    style: AppTextStyle.custom(
-                      context,
-                      size: 13,
-                      leading: 19,
-                    ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.customRoutingDescription,
+                      style: AppTextStyle.custom(
+                        context,
+                        size: 13,
+                        leading: 19,
+                      ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                    ),
                   ),
                   if (showTunWarning) ...[
                     const SizedBox(height: TjSpace.sm),
@@ -557,7 +541,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                       onEnable: () => confirmAndEnableAppProxyTun(context, ref),
                     ),
                   ],
-                  const SizedBox(height: TjSpace.md),
+                  SizedBox(height: mobile ? 7 : TjSpace.md),
                   if (showEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: TjSpace.xxl),
@@ -606,6 +590,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
         TjSection(
           first: true,
           gutter: 0,
+          edgeToEdgeDividers: true,
           children: [
             for (final route in routes)
               _wrapDeletable(
@@ -613,6 +598,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                 key: route.key,
                 onDelete: () => _deleteRoute(route.key),
                 child: TjRowContent(
+                  minHeight: 50,
                   leading: CustomRoutingAppIcon(
                     label: route.label,
                     seed: route.seed,
@@ -623,7 +609,11 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                     route.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.subheadline.of(context),
+                    style: AppTextStyle.custom(
+                      context,
+                      size: 15,
+                      leading: 20,
+                    ).copyWith(color: context.colorScheme.onSurface),
                   ),
                   subtitle: route.unavailable
                       ? Text(
@@ -636,7 +626,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                     children: [
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 190),
-                        child: TjChip(
+                        child: RulesCapsule(
                           label: _capsuleLabel(
                             l10n,
                             route.targets,
@@ -662,10 +652,10 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
           ],
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(
+          padding: EdgeInsetsDirectional.only(
             start: TjSpace.md,
             end: TjSpace.md,
-            top: 6,
+            top: context.isMobileView ? 16 : 6,
           ),
           child: _SyncStatusRow(
             state: syncState,
@@ -727,16 +717,18 @@ class _RulesPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = TjSpace.pageGutter(context);
+    final gutter = desktop ? TjSpace.pageGutter(context) : 12.0;
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
     final action = this.action;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         gutter,
-        TjPageToolbar.topOf(context),
+        desktop
+            ? TjPageToolbar.topOf(context)
+            : MediaQuery.paddingOf(context).top + 18,
         gutter,
-        TjSpace.xs,
+        desktop ? TjSpace.xs : 16,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: desktop ? 40 : 40),
@@ -1143,6 +1135,7 @@ class SiteRulesSection extends StatelessWidget {
         TjSection(
           first: true,
           gutter: 0,
+          edgeToEdgeDividers: true,
           children: _children(context, l10n, current),
         ),
       ],
@@ -1214,20 +1207,29 @@ class SiteRulesSection extends StatelessWidget {
         : rule.match.value;
     final onDelete = this.onDelete;
     Widget row = TjRowContent(
+      minHeight: 56,
       leading: const RulesGlobeIcon(),
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.subheadline.of(context),
+        style: AppTextStyle.custom(
+          context,
+          size: 15,
+          leading: 20,
+        ).copyWith(color: context.colorScheme.onSurface),
       ),
       subtitle: Text(
         _siteTargetName(data, rule.target, l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TjText.footnote(context),
+        style: AppTextStyle.custom(
+          context,
+          size: 12,
+          leading: 17,
+        ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
-      trailing: TjSwitch(
+      trailing: RulesSwitch(
         value: rule.enabled,
         onChanged: onRuleEnabled == null
             ? null
@@ -1582,24 +1584,12 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
           mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BusinessSegmented<_ObjectKind>(
+            RulesTabs<_ObjectKind>(
               selected: _kind,
-              expand: true,
-              mobile: true,
-              height: 34,
-              items: [
-                BusinessSegment(
-                  value: _ObjectKind.app,
-                  label: l10n.customRoutingAppTab,
-                ),
-                BusinessSegment(
-                  value: _ObjectKind.website,
-                  label: l10n.customRoutingWebsiteTab,
-                ),
-                BusinessSegment(
-                  value: _ObjectKind.service,
-                  label: l10n.customRoutingServiceTab,
-                ),
+              options: [
+                (_ObjectKind.app, l10n.customRoutingAppTab),
+                (_ObjectKind.website, l10n.customRoutingWebsiteTab),
+                (_ObjectKind.service, l10n.customRoutingServiceTab),
               ],
               onSelected: _onKindChanged,
             ),
@@ -1620,6 +1610,8 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
                     description: l10n.customRoutingPermissionDesc,
                   ),
                 )
+            else if (fill)
+              Expanded(child: SingleChildScrollView(child: body))
             else
               body,
           ],
@@ -2128,7 +2120,7 @@ class _PermissionPrompt extends StatelessWidget {
               ),
               child: Center(
                 child: GlyphIcon(
-                  AppGlyphs.appsList,
+                  AppGlyphs.dashboard,
                   size: 30,
                   color: accentInkOf(scheme),
                 ),
@@ -2782,7 +2774,6 @@ Future<void> _openRoutePicker(
   try {
     final saved = await _showRulesSheet<bool>(
       context,
-      detent: 0.83,
       title: context.appLocalizations.customRoutingChooseExit(objectName),
       child: CustomRoutingExitPicker(draft: draft, objectName: objectName),
       primary: Builder(

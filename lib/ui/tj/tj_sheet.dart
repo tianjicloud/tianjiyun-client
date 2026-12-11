@@ -30,6 +30,8 @@ class TjSheet extends StatelessWidget {
     this.primary,
     this.secondary,
     this.mobileClose = false,
+    this.fixedHeight,
+    this.scrollBody = true,
   });
 
   final String title;
@@ -40,11 +42,21 @@ class TjSheet extends StatelessWidget {
   /// Shows the design's 30 circle close in a phone sheet's title row.
   final bool mobileClose;
 
+  /// A phone sheet that fills this height with its primary action pinned to
+  /// the foot, as the design draws the rules panels, rather than following its
+  /// content.
+  final double? fixedHeight;
+
+  /// With [fixedHeight], whether the body scrolls at its natural height; if
+  /// not, it is laid out inside the room the panel leaves it.
+  final bool scrollBody;
+
   @override
   Widget build(BuildContext context) {
     final mobile = context.isMobileView;
     final primary = this.primary;
     final secondary = this.secondary;
+    if (mobile && fixedHeight != null) return _buildFixed(context);
     final routed = ModalRoute.of(context) != null;
     final showMobileClose = mobile && mobileClose && routed;
     final showDesktopClose = !mobile && routed;
@@ -144,6 +156,69 @@ class TjSheet extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildFixed(BuildContext context) {
+    final scheme = context.colorScheme;
+    final primary = this.primary;
+    return SurfaceScope(
+      level: SurfaceLevel.page,
+      child: Surface(
+        color: scheme.brightness == Brightness.dark
+            ? SurfaceLevel.page.colorOf(scheme)
+            : SurfaceLevel.card.colorOf(scheme),
+        child: SizedBox(
+          height: fixedHeight,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: SizedBox(
+                    width: 36,
+                    height: 5,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: scheme.onSurfaceVariant.withValues(alpha: 0.35),
+                        shape: AppShape.full,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TjText.title2(context),
+                        ),
+                      ),
+                      const SizedBox(width: TjSpace.xs),
+                      _SheetCloseButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Expanded(
+                  child: scrollBody
+                      ? SingleChildScrollView(child: child)
+                      : child,
+                ),
+                if (primary != null) ...[const SizedBox(height: 14), primary],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

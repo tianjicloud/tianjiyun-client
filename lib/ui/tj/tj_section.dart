@@ -6,9 +6,14 @@ import 'tj_page_header.dart';
 import 'tokens.dart';
 
 class TjSectionDivider extends StatelessWidget {
-  const TjSectionDivider({super.key, this.startInset = TjSpace.md});
+  const TjSectionDivider({
+    super.key,
+    this.startInset = TjSpace.md,
+    this.endInset = TjSpace.md,
+  });
 
   final double startInset;
+  final double endInset;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +23,7 @@ class TjSectionDivider extends StatelessWidget {
       width: double.infinity,
       height: 0.5 / devicePixelRatio,
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: startInset, end: TjSpace.md),
+        padding: EdgeInsetsDirectional.only(start: startInset, end: endInset),
         child: ColoredBox(color: Divider.colorOf(context)),
       ),
     );
@@ -86,6 +91,7 @@ class TjSection extends StatelessWidget {
     this.first = false,
     this.gutter,
     this.headerTop = TjSpace.xl,
+    this.edgeToEdgeDividers = false,
     required this.children,
   });
 
@@ -95,6 +101,10 @@ class TjSection extends StatelessWidget {
   final bool first;
   final double? gutter;
   final double headerTop;
+
+  /// Whether the dividers run the card's full width, as a few designs draw
+  /// them, rather than starting at each row's text.
+  final bool edgeToEdgeDividers;
   final List<Widget> children;
 
   static bool containsRow(BuildContext context) =>
@@ -116,7 +126,11 @@ class TjSection extends StatelessWidget {
         ),
       );
       if (index < children.length - 1) {
-        rows.add(TjSectionDivider(startInset: _textStartOf(children[index])));
+        rows.add(
+          edgeToEdgeDividers
+              ? const TjSectionDivider(startInset: 0, endInset: 0)
+              : TjSectionDivider(startInset: _textStartOf(children[index])),
+        );
       }
     }
     return rows;

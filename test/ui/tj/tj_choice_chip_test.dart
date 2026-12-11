@@ -40,7 +40,7 @@ void main() {
       tester.widget<Text>(find.text('Other')).style?.color,
       scheme.onSurfaceVariant,
     );
-    expect(tester.getSize(find.byType(TjChoiceChip).first).height, 30);
+    expect(tester.getSize(find.byType(TjChoiceChip).first).height, 31);
     expect(find.text('3'), findsOneWidget);
     await tester.tap(find.text('Chosen'));
     expect(tapped, 1);

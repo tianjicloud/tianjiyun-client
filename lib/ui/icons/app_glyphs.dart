@@ -486,6 +486,16 @@ abstract final class AppGlyphs {
     GlyphCircle(17.5, 12, 1.5, role: GlyphRole.detail, solid: true),
   ]);
 
+  /// Six dots in two columns: the design's grip for reordering.
+  static const grip = Glyph([
+    GlyphCircle(9, 6, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 6, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(9, 12, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 12, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(9, 18, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 18, 1.1, role: GlyphRole.detail, solid: true),
+  ]);
+
   static const moreCircle = Glyph([
     GlyphCircle(12, 12, 8.8),
     GlyphCircle(7.4, 12, 1.4, role: GlyphRole.detail, solid: true),

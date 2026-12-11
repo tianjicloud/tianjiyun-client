@@ -166,6 +166,7 @@ class TjRowContent extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.highlighted = false,
+    this.minHeight,
   });
 
   final Widget title;
@@ -175,12 +176,16 @@ class TjRowContent extends StatelessWidget {
   final VoidCallback? onTap;
   final bool highlighted;
 
+  /// The row's least height, when a page's design sets its own in place of
+  /// the shared 52 (one line) and 64 (two).
+  final double? minHeight;
+
   @override
   Widget build(BuildContext context) {
     final inset = onTap == null ? 0.0 : TjRowSurface.insetOf(context);
     final row = ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: (subtitle == null ? 52 : 64) - inset * 2,
+        minHeight: (minHeight ?? (subtitle == null ? 52 : 64)) - inset * 2,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
