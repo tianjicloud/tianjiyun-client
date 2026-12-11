@@ -119,6 +119,12 @@ abstract class GomobileBind : DefaultTask() {
 
     @TaskAction
     fun bind() {
+        if (System.getenv("FLCLASH_ANDROID_CORE_CACHE_REUSED") == "true" &&
+            aar.get().asFile.isFile && classesJar.get().asFile.isFile
+        ) {
+            return
+        }
+
         val go = goExecutable.get()
         val tools = temporaryDir.resolve("bin")
         val executableSuffix = if (System.getProperty("os.name").startsWith("Windows")) ".exe" else ""

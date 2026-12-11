@@ -376,16 +376,34 @@ previously left `plugins/tray` unanalyzed and untested.
 
 ### CI Caches
 
-A run restores only cache entries saved on its own branch or tag, or on the default branch (`main`), and the
-repository holds 10 GB before evicting the least recently used entries. Every release is a new tag that no later run
-reads from, so `BRANCH_CACHE` turns caching off in tag runs: one release used to write about 9 GB of such entries and
-evict everything `dev` had saved. Release builds therefore start cold; branch runs, chiefly `dev`, keep the caches.
+The repository's default branch is `tianjiyun-dev`. GitHub Actions cache scope lets a run restore from its own ref and
+the default branch, but not from another branch or tag. Only runs on `tianjiyun-dev` may save; all other refs restore
+only. This keeps feature branches and one-off release tags from filling the 10 GB repository cache or evicting the
+warm default-branch entries.
 
-- setup-go keys its entry on the `cache-dependency-path` files alone and saves only on a miss, so jobs listing the
-  same files share one entry holding the build cache of whichever finished first. `desktop` and `android` each add
-  the file that drives their Core build to get an entry of their own.
-- setup-gradle writes only on the default branch unless told otherwise, so `android` lets `dev` write as well. Its
-  entries are keyed by job, which is one more reason the release build gains nothing from caching.
+- `setup-go` runs with its built-in cache disabled. `actions/cache/restore` restores `GOCACHE` and `GOMODCACHE`, and
+  `actions/cache/save` writes them only on `tianjiyun-dev`.
+- `subosito/flutter-action` saves its cache only on `tianjiyun-dev`. Other refs restore `~/.pub-cache` with
+  `actions/cache/restore`; Flutter SDK installation itself is still handled by the action.
+- `setup-gradle` uses `cache-read-only: true` outside `tianjiyun-dev`.
+- `Swatinem/rust-cache` uses `save-if: false` outside `tianjiyun-dev`.
+- The release workflow caches the desktop Core artifact by Clash.Meta submodule commit, Go version, target, and Go
+  build configuration/arguments. The hook trusts it only when the exact-key restore reports a hit. Android caches the
+  gomobile outputs for the all-ABI target set by the same source/version/config inputs; Gradle reuses the restored
+  `core.aar` and `classes.jar` and unpacks the requested ABI libraries. Android's cache represents the combined
+  arm, arm64, and x64 bind target because gomobile emits one AAR for that target set.
+- Dispatching `warm_cache=true` on `tianjiyun-dev` skips tests, packaging, upload, and release. It builds the Android
+  all-ABI gomobile outputs and each desktop Core/helper target, then saves caches. Normal runs keep the existing target
+  matrix: a test package is arm64/Windows/macOS arm64; previews and tags build every platform target.
+
+Expected time saved after a successful warm run (actual savings depend on cache hits and hosted runner state):
+
+- Android: restore Go modules/build cache, pub cache, Gradle distributions/dependencies, and the all-ABI gomobile
+  outputs. The expensive `:core:bindCore` Go compilation is skipped when its restored output is present.
+- Windows, Linux, and each macOS architecture job: restore Go modules/build cache, pub cache, Rust dependencies, and
+  the target-specific Core binary. A core artifact hit skips `go build`; a Rust cache hit avoids rebuilding unchanged
+  helper dependencies. Flutter/package assembly and platform packaging still run.
+- Checks: restore pub cache only; they explicitly disable the Go Core hook before tests. They do not build packages.
 
 ## Worktree Tooling
 
