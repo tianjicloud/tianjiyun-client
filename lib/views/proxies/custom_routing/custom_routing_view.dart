@@ -12,6 +12,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/dashboard_lines.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
@@ -729,7 +730,7 @@ class _SyncStatusRow extends StatelessWidget {
     return Row(
       children: [
         if (state == _SyncState.synced) ...[
-          GlyphIcon(AppGlyphs.check, size: 13, color: color),
+          DrawnCheck(size: 13, color: color),
           const SizedBox(width: TjSpace.xxs),
         ] else if (state == _SyncState.pending) ...[
           GlyphIcon(AppGlyphs.warning, size: 13, color: color),

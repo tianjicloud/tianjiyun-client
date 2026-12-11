@@ -87,7 +87,7 @@ class BusinessDialogBody extends StatelessWidget {
 class BusinessDialogButton extends StatelessWidget {
   const BusinessDialogButton._({
     required this.label,
-    required this.primary,
+    required this.isPrimary,
     required this.height,
     this.onPressed,
   });
@@ -98,7 +98,7 @@ class BusinessDialogButton extends StatelessWidget {
     double height = 44,
   }) : this._(
          label: label,
-         primary: true,
+         isPrimary: true,
          height: height,
          onPressed: onPressed,
        );
@@ -109,30 +109,30 @@ class BusinessDialogButton extends StatelessWidget {
     double height = 44,
   }) : this._(
          label: label,
-         primary: false,
+         isPrimary: false,
          height: height,
          onPressed: onPressed,
        );
 
   final String label;
-  final bool primary;
+  final bool isPrimary;
   final double height;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final fill = primary
+    final fill = isPrimary
         ? scheme.primary
         : context.raisedSurfaceLevel.colorOf(scheme);
-    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
     final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     final button = SizedBox(
       height: height,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: AppShape.all(TjRadius.button),
-          shadows: primary && onPressed != null
+          shadows: isPrimary && onPressed != null
               ? TjElevation.accent(scheme.primary)
               : null,
         ),

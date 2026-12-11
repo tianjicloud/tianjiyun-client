@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/drawn_check.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
@@ -20,14 +19,14 @@ class ConnectPowerButton extends StatefulWidget {
     required this.size,
     required this.onTap,
     this.disabled = false,
-    this.semanticLabel,
+    required this.semanticLabel,
   });
 
   final ConnectPowerState state;
   final double size;
   final VoidCallback? onTap;
   final bool disabled;
-  final String? semanticLabel;
+  final String semanticLabel;
 
   static const busyHold = Duration(milliseconds: 500);
   static const colorDuration = Duration(milliseconds: 240);
@@ -177,7 +176,6 @@ class _ConnectPowerButtonState extends State<ConnectPowerButton>
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.appLocalizations;
     final scheme = context.colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     final on = _visual == ConnectPowerState.on;
@@ -205,13 +203,7 @@ class _ConnectPowerButtonState extends State<ConnectPowerButton>
         : (dark
               ? const Color.fromRGBO(0, 0, 0, 0.35)
               : const Color.fromRGBO(14, 23, 38, 0.18));
-    final label =
-        widget.semanticLabel ??
-        switch (_visual) {
-          ConnectPowerState.on => strings.homeConnectAriaOn,
-          ConnectPowerState.connecting => strings.homeConnectAriaBusy,
-          ConnectPowerState.off => strings.homeConnectAriaOff,
-        };
+    final label = widget.semanticLabel;
     final duration = _reduced
         ? Duration.zero
         : ConnectPowerButton.colorDuration;

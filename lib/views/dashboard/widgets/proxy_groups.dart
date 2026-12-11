@@ -554,11 +554,7 @@ class ProxyGroupsSummaryCard extends ConsumerWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(
-                  context,
-                  size: 12,
-                  leading: 16,
-                ),
+                style: AppTextStyle.custom(context, size: 12, leading: 16),
               ),
               if (subtitle != null)
                 Text(

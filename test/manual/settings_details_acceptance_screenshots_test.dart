@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:fl_clash/common/app_update.dart';
-import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/preferences.dart';
 import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/common/theme_background.dart';

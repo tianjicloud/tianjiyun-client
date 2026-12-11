@@ -199,35 +199,36 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('group header more button is a 30px circle of horizontal dots', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final profile = _profile(group: _japan.name);
-    final container = _container(profile, const [_japan]);
-    addTearDown(container.dispose);
+  testWidgets(
+    'group header more button is a 30-unit circle of horizontal dots',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final profile = _profile(group: _japan.name);
+      final container = _container(profile, const [_japan]);
+      addTearDown(container.dispose);
 
-    await _pumpPage(tester, container);
-    final l10n = tester
-        .element(find.byType(BusinessLinesPage))
-        .appLocalizations;
+      await _pumpPage(tester, container);
+      final l10n = tester
+          .element(find.byType(BusinessLinesPage))
+          .appLocalizations;
 
-    expect(tester.getSize(find.byTooltip(l10n.more)), const Size(30, 30));
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
-      ),
-      findsOneWidget,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
-  });
+      expect(tester.getSize(find.byTooltip(l10n.more)), const Size(30, 30));
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is GlyphIcon && widget.glyph == AppGlyphs.moreHorizontal,
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
 
-  testWidgets('desktop more button shares the 30px circle shape', (
+  testWidgets('desktop more button shares the 30-unit circle shape', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);

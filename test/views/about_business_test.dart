@@ -69,7 +69,6 @@ void main() {
     expect(find.textContaining('0.9.104-preview.2026121104'), findsOneWidget);
     expect(find.text(l.backupAndRestore), findsNothing);
     expect(find.text(l.businessWebDavBackup), findsNothing);
-    expect(find.text(l.businessNotSet), findsOneWidget);
     expect(find.text(l.businessLegal), findsOneWidget);
     expect(find.text(l.disclaimer), findsOneWidget);
     expect(find.text(l.businessPrivacyTerms), findsOneWidget);

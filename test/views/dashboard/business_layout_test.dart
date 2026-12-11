@@ -46,7 +46,8 @@ final _profile = Profile(
     upload: 20 * 1024 * 1024 * 1024,
     download: (26.7 * 1024 * 1024 * 1024).round(),
     total: 200 * 1024 * 1024 * 1024,
-    expire: DateTime.now().add(const Duration(days: 386)).millisecondsSinceEpoch ~/
+    expire:
+        DateTime.now().add(const Duration(days: 386)).millisecondsSinceEpoch ~/
         1000,
   ),
 );
@@ -138,9 +139,7 @@ Future<ProviderContainer> _container({
         (_, _) => connected ? CoreStatus.connected : CoreStatus.disconnected,
       ),
       isStartProvider.overrideWithValue(connected),
-      runTimeProvider.overrideWithBuild(
-        (_, _) => connected ? 8064000 : null,
-      ),
+      runTimeProvider.overrideWithBuild((_, _) => connected ? 8064000 : null),
       suspendProvider.overrideWithValue(false),
       outboundIpProbeProvider.overrideWith(_Probe.new),
       ipQualityProvider.overrideWith(
@@ -163,9 +162,9 @@ Future<ProviderContainer> _container({
   );
   container.listen(appSettingProvider, (_, _) {});
   container.read(viewSizeProvider.notifier).value = const Size(1280, 3000);
-  container.read(trafficsProvider.notifier).addTraffic(
-    const Traffic(down: 2516582, up: 319488),
-  );
+  container
+      .read(trafficsProvider.notifier)
+      .addTraffic(const Traffic(down: 2516582, up: 319488));
   return container;
 }
 
@@ -204,8 +203,7 @@ const _cardKeys = [
 
 List<Rect> _rects(WidgetTester tester) => [
   for (final key in _cardKeys)
-    if (find.byKey(key).evaluate().isNotEmpty)
-      tester.getRect(find.byKey(key)),
+    if (find.byKey(key).evaluate().isNotEmpty) tester.getRect(find.byKey(key)),
 ];
 
 void main() {
@@ -237,11 +235,11 @@ void main() {
       container
           .read(outboundIpProbeProvider.notifier)
           .state = const RoutedProbeState({
-            routedOutbound: ProbeEntry(
-              phase: ProbePhase.fresh,
-              value: IpInfo(ip: '255.255.255.255', countryCode: 'US'),
-            ),
-          });
+        routedOutbound: ProbeEntry(
+          phase: ProbePhase.fresh,
+          value: IpInfo(ip: '255.255.255.255', countryCode: 'US'),
+        ),
+      });
       await tester.pump();
       expect(_rects(tester), initial);
 
@@ -285,14 +283,16 @@ void main() {
   ) async {
     final container = await _container(connected: true);
     addTearDown(container.dispose);
-    container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(
-        businessDashboardCards: const [
-          BusinessDashboardCard.residentialLines,
-          BusinessDashboardCard.outboundMode,
-        ],
-      ),
-    );
+    container
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: const [
+              BusinessDashboardCard.residentialLines,
+              BusinessDashboardCard.outboundMode,
+            ],
+          ),
+        );
     await _pump(
       tester,
       container,
@@ -307,14 +307,16 @@ void main() {
     expect(find.text('实时流量'), findsNothing);
     expect(find.text('出口 IP'), findsNothing);
 
-    container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(
-        businessDashboardCards: const [
-          BusinessDashboardCard.subscription,
-          BusinessDashboardCard.outboundMode,
-        ],
-      ),
-    );
+    container
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: const [
+              BusinessDashboardCard.subscription,
+              BusinessDashboardCard.outboundMode,
+            ],
+          ),
+        );
     await tester.pump();
     final subscription = tester.getTopLeft(find.text('订阅与流量'));
     final outbound = tester.getTopLeft(find.text('出站模式'));
@@ -327,14 +329,16 @@ void main() {
   ) async {
     final container = await _container(connected: true);
     addTearDown(container.dispose);
-    container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(
-        businessDashboardCards: const [
-          BusinessDashboardCard.networkTakeover,
-          BusinessDashboardCard.subscription,
-        ],
-      ),
-    );
+    container
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: const [
+              BusinessDashboardCard.networkTakeover,
+              BusinessDashboardCard.subscription,
+            ],
+          ),
+        );
     await _pump(
       tester,
       container,
@@ -356,15 +360,17 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.read(appSettingProvider.notifier).update(
-      (state) => state.copyWith(
-        businessDashboardCards: const [
-          BusinessDashboardCard.aiAvailability,
-          BusinessDashboardCard.proxyGroups,
-          BusinessDashboardCard.connectionStats,
-        ],
-      ),
-    );
+    container
+        .read(appSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: const [
+              BusinessDashboardCard.aiAvailability,
+              BusinessDashboardCard.proxyGroups,
+              BusinessDashboardCard.connectionStats,
+            ],
+          ),
+        );
     await _pump(
       tester,
       container,
@@ -413,29 +419,30 @@ void main() {
     );
   });
 
-  testWidgets('the phone home warns while Android VPN is off and can turn it on', (
-    tester,
-  ) async {
-    final setup = _FakeSetupAction();
-    final container = await _container(
-      connected: false,
-      vpnEnabled: false,
-      setup: setup,
-    );
-    addTearDown(container.dispose);
-    await _pump(
-      tester,
-      container,
-      size: const Size(390, 844),
-      platform: SupportPlatform.Android,
-    );
+  testWidgets(
+    'the phone home warns while Android VPN is off and can turn it on',
+    (tester) async {
+      final setup = _FakeSetupAction();
+      final container = await _container(
+        connected: false,
+        vpnEnabled: false,
+        setup: setup,
+      );
+      addTearDown(container.dispose);
+      await _pump(
+        tester,
+        container,
+        size: const Size(390, 844),
+        platform: SupportPlatform.Android,
+      );
 
-    expect(find.text('手机流量未经过天机云'), findsOneWidget);
-    await tester.tap(find.text('开启'));
-    await tester.pump();
-    expect(container.read(vpnSettingProvider).enable, isTrue);
-    expect(setup.restarts, 0);
-  });
+      expect(find.text('手机流量未经过天机云'), findsOneWidget);
+      await tester.tap(find.text('开启'));
+      await tester.pump();
+      expect(container.read(vpnSettingProvider).enable, isTrue);
+      expect(setup.restarts, 0);
+    },
+  );
 
   testWidgets('turning the phone notice on while running restarts the VPN', (
     tester,
@@ -535,10 +542,7 @@ void main() {
     tester,
   ) async {
     final update = _UpdateAction();
-    final container = await _container(
-      connected: true,
-      commonAction: update,
-    );
+    final container = await _container(connected: true, commonAction: update);
     addTearDown(container.dispose);
     await _pump(
       tester,
@@ -549,11 +553,7 @@ void main() {
 
     expect(find.byType(UpdateStatusButton), findsOneWidget);
     final download = container.read(updateDownloadStateProvider.notifier);
-    download.value = const UpdateDownloading(
-      'v0.9.10',
-      received: 1,
-      total: 4,
-    );
+    download.value = const UpdateDownloading('v0.9.10', received: 1, total: 4);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('25%'), findsOneWidget);

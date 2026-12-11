@@ -228,7 +228,7 @@ void main() {
 
 List<Override> _diagnosticOverrides({required bool running}) => [
   currentProfileProvider.overrideWithValue(
-    Profile(
+    const Profile(
       id: 1,
       label: 'AI 住宅原生 IP · 年付',
       autoUpdateDuration: const Duration(days: 1),
@@ -497,8 +497,9 @@ Future<void> _loadChineseFont(WidgetTester tester) async {
   if (_chineseFontLoaded) return;
   const fontPath = 'test/manual/assets/NotoSansCJKSC-Acceptance.ttf';
   final font = await tester.runAsync(() => File(fontPath).readAsBytes());
-  if (font == null)
+  if (font == null) {
     throw StateError('The manual screenshot font fixture is missing');
+  }
   final loader = FontLoader('Noto Sans CJK SC')
     ..addFont(Future<ByteData>.value(ByteData.sublistView(font)));
   await tester.runAsync(loader.load);

@@ -7,7 +7,6 @@ export 'tj_notice.dart';
 export 'tj_page_header.dart';
 export 'tj_row.dart';
 export 'tj_row_surface.dart';
-export 'tj_run_card.dart';
 export 'tj_section.dart';
 export 'tj_sheet.dart';
 export 'tj_stat.dart';

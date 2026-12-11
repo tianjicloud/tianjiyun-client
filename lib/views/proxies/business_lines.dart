@@ -529,8 +529,9 @@ class _SearchResultsView extends ConsumerWidget {
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
-          sliver: SliverList.builder(
+          sliver: SliverPrismList(
             itemCount: rows,
+            estimatedItemExtent: rowHeight + 8,
             itemBuilder: (context, index) => Padding(
               padding: EdgeInsets.only(bottom: index == rows - 1 ? 0 : 8),
               child: SizedBox(
@@ -1998,8 +1999,9 @@ class _LineSliver extends ConsumerWidget {
     final rows = (proxies.length + columns - 1) ~/ columns;
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: gutter),
-      sliver: SliverList.builder(
+      sliver: SliverPrismList(
         itemCount: rows,
+        estimatedItemExtent: rowHeight + 8,
         itemBuilder: (context, index) => Padding(
           padding: EdgeInsets.only(bottom: index == rows - 1 ? 0 : 8),
           child: SizedBox(

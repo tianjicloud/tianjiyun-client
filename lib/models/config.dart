@@ -201,7 +201,9 @@ List<BusinessDashboardCard> businessDashboardCardsFromJson(
       normalized.add(mapped);
     }
   }
-  return normalized.isEmpty ? platformDefaultBusinessDashboardCards : normalized;
+  return normalized.isEmpty
+      ? platformDefaultBusinessDashboardCards
+      : normalized;
 }
 
 /// A phone starts without the VPN switch and the diagnostic cards, which stay

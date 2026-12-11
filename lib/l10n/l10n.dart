@@ -805,10 +805,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Try new features early; things may be less stable`
+  /// `Try new features early; you can leave at any time, though they may be less stable.`
   String get betaChannelDesc {
     return Intl.message(
-      'Try new features early; things may be less stable',
+      'Try new features early; you can leave at any time, though they may be less stable.',
       name: 'betaChannelDesc',
       desc: '',
       args: [],
@@ -14543,10 +14543,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Enable Tianji Yun in system settings`
+  /// `Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.`
   String get alwaysOnVpnDescription {
     return Intl.message(
-      'Enable Tianji Yun in system settings',
+      'Enable Tianji Yun in system settings so traffic never bypasses Tianji Cloud when disconnected.',
       name: 'alwaysOnVpnDescription',
       desc: '',
       args: [],
@@ -14753,10 +14753,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Drag to reorder cards. Connection and outbound mode stay at the top.`
+  /// `Drag to reorder cards. Connection, outbound mode and scenes stay at the top.`
   String get businessDashboardEditorHint {
     return Intl.message(
-      'Drag to reorder cards. Connection and outbound mode stay at the top.',
+      'Drag to reorder cards. Connection, outbound mode and scenes stay at the top.',
       name: 'businessDashboardEditorHint',
       desc: '',
       args: [],
@@ -16704,10 +16704,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.`
+  /// `Choose an app or website and its route. Other traffic keeps following your choice on the Lines page. Rules follow your account, so they stay when you switch devices.`
   String get customRoutingDescription {
     return Intl.message(
-      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page.',
+      'Choose an app or website and its route. Other traffic keeps following your choice on the Lines page. Rules follow your account, so they stay when you switch devices.',
       name: 'customRoutingDescription',
       desc: '',
       args: [],
@@ -17680,6 +17680,331 @@ class AppLocalizations {
     return Intl.message(
       'Shown on Home (drag to reorder)',
       name: 'homeCardsShownSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next: choose a line`
+  String get customRoutingNextChooseExit {
+    return Intl.message(
+      'Next: choose a line',
+      name: 'customRoutingNextChooseExit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A popular service adds both its app and website.`
+  String get customRoutingServicesHint {
+    return Intl.message(
+      'A popular service adds both its app and website.',
+      name: 'customRoutingServicesHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `By region: {region} (fastest {delay} ms)`
+  String customRoutingRegionCapsule(Object region, Object delay) {
+    return Intl.message(
+      'By region: $region (fastest $delay ms)',
+      name: 'customRoutingRegionCapsule',
+      desc: '',
+      args: [region, delay],
+    );
+  }
+
+  /// `By region: {region}`
+  String customRoutingRegionCapsuleNoDelay(Object region) {
+    return Intl.message(
+      'By region: $region',
+      name: 'customRoutingRegionCapsuleNoDelay',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{region} (auto-fastest)`
+  String customRoutingRegionAutoFastest(Object region) {
+    return Intl.message(
+      '$region (auto-fastest)',
+      name: 'customRoutingRegionAutoFastest',
+      desc: '',
+      args: [region],
+    );
+  }
+
+  /// `{count} lines`
+  String customRoutingLineCount(Object count) {
+    return Intl.message(
+      '$count lines',
+      name: 'customRoutingLineCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Fastest now: `
+  String get customRoutingFastestPrefix {
+    return Intl.message(
+      'Fastest now: ',
+      name: 'customRoutingFastestPrefix',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home cards, language, reminders, privacy`
+  String get businessSettingsGeneralSummary {
+    return Intl.message(
+      'Home cards, language, reminders, privacy',
+      name: 'businessSettingsGeneralSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `IPv6, LAN direct, residential check`
+  String get businessSettingsNetworkSummary {
+    return Intl.message(
+      'IPv6, LAN direct, residential check',
+      name: 'businessSettingsNetworkSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta, auto-update, version`
+  String get businessSettingsUpdateSummary {
+    return Intl.message(
+      'Beta, auto-update, version',
+      name: 'businessSettingsUpdateSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter, DNS, rules and overrides`
+  String get businessSettingsAdvancedSummary {
+    return Intl.message(
+      'Virtual adapter, DNS, rules and overrides',
+      name: 'businessSettingsAdvancedSummary',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta channel`
+  String get businessSettingsChannelBeta {
+    return Intl.message(
+      'Beta channel',
+      name: 'businessSettingsChannelBeta',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stable channel`
+  String get businessSettingsChannelStable {
+    return Intl.message(
+      'Stable channel',
+      name: 'businessSettingsChannelStable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recommended · All apps go through Tianji Cloud, including games and the command line`
+  String get businessTunTakeoverRecommended {
+    return Intl.message(
+      'Recommended · All apps go through Tianji Cloud, including games and the command line',
+      name: 'businessTunTakeoverRecommended',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only apps that honor the system proxy (browsers, etc.)`
+  String get businessSystemProxyTakeoverDesc {
+    return Intl.message(
+      'Only apps that honor the system proxy (browsers, etc.)',
+      name: 'businessSystemProxyTakeoverDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Printers, NAS, and other local devices bypass the proxy`
+  String get businessLocalDirectDesc {
+    return Intl.message(
+      'Printers, NAS, and other local devices bypass the proxy',
+      name: 'businessLocalDirectDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Warn when the residential exit is abnormal`
+  String get businessResidentialCheckDesc {
+    return Intl.message(
+      'Warn when the residential exit is abnormal',
+      name: 'businessResidentialCheckDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply.`
+  String get feedbackSuccessDesc {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply.',
+      name: 'feedbackSuccessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Once support replies, you'll find it in View reply. Logs were uploaded too.`
+  String get feedbackSuccessDescWithLog {
+    return Intl.message(
+      'Once support replies, you\'ll find it in View reply. Logs were uploaded too.',
+      name: 'feedbackSuccessDescWithLog',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notifies you when the plan or traffic is nearly used up`
+  String get profileExpiryNotificationsDesc {
+    return Intl.message(
+      'Notifies you when the plan or traffic is nearly used up',
+      name: 'profileExpiryNotificationsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start without showing the main window`
+  String get businessSilentLaunchDesc {
+    return Intl.message(
+      'Start without showing the main window',
+      name: 'businessSilentLaunchDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure`
+  String get antiLeakModeBusinessDesc {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure',
+      name: 'antiLeakModeBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected`
+  String get antiLeakModeBusinessDescDesktop {
+    return Intl.message(
+      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected',
+      name: 'antiLeakModeBusinessDescDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `With leak protection on, there is no internet while disconnected until you reconnect or turn it off.`
+  String get antiLeakModeBusinessNote {
+    return Intl.message(
+      'With leak protection on, there is no internet while disconnected until you reconnect or turn it off.',
+      name: 'antiLeakModeBusinessNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Helps us improve stability; no browsing content is included`
+  String get healthTelemetryBusinessDesc {
+    return Intl.message(
+      'Helps us improve stability; no browsing content is included',
+      name: 'healthTelemetryBusinessDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect automatically when the chosen Wi-Fi is connected`
+  String get businessOnDemandConnectionDesc {
+    return Intl.message(
+      'Disconnect automatically when the chosen Wi-Fi is connected',
+      name: 'businessOnDemandConnectionDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Runtime logs, connections, DNS queries`
+  String get businessActivityDesc {
+    return Intl.message(
+      'Runtime logs, connections, DNS queries',
+      name: 'businessActivityDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Installed`
+  String get businessInstalled {
+    return Intl.message(
+      'Installed',
+      name: 'businessInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not installed`
+  String get businessNotInstalled {
+    return Intl.message(
+      'Not installed',
+      name: 'businessNotInstalled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Project · Core · FlClash`
+  String get businessOpenSourceProjects {
+    return Intl.message(
+      'Project · Core · FlClash',
+      name: 'businessOpenSourceProjects',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not set`
+  String get businessNotSet {
+    return Intl.message('Not set', name: 'businessNotSet', desc: '', args: []);
+  }
+
+  /// `Backup IP line`
+  String get tianjiBackupLineActive {
+    return Intl.message(
+      'Backup IP line',
+      name: 'tianjiBackupLineActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Switch back`
+  String get tianjiSwitchBackAction {
+    return Intl.message(
+      'Switch back',
+      name: 'tianjiSwitchBackAction',
       desc: '',
       args: [],
     );

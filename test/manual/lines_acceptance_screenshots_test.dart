@@ -296,8 +296,7 @@ _Samples _samples() {
       ),
   };
   final delays = {
-    for (final (code, name, _, _, delay) in lines)
-      if (delay != null) '$code · $name': delay,
+    for (final (code, name, _, _, delay) in lines) '$code · $name': ?delay,
   };
   return _Samples(
     groups: [

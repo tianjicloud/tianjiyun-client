@@ -133,14 +133,14 @@ class DiagnosticsView extends ConsumerWidget {
                   TjSpace.xxl - TjSpace.xs + bottomInset,
                 ),
                 child: isLoading
-                    ? const _FooterButton(primary: false, enabled: false)
+                    ? const _FooterButton(isPrimary: false, enabled: false)
                     : Row(
                         spacing: 10,
                         children: [
                           Expanded(
                             child: _FooterButton(
                               label: strings.logUploadAction,
-                              primary: false,
+                              isPrimary: false,
                               onPressed: () => showLogUploadSheet(
                                 context: context,
                                 ref: ref,
@@ -154,7 +154,7 @@ class DiagnosticsView extends ConsumerWidget {
                                 label: hasResult
                                     ? strings.diagnosticsRunAgain
                                     : strings.diagnosticsStart,
-                                primary: true,
+                                isPrimary: true,
                                 onPressed: () => refreshDiagnostics(ref),
                               ),
                             ),
@@ -173,13 +173,13 @@ class DiagnosticsView extends ConsumerWidget {
 class _FooterButton extends StatelessWidget {
   const _FooterButton({
     this.label,
-    required this.primary,
+    required this.isPrimary,
     this.enabled = true,
     this.onPressed,
   });
 
   final String? label;
-  final bool primary;
+  final bool isPrimary;
   final bool enabled;
   final VoidCallback? onPressed;
 
@@ -188,17 +188,17 @@ class _FooterButton extends StatelessWidget {
     final scheme = context.colorScheme;
     final strings = context.appLocalizations;
     final text = label ?? strings.diagnosticsRunningAction;
-    final fill = primary
+    final fill = isPrimary
         ? scheme.primary
         : context.raisedSurfaceLevel.colorOf(scheme);
-    final foreground = primary ? scheme.onPrimary : scheme.onSurface;
+    final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
     final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     return SizedBox(
       height: 48,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: AppShape.all(TjRadius.button),
-          shadows: primary && enabled
+          shadows: isPrimary && enabled
               ? TjElevation.accent(scheme.primary)
               : null,
         ),
@@ -487,7 +487,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
             width: double.infinity,
             child: _FooterButton(
               label: runLabel,
-              primary: true,
+              isPrimary: true,
               enabled: !isLoading,
               onPressed: widget.onRun,
             ),
@@ -697,10 +697,10 @@ class _DiagnosticRow extends StatelessWidget {
             color: BusinessPalette.errorForegroundFor(scheme.brightness),
             shape: AppShape.circle,
           ),
-          child: Center(
+          child: const Center(
             child: IconTheme(
-              data: const IconThemeData(size: 12, color: Color(0xFFFFFFFF)),
-              child: const GlyphIcon(AppGlyphs.close),
+              data: IconThemeData(size: 12, color: Color(0xFFFFFFFF)),
+              child: GlyphIcon(AppGlyphs.close),
             ),
           ),
         ),

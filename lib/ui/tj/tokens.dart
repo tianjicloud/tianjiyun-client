@@ -88,12 +88,6 @@ abstract final class TjText {
     weight: FontWeight.w600,
   ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
-  static TextStyle subheadline(BuildContext context) => _style(
-    context,
-    size: 15,
-    leading: 20,
-  ).copyWith(color: context.colorScheme.onSurface);
-
   static TextStyle subheadlineStrong(BuildContext context) => _style(
     context,
     size: 15,
