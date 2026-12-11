@@ -511,7 +511,9 @@ class _GroupTile extends StatelessWidget {
 
 /// The group count, for the phone and a desktop page too short for tiles.
 class ProxyGroupsSummaryCard extends ConsumerWidget {
-  const ProxyGroupsSummaryCard({super.key});
+  const ProxyGroupsSummaryCard({super.key, this.home = false});
+
+  final bool home;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -522,6 +524,62 @@ class ProxyGroupsSummaryCard extends ConsumerWidget {
       groups: groups,
       metrics: _figureMetricsOf(density),
     );
+    if (home) {
+      final (title, subtitle) = _emptyTextsOf(
+        context,
+        connected: ref.watch(coreStatusProvider) == CoreStatus.connected,
+      );
+      return DashboardCard(
+        key: const ValueKey('home-proxy-groups-card'),
+        semanticLabel: appLocalizations.proxyGroup,
+        radius: 20,
+        padding: const EdgeInsets.all(16),
+        onTap: groups.isEmpty ? null : () => showProxiesSheet(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(
+              appLocalizations.proxyGroup,
+              maxLines: 1,
+              style: AppTextStyle.custom(
+                context,
+                size: 12,
+                leading: 16,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
+            if (groups.isEmpty) ...[
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.custom(
+                  context,
+                  size: 12,
+                  leading: 16,
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.custom(
+                    context,
+                    size: 11,
+                    leading: 15,
+                  ).copyWith(color: context.colorScheme.onSurfaceVariant),
+                ),
+            ] else
+              _GroupsFigure(
+                groups: groups,
+                metrics: (style: AppTextStyle.title2, icon: 28),
+              ),
+          ],
+        ),
+      );
+    }
     if (density.isDesktop) {
       return DashboardCard(
         semanticLabel: appLocalizations.proxyGroup,

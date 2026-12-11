@@ -1338,6 +1338,22 @@
     }
   },
   "businessNotConnected": "未连接",
+  "homeConnected": "已连接",
+  "homeEditCards": "编辑卡片",
+  "homeEditHomeCards": "编辑首页卡片",
+  "homeSessionDuration": "本次时长",
+  "homeClickToDisconnect": "点击断开",
+  "homeSwitchLine": "切换线路",
+  "homeThisMonth": "本月",
+  "homeVerified": "已校验",
+  "homeRealtimeTraffic": "实时流量",
+  "homeLast60Seconds": "近 60 秒",
+  "homeExitIp": "出口 IP",
+  "homeSubscriptionTraffic": "订阅与流量",
+  "homeTunHint": "虚拟网卡：所有软件都经过天机云，包括不认系统代理的游戏和命令行。没授权时自动退回系统代理，授权后恢复。",
+  "homeOutboundRuleHint": "国内直连，国外走代理",
+  "homeOutboundGlobalHint": "全部走代理",
+  "homeOutboundDirectHint": "全部不走代理",
   "businessTapToConnect": "轻点连接",
   "businessClickToConnect": "点击连接",
   "businessConnectVia": "将从「{line}」出去",
@@ -2266,5 +2282,28 @@
   "appearanceCompactSidebarDescription": "窗口较小时更省空间。",
   "appearancePureBlackBackground": "纯黑背景",
   "appearanceTextSize": "文字大小",
-  "appearancePureBlackDescriptionDesktop": "深色时生效"
+  "appearancePureBlackDescriptionDesktop": "深色时生效",
+
+  "businessDashboardEditorHint": "拖动卡片排序，连接和出站模式固定在顶部。",
+  "homeConnectAriaOn": "已连接，点击断开",
+  "homeConnectAriaBusy": "正在连接",
+  "homeConnectAriaOff": "未连接，点击连接",
+  "homeConnectHintOn": "已保护 · 点击断开",
+  "homeConnectHintBusy": "正在连接…",
+  "homeExpiredNotice": "套餐已过期，暂时无法连接。续费后自动恢复。",
+  "homeExpiredStatus": "未连接 · 套餐已过期",
+  "homeRenewNow": "去续费",
+  "homeSoonNotice": "套餐还剩 {days} 天到期，到期后将无法连接。",
+  "homeTunUnauthorizedNotice": "未获得虚拟网卡授权，暂用系统代理。游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeTunStartFailedNotice": "虚拟网卡未能启动，已临时改用系统代理，游戏、命令行等不认系统代理的软件不会经过天机云。",
+  "homeCardsTitle": "首页卡片",
+  "homeCardsFixedSection": "固定在顶部",
+  "homeCardsShownSection": "首页显示（拖动排序）",
+  "@homeSoonNotice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -482,10 +482,13 @@ enum DashboardWidget {
 }
 
 enum BusinessDashboardCard {
-  residentialLines,
-  monthlyTraffic,
+  outboundMode,
   subscription,
   networkTakeover,
+  residentialLines,
+  realtimeTraffic,
+  exitIp,
+  monthlyTraffic,
   aiAvailability,
   networkSpeed,
   trafficSavings,

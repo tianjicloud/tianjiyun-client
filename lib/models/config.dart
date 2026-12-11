@@ -130,8 +130,12 @@ const List<DashboardWidget> defaultDashboardWidgets = [
 ];
 
 const defaultBusinessDashboardCards = [
-  BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.outboundMode,
+  BusinessDashboardCard.subscription,
   BusinessDashboardCard.networkTakeover,
+  BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.realtimeTraffic,
+  BusinessDashboardCard.exitIp,
 ];
 
 const _preSimplifiedBusinessDashboardCards = [
@@ -148,8 +152,9 @@ const _preSimplifiedBusinessDashboardCards = [
 List<BusinessDashboardCard> get platformDefaultBusinessDashboardCards =>
     system.isAndroid
     ? const [
+        BusinessDashboardCard.outboundMode,
+        BusinessDashboardCard.subscription,
         BusinessDashboardCard.residentialLines,
-        BusinessDashboardCard.monthlyTraffic,
       ]
     : defaultBusinessDashboardCards;
 
@@ -170,10 +175,33 @@ List<BusinessDashboardCard> businessDashboardCardsFromJson(
   if (cards == null) return platformDefaultBusinessDashboardCards;
   final byName = BusinessDashboardCard.values.asNameMap();
   final parsed = cards.map((item) => byName[item]).nonNulls.toSet().toList();
-  if (_sameBusinessCards(parsed, _preSimplifiedBusinessDashboardCards)) {
+  if (_sameBusinessCards(parsed, _preSimplifiedBusinessDashboardCards) ||
+      _sameBusinessCards(parsed, const [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.networkTakeover,
+      ]) ||
+      _sameBusinessCards(parsed, const [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.monthlyTraffic,
+      ])) {
     return platformDefaultBusinessDashboardCards;
   }
-  return parsed;
+  final normalized = <BusinessDashboardCard>[];
+  for (final card in parsed) {
+    final mapped = switch (card) {
+      BusinessDashboardCard.monthlyTraffic =>
+        BusinessDashboardCard.subscription,
+      BusinessDashboardCard.networkSpeed ||
+      BusinessDashboardCard.trafficSavings =>
+        BusinessDashboardCard.realtimeTraffic,
+      BusinessDashboardCard.intranetIp => BusinessDashboardCard.exitIp,
+      _ => card,
+    };
+    if (!normalized.contains(mapped)) {
+      normalized.add(mapped);
+    }
+  }
+  return normalized.isEmpty ? platformDefaultBusinessDashboardCards : normalized;
 }
 
 /// A phone starts without the VPN switch and the diagnostic cards, which stay
