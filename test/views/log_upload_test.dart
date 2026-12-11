@@ -58,5 +58,9 @@ void main() {
     expect(find.text('把这串记录码发给客服即可。上传前已去掉网址和 IP。'), findsOneWidget);
     expect(find.text('复制'), findsOneWidget);
     expect(find.text('联系客服'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('log-upload-done-check'))),
+      const Size(56, 56),
+    );
   });
 }

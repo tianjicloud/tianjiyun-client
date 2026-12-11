@@ -314,6 +314,7 @@ class LogUploadDoneDialog extends StatelessWidget {
           Align(
             alignment: Alignment.center,
             child: SizedBox.square(
+              key: const ValueKey('log-upload-done-check'),
               dimension: 56,
               child: DecoratedBox(
                 decoration: ShapeDecoration(

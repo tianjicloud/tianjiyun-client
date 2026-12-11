@@ -21,7 +21,6 @@ import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/log_records.dart';
 import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/views/remote/remote_update_required.dart';
-import 'package:fl_clash/widgets/business_dialog.dart';
 import 'package:fl_clash/widgets/update_release_dialog.dart';
 import 'package:fl_clash/widgets/vpn_authorization_sheet.dart';
 import 'package:flutter/rendering.dart';
@@ -61,6 +60,8 @@ const _releaseBody =
     '<!-- flclash:changelog:json\n$_payload\n-->\n';
 
 var _chineseFontLoaded = false;
+
+void _noop() {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -215,14 +216,10 @@ void main() {
       children: [
         const LogRecordsView(),
         ColoredBox(color: context.colorScheme.alertScrim),
-        Center(
-          child: BusinessDialogCard(
-            child: LogUploadDoneDialog(
-              code: 'TJ-7K3M-Q9',
-              onCopy: () {},
-              onContact: () {},
-            ),
-          ),
+        const LogUploadDoneDialog(
+          code: 'TJ-7K3M-Q9',
+          onCopy: _noop,
+          onContact: _noop,
         ),
       ],
     ),
@@ -423,6 +420,9 @@ Future<void> _renderCase(
   required List<Override> extraOverrides,
 }) async {
   await _loadChineseFont(tester);
+  // Automated tests paint BoxShadow without its blur by default, which turns
+  // the dialog's one soft shadow into what reads as a second card.
+  debugDisableShadows = false;
   final container = ProviderContainer(overrides: extraOverrides);
   addTearDown(container.dispose);
   globalState.container = container;
@@ -489,6 +489,7 @@ Future<void> _renderCase(
       '$_acceptanceDirectory/$filename',
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
   );
+  debugDisableShadows = true;
   await tester.pumpWidget(const SizedBox.shrink());
 }
 
