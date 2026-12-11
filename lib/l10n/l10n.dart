@@ -790,9 +790,59 @@ class AppLocalizations {
     return Intl.message('Theme color', name: 'themeColor', desc: '', args: []);
   }
 
-  /// `Preview`
+  /// `Beta`
   String get preview {
-    return Intl.message('Preview', name: 'preview', desc: '', args: []);
+    return Intl.message('Beta', name: 'preview', desc: '', args: []);
+  }
+
+  /// `Join the beta`
+  String get betaChannel {
+    return Intl.message(
+      'Join the beta',
+      name: 'betaChannel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try new features early; things may be less stable`
+  String get betaChannelDesc {
+    return Intl.message(
+      'Try new features early; things may be less stable',
+      name: 'betaChannelDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Join the beta`
+  String get betaChannelConfirmTitle {
+    return Intl.message(
+      'Join the beta',
+      name: 'betaChannelConfirmTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.`
+  String get betaChannelConfirmDesc {
+    return Intl.message(
+      'Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.',
+      name: 'betaChannelConfirmDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta update available`
+  String get betaReleaseTitle {
+    return Intl.message(
+      'Beta update available',
+      name: 'betaReleaseTitle',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Auto`
@@ -16404,6 +16454,47 @@ class AppLocalizations {
     return Intl.message(
       'Apps · This device',
       name: 'customRoutingAppsLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved to this device only`
+  String get appRulesLocalOnly {
+    return Intl.message(
+      'Saved to this device only',
+      name: 'appRulesLocalOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Synced with your account`
+  String get appRulesSynced {
+    return Intl.message(
+      'Synced with your account',
+      name: 'appRulesSynced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not sync {count} local rules: some exits are unavailable`
+  String zzzAppRulesPendingSync(int count) {
+    return Intl.message(
+      'Could not sync $count local rules: some exits are unavailable',
+      name: 'zzzAppRulesPendingSync',
+      desc:
+          'Local app rules that could not be uploaded because one or more exits are unavailable.',
+      args: [count],
+    );
+  }
+
+  /// `Exit unavailable`
+  String get appRulesExitUnavailable {
+    return Intl.message(
+      'Exit unavailable',
+      name: 'appRulesExitUnavailable',
       desc: '',
       args: [],
     );

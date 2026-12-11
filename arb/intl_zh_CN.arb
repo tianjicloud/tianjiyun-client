@@ -122,7 +122,12 @@
   "profileAutoUpdateIntervalInvalidValidationDesc": "请输入有效间隔时间格式",
   "themeMode": "主题模式",
   "themeColor": "主题色彩",
-  "preview": "预览",
+  "preview": "内测",
+  "betaChannel": "参与内测",
+  "betaChannelDesc": "抢先体验新功能，可能不够稳定",
+  "betaChannelConfirmTitle": "参与内测",
+  "betaChannelConfirmDesc": "内测版本可能不够稳定。你可以随时关闭“参与内测”退出，之后将只接收正式版更新。",
+  "betaReleaseTitle": "发现内测版更新",
   "auto": "自动",
   "light": "浅色",
   "dark": "深色",
@@ -2167,6 +2172,18 @@
   "customRoutingTitle": "自定义规则",
   "customRoutingDescription": "选一个 App 或网站，指定它走哪条线路。其余流量继续走你在线路页的选择。",
   "customRoutingAppsLocal": "App · 仅本机",
+  "appRulesLocalOnly": "仅保存在本机",
+  "appRulesSynced": "已与账号同步",
+  "zzzAppRulesPendingSync": "有 {count} 条本机规则未能同步：某些线路已不可用",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appRulesExitUnavailable": "出口不可用",
   "customRoutingSitesAccount": "网站 · 同步到账号",
   "customRoutingSitesDescription": "网站规则会同步到账号，换设备不丢",
   "customRoutingEmptyDescription": "比如让 ChatGPT 走美国、Telegram 走日本，其余不受影响",

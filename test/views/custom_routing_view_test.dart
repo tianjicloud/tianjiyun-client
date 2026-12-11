@@ -466,8 +466,9 @@ class _ConflictingSiteRulesClient extends SiteRulesClient {
   @override
   Future<SiteRulesLoaded> put(
     SiteRulesLoaded current,
-    List<SiteRoutingRule> rules,
-  ) async {
+    List<SiteRoutingRule> rules, {
+    List<AppRoutingRule>? appRules,
+  }) async {
     putCount++;
     throw const SiteRulesException(409, 'conflict');
   }

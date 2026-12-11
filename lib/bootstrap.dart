@@ -43,6 +43,7 @@ class Bootstrap {
       'APP_ENV',
       defaultValue: 'pre',
     );
+    globalState.previewBuild = const int.fromEnvironment('PREVIEW_BUILD');
     windowPort = window;
     trayPort = appTray;
     navigationPort = navigation;

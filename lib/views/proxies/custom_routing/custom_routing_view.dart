@@ -71,6 +71,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
           next.appProxyCustomEntries.isNotEmpty;
       return next.copyWith(appProxyEnabled: hasRules);
     });
+    await _syncAppRules(context, ref);
   }
 
   Future<void> _editRoute(String key, String label) async {
@@ -147,41 +148,39 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
   }
 
   Future<void> _saveSiteRules(List<SiteRoutingRule> rules) async {
-    try {
-      await ref.read(siteRulesProvider.notifier).save(rules);
-    } catch (error) {
-      if (mounted) {
-        final isConflict =
-            error is SiteRulesException && error.statusCode == 409;
-        final message = isConflict
-            ? context.appLocalizations.siteRulesConflict
-            : error.toString();
-        final retry = await dialogs.showMessage(
-          context: context,
-          title: isConflict
-              ? context.appLocalizations.siteRulesConflict
-              : context.appLocalizations.siteRulesSaveFailed,
-          message: TextSpan(text: message),
-          confirmText: isConflict
-              ? null
-              : context.appLocalizations.siteRulesRefresh,
-        );
-        if (retry == true && mounted) await _saveSiteRules(rules);
-      }
-    }
+    await _saveSharedSiteRules(context, ref, rules);
   }
 
   bool _sameMatch(SiteRuleMatch first, SiteRuleMatch second) =>
       first.type == second.type && first.value == second.value;
+
+  bool _appRulesSynced(WidgetRef ref, SiteRulesState? state) =>
+      isTianjiSubscriptionProfile(ref.read(currentProfileProvider)) &&
+      state is SiteRulesData &&
+      state.value.appRulesSupported;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     final network = ref.watch(networkSettingProvider);
     final platform = currentAppProxyPlatform;
+    final siteAsync = ref.watch(siteRulesProvider);
+    final siteState = siteAsync.whenOrNull(data: (value) => value);
+    final appRulesPendingCount = siteState is SiteRulesData
+        ? siteState.value.appRulesPendingCount
+        : 0;
+    final appRulesStatus = appRulesPendingCount > 0
+        ? l10n.zzzAppRulesPendingSync(appRulesPendingCount)
+        : _appRulesSynced(ref, siteState)
+        ? l10n.appRulesSynced
+        : l10n.appRulesLocalOnly;
     final routes = platform == null
         ? const <_RuleRow>[]
-        : _ruleRows(network, platform);
+        : _ruleRows(
+            network,
+            platform,
+            siteState is SiteRulesData ? siteState.value : null,
+          );
     final desktop =
         platform == AppProxyPlatform.windows ||
         platform == AppProxyPlatform.macos ||
@@ -190,8 +189,6 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
       patchClashConfigProvider.select((value) => value.tun.enable),
     );
     final showTunWarning = desktop && routes.isNotEmpty && !tunEnabled;
-    final siteAsync = ref.watch(siteRulesProvider);
-    final siteState = siteAsync.whenOrNull(data: (value) => value);
     return Column(
       children: [
         TjPageHeader(title: l10n.customRoutingTitle),
@@ -245,6 +242,15 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                         TjSection(
                           title: l10n.customRoutingAppsLocal,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: TjSpace.lg,
+                              ),
+                              child: Text(
+                                appRulesStatus,
+                                style: TjText.footnote(context),
+                              ),
+                            ),
                             for (final route in routes)
                               Dismissible(
                                 key: ValueKey(route.key),
@@ -271,6 +277,9 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                                     packageName: route.packageName,
                                   ),
                                   title: route.label,
+                                  subtitle: route.unavailable
+                                      ? l10n.appRulesExitUnavailable
+                                      : null,
                                   trailing: _RouteCapsule(
                                     label: _routeLabel(l10n, route.targets),
                                   ),
@@ -279,6 +288,16 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                                 ),
                               ),
                           ],
+                        ),
+                      if (routes.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: TjSpace.pageGutter(context),
+                          ),
+                          child: Text(
+                            appRulesStatus,
+                            style: TjText.footnote(context),
+                          ),
                         ),
                       SiteRulesSection(
                         state: siteAsync,
@@ -342,12 +361,67 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
   }
 }
 
+Future<void> _syncAppRules(BuildContext context, WidgetRef ref) async {
+  if (!isTianjiSubscriptionProfile(ref.read(currentProfileProvider))) return;
+  final state = ref.read(siteRulesProvider).hasValue
+      ? ref.read(siteRulesProvider).requireValue
+      : null;
+  if (state is! SiteRulesData || !state.value.appRulesSupported) return;
+  final network = ref.read(networkSettingProvider);
+  final local = appRulesFromNetwork(
+    network,
+    currentAppProxyPlatform,
+    state.value,
+  );
+  await _saveSharedSiteRules(
+    context,
+    ref,
+    state.value.rules,
+    mergeCurrentPlatformAppRules(
+      state.value.appRules,
+      local,
+      currentAppProxyPlatform,
+    ),
+  );
+}
+
+Future<void> _saveSharedSiteRules(
+  BuildContext context,
+  WidgetRef ref,
+  List<SiteRoutingRule> rules, [
+  List<AppRoutingRule>? appRules,
+]) async {
+  try {
+    await ref.read(siteRulesProvider.notifier).save(rules, appRules: appRules);
+  } catch (error) {
+    if (!context.mounted) return;
+    final isConflict = error is SiteRulesException && error.statusCode == 409;
+    final message = isConflict
+        ? context.appLocalizations.siteRulesConflict
+        : error.toString();
+    final retry = await dialogs.showMessage(
+      context: context,
+      title: isConflict
+          ? context.appLocalizations.siteRulesConflict
+          : context.appLocalizations.siteRulesSaveFailed,
+      message: TextSpan(text: message),
+      confirmText: isConflict
+          ? null
+          : context.appLocalizations.siteRulesRefresh,
+    );
+    if (retry == true && context.mounted) {
+      await _saveSharedSiteRules(context, ref, rules, appRules);
+    }
+  }
+}
+
 class _RuleRow {
   const _RuleRow({
     required this.key,
     required this.label,
     required this.targets,
     required this.seed,
+    this.unavailable = false,
     this.packageName,
   });
 
@@ -355,10 +429,27 @@ class _RuleRow {
   final String label;
   final List<String> targets;
   final String seed;
+  final bool unavailable;
   final String? packageName;
 }
 
-List<_RuleRow> _ruleRows(NetworkProps network, AppProxyPlatform platform) {
+List<_RuleRow> _ruleRows(
+  NetworkProps network,
+  AppProxyPlatform platform,
+  SiteRulesLoaded? data,
+) {
+  bool unavailable(String key) {
+    if (data == null || !data.appRulesSupported) return false;
+    final rule = data.appRules.where((item) {
+      if (key.startsWith('preset:')) return item.presetId == key.substring(7);
+      return item.kind == 'custom' &&
+          item.platform == platform.name &&
+          item.pattern != null &&
+          key.endsWith(item.pattern!.toLowerCase());
+    }).firstOrNull;
+    return rule != null && !appRuleTargetAvailable(rule, data);
+  }
+
   final rows = <_RuleRow>[];
   for (final preset in appProxyPresetsForPlatform(platform)) {
     if (!network.appProxyPresetIds.contains(preset.id)) continue;
@@ -373,6 +464,7 @@ List<_RuleRow> _ruleRows(NetworkProps network, AppProxyPlatform platform) {
             ? matcher.pattern
             : null,
         targets: network.appProxyTargets[key] ?? const [],
+        unavailable: unavailable(key),
       ),
     );
   }
@@ -387,6 +479,7 @@ List<_RuleRow> _ruleRows(NetworkProps network, AppProxyPlatform platform) {
             ? entry.pattern
             : null,
         targets: network.appProxyTargets[key] ?? const [],
+        unavailable: unavailable(key),
       ),
     );
   }
@@ -703,6 +796,7 @@ Future<void> _openRoutePicker(
       }
       return next.copyWith(appProxyTargets: targets, appProxyEnabled: true);
     });
+    await _syncAppRules(context, ref);
   } finally {
     draft.dispose();
   }

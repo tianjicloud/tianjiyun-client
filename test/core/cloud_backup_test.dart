@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/core/backup/cloud_backup.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +31,21 @@ class _FakeTransport implements CloudBackupTransport {
 
 void main() {
   final primaryOrigin = Uri.parse('https://bslvn.divinations.top');
+
+  test('cloud backup includes the selected update channel', () {
+    final data = buildCloudBackupData(
+      appSetting: const AppSettingProps(updateChannel: UpdateChannel.beta),
+      clashConfig: const PatchClashConfig(),
+      networkSetting: const NetworkProps(),
+      vpnSetting: const VpnProps(),
+      themeSetting: const ThemeProps(),
+    );
+
+    expect(
+      (data['app_setting']! as Map<String, Object?>)['updateChannel'],
+      'beta',
+    );
+  });
 
   test('GET 200 parses snapshot and GET 404 returns null', () async {
     var status = HttpStatus.ok;

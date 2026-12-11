@@ -896,6 +896,8 @@ enum CoreStatus { connecting, connected, disconnected }
 
 enum RequestFeed { recent, live }
 
+enum UpdateChannel { stable, beta }
+
 enum UpdatingScope { core, local }
 
 /// Why the Android service gave up a start, by the code `ServiceStateMachine`

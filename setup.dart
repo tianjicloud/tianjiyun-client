@@ -53,6 +53,15 @@ Future<void> main(List<String> args) async {
   }
 
   final env = results['env'] as String;
+  final previewBuild = results['preview-build'] as String?;
+  final previewBuildError = validatePreviewBuild(
+    env: env,
+    previewBuild: previewBuild,
+  );
+  if (previewBuildError != null) {
+    stderr.writeln(previewBuildError);
+    exit(1);
+  }
   final rootDir = Directory.current.path;
   final skipped = packagesNotBuildingAssets(
     File(p.join(rootDir, 'pubspec.yaml')).readAsStringSync(),
@@ -79,6 +88,7 @@ Future<void> main(List<String> args) async {
     arch,
     androidArch: androidArch,
     verbose: verbose,
+    previewBuild: previewBuild,
   );
   exit(exitCode);
 }
@@ -88,8 +98,13 @@ ArgParser createSetupArgParser() {
     ..addOption(
       'env',
       defaultsTo: 'pre',
-      allowed: ['dev', 'pre', 'stable'],
+      allowed: ['dev', 'pre', 'stable', 'preview'],
       help: 'Application environment',
+    )
+    ..addOption(
+      'preview-build',
+      valueHelp: 'YYYYMMDDNN',
+      help: 'Preview build number (required with --env preview)',
     )
     ..addOption(
       'targets',
@@ -124,8 +139,29 @@ List<String> createFlutterBuildArgs({
   return flutterBuildArgs;
 }
 
-Map<String, String> createBuildEnvironment(String env) {
-  return {'APP_ENV': env};
+Map<String, String> createBuildEnvironment(String env, {String? previewBuild}) {
+  return {
+    'APP_ENV': env,
+    if (env == 'preview' && previewBuild != null) 'PREVIEW_BUILD': previewBuild,
+  };
+}
+
+String? validatePreviewBuild({
+  required String env,
+  required String? previewBuild,
+}) {
+  if (env != 'preview') {
+    return previewBuild == null
+        ? null
+        : '--preview-build is only valid with --env preview';
+  }
+  if (previewBuild == null) {
+    return '--env preview requires --preview-build <YYYYMMDDNN>';
+  }
+  if (!RegExp(r'^\d{10}$').hasMatch(previewBuild)) {
+    return '--preview-build must be a 10-digit YYYYMMDDNN number';
+  }
+  return null;
 }
 
 /// Packages whose build hook `pubspec.yaml` turns into a no-op.
@@ -162,9 +198,12 @@ Future<int> _package(
   String arch, {
   String? androidArch,
   required bool verbose,
+  String? previewBuild,
 }) async {
   final file = File(p.join(rootDir, 'env.json'));
-  await file.writeAsString(jsonEncode(createBuildEnvironment(env)));
+  await file.writeAsString(
+    jsonEncode(createBuildEnvironment(env, previewBuild: previewBuild)),
+  );
 
   final flutterBuildArgs = createFlutterBuildArgs(
     platform: platform,

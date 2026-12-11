@@ -91,6 +91,39 @@ void main() {
     );
   });
 
+  test('releaseAssetName drops the preview suffix', () {
+    expect(
+      releaseAssetName('v0.9.103-preview.2026121101', 'android-arm64-v8a.apk'),
+      'TianjiCloud-0.9.103-android-arm64-v8a.apk',
+    );
+  });
+
+  group('parsePreviewTag', () {
+    test('reads a strict preview tag', () {
+      final tag = parsePreviewTag('v0.9.103-preview.2026121101');
+
+      expect(tag, isNotNull);
+      expect(tag!.version, '0.9.103');
+      expect(tag.build, 2026121101);
+    });
+
+    test('ignores stable and malformed tags', () {
+      for (final tag in [
+        'v0.9.103',
+        '0.9.103-preview.2026121101',
+        'v0.9.103-preview.20261211',
+        'v0.9.103-preview.20261211011',
+        'v0.9.103-preview.2026131101',
+        'v0.9.103-preview.2026123201',
+        'v0.9.103-beta.2026121101',
+        'v0.9-preview.2026121101',
+        'preview-2026121101',
+      ]) {
+        expect(parsePreviewTag(tag), isNull, reason: tag);
+      }
+    });
+  });
+
   group('releaseChecksum', () {
     const digest =
         'ff6a953c0f5c12e6bdc97b49428b565b64c4a62d85e50081823ba297407529b1';

@@ -417,6 +417,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "Total ${quota}";
 
+  static String m163(count) =>
+      "Could not sync ${count} local rules: some exits are unavailable";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("About"),
@@ -572,6 +575,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "Enable TUN & grant permission",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Exit unavailable",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage(
+      "Saved to this device only",
+    ),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage(
+      "Synced with your account",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Append system DNS",
     ),
@@ -663,6 +675,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchPreviewTip": m8,
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "One URL per line",
+    ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage("Join the beta"),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Join the beta",
+    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Try new features early; things may be less stable",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
+      "Beta update available",
     ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Binary data"),
     "bind": MessageLookupByLibrary.simpleMessage("Bind"),
@@ -3122,7 +3147,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "Press a key combination",
     ),
-    "preview": MessageLookupByLibrary.simpleMessage("Preview"),
+    "preview": MessageLookupByLibrary.simpleMessage("Beta"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("Read-only"),
     "previousMatch": MessageLookupByLibrary.simpleMessage("Previous match"),
     "privateKey": MessageLookupByLibrary.simpleMessage("Private key"),
@@ -4126,5 +4151,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Renew / upgrade",
     ),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

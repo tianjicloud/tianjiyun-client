@@ -29,9 +29,11 @@ class Request {
   String? userAgent;
 
   ProviderReader? _read;
+  UpdateChannel Function()? _updateChannel;
 
-  void attach(ProviderReader read) {
+  void attach(ProviderReader read, {UpdateChannel Function()? updateChannel}) {
     _read = read;
+    _updateChannel = updateChannel;
   }
 
   Request() {
@@ -239,7 +241,7 @@ class Request {
 
   Future<Map<String, dynamic>?>? _inFlightUpdateCheck;
 
-  /// Null when no newer stable release exists; throws when GitHub cannot be asked.
+  /// Null when no newer release exists; throws when GitHub cannot be asked.
   Future<Map<String, dynamic>?> checkForUpdate() {
     final active = _inFlightUpdateCheck;
     if (active != null) return active;
@@ -249,18 +251,89 @@ class Request {
       if (identical(_inFlightUpdateCheck, future)) {
         _inFlightUpdateCheck = null;
       }
-    });
+    }).ignore();
     return future;
   }
 
   Future<Map<String, dynamic>?> _checkForUpdateOnce() async {
-    final release = await latestRelease();
-    if (release == null) return null;
-    final remoteVersion = release['tag_name'] as String;
-    final version = globalState.packageInfo.version;
-    final hasUpdate =
-        compareVersions(remoteVersion.replaceAll('v', ''), version) > 0;
-    return hasUpdate ? release : null;
+    final channel =
+        _updateChannel?.call() ??
+        (globalState.isPreview ? UpdateChannel.beta : UpdateChannel.stable);
+    final releases = channel == UpdateChannel.beta
+        ? await Future.wait<Map<String, dynamic>?>([
+            latestRelease(),
+            previewRelease(),
+          ])
+        : [await latestRelease(), null];
+    final release = releases[0];
+    final stable =
+        release != null &&
+            parsePreviewTag(release['tag_name'] as String) == null
+        ? release
+        : null;
+    final preview = releases[1];
+    Map<String, dynamic>? newest = stable;
+    if (preview != null &&
+        (newest == null ||
+            compareReleaseTags(
+                  preview['tag_name'] as String,
+                  newest['tag_name'] as String,
+                ) >
+                0)) {
+      newest = preview;
+    }
+    if (newest == null) return null;
+    final currentTag = globalState.isPreview
+        ? 'v${globalState.packageInfo.version}-preview.${globalState.previewBuild.toString().padLeft(10, '0')}'
+        : 'v${globalState.packageInfo.version}';
+    return compareReleaseTags(newest['tag_name'] as String, currentTag) > 0
+        ? newest
+        : null;
+  }
+
+  /// The newest valid preview shipping this build's package; throws on failure.
+  Future<Map<String, dynamic>?> previewRelease() async {
+    final suffix = selfUpdateSuffix;
+    if (suffix == null) return null;
+    final response = await dio.get<List<dynamic>>(
+      'https://api.github.com/repos/$repository/releases',
+      queryParameters: {'per_page': 20},
+      options: Options(responseType: ResponseType.json),
+    );
+    final releases = response.data;
+    if (releases == null) return null;
+    Map<String, dynamic>? best;
+    PreviewReleaseTag? bestTag;
+    for (final raw in releases) {
+      if (raw is! Map) continue;
+      if (raw['draft'] != false || raw['prerelease'] != true) continue;
+      final tag = raw['tag_name'];
+      if (tag is! String) continue;
+      final parsed = parsePreviewTag(tag);
+      if (parsed == null) continue;
+      final assets = raw['assets'];
+      if (assets is! List) continue;
+      final names = {
+        for (final asset in assets)
+          if (asset is Map && asset['name'] is String) asset['name'] as String,
+      };
+      if (!names.contains(releaseChecksumsName)) continue;
+      if (!names.contains(releaseAssetName(tag, suffix))) continue;
+      if (bestTag == null ||
+          compareReleaseTags(
+                tag,
+                'v${bestTag.version}-preview.${bestTag.build}',
+              ) >
+              0) {
+        bestTag = parsed;
+        best = {
+          'tag_name': tag,
+          if (raw['body'] case final String body when body.isNotEmpty)
+            'body': body,
+        };
+      }
+    }
+    return best;
   }
 
   /// Null without a stable release; tries release mirrors in order before

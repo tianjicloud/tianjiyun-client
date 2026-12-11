@@ -20,6 +20,7 @@ import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/backup/cloud_backup.dart';
 import 'package:fl_clash/core/core.dart';
+import 'package:fl_clash/core/custom_routing/site_rules.dart';
 import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/core/device/sealed_profile.dart';
 import 'package:fl_clash/core/health/health_events.dart';

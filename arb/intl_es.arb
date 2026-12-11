@@ -122,7 +122,12 @@
   "profileAutoUpdateIntervalInvalidValidationDesc": "Introduce un intervalo válido",
   "themeMode": "Modo del tema",
   "themeColor": "Color del tema",
-  "preview": "Vista previa",
+  "preview": "Beta",
+  "betaChannel": "Participar en la beta",
+  "betaChannelDesc": "Prueba las novedades antes; la estabilidad puede ser menor",
+  "betaChannelConfirmTitle": "Participar en la beta",
+  "betaChannelConfirmDesc": "Las versiones beta pueden ser menos estables. Puedes salir cuando quieras desactivando esta opción; después solo recibirás actualizaciones estables.",
+  "betaReleaseTitle": "Actualización beta disponible",
   "auto": "Automático",
   "light": "Claro",
   "dark": "Oscuro",
@@ -2167,6 +2172,18 @@
   "customRoutingTitle": "Reglas personalizadas",
   "customRoutingDescription": "Elige una app o sitio y su ruta. El resto del tráfico sigue tu elección en la página Líneas.",
   "customRoutingAppsLocal": "Apps · Solo este dispositivo",
+  "appRulesLocalOnly": "Guardado solo en este dispositivo",
+  "appRulesSynced": "Sincronizado con tu cuenta",
+  "zzzAppRulesPendingSync": "No se pudieron sincronizar {count} reglas locales: algunas salidas no están disponibles",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appRulesExitUnavailable": "Salida no disponible",
   "customRoutingSitesAccount": "Sitios · Sincronizados con la cuenta",
   "customRoutingSitesDescription": "Las reglas de sitios se sincronizarán con la cuenta y se conservarán al cambiar de dispositivo.",
   "customRoutingEmptyDescription": "Por ejemplo, ChatGPT por EE. UU. y Telegram por Japón; el resto no cambia.",

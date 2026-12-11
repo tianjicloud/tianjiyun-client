@@ -87,13 +87,23 @@ class AboutView extends ConsumerWidget {
     bool isLoading,
   ) {
     final version = globalState.packageInfo.version;
-    final versionLabel = appVersionLabel(version);
+    final versionLabel = installedVersionLabel(
+      version,
+      isPreview: globalState.isPreview,
+      previewBuild: globalState.previewBuild,
+      previewLabel: appLocalizations.preview,
+    );
     final download = ref.watch(updateDownloadStateProvider);
     final updateTag = download?.tag;
     final upToDate = ref.watch(updateCheckResultProvider) == true;
     final hasUpdate =
         updateTag != null &&
-        compareVersions(updateTag.replaceFirst(RegExp(r'^v'), ''), version) > 0;
+        (parsePreviewTag(updateTag) != null ||
+            compareVersions(
+                  updateTag.replaceFirst(RegExp(r'^v'), ''),
+                  version,
+                ) >
+                0);
     final platform = Platform.isWindows ? 'Windows' : Platform.operatingSystem;
     final architecture = Abi.current()
         .toString()
@@ -237,7 +247,12 @@ class AboutView extends ConsumerWidget {
                   bodyContext,
                   ref,
                   appLocalizations,
-                  appVersionLabel(globalState.packageInfo.version),
+                  installedVersionLabel(
+                    globalState.packageInfo.version,
+                    isPreview: globalState.isPreview,
+                    previewBuild: globalState.previewBuild,
+                    previewLabel: appLocalizations.preview,
+                  ),
                   isLoading,
                 )
               : _buildBusinessPage(
@@ -589,7 +604,8 @@ class _AboutHero extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             _Pill(
-              label: 'v${appVersionLabel(globalState.packageInfo.version)}',
+              label:
+                  'v${installedVersionLabel(globalState.packageInfo.version, isPreview: globalState.isPreview, previewBuild: globalState.previewBuild, previewLabel: context.appLocalizations.preview)}',
               color: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
             ),

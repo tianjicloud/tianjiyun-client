@@ -14,13 +14,16 @@ import 'models/models.dart';
 class GlobalState {
   static GlobalState? _instance;
   GlobalKey<NavigatorState> get navigatorKey => rootNavigatorKey;
-  late String appEnv;
+  String appEnv = 'stable';
+  int previewBuild = 0;
   late PackageInfo packageInfo;
   late Measure measure;
   late ProviderContainer container;
   bool needInitStatus = true;
 
-  bool get isPre => appEnv != 'stable';
+  bool get isPreview => appEnv == 'preview';
+
+  bool get isPre => appEnv != 'stable' && !isPreview;
 
   bool get canCrashCore => canCrashCoreFor(isDebug: kDebugMode, appEnv: appEnv);
 

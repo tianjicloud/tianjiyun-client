@@ -18,6 +18,15 @@ const appReleaseStage = 'Beta';
 
 String appVersionLabel(String version, {String stage = appReleaseStage}) =>
     version.isEmpty || stage.isEmpty ? version : '$version $stage';
+
+String installedVersionLabel(
+  String version, {
+  required bool isPreview,
+  required int previewBuild,
+  required String previewLabel,
+}) => isPreview
+    ? '${appVersionLabel(version)} $previewLabel $previewBuild'
+    : appVersionLabel(version);
 // File names, backup folders and release assets stay ASCII, and must not
 // follow [appName]: installed builds find their update by this prefix.
 const appSlug = 'TianjiCloud';

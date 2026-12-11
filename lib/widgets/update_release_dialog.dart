@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -32,9 +33,17 @@ class UpdateReleaseDialog extends ConsumerWidget {
     ChangelogType.revert || ChangelogType.unknown => TjChipTone.neutral,
   };
 
-  String _versionLabel() {
-    final current = appVersionLabel(globalState.packageInfo.version);
-    final target = tag.startsWith('v') ? tag.substring(1) : tag;
+  String _versionLabel(AppLocalizations l10n) {
+    final current = installedVersionLabel(
+      globalState.packageInfo.version,
+      isPreview: globalState.isPreview,
+      previewBuild: globalState.previewBuild,
+      previewLabel: l10n.preview,
+    );
+    final preview = parsePreviewTag(tag);
+    final target = preview == null
+        ? (tag.startsWith('v') ? tag.substring(1) : tag)
+        : '${appVersionLabel(preview.version)} ${l10n.preview} ${preview.build}';
     return 'v$current → v$target';
   }
 
@@ -61,11 +70,15 @@ class UpdateReleaseDialog extends ConsumerWidget {
     final headerIcon = isReady
         ? DrawnCheck(circled: true, size: 20, color: headerColor)
         : const GlyphIcon(AppGlyphs.cloudDownload);
-    final headerTitle = isReady
-        ? l10n.updateReady
-        : isDownloading
-        ? l10n.downloadingUpdate
-        : l10n.discoverNewVersion;
+    final isBetaRelease = parsePreviewTag(tag) != null;
+    final headerTitle = switch ((isReady, isDownloading, isBetaRelease)) {
+      (true, _, true) => '${l10n.updateReady} · ${l10n.preview}',
+      (true, _, false) => l10n.updateReady,
+      (_, true, true) => '${l10n.downloadingUpdate} · ${l10n.preview}',
+      (_, true, false) => l10n.downloadingUpdate,
+      (_, _, true) => l10n.betaReleaseTitle,
+      _ => l10n.discoverNewVersion,
+    };
 
     final content = Center(
       child: Padding(
@@ -119,7 +132,7 @@ class UpdateReleaseDialog extends ConsumerWidget {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TjChip(
-                      label: _versionLabel(),
+                      label: _versionLabel(l10n),
                       tone: isReady ? TjChipTone.ok : TjChipTone.brand,
                       tabular: true,
                     ),

@@ -48,7 +48,10 @@ void main(List<String> args) {
         ).wait;
         final container = await bootstrap.init(version);
         HttpOverrides.global = FlClashHttpOverrides(container);
-        request.attach(container.read);
+        request.attach(
+          container.read,
+          updateChannel: () => container.read(appSettingProvider).updateChannel,
+        );
         runApp(
           UncontrolledProviderScope(
             container: container,

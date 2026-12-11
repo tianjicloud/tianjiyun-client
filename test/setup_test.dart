@@ -25,6 +25,31 @@ void main() {
       expect(setup.createBuildEnvironment('dev'), {'APP_ENV': 'dev'});
     });
 
+    test('accepts preview only with a ten-digit build number', () {
+      const build = '2026121101';
+
+      expect(setup.createBuildEnvironment('preview', previewBuild: build), {
+        'APP_ENV': 'preview',
+        'PREVIEW_BUILD': build,
+      });
+      expect(
+        setup.validatePreviewBuild(env: 'preview', previewBuild: build),
+        isNull,
+      );
+      expect(
+        setup.validatePreviewBuild(env: 'preview', previewBuild: null),
+        isNotNull,
+      );
+      expect(
+        setup.validatePreviewBuild(env: 'preview', previewBuild: '20261211'),
+        isNotNull,
+      );
+      expect(
+        setup.validatePreviewBuild(env: 'stable', previewBuild: build),
+        isNotNull,
+      );
+    });
+
     test('omits verbose from flutter build args by default', () {
       final args = setup.createFlutterBuildArgs(
         platform: 'android',

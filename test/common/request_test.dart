@@ -5,10 +5,15 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:fl_clash/common/app_update.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/request.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class _StalledHttpClient extends Fake implements HttpClient {
   @override
@@ -77,6 +82,343 @@ class _RecordingAdapter implements HttpClientAdapter {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    globalState.appEnv = 'stable';
+    globalState.packageInfo = PackageInfo(
+      appName: 'TianjiCloud',
+      packageName: 'org.tianjiyun.app',
+      version: '0.9.100',
+      buildNumber: '1',
+    );
+  });
+
+  test('a stable build ignores a preview release tag', () async {
+    final request = Request()
+      ..dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString(
+          '{"tag":"v0.9.200-preview.2026121101"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+
+    expect(await request.checkForUpdate(), isNull);
+  });
+
+  group('preview update channel', () {
+    const localSuffix = 'android-arm64-v8a.apk';
+    const localAsset = 'TianjiCloud-0.9.103-$localSuffix';
+
+    late String appEnv;
+    late int previewBuild;
+    late String? Function() suffix;
+    late PackageInfo packageInfo;
+
+    setUp(() {
+      appEnv = globalState.appEnv;
+      previewBuild = globalState.previewBuild;
+      packageInfo = globalState.packageInfo;
+      suffix = resolveSelfUpdateSuffix;
+      globalState.appEnv = 'preview';
+      globalState.previewBuild = 2026121101;
+      globalState.packageInfo = PackageInfo(
+        appName: 'TianjiCloud',
+        packageName: 'org.tianjiyun.app',
+        version: '0.9.103',
+        buildNumber: '1',
+      );
+      resolveSelfUpdateSuffix = () => localSuffix;
+    });
+
+    tearDown(() {
+      resolveSelfUpdateSuffix = suffix;
+      globalState.appEnv = appEnv;
+      globalState.previewBuild = previewBuild;
+      globalState.packageInfo = packageInfo;
+    });
+
+    Map<String, dynamic> releaseListing({
+      required String tag,
+      List<String> assets = const [],
+      bool draft = false,
+      bool prerelease = true,
+    }) {
+      return {
+        'tag_name': tag,
+        'draft': draft,
+        'prerelease': prerelease,
+        'body': 'notes for $tag',
+        'assets': [
+          for (final name in assets) {'name': name},
+        ],
+      };
+    }
+
+    Request requestListing(
+      String body, {
+      int status = 200,
+      String stableTag = 'v0.9.102',
+    }) {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString(
+          jsonEncode({'tag': stableTag}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+        'api.github.com': () => ResponseBody.fromString(
+          body,
+          status,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+      return request;
+    }
+
+    Request requestWithChannel(
+      String body, {
+      required UpdateChannel channel,
+      String stableTag = 'v0.9.102',
+    }) {
+      final request = requestListing(body, stableTag: stableTag);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      request.attach(container.read, updateChannel: () => channel);
+      return request;
+    }
+
+    test('picks the newest preview that ships this build package', () async {
+      final request = requestListing(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121105',
+            assets: [releaseChecksumsName],
+          ),
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121104',
+            assets: [releaseChecksumsName, localAsset],
+          ),
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121103',
+            assets: [releaseChecksumsName, localAsset],
+          ),
+        ]),
+      );
+
+      final release = await request.previewRelease();
+
+      expect(release?['tag_name'], 'v0.9.103-preview.2026121104');
+      expect(release?['body'], 'notes for v0.9.103-preview.2026121104');
+    });
+
+    test('ignores drafts, stable tags and malformed preview tags', () async {
+      final request = requestListing(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121105',
+            assets: [releaseChecksumsName, localAsset],
+            draft: true,
+          ),
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121106',
+            assets: [releaseChecksumsName, localAsset],
+            prerelease: false,
+          ),
+          releaseListing(
+            tag: 'v0.9.103',
+            assets: [releaseChecksumsName, localAsset],
+            prerelease: false,
+          ),
+          releaseListing(
+            tag: 'v0.9.103-preview.20261211',
+            assets: [releaseChecksumsName, localAsset],
+          ),
+          releaseListing(
+            tag: 'v0.9.103-preview.2026131101',
+            assets: [releaseChecksumsName, localAsset],
+          ),
+        ]),
+      );
+
+      expect(await request.previewRelease(), isNull);
+    });
+
+    test('reports an update only above the compiled preview build', () async {
+      Future<Map<String, dynamic>?> check(String tag) {
+        final request = requestListing(
+          jsonEncode([
+            releaseListing(
+              tag: tag,
+              assets: [
+                releaseChecksumsName,
+                releaseAssetName(tag, localSuffix),
+              ],
+            ),
+          ]),
+        );
+        return request.checkForUpdate();
+      }
+
+      expect((await check('v0.9.103-preview.2026121101'))?['tag_name'], isNull);
+      expect((await check('v0.9.103-preview.2026121100'))?['tag_name'], isNull);
+      expect(
+        (await check('v0.9.103-preview.2026121102'))?['tag_name'],
+        'v0.9.103-preview.2026121102',
+      );
+    });
+
+    test('throws instead of reporting latest when GitHub fails', () async {
+      final request = requestListing('', status: 500);
+
+      await expectLater(request.previewRelease(), throwsA(isA<DioException>()));
+      await expectLater(request.checkForUpdate(), throwsA(isA<DioException>()));
+    });
+
+    test('beta channel also offers a newer stable release', () async {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        'api.github.com': () => ResponseBody.fromString(
+          '[]',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+        releaseMirrorHosts.first: () => ResponseBody.fromString(
+          '{"tag":"v0.9.200"}',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+
+      expect(await request.previewRelease(), isNull);
+      expect((await request.checkForUpdate())?['tag_name'], 'v0.9.200');
+    });
+
+    test('compares semantic version before preview build number', () async {
+      final request = requestWithChannel(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.104-preview.2026121199',
+            assets: [
+              releaseChecksumsName,
+              releaseAssetName('v0.9.104-preview.2026121199', localSuffix),
+            ],
+          ),
+        ]),
+        channel: UpdateChannel.beta,
+        stableTag: 'v0.9.105',
+      );
+
+      expect((await request.checkForUpdate())?['tag_name'], 'v0.9.105');
+    });
+
+    test('same version stable release outranks every preview build', () async {
+      final request = requestWithChannel(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.103-preview.2026121199',
+            assets: [releaseChecksumsName, localAsset],
+          ),
+        ]),
+        channel: UpdateChannel.beta,
+        stableTag: 'v0.9.103',
+      );
+
+      expect((await request.checkForUpdate())?['tag_name'], 'v0.9.103');
+    });
+
+    test('stable channel never checks beta previews', () async {
+      final request = requestWithChannel(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.104-preview.2026121102',
+            assets: [
+              releaseChecksumsName,
+              releaseAssetName('v0.9.104-preview.2026121102', localSuffix),
+            ],
+          ),
+        ]),
+        channel: UpdateChannel.stable,
+        stableTag: 'v0.9.103',
+      );
+
+      expect((await request.checkForUpdate())?['tag_name'], 'v0.9.103');
+    });
+
+    test(
+      'stable channel waits for stable promotion before leaving preview',
+      () async {
+        final sameVersion = requestWithChannel(
+          '[]',
+          channel: UpdateChannel.stable,
+          stableTag: 'v0.9.103',
+        );
+        final older = requestWithChannel(
+          '[]',
+          channel: UpdateChannel.stable,
+          stableTag: 'v0.9.102',
+        );
+
+        expect((await sameVersion.checkForUpdate())?['tag_name'], 'v0.9.103');
+        expect(await older.checkForUpdate(), isNull);
+      },
+    );
+
+    test(
+      'beta channel picks a newer preview over an older stable release',
+      () async {
+        final request = requestWithChannel(
+          jsonEncode([
+            releaseListing(
+              tag: 'v0.9.104-preview.2026121102',
+              assets: [
+                releaseChecksumsName,
+                releaseAssetName('v0.9.104-preview.2026121102', localSuffix),
+              ],
+            ),
+          ]),
+          channel: UpdateChannel.beta,
+          stableTag: 'v0.9.103',
+        );
+
+        expect(
+          (await request.checkForUpdate())?['tag_name'],
+          'v0.9.104-preview.2026121102',
+        );
+      },
+    );
+
+    test('beta channel offers previews to a stable installation', () async {
+      globalState.appEnv = 'stable';
+      final request = requestWithChannel(
+        jsonEncode([
+          releaseListing(
+            tag: 'v0.9.104-preview.2026121102',
+            assets: [
+              releaseChecksumsName,
+              releaseAssetName('v0.9.104-preview.2026121102', localSuffix),
+            ],
+          ),
+        ]),
+        channel: UpdateChannel.beta,
+        stableTag: 'v0.9.103',
+      );
+
+      final release = await request.checkForUpdate();
+      globalState.appEnv = 'preview';
+      expect(release?['tag_name'], 'v0.9.104-preview.2026121102');
+    });
+  });
 
   test('getTextResponseForUrl propagates the typed DioException', () async {
     // flutter_test's mocked HttpClient answers every request with HTTP 400,

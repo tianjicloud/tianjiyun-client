@@ -381,6 +381,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "총 ${quota}";
 
+  static String m163(count) =>
+      "기기에 저장된 규칙 ${count}개를 동기화하지 못했습니다. 일부 출구를 사용할 수 없습니다";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("정보"),
@@ -510,6 +513,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "TUN 켜기 및 권한 허용",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "출구를 사용할 수 없음",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage("이 기기에만 저장됨"),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage("계정과 동기화됨"),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage("시스템 DNS 추가"),
     "applied": MessageLookupByLibrary.simpleMessage("적용했습니다"),
     "applyNow": MessageLookupByLibrary.simpleMessage("지금 적용"),
@@ -579,6 +587,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchLinkInputTip": MessageLookupByLibrary.simpleMessage("한 줄에 링크 하나씩"),
     "batchPreviewTip": m8,
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage("한 줄에 URL 하나씩"),
+    "betaChannel": MessageLookupByLibrary.simpleMessage("베타 참여"),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "베타 버전은 안정성이 낮을 수 있습니다. 언제든지 이 설정을 끄면 참여를 종료할 수 있으며, 이후에는 정식 업데이트만 받습니다.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("베타 참여"),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "새 기능을 먼저 사용해 보세요. 안정성이 낮을 수 있습니다",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("베타 업데이트 사용 가능"),
     "binaryData": MessageLookupByLibrary.simpleMessage("바이너리 데이터"),
     "bind": MessageLookupByLibrary.simpleMessage("연결"),
     "bindCodeHint": MessageLookupByLibrary.simpleMessage("예: ABCD-EFGH"),
@@ -2621,7 +2638,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferred": MessageLookupByLibrary.simpleMessage("우선"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("사전 요건"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("키 조합을 누르세요"),
-    "preview": MessageLookupByLibrary.simpleMessage("미리보기"),
+    "preview": MessageLookupByLibrary.simpleMessage("베타"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("읽기 전용"),
     "previousMatch": MessageLookupByLibrary.simpleMessage("이전 결과"),
     "privateKey": MessageLookupByLibrary.simpleMessage("개인 키"),
@@ -3493,5 +3510,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRemainingDayUnit": MessageLookupByLibrary.simpleMessage("일"),
     "zzRenewUpgradeShort": MessageLookupByLibrary.simpleMessage("갱신 / 업그레이드"),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

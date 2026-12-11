@@ -134,8 +134,9 @@ ProviderContainer _containerFor(
 
 void main() {
   setUpAll(() {
-    // AboutView reads globalState.packageInfo, which only the real app bootstrap
-    // populates.
+    // AboutView reads globalState.packageInfo and the update channel, which
+    // only the real app bootstrap populates.
+    globalState.appEnv = 'stable';
     globalState.packageInfo = PackageInfo(
       appName: 'FlClash',
       packageName: 'com.follow.clash',

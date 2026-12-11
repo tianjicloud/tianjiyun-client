@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'models.dart';
+
 import 'package:prism_ui/prism_ui.dart';
 
 part 'generated/config.freezed.dart';
@@ -32,6 +33,10 @@ const defaultBypassDomain = [
 ];
 
 const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
+
+const defaultUpdateChannel = String.fromEnvironment('APP_ENV') == 'preview'
+    ? UpdateChannel.beta
+    : UpdateChannel.stable;
 
 const defaultFilters = [
   Filter(
@@ -339,6 +344,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
+    @Default(defaultUpdateChannel) UpdateChannel updateChannel,
     @Default(false) bool backgroundResidentialCheck,
     @Default(false) bool autoSwitchNotice,
     @Default(true)
@@ -496,6 +502,7 @@ abstract class NetworkProps with _$NetworkProps {
     @Default(defaultAppProxyPresetIds) List<String> appProxyPresetIds,
     @Default([]) List<AppProxyCustomEntry> appProxyCustomEntries,
     @Default({}) Map<String, List<String>> appProxyTargets,
+    @Default(false) bool appRulesUploaded,
     @Default(defaultAuthenticationProps) AuthenticationProps authentication,
   }) = _NetworkProps;
 

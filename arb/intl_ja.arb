@@ -122,7 +122,12 @@
   "profileAutoUpdateIntervalInvalidValidationDesc": "有効な間隔を入力してください",
   "themeMode": "テーマモード",
   "themeColor": "テーマカラー",
-  "preview": "プレビュー",
+  "preview": "ベータ",
+  "betaChannel": "ベータに参加",
+  "betaChannelDesc": "新機能をいち早く体験できますが、安定性が低い場合があります",
+  "betaChannelConfirmTitle": "ベータに参加",
+  "betaChannelConfirmDesc": "ベータ版は安定性が低い場合があります。「ベータに参加」をオフにするといつでも退出でき、その後は正式版のみ更新されます。",
+  "betaReleaseTitle": "ベータ版の更新があります",
   "auto": "自動",
   "light": "ライト",
   "dark": "ダーク",
@@ -2167,6 +2172,18 @@
   "customRoutingTitle": "カスタムルール",
   "customRoutingDescription": "アプリまたはウェブサイトの経路を選びます。それ以外の通信は回線ページの選択に従います。",
   "customRoutingAppsLocal": "アプリ · この端末のみ",
+  "appRulesLocalOnly": "この端末のみに保存",
+  "appRulesSynced": "アカウントと同期済み",
+  "zzzAppRulesPendingSync": "{count} 件の端末内ルールを同期できませんでした。一部の出口は利用できません",
+  "@zzzAppRulesPendingSync": {
+    "description": "Local app rules that could not be uploaded because one or more exits are unavailable.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appRulesExitUnavailable": "出口を利用できません",
   "customRoutingSitesAccount": "ウェブサイト · アカウント同期",
   "customRoutingSitesDescription": "ウェブサイトルールはアカウントに同期され、端末を替えても保持されます。",
   "customRoutingEmptyDescription": "例：ChatGPT は米国、Telegram は日本へ。他の通信には影響しません。",

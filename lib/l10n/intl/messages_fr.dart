@@ -435,6 +435,9 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m162(quota) => "Total ${quota}";
 
+  static String m163(count) =>
+      "Impossible de synchroniser ${count} règles locales : certaines sorties sont indisponibles";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "about": MessageLookupByLibrary.simpleMessage("À propos"),
@@ -602,6 +605,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "Activer TUN et accorder l’autorisation",
     ),
+    "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Sortie indisponible",
+    ),
+    "appRulesLocalOnly": MessageLookupByLibrary.simpleMessage(
+      "Enregistré sur cet appareil uniquement",
+    ),
+    "appRulesSynced": MessageLookupByLibrary.simpleMessage(
+      "Synchronisé avec votre compte",
+    ),
     "appendSystemDns": MessageLookupByLibrary.simpleMessage(
       "Ajouter le DNS du système",
     ),
@@ -701,6 +713,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchPreviewTip": m8,
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "Une URL par ligne",
+    ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage(
+      "Participer au programme bêta",
+    ),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "Les versions bêta peuvent être moins stables. Vous pouvez quitter à tout moment en désactivant cette option ; vous ne recevrez ensuite que les mises à jour stables.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Participer au programme bêta",
+    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Essayez les nouveautés en avant-première, avec une stabilité réduite",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
+      "Mise à jour bêta disponible",
     ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Données binaires"),
     "bind": MessageLookupByLibrary.simpleMessage("Lier"),
@@ -3341,7 +3368,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "Appuyez sur une combinaison de touches",
     ),
-    "preview": MessageLookupByLibrary.simpleMessage("Aperçu"),
+    "preview": MessageLookupByLibrary.simpleMessage("Bêta"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("Lecture seule"),
     "previousMatch": MessageLookupByLibrary.simpleMessage("Résultat précédent"),
     "privateKey": MessageLookupByLibrary.simpleMessage("Clé privée"),
@@ -4417,5 +4444,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Renouveler / améliorer",
     ),
     "zzTotalQuota": m162,
+    "zzzAppRulesPendingSync": m163,
   };
 }

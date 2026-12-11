@@ -1,9 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:fl_clash/common/preferences.dart';
+import 'package:fl_clash/core/custom_routing/site_rules.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/device_binding.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -16,12 +21,21 @@ void main() {
   ProviderContainer containerWith(
     List<Profile> profiles, {
     required Future<Profile> Function(Profile profile) download,
+    int? currentProfileId,
+    SiteRulesClient? siteRulesClient,
   }) {
     final container = ProviderContainer(
       overrides: [
-        currentProfileIdProvider.overrideWithBuild((_, _) => null),
+        currentProfileIdProvider.overrideWithBuild((_, _) => currentProfileId),
         profilesProvider.overrideWith(() => TestProfiles(profiles)),
         profileDownloaderProvider.overrideWith((ref) => download),
+        if (siteRulesClient != null) ...[
+          siteRulesClientProvider.overrideWithValue(siteRulesClient),
+          deviceKeyProvider.overrideWithValue(_AvailableDeviceKey()),
+          clashProvidersActionProvider.overrideWith(
+            _IdleClashProvidersAction.new,
+          ),
+        ],
       ],
     );
     addTearDown(container.dispose);
@@ -91,6 +105,40 @@ void main() {
   });
 
   test(
+    'a successful subscription update starts one account rules read',
+    () async {
+      await preferences.setBoundDeviceId('device');
+      const current = Profile(
+        id: 1,
+        type: ProfileType.url,
+        url: 'https://sub1.tianjiyun.org/s/current01',
+        autoUpdateDuration: Duration.zero,
+      );
+      const updated = Profile(
+        id: 2,
+        type: ProfileType.url,
+        url: 'https://sub1.tianjiyun.org/s/updated02',
+        autoUpdateDuration: Duration.zero,
+      );
+      final client = _AccountRulesClient();
+      final container = containerWith(
+        [current, updated],
+        currentProfileId: current.id,
+        siteRulesClient: client,
+        download: (profile) async =>
+            profile.copyWith(lastUpdateDate: DateTime.now()),
+      );
+
+      await container
+          .read(profilesActionProvider.notifier)
+          .updateProfile(updated);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(client.getCount, 1);
+    },
+  );
+
+  test(
     'failures back off but a successful manual update clears them',
     () async {
       final profile = Profile(
@@ -127,4 +175,56 @@ void main() {
       expect(downloads, 3);
     },
   );
+}
+
+class _AvailableDeviceKey implements DeviceKeyProvider {
+  @override
+  Future<bool> hasKey() async => true;
+
+  @override
+  Future<DeviceKeyMaterial> ensureKey({
+    required Uint8List attestationChallenge,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteKey() async {}
+
+  @override
+  Future<Uint8List> signMessageSha256(Uint8List message) async => Uint8List(0);
+}
+
+class _AccountRulesClient extends SiteRulesClient {
+  _AccountRulesClient()
+    : super(
+        bindingClient: DeviceBindingClient(),
+        keyProvider: _AvailableDeviceKey(),
+        deviceIdProvider: () async => 'device',
+      );
+
+  var getCount = 0;
+
+  @override
+  Future<SiteRulesLoaded> get(String deviceId) async {
+    getCount++;
+    return const SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [],
+      nodes: [],
+      appRulesSupported: true,
+    );
+  }
+}
+
+class _IdleClashProvidersAction extends ClashProvidersAction {
+  @override
+  Future<void> applyIfReferenced(
+    ProviderKind kind,
+    Set<String> labels, {
+    bool force = false,
+  }) async {}
 }

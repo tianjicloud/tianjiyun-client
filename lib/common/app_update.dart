@@ -61,8 +61,52 @@ String? selfUpdateAssetSuffix(
   };
 }
 
+final _previewTagPattern = RegExp(r'^v(\d+)\.(\d+)\.(\d+)-preview\.(\d{10})$');
+
+class PreviewReleaseTag {
+  const PreviewReleaseTag({required this.version, required this.build});
+
+  final String version;
+  final int build;
+}
+
+PreviewReleaseTag? parsePreviewTag(String tag) {
+  final match = _previewTagPattern.firstMatch(tag);
+  if (match == null) return null;
+  final digits = match.group(4)!;
+  final year = int.parse(digits.substring(0, 4));
+  final month = int.parse(digits.substring(4, 6));
+  final day = int.parse(digits.substring(6, 8));
+  final date = DateTime(year, month, day);
+  if (date.year != year || date.month != month || date.day != day) {
+    return null;
+  }
+  return PreviewReleaseTag(
+    version: '${match.group(1)}.${match.group(2)}.${match.group(3)}',
+    build: int.parse(digits),
+  );
+}
+
+int compareReleaseTags(String left, String right) {
+  final leftPreview = parsePreviewTag(left);
+  final rightPreview = parsePreviewTag(right);
+  final versionResult = compareVersions(
+    leftPreview?.version ?? left.replaceFirst(RegExp(r'^v'), ''),
+    rightPreview?.version ?? right.replaceFirst(RegExp(r'^v'), ''),
+  );
+  if (versionResult != 0) return versionResult;
+  if (leftPreview == null && rightPreview != null) return 1;
+  if (leftPreview != null && rightPreview == null) return -1;
+  if (leftPreview != null && rightPreview != null) {
+    return leftPreview.build.compareTo(rightPreview.build);
+  }
+  return 0;
+}
+
 String releaseAssetName(String tag, String suffix) {
-  final version = tag.startsWith('v') ? tag.substring(1) : tag;
+  final preview = parsePreviewTag(tag);
+  final version =
+      preview?.version ?? (tag.startsWith('v') ? tag.substring(1) : tag);
   return '$appSlug-$version-$suffix';
 }
 

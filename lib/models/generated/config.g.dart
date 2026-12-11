@@ -45,6 +45,9 @@ _AppSettingProps _$AppSettingPropsFromJson(
       TabAnimation.fade,
   floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
   autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
+  updateChannel:
+      $enumDecodeNullable(_$UpdateChannelEnumMap, json['updateChannel']) ??
+      defaultUpdateChannel,
   backgroundResidentialCheck:
       json['backgroundResidentialCheck'] as bool? ?? false,
   autoSwitchNotice: json['autoSwitchNotice'] as bool? ?? false,
@@ -129,6 +132,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tabAnimation': _$TabAnimationEnumMap[instance.tabAnimation]!,
       'floatingNavigationBar': instance.floatingNavigationBar,
       'autoCheckUpdate': instance.autoCheckUpdate,
+      'updateChannel': _$UpdateChannelEnumMap[instance.updateChannel]!,
       'backgroundResidentialCheck': instance.backgroundResidentialCheck,
       'autoSwitchNotice': instance.autoSwitchNotice,
       'sidebarExpanded': instance.sidebarExpanded,
@@ -160,6 +164,11 @@ const _$RequestFeedEnumMap = {
 const _$TabAnimationEnumMap = {
   TabAnimation.slide: 'slide',
   TabAnimation.fade: 'fade',
+};
+
+const _$UpdateChannelEnumMap = {
+  UpdateChannel.stable: 'stable',
+  UpdateChannel.beta: 'beta',
 };
 
 const _$RestoreStrategyEnumMap = {
@@ -356,6 +365,7 @@ _NetworkProps _$NetworkPropsFromJson(
             MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
       ) ??
       const {},
+  appRulesUploaded: json['appRulesUploaded'] as bool? ?? false,
   authentication: json['authentication'] == null
       ? defaultAuthenticationProps
       : AuthenticationProps.fromJson(
@@ -378,6 +388,7 @@ Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
           .map((e) => e.toJson())
           .toList(),
       'appProxyTargets': instance.appProxyTargets,
+      'appRulesUploaded': instance.appRulesUploaded,
       'authentication': instance.authentication.toJson(),
     };
 
@@ -501,11 +512,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   customBackgroundOverlay:
       (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
   customBackgroundId: json['customBackgroundId'] as String?,
-  savedThemes:
-      (json['savedThemes'] as List<dynamic>?)
-          ?.map((e) => SavedThemeProps.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
+  savedThemes: json['savedThemes'] == null
+      ? const []
+      : savedThemesFromJson(json['savedThemes']),
   pureBlack: json['pureBlack'] as bool? ?? false,
   sidebarBlur: json['sidebarBlur'] as bool? ?? false,
   followSystemAccent: json['followSystemAccent'] as bool? ?? false,

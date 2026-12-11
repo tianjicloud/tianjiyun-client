@@ -521,6 +521,17 @@ List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
       children: [
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.refresh),
+          title: l10n.betaChannel,
+          subtitle: l10n.betaChannelDesc,
+          value: ref.watch(
+            appSettingProvider.select(
+              (state) => state.updateChannel == UpdateChannel.beta,
+            ),
+          ),
+          onChanged: (value) => _changeUpdateChannel(context, ref, value),
+        ),
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.refresh),
           title: l10n.autoCheckUpdate,
           value: ref.watch(
             appSettingProvider.select((state) => state.autoCheckUpdate),
@@ -609,23 +620,20 @@ class _BusinessVersionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final loading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
+    final versionLabel = installedVersionLabel(
+      globalState.packageInfo.version,
+      isPreview: globalState.isPreview,
+      previewBuild: globalState.previewBuild,
+      previewLabel: l10n.preview,
+    );
     return TjRow(
       leading: const GlyphIcon(AppGlyphs.info),
       title: l10n.businessVersion,
-      subtitle: l10n.businessClientVersionDesc,
+      subtitle: '$versionLabel · ${l10n.businessClientVersionDesc}',
+      subtitleMaxLines: 1,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 120),
-            child: Text(
-              appVersionLabel(globalState.packageInfo.version),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TjText.footnote(context),
-            ),
-          ),
-          const SizedBox(width: TjSpace.xs),
           SizedBox(
             width: 120,
             child: TjButton.plain(
@@ -637,6 +645,39 @@ class _BusinessVersionRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _changeUpdateChannel(
+  BuildContext context,
+  WidgetRef ref,
+  bool joinBeta,
+) async {
+  if (joinBeta) {
+    final accepted = await dialogs.showMessage(
+      context: context,
+      title: context.appLocalizations.betaChannelConfirmTitle,
+      message: TextSpan(text: context.appLocalizations.betaChannelConfirmDesc),
+    );
+    if (accepted != true) return;
+  }
+  ref
+      .read(appSettingProvider.notifier)
+      .update(
+        (state) => state.copyWith(
+          updateChannel: joinBeta ? UpdateChannel.beta : UpdateChannel.stable,
+        ),
+      );
+  try {
+    final release = await request.checkForUpdate();
+    await ref
+        .read(commonActionProvider.notifier)
+        .checkUpdateResultHandle(data: release);
+  } catch (error) {
+    commonPrint.log(
+      'update channel check failed: ${compactError(error)}',
+      logLevel: LogLevel.warning,
     );
   }
 }
