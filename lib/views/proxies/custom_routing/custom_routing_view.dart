@@ -743,7 +743,7 @@ class _RulesPageHeader extends StatelessWidget {
         child: Row(
           children: [
             if (!desktop && canPop) ...[
-              _HeaderBackButton(onPressed: () => context.safeNestedPop()),
+              TjSubpageBackButton(onPressed: () => context.safeNestedPop()),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -762,35 +762,6 @@ class _RulesPageHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HeaderBackButton extends StatelessWidget {
-  const _HeaderBackButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 36,
-    child: DecoratedBox(
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(context.colorScheme),
-        shape: AppShape.all(12),
-      ),
-      child: PressSurface(
-        fill: SurfaceLevel.card.colorOf(context.colorScheme),
-        shape: AppShape.all(12),
-        onPressed: onPressed,
-        child: Center(
-          child: GlyphIcon(
-            AppGlyphs.arrowBack,
-            size: 20,
-            color: context.colorScheme.onSurface,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _AddRuleButton extends StatelessWidget {

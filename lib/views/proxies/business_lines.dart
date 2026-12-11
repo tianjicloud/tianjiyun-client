@@ -216,8 +216,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: _customRoutingCard(),
         ),
-        TjNoticeSlot(
-          height: 120,
+        AnimatedSize(
+          duration: TjMotion.stateOf(context),
+          curve: TjMotion.curve,
+          alignment: Alignment.topCenter,
           child: _ExitNoticeBar(groupName: selected.name),
         ),
         if (_searchOpen)
@@ -339,8 +341,10 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TjNoticeSlot(
-                  height: 64,
+                AnimatedSize(
+                  duration: TjMotion.stateOf(context),
+                  curve: TjMotion.curve,
+                  alignment: Alignment.topCenter,
                   child: _ExitNoticeBar(
                     groupName: selected.name,
                     desktop: true,

@@ -495,7 +495,17 @@ abstract final class AppGlyphs {
 
   static const dragHandle = Glyphs.dragHandle;
 
-  static const sort = Glyphs.sort;
+  // Kit 'sort': an up/down arrow pair (not the three-line Glyphs.sort).
+  static const sort = Glyph([
+    GlyphPolyline([GlyphVertex(7, 4), GlyphVertex(7, 20)]),
+    GlyphPolyline([
+      GlyphVertex(3, 16),
+      GlyphVertex(7, 20),
+      GlyphVertex(11, 16),
+    ]),
+    GlyphPolyline([GlyphVertex(17, 20), GlyphVertex(17, 4)]),
+    GlyphPolyline([GlyphVertex(13, 8), GlyphVertex(17, 4), GlyphVertex(21, 8)]),
+  ]);
 
   static const filter = Glyph([
     GlyphPolyline([

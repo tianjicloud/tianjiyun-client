@@ -14,6 +14,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/selection_check.dart';
 import 'package:fl_clash/providers/selection_verification.dart';
 import 'package:fl_clash/views/proxies/business_lines.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -336,7 +337,33 @@ class _LinesFrame extends StatelessWidget {
                 const Expanded(child: BusinessLinesPage()),
               ],
             )
-          : const BusinessLinesPage(),
+          : Consumer(
+              builder: (context, ref, _) {
+                // Mount the real floating dock over the mobile page, as home does.
+                final items = ref
+                    .watch(currentNavigationItemsStateProvider)
+                    .value;
+                final selected = items.indexWhere(
+                  (item) => item.label == PageLabel.proxies,
+                );
+                return Stack(
+                  children: [
+                    const Positioned.fill(child: BusinessLinesPage()),
+                    if (selected >= 0)
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: 0,
+                        child: BusinessNavigationDock(
+                          items: items,
+                          selectedIndex: selected,
+                          onSelected: (_) {},
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
     );
   }
 }
