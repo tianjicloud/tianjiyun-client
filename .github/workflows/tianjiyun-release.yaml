@@ -287,6 +287,8 @@ jobs:
             echo "flutter.sdk=$FLUTTER_ROOT"
             echo "sdk.dir=$ANDROID_HOME"
           } > local.properties
+          # The repo does not keep the Gradle wrapper; let Flutter write it.
+          (cd .. && flutter build apk --config-only)
           ./gradlew :core:bindCore -Ptarget-platform=android-arm,android-arm64,android-x64
 
       - name: Pin the preview build number
@@ -523,6 +525,12 @@ jobs:
             env_args=""
           fi
           dart setup.dart ${{ matrix.platform }} --targets ${{ matrix.targets }} $env_args -v
+
+      - name: Install Linux build dependencies for the warm build
+        if: inputs.warm_cache && matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libayatana-appindicator3-dev libsecret-1-dev
 
       - name: Warm native build hooks
         if: ${{ inputs.warm_cache }}
