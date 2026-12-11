@@ -43,6 +43,42 @@ class LogListController extends ValueNotifier<LogsState> {
   }
 }
 
+/// A 36 square card button in a subpage bar, drawn like its back button.
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.glyph,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final Glyph glyph;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox.square(
+        dimension: 36,
+        child: PressSurface(
+          fill: context.raisedSurfaceLevel.colorOf(scheme),
+          shape: AppShape.all(12),
+          look: PressLook.tint,
+          onPressed: onPressed,
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(size: 18, color: scheme.onSurfaceVariant),
+              child: GlyphIcon(glyph),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class LogsView extends ConsumerStatefulWidget {
   const LogsView({super.key, this.embedded = false});
 
@@ -55,6 +91,7 @@ class LogsView extends ConsumerStatefulWidget {
 class _LogsViewState extends ConsumerState<LogsView>
     with RouteMotionHoldMixin<LogsView> {
   var _showDns = false;
+  var _searching = false;
   final _listController = LogListController();
   final _filters = RecordFilterController<Log>(facets: logFacets);
   late final ScrollController _scrollController;
@@ -136,6 +173,7 @@ class _LogsViewState extends ConsumerState<LogsView>
         }
         final pinned = !ViewScope.isMobileOf(context);
         final mobile = !system.isDesktop;
+        if (mobile) return _buildMobilePage(context, body!);
         return Scaffold(
           businessTitleInset: true,
           keywords: mobile || pinned
@@ -159,6 +197,57 @@ class _LogsViewState extends ConsumerState<LogsView>
           body: body!,
         );
       },
+    );
+  }
+
+  Widget _buildMobilePage(BuildContext context, Widget body) {
+    final l10n = context.appLocalizations;
+    return ColoredBox(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            TjSpace.sm,
+            18,
+            TjSpace.sm,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TjSubpageHeader(
+                title: l10n.businessToolsRuntimeLogs,
+                actions: [
+                  _HeaderAction(
+                    glyph: AppGlyphs.search,
+                    tooltip: l10n.search,
+                    onPressed: () {
+                      if (_searching) _listController.search('');
+                      setState(() => _searching = !_searching);
+                    },
+                  ),
+                  _HeaderAction(
+                    glyph: AppGlyphs.export,
+                    tooltip: l10n.exportShort,
+                    onPressed: _handleExport,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (_searching) ...[
+                SearchField(
+                  autofocus: true,
+                  hintText: l10n.search,
+                  onChanged: _listController.search,
+                ),
+                const SizedBox(height: TjSpace.xs),
+              ],
+              Expanded(child: TopInsetScope(inset: 0, child: body)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -251,12 +340,7 @@ class _LogsViewState extends ConsumerState<LogsView>
   Widget _buildBusinessMobile(BuildContext context, List<Log> logs) {
     final appLocalizations = context.appLocalizations;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        TjSpace.sm,
-        context.contentTopPadding,
-        TjSpace.sm,
-        0,
-      ),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           BusinessSegmented<LogLevel?>(

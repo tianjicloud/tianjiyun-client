@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/common/tianji_api.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -50,6 +49,25 @@ final globalIpv6Provider = FutureProvider<bool?>((ref) async {
     return null;
   }
 });
+
+/// Android never sets tun.enable, so its VPN state decides instead.
+bool ipv6TakenOver({
+  required bool android,
+  required bool running,
+  required bool safeMode,
+  required bool vpnEnabled,
+  required bool vpnIpv6,
+  required bool tunConfigured,
+  required bool tunAuthorized,
+  required bool tunStartFailed,
+}) {
+  if (android) return running && !safeMode && vpnEnabled && vpnIpv6;
+  return running &&
+      tunConfigured &&
+      !safeMode &&
+      tunAuthorized &&
+      !tunStartFailed;
+}
 
 DiagnosticResult ipv6DiagnosticResult({
   required bool? hasGlobalAddress,
@@ -108,6 +126,7 @@ class DiagnosticsView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TjSubpageHeader(title: strings.diagnosticsTitle),
+              const SizedBox(height: 10),
               Expanded(
                 child: Align(
                   alignment: Alignment.topCenter,
@@ -188,9 +207,10 @@ class _FooterButton extends StatelessWidget {
     final scheme = context.colorScheme;
     final strings = context.appLocalizations;
     final text = label ?? strings.diagnosticsRunningAction;
+    // On the bare page the quiet button is a flat well, not a raised card.
     final fill = isPrimary
         ? scheme.primary
-        : context.raisedSurfaceLevel.colorOf(scheme);
+        : SurfaceLevel.inset.colorOf(scheme);
     final foreground = isPrimary ? scheme.onPrimary : scheme.onSurface;
     final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     return SizedBox(
@@ -203,7 +223,7 @@ class _FooterButton extends StatelessWidget {
               : null,
         ),
         child: PressSurface(
-          fill: enabled ? fill : context.raisedSurfaceLevel.colorOf(scheme),
+          fill: enabled ? fill : SurfaceLevel.inset.colorOf(scheme),
           shape: AppShape.all(TjRadius.button),
           foreground: enabled ? foreground : scheme.onSurface,
           textStyle: style,
@@ -293,15 +313,24 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     final systemProxy = system.isAndroid
         ? ref.watch(vpnSettingProvider).systemProxy
         : ref.watch(systemProxyActiveProvider);
-    final tunActive =
-        running &&
-        tunConfigured &&
-        !safeMode &&
-        (system.isAndroid
-            ? ref.watch(vpnSettingProvider).enable
-            : ref.watch(authorizedTunEnableProvider) ==
-                      TunAuthorizationState.authorized &&
-                  !ref.watch(tunStartFailedProvider));
+    final vpnEnabled = ref.watch(vpnSettingProvider.select((s) => s.enable));
+    final vpnIpv6 =
+        ref.watch(vpnSettingProvider.select((s) => s.ipv6)) &&
+        !ref.watch(networkSettingProvider.select((s) => s.antiLeakMode));
+    final ipv6Captured = ipv6TakenOver(
+      android: system.isAndroid,
+      running: running,
+      safeMode: safeMode,
+      vpnEnabled: vpnEnabled,
+      vpnIpv6: vpnIpv6,
+      tunConfigured: tunConfigured,
+      tunAuthorized:
+          ref.watch(authorizedTunEnableProvider) ==
+          TunAuthorizationState.authorized,
+      tunStartFailed: ref.watch(tunStartFailedProvider),
+    );
+    final androidVpnRunning = running && !safeMode && vpnEnabled;
+    final ipv6Enabled = system.isAndroid ? vpnIpv6 : ipv6;
     final route = ref.watch(routeTrackerProvider);
     final outboundResult = outboundDiagnosticResult(
       active: active,
@@ -379,7 +408,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         title: strings.diagnosticsIpv6,
         result: ipv6DiagnosticResult(
           hasGlobalAddress: globalIpv6.asData?.value,
-          tunActive: tunActive,
+          tunActive: ipv6Captured,
         ),
         detail:
             globalIpv6.hasError ||
@@ -389,25 +418,27 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
             ? strings.diagnosticsIpv6Checking
             : globalIpv6.asData?.value == false
             ? strings.diagnosticsIpv6NoNetwork
-            : tunActive
-            ? ipv6
+            : ipv6Captured
+            ? ipv6Enabled
                   ? strings.diagnosticsIpv6Routed
                   : strings.diagnosticsIpv6Blocked
+            : system.isAndroid
+            ? androidVpnRunning
+                  ? strings.diagnosticsIpv6VpnNotRouted
+                  : strings.diagnosticsIpv6VpnOff
             : systemProxy
             ? strings.diagnosticsIpv6ProxyOnly
             : strings.diagnosticsIpv6Direct,
         detailIsVerdict: true,
-        onAction: globalIpv6.asData?.value == true && !tunActive
+        onAction:
+            system.isDesktop &&
+                globalIpv6.asData?.value == true &&
+                !ipv6Captured
             ? () {
-                final account =
-                    isTianjiSubscriptionProfile(
-                      ref.read(currentProfileProvider),
-                    ) &&
-                    ref.read(isMobileViewProvider);
                 ref
-                    .read(currentPageLabelProvider.notifier)
-                    .toPage(account ? PageLabel.account : PageLabel.tools);
-                Navigator.of(context).pop();
+                    .read(systemActionProvider.notifier)
+                    .setTakeover(DesktopTakeover.tun);
+                ref.invalidate(globalIpv6Provider);
               }
             : null,
       ),
@@ -445,7 +476,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
         child: Column(
           children: [
             for (var index = 0; index < checks.length; index++) ...[
-              if (index > 0) const TjSectionDivider(startInset: TjSpace.md),
+              if (index > 0) const _FullWidthDivider(),
               _DiagnosticRow(
                 key: ValueKey('diagnostic-row:${checks[index].title}'),
                 check: checks[index],
@@ -595,17 +626,21 @@ class _DiagnosticRow extends StatelessWidget {
                   ),
                 ),
               if (action != null)
-                PressSurface(
-                  fill: const Color(0x00000000),
-                  shape: AppShape.sm,
-                  look: PressLook.tint,
-                  onPressed: action,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(
-                    strings.diagnosticsEnableTun,
-                    style: TjText.captionStrong(
-                      context,
-                    ).copyWith(color: accentInkOf(scheme)),
+                Flexible(
+                  child: PressSurface(
+                    fill: const Color(0x00000000),
+                    shape: AppShape.sm,
+                    look: PressLook.tint,
+                    onPressed: action,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Text(
+                      strings.diagnosticsEnableTun,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TjText.captionStrong(
+                        context,
+                      ).copyWith(color: accentInkOf(scheme)),
+                    ),
                   ),
                 ),
             ],
@@ -709,10 +744,17 @@ class _DiagnosticRow extends StatelessWidget {
         dimension: 22,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: context.raisedSurfaceLevel.colorOf(scheme),
+            color: SurfaceLevel.inset.colorOf(scheme),
             shape: AppShape.circle,
           ),
-          child: Center(child: Text('–', style: TjText.captionStrong(context))),
+          child: Center(
+            child: Text(
+              '–',
+              style: TjText.captionStrong(
+                context,
+              ).copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
         ),
       ),
     };
@@ -923,3 +965,15 @@ String _selectionDetail(
         : strings.businessExitCountryMismatch(actual, expected),
   SelectionVerdict.egressAnomaly => strings.businessExitAnomaly,
 };
+
+/// A hairline across the whole card, edge to edge.
+class _FullWidthDivider extends StatelessWidget {
+  const _FullWidthDivider();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 0.5 / MediaQuery.devicePixelRatioOf(context),
+    width: double.infinity,
+    child: ColoredBox(color: Divider.colorOf(context)),
+  );
+}

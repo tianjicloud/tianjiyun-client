@@ -453,6 +453,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "调整顺序、添加或隐藏卡片",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("进阶配置"),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("配置"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "这里的改动可能导致无法连接，建议只在客服指导下修改。",
     ),
@@ -1555,32 +1556,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "代理流量的域名由线路端解析 · 大陆域名由本地 DNS 解析",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("开启 TUN"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("开启虚拟网卡"),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("未通过"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "请先绑定设备。",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "IPv6 流量由 TUN 接管，内核已关闭 IPv6，不会外发。",
+      "IPv6 流量由天机云接管，内核已关闭 IPv6，不会外发。",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "正在检查 IPv6 流量。",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6 未由 TUN 或系统代理接管，可能直接访问。",
+      "IPv6 未由天机云接管，可能直接访问。",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "本机没有 IPv6 网络。",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "仅系统代理无法接管所有应用，IPv6 可能直连。请开启 TUN。",
+      "仅系统代理无法接管所有应用，IPv6 可能直连。请开启虚拟网卡。",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "IPv6 流量由 TUN 接管并经线路转发。",
+      "IPv6 流量由天机云接管并经线路转发。",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "无法读取 IPv6 网卡信息。",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "VPN 未接管 IPv6。请在「网络」设置中打开 IPv6，然后重新连接。",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "天机云 VPN 未开启，IPv6 可能直接访问。请先连接 VPN。",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage("线路是否符合选择"),
     "diagnosticsPassed": MessageLookupByLibrary.simpleMessage("通过"),

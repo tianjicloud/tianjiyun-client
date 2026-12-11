@@ -541,6 +541,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "advancedConfig": MessageLookupByLibrary.simpleMessage(
       "Configuration avancée",
     ),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage(
+      "Configuration",
+    ),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "Ces modifications peuvent interrompre la connexion. Ne les effectuez qu’avec l’aide du support.",
     ),
@@ -2157,32 +2160,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("Activer TUN"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
+      "Activer l’adaptateur réseau virtuel",
+    ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("Non réussi"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "Liez d’abord cet appareil.",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "Le trafic IPv6 est capturé par TUN et bloqué par le cœur.",
+      "Le trafic IPv6 est pris en charge par Tianji Cloud ; le cœur a désactivé IPv6, rien n’est envoyé.",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "Vérification du trafic IPv6.",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6 n’est capturé ni par TUN ni par le proxy système et peut se connecter directement.",
+      "IPv6 n’est pas pris en charge par Tianji Cloud et peut se connecter directement.",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "Cet appareil ne dispose pas de réseau IPv6.",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "Le proxy système ne couvre pas toutes les applications ; IPv6 peut passer en direct. Activez TUN.",
+      "Le proxy système ne couvre pas toutes les applications ; IPv6 peut passer en direct. Activez l’adaptateur réseau virtuel.",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "Le trafic IPv6 est capturé par TUN et suit la route.",
+      "Le trafic IPv6 est pris en charge par Tianji Cloud et suit la route.",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "Informations réseau IPv6 indisponibles.",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "Le VPN ne prend pas en charge IPv6. Activez IPv6 dans les réglages réseau, puis reconnectez-vous.",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "Le VPN Tianji Cloud est désactivé, IPv6 peut donc se connecter directement. Connectez d’abord le VPN.",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage(
       "La ligne correspond à votre choix",

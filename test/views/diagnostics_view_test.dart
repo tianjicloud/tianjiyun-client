@@ -1,4 +1,6 @@
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/common/system.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -13,6 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
+
+class _RecordingSystemAction extends SystemAction {
+  final calls = <DesktopTakeover>[];
+
+  @override
+  void setTakeover(DesktopTakeover value) => calls.add(value);
+}
 
 class _MutableServices extends ServiceStatus {
   @override
@@ -82,6 +91,64 @@ void main() {
         ipv6DiagnosticResult(hasGlobalAddress: null, tunActive: false),
         DiagnosticResult.unverified,
       );
+    },
+  );
+
+  test('Android judges IPv6 takeover by the VPN, never by tun.enable', () {
+    bool android({
+      bool running = true,
+      bool vpnEnabled = true,
+      bool vpnIpv6 = true,
+    }) => ipv6TakenOver(
+      android: true,
+      running: running,
+      safeMode: false,
+      vpnEnabled: vpnEnabled,
+      vpnIpv6: vpnIpv6,
+      tunConfigured: false,
+      tunAuthorized: false,
+      tunStartFailed: false,
+    );
+
+    expect(android(), isTrue);
+    expect(
+      ipv6DiagnosticResult(hasGlobalAddress: true, tunActive: android()),
+      DiagnosticResult.passed,
+    );
+    expect(android(vpnIpv6: false), isFalse);
+    expect(
+      ipv6DiagnosticResult(
+        hasGlobalAddress: true,
+        tunActive: android(vpnIpv6: false),
+      ),
+      DiagnosticResult.failed,
+    );
+    expect(android(vpnEnabled: false), isFalse);
+    expect(android(running: false), isFalse);
+  });
+
+  test(
+    'desktop IPv6 takeover needs an authorized, started virtual adapter',
+    () {
+      bool desktop({
+        bool tunConfigured = true,
+        bool tunAuthorized = true,
+        bool tunStartFailed = false,
+      }) => ipv6TakenOver(
+        android: false,
+        running: true,
+        safeMode: false,
+        vpnEnabled: false,
+        vpnIpv6: false,
+        tunConfigured: tunConfigured,
+        tunAuthorized: tunAuthorized,
+        tunStartFailed: tunStartFailed,
+      );
+
+      expect(desktop(), isTrue);
+      expect(desktop(tunConfigured: false), isFalse);
+      expect(desktop(tunAuthorized: false), isFalse);
+      expect(desktop(tunStartFailed: true), isFalse);
     },
   );
 
@@ -303,5 +370,46 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     debugDefaultTargetPlatformOverride = previousPlatform;
+  });
+
+  testWidgets('enabling the virtual adapter acts in place without navigating', (
+    tester,
+  ) async {
+    system.isDesktopOverride = true;
+    system.isAndroidOverride = false;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+    final action = _RecordingSystemAction();
+    final container = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        globalIpv6Provider.overrideWith((ref) async => true),
+        systemActionProvider.overrideWith(() => action),
+      ],
+    );
+    addTearDown(container.dispose);
+    globalState.container = container;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: DiagnosticsView()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final navigator = globalState.navigatorKey.currentState!;
+    expect(navigator.canPop(), isFalse);
+
+    final enable = find.text('Enable virtual network adapter');
+    expect(enable, findsOneWidget);
+    await tester.tap(enable);
+    await tester.pump();
+
+    expect(action.calls, [DesktopTakeover.tun]);
+    expect(navigator.canPop(), isFalse);
+    expect(find.byType(DiagnosticsView), findsOneWidget);
   });
 }

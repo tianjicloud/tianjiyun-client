@@ -416,9 +416,13 @@ class _WelcomeView extends ConsumerWidget {
                             label: scanBindLabel(appLocalizations),
                             onPressed: () => _scan(context, ref),
                           ),
-                          TjButton.secondary(
-                            label: appLocalizations.enterBindCode,
-                            onPressed: () => _enterCode(context, ref),
+                          // A flat well, not a raised card, on the bare page.
+                          SurfaceScope(
+                            level: SurfaceLevel.block,
+                            child: TjButton.secondary(
+                              label: appLocalizations.enterBindCode,
+                              onPressed: () => _enterCode(context, ref),
+                            ),
                           ),
                         ] else
                           TjButton.primary(
@@ -459,19 +463,30 @@ class _WelcomeIntro extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: TjSpace.md,
       children: [
-        const BusinessBrandMark(size: 125),
+        // The mark's art spans 120 x 87 inside a 125 square.
+        const SizedBox(
+          height: 87,
+          child: OverflowBox(
+            maxHeight: 125,
+            alignment: Alignment(0, 0.42),
+            child: BusinessBrandMark(size: 125),
+          ),
+        ),
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 2),
           child: Text(
             title,
             textAlign: TextAlign.center,
             style: TjText.title1(context),
           ),
         ),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: TjText.subheadline(context),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 326),
+          child: Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TjText.subheadline(context),
+          ),
         ),
       ],
     );

@@ -105,8 +105,8 @@ void main() {
       updateDownloadStateProvider.overrideWithValue(
         const UpdateDownloading(
           _previewTag,
-          received: 31 * 1024 * 1024,
-          total: 50 * 1024 * 1024,
+          received: 32550000,
+          total: 52500000,
         ),
       ),
     ],
@@ -231,7 +231,7 @@ List<Override> _diagnosticOverrides({required bool running}) => [
     const Profile(
       id: 1,
       label: 'AI 住宅原生 IP · 年付',
-      autoUpdateDuration: const Duration(days: 1),
+      autoUpdateDuration: Duration(days: 1),
     ),
   ),
   isStartProvider.overrideWithValue(true),

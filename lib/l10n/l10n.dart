@@ -4626,6 +4626,16 @@ class AppLocalizations {
     return Intl.message('Custom', name: 'customResources', desc: '', args: []);
   }
 
+  /// `Configuration`
+  String get advancedConfigGroup {
+    return Intl.message(
+      'Configuration',
+      name: 'advancedConfigGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Unknown network error`
   String get unknownNetworkError {
     return Intl.message(
@@ -14702,51 +14712,71 @@ class AppLocalizations {
     );
   }
 
-  /// `IPv6 traffic is captured by TUN and follows the route.`
+  /// `IPv6 traffic is taken over by Tianji Cloud and follows the route.`
   String get diagnosticsIpv6Routed {
     return Intl.message(
-      'IPv6 traffic is captured by TUN and follows the route.',
+      'IPv6 traffic is taken over by Tianji Cloud and follows the route.',
       name: 'diagnosticsIpv6Routed',
       desc: '',
       args: [],
     );
   }
 
-  /// `IPv6 traffic is captured by TUN and blocked by the core.`
+  /// `IPv6 traffic is taken over by Tianji Cloud; the core has disabled IPv6, so nothing is sent out.`
   String get diagnosticsIpv6Blocked {
     return Intl.message(
-      'IPv6 traffic is captured by TUN and blocked by the core.',
+      'IPv6 traffic is taken over by Tianji Cloud; the core has disabled IPv6, so nothing is sent out.',
       name: 'diagnosticsIpv6Blocked',
       desc: '',
       args: [],
     );
   }
 
-  /// `System proxy does not capture every app; IPv6 may go direct. Enable TUN.`
+  /// `The system proxy does not capture every app, so IPv6 may go direct. Enable the virtual network adapter.`
   String get diagnosticsIpv6ProxyOnly {
     return Intl.message(
-      'System proxy does not capture every app; IPv6 may go direct. Enable TUN.',
+      'The system proxy does not capture every app, so IPv6 may go direct. Enable the virtual network adapter.',
       name: 'diagnosticsIpv6ProxyOnly',
       desc: '',
       args: [],
     );
   }
 
-  /// `Enable TUN`
+  /// `Enable virtual network adapter`
   String get diagnosticsEnableTun {
     return Intl.message(
-      'Enable TUN',
+      'Enable virtual network adapter',
       name: 'diagnosticsEnableTun',
       desc: '',
       args: [],
     );
   }
 
-  /// `IPv6 is not captured by TUN or the system proxy and may connect directly.`
+  /// `IPv6 is not taken over by Tianji Cloud and may connect directly.`
   String get diagnosticsIpv6Direct {
     return Intl.message(
-      'IPv6 is not captured by TUN or the system proxy and may connect directly.',
+      'IPv6 is not taken over by Tianji Cloud and may connect directly.',
       name: 'diagnosticsIpv6Direct',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The VPN is not taking over IPv6. Turn on IPv6 in Network settings, then reconnect.`
+  String get diagnosticsIpv6VpnNotRouted {
+    return Intl.message(
+      'The VPN is not taking over IPv6. Turn on IPv6 in Network settings, then reconnect.',
+      name: 'diagnosticsIpv6VpnNotRouted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Tianji Cloud VPN is off, so IPv6 may connect directly. Connect the VPN first.`
+  String get diagnosticsIpv6VpnOff {
+    return Intl.message(
+      'The Tianji Cloud VPN is off, so IPv6 may connect directly. Connect the VPN first.',
+      name: 'diagnosticsIpv6VpnOff',
       desc: '',
       args: [],
     );

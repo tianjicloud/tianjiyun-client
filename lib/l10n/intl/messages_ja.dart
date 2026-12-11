@@ -461,6 +461,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "カードの順序変更、追加、非表示",
     ),
     "advancedConfig": MessageLookupByLibrary.simpleMessage("詳細設定"),
+    "advancedConfigGroup": MessageLookupByLibrary.simpleMessage("設定"),
     "advancedConfigNotice": MessageLookupByLibrary.simpleMessage(
       "これらの変更により接続が切れることがあります。サポートの案内に従って変更してください。",
     ),
@@ -1739,32 +1740,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "diagnosticsDnsFootnote": MessageLookupByLibrary.simpleMessage(
       "Proxy domains are resolved by the line · Mainland domains by the local DNS",
     ),
-    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage("TUNを有効にする"),
+    "diagnosticsEnableTun": MessageLookupByLibrary.simpleMessage(
+      "仮想ネットワークアダプターを有効にする",
+    ),
     "diagnosticsFailed": MessageLookupByLibrary.simpleMessage("未合格"),
     "diagnosticsImportSubscription": MessageLookupByLibrary.simpleMessage(
       "先にこの端末をバインドしてください。",
     ),
     "diagnosticsIpv6": MessageLookupByLibrary.simpleMessage("IPv6"),
     "diagnosticsIpv6Blocked": MessageLookupByLibrary.simpleMessage(
-      "IPv6トラフィックはTUNで捕捉され、コアで無効化されています。",
+      "IPv6トラフィックは天機雲が引き受け、コアで無効化されているため外部へは送信されません。",
     ),
     "diagnosticsIpv6Checking": MessageLookupByLibrary.simpleMessage(
       "IPv6トラフィックを確認しています。",
     ),
     "diagnosticsIpv6Direct": MessageLookupByLibrary.simpleMessage(
-      "IPv6はTUNまたはシステムプロキシで捕捉されず、直接接続する可能性があります。",
+      "IPv6は天機雲に引き受けられておらず、直接接続する可能性があります。",
     ),
     "diagnosticsIpv6NoNetwork": MessageLookupByLibrary.simpleMessage(
       "この端末にIPv6ネットワークはありません。",
     ),
     "diagnosticsIpv6ProxyOnly": MessageLookupByLibrary.simpleMessage(
-      "システムプロキシはすべてのアプリを捕捉できず、IPv6が直接接続する場合があります。TUNを有効にしてください。",
+      "システムプロキシはすべてのアプリを捕捉できず、IPv6が直接接続する場合があります。仮想ネットワークアダプターを有効にしてください。",
     ),
     "diagnosticsIpv6Routed": MessageLookupByLibrary.simpleMessage(
-      "IPv6トラフィックはTUNで捕捉され、ルート経由で送信されます。",
+      "IPv6トラフィックは天機雲が引き受け、ルート経由で送信されます。",
     ),
     "diagnosticsIpv6Unavailable": MessageLookupByLibrary.simpleMessage(
       "IPv6ネットワーク情報を取得できません。",
+    ),
+    "diagnosticsIpv6VpnNotRouted": MessageLookupByLibrary.simpleMessage(
+      "VPNがIPv6を引き受けていません。「ネットワーク」設定でIPv6をオンにしてから再接続してください。",
+    ),
+    "diagnosticsIpv6VpnOff": MessageLookupByLibrary.simpleMessage(
+      "天機雲のVPNがオフのため、IPv6が直接接続する可能性があります。先にVPNに接続してください。",
     ),
     "diagnosticsLineCheck": MessageLookupByLibrary.simpleMessage("選択した回線と一致"),
     "diagnosticsPassed": MessageLookupByLibrary.simpleMessage("成功"),
