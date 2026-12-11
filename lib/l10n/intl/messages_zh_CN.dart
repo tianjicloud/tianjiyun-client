@@ -540,7 +540,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyRouteMultiCount": m3,
     "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage("开启并去授权"),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "许多桌面与 AI 软件不走系统代理，开启「应用全走代理」需要同时启用虚拟网卡（TUN）接管流量。请在接下来的系统弹窗中务必点击允许并授予管理员权限，否则选中软件仍无法走代理。",
+      "许多桌面与 AI 软件不走系统代理，开启「应用全走代理」需要同时启用虚拟网卡接管流量。请在接下来的系统弹窗中务必点击允许并授予管理员权限，否则选中软件仍无法走代理。",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
       "开启虚拟网卡并授予系统权限",
@@ -574,7 +574,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("深色时生效"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日出日落"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "按所在地区日出日落自动切换，不需要定位权限。",
+      "每天 6:00 切到浅色、18:00 切到深色。",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字大小"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -734,7 +734,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "拖动卡片排序，连接、出站模式和场景固定在顶部。",
+      "拖动卡片排序，连接和出站模式固定在顶部。",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("机房"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage("测速"),
@@ -1125,7 +1125,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "启动与窗口",
     ),
-    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("虚拟网卡 TUN"),
+    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "参与内测、自动更新、版本",
     ),
@@ -1896,13 +1896,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "healthTelemetryTitle": MessageLookupByLibrary.simpleMessage("匿名使用统计"),
     "heapInUse": MessageLookupByLibrary.simpleMessage("堆内存占用"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "Helper 服务不可用，无法启用 TUN 模式，请重新安装天机云。",
+      "Helper 服务不可用，无法启用虚拟网卡，请重新安装天机云。",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("十六进制"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("从列表中隐藏"),
     "hideIp": MessageLookupByLibrary.simpleMessage("隐藏 IP"),
     "hidePassword": MessageLookupByLibrary.simpleMessage("隐藏密码"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage("隐藏超时代理"),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage("AI 可用性"),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage("固定在顶部"),
     "homeCardsShownSection": MessageLookupByLibrary.simpleMessage("首页显示（拖动排序）"),
     "homeCardsTitle": MessageLookupByLibrary.simpleMessage("首页卡片"),
@@ -1928,6 +1929,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeSoonNotice": m84,
     "homeSubscriptionTraffic": MessageLookupByLibrary.simpleMessage("订阅与流量"),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("切换线路"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("更改"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "浏览器等遵循系统代理的软件经过天机云",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage("所有软件都经过天机云"),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage("未授权"),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("本月"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡：所有软件都经过天机云，包括不认系统代理的游戏和命令行。没授权时自动退回系统代理，授权后恢复。",
@@ -3247,7 +3254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tianjiCurrentLine": MessageLookupByLibrary.simpleMessage("当前线路"),
     "tianjiLineIp": m157,
     "tianjiLineRegular": MessageLookupByLibrary.simpleMessage("常规线路"),
-    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路（使用备用线路时出现）"),
+    "tianjiLineTitle": MessageLookupByLibrary.simpleMessage("线路"),
     "tianjiSubscriptionOnly": MessageLookupByLibrary.simpleMessage("仅支持天机云订阅"),
     "tianjiSubscriptionUpdateInterval": m158,
     "tianjiSwitchBackAction": MessageLookupByLibrary.simpleMessage("切回"),
@@ -3285,11 +3292,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "transportHeaders": m161,
     "trayCopyProxyCommand": MessageLookupByLibrary.simpleMessage("复制终端代理命令"),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage("开机自启"),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("未连接"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage("打开天机云…"),
     "trayPreferences": MessageLookupByLibrary.simpleMessage("偏好"),
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage("显示主窗口"),
-    "trayTun": MessageLookupByLibrary.simpleMessage("虚拟网卡（TUN）"),
+    "trayTun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage("信任证书"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(

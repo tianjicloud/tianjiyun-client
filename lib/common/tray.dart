@@ -392,6 +392,26 @@ class AppTray implements TrayPort {
           ],
         ),
       );
+      menu.add(
+        TrayMenuSegmented(
+          label: l10n.networkTakeover,
+          options: [
+            TrayMenuSegmentOption(
+              id: DesktopTakeover.tun.name,
+              label: l10n.trayTun,
+              selected: trayState.tunEnable,
+              onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
+            ),
+            TrayMenuSegmentOption(
+              id: DesktopTakeover.systemProxy.name,
+              label: l10n.systemProxy,
+              selected: trayState.systemProxy,
+              onSelected: () =>
+                  systemAction.setTakeover(DesktopTakeover.systemProxy),
+            ),
+          ],
+        ),
+      );
       if (lines.isNotEmpty) {
         menu.add(const TrayMenuSeparator());
         menu.add(TrayMenuAction(label: l10n.quickLines, enabled: false));
@@ -471,6 +491,15 @@ class AppTray implements TrayPort {
       menu.add(TrayMenuAction(label: l10n.outboundMode, enabled: false));
       menu.addAll(modes);
       menu.add(const TrayMenuSeparator());
+      menu.add(TrayMenuAction(label: l10n.networkTakeover, enabled: false));
+      menu.add(
+        TrayMenuCheckbox(
+          label: l10n.trayTun,
+          checked: trayState.tunEnable,
+          detail: shortcut(HotAction.tun),
+          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
+        ),
+      );
       menu.add(
         TrayMenuCheckbox(
           label: l10n.systemProxy,
@@ -480,14 +509,7 @@ class AppTray implements TrayPort {
               systemAction.setTakeover(DesktopTakeover.systemProxy),
         ),
       );
-      menu.add(
-        TrayMenuCheckbox(
-          label: l10n.trayTun,
-          checked: trayState.tunEnable,
-          detail: shortcut(HotAction.tun),
-          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
-        ),
-      );
+      menu.add(const TrayMenuSeparator());
       if (connected && lines.isNotEmpty) {
         menu.add(
           TrayMenuSubmenu(
@@ -509,6 +531,15 @@ class AppTray implements TrayPort {
       }
       menu.add(
         TrayMenuAction(
+          label: l10n.diagnosticsTitle,
+          onSelected: () {
+            window?.show();
+            unawaited(openDiagnostics());
+          },
+        ),
+      );
+      menu.add(
+        TrayMenuAction(
           label: l10n.trayCopyProxyCommand,
           detail: shortcut(HotAction.copyEnv),
           onSelected: systemAction.copyProxyEnv,
@@ -517,7 +548,7 @@ class AppTray implements TrayPort {
       menu.add(const TrayMenuSeparator());
       menu.add(
         TrayMenuCheckbox(
-          label: l10n.autoLaunch,
+          label: l10n.trayLaunchAtLogin,
           checked: trayState.autoLaunch,
           onSelected: systemAction.updateAutoLaunch,
         ),

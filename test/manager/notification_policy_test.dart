@@ -8,7 +8,7 @@ void main() {
       expect(notificationRoutePage('lines'), PageLabel.proxies);
       expect(notificationRoutePage('residential'), PageLabel.dashboard);
       expect(notificationRoutePage('residentialRetry'), PageLabel.dashboard);
-      expect(notificationRoutePage('outboundMode'), PageLabel.tools);
+      expect(notificationRoutePage('outboundMode'), PageLabel.dashboard);
       expect(notificationRoutePage('subscription'), PageLabel.profiles);
       expect(notificationRoutePage('unknown'), isNull);
       expect(businessNotificationRoutePage('lines', business: false), isNull);
@@ -24,6 +24,19 @@ void main() {
         businessNotificationRoutePage('subscription', business: false),
         isNull,
       );
+    });
+
+    test('the outbound mode notification opens the home page', () {
+      expect(
+        businessNotificationRoutePage('outboundMode', business: true),
+        PageLabel.dashboard,
+      );
+    });
+
+    test('the log notification opens the activity page for business only', () {
+      expect(notificationOpensActivityLogs('logs', business: true), isTrue);
+      expect(notificationOpensActivityLogs('logs', business: false), isFalse);
+      expect(notificationOpensActivityLogs('lines', business: true), isFalse);
     });
   });
 

@@ -145,6 +145,24 @@ void main() {
     started: false,
   );
   _case(
+    'HomeWin',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    filename: 'home-windows.png',
+    profile: _profile(expire: farExpiry),
+    sidebar: _SidebarMode.expanded,
+  );
+  _case(
+    'HomeMac',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: true,
+    filename: 'home-mac.png',
+    profile: _profile(expire: farExpiry),
+    sidebar: _SidebarMode.expanded,
+  );
+  _case(
     'HomeWinOff',
     size: const Size(1280, 800),
     desktop: true,

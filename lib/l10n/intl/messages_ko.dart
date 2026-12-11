@@ -442,7 +442,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "actionProxy": MessageLookupByLibrary.simpleMessage("시스템 프록시"),
     "actionRuleMode": MessageLookupByLibrary.simpleMessage("규칙 모드"),
     "actionStart": MessageLookupByLibrary.simpleMessage("시작/중지"),
-    "actionTun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "actionTun": MessageLookupByLibrary.simpleMessage("가상 어댑터"),
     "actionUpdateProfiles": MessageLookupByLibrary.simpleMessage("프로필 업데이트"),
     "actionView": MessageLookupByLibrary.simpleMessage("표시/숨기기"),
     "add": MessageLookupByLibrary.simpleMessage("추가"),
@@ -560,10 +560,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "켜고 권한 허용",
     ),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "많은 데스크톱 AI 앱은 시스템 프록시를 따르지 않습니다. 이 기능을 쓰려면 TUN 가상 어댑터가 필요하므로 다음 시스템 창에서 반드시 관리자 권한을 허용해 주세요.",
+      "많은 데스크톱 AI 앱은 시스템 프록시를 따르지 않습니다. 이 기능을 쓰려면 가상 어댑터가 필요하므로 다음 시스템 창에서 반드시 관리자 권한을 허용해 주세요.",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
-      "TUN 켜기 및 권한 허용",
+      "가상 어댑터 켜기 및 권한 허용",
     ),
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
       "출구를 사용할 수 없음",
@@ -596,7 +596,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("다크 모드에서 적용됩니다"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("일출 및 일몰"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "지역의 일출·일몰에 맞춰 자동으로 전환하며 위치 권한이 필요 없습니다.",
+      "매일 6:00에 라이트, 18:00에 다크로 전환합니다.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("글자 크기"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -770,7 +770,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("현재 노드"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "카드를 드래그해 정렬하세요. 연결, 아웃바운드 모드와 장면은 상단에 고정됩니다.",
+      "드래그해서 순서를 바꾸세요. 연결과 출구 모드는 위에 고정됩니다.",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("데이터센터"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage("속도 측정"),
@@ -1225,7 +1225,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "시작 및 창",
     ),
-    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("가상 어댑터 TUN"),
+    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("가상 어댑터"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
     ),
@@ -1795,7 +1795,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ICMP 전달 사용 안 함",
     ),
     "disableIcmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
-      "ICMP 전달을 끄면 TUN이 ping에 직접 응답하므로 ping에 실제 지연 시간이 표시되지 않습니다.",
+      "ICMP 전달을 끄면 가상 어댑터가 ping에 직접 응답하므로 ping에 실제 지연 시간이 표시되지 않습니다.",
     ),
     "disableKeepAlive": MessageLookupByLibrary.simpleMessage(
       "TCP 킵얼라이브 사용 안 함",
@@ -2106,7 +2106,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "healthTelemetryTitle": MessageLookupByLibrary.simpleMessage("익명 사용 통계"),
     "heapInUse": MessageLookupByLibrary.simpleMessage("사용 중인 힙"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "헬퍼 서비스를 사용할 수 없어 TUN 모드를 켤 수 없습니다. 天机云를 다시 설치하여 복구하세요.",
+      "헬퍼 서비스를 사용할 수 없어 가상 어댑터를 켤 수 없습니다. 天机云를 다시 설치하여 복구하세요.",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("16진수"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("목록에서 숨기기"),
@@ -2115,6 +2115,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "시간 초과된 프록시 숨기기",
     ),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage("AI 사용 가능 여부"),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage("상단에 고정"),
     "homeCardsShownSection": MessageLookupByLibrary.simpleMessage(
       "홈에 표시(드래그하여 정렬)",
@@ -2164,9 +2165,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "Subscription & traffic",
     ),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("변경"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "브라우저 등 시스템 프록시를 따르는 앱이 天机云를 거칩니다",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage(
+      "모든 앱이 天机云를 거칩니다",
+    ),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage("권한 없음"),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
-      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+      "가상 어댑터: 모든 앱이 天机云를 거치며, 시스템 프록시를 따르지 않는 게임과 명령줄 도구도 포함됩니다. 권한이 없으면 시스템 프록시로 전환되고 허용 후 복구됩니다.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
       "가상 어댑터 시작 실패, 시스템 프록시 사용 중",
@@ -2256,7 +2265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "inbound": MessageLookupByLibrary.simpleMessage("인바운드"),
     "includeInterface": MessageLookupByLibrary.simpleMessage("포함할 인터페이스"),
     "includeInterfaceDesc": MessageLookupByLibrary.simpleMessage(
-      "포함할 인터페이스로 들어오는 트래픽만 TUN을 거치며, 제외할 인터페이스는 더 이상 적용되지 않습니다.",
+      "포함할 인터페이스로 들어오는 트래픽만 가상 어댑터를 거치며, 제외할 인터페이스는 더 이상 적용되지 않습니다.",
     ),
     "includeUid": MessageLookupByLibrary.simpleMessage("포함할 사용자 ID"),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("만료되지 않음"),
@@ -2973,7 +2982,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "전환하면 연결이 다시 설정됩니다. 실패하면 현재 프로필이 유지됩니다.",
     ),
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
-      "이 프로필에만 적용되며 네트워크 설정의 TUN 덮어쓰기 항목보다 우선합니다.",
+      "이 프로필에만 적용되며 네트워크 설정의 가상 어댑터 덮어쓰기 항목보다 우선합니다.",
     ),
     "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
@@ -3393,7 +3402,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "자동 그룹이 다른 노드를 선택했습니다. 고정하려면 노드를 수동으로 선택하세요.",
     ),
     "selectionNotCaptured": MessageLookupByLibrary.simpleMessage(
-      "기기의 트래픽이 아직 연결되지 않았습니다. 아래에서 시스템 프록시 또는 TUN을 켜세요.",
+      "기기의 트래픽이 아직 연결되지 않았습니다. 아래에서 시스템 프록시 또는 가상 어댑터를 켜세요.",
     ),
     "selectionRecheck": MessageLookupByLibrary.simpleMessage("다시 확인"),
     "selectionResidentialLocked": MessageLookupByLibrary.simpleMessage(
@@ -3566,7 +3575,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "strategy": MessageLookupByLibrary.simpleMessage("전략"),
     "strictRoute": MessageLookupByLibrary.simpleMessage("엄격한 라우팅"),
     "strictRouteDesc": MessageLookupByLibrary.simpleMessage(
-      "엄격한 라우팅은 DNS 등의 트래픽이 TUN을 우회하지 못하게 하며, IPv6가 꺼져 있으면 이 기기의 IPv6 연결을 차단합니다.",
+      "엄격한 라우팅은 DNS 등의 트래픽이 가상 어댑터를 우회하지 못하게 하며, IPv6가 꺼져 있으면 이 기기의 IPv6 연결을 차단합니다.",
     ),
     "style": MessageLookupByLibrary.simpleMessage("스타일"),
     "submit": MessageLookupByLibrary.simpleMessage("제출"),
@@ -3681,22 +3690,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "터미널 프록시 명령 복사",
     ),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("연결 끊기"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage("로그인 시 실행"),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("연결되지 않음"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage("Tianji Cloud 열기…"),
     "trayPreferences": MessageLookupByLibrary.simpleMessage("환경설정"),
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage("기본 창 표시"),
-    "trayTun": MessageLookupByLibrary.simpleMessage("가상 네트워크 어댑터(TUN)"),
+    "trayTun": MessageLookupByLibrary.simpleMessage("가상 어댑터"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage("인증서 신뢰"),
-    "tun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "tun": MessageLookupByLibrary.simpleMessage("가상 어댑터"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
-      "TUN 권한을 얻지 못해 끄기로 되돌렸습니다.",
+      "가상 어댑터 권한을 얻지 못해 끄기로 되돌렸습니다.",
     ),
     "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
       "가상 어댑터 권한을 허용할 때까지 시스템 프록시를 사용합니다.",
     ),
-    "tunDesc": MessageLookupByLibrary.simpleMessage("TUN은 관리자 모드에서만 작동합니다."),
+    "tunDesc": MessageLookupByLibrary.simpleMessage("가상 어댑터는 관리자 모드에서만 작동합니다."),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
-      "여기에 추가한 항목은 모든 프로필의 TUN 설정을 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지합니다. 사용자 지정 프로필이 직접 추가한 항목이 우선합니다.",
+      "여기에 추가한 항목은 모든 프로필의 가상 어댑터 설정을 대체합니다. 추가하지 않은 항목은 프로필 자체 설정을 유지합니다. 사용자 지정 프로필이 직접 추가한 항목이 우선합니다.",
     ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "가상 네트워크 어댑터를 시작하지 못해 시스템 프록시를 임시로 사용합니다.",

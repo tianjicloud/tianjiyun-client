@@ -17,7 +17,6 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
-import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
@@ -1112,12 +1111,6 @@ class _MoreButton extends ConsumerWidget {
               label: l10n.businessLineGroupOrder,
               onPressed: () => unawaited(_showGroupOrderSheet(context)),
             ),
-          TjMenuItem(
-            glyph: AppGlyphs.dragHandle,
-            label: l10n.businessProvidersTitle,
-            onPressed: () =>
-                BaseNavigator.push<void>(context, const ClashProvidersView()),
-          ),
         ],
       ),
     );
@@ -1225,17 +1218,6 @@ class _LineLayoutSheet extends ConsumerWidget {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (pageContext.mounted) {
                         unawaited(_showGroupOrderSheet(pageContext));
-                      }
-                    });
-                  },
-                  onProviders: () {
-                    Navigator.of(context).maybePop();
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (pageContext.mounted) {
-                        BaseNavigator.push<void>(
-                          pageContext,
-                          const ClashProvidersView(),
-                        );
                       }
                     });
                   },
@@ -1359,10 +1341,9 @@ class _Segment extends StatelessWidget {
 }
 
 class _LinePanelList extends StatelessWidget {
-  const _LinePanelList({required this.onGroupOrder, required this.onProviders});
+  const _LinePanelList({required this.onGroupOrder});
 
   final VoidCallback onGroupOrder;
-  final VoidCallback onProviders;
 
   @override
   Widget build(BuildContext context) {
@@ -1380,12 +1361,6 @@ class _LinePanelList extends StatelessWidget {
             glyph: AppGlyphs.grip,
             label: context.appLocalizations.businessLineGroupOrder,
             onTap: onGroupOrder,
-          ),
-          const TjSectionDivider(startInset: 0),
-          _PanelNavRow(
-            glyph: AppGlyphs.dashboard,
-            label: context.appLocalizations.businessProvidersTitle,
-            onTap: onProviders,
           ),
         ],
       ),

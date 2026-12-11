@@ -492,7 +492,6 @@ enum BusinessDashboardCard {
   aiAvailability,
   networkSpeed,
   trafficSavings,
-  proxyGroups,
   connectionStats,
   intranetIp,
 }

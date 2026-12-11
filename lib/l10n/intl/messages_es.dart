@@ -492,7 +492,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "actionProxy": MessageLookupByLibrary.simpleMessage("Proxy del sistema"),
     "actionRuleMode": MessageLookupByLibrary.simpleMessage("Modo regla"),
     "actionStart": MessageLookupByLibrary.simpleMessage("Iniciar/Detener"),
-    "actionTun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "actionTun": MessageLookupByLibrary.simpleMessage("Adaptador virtual"),
     "actionUpdateProfiles": MessageLookupByLibrary.simpleMessage(
       "Actualizar perfiles",
     ),
@@ -652,10 +652,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Activar y autorizar",
     ),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "Muchas apps de IA ignoran el proxy del sistema. Para que funcione se requiere activar el adaptador TUN; acepta sin falta el aviso de administrador del sistema.",
+      "Muchas apps de IA ignoran el proxy del sistema. Para que funcione se requiere activar el adaptador virtual; acepta sin falta el aviso de administrador del sistema.",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
-      "Activar TUN y conceder permiso",
+      "Activar el adaptador virtual y conceder permiso",
     ),
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
       "Salida no disponible",
@@ -702,7 +702,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Amanecer y atardecer",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Cambia automáticamente con el amanecer y el atardecer de tu región, sin permiso de ubicación.",
+      "Claro a las 6:00 y oscuro a las 18:00 cada día.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
       "Tamaño del texto",
@@ -788,10 +788,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Color sólido"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Campo estelar",
@@ -956,7 +955,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("Nodo actual"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "Arrastra para ordenar las tarjetas. La conexión, el modo de salida y las escenas quedan arriba.",
+      "Arrastra para reordenar. La conexión y el modo de salida quedan fijos arriba.",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage(
       "Centro de datos",
@@ -1190,10 +1189,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renovar ahora",
     ),
-    "businessOnboardingFailedRetainedConfig":
-        MessageLookupByLibrary.simpleMessage(
-          "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
-        ),
+    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
+      "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
+    ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Volver a validar",
     ),
@@ -1244,10 +1242,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileAddAutoUpdate": MessageLookupByLibrary.simpleMessage(
       "Actualización automática",
     ),
-    "businessProfileAddClipboardRecognized":
-        MessageLookupByLibrary.simpleMessage(
-          "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
-        ),
+    "businessProfileAddClipboardRecognized": MessageLookupByLibrary.simpleMessage(
+      "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
+    ),
     "businessProfileAddCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Añadir reglas a una suscripción existente",
     ),
@@ -1293,10 +1290,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Eliminar esta suscripción",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Eliminar suscripción",
     ),
@@ -1323,10 +1319,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Abrir"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Plan"),
-    "businessProfileEditPreviewDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
-        ),
+    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
+      "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
+    ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Este enlace contiene un token personal. No lo compartas.",
     ),
@@ -1510,7 +1505,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Inicio y ventana",
     ),
     "businessSettingsTun": MessageLookupByLibrary.simpleMessage(
-      "Adaptador virtual TUN",
+      "Adaptador virtual",
     ),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
@@ -2235,7 +2230,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Desactivar reenvío ICMP",
     ),
     "disableIcmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
-      "Con el reenvío ICMP desactivado, TUN responde él mismo al ping, por lo que ping ya no muestra la latencia real.",
+      "Con el reenvío ICMP desactivado, el adaptador virtual responde él mismo al ping, por lo que ping ya no muestra la latencia real.",
     ),
     "disableKeepAlive": MessageLookupByLibrary.simpleMessage(
       "Desactivar keep-alive TCP",
@@ -2349,7 +2344,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "dnsHandling": MessageLookupByLibrary.simpleMessage("Tratamiento"),
     "dnsHijackDesc": MessageLookupByLibrary.simpleMessage(
-      "Sin esta entrada, TUN secuestra todas las consultas DNS al puerto 53 (any:53).",
+      "Sin esta entrada, el adaptador virtual secuestra todas las consultas DNS al puerto 53 (any:53).",
     ),
     "dnsHijacking": MessageLookupByLibrary.simpleMessage("Secuestro de DNS"),
     "dnsIpv4": MessageLookupByLibrary.simpleMessage("IPv4"),
@@ -2646,7 +2641,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "heapInUse": MessageLookupByLibrary.simpleMessage("Montón en uso"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "El servicio auxiliar (Helper) no está disponible; no se puede activar el modo TUN. Reinstala 天机云 para restaurarlo.",
+      "El servicio auxiliar (Helper) no está disponible; no se puede activar el adaptador virtual. Reinstala 天机云 para restaurarlo.",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("Hex"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("Ocultar de la lista"),
@@ -2654,6 +2649,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hidePassword": MessageLookupByLibrary.simpleMessage("Ocultar contraseña"),
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "Ocultar proxies sin respuesta",
+    ),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage(
+      "Disponibilidad de IA",
     ),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage(
       "Fijadas arriba",
@@ -2710,9 +2708,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Subscription & traffic",
     ),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("Cambiar"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Las apps que siguen el proxy del sistema, como los navegadores, pasan por 天机云",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage(
+      "Todas las apps pasan por 天机云",
+    ),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage(
+      "Sin autorizar",
+    ),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
-      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+      "Adaptador virtual: todas las apps pasan por 天机云, incluidos juegos y herramientas de línea de comandos que ignoran el proxy del sistema. Sin autorización vuelve al proxy del sistema y se restablece al autorizar.",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
       "El adaptador no arrancó; proxy del sistema",
@@ -2818,7 +2826,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Interfaces incluidas",
     ),
     "includeInterfaceDesc": MessageLookupByLibrary.simpleMessage(
-      "Solo el tráfico que llega por las interfaces incluidas pasa por TUN, y las interfaces excluidas dejan de aplicarse.",
+      "Solo el tráfico que llega por las interfaces incluidas pasa por el adaptador virtual, y las interfaces excluidas dejan de aplicarse.",
     ),
     "includeUid": MessageLookupByLibrary.simpleMessage(
       "ID de usuario incluidos",
@@ -2843,10 +2851,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificado instalado",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -3534,10 +3541,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "No se pudo importar",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "No se puede acceder a la dirección de suscripción",
     ),
@@ -3735,7 +3741,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Al cambiar, se restablecerá la conexión. Si falla, se conservará el perfil actual.",
     ),
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
-      "Se aplica solo a este perfil y tiene prioridad sobre las entradas de sobrescritura de TUN de los ajustes de red.",
+      "Se aplica solo a este perfil y tiene prioridad sobre las entradas de sobrescritura del adaptador virtual de los ajustes de red.",
     ),
     "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
@@ -4267,7 +4273,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "El grupo automático eligió otro nodo. Selecciona un nodo manualmente para fijarlo.",
     ),
     "selectionNotCaptured": MessageLookupByLibrary.simpleMessage(
-      "Aún no se captura el tráfico del dispositivo. Activa el proxy del sistema o TUN abajo.",
+      "Aún no se captura el tráfico del dispositivo. Activa el proxy del sistema o el adaptador virtual abajo.",
     ),
     "selectionRecheck": MessageLookupByLibrary.simpleMessage(
       "Comprobar de nuevo",
@@ -4478,7 +4484,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "strategy": MessageLookupByLibrary.simpleMessage("Estrategia"),
     "strictRoute": MessageLookupByLibrary.simpleMessage("Ruta estricta"),
     "strictRouteDesc": MessageLookupByLibrary.simpleMessage(
-      "La ruta estricta evita que el tráfico, como el DNS, eluda TUN y, con IPv6 desactivado, bloquea las conexiones IPv6 de este dispositivo.",
+      "La ruta estricta evita que el tráfico, como el DNS, eluda el adaptador virtual y, con IPv6 desactivado, bloquea las conexiones IPv6 de este dispositivo.",
     ),
     "style": MessageLookupByLibrary.simpleMessage("Estilo"),
     "submit": MessageLookupByLibrary.simpleMessage("Enviar"),
@@ -4615,30 +4621,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Copiar comando proxy para terminal",
     ),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("Desconectar"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage(
+      "Iniciar al arrancar",
+    ),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("Sin conexión"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage("Abrir Tianji Cloud…"),
     "trayPreferences": MessageLookupByLibrary.simpleMessage("Preferencias"),
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage(
       "Mostrar ventana principal",
     ),
-    "trayTun": MessageLookupByLibrary.simpleMessage(
-      "Adaptador de red virtual (TUN)",
-    ),
+    "trayTun": MessageLookupByLibrary.simpleMessage("Adaptador virtual"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage(
       "Confiar en el certificado",
     ),
-    "tun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "tun": MessageLookupByLibrary.simpleMessage("Adaptador virtual"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
-      "No se pudo autorizar TUN, por lo que se desactivó.",
+      "No se pudo autorizar el adaptador virtual, por lo que se desactivó.",
     ),
     "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
       "Se necesita permiso para el adaptador virtual. Por ahora se usa el proxy del sistema.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
-      "TUN solo funciona en modo administrador.",
+      "El adaptador virtual solo funciona en modo administrador.",
     ),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
-      "Las entradas añadidas aquí sustituyen los ajustes de TUN de todos los perfiles; lo que no añadas conserva el ajuste del propio perfil. Las entradas que añade un perfil personalizado tienen prioridad.",
+      "Las entradas añadidas aquí sustituyen los ajustes del adaptador virtual de todos los perfiles; lo que no añadas conserva el ajuste del propio perfil. Las entradas que añade un perfil personalizado tienen prioridad.",
     ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "No se pudo iniciar el adaptador de red virtual, así que se usa el proxy del sistema temporalmente.",

@@ -208,7 +208,6 @@ const _$BusinessDashboardCardEnumMap = {
   BusinessDashboardCard.aiAvailability: 'aiAvailability',
   BusinessDashboardCard.networkSpeed: 'networkSpeed',
   BusinessDashboardCard.trafficSavings: 'trafficSavings',
-  BusinessDashboardCard.proxyGroups: 'proxyGroups',
   BusinessDashboardCard.connectionStats: 'connectionStats',
   BusinessDashboardCard.intranetIp: 'intranetIp',
 };

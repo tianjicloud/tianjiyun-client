@@ -117,9 +117,16 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(BusinessDashboardEditor),
-        matching: find.text('策略组'),
+        matching: find.text('AI 可用性'),
       ),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BusinessDashboardEditor),
+        matching: find.text('策略组'),
+      ),
+      findsNothing,
     );
     expect(
       find.descendant(

@@ -480,7 +480,6 @@ void main() {
     final toolbar = tester.getRect(find.byType(TjPageToolbar));
     final banner = tester.getRect(find.text(l.businessTunTakeoverDescription));
     expect(banner.top, greaterThanOrEqualTo(toolbar.bottom));
-    expect(find.text(l.tun), findsNothing);
     expect(find.text(l.status), findsOneWidget);
     expect(find.text(l.enabled), findsOneWidget);
     expect(find.text(l.bypassPrivateRoute), findsNothing);

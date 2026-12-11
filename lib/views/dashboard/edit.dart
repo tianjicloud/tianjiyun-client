@@ -44,7 +44,6 @@ const _homeBusinessCards = {
   BusinessDashboardCard.realtimeTraffic,
   BusinessDashboardCard.exitIp,
   BusinessDashboardCard.aiAvailability,
-  BusinessDashboardCard.proxyGroups,
   BusinessDashboardCard.connectionStats,
 };
 
@@ -214,7 +213,7 @@ class BusinessDashboardEditor extends ConsumerWidget {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+          spacing: 10,
           children: [fixedSection, shownSection, addableSection],
         );
       },
@@ -408,7 +407,7 @@ class _BusinessShownRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final handle = GlyphIcon(
-      AppGlyphs.dragHandle,
+      AppGlyphs.grip,
       size: 18,
       color: context.colorScheme.onSurfaceVariant,
     );

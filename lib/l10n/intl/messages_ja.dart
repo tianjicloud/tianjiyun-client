@@ -434,7 +434,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "actionProxy": MessageLookupByLibrary.simpleMessage("システムプロキシ"),
     "actionRuleMode": MessageLookupByLibrary.simpleMessage("ルールモード"),
     "actionStart": MessageLookupByLibrary.simpleMessage("開始/停止"),
-    "actionTun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "actionTun": MessageLookupByLibrary.simpleMessage("仮想アダプター"),
     "actionUpdateProfiles": MessageLookupByLibrary.simpleMessage("プロファイルを更新"),
     "actionView": MessageLookupByLibrary.simpleMessage("表示/非表示"),
     "add": MessageLookupByLibrary.simpleMessage("追加"),
@@ -552,10 +552,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "appProxyRouteMultiCount": m3,
     "appProxyTunPromptConfirm": MessageLookupByLibrary.simpleMessage("有効にして許可"),
     "appProxyTunPromptMessage": MessageLookupByLibrary.simpleMessage(
-      "多くのデスクトップ AI アプリはシステムプロキシを使用しません。この機能を使うには TUN 仮想アダプタの有効化が必要です。次のシステム確認画面で必ず管理者権限を許可してください。",
+      "多くのデスクトップ AI アプリはシステムプロキシを使用しません。この機能を使うには仮想アダプターの有効化が必要です。次のシステム確認画面で必ず管理者権限を許可してください。",
     ),
     "appProxyTunPromptTitle": MessageLookupByLibrary.simpleMessage(
-      "TUN を有効にして権限を許可",
+      "仮想アダプターを有効にして権限を許可",
     ),
     "appRulesExitUnavailable": MessageLookupByLibrary.simpleMessage(
       "出口を利用できません",
@@ -590,7 +590,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("ダークモード時に有効"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日の出と日の入り"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "お住まいの地域の日の出・日の入りに合わせて自動で切り替えます。位置情報は不要です。",
+      "毎日 6:00 にライト、18:00 にダークへ切り替えます。",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字サイズ"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -766,7 +766,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessCurrentLineState": m13,
     "businessCurrentNode": MessageLookupByLibrary.simpleMessage("現在のノード"),
     "businessDashboardEditorHint": MessageLookupByLibrary.simpleMessage(
-      "ドラッグしてカードを並べ替えます。接続、アウトバウンドモード、シーンは上部に固定されます。",
+      "ドラッグで並べ替え。接続と出口モードは上部に固定されます。",
     ),
     "businessDatacenter": MessageLookupByLibrary.simpleMessage("データセンター"),
     "businessDelayTestShort": MessageLookupByLibrary.simpleMessage("速度測定"),
@@ -1233,7 +1233,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessSettingsStartupWindow": MessageLookupByLibrary.simpleMessage(
       "起動とウィンドウ",
     ),
-    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("仮想アダプター TUN"),
+    "businessSettingsTun": MessageLookupByLibrary.simpleMessage("仮想アダプター"),
     "businessSettingsUpdateSummary": MessageLookupByLibrary.simpleMessage(
       "Beta, auto-update, version",
     ),
@@ -1815,7 +1815,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ICMP 転送を無効化",
     ),
     "disableIcmpForwardingDesc": MessageLookupByLibrary.simpleMessage(
-      "ICMP 転送を無効にすると TUN が ping に直接応答するため、ping に実際の遅延が表示されなくなります。",
+      "ICMP 転送を無効にすると仮想アダプターが ping に直接応答するため、ping に実際の遅延が表示されなくなります。",
     ),
     "disableKeepAlive": MessageLookupByLibrary.simpleMessage("TCP キープアライブを無効化"),
     "disableUDP": MessageLookupByLibrary.simpleMessage("UDPを無効化"),
@@ -2124,7 +2124,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "healthTelemetryTitle": MessageLookupByLibrary.simpleMessage("匿名利用統計"),
     "heapInUse": MessageLookupByLibrary.simpleMessage("使用中のヒープ"),
     "helperCorruptTip": MessageLookupByLibrary.simpleMessage(
-      "Helper サービスが利用できないため、TUN モードを有効にできません。天机云を再インストールしてください。",
+      "Helper サービスが利用できないため、仮想アダプターを有効にできません。天机云を再インストールしてください。",
     ),
     "hex": MessageLookupByLibrary.simpleMessage("16進数"),
     "hideFromList": MessageLookupByLibrary.simpleMessage("リストから隠す"),
@@ -2133,6 +2133,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "hideTimeoutProxies": MessageLookupByLibrary.simpleMessage(
       "タイムアウトしたプロキシを隠す",
     ),
+    "homeAiAvailability": MessageLookupByLibrary.simpleMessage("AI の可用性"),
     "homeCardsFixedSection": MessageLookupByLibrary.simpleMessage("上部に固定"),
     "homeCardsShownSection": MessageLookupByLibrary.simpleMessage(
       "ホームに表示（ドラッグで並べ替え）",
@@ -2176,9 +2177,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "Subscription & traffic",
     ),
     "homeSwitchLine": MessageLookupByLibrary.simpleMessage("Switch line"),
+    "homeTakeoverChange": MessageLookupByLibrary.simpleMessage("変更"),
+    "homeTakeoverProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "ブラウザなどシステムプロキシに従うアプリが天机云を経由します",
+    ),
+    "homeTakeoverTunDesc": MessageLookupByLibrary.simpleMessage(
+      "すべてのアプリが天机云を経由します",
+    ),
+    "homeTakeoverUnauthorized": MessageLookupByLibrary.simpleMessage("未承認"),
     "homeThisMonth": MessageLookupByLibrary.simpleMessage("this month"),
     "homeTunHint": MessageLookupByLibrary.simpleMessage(
-      "TUN: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
+      "仮想アダプター: すべてのアプリが天机云を経由します。システムプロキシを使わないゲームやコマンドラインも対象です。権限がない場合はシステムプロキシに切り替わり、許可後に戻ります。",
     ),
     "homeTunStartFailedNotice": MessageLookupByLibrary.simpleMessage(
       "仮想NICの起動に失敗、システムプロキシ使用中",
@@ -2270,7 +2279,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "inbound": MessageLookupByLibrary.simpleMessage("インバウンド"),
     "includeInterface": MessageLookupByLibrary.simpleMessage("対象インターフェース"),
     "includeInterfaceDesc": MessageLookupByLibrary.simpleMessage(
-      "対象インターフェースから入る通信だけが TUN を通り、除外インターフェースは無効になります。",
+      "対象インターフェースから入る通信だけが仮想アダプターを通り、除外インターフェースは無効になります。",
     ),
     "includeUid": MessageLookupByLibrary.simpleMessage("対象ユーザー ID"),
     "infiniteTime": MessageLookupByLibrary.simpleMessage("無期限"),
@@ -2997,7 +3006,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "切り替えると接続が再確立されます。失敗した場合は現在の設定を保持します。",
     ),
     "profileTunSettingsDesc": MessageLookupByLibrary.simpleMessage(
-      "このプロファイルにのみ適用され、ネットワーク設定の TUN 上書き項目より優先されます。",
+      "このプロファイルにのみ適用され、ネットワーク設定の仮想アダプター上書き項目より優先されます。",
     ),
     "profileUpdatedAt": m135,
     "profileUrlInvalidValidationDesc": MessageLookupByLibrary.simpleMessage(
@@ -3425,7 +3434,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "自動グループが別のノードを選びました。固定するにはノードを手動で選択してください。",
     ),
     "selectionNotCaptured": MessageLookupByLibrary.simpleMessage(
-      "端末の通信はまだ取り込まれていません。下のシステムプロキシまたは TUN を有効にしてください。",
+      "端末の通信はまだ取り込まれていません。下のシステムプロキシまたは仮想アダプターを有効にしてください。",
     ),
     "selectionRecheck": MessageLookupByLibrary.simpleMessage("再確認"),
     "selectionResidentialLocked": MessageLookupByLibrary.simpleMessage(
@@ -3598,7 +3607,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "strategy": MessageLookupByLibrary.simpleMessage("戦略"),
     "strictRoute": MessageLookupByLibrary.simpleMessage("厳格なルーティング"),
     "strictRouteDesc": MessageLookupByLibrary.simpleMessage(
-      "厳格なルーティングは DNS などの通信が TUN を迂回するのを防ぎます。IPv6 がオフの場合、この端末の IPv6 通信は遮断されます。",
+      "厳格なルーティングは DNS などの通信が仮想アダプターを迂回するのを防ぎます。IPv6 がオフの場合、この端末の IPv6 通信は遮断されます。",
     ),
     "style": MessageLookupByLibrary.simpleMessage("スタイル"),
     "submit": MessageLookupByLibrary.simpleMessage("送信"),
@@ -3711,22 +3720,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "ターミナル用プロキシコマンドをコピー",
     ),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("切断"),
+    "trayLaunchAtLogin": MessageLookupByLibrary.simpleMessage("ログイン時に起動"),
     "trayNotConnected": MessageLookupByLibrary.simpleMessage("未接続"),
     "trayOpenApp": MessageLookupByLibrary.simpleMessage("Tianji Cloud を開く…"),
     "trayPreferences": MessageLookupByLibrary.simpleMessage("環境設定"),
     "trayShowMainWindow": MessageLookupByLibrary.simpleMessage("メインウィンドウを表示"),
-    "trayTun": MessageLookupByLibrary.simpleMessage("仮想ネットワークアダプター（TUN）"),
+    "trayTun": MessageLookupByLibrary.simpleMessage("仮想アダプター"),
     "trustCertificate": MessageLookupByLibrary.simpleMessage("証明書を信頼"),
-    "tun": MessageLookupByLibrary.simpleMessage("TUN"),
+    "tun": MessageLookupByLibrary.simpleMessage("仮想アダプター"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
-      "TUN の権限を取得できなかったため、オフにしました。",
+      "仮想アダプターの権限を取得できなかったため、オフにしました。",
     ),
     "tunAuthorizationFallback": MessageLookupByLibrary.simpleMessage(
       "仮想アダプターの使用が許可されるまで、システムプロキシを使用します。",
     ),
-    "tunDesc": MessageLookupByLibrary.simpleMessage("TUN は管理者モードでのみ有効です。"),
+    "tunDesc": MessageLookupByLibrary.simpleMessage("仮想アダプターは管理者モードでのみ有効です。"),
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
-      "ここで追加した項目は、すべてのプロファイルの TUN 設定を上書きします。追加していない項目はプロファイル自身の設定のままです。カスタムプロファイル自身が追加した項目が優先されます。",
+      "ここで追加した項目は、すべてのプロファイルの仮想アダプター設定を上書きします。追加していない項目はプロファイル自身の設定のままです。カスタムプロファイル自身が追加した項目が優先されます。",
     ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "仮想ネットワークアダプターを起動できなかったため、一時的にシステムプロキシを使用します。",

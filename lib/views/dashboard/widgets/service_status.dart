@@ -148,7 +148,7 @@ class BusinessAIStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
     return DashboardCard(
-      semanticLabel: strings.serviceStatus,
+      semanticLabel: strings.homeAiAvailability,
       radius: TjRadius.card,
       onTap: () => showServiceStatusSheet(context),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
@@ -158,7 +158,7 @@ class BusinessAIStatusCard extends StatelessWidget {
         spacing: 4,
         children: [
           Text(
-            strings.businessAiServiceLabel,
+            strings.homeAiAvailability,
             style: BusinessText.mobileCardHeading(
               context,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
@@ -984,7 +984,7 @@ class ServiceStatusSheet extends ConsumerWidget {
     final services = ref.read(serviceStatusProvider.notifier);
     final localizations = context.appLocalizations;
     return Scaffold(
-      title: localizations.serviceStatus,
+      title: localizations.homeAiAvailability,
       iconActions: [
         IconButtonData(
           glyph: AppGlyphs.bolt,
