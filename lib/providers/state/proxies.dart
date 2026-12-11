@@ -40,28 +40,16 @@ bool _hasSelection(Proxy proxy) => proxy.now?.isNotEmpty ?? false;
 ProxyState proxyState(Ref ref) {
   final suspend = ref.watch(suspendProvider);
   final isStart = ref.watch(runTimeProvider.select((state) => state != null));
-  final systemProxySelector = ref.watch(
-    networkSettingProvider.select(
-      (state) => SystemProxySelectorState(
-        systemProxy: state.systemProxy,
-        bypassDomain: state.bypassDomain,
-      ),
-    ),
+  final bypassDomain = ref.watch(
+    networkSettingProvider.select((state) => state.bypassDomain),
   );
   final mixedPort = ref.watch(
     patchClashConfigProvider.select((state) => state.mixedPort),
   );
-  // Until the elevated Core owns the TUN, nothing captures traffic unless the
-  // system proxy does, while the dashboard already reports connected.
-  final tunAwaitingAuthorization =
-      system.isDesktop &&
-      ref.watch(patchClashConfigProvider.select((state) => state.tun.enable)) &&
-      ref.watch(authorizedTunEnableProvider) !=
-          TunAuthorizationState.authorized;
   return ProxyState(
     isStart: suspend ? false : isStart,
-    systemProxy: systemProxySelector.systemProxy || tunAwaitingAuthorization,
-    bassDomain: systemProxySelector.bypassDomain,
+    systemProxy: ref.watch(systemProxyActiveProvider),
+    bassDomain: bypassDomain,
     port: mixedPort,
   );
 }

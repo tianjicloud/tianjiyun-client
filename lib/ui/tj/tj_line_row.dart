@@ -1,5 +1,5 @@
 import 'package:fl_clash/ui/business_style.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -48,7 +48,7 @@ class TjLineRow extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ActivityIndicator(size: 12, color: scheme.primary),
+          TestingBolt(testing: true, size: 12, color: scheme.primary),
           const SizedBox(width: TjSpace.xxs),
           Text('—', style: TjText.footnote(context)),
         ],
@@ -72,8 +72,12 @@ class TjLineRow extends StatelessWidget {
           child: const SizedBox.square(dimension: 6),
         ),
         const SizedBox(width: TjSpace.xxs),
+        RollingNumber(
+          value: '$delay',
+          style: TjText.number(TjText.footnote(context)).copyWith(color: color),
+        ),
         Text(
-          '$delay ms',
+          ' ms',
           style: TjText.number(TjText.footnote(context)).copyWith(color: color),
         ),
       ],
@@ -158,12 +162,7 @@ class TjLineRow extends StatelessWidget {
             SizedBox(
               width: narrow ? 16 : 20,
               child: selected
-                  ? GlyphIcon(
-                      AppGlyphs.check,
-                      size: narrow ? 16 : 20,
-                      fill: 1,
-                      color: scheme.primary,
-                    )
+                  ? DrawnCheck(size: narrow ? 16 : 20, color: scheme.primary)
                   : null,
             ),
             if (action != null) ...[
@@ -174,6 +173,70 @@ class TjLineRow extends StatelessWidget {
         ),
       ),
     );
-    return TjRowSurface(selected: selected, onTap: onTap, child: body);
+    return _LineSelectionPop(
+      selected: selected,
+      child: TjRowSurface(selected: selected, onTap: onTap, child: body),
+    );
+  }
+}
+
+/// A selected line settles in with one small bounce; nothing else about it
+/// moves, so the list keeps its layout.
+class _LineSelectionPop extends StatefulWidget {
+  const _LineSelectionPop({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_LineSelectionPop> createState() => _LineSelectionPopState();
+}
+
+class _LineSelectionPopState extends State<_LineSelectionPop>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: FeedbackTokens.settle,
+    value: 1,
+  );
+  late final _curve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutBack,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = FeedbackTokens.of(context, FeedbackTokens.settle);
+  }
+
+  @override
+  void didUpdateWidget(covariant _LineSelectionPop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selected || !widget.selected) return;
+    if (_controller.duration == Duration.zero) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) {
+        final lift = widget.selected ? 0.015 * (1 - _curve.value) : 0.0;
+        return Transform.scale(scale: 1 + lift, child: child);
+      },
+      child: widget.child,
+    );
   }
 }

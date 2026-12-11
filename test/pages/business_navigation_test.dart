@@ -1,11 +1,15 @@
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/common/app_ports.dart';
+import 'package:fl_clash/common/layout.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/app_background.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -19,17 +23,22 @@ import '../helpers/traffic_stats_store.dart';
 
 const _subscriptionUrl = 'https://sub1.tianjiyun.org/s/test_subscription_001';
 
-Profile _profile({required bool business}) {
+Profile _profile({
+  required bool business,
+  Duration? expiry,
+  bool hasExpiry = true,
+}) {
   if (!business) return Profile.normal(label: 'Regular profile');
+  final expireAt = DateTime.now().add(expiry ?? const Duration(days: 30));
   return Profile.normal(label: 'Tianji Plan', url: _subscriptionUrl).copyWith(
-    subscriptionInfo: SubscriptionInfo(
-      upload: 150,
-      download: 100,
-      total: 1000,
-      expire:
-          DateTime.now().add(const Duration(days: 30)).millisecondsSinceEpoch ~/
-          1000,
-    ),
+    subscriptionInfo: hasExpiry
+        ? SubscriptionInfo(
+            upload: 150,
+            download: 100,
+            total: 1000,
+            expire: expireAt.millisecondsSinceEpoch ~/ 1000,
+          )
+        : null,
   );
 }
 
@@ -53,11 +62,6 @@ List<NavigationItem> _items() => [
     glyph: AppGlyphs.account,
     label: PageLabel.account,
     builder: (_) => const Text('account route'),
-  ),
-  NavigationItem(
-    glyph: AppGlyphs.logs,
-    label: PageLabel.activity,
-    builder: (_) => const Text('activity route'),
   ),
   NavigationItem(
     glyph: AppGlyphs.tools,
@@ -87,6 +91,32 @@ void _setSize(WidgetTester tester, ProviderContainer container, Size size) {
   container.read(viewSizeProvider.notifier).value = size;
 }
 
+Future<ProviderContainer> _pumpSidebar(
+  WidgetTester tester,
+  Profile profile, {
+  Size size = const Size(1568, 1024),
+  bool macOS = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final container = _container(profile);
+  addTearDown(container.dispose);
+  _setSize(tester, container, size);
+  final home = macOS
+      ? const MacOSStyle(enabled: true, child: HomePage())
+      : const HomePage();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TestApp(includeNavigatorKey: false, child: home),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
 void main() {
   setUp(() {
     navigationPort = navigation;
@@ -114,17 +144,21 @@ void main() {
 
     expect(find.byType(BusinessNavigationSidebar), findsOneWidget);
     expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 220);
-    expect(find.text('Tianji Plan'), findsOneWidget);
-    expect(find.textContaining('25% used'), findsOneWidget);
-    expect(find.textContaining('days'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BusinessNavigationSidebar),
+        matching: find.byType(TjBetaBadge),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Orders'), findsNothing);
 
-    for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings']) {
+    const labels = ['Home', 'Lines', 'Account', 'Settings'];
+    for (final label in labels) {
       expect(find.text(label), findsOneWidget);
     }
     final labelTops = [
-      for (final label in ['Home', 'Lines', 'Account', 'Activity', 'Settings'])
-        tester.getTopLeft(find.text(label)).dy,
+      for (final label in labels) tester.getTopLeft(find.text(label)).dy,
     ];
     for (var index = 1; index < labelTops.length; index++) {
       expect(labelTops[index], greaterThan(labelTops[index - 1]));
@@ -175,6 +209,162 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(container.read(currentPageLabelProvider), PageLabel.dashboard);
+    expect(tester.takeException(), isNull);
+  });
+
+  Finder planCardFinder() => find.byWidgetPredicate(
+    (widget) => widget is Tooltip && widget.message.contains('Tianji Plan'),
+  );
+
+  Finder usageLabel(int percent) => find.byWidgetPredicate(
+    (widget) =>
+        widget is Text &&
+        widget.data?.contains(
+              currentAppLocalizations.businessUsagePercent(percent),
+            ) ==
+            true,
+  );
+
+  testWidgets('sidebar plan card shows the remaining days and usage', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 30)),
+    );
+    expect(find.text('Tianji Plan'), findsOneWidget);
+    expect(usageLabel(25), findsOneWidget);
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    expect(
+      tester.widget<Text>(usageLabel(25)).style?.color,
+      dark
+          ? BusinessPalette.sidebarDarkSecondary
+          : context.colorScheme.onSurfaceVariant,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card turns orange when renewal is due', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
+    );
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    final dark = context.colorScheme.brightness == Brightness.dark;
+    expect(
+      tester.widget<Text>(usageLabel(25)).style?.color,
+      dark ? BusinessPalette.warningTextDark : BusinessPalette.warningText,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card turns red and offers renewal when expired', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: -1)),
+    );
+    final l = currentAppLocalizations;
+    final label = find.text('${l.expiredStatus} \u00b7 ${l.renew}');
+    expect(label, findsOneWidget);
+    final context = tester.element(find.byType(BusinessNavigationSidebar));
+    expect(tester.widget<Text>(label).style?.color, context.colorScheme.error);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card stays hidden without subscription data', (
+    tester,
+  ) async {
+    await _pumpSidebar(tester, _profile(business: true, hasExpiry: false));
+    expect(find.text('Tianji Plan'), findsNothing);
+    expect(find.textContaining('%'), findsNothing);
+    expect(planCardFinder(), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sidebar plan card opens the account page', (tester) async {
+    final container = await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 30)),
+    );
+    await tester.tap(find.text('Tianji Plan'));
+    await tester.pumpAndSettle();
+    expect(container.read(currentPageLabelProvider), PageLabel.account);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('collapsed sidebar shows the plan card as a tooltip icon', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 7, hours: 1)),
+      size: const Size(800, 800),
+    );
+    expect(tester.getSize(find.byType(BusinessNavigationSidebar)).width, 56);
+    expect(find.text('Tianji Plan'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(BusinessNavigationSidebar),
+        matching: find.byType(TjBetaBadge),
+      ),
+      findsOneWidget,
+    );
+    expect(planCardFinder(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('macOS sidebar uses the Windows rows and top brand', (
+    tester,
+  ) async {
+    Future<
+      ({double rowHeight, double brandTop, double sidebarTop, Rect planCard})
+    >
+    measure(bool macOS) async {
+      await _pumpSidebar(
+        tester,
+        _profile(business: true),
+        size: const Size(1280, 800),
+        macOS: macOS,
+      );
+      final l = currentAppLocalizations;
+      final sidebar = find.byType(BusinessNavigationSidebar);
+      final row = find.byKey(const ValueKey('business-sidebar-dashboard'));
+      final brand = find.descendant(
+        of: sidebar,
+        matching: find.text(l.brandName),
+      );
+      expect(brand, findsOneWidget);
+      final sidebarTop = tester.getTopLeft(sidebar).dy;
+      final brandTop = tester.getTopLeft(brand).dy;
+      expect(brandTop, lessThan(tester.getTopLeft(row).dy));
+      expect(brandTop, lessThan(sidebarTop + 80));
+      if (macOS) {
+        expect(
+          brandTop,
+          greaterThanOrEqualTo(sidebarTop + macOSTrafficLightsArea.height),
+        );
+      }
+      final result = (
+        rowHeight: tester.getSize(row).height,
+        brandTop: brandTop,
+        sidebarTop: sidebarTop,
+        planCard: tester.getRect(planCardFinder()),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      return result;
+    }
+
+    final windows = await measure(false);
+    final macos = await measure(true);
+    expect(windows.rowHeight, 38);
+    expect(macos.rowHeight, windows.rowHeight);
+    expect(macos.planCard, windows.planCard);
     expect(tester.takeException(), isNull);
   });
 

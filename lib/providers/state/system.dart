@@ -106,11 +106,67 @@ setupPatch(Ref ref) {
 }
 
 @riverpod
+DesktopTakeover desktopTakeover(Ref ref) {
+  final tunEnable = ref.watch(
+    patchClashConfigProvider.select((state) => state.tun.enable),
+  );
+  return tunEnable ? DesktopTakeover.tun : DesktopTakeover.systemProxy;
+}
+
+@riverpod
+bool tunAwaitingAuthorization(Ref ref) {
+  return system.isDesktop &&
+      ref.watch(patchClashConfigProvider.select((state) => state.tun.enable)) &&
+      ref.watch(authorizedTunEnableProvider) !=
+          TunAuthorizationState.authorized;
+}
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+@Riverpod(keepAlive: true)
+class TunStartFailed extends _$TunStartFailed {
+  @override
+  bool build() => false;
+
+  /// Returns true only for the transition into a failed start.
+  bool record({required bool requested, required bool running}) {
+    final next = requested && !running;
+    final becameFailed = next && !state;
+    state = next;
+    return becameFailed;
+  }
+
+  void reset() {
+    state = false;
+  }
+}
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization or has failed to start it stands in for TUN.
+@riverpod
+bool systemProxyActive(Ref ref) {
+  if (!system.isDesktop) {
+    return ref.watch(
+      networkSettingProvider.select((state) => state.systemProxy),
+    );
+  }
+  final takeover = ref.watch(desktopTakeoverProvider);
+  return switch (takeover) {
+    DesktopTakeover.systemProxy => true,
+    DesktopTakeover.tun =>
+      ref.watch(tunAwaitingAuthorizationProvider) ||
+          ref.watch(tunStartFailedProvider),
+  };
+}
+
+@riverpod
 TrayState trayState(Ref ref) {
   final isStart = ref.watch(runTimeProvider.select((state) => state != null));
-  final systemProxy = ref.watch(
-    networkSettingProvider.select((state) => state.systemProxy),
-  );
+  final takeover = ref.watch(desktopTakeoverProvider);
+  final systemProxy = system.isDesktop
+      ? takeover == DesktopTakeover.systemProxy
+      : ref.watch(networkSettingProvider.select((state) => state.systemProxy));
   final clashConfig = ref.watch(
     patchClashConfigProvider.select(
       (state) => (
@@ -140,7 +196,9 @@ TrayState trayState(Ref ref) {
     port: clashConfig.mixedPort,
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,
-    tunEnable: clashConfig.tunEnable,
+    tunEnable: system.isDesktop
+        ? takeover == DesktopTakeover.tun
+        : clashConfig.tunEnable,
     isStart: isStart,
     suspended: isStart && suspended,
     groups: groups,
@@ -235,7 +293,8 @@ bool shouldPatchSystemDns(Ref ref) {
   final authorizationState = ref.watch(authorizedTunEnableProvider);
   return isStart &&
       tunEnable &&
-      authorizationState == TunAuthorizationState.authorized;
+      authorizationState == TunAuthorizationState.authorized &&
+      !ref.watch(tunStartFailedProvider);
 }
 
 @riverpod

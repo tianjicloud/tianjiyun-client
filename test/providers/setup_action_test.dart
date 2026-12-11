@@ -88,6 +88,7 @@ class TestSetupAction extends SetupAction {
   final Set<bool> unansweredCoreCalls = {};
   int authorizeCalls = 0;
   AuthorizeCode authorizeResult = AuthorizeCode.none;
+  Completer<AuthorizeCode>? authorizeGate;
   DateTime? serviceStart;
 
   @override
@@ -99,6 +100,10 @@ class TestSetupAction extends SetupAction {
   @override
   Future<AuthorizeCode> authorizeCore() async {
     authorizeCalls++;
+    final gate = authorizeGate;
+    if (gate != null) {
+      return gate.future;
+    }
     return authorizeResult;
   }
 
@@ -887,25 +892,125 @@ void main() {
       );
     });
 
-    test('a failed authorization turns tun off and asks again on the next '
-        'enable', () async {
+    test(
+      'a refusal survives a restart and only an explicit retry asks again',
+      () async {
+        await mockPreferences();
+        container
+            .read(systemActionProvider.notifier)
+            .setTakeover(DesktopTakeover.tun);
+        action.authorizeResult = AuthorizeCode.error;
+
+        expect(await action.requestAdmin(true), isTrue);
+        expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+        expect(container.read(systemProxyActiveProvider), isTrue);
+        expect(container.read(networkSettingProvider).systemProxy, isFalse);
+        expect(
+          await preferences.saveConfig(container.read(configProvider)),
+          isTrue,
+        );
+        final saved = (await preferences.getConfig())!;
+        final restartedAction = TestSetupAction();
+        final restarted = ProviderContainer(
+          overrides: [
+            patchClashConfigProvider.overrideWithBuild(
+              (_, _) => saved.patchClashConfig,
+            ),
+            networkSettingProvider.overrideWithBuild(
+              (_, _) => saved.networkProps,
+            ),
+            setupActionProvider.overrideWith(() => restartedAction),
+          ],
+        );
+        addTearDown(restarted.dispose);
+        restarted.read(setupActionProvider.notifier);
+        expect(
+          restarted.read(networkSettingProvider).tunAuthorizationDeclined,
+          isTrue,
+        );
+        expect(await restartedAction.requestAdmin(true), isTrue);
+        expect(restartedAction.authorizeCalls, 0);
+        expect(restarted.read(systemProxyActiveProvider), isTrue);
+        await restartedAction.retryTun();
+        expect(restartedAction.authorizeCalls, 1);
+        expect(restartedAction.appliedForce, [true]);
+        expect(
+          restarted.read(networkSettingProvider).tunAuthorizationDeclined,
+          isFalse,
+        );
+        expect(restarted.read(systemProxyActiveProvider), isFalse);
+      },
+    );
+
+    test(
+      'an interrupted manual retry can be retried without an automatic prompt',
+      () async {
+        container
+            .read(systemActionProvider.notifier)
+            .setTakeover(DesktopTakeover.tun);
+        action.authorizeResult = AuthorizeCode.error;
+        await action.requestAdmin(true);
+        final gate = Completer<AuthorizeCode>();
+        action.authorizeGate = gate;
+        final retry = action.retryTun();
+        await action.retryTun();
+        expect(action.authorizeCalls, 2);
+        gate.completeError(StateError('authorization interrupted'));
+        await expectLater(retry, throwsStateError);
+        expect(container.read(systemProxyActiveProvider), isTrue);
+        expect(await action.requestAdmin(true), isTrue);
+        expect(action.authorizeCalls, 2);
+        action.authorizeGate = null;
+        await action.retryTun();
+        expect(action.authorizeCalls, 3);
+        expect(
+          container.read(networkSettingProvider).tunAuthorizationDeclined,
+          isTrue,
+        );
+      },
+    );
+
+    test('selecting a different takeover clears the refusal', () async {
+      final systemAction = container.read(systemActionProvider.notifier);
+      systemAction.setTakeover(DesktopTakeover.tun);
+      action.authorizeResult = AuthorizeCode.error;
+      await action.requestAdmin(true);
+      expect(
+        container.read(networkSettingProvider).tunAuthorizationDeclined,
+        isTrue,
+      );
+      systemAction.setTakeover(DesktopTakeover.systemProxy);
+      expect(
+        container.read(networkSettingProvider).tunAuthorizationDeclined,
+        isFalse,
+      );
+      systemAction.setTakeover(DesktopTakeover.tun);
+      await action.requestAdmin(true);
+      expect(action.authorizeCalls, 2);
+    });
+
+    test('a takeover the user picked during authorization is not '
+        'overwritten', () async {
       await AppLocalizations.load(const Locale('en'));
+      final gate = Completer<AuthorizeCode>();
+      action.authorizeGate = gate;
       container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith.tun(enable: true));
-      action.authorizeResult = AuthorizeCode.error;
 
-      expect(await action.requestAdmin(true), isTrue);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      final pending = action.requestAdmin(true);
+      container
+          .read(systemActionProvider.notifier)
+          .setTakeover(DesktopTakeover.systemProxy);
+      gate.complete(AuthorizeCode.error);
+
+      expect(await pending, isTrue);
       expect(
-        container.read(authorizedTunEnableProvider),
-        TunAuthorizationState.none,
+        container.read(networkSettingProvider).tunAuthorizationDeclined,
+        isFalse,
       );
-
-      action.authorizeResult = AuthorizeCode.success;
-
-      expect(await action.requestAdmin(true), isFalse);
-      expect(action.authorizeCalls, 2);
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
     });
   });
 

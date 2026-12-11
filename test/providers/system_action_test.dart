@@ -3,6 +3,7 @@ import 'dart:ui' show Brightness, Color;
 
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/common/preferences.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/actions/system_exit.dart';
@@ -319,20 +320,21 @@ void main() {
 
     tearDown(() => container.dispose());
 
-    test('updateTun flips the patched Core tun flag', () {
-      final before = container.read(patchClashConfigProvider).tun.enable;
-
-      container.read(systemActionProvider.notifier).updateTun();
-
-      expect(container.read(patchClashConfigProvider).tun.enable, !before);
-    });
-
-    test('updateSystemProxy flips the system proxy flag', () {
-      final before = container.read(networkSettingProvider).systemProxy;
-
-      container.read(systemActionProvider.notifier).updateSystemProxy();
-
-      expect(container.read(networkSettingProvider).systemProxy, !before);
+    test('selecting either takeover repeatedly leaves exactly one active', () {
+      final action = container.read(systemActionProvider.notifier);
+      for (final mode in DesktopTakeover.values) {
+        for (var tap = 0; tap < 2; tap++) {
+          action.setTakeover(mode);
+          expect(
+            container.read(patchClashConfigProvider).tun.enable,
+            mode == DesktopTakeover.tun,
+          );
+          expect(
+            container.read(networkSettingProvider).systemProxy,
+            mode == DesktopTakeover.systemProxy,
+          );
+        }
+      }
     });
 
     test('updateAutoLaunch flips the auto launch flag', () {

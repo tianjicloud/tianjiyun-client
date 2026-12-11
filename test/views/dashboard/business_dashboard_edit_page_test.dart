@@ -1,6 +1,5 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
@@ -22,7 +21,9 @@ void main() {
     TargetPlatform.macOS,
     TargetPlatform.linux,
   ]) {
-    testWidgets('dashboard opens card editor on $platform', (tester) async {
+    testWidgets('dashboard no longer offers the card editor on $platform', (
+      tester,
+    ) async {
       final previousPlatform = debugDefaultTargetPlatformOverride;
       debugDefaultTargetPlatformOverride = platform;
       addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
@@ -36,16 +37,47 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('调整首页卡片'));
-      await tester.tap(find.text('调整首页卡片'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(BusinessDashboardEditPage), findsOneWidget);
-      expect(find.byType(BusinessDashboardEditor), findsOneWidget);
+      expect(find.text('调整首页卡片'), findsNothing);
+      expect(find.byType(BusinessDashboardEditPage), findsNothing);
       debugDefaultTargetPlatformOverride = previousPlatform;
       await _disposeTestApp(tester);
     });
   }
+
+  testWidgets('fixed rows style the docked label and keep one copy', (
+    tester,
+  ) async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    await preferences.mockPreferences();
+    await tester.pumpWidget(
+      const TestApp(
+        locale: Locale('zh', 'CN'),
+        wrapInProviderScope: true,
+        child: BusinessDashboardEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final docked = find.descendant(
+      of: find.byType(BusinessDashboardEditor),
+      matching: find.text('固定'),
+    );
+    expect(docked, findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(BusinessDashboardEditor),
+        matching: find.text('常用线路'),
+      ),
+      findsOneWidget,
+    );
+    for (final element in docked.evaluate()) {
+      final text = element.widget as Text;
+      expect(text.style, isNotNull);
+      expect(text.style!.decoration, isNot(TextDecoration.underline));
+    }
+    debugDefaultTargetPlatformOverride = previousPlatform;
+    await _disposeTestApp(tester);
+  });
 
   testWidgets('removing and adding a card updates its configured order', (
     tester,
@@ -84,7 +116,11 @@ void main() {
     tester,
   ) async {
     await preferences.mockPreferences();
-    const cards = defaultBusinessDashboardCards;
+    const cards = [
+      BusinessDashboardCard.residentialLines,
+      BusinessDashboardCard.monthlyTraffic,
+      BusinessDashboardCard.subscription,
+    ];
     await tester.pumpWidget(
       const TestApp(
         locale: Locale('zh', 'CN'),
@@ -96,8 +132,13 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(BusinessDashboardView)),
     );
-    await tester.ensureVisible(find.text('调整首页卡片'));
-    await tester.tap(find.text('调整首页卡片'));
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(businessDashboardCards: cards));
+    await tester.pump();
+    Navigator.of(
+      tester.element(find.byType(BusinessDashboardView)),
+    ).push(HostPageRoute(builder: (_) => const BusinessDashboardEditPage()));
     await tester.pumpAndSettle();
     final reorderable = tester.widget<SliverReorderableList>(
       find.byType(SliverReorderableList),

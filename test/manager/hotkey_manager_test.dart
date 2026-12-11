@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/hotkey_manager.dart';
 import 'package:fl_clash/models/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,15 +80,19 @@ void main() {
     Future<(ProviderContainer, List<List<HotKeySpec>>)> pump(
       WidgetTester tester, {
       bool safeMode = false,
+      Stream<int> events = const Stream.empty(),
       Future<List<HotKeyFailure>> Function()? respond,
     }) async {
       final registrations = <List<HotKeySpec>>[];
-      final container = ProviderContainer(
-        overrides: [
-          safeModeProvider.overrideWithValue(safeMode),
-          hotKeyActionsProvider.overrideWithValue([action]),
-        ],
-      );
+      final container =
+          ProviderContainer(
+              overrides: [
+                safeModeProvider.overrideWithValue(safeMode),
+                hotKeyActionsProvider.overrideWithValue([action]),
+              ],
+            )
+            ..listen(patchClashConfigProvider, (_, _) {})
+            ..listen(networkSettingProvider, (_, _) {});
       addTearDown(container.dispose);
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -95,7 +102,7 @@ void main() {
               registrations.add(specs);
               return respond?.call() ?? const [];
             },
-            hotKeyEventSource: () => const Stream<int>.empty(),
+            hotKeyEventSource: () => events,
             child: const SizedBox.shrink(),
           ),
         ),
@@ -112,6 +119,28 @@ void main() {
       expect(registrations, hasLength(1));
       expect(registrations.single.single.id, HotAction.view.index);
       expect(container.read(hotKeyFailuresProvider), isEmpty);
+    });
+
+    testWidgets('takeover shortcuts select the named mode on every press', (
+      tester,
+    ) async {
+      final events = StreamController<int>();
+      addTearDown(events.close);
+      final (container, _) = await pump(tester, events: events.stream);
+      for (final (shortcut, expected) in [
+        (HotAction.tun, DesktopTakeover.tun),
+        (HotAction.proxy, DesktopTakeover.systemProxy),
+      ]) {
+        for (var press = 0; press < 2; press++) {
+          events.add(shortcut.index);
+          await tester.pump();
+          expect(container.read(desktopTakeoverProvider), expected);
+          expect(
+            container.read(networkSettingProvider).systemProxy,
+            expected == DesktopTakeover.systemProxy,
+          );
+        }
+      }
     });
 
     testWidgets('a safe mode build registers nothing', (tester) async {

@@ -71,12 +71,6 @@ class Navigation implements NavigationPort {
         builder: (_) => const AccountView(),
         modes: const [],
       ),
-      NavigationItem(
-        glyph: AppGlyphs.logs,
-        label: PageLabel.activity,
-        builder: (_) => const ActivityView(),
-        modes: const [],
-      ),
     ];
   }
 

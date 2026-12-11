@@ -1,4 +1,3 @@
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/macos_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -40,6 +39,7 @@ class BusinessSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = DashboardColors.of(context);
     final style = BusinessText.segment(context, mobile: mobile);
+    final business = BusinessTheme.of(context);
     final row = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       spacing: 4,
@@ -53,7 +53,7 @@ class BusinessSegmented<T> extends StatelessWidget {
     );
     return Container(
       padding: EdgeInsets.all(
-        MacOSStyle.of(context)
+        MacOSStyle.of(context) && !business
             ? 0
             : mobile
             ? 4
@@ -74,10 +74,9 @@ class BusinessSegmented<T> extends StatelessWidget {
     BusinessSegment<T> item,
     TextStyle style,
   ) {
-    final controlHeight = MacOSMetrics.segmentedHeight(
-      context,
-      fallback: height,
-    );
+    final controlHeight = BusinessTheme.of(context)
+        ? height
+        : MacOSMetrics.segmentedHeight(context, fallback: height);
     final isSelected = item.value == selected;
     final foreground = isSelected
         ? context.colorScheme.onSurface

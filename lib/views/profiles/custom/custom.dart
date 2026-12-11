@@ -481,6 +481,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
         BusinessTheme.of(context) &&
         system.isDesktop &&
         MediaQuery.sizeOf(context).width >= 900;
+    final standardHeader = BusinessPageStyle.useToolbar(context);
     final proxyCount = ref.watch(customProxiesProvider).value?.length;
     final groupCount = ref.watch(
       proxyGroupsProvider(profileId).select((state) => state.value?.length),
@@ -516,8 +517,8 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
         child: ProfileIdProvider(
           profileId: profileId,
           child: Scaffold(
-            title: isBusinessDesktop ? null : label,
-            titleWidget: isBusinessDesktop
+            title: label,
+            titleWidget: isBusinessDesktop && !standardHeader
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -556,20 +557,22 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
                     ],
                   )
                 : null,
-            titleMenuItems: [
-              PopupMenuItem(
-                glyph: AppGlyphs.textShort,
-                label: appLocalizations.rename,
-                onPressed: _handleRename,
-              ),
-              if (!isBusinessDesktop)
-                PopupMenuItem(
-                  glyph: AppGlyphs.eye,
-                  label: appLocalizations.runtimeConfig,
-                  onPressed: _handlePreview,
-                ),
-            ],
-            showLeading: !isBusinessDesktop,
+            titleMenuItems: isBusinessDesktop && standardHeader
+                ? _desktopTitleMenu(appLocalizations)
+                : [
+                    PopupMenuItem(
+                      glyph: AppGlyphs.textShort,
+                      label: appLocalizations.rename,
+                      onPressed: _handleRename,
+                    ),
+                    if (!isBusinessDesktop)
+                      PopupMenuItem(
+                        glyph: AppGlyphs.eye,
+                        label: appLocalizations.runtimeConfig,
+                        onPressed: _handlePreview,
+                      ),
+                  ],
+            showLeading: standardHeader || !isBusinessDesktop,
             businessTitleInset: isBusinessDesktop,
             isLoading: _importing,
             actions: [

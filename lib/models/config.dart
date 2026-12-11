@@ -126,18 +126,49 @@ const List<DashboardWidget> defaultDashboardWidgets = [
 
 const defaultBusinessDashboardCards = [
   BusinessDashboardCard.residentialLines,
+  BusinessDashboardCard.networkTakeover,
+];
+
+const _preSimplifiedBusinessDashboardCards = [
+  BusinessDashboardCard.residentialLines,
   BusinessDashboardCard.monthlyTraffic,
   BusinessDashboardCard.subscription,
   BusinessDashboardCard.networkTakeover,
   BusinessDashboardCard.aiAvailability,
 ];
 
+/// A phone starts with the traffic card where the desktop starts with the
+/// takeover card. The field default keeps the shared list because it must be
+/// const.
+List<BusinessDashboardCard> get platformDefaultBusinessDashboardCards =>
+    system.isAndroid
+    ? const [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.monthlyTraffic,
+      ]
+    : defaultBusinessDashboardCards;
+
+bool _sameBusinessCards(
+  List<BusinessDashboardCard> left,
+  List<BusinessDashboardCard> right,
+) {
+  if (left.length != right.length) return false;
+  for (var index = 0; index < left.length; index++) {
+    if (left[index] != right[index]) return false;
+  }
+  return true;
+}
+
 List<BusinessDashboardCard> businessDashboardCardsFromJson(
   List<dynamic>? cards,
 ) {
-  if (cards == null) return defaultBusinessDashboardCards;
+  if (cards == null) return platformDefaultBusinessDashboardCards;
   final byName = BusinessDashboardCard.values.asNameMap();
-  return cards.map((item) => byName[item]).nonNulls.toSet().toList();
+  final parsed = cards.map((item) => byName[item]).nonNulls.toSet().toList();
+  if (_sameBusinessCards(parsed, _preSimplifiedBusinessDashboardCards)) {
+    return platformDefaultBusinessDashboardCards;
+  }
+  return parsed;
 }
 
 /// A phone starts without the VPN switch and the diagnostic cards, which stay
@@ -455,6 +486,7 @@ abstract class NetworkProps with _$NetworkProps {
   @JsonSerializable(explicitToJson: true)
   const factory NetworkProps({
     @Default(true) bool systemProxy,
+    @Default(false) bool tunAuthorizationDeclined,
     @Default(defaultBypassDomain) List<String> bypassDomain,
     @Default(true) bool bypassPrivateRoute,
     @Default(true) bool autoSetSystemDns,
@@ -526,7 +558,10 @@ ProxyCardType proxyCardTypeSafeFromJson(Object? cardType) {
 abstract class ProxiesStyleProps with _$ProxiesStyleProps {
   const factory ProxiesStyleProps({
     @Default(ProxiesType.list) ProxiesType type,
-    @Default(ProxiesSortType.none) ProxiesSortType sortType,
+    // A new key, so every install starts sorted by delay once.
+    @Default(ProxiesSortType.delay)
+    @JsonKey(name: 'lineSortType')
+    ProxiesSortType sortType,
     @Default(ProxiesLayout.standard) ProxiesLayout layout,
     @Default(BusinessProxiesView.cards) BusinessProxiesView businessProxiesView,
     @Default(ProxiesIconStyle.filled)
@@ -644,12 +679,14 @@ abstract class Config with _$Config {
     if (json == null) {
       return Config(
         themeProps: defaultThemeProps,
+        networkProps: NetworkProps(systemProxy: !system.isDesktop),
         patchClashConfig: system.isDesktop
             ? defaultClashConfig.copyWith.tun(enable: true)
             : defaultClashConfig,
         hotKeyActions: defaultHotKeyActions,
         appSettingProps: AppSettingProps(
           dashboardWidgets: platformDefaultDashboardWidgets,
+          businessDashboardCards: platformDefaultBusinessDashboardCards,
         ),
       );
     }

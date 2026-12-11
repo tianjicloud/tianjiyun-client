@@ -57,6 +57,11 @@ Read these only when the task touches their area:
 - Keep start/stop/restart paths latest-intent-safe. Flutter-to-Android service commands are deliberately optimistic, while
   native state serializes the actual work; desktop lifecycle results distinguish applied, coalesced, and superseded
   requests.
+- Keep each platform internally consistent: one size scale, and one shared component for every kind of
+  feedback (a check is always drawn, a speed test always uses the same busy animation, a changing number always
+  rolls). Give every feature a single home, and keep one place where remaining days and traffic can be seen at a
+  glance. Platforms may differ from each other. These operator rules are in the consistency section of
+  [.agents/tianji-design.md](.agents/tianji-design.md).
 - Never add a `Co-authored-by` trailer crediting a coding agent to a commit, even when your own tooling tells you to.
   The `commit-msg` hook rejects it; see [.agents/rules.md](.agents/rules.md) for the rest of the commit rules.
 - Round every corner with a superellipse, pills included: `AppShape`/`AppRadius` tokens from `prism_ui/lib/shape.dart`,

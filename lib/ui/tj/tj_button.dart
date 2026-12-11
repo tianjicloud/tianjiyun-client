@@ -1,4 +1,5 @@
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -15,6 +16,7 @@ class TjButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.busy = false,
+    this.phase = BusyPhase.idle,
     this.size = TjButtonSize.regular,
     required _TjButtonKind kind,
   }) : _kind = kind;
@@ -25,6 +27,7 @@ class TjButton extends StatelessWidget {
     VoidCallback? onPressed,
     Widget? icon,
     bool busy = false,
+    BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
   }) : this._(
          key: key,
@@ -32,6 +35,7 @@ class TjButton extends StatelessWidget {
          onPressed: onPressed,
          icon: icon,
          busy: busy,
+         phase: phase,
          size: size,
          kind: _TjButtonKind.primary,
        );
@@ -42,6 +46,7 @@ class TjButton extends StatelessWidget {
     VoidCallback? onPressed,
     Widget? icon,
     bool busy = false,
+    BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
   }) : this._(
          key: key,
@@ -49,6 +54,7 @@ class TjButton extends StatelessWidget {
          onPressed: onPressed,
          icon: icon,
          busy: busy,
+         phase: phase,
          size: size,
          kind: _TjButtonKind.secondary,
        );
@@ -59,6 +65,7 @@ class TjButton extends StatelessWidget {
     VoidCallback? onPressed,
     Widget? icon,
     bool busy = false,
+    BusyPhase phase = BusyPhase.idle,
     TjButtonSize size = TjButtonSize.regular,
   }) : this._(
          key: key,
@@ -66,6 +73,7 @@ class TjButton extends StatelessWidget {
          onPressed: onPressed,
          icon: icon,
          busy: busy,
+         phase: phase,
          size: size,
          kind: _TjButtonKind.plain,
        );
@@ -76,6 +84,7 @@ class TjButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget? icon;
   final bool busy;
+  final BusyPhase phase;
   final TjButtonSize size;
   final _TjButtonKind _kind;
 
@@ -144,6 +153,7 @@ class TjButton extends StatelessWidget {
         ],
       ),
     );
+    final busy = this.busy || phase != BusyPhase.idle;
     final content = Stack(
       alignment: Alignment.center,
       children: [
@@ -154,7 +164,12 @@ class TjButton extends StatelessWidget {
           maintainState: true,
           child: row,
         ),
-        if (busy) ActivityIndicator(size: 16, color: foreground),
+        if (busy)
+          BusyIcon(
+            phase: phase == BusyPhase.idle ? BusyPhase.busy : phase,
+            size: 16,
+            color: foreground,
+          ),
       ],
     );
     final button = SizedBox(

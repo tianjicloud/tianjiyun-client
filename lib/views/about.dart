@@ -8,6 +8,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -15,7 +16,6 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/disclaimer.dart';
-import 'package:fl_clash/views/log_upload.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +28,14 @@ class Contributor {
 }
 
 class AboutView extends ConsumerWidget {
-  const AboutView({super.key, this.business = false});
+  const AboutView({
+    super.key,
+    this.business = false,
+    this.showCheckUpdate = true,
+  });
 
   final bool business;
+  final bool showCheckUpdate;
 
   static const _contributors = [
     Contributor(avatar: 'assets/images/avatar/june2.jpg', name: 'June2'),
@@ -82,10 +87,10 @@ class AboutView extends ConsumerWidget {
     bool isLoading,
   ) {
     final version = globalState.packageInfo.version;
+    final versionLabel = appVersionLabel(version);
     final download = ref.watch(updateDownloadStateProvider);
     final updateTag = download?.tag;
     final upToDate = ref.watch(updateCheckResultProvider) == true;
-    final supportLinks = ref.watch(remoteSupportLinksProvider);
     final hasUpdate =
         updateTag != null &&
         compareVersions(updateTag.replaceFirst(RegExp(r'^v'), ''), version) > 0;
@@ -97,32 +102,6 @@ class AboutView extends ConsumerWidget {
         .split('_')
         .last;
     final links = [
-      _buildBusinessLink(
-        title: appLocalizations.businessAboutPanel,
-        subtitle: userPanelUrl,
-        onTap: () => dialogs.openUrl(userPanelUrl),
-      ),
-      _buildBusinessLink(
-        title: appLocalizations.serviceStatus,
-        subtitle: statusPageUrl,
-        onTap: () => dialogs.openUrl(statusPageUrl),
-      ),
-      _buildBusinessLink(
-        title: appLocalizations.businessContactSupport,
-        subtitle: supportLinks.email,
-        onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
-      ),
-      if (supportLinks.telegram != null)
-        _buildBusinessLink(
-          title: appLocalizations.remoteTelegramSupport,
-          subtitle: supportLinks.telegram!,
-          onTap: () => dialogs.openUrl(supportLinks.telegram!),
-        ),
-      _buildBusinessLink(
-        title: appLocalizations.logUploadAction,
-        subtitle: appLocalizations.logUploadPrivacyNote,
-        onTap: () => showLogUploadSheet(context: context, ref: ref),
-      ),
       _buildBusinessLink(
         title: appLocalizations.project,
         subtitle: 'github.com/$repository',
@@ -143,7 +122,7 @@ class AboutView extends ConsumerWidget {
     ];
     return ListView(
       padding: EdgeInsets.only(
-        top: context.sectionsTopPadding,
+        top: context.contentTopPadding,
         bottom: context.bottomInset + TjSpace.xxl,
       ),
       children: [
@@ -155,15 +134,19 @@ class AboutView extends ConsumerWidget {
               children: [
                 TjSection(
                   first: true,
-                  title: appLocalizations.about,
-                  trailing: TjButton.secondary(
-                    label: appLocalizations.checkUpdate,
-                    size: TjButtonSize.small,
-                    busy: isLoading,
-                    onPressed: isLoading
-                        ? null
-                        : () => _checkUpdate(context, ref),
-                  ),
+                  title: showCheckUpdate
+                      ? appLocalizations.businessVersion
+                      : null,
+                  trailing: showCheckUpdate
+                      ? TjButton.secondary(
+                          label: appLocalizations.checkUpdate,
+                          size: TjButtonSize.small,
+                          busy: isLoading,
+                          onPressed: isLoading
+                              ? null
+                              : () => _checkUpdate(context, ref),
+                        )
+                      : null,
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(TjSpace.md),
@@ -203,19 +186,27 @@ class AboutView extends ConsumerWidget {
                     ),
                     TjRow.value(
                       title: appLocalizations.businessClientVersion,
-                      value: '$version · $platform $architecture',
+                      value: '$versionLabel · $platform $architecture',
                     ),
                     if (upToDate)
                       TjRow(
-                        leading: const GlyphIcon(AppGlyphs.checkCircle),
+                        leading: DrawnCheck(
+                          circled: true,
+                          size: 18,
+                          color: FeedbackTokens.success(context),
+                        ),
                         title: appLocalizations.alreadyLatest,
                       ),
                   ],
                 ),
                 if (kTianjiCloudBackupEnabled) const _LastBackupItem(),
-                TjSection(title: appLocalizations.more, children: links),
+                const _UserPanelLink(),
                 TjSection(
-                  title: appLocalizations.disclaimer,
+                  title: appLocalizations.businessOpenSource,
+                  children: links,
+                ),
+                TjSection(
+                  title: appLocalizations.businessLegal,
                   children: [
                     _buildBusinessLink(
                       title: appLocalizations.disclaimerPrivacyTitle,
@@ -237,19 +228,28 @@ class AboutView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
-    final supportLinks = ref.watch(remoteSupportLinksProvider);
     if (business) {
-      if (ref.watch(isMobileViewProvider)) {
-        return _buildBusinessMobile(
-          context,
-          ref,
-          appLocalizations,
-          globalState.packageInfo.version,
-          isLoading,
-        );
-      }
-      return _buildBusinessPage(context, ref, appLocalizations, isLoading);
+      return BaseScaffold(
+        title: appLocalizations.about,
+        body: Consumer(
+          builder: (bodyContext, ref, _) => ViewScope.isMobileOf(bodyContext)
+              ? _buildBusinessMobile(
+                  bodyContext,
+                  ref,
+                  appLocalizations,
+                  appVersionLabel(globalState.packageInfo.version),
+                  isLoading,
+                )
+              : _buildBusinessPage(
+                  bodyContext,
+                  ref,
+                  appLocalizations,
+                  isLoading,
+                ),
+        ),
+      );
     }
+    final supportLinks = ref.watch(remoteSupportLinksProvider);
     return Scaffold(
       isLoading: isLoading,
       title: appLocalizations.about,
@@ -368,7 +368,6 @@ class AboutView extends ConsumerWidget {
         .split('_')
         .last;
     final update = ref.watch(updateDownloadStateProvider);
-    final supportLinks = ref.watch(remoteSupportLinksProvider);
     final updateLabel = switch (update) {
       UpdateReady() => l10n.updateReady,
       UpdateDownloading() => l10n.downloadingUpdate,
@@ -415,120 +414,110 @@ class AboutView extends ConsumerWidget {
         );
       },
     );
-    return BaseScaffold(
-      title: l10n.businessAboutBackupTitle,
-      body: ListView(
-        padding: EdgeInsets.only(
-          top: context.sectionsTopPadding,
-          bottom: context.bottomInset + TjSpace.xxl,
-        ),
-        children: [
-          TjSection(
-            first: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(TjSpace.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        const BusinessBrandMark(size: 64),
-                        const SizedBox(width: TjSpace.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(appName, style: TjText.title2(context)),
-                              const SizedBox(height: TjSpace.xxs),
-                              Text(
-                                '${l10n.businessVersion} $version · $architecture',
-                                style: TjText.footnote(context),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: TjSpace.xs),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: updateSlot,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (kTianjiCloudBackupEnabled)
-            TjSection(
-              title: l10n.backupAndRestore,
-              children: [
-                TjRow.nav(
-                  title: l10n.businessWebDavBackup,
-                  value: l10n.businessBackupNow,
-                  onTap: () => BaseNavigator.push(context, backupPage),
-                ),
-                TjRow.nav(
-                  title: l10n.businessLocalExport,
-                  onTap: () => BaseNavigator.push(context, backupPage),
-                ),
-                TjRow.nav(
-                  title: l10n.businessRestoreFromFileWebDav,
-                  onTap: () => BaseNavigator.push(context, backupPage),
-                ),
-              ],
-            ),
-          TjSection(
-            title: l10n.businessHelp,
-            children: [
-              TjRow.nav(
-                title: l10n.businessAboutPanel,
-                onTap: () => dialogs.openUrl(userPanelUrl),
-              ),
-              TjRow.nav(
-                title: l10n.serviceStatus,
-                value: l10n.businessServiceNoLogin,
-                onTap: () => dialogs.openUrl(statusPageUrl),
-              ),
-              TjRow.nav(
-                title: l10n.businessContactSupport,
-                value: supportLinks.email,
-                onTap: () => dialogs.openUrl('mailto:${supportLinks.email}'),
-              ),
-              if (supportLinks.telegram != null)
-                TjRow.nav(
-                  title: l10n.remoteTelegramSupport,
-                  onTap: () => dialogs.openUrl(supportLinks.telegram!),
-                ),
-              TjRow.nav(
-                title: l10n.logUploadAction,
-                onTap: () => showLogUploadSheet(context: context, ref: ref),
-              ),
-            ],
-          ),
-          TjSection(
-            title: l10n.businessLegal,
-            children: [
-              TjRow.nav(
-                title: l10n.disclaimer,
-                onTap: () =>
-                    BaseNavigator.push(context, const DisclaimerView()),
-              ),
-              TjRow.nav(
-                title: l10n.businessPrivacyTerms,
-                onTap: () =>
-                    BaseNavigator.push(context, const DisclaimerView()),
-              ),
-              TjRow.nav(
-                title: l10n.businessOpenSource,
-                subtitle: l10n.businessOpenSourceDescription,
-                onTap: () => dialogs.openUrl('https://github.com/$repository'),
-              ),
-            ],
-          ),
-        ],
+    return ListView(
+      padding: EdgeInsets.only(
+        top: context.contentTopPadding,
+        bottom: context.bottomInset + TjSpace.xxl,
       ),
+      children: [
+        TjSection(
+          first: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(TjSpace.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const BusinessBrandMark(size: 64),
+                      const SizedBox(width: TjSpace.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(appName, style: TjText.title2(context)),
+                            const SizedBox(height: TjSpace.xxs),
+                            Text(
+                              '${l10n.businessVersion} $version · $architecture',
+                              style: TjText.footnote(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: TjSpace.xs),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: updateSlot,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (kTianjiCloudBackupEnabled)
+          TjSection(
+            title: l10n.backupAndRestore,
+            children: [
+              TjRow.nav(
+                title: l10n.businessWebDavBackup,
+                value: l10n.businessBackupNow,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+              TjRow.nav(
+                title: l10n.businessLocalExport,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+              TjRow.nav(
+                title: l10n.businessRestoreFromFileWebDav,
+                onTap: () => BaseNavigator.push(context, backupPage),
+              ),
+            ],
+          ),
+        const _UserPanelLink(),
+        TjSection(
+          title: l10n.businessLegal,
+          children: [
+            TjRow.nav(
+              title: l10n.disclaimer,
+              onTap: () => BaseNavigator.push(context, const DisclaimerView()),
+            ),
+            TjRow.nav(
+              title: l10n.businessPrivacyTerms,
+              onTap: () => BaseNavigator.push(context, const DisclaimerView()),
+            ),
+            TjRow.nav(
+              title: l10n.businessOpenSource,
+              subtitle: l10n.businessOpenSourceDescription,
+              onTap: () => dialogs.openUrl('https://github.com/$repository'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _UserPanelLink extends ConsumerWidget {
+  const _UserPanelLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final separatePanel = ref.watch(
+      remoteSupportLinksProvider.select(
+        (links) => links.renewUrl != userPanelUrl,
+      ),
+    );
+    if (!separatePanel) return const SizedBox.shrink();
+    return TjSection(
+      children: [
+        TjRow.nav(
+          title: context.appLocalizations.onboardingOpenPanel,
+          onTap: () => dialogs.openUrl(userPanelUrl),
+        ),
+      ],
     );
   }
 }
@@ -600,7 +589,7 @@ class _AboutHero extends StatelessWidget {
           alignment: WrapAlignment.center,
           children: [
             _Pill(
-              label: 'v${globalState.packageInfo.version}',
+              label: 'v${appVersionLabel(globalState.packageInfo.version)}',
               color: colorScheme.primary,
               foregroundColor: colorScheme.onPrimary,
             ),

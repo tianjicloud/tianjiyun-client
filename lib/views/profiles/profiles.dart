@@ -6,6 +6,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
@@ -53,11 +54,9 @@ class ProfilesView extends ConsumerStatefulWidget {
 class _ProfilesViewState extends ConsumerState<ProfilesView> {
   bool _isUpdating = false;
 
-  Future<void> _updateProfiles(List<Profile> profiles) async {
-    if (_isUpdating == true) {
-      return;
-    }
-    _isUpdating = true;
+  Future<bool> _updateProfiles(List<Profile> profiles) async {
+    if (_isUpdating) return false;
+    setState(() => _isUpdating = true);
     final appLocalizations = context.appLocalizations;
     final profilesAction = ref.read(profilesActionProvider.notifier);
     final List<UpdatingMessage> messages = [];
@@ -74,9 +73,15 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         );
       }
     });
-    await Future.wait(updateProfiles);
-    dialogs.showFailures(messages);
-    _isUpdating = false;
+    try {
+      await Future.wait(updateProfiles);
+      dialogs.showFailures(messages);
+      return messages.isEmpty;
+    } finally {
+      if (mounted) {
+        setState(() => _isUpdating = false);
+      }
+    }
   }
 
   List<IconButtonData> _buildActions(
@@ -92,6 +97,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                   _updateProfiles(profiles);
                 },
                 tooltip: context.appLocalizations.update,
+                isLoading: _isUpdating,
               ),
             if (!business)
               IconButtonData(
@@ -135,9 +141,14 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                   if (businessDesktop) ...[
                     SizedBox(
                       width: _scaledControlWidth(context, 110),
-                      child: TjButton.secondary(
-                        label: appLocalizations.updateAll,
-                        onPressed: () => _updateProfiles(state.profiles),
+                      child: BusyAction(
+                        action: () => _updateProfiles(state.profiles),
+                        builder: (context, phase, onPressed) =>
+                            TjButton.secondary(
+                              label: appLocalizations.updateAll,
+                              phase: phase,
+                              onPressed: onPressed,
+                            ),
                       ),
                     ),
                     const SizedBox(width: TjSpace.xs),
@@ -1426,10 +1437,15 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
           spacing: TjSpace.xs,
           children: [
             Expanded(
-              child: TjButton.secondary(
-                label: l10n.immediateUpdate,
-                size: TjButtonSize.small,
-                onPressed: isUpdating ? null : () => action.updateProfile(ref),
+              child: BusyAction(
+                busy: isUpdating,
+                action: () => action.updateProfile(ref),
+                builder: (context, phase, onPressed) => TjButton.secondary(
+                  label: l10n.immediateUpdate,
+                  size: TjButtonSize.small,
+                  phase: phase,
+                  onPressed: onPressed,
+                ),
               ),
             ),
             Expanded(
@@ -1459,6 +1475,7 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
     required int? serverHours,
   }) {
     final l10n = context.appLocalizations;
+    final titleStyle = TjText.title2(context);
     final expire = info?.expireDate;
     final url = Uri.tryParse(profile.url);
     final maskedUrl = url != null && url.hasAuthority
@@ -1493,12 +1510,16 @@ class _BusinessSubscriptionCard extends ConsumerWidget {
                           ? FlexFit.tight
                           : FlexFit.loose,
                       child: SizedBox(
-                        height: TjText.title2(context).height,
+                        height:
+                            MediaQuery.textScalerOf(
+                              context,
+                            ).scale(titleStyle.fontSize!) *
+                            titleStyle.height!,
                         child: MarqueeText(
                           profile.realLabel,
                           scrollWhen: true,
                           hoverToScroll: true,
-                          style: TjText.title2(context),
+                          style: titleStyle,
                         ),
                       ),
                     ),
@@ -1821,13 +1842,15 @@ class ProfileItem extends ConsumerWidget {
     );
   }
 
-  Future updateProfile(WidgetRef ref) async {
-    if (profile.type != ProfileType.url) return;
-    await globalState.loadingRun(() async {
+  Future<bool> updateProfile(WidgetRef ref) async {
+    if (profile.type != ProfileType.url) return false;
+    final result = await globalState.loadingRun<bool>(() async {
       await ref
           .read(profilesActionProvider.notifier)
           .updateProfile(profile, showLoading: true);
+      return true;
     }, tag: LoadingTag.profiles);
+    return result == true;
   }
 
   void _handleShowEditExtendPage(BuildContext context) {

@@ -157,7 +157,7 @@ void main() {
     test('business dashboard cards default for old data and round trip', () {
       expect(
         AppSettingProps.fromJson({}).businessDashboardCards,
-        defaultBusinessDashboardCards,
+        platformDefaultBusinessDashboardCards,
       );
       const cards = [
         BusinessDashboardCard.subscription,
@@ -176,6 +176,34 @@ void main() {
         }).businessDashboardCards,
         [BusinessDashboardCard.networkSpeed],
       );
+    });
+
+    test('the old default business cards become the platform defaults', () {
+      final restored = businessDashboardCardsFromJson([
+        'residentialLines',
+        'monthlyTraffic',
+        'subscription',
+        'networkTakeover',
+        'aiAvailability',
+      ]);
+
+      expect(restored, platformDefaultBusinessDashboardCards);
+    });
+
+    test('a customized business card list is kept as it was', () {
+      final restored = businessDashboardCardsFromJson([
+        'residentialLines',
+        'monthlyTraffic',
+        'subscription',
+        'networkTakeover',
+      ]);
+
+      expect(restored, [
+        BusinessDashboardCard.residentialLines,
+        BusinessDashboardCard.monthlyTraffic,
+        BusinessDashboardCard.subscription,
+        BusinessDashboardCard.networkTakeover,
+      ]);
     });
 
     test(
@@ -390,6 +418,23 @@ void main() {
     test('safeFromJson returns default on invalid JSON', () {
       final result = AppSettingProps.safeFromJson({'invalid': 'data'});
       expect(result, isA<AppSettingProps>());
+    });
+  });
+
+  group('ProxiesStyleProps line sort', () {
+    test('starts sorted by delay, even over a saved old sort', () {
+      expect(const ProxiesStyleProps().sortType, ProxiesSortType.delay);
+      expect(
+        ProxiesStyleProps.fromJson({'sortType': 'none'}).sortType,
+        ProxiesSortType.delay,
+      );
+    });
+
+    test('keeps the sort a user picks afterwards', () {
+      final json = const ProxiesStyleProps(
+        sortType: ProxiesSortType.none,
+      ).toJson();
+      expect(ProxiesStyleProps.fromJson(json).sortType, ProxiesSortType.none);
     });
   });
 
@@ -859,7 +904,7 @@ void main() {
     test('default values', () {
       const props = ProxiesStyleProps();
       expect(props.type, ProxiesType.list);
-      expect(props.sortType, ProxiesSortType.none);
+      expect(props.sortType, ProxiesSortType.delay);
       expect(props.layout, ProxiesLayout.standard);
       expect(props.businessProxiesView, BusinessProxiesView.cards);
     });
@@ -1302,6 +1347,18 @@ void main() {
         expect(Config.realFromJson({}).patchClashConfig.tun.enable, false);
       },
     );
+
+    test('only fresh desktop installs select TUN exclusively', () {
+      addTearDown(() => system.isDesktopOverride = null);
+      for (final desktop in [true, false]) {
+        system.isDesktopOverride = desktop;
+        final fresh = Config.realFromJson(null);
+        expect(fresh.patchClashConfig.tun.enable, desktop);
+        expect(fresh.networkProps.systemProxy, !desktop);
+        expect(fresh.vpnProps, defaultVpnProps);
+        expect(Config.realFromJson({}).networkProps.systemProxy, isTrue);
+      }
+    });
 
     test('a fresh config ships valid, distinct default hotkeys', () {
       final defaults = Config.realFromJson(null).hotKeyActions;

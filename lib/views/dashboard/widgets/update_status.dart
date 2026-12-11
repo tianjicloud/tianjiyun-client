@@ -5,6 +5,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -138,11 +139,10 @@ class _UpdateStatusCard extends ConsumerWidget {
               constraints: const BoxConstraints(minHeight: 28),
               child: Row(
                 children: [
-                  GlyphIcon(
-                    ready ? AppGlyphs.checkCircle : AppGlyphs.cloudDownload,
-                    size: 18,
-                    color: accent,
-                  ),
+                  if (ready)
+                    DrawnCheck(circled: true, size: 18, color: accent)
+                  else
+                    GlyphIcon(AppGlyphs.cloudDownload, size: 18, color: accent),
                   const SizedBox(width: TjSpace.xs),
                   Expanded(
                     child: Text(
@@ -333,11 +333,13 @@ class UpdateStatusButton extends ConsumerWidget {
                       children: [
                         IconTheme(
                           data: IconThemeData(size: 16, color: foreground),
-                          child: GlyphIcon(
-                            ready
-                                ? AppGlyphs.checkCircle
-                                : AppGlyphs.cloudDownload,
-                          ),
+                          child: ready
+                              ? DrawnCheck(
+                                  circled: true,
+                                  size: 16,
+                                  color: foreground,
+                                )
+                              : const GlyphIcon(AppGlyphs.cloudDownload),
                         ),
                         const SizedBox(width: TjSpace.xs),
                         SizedBox(

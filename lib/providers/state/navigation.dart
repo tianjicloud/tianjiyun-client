@@ -61,7 +61,6 @@ NavigationItemsState currentNavigationItemsState(Ref ref) {
             PageLabel.dashboard,
             PageLabel.proxies,
             PageLabel.account,
-            PageLabel.activity,
             PageLabel.tools,
           ];
     return NavigationItemsState(

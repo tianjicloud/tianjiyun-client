@@ -116,6 +116,7 @@ class SetupAction extends _$SetupAction {
   DateTime? _startTime;
   DateTime? _runTimeMovedAt;
   var _resumeOnRestart = false;
+  var _restartingVpn = false;
   _SetupInputs? _appliedInputs;
   var _lastPushDuration = Duration.zero;
   var _pendingForceApply = false;
@@ -441,12 +442,21 @@ class SetupAction extends _$SetupAction {
     });
   }
 
+  /// A restart, not a settings change, so the VPN manager leaves its
+  /// restart notice alone while the service is being replaced.
+  bool get isRestartingVpn => _restartingVpn;
+
   Future<void> restartVpn() async {
     if (!ref.read(isStartProvider)) {
       return;
     }
-    await setRunning(false);
-    await setRunning(true);
+    _restartingVpn = true;
+    try {
+      await setRunning(false);
+      await setRunning(true);
+    } finally {
+      _restartingVpn = false;
+    }
   }
 
   void _rollbackRunning(_RunRequest request) {
@@ -898,41 +908,85 @@ class SetupAction extends _$SetupAction {
     return system.authorizeCore();
   }
 
+  Future<void> retryTun() async {
+    if (!system.isDesktop ||
+        ref.read(desktopTakeoverProvider) != DesktopTakeover.tun ||
+        ref.read(safeModeProvider) ||
+        ref.read(authorizedTunEnableProvider) ==
+            TunAuthorizationState.unauthorized) {
+      return;
+    }
+    final code = await _authorizeTun();
+    if (code == AuthorizeCode.error ||
+        ref.read(desktopTakeoverProvider) != DesktopTakeover.tun) {
+      return;
+    }
+    if (code == AuthorizeCode.none) {
+      await applyProfile(force: true);
+    } else {
+      await _restartCoreAfterAuthorization();
+    }
+  }
+
   @visibleForTesting
   Future<bool> requestAdmin(bool enableTun) async {
-    if (!enableTun || ref.read(safeModeProvider)) {
+    if (!enableTun ||
+        ref.read(safeModeProvider) ||
+        ref.read(authorizedTunEnableProvider) != TunAuthorizationState.none ||
+        (system.isDesktop &&
+            ref.read(networkSettingProvider).tunAuthorizationDeclined)) {
       return true;
     }
-    final authorizationState = ref.read(authorizedTunEnableProvider);
-    if (authorizationState != TunAuthorizationState.none) {
-      return true;
-    }
+    return await _authorizeTun() != AuthorizeCode.success;
+  }
 
+  Future<AuthorizeCode> _authorizeTun() async {
     final authorizationNotifier = ref.read(
       authorizedTunEnableProvider.notifier,
     );
     authorizationNotifier.value = TunAuthorizationState.unauthorized;
-
-    final code = await authorizeCore();
-
-    switch (code) {
-      case AuthorizeCode.success:
-        authorizationNotifier.value = TunAuthorizationState.authorized;
-        return false;
-      case AuthorizeCode.none:
-        authorizationNotifier.value = TunAuthorizationState.authorized;
-        return true;
-      case AuthorizeCode.error:
-        authorizationNotifier.value = TunAuthorizationState.none;
-        ref
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith.tun(enable: false));
-        dialogs.showBanner(
-          currentAppLocalizations.tunAuthorizationFailed,
-          level: BannerLevel.error,
-        );
-        return true;
+    final AuthorizeCode code;
+    try {
+      code = await authorizeCore();
+    } catch (_) {
+      authorizationNotifier.value = TunAuthorizationState.none;
+      rethrow;
     }
+
+    if (code != AuthorizeCode.error) {
+      authorizationNotifier.value = TunAuthorizationState.authorized;
+      if (system.isDesktop &&
+          ref.read(networkSettingProvider).tunAuthorizationDeclined) {
+        ref
+            .read(networkSettingProvider.notifier)
+            .update((state) => state.copyWith(tunAuthorizationDeclined: false));
+      }
+      return code;
+    }
+    authorizationNotifier.value = TunAuthorizationState.none;
+    if (system.isDesktop) {
+      if (ref.read(desktopTakeoverProvider) == DesktopTakeover.tun) {
+        ref
+            .read(networkSettingProvider.notifier)
+            .update((state) => state.copyWith(tunAuthorizationDeclined: true));
+        if (ref.read(currentPageLabelProvider) != PageLabel.dashboard) {
+          dialogs.showBanner(
+            ref.read(isStartProvider) && !ref.read(suspendProvider)
+                ? currentAppLocalizations.tunAuthorizationFallback
+                : currentAppLocalizations.businessTunUnauthorizedTitle,
+          );
+        }
+      }
+    } else {
+      ref
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: false));
+      dialogs.showBanner(
+        currentAppLocalizations.tunAuthorizationFailed,
+        level: BannerLevel.error,
+      );
+    }
+    return code;
   }
 
   /// An empty profile list is left alone: it is the first-run state, and it is

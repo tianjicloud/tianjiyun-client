@@ -248,15 +248,29 @@ class ListItem<T> extends StatelessWidget {
     required ItemPosition? position,
     void Function()? onTap,
     Widget? trailing,
-    Widget? leading,
+    bool? sectionRow,
   }) {
+    if (sectionRow ?? TjSection.containsRow(context)) {
+      return TjRowContent(
+        leading: leading,
+        title: DefaultTextStyle(style: TjText.body(context), child: title),
+        subtitle: subtitle == null
+            ? null
+            : DefaultTextStyle(
+                style: TjText.footnote(context),
+                child: subtitle!,
+              ),
+        trailing: trailing ?? this.trailing,
+        onTap: onTap,
+      );
+    }
     final padding = ListItemInsets.maybeOf(context) ?? this.padding;
     if (position != null) {
       // OpenContainer reparents the closed tile out of the section's provider.
       return ItemPositionProvider(
         position: position,
         child: DecorationListItem(
-          leading: leading ?? this.leading,
+          leading: leading,
           title: title,
           subtitle: subtitle,
           trailing: trailing ?? this.trailing,
@@ -267,7 +281,7 @@ class ListItem<T> extends StatelessWidget {
       );
     }
     final row = ListRow(
-      leading: leading ?? this.leading,
+      leading: leading,
       title: title,
       subtitle: subtitle,
       trailing: trailing ?? this.trailing,
@@ -291,8 +305,13 @@ class ListItem<T> extends StatelessWidget {
     );
   }
 
-  Widget get _pageTrailing =>
-      trailing ?? const GlyphIcon(Glyphs.chevronForward);
+  Widget _pageTrailing(BuildContext context) =>
+      trailing ??
+      GlyphIcon(
+        Glyphs.chevronForward,
+        size: 18,
+        color: context.colorScheme.onSurfaceVariant,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -305,7 +324,7 @@ class ListItem<T> extends StatelessWidget {
           return _buildRow(
             context,
             position: position,
-            trailing: _pageTrailing,
+            trailing: _pageTrailing(context),
             onTap: () async {
               final result = await showExtend<dynamic>(
                 context,
@@ -316,6 +335,7 @@ class ListItem<T> extends StatelessWidget {
             },
           );
         }
+        final sectionRow = TjSection.containsRow(context);
         return OpenContainer<dynamic>(
           clipBehavior: Clip.none,
           closedShape: position == null
@@ -325,7 +345,8 @@ class ListItem<T> extends StatelessWidget {
             return _buildRow(
               context,
               position: position,
-              trailing: _pageTrailing,
+              trailing: _pageTrailing(context),
+              sectionRow: sectionRow,
               onTap: action,
             );
           },
@@ -412,33 +433,38 @@ class ListItem<T> extends StatelessWidget {
               : () {
                   toggleAction.onChanged!(!toggleAction.value);
                 },
-          trailing: Padding(
-            padding: EdgeInsetsDirectional.only(
-              end: MacOSMetrics.switchTrailingInset(context, fallback: 0),
-            ),
-            child: SizedBox(
-              width: MacOSMetrics.switchWidth(
-                context,
-                fallback: Switch.trackWidth,
-              ),
-              height: MacOSMetrics.switchHeight(
-                context,
-                fallback: Switch.trackHeight,
-              ),
-              child: Transform.scale(
-                scale:
-                    MacOSMetrics.switchWidth(
-                      context,
-                      fallback: Switch.trackWidth,
-                    ) /
-                    Switch.trackWidth,
-                child: TjSwitch(
+          trailing: TjSection.containsRow(context)
+              ? TjSwitch(
                   value: toggleAction.value,
                   onChanged: toggleAction.onChanged,
+                )
+              : Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: MacOSMetrics.switchTrailingInset(context, fallback: 0),
+                  ),
+                  child: SizedBox(
+                    width: MacOSMetrics.switchWidth(
+                      context,
+                      fallback: Switch.trackWidth,
+                    ),
+                    height: MacOSMetrics.switchHeight(
+                      context,
+                      fallback: Switch.trackHeight,
+                    ),
+                    child: Transform.scale(
+                      scale:
+                          MacOSMetrics.switchWidth(
+                            context,
+                            fallback: Switch.trackWidth,
+                          ) /
+                          Switch.trackWidth,
+                      child: TjSwitch(
+                        value: toggleAction.value,
+                        onChanged: toggleAction.onChanged,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
         );
       case _DefaultAction():
         return _buildRow(context, position: position, onTap: onTap);

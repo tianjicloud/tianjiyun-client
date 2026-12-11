@@ -221,6 +221,204 @@ final class SetupPatchProvider
 
 String _$setupPatchHash() => r'18a207fb23e94e4b24fdd1d184abbf5df8dc4a2b';
 
+@ProviderFor(desktopTakeover)
+final desktopTakeoverProvider = DesktopTakeoverProvider._();
+
+final class DesktopTakeoverProvider
+    extends
+        $FunctionalProvider<DesktopTakeover, DesktopTakeover, DesktopTakeover>
+    with $Provider<DesktopTakeover> {
+  DesktopTakeoverProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'desktopTakeoverProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$desktopTakeoverHash();
+
+  @$internal
+  @override
+  $ProviderElement<DesktopTakeover> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DesktopTakeover create(Ref ref) {
+    return desktopTakeover(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DesktopTakeover value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DesktopTakeover>(value),
+    );
+  }
+}
+
+String _$desktopTakeoverHash() => r'cf6761e445408fccde7ca0d73bc3ac819be719cc';
+
+@ProviderFor(tunAwaitingAuthorization)
+final tunAwaitingAuthorizationProvider = TunAwaitingAuthorizationProvider._();
+
+final class TunAwaitingAuthorizationProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  TunAwaitingAuthorizationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunAwaitingAuthorizationProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunAwaitingAuthorizationHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return tunAwaitingAuthorization(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunAwaitingAuthorizationHash() =>
+    r'eae64b484d8aa11984efa5df0a1552e74f8b9e4c';
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+
+@ProviderFor(TunStartFailed)
+final tunStartFailedProvider = TunStartFailedProvider._();
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+final class TunStartFailedProvider
+    extends $NotifierProvider<TunStartFailed, bool> {
+  /// Set from the Core's `tunState` event. Memory only: the saved takeover is
+  /// never rewritten, so the next successful TUN start drops the fallback.
+  TunStartFailedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tunStartFailedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tunStartFailedHash();
+
+  @$internal
+  @override
+  TunStartFailed create() => TunStartFailed();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$tunStartFailedHash() => r'96faa3cdd3601da87221cc4be1328b7a87d7cb26';
+
+/// Set from the Core's `tunState` event. Memory only: the saved takeover is
+/// never rewritten, so the next successful TUN start drops the fallback.
+
+abstract class _$TunStartFailed extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization or has failed to start it stands in for TUN.
+
+@ProviderFor(systemProxyActive)
+final systemProxyActiveProvider = SystemProxyActiveProvider._();
+
+/// The system proxy the Core actually owns right now. On desktop a stored
+/// system proxy only applies when it is the selected takeover, and while TUN
+/// waits for its authorization or has failed to start it stands in for TUN.
+
+final class SystemProxyActiveProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// The system proxy the Core actually owns right now. On desktop a stored
+  /// system proxy only applies when it is the selected takeover, and while TUN
+  /// waits for its authorization or has failed to start it stands in for TUN.
+  SystemProxyActiveProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemProxyActiveProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemProxyActiveHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return systemProxyActive(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$systemProxyActiveHash() => r'42303fc978cfc16f88b576ba13401d8b2a6527f1';
+
 @ProviderFor(trayState)
 final trayStateProvider = TrayStateProvider._();
 
@@ -260,7 +458,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'd4fe17e62e479ff316ab5deb11475b4ea533d0bb';
+String _$trayStateHash() => r'ddd299de7df2519b3619831f83147a18bc412745';
 
 /// Measured delays of the proxies the tray lists, by group and then proxy
 /// name. Resolved like a proxy card, so a nested group shows its selection.
@@ -477,7 +675,7 @@ final class ShouldPatchSystemDnsProvider
 }
 
 String _$shouldPatchSystemDnsHash() =>
-    r'f74bcdbae504e9528b2e960b8620d097c27f3ca9';
+    r'99da812a48f9e29c7c5a3ba35b6ea5bc76e607f8';
 
 @ProviderFor(sharedState)
 final sharedStateProvider = SharedStateProvider._();
@@ -1994,7 +2192,7 @@ final class ProxyStateProvider
   }
 }
 
-String _$proxyStateHash() => r'485baa2cc9c4b15b4497434189c5017ce55c21af';
+String _$proxyStateHash() => r'64c999b983553c3de54163aaed0de54f96a41ff6';
 
 /// Watching the delay map instead would drop nodes one probe at a time, and
 /// reading it on any other rebuild would drop them whenever something
@@ -3119,7 +3317,7 @@ final class CurrentNavigationItemsStateProvider
 }
 
 String _$currentNavigationItemsStateHash() =>
-    r'bdac8dc888730d04510a06b2a64d5c53c0b5112c';
+    r'801dd0a7642eabe7a37ea3035e1eef30facee7ce';
 
 @ProviderFor(shownPageLabel)
 final shownPageLabelProvider = ShownPageLabelProvider._();

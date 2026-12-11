@@ -201,6 +201,7 @@ enum CoreEventType {
   crash,
   geoUpdate,
   routeChanged,
+  tunState,
   dialerLoop,
   deviceAuth,
 }
@@ -435,6 +436,13 @@ enum AuthorizeCode { none, success, error }
 
 enum TunAuthorizationState { none, authorized, unauthorized }
 
+enum DesktopTakeover {
+  systemProxy,
+  tun;
+
+  DesktopTakeover get other => this == tun ? systemProxy : tun;
+}
+
 enum FunctionTag {
   updateConfig,
   updateGroups,
@@ -556,7 +564,6 @@ enum PageLabel {
   dns,
   residential,
   account,
-  activity,
 }
 
 enum ActivityTab { connections, logs, dns }

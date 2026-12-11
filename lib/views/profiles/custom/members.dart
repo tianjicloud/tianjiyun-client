@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
@@ -867,7 +868,7 @@ class _MemberPickerState<M> extends ConsumerState<_MemberPicker<M>> {
           _ when kind.isFilter => FilterRegexText(subtitle),
           _ => TooltipLabel(subtitle, maxLines: 1),
         },
-        trailing: isSelected ? const SelectionCheck() : null,
+        trailing: isSelected ? const DrawnCheck(size: 24) : null,
       ),
     );
   }

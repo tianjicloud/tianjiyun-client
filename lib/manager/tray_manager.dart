@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/common/residential.dart';
@@ -111,12 +112,14 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
         break;
       case TrayNotificationClicked(:final route):
         window?.show();
-        final page = businessNotificationRoutePage(
-          route,
-          business: isTianjiSubscriptionProfile(
-            ref.read(currentProfileProvider),
-          ),
+        final business = isTianjiSubscriptionProfile(
+          ref.read(currentProfileProvider),
         );
+        if (business && route == 'logs') {
+          unawaited(openActivityLogs(ref.read));
+          break;
+        }
+        final page = businessNotificationRoutePage(route, business: business);
         if (page != null) {
           ref.read(currentPageLabelProvider.notifier).toPage(page);
         }

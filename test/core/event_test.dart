@@ -10,6 +10,7 @@ class _RecordingListener with CoreEventListener {
   final List<String> loaded = [];
   final List<String> dialerLoops = [];
   final List<Map<String, RequestTraffic>> requestTraffic = [];
+  final List<(bool, bool)> tunStates = [];
 
   @override
   void onLoaded(String providerName) {
@@ -25,6 +26,11 @@ class _RecordingListener with CoreEventListener {
   @override
   void onRequestTraffic(Map<String, RequestTraffic> traffic) {
     requestTraffic.add(traffic);
+  }
+
+  @override
+  void onTunState(bool requested, bool running) {
+    tunStates.add((requested, running));
   }
 }
 
@@ -76,6 +82,37 @@ void main() {
 
     expect(listener.dialerLoops, ['Front']);
   });
+
+  test(
+    'a TUN state reaches the listeners and malformed data is ignored',
+    () async {
+      final listener = _RecordingListener();
+      coreEventManager.addListener(listener);
+      addTearDown(() => coreEventManager.removeListener(listener));
+
+      for (final data in [
+        {
+          'type': 'tunState',
+          'data': {'requested': true, 'running': false},
+        },
+        {
+          'type': 'tunState',
+          'data': {'requested': true, 'running': true},
+        },
+        {
+          'type': 'tunState',
+          'data': {'requested': 'yes', 'running': false},
+        },
+        {'type': 'tunState', 'data': null},
+        {'type': 'notAnEvent', 'data': <String, Object?>{}},
+      ]) {
+        coreEventsFromData(data).forEach(coreEventManager.sendEvent);
+      }
+      await pumpEventQueue();
+
+      expect(listener.tunStates, [(true, false), (true, true)]);
+    },
+  );
 
   test('the traffic of requests reaches the listeners by id', () async {
     final listener = _RecordingListener();

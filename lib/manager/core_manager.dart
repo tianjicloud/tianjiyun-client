@@ -119,14 +119,20 @@ class _CoreContainerState extends ConsumerState<CoreManager>
         _syncLogStream();
       }
     });
-    // Every Core process starts without a log stream.
+    // Every Core process starts without a log stream, and no TUN state
+    // survives a disconnect, stop or restart.
     ref.listenManual(coreStatusProvider, (prev, next) {
       if (next == CoreStatus.connected && prev != CoreStatus.connected) {
         _syncLogStream();
+      } else if (prev != null && next != CoreStatus.connected) {
+        ref.read(tunStartFailedProvider.notifier).reset();
       }
     }, fireImmediately: true);
     _recoverySubscription = _core.recoveryEvents.listen(_onRecovery);
     ref.listenManual(isStartProvider, (prev, next) {
+      if (prev != next) {
+        ref.read(tunStartFailedProvider.notifier).reset();
+      }
       if (prev == true && !next && _recovering) {
         unawaited(_cancelRecoveryForUserStop());
       }
@@ -406,5 +412,21 @@ class _CoreContainerState extends ConsumerState<CoreManager>
   void onRouteChanged(RouteSnapshot snapshot) {
     ref.read(routeTrackerProvider.notifier).applySnapshot(snapshot);
     super.onRouteChanged(snapshot);
+  }
+
+  @override
+  void onTunState(bool requested, bool running) {
+    final becameFailed = ref
+        .read(tunStartFailedProvider.notifier)
+        .record(requested: requested, running: running);
+    if (becameFailed &&
+        mounted &&
+        ref.read(currentPageLabelProvider) != PageLabel.dashboard) {
+      dialogs.showBanner(
+        currentAppLocalizations.tunStartFailedFallback,
+        level: BannerLevel.warning,
+      );
+    }
+    super.onTunState(requested, running);
   }
 }

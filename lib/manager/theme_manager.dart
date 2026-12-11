@@ -1,9 +1,11 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/ui/tj/tj_page_header.dart';
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -14,6 +16,12 @@ import '../providers/state.dart';
 
 /// A rebuilt ThemeData never equals the last, and ThemeCrossFade fades on that.
 final _appThemes = <Brightness, ({Object inputs, ThemeData theme})>{};
+
+final _businessPageStyleProvider = Provider<bool>((ref) {
+  final profileId = ref.watch(currentProfileIdProvider);
+  return profileId != null &&
+      isTianjiSubscriptionProfile(ref.watch(currentProfileProvider));
+});
 
 ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final locale = ref.watch(appSettingProvider.select((state) => state.locale));
@@ -132,7 +140,10 @@ class AppViewScope extends ConsumerWidget {
         version: ref.watch(versionProvider),
         isMobileView: isMobile,
       ),
-      child: child,
+      child: BusinessPageStyle(
+        enabled: ref.watch(_businessPageStyleProvider),
+        child: child,
+      ),
     );
   }
 }

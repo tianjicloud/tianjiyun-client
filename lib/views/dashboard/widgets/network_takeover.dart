@@ -1,10 +1,11 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,8 +49,6 @@ _RowMetrics _tileMetricsOf(DashboardDensity density, BuildContext context) =>
         subtitle: true,
       );
 
-enum TakeoverSwitch { systemProxy, tun }
-
 class _TakeoverRow extends ConsumerWidget {
   const _TakeoverRow({
     required this.kind,
@@ -58,7 +57,7 @@ class _TakeoverRow extends ConsumerWidget {
     this.color,
   });
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
   final _RowMetrics metrics;
   final bool showIcon;
   final Color? color;
@@ -66,13 +65,9 @@ class _TakeoverRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
+    final systemProxy = kind == DesktopTakeover.systemProxy;
     final title = _titleOf(context, kind);
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
+    final value = ref.watch(desktopTakeoverProvider) == kind;
     final on = systemProxy
         ? appLocalizations.portValue(
             ref.watch(
@@ -80,13 +75,9 @@ class _TakeoverRow extends ConsumerWidget {
             ),
           )
         : appLocalizations.enabled;
-    void change(bool value) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: value))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: value));
+    void change(bool value) => ref
+        .read(systemActionProvider.notifier)
+        .setTakeover(value ? kind : kind.other);
     return DashboardSwitchRow(
       glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
       title: title,
@@ -109,9 +100,9 @@ class _TakeoverRow extends ConsumerWidget {
   }
 }
 
-String _titleOf(BuildContext context, TakeoverSwitch kind) => switch (kind) {
-  TakeoverSwitch.systemProxy => context.appLocalizations.systemProxy,
-  TakeoverSwitch.tun => context.appLocalizations.tun,
+String _titleOf(BuildContext context, DesktopTakeover kind) => switch (kind) {
+  DesktopTakeover.systemProxy => context.appLocalizations.systemProxy,
+  DesktopTakeover.tun => context.appLocalizations.tun,
 };
 
 /// Both switches in one card, for the card list of a narrow window.
@@ -141,14 +132,14 @@ class NetworkTakeoverCard extends StatelessWidget {
                 iconSize: metrics.icon,
                 padding: metrics.padding,
                 titles: [
-                  for (final kind in TakeoverSwitch.values)
+                  for (final kind in DesktopTakeover.values)
                     _titleOf(context, kind),
                 ],
               );
               return Column(
                 spacing: 8,
                 children: [
-                  for (final kind in TakeoverSwitch.values)
+                  for (final kind in DesktopTakeover.values)
                     _TakeoverRow(
                       kind: kind,
                       metrics: metrics,
@@ -168,7 +159,7 @@ class NetworkTakeoverCard extends StatelessWidget {
 class NetworkTakeoverTile extends StatelessWidget {
   const NetworkTakeoverTile(this.kind, {super.key});
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +177,8 @@ class NetworkTakeoverTile extends StatelessWidget {
             iconSize: metrics.icon,
             padding: metrics.padding,
             titles: [
-              for (final kind in TakeoverSwitch.values) _titleOf(context, kind),
+              for (final kind in DesktopTakeover.values)
+                _titleOf(context, kind),
             ],
           ),
         ),
@@ -199,17 +191,13 @@ class NetworkTakeoverTile extends StatelessWidget {
 class NetworkTakeoverToggle extends ConsumerWidget {
   const NetworkTakeoverToggle(this.kind, {super.key});
 
-  final TakeoverSwitch kind;
+  final DesktopTakeover kind;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
+    final systemProxy = kind == DesktopTakeover.systemProxy;
+    final value = ref.watch(desktopTakeoverProvider) == kind;
     final subtitle = !value
         ? appLocalizations.disabled
         : systemProxy
@@ -219,41 +207,15 @@ class NetworkTakeoverToggle extends ConsumerWidget {
             ),
           )
         : appLocalizations.enabled;
-    void change(bool next) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: next))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: next));
+    void change(bool next) => ref
+        .read(systemActionProvider.notifier)
+        .setTakeover(next ? kind : kind.other);
     return TjRow.toggle(
       leading: GlyphIcon(systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn),
       title: _titleOf(context, kind),
       subtitle: subtitle,
       value: value,
       onChanged: change,
-    );
-  }
-}
-
-/// The VPN switch as a grouped [TjRow.toggle] on the phone dashboard.
-class VpnToggle extends ConsumerWidget {
-  const VpnToggle({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final enabled = ref.watch(
-      vpnSettingProvider.select((state) => state.enable),
-    );
-    return TjRow.toggle(
-      leading: const GlyphIcon(AppGlyphs.vpn),
-      title: appLocalizations.proxyConnectionTitle,
-      subtitle: enabled
-          ? appLocalizations.proxyConnectionEnabledDesc
-          : appLocalizations.proxyConnectionDisabledDesc,
-      value: enabled,
-      onChanged: (value) => _setVpn(ref, value),
     );
   }
 }
@@ -295,173 +257,6 @@ class VpnTile extends ConsumerWidget {
   }
 }
 
-/// A takeover switch in the design's bottom control bar: icon, title, state
-/// and switch in one inline block, with the same real actions as the tile.
-class NetworkTakeoverBlock extends ConsumerWidget {
-  const NetworkTakeoverBlock(this.kind, {super.key, this.showIcon = true});
-
-  final TakeoverSwitch kind;
-  final bool showIcon;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final systemProxy = kind == TakeoverSwitch.systemProxy;
-    final value = systemProxy
-        ? ref.watch(networkSettingProvider.select((state) => state.systemProxy))
-        : ref.watch(
-            patchClashConfigProvider.select((state) => state.tun.enable),
-          );
-    final subtitle = systemProxy
-        ? appLocalizations.portValue(
-            ref.watch(
-              patchClashConfigProvider.select((state) => state.mixedPort),
-            ),
-          )
-        : BusinessTheme.of(context) && !showIcon
-        ? appLocalizations.businessTunCaption
-        : value
-        ? appLocalizations.enabled
-        : appLocalizations.disabled;
-    void change(bool next) => systemProxy
-        ? ref
-              .read(networkSettingProvider.notifier)
-              .update((state) => state.copyWith(systemProxy: next))
-        : ref
-              .read(patchClashConfigProvider.notifier)
-              .update((state) => state.copyWith.tun(enable: next));
-    return _TakeoverBlockBody(
-      glyph: systemProxy ? AppGlyphs.shuffle : AppGlyphs.vpn,
-      title:
-          BusinessTheme.of(context) && !showIcon && kind == TakeoverSwitch.tun
-          ? appLocalizations.businessTunTitle
-          : _titleOf(context, kind),
-      subtitle: subtitle,
-      value: value,
-      onTap: () => change(!value),
-      onChanged: change,
-      showIcon: showIcon,
-      compactSwitch: !showIcon,
-    );
-  }
-}
-
-class VpnBlock extends ConsumerWidget {
-  const VpnBlock({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final enabled = ref.watch(
-      vpnSettingProvider.select((state) => state.enable),
-    );
-    return _TakeoverBlockBody(
-      glyph: AppGlyphs.vpn,
-      title: appLocalizations.proxyConnectionTitle,
-      subtitle: enabled
-          ? appLocalizations.proxyConnectionEnabledDesc
-          : appLocalizations.proxyConnectionDisabledDesc,
-      value: enabled,
-      onTap: () => _setVpn(ref, !enabled),
-      onChanged: (value) => _setVpn(ref, value),
-    );
-  }
-}
-
-class _TakeoverBlockBody extends StatelessWidget {
-  const _TakeoverBlockBody({
-    required this.glyph,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onTap,
-    required this.onChanged,
-    this.showIcon = true,
-    this.compactSwitch = false,
-  });
-
-  final Glyph glyph;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final VoidCallback onTap;
-  final ValueChanged<bool> onChanged;
-  final bool showIcon;
-  final bool compactSwitch;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final text = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: BusinessText.toggleTitle(
-            context,
-          ).copyWith(color: colorScheme.onSurface),
-        ),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: BusinessText.toggleSub(
-            context,
-          ).copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-      ],
-    );
-    return PressRegion(
-      shape: AppShape.md,
-      overlay: PressRegion.hoverOverlay,
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: showIcon ? 10 : 0,
-          vertical: MacOSStyle.of(context) ? 4 : 8,
-        ),
-        child: Row(
-          mainAxisSize: showIcon ? MainAxisSize.max : MainAxisSize.min,
-          spacing: showIcon ? 11 : 14,
-          children: [
-            if (showIcon)
-              Container(
-                width: 32,
-                height: 32,
-                decoration: ShapeDecoration(
-                  color: Color.alphaBlend(
-                    colorScheme.primary.withValues(alpha: value ? 0.28 : 0.16),
-                    BusinessPalette.deep,
-                  ),
-                  shape: AppShape.sm,
-                ),
-                child: Center(
-                  child: GlyphIcon(
-                    glyph,
-                    size: 17,
-                    color: value
-                        ? BusinessPalette.activeGlyph
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            if (showIcon) Expanded(child: text) else text,
-            DashboardSwitch(
-              value: value,
-              onChanged: onChanged,
-              semanticLabel: title,
-              compact: compactSwitch,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class VpnCard extends ConsumerWidget {
   const VpnCard({super.key});
 
@@ -483,8 +278,10 @@ class VpnCard extends ConsumerWidget {
             DashboardDensityScope.of(context),
             context: context,
           ).copyWith(
-            top: MacOSStyle.of(context) ? 12 : 16,
-            bottom: MacOSStyle.of(context) ? 12 : 16,
+            top: MacOSStyle.of(context) && !BusinessTheme.of(context) ? 12 : 16,
+            bottom: MacOSStyle.of(context) && !BusinessTheme.of(context)
+                ? 12
+                : 16,
           ),
       onTap: () => change(!enabled),
       child: Row(

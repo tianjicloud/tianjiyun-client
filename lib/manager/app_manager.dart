@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/common/subscription_expiry.dart';
 import 'package:fl_clash/manager/notification_policy.dart';
@@ -175,12 +176,16 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
   }
 
   void _handleRoute(String value) {
-    final page = businessNotificationRoutePage(
-      value,
-      business: isTianjiSubscriptionProfile(ref.read(currentProfileProvider)),
+    final business = isTianjiSubscriptionProfile(
+      ref.read(currentProfileProvider),
     );
-    if (page == null) return;
-    ref.read(currentPageLabelProvider.notifier).toPage(page);
+    if (business && value == 'logs' && system.isDesktop) {
+      unawaited(openActivityLogs(ref.read));
+    } else {
+      final page = businessNotificationRoutePage(value, business: business);
+      if (page == null) return;
+      ref.read(currentPageLabelProvider.notifier).toPage(page);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (value == 'residential') showResidentialExitSheet(context);

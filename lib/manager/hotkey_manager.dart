@@ -130,9 +130,9 @@ class _HotKeyManagerState extends ConsumerState<HotKeyManager> {
       case HotAction.view:
         unawaited(systemAction.updateVisible());
       case HotAction.proxy:
-        systemAction.updateSystemProxy();
+        systemAction.setTakeover(DesktopTakeover.systemProxy);
       case HotAction.tun:
-        systemAction.updateTun();
+        systemAction.setTakeover(DesktopTakeover.tun);
       case HotAction.ruleMode:
         setupAction.changeMode(Mode.rule);
       case HotAction.globalMode:

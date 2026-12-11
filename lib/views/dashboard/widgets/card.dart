@@ -31,7 +31,7 @@ EdgeInsets dashboardCardPadding(
       vertical: 18,
     ),
   };
-  return context == null
+  return context == null || BusinessTheme.of(context)
       ? fallback
       : MacOSMetrics.cardPadding(context, fallback);
 }
@@ -40,7 +40,7 @@ double dashboardCardRadius(DashboardDensity density, {BuildContext? context}) {
   final fallback = density.isDesktop
       ? DashboardCorner.desktopCard
       : DashboardCorner.mobileCard;
-  return context == null
+  return context == null || BusinessTheme.of(context)
       ? fallback
       : MacOSMetrics.cardRadius(context, fallback: fallback);
 }
@@ -84,14 +84,13 @@ class DashboardCard extends StatelessWidget {
     final density = DashboardDensityScope.of(context);
     final business = BusinessTheme.of(context);
     final shape = AppShape.all(
-      MacOSMetrics.cardRadius(
-        context,
-        fallback:
-            radius ??
-            (business
-                ? TjRadius.card
-                : dashboardCardRadius(density, context: context)),
-      ),
+      business
+          ? radius ?? TjRadius.card
+          : MacOSMetrics.cardRadius(
+              context,
+              fallback:
+                  radius ?? dashboardCardRadius(density, context: context),
+            ),
     );
     final cardPadding =
         padding ??
@@ -563,15 +562,14 @@ class DashboardChip extends StatelessWidget {
             tone == DashboardChipTone.idle
         ? BusinessPalette.heroChipText
         : foreground;
+    final business = BusinessTheme.of(context);
+    final chipHeight =
+        (large ? 28.0 : 24.0) *
+        (business ? DashboardDensityScope.scaleOf(context) : 1);
     return Container(
-      height: MacOSMetrics.chipHeight(
-        context,
-        fallback:
-            (large ? 28.0 : 24.0) *
-            (BusinessTheme.of(context)
-                ? DashboardDensityScope.scaleOf(context)
-                : 1),
-      ),
+      height: business
+          ? chipHeight
+          : MacOSMetrics.chipHeight(context, fallback: chipHeight),
       padding: EdgeInsets.symmetric(horizontal: large ? 10 : 9),
       decoration: ShapeDecoration(color: background, shape: AppShape.full),
       child: Row(
@@ -758,14 +756,23 @@ class DashboardSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MacOSMetrics.switchWidth(
-      context,
-      fallback: compact ? 40 : trackWidth,
-    );
-    final height = MacOSMetrics.switchHeight(
-      context,
-      fallback: compact ? 24 : Switch.trackHeight,
-    );
+    final business = BusinessTheme.of(context);
+    final width = business
+        ? compact
+              ? 40.0
+              : trackWidth
+        : MacOSMetrics.switchWidth(
+            context,
+            fallback: compact ? 40 : trackWidth,
+          );
+    final height = business
+        ? compact
+              ? 24.0
+              : Switch.trackHeight
+        : MacOSMetrics.switchHeight(
+            context,
+            fallback: compact ? 24 : Switch.trackHeight,
+          );
     return SizedBox(
       width: width,
       height: height,
@@ -827,12 +834,13 @@ class DashboardSwitchRow extends StatelessWidget {
     required Iterable<String> titles,
   }) {
     final style = DashboardText.rowTitle(context);
-    final room =
-        width -
-        padding.horizontal -
-        iconSize -
-        _gap * 2 -
-        MacOSMetrics.switchWidth(context, fallback: DashboardSwitch.trackWidth);
+    final switchWidth = BusinessTheme.of(context)
+        ? DashboardSwitch.trackWidth
+        : MacOSMetrics.switchWidth(
+            context,
+            fallback: DashboardSwitch.trackWidth,
+          );
+    final room = width - padding.horizontal - iconSize - _gap * 2 - switchWidth;
     return titles.every(
       (title) =>
           globalState.measure

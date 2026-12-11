@@ -7,8 +7,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
-import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/app_background.dart';
@@ -28,10 +28,9 @@ class ThemeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (business) {
-      return Consumer(
-        builder: (context, ref, _) => ref.watch(isMobileViewProvider)
-            ? const _BusinessMobileThemeView()
-            : const _BusinessThemeView(),
+      return BaseScaffold(
+        title: context.appLocalizations.businessToolsAppearanceLanguage,
+        body: const _BusinessThemeContent(),
       );
     }
     final appLocalizations = context.appLocalizations;
@@ -121,38 +120,8 @@ class _FollowSystemAccentItem extends StatelessWidget {
   );
 }
 
-class _BusinessMobileThemeView extends ConsumerWidget {
-  const _BusinessMobileThemeView();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.appLocalizations;
-    return Scaffold(
-      title: l10n.businessToolsAppearanceLanguage,
-      body: _BusinessThemeContent(
-        topPadding: context.sectionsTopPadding,
-        showLanguage: true,
-      ),
-    );
-  }
-}
-
-class _BusinessThemeView extends StatelessWidget {
-  const _BusinessThemeView();
-
-  @override
-  Widget build(BuildContext context) =>
-      const _BusinessThemeContent(topPadding: 0);
-}
-
 class _BusinessThemeContent extends ConsumerWidget {
-  const _BusinessThemeContent({
-    required this.topPadding,
-    this.showLanguage = false,
-  });
-
-  final double topPadding;
-  final bool showLanguage;
+  const _BusinessThemeContent();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,7 +131,7 @@ class _BusinessThemeContent extends ConsumerWidget {
     );
     return ListView(
       padding: EdgeInsets.only(
-        top: topPadding,
+        top: context.contentTopPadding,
         bottom: context.bottomInset + TjSpace.xxl,
       ),
       children: [
@@ -203,7 +172,7 @@ class _BusinessThemeContent extends ConsumerWidget {
                   children: const [_TextSizeSelector()],
                 ),
                 const _MoreAppearanceSection(),
-                if (showLanguage)
+                if (context.isMobileView)
                   TjSection(
                     title: l10n.language,
                     children: [
@@ -1248,19 +1217,13 @@ class _ColorSwatch extends StatelessWidget {
                   child: _EyedropperBadge(size: _badge),
                 ),
               if (MacOSStyle.of(context)) ...[
-                if (selected)
-                  GlyphIcon(AppGlyphs.check, size: 18, fill: 1, color: check),
+                if (selected) DrawnCheck(size: 18, color: check),
               ] else ...[
                 AnimatedScale(
                   scale: selected ? 1 : 0,
                   duration: _duration,
                   curve: Curves.easeOutBack,
-                  child: GlyphIcon(
-                    AppGlyphs.check,
-                    size: 18,
-                    fill: 1,
-                    color: check,
-                  ),
+                  child: DrawnCheck(size: 18, color: check),
                 ),
               ],
             ],

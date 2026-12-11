@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/scripts.dart';
@@ -77,7 +78,7 @@ class _ScriptOption extends StatelessWidget {
     return DecorationListItem(
       isSelected: isSelected,
       title: Text(label),
-      trailing: isSelected ? const SelectionCheck() : null,
+      trailing: isSelected ? const DrawnCheck(size: 24) : null,
       onPressed: onSelected,
     );
   }

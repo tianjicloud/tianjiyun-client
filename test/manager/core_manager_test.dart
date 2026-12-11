@@ -549,6 +549,52 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets(
+    'a failed TUN start records the fallback without a duplicate banner and a '
+    'restart or disconnect resets it',
+    (tester) async {
+      final coreInterface = _coreInterface();
+      final container = await _pumpCoreManager(tester, coreInterface);
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+
+      const event = CoreEvent(
+        type: CoreEventType.tunState,
+        data: {'requested': true, 'running': false},
+      );
+      coreEventManager.sendEvent(event);
+      await tester.pump();
+
+      expect(container.read(tunStartFailedProvider), isTrue);
+      expect(
+        find.text(currentAppLocalizations.tunStartFailedFallback),
+        findsNothing,
+      );
+
+      coreEventManager.sendEvent(event);
+      await tester.pump();
+      expect(
+        find.text(currentAppLocalizations.tunStartFailedFallback),
+        findsNothing,
+      );
+
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connecting;
+      await tester.pump();
+      expect(container.read(tunStartFailedProvider), isFalse);
+
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      coreEventManager.sendEvent(event);
+      await tester.pump();
+      expect(container.read(tunStartFailedProvider), isTrue);
+
+      container.read(coreStatusProvider.notifier).value =
+          CoreStatus.disconnected;
+      await tester.pump();
+      expect(container.read(tunStartFailedProvider), isFalse);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('non-geo Core errors go to the log, not a raw banner', (
     tester,
   ) async {

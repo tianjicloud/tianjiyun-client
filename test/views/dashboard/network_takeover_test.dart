@@ -1,3 +1,4 @@
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -65,6 +66,9 @@ void main() {
       overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
     globalState.container = container;
+    container
+      ..listen(patchClashConfigProvider, (_, _) {})
+      ..listen(networkSettingProvider, (_, _) {});
     container.read(viewSizeProvider.notifier).value = const Size(400, 800);
   });
 
@@ -169,7 +173,7 @@ void main() {
       'short', (tester) async {
     Future<void> pumpTile(
       double width, [
-      TakeoverSwitch kind = TakeoverSwitch.systemProxy,
+      DesktopTakeover kind = DesktopTakeover.systemProxy,
     ]) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -207,7 +211,32 @@ void main() {
     );
     expect(tester.takeException(), isNull);
 
-    await pumpTile(200, TakeoverSwitch.tun);
+    await pumpTile(200, DesktopTakeover.tun);
     expect(find.byType(ShapeBadge), findsNothing);
   });
+
+  testWidgets(
+    'both stored on shows only TUN, and turning TUN off selects system proxy',
+    (tester) async {
+      await pumpCard(tester, const NetworkTakeoverCard());
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<DashboardSwitch>(switchOf(_rowCases[0])).value,
+        isFalse,
+      );
+      expect(
+        tester.widget<DashboardSwitch>(switchOf(_rowCases[1])).value,
+        isTrue,
+      );
+
+      await tester.tap(switchOf(_rowCases[1]));
+      await tester.pumpAndSettle();
+      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
+      expect(container.read(networkSettingProvider).systemProxy, isTrue);
+    },
+  );
 }

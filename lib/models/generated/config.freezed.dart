@@ -2158,7 +2158,7 @@ as AppProxyMatchType,
 /// @nodoc
 mixin _$NetworkProps {
 
- bool get systemProxy; List<String> get bypassDomain; bool get bypassPrivateRoute; bool get autoSetSystemDns; bool get appendSystemDns; bool get antiLeakMode; bool get appProxyEnabled; List<String> get appProxyPresetIds; List<AppProxyCustomEntry> get appProxyCustomEntries; Map<String, List<String>> get appProxyTargets; AuthenticationProps get authentication;
+ bool get systemProxy; bool get tunAuthorizationDeclined; List<String> get bypassDomain; bool get bypassPrivateRoute; bool get autoSetSystemDns; bool get appendSystemDns; bool get antiLeakMode; bool get appProxyEnabled; List<String> get appProxyPresetIds; List<AppProxyCustomEntry> get appProxyCustomEntries; Map<String, List<String>> get appProxyTargets; AuthenticationProps get authentication;
 /// Create a copy of NetworkProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2172,20 +2172,20 @@ $NetworkPropsCopyWith<NetworkProps> get copyWith => _$NetworkPropsCopyWithImpl<N
 @override
 bool operator ==(Object other) {
   final _this = this as NetworkProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NetworkProps&&(identical(other.systemProxy, _this.systemProxy) || other.systemProxy == _this.systemProxy)&&const DeepCollectionEquality().equals(other.bypassDomain, _this.bypassDomain)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute)&&(identical(other.autoSetSystemDns, _this.autoSetSystemDns) || other.autoSetSystemDns == _this.autoSetSystemDns)&&(identical(other.appendSystemDns, _this.appendSystemDns) || other.appendSystemDns == _this.appendSystemDns)&&(identical(other.antiLeakMode, _this.antiLeakMode) || other.antiLeakMode == _this.antiLeakMode)&&(identical(other.appProxyEnabled, _this.appProxyEnabled) || other.appProxyEnabled == _this.appProxyEnabled)&&const DeepCollectionEquality().equals(other.appProxyPresetIds, _this.appProxyPresetIds)&&const DeepCollectionEquality().equals(other.appProxyCustomEntries, _this.appProxyCustomEntries)&&const DeepCollectionEquality().equals(other.appProxyTargets, _this.appProxyTargets)&&(identical(other.authentication, _this.authentication) || other.authentication == _this.authentication));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NetworkProps&&(identical(other.systemProxy, _this.systemProxy) || other.systemProxy == _this.systemProxy)&&(identical(other.tunAuthorizationDeclined, _this.tunAuthorizationDeclined) || other.tunAuthorizationDeclined == _this.tunAuthorizationDeclined)&&const DeepCollectionEquality().equals(other.bypassDomain, _this.bypassDomain)&&(identical(other.bypassPrivateRoute, _this.bypassPrivateRoute) || other.bypassPrivateRoute == _this.bypassPrivateRoute)&&(identical(other.autoSetSystemDns, _this.autoSetSystemDns) || other.autoSetSystemDns == _this.autoSetSystemDns)&&(identical(other.appendSystemDns, _this.appendSystemDns) || other.appendSystemDns == _this.appendSystemDns)&&(identical(other.antiLeakMode, _this.antiLeakMode) || other.antiLeakMode == _this.antiLeakMode)&&(identical(other.appProxyEnabled, _this.appProxyEnabled) || other.appProxyEnabled == _this.appProxyEnabled)&&const DeepCollectionEquality().equals(other.appProxyPresetIds, _this.appProxyPresetIds)&&const DeepCollectionEquality().equals(other.appProxyCustomEntries, _this.appProxyCustomEntries)&&const DeepCollectionEquality().equals(other.appProxyTargets, _this.appProxyTargets)&&(identical(other.authentication, _this.authentication) || other.authentication == _this.authentication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as NetworkProps;
-  return Object.hash(runtimeType,_this.systemProxy,const DeepCollectionEquality().hash(_this.bypassDomain),_this.bypassPrivateRoute,_this.autoSetSystemDns,_this.appendSystemDns,_this.antiLeakMode,_this.appProxyEnabled,const DeepCollectionEquality().hash(_this.appProxyPresetIds),const DeepCollectionEquality().hash(_this.appProxyCustomEntries),const DeepCollectionEquality().hash(_this.appProxyTargets),_this.authentication);
+  return Object.hash(runtimeType,_this.systemProxy,_this.tunAuthorizationDeclined,const DeepCollectionEquality().hash(_this.bypassDomain),_this.bypassPrivateRoute,_this.autoSetSystemDns,_this.appendSystemDns,_this.antiLeakMode,_this.appProxyEnabled,const DeepCollectionEquality().hash(_this.appProxyPresetIds),const DeepCollectionEquality().hash(_this.appProxyCustomEntries),const DeepCollectionEquality().hash(_this.appProxyTargets),_this.authentication);
 }
 
 @override
 String toString() {
   final _this = this as NetworkProps;
-  return 'NetworkProps(systemProxy: ${_this.systemProxy}, bypassDomain: ${_this.bypassDomain}, bypassPrivateRoute: ${_this.bypassPrivateRoute}, autoSetSystemDns: ${_this.autoSetSystemDns}, appendSystemDns: ${_this.appendSystemDns}, antiLeakMode: ${_this.antiLeakMode}, appProxyEnabled: ${_this.appProxyEnabled}, appProxyPresetIds: ${_this.appProxyPresetIds}, appProxyCustomEntries: ${_this.appProxyCustomEntries}, appProxyTargets: ${_this.appProxyTargets}, authentication: ${_this.authentication})';
+  return 'NetworkProps(systemProxy: ${_this.systemProxy}, tunAuthorizationDeclined: ${_this.tunAuthorizationDeclined}, bypassDomain: ${_this.bypassDomain}, bypassPrivateRoute: ${_this.bypassPrivateRoute}, autoSetSystemDns: ${_this.autoSetSystemDns}, appendSystemDns: ${_this.appendSystemDns}, antiLeakMode: ${_this.antiLeakMode}, appProxyEnabled: ${_this.appProxyEnabled}, appProxyPresetIds: ${_this.appProxyPresetIds}, appProxyCustomEntries: ${_this.appProxyCustomEntries}, appProxyTargets: ${_this.appProxyTargets}, authentication: ${_this.authentication})';
 }
 
 
@@ -2196,7 +2196,7 @@ abstract mixin class $NetworkPropsCopyWith<$Res>  {
   factory $NetworkPropsCopyWith(NetworkProps value, $Res Function(NetworkProps) _then) = _$NetworkPropsCopyWithImpl;
 @useResult
 $Res call({
- bool systemProxy, List<String> bypassDomain, bool bypassPrivateRoute, bool autoSetSystemDns, bool appendSystemDns, bool antiLeakMode, bool appProxyEnabled, List<String> appProxyPresetIds, List<AppProxyCustomEntry> appProxyCustomEntries, Map<String, List<String>> appProxyTargets, AuthenticationProps authentication
+ bool systemProxy, bool tunAuthorizationDeclined, List<String> bypassDomain, bool bypassPrivateRoute, bool autoSetSystemDns, bool appendSystemDns, bool antiLeakMode, bool appProxyEnabled, List<String> appProxyPresetIds, List<AppProxyCustomEntry> appProxyCustomEntries, Map<String, List<String>> appProxyTargets, AuthenticationProps authentication
 });
 
 
@@ -2213,9 +2213,10 @@ class _$NetworkPropsCopyWithImpl<$Res>
 
 /// Create a copy of NetworkProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? systemProxy = null,Object? bypassDomain = null,Object? bypassPrivateRoute = null,Object? autoSetSystemDns = null,Object? appendSystemDns = null,Object? antiLeakMode = null,Object? appProxyEnabled = null,Object? appProxyPresetIds = null,Object? appProxyCustomEntries = null,Object? appProxyTargets = null,Object? authentication = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? systemProxy = null,Object? tunAuthorizationDeclined = null,Object? bypassDomain = null,Object? bypassPrivateRoute = null,Object? autoSetSystemDns = null,Object? appendSystemDns = null,Object? antiLeakMode = null,Object? appProxyEnabled = null,Object? appProxyPresetIds = null,Object? appProxyCustomEntries = null,Object? appProxyTargets = null,Object? authentication = null,}) {
   return _then(NetworkProps(
 systemProxy: null == systemProxy ? _self.systemProxy : systemProxy // ignore: cast_nullable_to_non_nullable
+as bool,tunAuthorizationDeclined: null == tunAuthorizationDeclined ? _self.tunAuthorizationDeclined : tunAuthorizationDeclined // ignore: cast_nullable_to_non_nullable
 as bool,bypassDomain: null == bypassDomain ? _self.bypassDomain : bypassDomain // ignore: cast_nullable_to_non_nullable
 as List<String>,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,autoSetSystemDns: null == autoSetSystemDns ? _self.autoSetSystemDns : autoSetSystemDns // ignore: cast_nullable_to_non_nullable
@@ -2320,10 +2321,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool systemProxy,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool systemProxy,  bool tunAuthorizationDeclined,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NetworkProps() when $default != null:
-return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
+return $default(_that.systemProxy,_that.tunAuthorizationDeclined,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
   return orElse();
 
 }
@@ -2341,10 +2342,10 @@ return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool systemProxy,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool systemProxy,  bool tunAuthorizationDeclined,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)  $default,) {final _that = this;
 switch (_that) {
 case _NetworkProps():
-return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
+return $default(_that.systemProxy,_that.tunAuthorizationDeclined,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2361,10 +2362,10 @@ return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool systemProxy,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool systemProxy,  bool tunAuthorizationDeclined,  List<String> bypassDomain,  bool bypassPrivateRoute,  bool autoSetSystemDns,  bool appendSystemDns,  bool antiLeakMode,  bool appProxyEnabled,  List<String> appProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries,  Map<String, List<String>> appProxyTargets,  AuthenticationProps authentication)?  $default,) {final _that = this;
 switch (_that) {
 case _NetworkProps() when $default != null:
-return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
+return $default(_that.systemProxy,_that.tunAuthorizationDeclined,_that.bypassDomain,_that.bypassPrivateRoute,_that.autoSetSystemDns,_that.appendSystemDns,_that.antiLeakMode,_that.appProxyEnabled,_that.appProxyPresetIds,_that.appProxyCustomEntries,_that.appProxyTargets,_that.authentication);case _:
   return null;
 
 }
@@ -2376,10 +2377,11 @@ return $default(_that.systemProxy,_that.bypassDomain,_that.bypassPrivateRoute,_t
 
 @JsonSerializable(explicitToJson: true)
 class _NetworkProps implements NetworkProps {
-  const _NetworkProps({this.systemProxy = true,  List<String> bypassDomain = defaultBypassDomain, this.bypassPrivateRoute = true, this.autoSetSystemDns = true, this.appendSystemDns = false, this.antiLeakMode = true, this.appProxyEnabled = false,  List<String> appProxyPresetIds = defaultAppProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries = const [],  Map<String, List<String>> appProxyTargets = const {}, this.authentication = defaultAuthenticationProps}): _bypassDomain = bypassDomain,_appProxyPresetIds = appProxyPresetIds,_appProxyCustomEntries = appProxyCustomEntries,_appProxyTargets = appProxyTargets;
+  const _NetworkProps({this.systemProxy = true, this.tunAuthorizationDeclined = false,  List<String> bypassDomain = defaultBypassDomain, this.bypassPrivateRoute = true, this.autoSetSystemDns = true, this.appendSystemDns = false, this.antiLeakMode = true, this.appProxyEnabled = false,  List<String> appProxyPresetIds = defaultAppProxyPresetIds,  List<AppProxyCustomEntry> appProxyCustomEntries = const [],  Map<String, List<String>> appProxyTargets = const {}, this.authentication = defaultAuthenticationProps}): _bypassDomain = bypassDomain,_appProxyPresetIds = appProxyPresetIds,_appProxyCustomEntries = appProxyCustomEntries,_appProxyTargets = appProxyTargets;
   factory _NetworkProps.fromJson(Map<String, dynamic> json) => _$NetworkPropsFromJson(json);
 
 @override@JsonKey() final  bool systemProxy;
+@override@JsonKey() final  bool tunAuthorizationDeclined;
  final  List<String> _bypassDomain;
 @override@JsonKey() List<String> get bypassDomain {
   if (_bypassDomain is EqualUnmodifiableListView) return _bypassDomain;
@@ -2428,18 +2430,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NetworkProps&&(identical(other.systemProxy, systemProxy) || other.systemProxy == systemProxy)&&const DeepCollectionEquality().equals(other.bypassDomain, _bypassDomain)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute)&&(identical(other.autoSetSystemDns, autoSetSystemDns) || other.autoSetSystemDns == autoSetSystemDns)&&(identical(other.appendSystemDns, appendSystemDns) || other.appendSystemDns == appendSystemDns)&&(identical(other.antiLeakMode, antiLeakMode) || other.antiLeakMode == antiLeakMode)&&(identical(other.appProxyEnabled, appProxyEnabled) || other.appProxyEnabled == appProxyEnabled)&&const DeepCollectionEquality().equals(other.appProxyPresetIds, _appProxyPresetIds)&&const DeepCollectionEquality().equals(other.appProxyCustomEntries, _appProxyCustomEntries)&&const DeepCollectionEquality().equals(other.appProxyTargets, _appProxyTargets)&&(identical(other.authentication, authentication) || other.authentication == authentication));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NetworkProps&&(identical(other.systemProxy, systemProxy) || other.systemProxy == systemProxy)&&(identical(other.tunAuthorizationDeclined, tunAuthorizationDeclined) || other.tunAuthorizationDeclined == tunAuthorizationDeclined)&&const DeepCollectionEquality().equals(other.bypassDomain, _bypassDomain)&&(identical(other.bypassPrivateRoute, bypassPrivateRoute) || other.bypassPrivateRoute == bypassPrivateRoute)&&(identical(other.autoSetSystemDns, autoSetSystemDns) || other.autoSetSystemDns == autoSetSystemDns)&&(identical(other.appendSystemDns, appendSystemDns) || other.appendSystemDns == appendSystemDns)&&(identical(other.antiLeakMode, antiLeakMode) || other.antiLeakMode == antiLeakMode)&&(identical(other.appProxyEnabled, appProxyEnabled) || other.appProxyEnabled == appProxyEnabled)&&const DeepCollectionEquality().equals(other.appProxyPresetIds, _appProxyPresetIds)&&const DeepCollectionEquality().equals(other.appProxyCustomEntries, _appProxyCustomEntries)&&const DeepCollectionEquality().equals(other.appProxyTargets, _appProxyTargets)&&(identical(other.authentication, authentication) || other.authentication == authentication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,systemProxy,const DeepCollectionEquality().hash(_bypassDomain),bypassPrivateRoute,autoSetSystemDns,appendSystemDns,antiLeakMode,appProxyEnabled,const DeepCollectionEquality().hash(_appProxyPresetIds),const DeepCollectionEquality().hash(_appProxyCustomEntries),const DeepCollectionEquality().hash(_appProxyTargets),authentication);
+    return Object.hash(runtimeType,systemProxy,tunAuthorizationDeclined,const DeepCollectionEquality().hash(_bypassDomain),bypassPrivateRoute,autoSetSystemDns,appendSystemDns,antiLeakMode,appProxyEnabled,const DeepCollectionEquality().hash(_appProxyPresetIds),const DeepCollectionEquality().hash(_appProxyCustomEntries),const DeepCollectionEquality().hash(_appProxyTargets),authentication);
 }
 
 @override
 String toString() {
-    return 'NetworkProps(systemProxy: $systemProxy, bypassDomain: $bypassDomain, bypassPrivateRoute: $bypassPrivateRoute, autoSetSystemDns: $autoSetSystemDns, appendSystemDns: $appendSystemDns, antiLeakMode: $antiLeakMode, appProxyEnabled: $appProxyEnabled, appProxyPresetIds: $appProxyPresetIds, appProxyCustomEntries: $appProxyCustomEntries, appProxyTargets: $appProxyTargets, authentication: $authentication)';
+    return 'NetworkProps(systemProxy: $systemProxy, tunAuthorizationDeclined: $tunAuthorizationDeclined, bypassDomain: $bypassDomain, bypassPrivateRoute: $bypassPrivateRoute, autoSetSystemDns: $autoSetSystemDns, appendSystemDns: $appendSystemDns, antiLeakMode: $antiLeakMode, appProxyEnabled: $appProxyEnabled, appProxyPresetIds: $appProxyPresetIds, appProxyCustomEntries: $appProxyCustomEntries, appProxyTargets: $appProxyTargets, authentication: $authentication)';
 }
 
 
@@ -2450,7 +2452,7 @@ abstract mixin class _$NetworkPropsCopyWith<$Res> implements $NetworkPropsCopyWi
   factory _$NetworkPropsCopyWith(_NetworkProps value, $Res Function(_NetworkProps) _then) = __$NetworkPropsCopyWithImpl;
 @override @useResult
 $Res call({
- bool systemProxy, List<String> bypassDomain, bool bypassPrivateRoute, bool autoSetSystemDns, bool appendSystemDns, bool antiLeakMode, bool appProxyEnabled, List<String> appProxyPresetIds, List<AppProxyCustomEntry> appProxyCustomEntries, Map<String, List<String>> appProxyTargets, AuthenticationProps authentication
+ bool systemProxy, bool tunAuthorizationDeclined, List<String> bypassDomain, bool bypassPrivateRoute, bool autoSetSystemDns, bool appendSystemDns, bool antiLeakMode, bool appProxyEnabled, List<String> appProxyPresetIds, List<AppProxyCustomEntry> appProxyCustomEntries, Map<String, List<String>> appProxyTargets, AuthenticationProps authentication
 });
 
 
@@ -2467,9 +2469,10 @@ class __$NetworkPropsCopyWithImpl<$Res>
 
 /// Create a copy of NetworkProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? systemProxy = null,Object? bypassDomain = null,Object? bypassPrivateRoute = null,Object? autoSetSystemDns = null,Object? appendSystemDns = null,Object? antiLeakMode = null,Object? appProxyEnabled = null,Object? appProxyPresetIds = null,Object? appProxyCustomEntries = null,Object? appProxyTargets = null,Object? authentication = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? systemProxy = null,Object? tunAuthorizationDeclined = null,Object? bypassDomain = null,Object? bypassPrivateRoute = null,Object? autoSetSystemDns = null,Object? appendSystemDns = null,Object? antiLeakMode = null,Object? appProxyEnabled = null,Object? appProxyPresetIds = null,Object? appProxyCustomEntries = null,Object? appProxyTargets = null,Object? authentication = null,}) {
   return _then(_NetworkProps(
 systemProxy: null == systemProxy ? _self.systemProxy : systemProxy // ignore: cast_nullable_to_non_nullable
+as bool,tunAuthorizationDeclined: null == tunAuthorizationDeclined ? _self.tunAuthorizationDeclined : tunAuthorizationDeclined // ignore: cast_nullable_to_non_nullable
 as bool,bypassDomain: null == bypassDomain ? _self._bypassDomain : bypassDomain // ignore: cast_nullable_to_non_nullable
 as List<String>,bypassPrivateRoute: null == bypassPrivateRoute ? _self.bypassPrivateRoute : bypassPrivateRoute // ignore: cast_nullable_to_non_nullable
 as bool,autoSetSystemDns: null == autoSetSystemDns ? _self.autoSetSystemDns : autoSetSystemDns // ignore: cast_nullable_to_non_nullable
@@ -2500,7 +2503,7 @@ $AuthenticationPropsCopyWith<$Res> get authentication {
 /// @nodoc
 mixin _$ProxiesStyleProps {
 
- ProxiesType get type; ProxiesSortType get sortType; ProxiesLayout get layout; BusinessProxiesView get businessProxiesView;@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle get iconStyle;@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType get cardType; int get businessLineColumns; bool get hideTimeoutProxies;
+ ProxiesType get type;@JsonKey(name: 'lineSortType') ProxiesSortType get sortType; ProxiesLayout get layout; BusinessProxiesView get businessProxiesView;@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle get iconStyle;@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType get cardType; int get businessLineColumns; bool get hideTimeoutProxies;
 /// Create a copy of ProxiesStyleProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2538,7 +2541,7 @@ abstract mixin class $ProxiesStylePropsCopyWith<$Res>  {
   factory $ProxiesStylePropsCopyWith(ProxiesStyleProps value, $Res Function(ProxiesStyleProps) _then) = _$ProxiesStylePropsCopyWithImpl;
 @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
+ ProxiesType type,@JsonKey(name: 'lineSortType') ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
 });
 
 
@@ -2650,7 +2653,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ProxiesType type, @JsonKey(name: 'lineSortType')  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps() when $default != null:
 return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
@@ -2671,7 +2674,7 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ProxiesType type, @JsonKey(name: 'lineSortType')  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps():
 return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
@@ -2691,7 +2694,7 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type,  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ProxiesType type, @JsonKey(name: 'lineSortType')  ProxiesSortType sortType,  ProxiesLayout layout,  BusinessProxiesView businessProxiesView, @JsonKey(fromJson: proxiesIconStyleSafeFromJson)  ProxiesIconStyle iconStyle, @JsonKey(fromJson: proxyCardTypeSafeFromJson)  ProxyCardType cardType,  int businessLineColumns,  bool hideTimeoutProxies)?  $default,) {final _that = this;
 switch (_that) {
 case _ProxiesStyleProps() when $default != null:
 return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView,_that.iconStyle,_that.cardType,_that.businessLineColumns,_that.hideTimeoutProxies);case _:
@@ -2706,11 +2709,11 @@ return $default(_that.type,_that.sortType,_that.layout,_that.businessProxiesView
 @JsonSerializable()
 
 class _ProxiesStyleProps implements ProxiesStyleProps {
-  const _ProxiesStyleProps({this.type = ProxiesType.list, this.sortType = ProxiesSortType.none, this.layout = ProxiesLayout.standard, this.businessProxiesView = BusinessProxiesView.cards, @JsonKey(fromJson: proxiesIconStyleSafeFromJson) this.iconStyle = ProxiesIconStyle.filled, @JsonKey(fromJson: proxyCardTypeSafeFromJson) this.cardType = ProxyCardType.standard, this.businessLineColumns = 0, this.hideTimeoutProxies = false});
+  const _ProxiesStyleProps({this.type = ProxiesType.list, @JsonKey(name: 'lineSortType') this.sortType = ProxiesSortType.delay, this.layout = ProxiesLayout.standard, this.businessProxiesView = BusinessProxiesView.cards, @JsonKey(fromJson: proxiesIconStyleSafeFromJson) this.iconStyle = ProxiesIconStyle.filled, @JsonKey(fromJson: proxyCardTypeSafeFromJson) this.cardType = ProxyCardType.standard, this.businessLineColumns = 0, this.hideTimeoutProxies = false});
   factory _ProxiesStyleProps.fromJson(Map<String, dynamic> json) => _$ProxiesStylePropsFromJson(json);
 
 @override@JsonKey() final  ProxiesType type;
-@override@JsonKey() final  ProxiesSortType sortType;
+@override@JsonKey(name: 'lineSortType') final  ProxiesSortType sortType;
 @override@JsonKey() final  ProxiesLayout layout;
 @override@JsonKey() final  BusinessProxiesView businessProxiesView;
 @override@JsonKey(fromJson: proxiesIconStyleSafeFromJson) final  ProxiesIconStyle iconStyle;
@@ -2753,7 +2756,7 @@ abstract mixin class _$ProxiesStylePropsCopyWith<$Res> implements $ProxiesStyleP
   factory _$ProxiesStylePropsCopyWith(_ProxiesStyleProps value, $Res Function(_ProxiesStyleProps) _then) = __$ProxiesStylePropsCopyWithImpl;
 @override @useResult
 $Res call({
- ProxiesType type, ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
+ ProxiesType type,@JsonKey(name: 'lineSortType') ProxiesSortType sortType, ProxiesLayout layout, BusinessProxiesView businessProxiesView,@JsonKey(fromJson: proxiesIconStyleSafeFromJson) ProxiesIconStyle iconStyle,@JsonKey(fromJson: proxyCardTypeSafeFromJson) ProxyCardType cardType, int businessLineColumns, bool hideTimeoutProxies
 });
 
 

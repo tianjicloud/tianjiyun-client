@@ -329,6 +329,7 @@ _NetworkProps _$NetworkPropsFromJson(
   Map<String, dynamic> json,
 ) => _NetworkProps(
   systemProxy: json['systemProxy'] as bool? ?? true,
+  tunAuthorizationDeclined: json['tunAuthorizationDeclined'] as bool? ?? false,
   bypassDomain:
       (json['bypassDomain'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -365,6 +366,7 @@ _NetworkProps _$NetworkPropsFromJson(
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
     <String, dynamic>{
       'systemProxy': instance.systemProxy,
+      'tunAuthorizationDeclined': instance.tunAuthorizationDeclined,
       'bypassDomain': instance.bypassDomain,
       'bypassPrivateRoute': instance.bypassPrivateRoute,
       'autoSetSystemDns': instance.autoSetSystemDns,
@@ -385,8 +387,8 @@ _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>
           $enumDecodeNullable(_$ProxiesTypeEnumMap, json['type']) ??
           ProxiesType.list,
       sortType:
-          $enumDecodeNullable(_$ProxiesSortTypeEnumMap, json['sortType']) ??
-          ProxiesSortType.none,
+          $enumDecodeNullable(_$ProxiesSortTypeEnumMap, json['lineSortType']) ??
+          ProxiesSortType.delay,
       layout:
           $enumDecodeNullable(_$ProxiesLayoutEnumMap, json['layout']) ??
           ProxiesLayout.standard,
@@ -409,7 +411,7 @@ _ProxiesStyleProps _$ProxiesStylePropsFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ProxiesStylePropsToJson(_ProxiesStyleProps instance) =>
     <String, dynamic>{
       'type': _$ProxiesTypeEnumMap[instance.type]!,
-      'sortType': _$ProxiesSortTypeEnumMap[instance.sortType]!,
+      'lineSortType': _$ProxiesSortTypeEnumMap[instance.sortType]!,
       'layout': _$ProxiesLayoutEnumMap[instance.layout]!,
       'businessProxiesView':
           _$BusinessProxiesViewEnumMap[instance.businessProxiesView]!,

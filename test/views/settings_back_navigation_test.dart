@@ -117,7 +117,7 @@ void main() {
     debugDefaultTargetPlatformOverride = previousPlatform;
   });
 
-  testWidgets('mobile system service page returns to the tools list', (
+  testWidgets('mobile tools opens the settings categories and returns', (
     tester,
   ) async {
     await _pumpTools(
@@ -128,7 +128,8 @@ void main() {
     );
 
     final l10n = tester.element(find.byType(ToolsView)).appLocalizations;
-    final row = find.text(l10n.systemService);
+    expect(find.byType(BusinessSettingsMobileView), findsOneWidget);
+    final row = find.text(l10n.businessSettingsAdvanced);
     await tester.scrollUntilVisible(
       row,
       300,
@@ -136,13 +137,11 @@ void main() {
     );
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.byType(SystemServiceView), findsOneWidget);
+    expect(find.byType(BusinessSettingsCategoryView), findsOneWidget);
 
-    await _expectReturnsTo(
-      tester,
-      find.byType(SystemServiceView),
-      find.text(l10n.tools),
-    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BusinessSettingsMobileView), findsOneWidget);
   });
 
   testWidgets('mobile general page returns to the tools list', (tester) async {
@@ -186,7 +185,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('mobile advanced network settings pages all return', (
+  testWidgets('mobile advanced subpages return to the category', (
     tester,
   ) async {
     await _pumpTools(
@@ -198,26 +197,14 @@ void main() {
     );
 
     final l10n = tester.element(find.byType(ToolsView)).appLocalizations;
-    final advanced = find.text(l10n.businessAdvancedNetworkSettings);
-    await tester.scrollUntilVisible(
-      advanced,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(advanced);
+    await tester.tap(find.text(l10n.businessSettingsAdvanced));
     await tester.pumpAndSettle();
-    expect(advanced, findsOneWidget);
+    expect(find.byType(BusinessSettingsCategoryView), findsOneWidget);
 
-    final rows = [
-      l10n.businessNetworkStack,
-      l10n.businessMoreVpnSettings,
-      l10n.dnsMode,
-      l10n.sniffer,
-      l10n.businessOverrideSettings,
-      l10n.businessOnDemandConnection,
+    final rows = <String>[
+      l10n.businessSettingsTun,
       l10n.businessSettingsRules,
-      if (mitmFeature) l10n.mitm,
-      l10n.developerMode,
+      l10n.systemService,
     ];
     for (final title in rows) {
       final row = find.text(title);
@@ -233,7 +220,11 @@ void main() {
       expect(find.byTooltip('Back'), findsOneWidget, reason: title);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.businessVpn), findsOneWidget, reason: title);
+      expect(
+        find.byType(BusinessSettingsCategoryView),
+        findsOneWidget,
+        reason: title,
+      );
     }
     expect(tester.takeException(), isNull);
   });

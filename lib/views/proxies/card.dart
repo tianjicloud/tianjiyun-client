@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/dashboard_lines.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/region_code_badge.dart';
@@ -638,11 +639,9 @@ class _BusinessDelayText extends ConsumerWidget {
                 ? AppTextStyle.footnote.of(context, emphasized: true)
                 : BusinessText.cardDelay(context))
             .copyWith(color: color);
-    final value = Text(
-      label,
-      maxLines: 1,
-      textAlign: MacOSStyle.of(context) ? TextAlign.end : null,
-      overflow: TextOverflow.ellipsis,
+    final value = RollingNumber(
+      value: label,
+      textAlign: MacOSStyle.of(context) ? TextAlign.end : TextAlign.start,
       style: (MacOSStyle.of(context) ? style.toJetBrainsMono : style).toTabular,
     );
     return RepaintBoundary(
@@ -917,7 +916,8 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                     height: measure.textHeight(AppTextStyle.caption2),
                     width: measure.textHeight(AppTextStyle.caption2),
                     child: _withFocusRing(context, switch (phase) {
-                      DelayTestPhase.running => ActivityIndicator(
+                      DelayTestPhase.running => TestingBolt(
+                        testing: true,
                         size: measure.textHeight(AppTextStyle.caption2),
                       ),
                       DelayTestPhase.queued => GlyphIcon(
@@ -930,8 +930,8 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _handleTestCurrentDelay,
-                          child: GlyphIcon(
-                            AppGlyphs.bolt,
+                          child: TestingBolt(
+                            testing: false,
                             size: measure.textHeight(AppTextStyle.caption2),
                           ),
                         ),

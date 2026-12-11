@@ -114,7 +114,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 9;
+  static const upgradeVersion = 10;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -126,6 +126,7 @@ class Migration {
     7: _keepConfig,
     8: _enableAntiLeakByDefault,
     9: _migrateAppProxyRules,
+    10: _restoreDesktopSystemProxy,
   };
 
   Future<Config> run() async {
@@ -382,3 +383,15 @@ String? _getStoredDavPassword(Map<String, Object?>? configMap) {
 }
 
 final migration = Migration(store: const _AppMigrationStore());
+
+Config _restoreDesktopSystemProxy(Config config) {
+  if (!system.isDesktop ||
+      config.patchClashConfig.tun.enable ||
+      config.networkProps.systemProxy) {
+    return config;
+  }
+  return config.copyWith.networkProps(
+    systemProxy: true,
+    tunAuthorizationDeclined: false,
+  );
+}

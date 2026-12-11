@@ -126,16 +126,21 @@ class SystemAction extends _$SystemAction {
     await windowPort?.toggle();
   }
 
-  void updateTun() {
+  void setTakeover(DesktopTakeover value) {
     ref
         .read(patchClashConfigProvider.notifier)
-        .update((state) => state.copyWith.tun(enable: !state.tun.enable));
-  }
-
-  void updateSystemProxy() {
+        .update(
+          (state) => state.copyWith.tun(enable: value == DesktopTakeover.tun),
+        );
     ref
         .read(networkSettingProvider.notifier)
-        .update((state) => state.copyWith(systemProxy: !state.systemProxy));
+        .update(
+          (state) => state.copyWith(
+            systemProxy: value == DesktopTakeover.systemProxy,
+            tunAuthorizationDeclined:
+                value == DesktopTakeover.tun && state.tunAuthorizationDeclined,
+          ),
+        );
   }
 
   Future<void> copyProxyEnv() async {

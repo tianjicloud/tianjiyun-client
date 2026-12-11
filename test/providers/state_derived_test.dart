@@ -1121,6 +1121,149 @@ void main() {
       );
     },
   );
+
+  group('desktop takeover', () {
+    test('the stored switches derive one takeover', () {
+      expect(
+        container.read(desktopTakeoverProvider),
+        DesktopTakeover.systemProxy,
+      );
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: false));
+      expect(
+        container.read(desktopTakeoverProvider),
+        DesktopTakeover.systemProxy,
+      );
+    });
+
+    test('both stored true means TUN once it is authorized', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: true));
+
+      expect(container.read(tunAwaitingAuthorizationProvider), isTrue);
+      expect(container.read(proxyStateProvider).systemProxy, isTrue);
+
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+      expect(container.read(tunAwaitingAuthorizationProvider), isFalse);
+      expect(container.read(proxyStateProvider).systemProxy, isFalse);
+    });
+
+    test('the tray always checks exactly one takeover', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: true));
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+
+      var tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isTrue);
+      expect(tray.systemProxy, isFalse);
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: false));
+      tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isFalse);
+      expect(tray.systemProxy, isTrue);
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
+      tray = container.read(trayStateProvider);
+      expect(tray.tunEnable, isFalse);
+      expect(tray.systemProxy, isTrue);
+    });
+
+    test('a failed TUN start falls back without rewriting the takeover', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith.tun(enable: true));
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(systemProxy: false));
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+      expect(container.read(systemProxyActiveProvider), isFalse);
+
+      final failed = container.read(tunStartFailedProvider.notifier);
+      expect(failed.record(requested: true, running: false), isTrue);
+      expect(container.read(tunStartFailedProvider), isTrue);
+      expect(container.read(systemProxyActiveProvider), isTrue);
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+      expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+      expect(container.read(networkSettingProvider).systemProxy, isFalse);
+
+      expect(failed.record(requested: true, running: true), isFalse);
+      expect(container.read(tunStartFailedProvider), isFalse);
+      expect(container.read(systemProxyActiveProvider), isFalse);
+      expect(container.read(desktopTakeoverProvider), DesktopTakeover.tun);
+    });
+
+    test(
+      'an old both-off config uses system proxy even after a stale TUN failure',
+      () {
+        container
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith.tun(enable: false));
+        container
+            .read(networkSettingProvider.notifier)
+            .update((state) => state.copyWith(systemProxy: false));
+
+        final failed = container.read(tunStartFailedProvider.notifier);
+        failed.record(requested: true, running: false);
+
+        expect(container.read(tunStartFailedProvider), isTrue);
+        expect(container.read(systemProxyActiveProvider), isTrue);
+      },
+    );
+
+    test('the next successful start only clears a repeated failure', () {
+      final failed = container.read(tunStartFailedProvider.notifier);
+      expect(failed.record(requested: true, running: false), isTrue);
+      expect(failed.record(requested: true, running: false), isFalse);
+      expect(failed.record(requested: true, running: true), isFalse);
+      expect(container.read(tunStartFailedProvider), isFalse);
+      expect(failed.record(requested: true, running: false), isTrue);
+    });
+
+    test('a core reset clears the failed start', () {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update(
+            (state) => state.copyWith(tun: state.tun.copyWith(enable: true)),
+          );
+      container.read(authorizedTunEnableProvider.notifier).value =
+          TunAuthorizationState.authorized;
+      final failed = container.read(tunStartFailedProvider.notifier);
+      failed.record(requested: true, running: false);
+      expect(container.read(systemProxyActiveProvider), isTrue);
+
+      failed.reset();
+
+      expect(container.read(tunStartFailedProvider), isFalse);
+      expect(container.read(systemProxyActiveProvider), isFalse);
+    });
+  });
 }
 
 TestProfiles _profiles(ProviderContainer container) {

@@ -5,6 +5,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
@@ -32,7 +33,7 @@ class UpdateReleaseDialog extends ConsumerWidget {
   };
 
   String _versionLabel() {
-    final current = globalState.packageInfo.version;
+    final current = appVersionLabel(globalState.packageInfo.version);
     final target = tag.startsWith('v') ? tag.substring(1) : tag;
     return 'v$current → v$target';
   }
@@ -56,10 +57,10 @@ class UpdateReleaseDialog extends ConsumerWidget {
     final groups = version?.visibleGroups ?? const <ChangelogGroup>[];
     final bullets = groups.isEmpty ? parseReleaseBody(body) : const <String>[];
     final readyAccent = BusinessPalette.okForegroundFor(scheme.brightness);
-    final headerIcon = isReady
-        ? AppGlyphs.checkCircle
-        : AppGlyphs.cloudDownload;
     final headerColor = isReady ? readyAccent : scheme.primary;
+    final headerIcon = isReady
+        ? DrawnCheck(circled: true, size: 20, color: headerColor)
+        : const GlyphIcon(AppGlyphs.cloudDownload);
     final headerTitle = isReady
         ? l10n.updateReady
         : isDownloading
@@ -89,7 +90,7 @@ class UpdateReleaseDialog extends ConsumerWidget {
                     children: [
                       IconTheme(
                         data: IconThemeData(size: 20, color: headerColor),
-                        child: GlyphIcon(headerIcon),
+                        child: headerIcon,
                       ),
                       const SizedBox(width: TjSpace.sm),
                       Expanded(

@@ -250,10 +250,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Manage services`
+  /// `AI check items`
   String get serviceManage {
     return Intl.message(
-      'Manage services',
+      'AI check items',
       name: 'serviceManage',
       desc: '',
       args: [],
@@ -4886,6 +4886,26 @@ class AppLocalizations {
     return Intl.message(
       'TUN could not be authorized, so it was turned off.',
       name: 'tunAuthorizationFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Virtual adapter permission is needed. Using the system proxy for now.`
+  String get tunAuthorizationFallback {
+    return Intl.message(
+      'Virtual adapter permission is needed. Using the system proxy for now.',
+      name: 'tunAuthorizationFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The virtual network adapter failed to start, so the system proxy is used temporarily.`
+  String get tunStartFailedFallback {
+    return Intl.message(
+      'The virtual network adapter failed to start, so the system proxy is used temporarily.',
+      name: 'tunStartFailedFallback',
       desc: '',
       args: [],
     );
@@ -10158,16 +10178,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Computer traffic is not being captured. Enable System proxy or TUN below.`
-  String get residentialCaptureOff {
-    return Intl.message(
-      'Computer traffic is not being captured. Enable System proxy or TUN below.',
-      name: 'residentialCaptureOff',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Default line`
   String get businessLineTitle {
     return Intl.message(
@@ -10893,26 +10903,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Your selected line does not match the actual exit`
-  String get businessExitMismatch {
-    return Intl.message(
-      'Your selected line does not match the actual exit',
-      name: 'businessExitMismatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.`
-  String get businessExitTunDescription {
-    return Intl.message(
-      'The virtual adapter has not been authorized. Terminals and some apps are not using the proxy, so they see your local IP. Authorize it once to fix this.',
-      name: 'businessExitTunDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Authorize virtual adapter`
   String get businessAuthorizeTun {
     return Intl.message(
@@ -10938,36 +10928,6 @@ class AppLocalizations {
     return Intl.message(
       'View diagnostics',
       name: 'businessViewDiagnostics',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Exit not verified`
-  String get businessConnectedUnverified {
-    return Intl.message(
-      'Connected · Exit not verified',
-      name: 'businessConnectedUnverified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Issue detected`
-  String get businessConnectedAbnormal {
-    return Intl.message(
-      'Connected · Issue detected',
-      name: 'businessConnectedAbnormal',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected · Exit check failed`
-  String get businessConnectedProbeFailed {
-    return Intl.message(
-      'Connected · Exit check failed',
-      name: 'businessConnectedProbeFailed',
       desc: '',
       args: [],
     );
@@ -11043,16 +11003,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual network interface (TUN)`
-  String get businessTunTitle {
-    return Intl.message(
-      'Virtual network interface (TUN)',
-      name: 'businessTunTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `AI services`
   String get businessAiServiceLabel {
     return Intl.message(
@@ -11123,6 +11073,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Click to connect`
+  String get businessClickToConnect {
+    return Intl.message(
+      'Click to connect',
+      name: 'businessClickToConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Traffic will exit through “{line}”`
   String businessConnectVia(Object line) {
     return Intl.message(
@@ -11130,16 +11090,6 @@ class AppLocalizations {
       name: 'businessConnectVia',
       desc: '',
       args: [line],
-    );
-  }
-
-  /// `Will use`
-  String get businessWillUseLine {
-    return Intl.message(
-      'Will use',
-      name: 'businessWillUseLine',
-      desc: '',
-      args: [],
     );
   }
 
@@ -11183,16 +11133,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Plan expires {date}; renew to keep your lines active`
-  String businessExpiryNotice(Object date) {
-    return Intl.message(
-      'Plan expires $date; renew to keep your lines active',
-      name: 'businessExpiryNotice',
-      desc: '',
-      args: [date],
-    );
-  }
-
   /// `Selected`
   String get businessSelected {
     return Intl.message(
@@ -11225,16 +11165,6 @@ class AppLocalizations {
       name: 'businessCheckedAt',
       desc: '',
       args: [time],
-    );
-  }
-
-  /// `{month}/{day}`
-  String businessExpiryDateShort(int month, int day) {
-    return Intl.message(
-      '$month/$day',
-      name: 'businessExpiryDateShort',
-      desc: '',
-      args: [month, day],
     );
   }
 
@@ -12558,11 +12488,11 @@ class AppLocalizations {
     );
   }
 
-  /// `About Tianji Cloud`
-  String get businessSettingsAbout {
+  /// `About & Updates`
+  String get businessSettingsAboutAndUpdate {
     return Intl.message(
-      'About Tianji Cloud',
-      name: 'businessSettingsAbout',
+      'About & Updates',
+      name: 'businessSettingsAboutAndUpdate',
       desc: '',
       args: [],
     );
@@ -12938,26 +12868,6 @@ class AppLocalizations {
     );
   }
 
-  /// `DNS servers`
-  String get businessDnsServers {
-    return Intl.message(
-      'DNS servers',
-      name: 'businessDnsServers',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No DNS upstream overrides are configured.`
-  String get businessDnsNoUpstream {
-    return Intl.message(
-      'No DNS upstream overrides are configured.',
-      name: 'businessDnsNoUpstream',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Subscription overrides`
   String get businessOverrideSettings {
     return Intl.message(
@@ -12973,16 +12883,6 @@ class AppLocalizations {
     return Intl.message(
       'Intercept',
       name: 'businessIntercept',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `User panel and renewal`
-  String get businessAboutPanel {
-    return Intl.message(
-      'User panel and renewal',
-      name: 'businessAboutPanel',
       desc: '',
       args: [],
     );
@@ -13158,16 +13058,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Browse`
-  String get businessToolsBrowse {
-    return Intl.message(
-      'Browse',
-      name: 'businessToolsBrowse',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Connections and requests`
   String get businessToolsConnectionRequests {
     return Intl.message(
@@ -13218,16 +13108,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Routing resources`
-  String get businessToolsRoutingResources {
-    return Intl.message(
-      'Routing resources',
-      name: 'businessToolsRoutingResources',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Per-app proxy`
   String get businessToolsPerAppProxy {
     return Intl.message(
@@ -13255,36 +13135,6 @@ class AppLocalizations {
       name: 'businessToolsSimplifiedChinese',
       desc: '',
       args: [],
-    );
-  }
-
-  /// `{count} requests`
-  String businessToolsRequestCount(int count) {
-    return Intl.message(
-      '$count requests',
-      name: 'businessToolsRequestCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count} passed`
-  String businessToolsPassedCount(int count) {
-    return Intl.message(
-      '$count passed',
-      name: 'businessToolsPassedCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count} apps`
-  String businessToolsApplicationCount(int count) {
-    return Intl.message(
-      '$count apps',
-      name: 'businessToolsApplicationCount',
-      desc: '',
-      args: [count],
     );
   }
 
@@ -13408,36 +13258,6 @@ class AppLocalizations {
     );
   }
 
-  /// `DNS and resources`
-  String get businessSettingsDnsResources {
-    return Intl.message(
-      'DNS and resources',
-      name: 'businessSettingsDnsResources',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Advanced Network Settings`
-  String get businessAdvancedNetworkSettings {
-    return Intl.message(
-      'Advanced Network Settings',
-      name: 'businessAdvancedNetworkSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `DNS and Sniffing`
-  String get businessDnsAndSniffing {
-    return Intl.message(
-      'DNS and Sniffing',
-      name: 'businessDnsAndSniffing',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Mixed`
   String get businessTunStackMixed {
     return Intl.message(
@@ -13458,39 +13278,9 @@ class AppLocalizations {
     );
   }
 
-  /// `Routing resource preview`
-  String get businessDnsResourcePreview {
-    return Intl.message(
-      'Routing resource preview',
-      name: 'businessDnsResourcePreview',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Wi-Fi rules {count} items`
-  String businessWifiRulesCount(int count) {
-    return Intl.message(
-      'Wi-Fi rules $count items',
-      name: 'businessWifiRulesCount',
-      desc: '',
-      args: [count],
-    );
-  }
-
   /// `VPN`
   String get businessVpn {
     return Intl.message('VPN', name: 'businessVpn', desc: '', args: []);
-  }
-
-  /// `Choose the network stack used by the VPN.`
-  String get businessStackModeDescription {
-    return Intl.message(
-      'Choose the network stack used by the VPN.',
-      name: 'businessStackModeDescription',
-      desc: '',
-      args: [],
-    );
   }
 
   /// `Route HTTP traffic through the system proxy.`
@@ -13513,56 +13303,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Read hostnames from supported network traffic.`
-  String get businessDomainSniffingDescription {
-    return Intl.message(
-      'Read hostnames from supported network traffic.',
-      name: 'businessDomainSniffingDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `DNS settings supplied by this subscription.`
-  String get businessSubscriptionOverridesDescription {
-    return Intl.message(
-      'DNS settings supplied by this subscription.',
-      name: 'businessSubscriptionOverridesDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage routing rules and provider overrides.`
-  String get businessRuleOverrideDescription {
-    return Intl.message(
-      'Manage routing rules and provider overrides.',
-      name: 'businessRuleOverrideDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Inspect HTTPS traffic with the local certificate.`
-  String get businessMitmDescription {
-    return Intl.message(
-      'Inspect HTTPS traffic with the local certificate.',
-      name: 'businessMitmDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open diagnostics and advanced developer tools.`
-  String get businessDeveloperDescription {
-    return Intl.message(
-      'Open diagnostics and advanced developer tools.',
-      name: 'businessDeveloperDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Network stack`
   String get businessNetworkStack {
     return Intl.message(
@@ -13578,36 +13318,6 @@ class AppLocalizations {
     return Intl.message(
       'System proxy (HTTP)',
       name: 'businessSystemProxyHttp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose how DNS answers are generated.`
-  String get businessDnsModeDescription {
-    return Intl.message(
-      'Choose how DNS answers are generated.',
-      name: 'businessDnsModeDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `More VPN settings`
-  String get businessMoreVpnSettings {
-    return Intl.message(
-      'More VPN settings',
-      name: 'businessMoreVpnSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open remaining VPN interface options.`
-  String get businessMoreVpnDescription {
-    return Intl.message(
-      'Open remaining VPN interface options.',
-      name: 'businessMoreVpnDescription',
       desc: '',
       args: [],
     );
@@ -13853,16 +13563,6 @@ class AppLocalizations {
     );
   }
 
-  /// `About and backup`
-  String get businessAboutBackupTitle {
-    return Intl.message(
-      'About and backup',
-      name: 'businessAboutBackupTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Version`
   String get businessVersion {
     return Intl.message('Version', name: 'businessVersion', desc: '', args: []);
@@ -13903,16 +13603,6 @@ class AppLocalizations {
     return Intl.message(
       'Based on FlClash · GPL-3.0',
       name: 'businessOpenSourceDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No login required`
-  String get businessServiceNoLogin {
-    return Intl.message(
-      'No login required',
-      name: 'businessServiceNoLogin',
       desc: '',
       args: [],
     );
@@ -13978,16 +13668,6 @@ class AppLocalizations {
     return Intl.message(
       'TCP and UDP use the mipstack user-space network stack',
       name: 'businessTunStackMipsDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Access printers, NAS devices, and other LAN devices directly`
-  String get businessTunBypassPrivateDescription {
-    return Intl.message(
-      'Access printers, NAS devices, and other LAN devices directly',
-      name: 'businessTunBypassPrivateDescription',
       desc: '',
       args: [],
     );
@@ -15740,11 +15420,156 @@ class AppLocalizations {
     );
   }
 
-  /// `Report a problem`
-  String get logUploadFeedbackTitle {
+  /// `Feedback & suggestions`
+  String get feedbackTitle {
     return Intl.message(
-      'Report a problem',
-      name: 'logUploadFeedbackTitle',
+      'Feedback & suggestions',
+      name: 'feedbackTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Type`
+  String get feedbackType {
+    return Intl.message('Type', name: 'feedbackType', desc: '', args: []);
+  }
+
+  /// `Something's wrong`
+  String get feedbackIssue {
+    return Intl.message(
+      'Something\'s wrong',
+      name: 'feedbackIssue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Feature suggestion`
+  String get feedbackIdea {
+    return Intl.message(
+      'Feature suggestion',
+      name: 'feedbackIdea',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Details`
+  String get feedbackContent {
+    return Intl.message('Details', name: 'feedbackContent', desc: '', args: []);
+  }
+
+  /// `Describe the problem or the feature you would like to see`
+  String get feedbackContentHint {
+    return Intl.message(
+      'Describe the problem or the feature you would like to see',
+      name: 'feedbackContentHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Also upload logs`
+  String get feedbackUploadLogs {
+    return Intl.message(
+      'Also upload logs',
+      name: 'feedbackUploadLogs',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Logs help us find the cause`
+  String get feedbackUploadLogsDesc {
+    return Intl.message(
+      'Logs help us find the cause',
+      name: 'feedbackUploadLogsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit`
+  String get feedbackSubmit {
+    return Intl.message('Submit', name: 'feedbackSubmit', desc: '', args: []);
+  }
+
+  /// `Received. We'll get back to you soon.`
+  String get feedbackSuccess {
+    return Intl.message(
+      'Received. We\'ll get back to you soon.',
+      name: 'feedbackSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View reply`
+  String get feedbackViewReply {
+    return Intl.message(
+      'View reply',
+      name: 'feedbackViewReply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many submissions. Try again later.`
+  String get feedbackTooFrequent {
+    return Intl.message(
+      'Too many submissions. Try again later.',
+      name: 'feedbackTooFrequent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many submissions. Try again in about {minutes} minutes.`
+  String feedbackTooFrequentMinutes(Object minutes) {
+    return Intl.message(
+      'Too many submissions. Try again in about $minutes minutes.',
+      name: 'feedbackTooFrequentMinutes',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `Can't submit right now. Try again later.`
+  String get feedbackUnavailable {
+    return Intl.message(
+      'Can\'t submit right now. Try again later.',
+      name: 'feedbackUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your feedback.`
+  String get feedbackTextRequired {
+    return Intl.message(
+      'Enter your feedback.',
+      name: 'feedbackTextRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The text is invalid or too long. Please adjust it and try again.`
+  String get feedbackTextInvalid {
+    return Intl.message(
+      'The text is invalid or too long. Please adjust it and try again.',
+      name: 'feedbackTextInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't submit. Try again later.`
+  String get feedbackSubmitFailed {
+    return Intl.message(
+      'Couldn\'t submit. Try again later.',
+      name: 'feedbackSubmitFailed',
       desc: '',
       args: [],
     );
@@ -15950,16 +15775,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.`
-  String get appProxyDesc {
-    return Intl.message(
-      'Selected AI and desktop apps bypass normal rules and route all traffic through the proxy.',
-      name: 'appProxyDesc',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Choose app or executable file`
   String get appProxyAddFromFile {
     return Intl.message(
@@ -16140,6 +15955,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Mobile traffic isn't going through Tianji Cloud`
+  String get mobileTrafficNotProxiedTitle {
+    return Intl.message(
+      'Mobile traffic isn\'t going through Tianji Cloud',
+      name: 'mobileTrafficNotProxiedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud`
+  String get mobileTrafficNotProxiedDesc {
+    return Intl.message(
+      'Proxy connection is off. Turn it on to route mobile traffic through Tianji Cloud',
+      name: 'mobileTrafficNotProxiedDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `On · Device traffic routes through Tianji Cloud`
   String get proxyConnectionEnabledDesc {
     return Intl.message(
@@ -16165,16 +16000,6 @@ class AppLocalizations {
     return Intl.message(
       'Dashboard cards',
       name: 'dashboardCardsTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Adjust dashboard cards`
-  String get adjustDashboardCards {
-    return Intl.message(
-      'Adjust dashboard cards',
-      name: 'adjustDashboardCards',
       desc: '',
       args: [],
     );

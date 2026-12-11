@@ -15,6 +15,7 @@ import (
 	"github.com/metacubex/mihomo/constant/features"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/listener"
+	LC "github.com/metacubex/mihomo/listener/config"
 	"github.com/metacubex/mihomo/tunnel"
 	"github.com/metacubex/mihomo/tunnel/statistic"
 )
@@ -63,9 +64,36 @@ func handleStopListener() {
 	defer configMu.Unlock()
 	setRunning(false)
 	listener.StopListener()
+	publishStoppedTun()
 	resolver.ResetConnection()
 	resetProxyNetworks()
 	bumpRouteEpoch()
+}
+
+var (
+	// Replacing this in tests keeps a real TUN device out of them.
+	recreateTunListener = func(tunConf LC.Tun) bool {
+		listener.ReCreateTun(tunConf, tunnel.Tunnel)
+		return listener.GetTunConf().Enable
+	}
+	publishTunState = func(state TunState) {
+		sendMessage(TunStateMessage, state)
+	}
+)
+
+func syncDesktopTun(tunConf LC.Tun) {
+	if features.Android {
+		return
+	}
+	running := recreateTunListener(tunConf)
+	publishTunState(TunState{Requested: tunConf.Enable, Running: running})
+}
+
+func publishStoppedTun() {
+	if features.Android {
+		return
+	}
+	publishTunState(TunState{})
 }
 
 func updateListeners(cfg *config.Config) {
@@ -89,9 +117,7 @@ func updateListeners(cfg *config.Config) {
 	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
-	if !features.Android {
-		listener.ReCreateTun(general.Tun, tunnel.Tunnel)
-	}
+	syncDesktopTun(general.Tun)
 }
 
 func handleShutdown() {
@@ -102,6 +128,7 @@ func handleShutdown() {
 	configMu.Lock()
 	setRunning(false)
 	listener.StopListener()
+	publishStoppedTun()
 	updater.StopGeoUpdater()
 	executor.Shutdown()
 	currentConfig = nil

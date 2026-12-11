@@ -4,7 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/config.dart'
-    show defaultBusinessDashboardCards, platformDefaultDashboardWidgets;
+    show platformDefaultBusinessDashboardCards, platformDefaultDashboardWidgets;
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -36,21 +36,65 @@ const _appearScale = 0.92;
 const _liftGrowth = 0.03;
 
 class BusinessDashboardEditor extends ConsumerWidget {
-  const BusinessDashboardEditor({super.key, required this.cards});
+  const BusinessDashboardEditor({super.key, required this.cards, this.android});
 
   final List<BusinessDashboardCard> cards;
 
-  void _save(WidgetRef ref, List<BusinessDashboardCard> next) {
+  /// Defaults to the host, and lets a test name the platform it means.
+  final bool? android;
+
+  bool get _isAndroid => android ?? system.isAndroid;
+
+  void _save(
+    WidgetRef ref,
+    List<BusinessDashboardCard> next, {
+    bool preserveHidden = true,
+  }) {
+    final saved = ref.read(appSettingProvider).businessDashboardCards;
     ref
         .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(businessDashboardCards: next));
+        .update(
+          (state) => state.copyWith(
+            businessDashboardCards: _isAndroid && preserveHidden
+                ? _restoreHiddenCard(saved, next)
+                : next,
+          ),
+        );
+  }
+
+  /// The card this platform never shows keeps its place in the saved list.
+  List<BusinessDashboardCard> _restoreHiddenCard(
+    List<BusinessDashboardCard> saved,
+    List<BusinessDashboardCard> next,
+  ) {
+    const hidden = BusinessDashboardCard.networkTakeover;
+    if (!saved.contains(hidden) || next.contains(hidden)) {
+      return next;
+    }
+    final result = [...next];
+    var at = 0;
+    for (final card in saved) {
+      if (card == hidden) {
+        result.insert(at, card);
+      } else {
+        final index = result.indexOf(card);
+        if (index != -1) at = index + 1;
+      }
+    }
+    return result;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.appLocalizations;
+    const hidden = BusinessDashboardCard.networkTakeover;
+    final visible = _isAndroid
+        ? cards.where((card) => card != hidden).toList()
+        : cards;
     final addable = BusinessDashboardCard.values
-        .where((card) => !cards.contains(card))
+        .where(
+          (card) => !cards.contains(card) && !(_isAndroid && card == hidden),
+        )
         .toList();
     final fixed = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,9 +121,9 @@ class BusinessDashboardEditor extends ConsumerWidget {
       physics: const NeverScrollableScrollPhysics(),
       slivers: [
         SliverReorderableList(
-          itemCount: cards.length,
+          itemCount: visible.length,
           itemBuilder: (context, index) {
-            final card = cards[index];
+            final card = visible[index];
             return Padding(
               key: ValueKey(card),
               padding: const EdgeInsets.only(bottom: _rowGap),
@@ -88,12 +132,12 @@ class BusinessDashboardEditor extends ConsumerWidget {
                 tooltip: strings.remove,
                 dragIndex: index,
                 onRemove: () =>
-                    _save(ref, cards.where((item) => item != card).toList()),
+                    _save(ref, visible.where((item) => item != card).toList()),
               ),
             );
           },
           onReorderItem: (from, to) =>
-              _save(ref, cards.copyAndReorder(from, to)),
+              _save(ref, visible.copyAndReorder(from, to)),
         ),
       ],
     );
@@ -146,7 +190,11 @@ class BusinessDashboardEditor extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TjButton.secondary(
                   label: strings.reset,
-                  onPressed: () => _save(ref, defaultBusinessDashboardCards),
+                  onPressed: () => _save(
+                    ref,
+                    platformDefaultBusinessDashboardCards,
+                    preserveHidden: false,
+                  ),
                 ),
               ),
           ],
@@ -168,46 +216,52 @@ class _BusinessFixedRow extends StatelessWidget {
   final Glyph icon;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      color: SurfaceLevel.card.colorOf(context.colorScheme),
-      shape: TjRadius.cardShape,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        spacing: 12,
-        children: [
-          GlyphIcon(icon, size: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TjText.bodyStrong(context)),
-                Text(description, style: TjText.footnote(context)),
-              ],
-            ),
-          ),
-          if (MacOSStyle.of(context))
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.colorScheme.surfaceContainerHighest,
-                shape: AppShape.full,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                child: Text(
-                  context.appLocalizations.docked,
-                  style: TjText.caption(context),
-                ),
-              ),
-            )
-          else
-            Text(context.appLocalizations.docked),
-        ],
+  Widget build(BuildContext context) {
+    final docked = context.appLocalizations.docked;
+    // A subtitle that already says the card is docked does not repeat it.
+    final showDocked = description != docked;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.card.colorOf(context.colorScheme),
+        shape: TjRadius.cardShape,
       ),
-    ),
-  );
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          spacing: 12,
+          children: [
+            GlyphIcon(icon, size: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TjText.bodyStrong(context)),
+                  Text(description, style: TjText.footnote(context)),
+                ],
+              ),
+            ),
+            if (showDocked)
+              if (MacOSStyle.of(context))
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: context.colorScheme.surfaceContainerHighest,
+                    shape: AppShape.full,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    child: Text(docked, style: TjText.caption(context)),
+                  ),
+                )
+              else
+                Text(docked, style: TjText.caption(context)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _BusinessEditableCardRow extends StatelessWidget {

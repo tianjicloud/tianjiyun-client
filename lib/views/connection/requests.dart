@@ -197,7 +197,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
               : businessMobile
               ? Text(
                   context.appLocalizations.connectionsAndRequests,
-                  style: AppTextStyle.pageTitle.of(context, emphasized: true),
+                  style: BusinessPageStyle.useToolbar(context)
+                      ? null
+                      : AppTextStyle.pageTitle.of(context, emphasized: true),
                 )
               : null,
           searchState: pinned || businessMobile
@@ -316,7 +318,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                 context.appLocalizations.connections,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.pageTitle.of(context, emphasized: true),
+                style: BusinessPageStyle.useToolbar(context)
+                    ? null
+                    : AppTextStyle.pageTitle.of(context, emphasized: true),
               ),
             ),
             selector,

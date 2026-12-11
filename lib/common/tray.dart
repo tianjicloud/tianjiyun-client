@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:fl_clash/enum/enum.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/common/num.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/common/root_route.dart';
 import 'package:fl_clash/common/service_probe.dart' show routedOutbound;
 import 'package:fl_clash/core/scene.dart';
 import 'package:fl_clash/models/models.dart';
@@ -219,13 +222,14 @@ class AppTray implements TrayPort {
           label: appLocalizations.tun,
           checked: trayState.tunEnable,
           detail: shortcut(HotAction.tun),
-          onSelected: systemAction.updateTun,
+          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
         ),
         TrayMenuCheckbox(
           label: appLocalizations.systemProxy,
           checked: trayState.systemProxy,
           detail: shortcut(HotAction.proxy),
-          onSelected: systemAction.updateSystemProxy,
+          onSelected: () =>
+              systemAction.setTakeover(DesktopTakeover.systemProxy),
         ),
         const TrayMenuSeparator(),
       ],
@@ -434,8 +438,8 @@ class AppTray implements TrayPort {
         TrayMenuAction(
           label: l10n.diagnosticsTitle,
           onSelected: () {
-            read(activityTabProvider.notifier).select(ActivityTab.logs);
-            read(currentPageLabelProvider.notifier).toPage(PageLabel.activity);
+            window?.show();
+            unawaited(openDiagnostics());
           },
         ),
       );
@@ -472,7 +476,8 @@ class AppTray implements TrayPort {
           label: l10n.systemProxy,
           checked: trayState.systemProxy,
           detail: shortcut(HotAction.proxy),
-          onSelected: systemAction.updateSystemProxy,
+          onSelected: () =>
+              systemAction.setTakeover(DesktopTakeover.systemProxy),
         ),
       );
       menu.add(
@@ -480,7 +485,7 @@ class AppTray implements TrayPort {
           label: l10n.trayTun,
           checked: trayState.tunEnable,
           detail: shortcut(HotAction.tun),
-          onSelected: systemAction.updateTun,
+          onSelected: () => systemAction.setTakeover(DesktopTakeover.tun),
         ),
       );
       if (connected && lines.isNotEmpty) {

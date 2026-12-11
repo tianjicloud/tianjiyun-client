@@ -227,6 +227,22 @@ void main() {
       expect(listener.failures, [ServiceStartFailure.vpnPermission]);
     });
 
+    test(
+      'VPN permission refusal allows a fresh Android start request',
+      () async {
+        await Service().start();
+        final refused = lastRevision();
+        await reportStopped(refused, failure: 'vpn_permission');
+        expect(listener.failures, [ServiceStartFailure.vpnPermission]);
+
+        await Service().start();
+        expect(calls.last.method, 'start');
+        expect(lastRevision(), greaterThan(refused));
+        await reportStopped(refused, failure: 'vpn_permission');
+        expect(listener.stops, 1);
+      },
+    );
+
     test('a report older than the newest command is dropped', () async {
       await Service().start();
       final stale = lastRevision();

@@ -4,7 +4,9 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -87,10 +89,14 @@ class TUNItem extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     return ConfigToggleItem(
       title: (l) => l.tun,
-      selector: patchClashConfigProvider.select((state) => state.tun.enable),
-      onChanged: _tunWriter(
-        (state, value) => state.copyWith.tun(enable: value),
+      selector: desktopTakeoverProvider.select(
+        (value) => value == DesktopTakeover.tun,
       ),
+      onChanged: (ref, value) => ref
+          .read(systemActionProvider.notifier)
+          .setTakeover(
+            value ? DesktopTakeover.tun : DesktopTakeover.systemProxy,
+          ),
     );
   }
 }
@@ -126,10 +132,16 @@ class SystemProxyItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
-    return _networkToggle(
+    return ConfigToggleItem(
       title: (l) => l.systemProxy,
-      select: (state) => state.systemProxy,
-      update: (state, value) => state.copyWith(systemProxy: value),
+      selector: desktopTakeoverProvider.select(
+        (value) => value == DesktopTakeover.systemProxy,
+      ),
+      onChanged: (ref, value) => ref
+          .read(systemActionProvider.notifier)
+          .setTakeover(
+            value ? DesktopTakeover.systemProxy : DesktopTakeover.tun,
+          ),
     );
   }
 }
@@ -374,7 +386,10 @@ class _NumberItem extends ConsumerWidget {
 
 // Android's VPN service starts from these rows; the desktop TUN takes the
 // same keys as overrides, so a profile's own values apply unless picked.
-List<Widget> tunItems({required bool isMipsStack}) {
+List<Widget> tunItems({
+  required bool isMipsStack,
+  bool showBypassPrivateRoute = true,
+}) {
   return [
     _NumberItem(
       title: (l) => 'MTU',
@@ -395,7 +410,7 @@ List<Widget> tunItems({required bool isMipsStack}) {
           (state, value) => state.copyWith.tun(congestionController: value),
         ),
       ),
-    const BypassPrivateRouteItem(),
+    if (showBypassPrivateRoute) const BypassPrivateRouteItem(),
     const RouteAddressItem(),
     ConfigListEditItem(
       title: (l) => l.routeExcludeAddress,

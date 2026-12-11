@@ -16,6 +16,7 @@ class TjNotice extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.actionBusy = false,
     this.onClose,
     this.compact = false,
   });
@@ -25,6 +26,7 @@ class TjNotice extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool actionBusy;
   final VoidCallback? onClose;
 
   /// One line with no message, for a fixed-height slot that stays put.
@@ -72,6 +74,7 @@ class TjNotice extends StatelessWidget {
           ? TjButton.plain(
               label: actionLabel!,
               onPressed: onAction,
+              busy: actionBusy,
               size: TjButtonSize.small,
             )
           : null;
@@ -161,6 +164,7 @@ class TjNotice extends StatelessWidget {
         ? TjButton.secondary(
             label: actionLabel!,
             onPressed: onAction,
+            busy: actionBusy,
             size: TjButtonSize.small,
           )
         : null;

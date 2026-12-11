@@ -372,10 +372,54 @@ class GeneralView extends ConsumerWidget {
       appSettingProvider.select((state) => state.locale),
     );
     final currentLocale = getLocaleForString(locale);
+    final advancedItems = <Widget>[
+      if (!advancedOnly || system.isAndroid) ...[
+        if (system.isDesktop)
+          _toggle(
+            title: (l) => l.silentLaunch,
+            select: (state) => state.silentLaunch,
+            update: (state, value) => state.copyWith(silentLaunch: value),
+          ),
+        if (system.isAndroid) ...[
+          _toggle(
+            title: (l) => l.exclude,
+            select: (state) => state.hidden,
+            update: (state, value) => state.copyWith(hidden: value),
+          ),
+          _toggle(
+            title: (l) => l.showNotificationStopAction,
+            select: (state) => state.showNotificationStopAction,
+            update: (state, value) =>
+                state.copyWith(showNotificationStopAction: value),
+          ),
+        ],
+        if (!advancedOnly) ...[
+          const UaItem(),
+          _toggle(
+            title: (l) => l.checkCertificate,
+            select: (state) => state.checkCertificate,
+            update: (state, value) => state.copyWith(checkCertificate: value),
+          ),
+          ..._connectionItems(),
+        ],
+        ..._inboundItems(
+          authentication: authentication,
+          externalController: externalController,
+        ),
+      ],
+    ];
+    final core = OverrideSection(
+      title: l10n.core,
+      spec: _generalOverrideSpec,
+      card: advancedOnly,
+      items: _coreItems(),
+    );
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: TjSpace.pageGutter(context))
           .copyWith(
-            top: context.sectionsTopPadding,
+            top: advancedOnly && advancedItems.isNotEmpty
+                ? context.contentTopPadding
+                : context.sectionsTopPadding,
             bottom: context.bottomInset + 20,
           ),
       children: [
@@ -531,49 +575,16 @@ class GeneralView extends ConsumerWidget {
             ],
           ),
         ],
-        if (!hideAdvanced || advancedOnly)
+        if (advancedOnly) ...[
+          if (advancedItems.isNotEmpty)
+            TjSection(first: true, gutter: 0, children: advancedItems),
+          core,
+          TjSection(gutter: 0, title: l10n.logs, children: _logItems()),
+        ] else if (!hideAdvanced)
           TjSection(
             gutter: 0,
             title: l10n.advancedConfig,
-            children: [
-              if (system.isDesktop)
-                _toggle(
-                  title: (l) => l.silentLaunch,
-                  select: (state) => state.silentLaunch,
-                  update: (state, value) => state.copyWith(silentLaunch: value),
-                ),
-              if (system.isAndroid) ...[
-                _toggle(
-                  title: (l) => l.exclude,
-                  select: (state) => state.hidden,
-                  update: (state, value) => state.copyWith(hidden: value),
-                ),
-                _toggle(
-                  title: (l) => l.showNotificationStopAction,
-                  select: (state) => state.showNotificationStopAction,
-                  update: (state, value) =>
-                      state.copyWith(showNotificationStopAction: value),
-                ),
-              ],
-              const UaItem(),
-              _toggle(
-                title: (l) => l.checkCertificate,
-                select: (state) => state.checkCertificate,
-                update: (state, value) =>
-                    state.copyWith(checkCertificate: value),
-              ),
-              ..._connectionItems(),
-              ..._inboundItems(
-                authentication: authentication,
-                externalController: externalController,
-              ),
-              OverrideSection(
-                title: l10n.core,
-                spec: _generalOverrideSpec,
-                items: _coreItems(),
-              ),
-              ..._logItems(),
-            ],
+            children: [...advancedItems, core, ..._logItems()],
           ),
       ],
     );
@@ -595,14 +606,16 @@ class GeneralView extends ConsumerWidget {
 
   String _clientVersion() {
     const buildVersion = String.fromEnvironment('FLUTTER_BUILD_NAME');
-    return buildVersion.isNotEmpty
-        ? buildVersion
-        : globalState.packageInfo.version;
+    return appVersionLabel(
+      buildVersion.isNotEmpty ? buildVersion : globalState.packageInfo.version,
+    );
   }
 }
 
 class GeneralOverridesView extends ConsumerWidget {
-  const GeneralOverridesView({super.key});
+  const GeneralOverridesView({super.key, this.showTitle = true});
+
+  final bool showTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListView(
@@ -612,7 +625,7 @@ class GeneralOverridesView extends ConsumerWidget {
     ),
     children: [
       OverrideSection(
-        title: context.appLocalizations.general,
+        title: showTitle ? context.appLocalizations.general : null,
         spec: _generalOverrideSpec,
         items: [const HostsItem(key: ValueKey(#hosts))],
       ),
