@@ -44,7 +44,7 @@ void main() {
     }
     for (final size in sizes.skip(1)) {
       expect(size, sizes.first);
-      expect(size, const Size(360, 64));
+      expect(size, const Size(360, 67));
     }
   });
 
@@ -111,7 +111,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(TjLineRow)).height, 64);
+      expect(tester.getSize(find.byType(TjLineRow)).height, 67);
     });
   }
 }

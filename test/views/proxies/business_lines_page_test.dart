@@ -536,7 +536,7 @@ void main() {
         .apply(acquired: [key], started: [key]);
     await tester.pump();
     expect(tester.getRect(find.byType(TjLineRow).first), before);
-    expect(before.height, 64);
+    expect(before.height, 67);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });

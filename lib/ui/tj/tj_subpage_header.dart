@@ -3,6 +3,38 @@ import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+/// The shared back button of every pushed page: a 36 square card-back with a
+/// chevron, labelled by the localized "back" tooltip.
+class TjSubpageBackButton extends StatelessWidget {
+  const TjSubpageBackButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final fill = context.raisedSurfaceLevel.colorOf(scheme);
+    return Tooltip(
+      message: UiLocalizations.of(context).back,
+      child: SizedBox.square(
+        dimension: 36,
+        child: PressSurface(
+          fill: fill,
+          shape: AppShape.all(12),
+          look: PressLook.tint,
+          onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(size: 20, color: scheme.onSurface),
+              child: const GlyphIcon(AppGlyphs.chevronBack),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A pushed page's bar: a 36 square card-back plus a 17 title, two actions at
 /// most.
 class TjSubpageHeader extends StatelessWidget {
@@ -19,8 +51,6 @@ class TjSubpageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final fill = context.raisedSurfaceLevel.colorOf(scheme);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         TjSpace.xxs,
@@ -33,24 +63,7 @@ class TjSubpageHeader extends StatelessWidget {
         child: Row(
           spacing: TjSpace.sm - 2,
           children: [
-            Tooltip(
-              message: UiLocalizations.of(context).back,
-              child: SizedBox.square(
-                dimension: 36,
-                child: PressSurface(
-                  fill: fill,
-                  shape: AppShape.all(12),
-                  look: PressLook.tint,
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                  child: Center(
-                    child: IconTheme(
-                      data: IconThemeData(size: 20, color: scheme.onSurface),
-                      child: const GlyphIcon(AppGlyphs.chevronBack),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            TjSubpageBackButton(onPressed: onBack),
             Expanded(
               child: Text(
                 title,

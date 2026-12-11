@@ -6,8 +6,8 @@ import 'package:prism_ui/prism_ui.dart';
 import 'tj_strings.dart';
 import 'tokens.dart';
 
-/// A line's card. The row keeps the design's fixed delay column and selection
-/// badge, and only its fill and name weight change with the selection.
+/// A line's card. As in the design, the selected row alone shows the selection
+/// badge after its delay; its fill and name weight change with the selection.
 class TjLineRow extends StatelessWidget {
   const TjLineRow({
     super.key,
@@ -18,7 +18,7 @@ class TjLineRow extends StatelessWidget {
     this.timeout = false,
     this.testing = false,
     this.selected = false,
-    this.height = 64,
+    this.height = 67,
     this.compact = false,
     this.narrow = false,
     this.action,
@@ -82,7 +82,7 @@ class TjLineRow extends StatelessWidget {
     final nameStyle = AppTextStyle.custom(
       context,
       size: 15,
-      leading: 20,
+      leading: 21,
       weight: selected ? FontWeight.w600 : FontWeight.w500,
     ).copyWith(color: scheme.onSurface);
     return DecoratedBox(
@@ -121,7 +121,7 @@ class TjLineRow extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: SizedBox(
-                            height: 18,
+                            height: 20,
                             child: ClipRect(
                               child: OverflowBox(
                                 alignment: Alignment.centerLeft,
@@ -158,17 +158,13 @@ class TjLineRow extends StatelessWidget {
                   const SizedBox(width: TjSpace.xxs),
                   action!,
                 ],
-                const SizedBox(width: TjSpace.sm),
-                SizedBox(
-                  width: _badgeSize,
-                  height: _badgeSize,
-                  child: selected
-                      ? BusinessSelectionBadge(
-                          size: _badgeSize,
-                          outlineColor: scheme.primary,
-                        )
-                      : null,
-                ),
+                if (selected) ...[
+                  const SizedBox(width: TjSpace.sm),
+                  BusinessSelectionBadge(
+                    size: _badgeSize,
+                    outlineColor: scheme.primary,
+                  ),
+                ],
               ],
             ),
           ),
@@ -234,7 +230,7 @@ class _LineTag extends StatelessWidget {
           style: AppTextStyle.custom(
             context,
             size: 11,
-            leading: 14,
+            leading: 16,
           ).copyWith(color: scheme.onSurfaceVariant),
         ),
       ),

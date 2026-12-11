@@ -17,17 +17,20 @@ import 'package:fl_clash/ui/fonts.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart' hide ThemeMode;
 import 'package:prism_ui/theme_data.dart' show ThemeMode;
 
 import '../helpers/test_app.dart';
+import 'fidelity_fonts.dart';
+import 'fidelity_shell.dart';
 
 const _acceptDirectory = 'build/_tmp/accept';
-const _fontPath = 'test/manual/assets/NotoSansCJKSC-Acceptance.ttf';
 const _screenKey = ValueKey('rules-acceptance-capture');
 const _runScreenshots = bool.fromEnvironment(
   'RUN_RULES_ACCEPTANCE_SCREENSHOTS',
@@ -386,7 +389,11 @@ Future<void> _render(
       groupsProvider.overrideWithBuild((_, _) => _groups),
       delayDataSourceProvider.overrideWithBuild((_, _) => {_probe: _delays}),
       realTestUrlProvider().overrideWithValue(_probe),
-      currentProfileProvider.overrideWithValue(_appleProfile),
+      currentProfileProvider.overrideWithValue(
+        fidelitySubscriptionProfile(
+          _appleProfile.copyWith(label: 'AI 住宅原生 IP · 年付'),
+        ),
+      ),
       siteRulesProvider.overrideWithBuild(
         (_, _) => const SiteRulesData(_siteRules),
       ),
@@ -445,7 +452,10 @@ Future<void> _render(
             ).copyWith(fontFamily: _fontFamily),
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             debugShowCheckedModeBanner: false,
-            child: const _RulesHost(),
+            child: _RulesHost(
+              desktop: desktop,
+              macOS: platform == TargetPlatform.macOS,
+            ),
           ),
         ),
       ),
@@ -468,6 +478,7 @@ Future<void> _render(
         await tester.pump(const Duration(milliseconds: 50));
       }
       await tester.tap(find.text('Gemini'));
+      FocusManager.instance.primaryFocus?.unfocus();
       for (var index = 0; index < 10; index++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -501,7 +512,8 @@ Future<void> _render(
           matching: find.text(l10n.customRoutingWebsiteTab),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.enterText(
         find.byKey(const ValueKey('rules-domain-field')),
         'openai.com',
@@ -518,7 +530,7 @@ Future<void> _render(
           matching: find.text(l10n.customRoutingWebsiteTab),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.enterText(
         find.byKey(const ValueKey('rules-domain-field')),
         'openai',
@@ -527,13 +539,35 @@ Future<void> _render(
         await tester.pump(const Duration(milliseconds: 50));
       }
     case _OpenSheet.exit:
-      await tester.ensureVisible(find.text('Claude'));
-      await tester.tap(find.text('Claude'));
+      // The design opens the exit picker out of the add flow, for Gemini.
+      await tester.tap(find.text(l10n.customRoutingAdd).first);
       await _pumpSheet(tester);
-      expect(find.text(l10n.customRoutingChooseExit('Claude')), findsOneWidget);
+      await tester.tap(find.text(l10n.customRoutingServiceTab));
+      for (var index = 0; index < 4; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.tap(find.text('Gemini'));
+      for (var index = 0; index < 10; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.tap(find.text(l10n.customRoutingNextChooseExitCount(1)));
+      await _pumpSheet(tester);
+      expect(find.text(l10n.customRoutingChooseExit('Gemini')), findsOneWidget);
+      await tester.tap(find.text('美国').last);
+      for (var index = 0; index < 8; index++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
     case null:
       break;
   }
+
+  // Park a mouse in a corner so no control keeps the hover tint of the tap
+  // that opened it.
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: const Offset(1, 1));
+  addTearDown(mouse.removePointer);
+  await mouse.moveTo(const Offset(1, 1));
+  await tester.pump(const Duration(milliseconds: 400));
 
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_screenKey),
@@ -572,7 +606,7 @@ Future<void> _pumpSheet(WidgetTester tester) async {
 
 Future<void> _loadFonts(WidgetTester tester) async {
   if (_fontsLoaded) return;
-  await _loadFont(tester, _fontFamily, _fontPath);
+  await loadFidelityFonts(tester);
   await _loadFont(
     tester,
     FontFamily.jetBrainsMono.value,
@@ -592,10 +626,23 @@ Future<void> _loadFont(WidgetTester tester, String family, String path) async {
 }
 
 class _RulesHost extends StatelessWidget {
-  const _RulesHost();
+  const _RulesHost({required this.desktop, required this.macOS});
+
+  final bool desktop;
+  final bool macOS;
 
   @override
-  Widget build(BuildContext context) => Navigator(
+  Widget build(BuildContext context) {
+    // A phone pushes the page over the dock; a desktop keeps the sidebar.
+    final navigator = _navigator();
+    if (!desktop) return navigator;
+    return Surface(
+      color: SurfaceLevel.page.colorOf(context.colorScheme),
+      child: fidelityDesktopShell(macOS: macOS, child: navigator),
+    );
+  }
+
+  Widget _navigator() => Navigator(
     onGenerateRoute: (_) => PageRouteBuilder<void>(
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,

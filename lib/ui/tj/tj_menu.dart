@@ -203,10 +203,22 @@ class TjMenuAnchor extends StatefulWidget {
     required this.targetBuilder,
     required this.menuBuilder,
     required this.barrierLabel,
+    this.gap = 6,
+    this.endInset = 0,
+    this.dim = true,
   });
 
   final Widget Function(BuildContext context, VoidCallback open, bool isOpen)
   targetBuilder;
+
+  /// How far below the button the menu hangs.
+  final double gap;
+
+  /// How far the menu's right edge sits inside the button's.
+  final double endInset;
+
+  /// Whether the page behind the menu is dimmed.
+  final bool dim;
 
   final WidgetBuilder menuBuilder;
 
@@ -217,8 +229,6 @@ class TjMenuAnchor extends StatefulWidget {
 }
 
 class _TjMenuAnchorState extends State<TjMenuAnchor> {
-  static const _gap = 6.0;
-
   final _anchorKey = GlobalKey();
   bool _open = false;
 
@@ -239,7 +249,9 @@ class _TjMenuAnchorState extends State<TjMenuAnchor> {
       return;
     }
     final scheme = context.colorScheme;
-    final barrier = scheme.brightness == Brightness.dark
+    final barrier = !widget.dim
+        ? const Color(0x00000000)
+        : scheme.brightness == Brightness.dark
         ? const Color(0x59000000)
         : const Color(0x1A000000);
     final reduced = MediaQuery.disableAnimationsOf(context);
@@ -252,7 +264,8 @@ class _TjMenuAnchorState extends State<TjMenuAnchor> {
         barrier: barrier,
         label: widget.barrierLabel,
         reduced: reduced,
-        gap: _gap,
+        gap: widget.gap,
+        endInset: widget.endInset,
       ),
     );
     if (mounted) {
@@ -277,6 +290,7 @@ class _TjMenuRoute extends PopupRoute<void> {
     required this.label,
     required this.reduced,
     required this.gap,
+    required this.endInset,
   });
 
   final Rect anchor;
@@ -285,6 +299,7 @@ class _TjMenuRoute extends PopupRoute<void> {
   final String label;
   final bool reduced;
   final double gap;
+  final double endInset;
 
   @override
   Color? get barrierColor => barrier;
@@ -330,6 +345,7 @@ class _TjMenuRoute extends PopupRoute<void> {
         anchor: anchor,
         safeInsets: MediaQuery.paddingOf(context),
         gap: gap,
+        endInset: endInset,
       ),
       child: menu,
     );
@@ -421,11 +437,13 @@ class _TjMenuLayoutDelegate extends SingleChildLayoutDelegate {
     required this.anchor,
     required this.safeInsets,
     required this.gap,
+    required this.endInset,
   });
 
   final Rect anchor;
   final EdgeInsets safeInsets;
   final double gap;
+  final double endInset;
 
   static const _margin = 12.0;
 
@@ -443,7 +461,9 @@ class _TjMenuLayoutDelegate extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     final minX = math.min(_margin, size.width - childSize.width);
     final maxX = math.max(_margin, size.width - _margin - childSize.width);
-    final x = (anchor.right - childSize.width).clamp(minX, maxX).toDouble();
+    final x = (anchor.right - endInset - childSize.width)
+        .clamp(minX, maxX)
+        .toDouble();
     final bottomLimit =
         size.height - _margin - safeInsets.bottom - childSize.height;
     final below = anchor.bottom + gap;
@@ -460,6 +480,7 @@ class _TjMenuLayoutDelegate extends SingleChildLayoutDelegate {
   bool shouldRelayout(_TjMenuLayoutDelegate oldDelegate) {
     return oldDelegate.anchor != anchor ||
         oldDelegate.safeInsets != safeInsets ||
-        oldDelegate.gap != gap;
+        oldDelegate.gap != gap ||
+        oldDelegate.endInset != endInset;
   }
 }

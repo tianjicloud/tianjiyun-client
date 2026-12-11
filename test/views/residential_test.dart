@@ -121,11 +121,14 @@ void main() {
 
     final row = find.byType(TjLineRow);
     expect(row, findsOneWidget);
+    // 基准矩形：检测中、未检测、一致时不留空白、行不动；只有异常提醒被确认后
+    // 才在入口卡下方展开一次并下推列表，之后同一状态内保持不动（不来回跳）。
     final initial = tester.getRect(row);
+    var baseline = initial;
     void expectRowRect() {
       expect(
         tester.getRect(find.byType(TjLineRow)),
-        initial,
+        baseline,
         reason: 'verdict ${container.read(selectionCheckProvider)}',
       );
     }
@@ -155,6 +158,13 @@ void main() {
       container.read(selectionCheckProvider.notifier).state = verdict;
       await tester.pump();
       expect(tester.takeException(), isNull, reason: 'verdict $verdict');
+      if (verdict == SelectionVerdict.egressMismatch) {
+        // 异常提醒展开动画结束后，行才下移到新位置并固定。
+        await tester.pumpAndSettle();
+        final alerted = tester.getRect(find.byType(TjLineRow));
+        expect(alerted.top, greaterThan(initial.top), reason: 'notice shown');
+        baseline = alerted;
+      }
       expectRowRect();
     }
 

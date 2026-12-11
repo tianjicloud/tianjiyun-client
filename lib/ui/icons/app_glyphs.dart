@@ -486,6 +486,16 @@ abstract final class AppGlyphs {
     GlyphCircle(17.5, 12, 1.5, role: GlyphRole.detail, solid: true),
   ]);
 
+  /// Six dots in two columns: the design's grip for reordering.
+  static const grip = Glyph([
+    GlyphCircle(9, 6, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 6, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(9, 12, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 12, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(9, 18, 1.1, role: GlyphRole.detail, solid: true),
+    GlyphCircle(15, 18, 1.1, role: GlyphRole.detail, solid: true),
+  ]);
+
   static const moreCircle = Glyph([
     GlyphCircle(12, 12, 8.8),
     GlyphCircle(7.4, 12, 1.4, role: GlyphRole.detail, solid: true),
@@ -495,7 +505,17 @@ abstract final class AppGlyphs {
 
   static const dragHandle = Glyphs.dragHandle;
 
-  static const sort = Glyphs.sort;
+  // Kit 'sort': an up/down arrow pair (not the three-line Glyphs.sort).
+  static const sort = Glyph([
+    GlyphPolyline([GlyphVertex(7, 4), GlyphVertex(7, 20)]),
+    GlyphPolyline([
+      GlyphVertex(3, 16),
+      GlyphVertex(7, 20),
+      GlyphVertex(11, 16),
+    ]),
+    GlyphPolyline([GlyphVertex(17, 20), GlyphVertex(17, 4)]),
+    GlyphPolyline([GlyphVertex(13, 8), GlyphVertex(17, 4), GlyphVertex(21, 8)]),
+  ]);
 
   static const filter = Glyph([
     GlyphPolyline([

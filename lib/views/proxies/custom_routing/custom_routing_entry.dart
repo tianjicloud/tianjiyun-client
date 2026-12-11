@@ -70,7 +70,7 @@ class CustomRoutingEntryCard extends StatelessWidget {
                       style: AppTextStyle.custom(
                         context,
                         size: 15,
-                        leading: 20,
+                        leading: 21,
                         weight: FontWeight.w600,
                       ).copyWith(color: scheme.onSurface),
                     ),
@@ -82,7 +82,7 @@ class CustomRoutingEntryCard extends StatelessWidget {
                       style: AppTextStyle.custom(
                         context,
                         size: 12,
-                        leading: 16,
+                        leading: 17,
                       ).copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],
