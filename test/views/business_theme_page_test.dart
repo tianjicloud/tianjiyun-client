@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
+import 'package:prism_ui/shape.dart';
 
 import '../helpers/test_app.dart';
 
@@ -145,6 +146,22 @@ void main() {
       ),
       findsNWidgets(6),
     );
+    final launcherCard = find.byKey(const ValueKey('launcher-icon-default'));
+    final iconAspectRatio = tester.widget<AspectRatio>(
+      find.descendant(of: launcherCard, matching: find.byType(AspectRatio)),
+    );
+    final iconClip = tester.widget<ClipRSuperellipse>(
+      find.descendant(
+        of: launcherCard,
+        matching: find.byType(ClipRSuperellipse),
+      ),
+    );
+    final launcherImage = tester.widget<Image>(
+      find.descendant(of: launcherCard, matching: find.byType(Image)),
+    );
+    expect(iconAspectRatio.aspectRatio, 1);
+    expect(iconClip.borderRadius, AppRadius.sm);
+    expect(launcherImage.fit, BoxFit.contain);
     await tester.ensureVisible(find.text('White on blue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('White on blue'));

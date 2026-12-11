@@ -345,14 +345,7 @@ class _ThemeSetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressSurface(
     fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
-    shape: AppShape.all(AppCorner.md).copyWith(
-      side: BorderSide(
-        color: selected
-            ? context.colorScheme.primary
-            : context.colorScheme.outlineVariant,
-        width: selected ? 2 : 1,
-      ),
-    ),
+    shape: AppShape.all(AppCorner.md),
     onPressed: onPressed,
     child: SizedBox(
       width: 132,
@@ -412,6 +405,12 @@ class _ThemeSetCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (selected)
+                        const Positioned(
+                          top: -5,
+                          right: -5,
+                          child: BusinessSelectionBadge(),
+                        ),
                     ],
                   ),
                 ),
@@ -428,7 +427,6 @@ class _ThemeSetCard extends StatelessWidget {
                     style: TjText.footnoteStrong(context),
                   ),
                 ),
-                if (selected) const DrawnCheck(size: 16),
               ],
             ),
           ],
@@ -740,6 +738,7 @@ class _AccentColorPicker extends ConsumerWidget {
             _ColorSwatch(
               color: Color(curated[index]),
               systemColor: scheme.primary,
+              businessSelection: true,
               isSelected: defaultSelected
                   ? index == 0
                   : selected == curated[index],
@@ -754,6 +753,7 @@ class _AccentColorPicker extends ConsumerWidget {
             _ColorSwatch(
               color: custom,
               systemColor: custom,
+              businessSelection: true,
               isSelected: true,
               label: l10n.custom,
               onPressed: () => _addCustomAccent(context, ref),
@@ -1242,6 +1242,7 @@ class _ColorSwatch extends StatelessWidget {
   const _ColorSwatch({
     required this.color,
     required this.systemColor,
+    this.businessSelection = false,
     required this.isSelected,
     required this.label,
     required this.onPressed,
@@ -1250,7 +1251,6 @@ class _ColorSwatch extends StatelessWidget {
 
   static const double size = 56;
   static const double dot = 44;
-  static const double _ring = 2.5;
   static const _duration = Duration(milliseconds: 200);
 
   static const double _badge = 20;
@@ -1258,6 +1258,7 @@ class _ColorSwatch extends StatelessWidget {
   /// Null follows the system's accent color, [systemColor].
   final Color? color;
   final Color systemColor;
+  final bool businessSelection;
   final bool isSelected;
   final String label;
   final VoidCallback onPressed;
@@ -1267,15 +1268,12 @@ class _ColorSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final fill = color ?? systemColor;
     final selected = isSelected;
-    final check = ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
     final swatch = SizedBox.square(
       dimension: size,
       child: PressSurface(
         fill: Colors.transparent,
         shape: AppShape.circle,
-        ringStandsOff: selected,
+        ringStandsOff: selected && !businessSelection,
         selected: selected,
         childFills: true,
         onPressed: onPressed,
@@ -1284,18 +1282,26 @@ class _ColorSwatch extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              AnimatedOpacity(
-                opacity: selected ? 1 : 0,
-                duration: _duration,
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    shape: AppShape.circle.copyWith(
-                      side: BorderSide(color: fill, width: _ring),
+              if (!businessSelection)
+                AnimatedOpacity(
+                  opacity: selected ? 1 : 0,
+                  duration: _duration,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: AppShape.circle.copyWith(
+                        side: BorderSide(
+                          color:
+                              ThemeData.estimateBrightnessForColor(fill) ==
+                                  Brightness.dark
+                              ? Colors.white
+                              : Colors.black,
+                          width: 2.5,
+                        ),
+                      ),
                     ),
+                    child: const SizedBox.expand(),
                   ),
-                  child: const SizedBox.expand(),
                 ),
-              ),
               SizedBox.square(
                 dimension: dot,
                 child: DecoratedBox(
@@ -1311,16 +1317,36 @@ class _ColorSwatch extends StatelessWidget {
                   bottom: 0,
                   child: _EyedropperBadge(size: _badge),
                 ),
-              if (MacOSStyle.of(context)) ...[
-                if (selected) DrawnCheck(size: 18, color: check),
-              ] else ...[
+              if (businessSelection && selected)
+                const Positioned(
+                  top: -5,
+                  right: -5,
+                  child: BusinessSelectionBadge(),
+                )
+              else if (!businessSelection && MacOSStyle.of(context)) ...[
+                if (selected)
+                  DrawnCheck(
+                    size: 18,
+                    color:
+                        ThemeData.estimateBrightnessForColor(fill) ==
+                            Brightness.dark
+                        ? Colors.white
+                        : Colors.black,
+                  ),
+              ] else if (!businessSelection)
                 AnimatedScale(
                   scale: selected ? 1 : 0,
                   duration: _duration,
                   curve: Curves.easeOutBack,
-                  child: DrawnCheck(size: 18, color: check),
+                  child: DrawnCheck(
+                    size: 18,
+                    color:
+                        ThemeData.estimateBrightnessForColor(fill) ==
+                            Brightness.dark
+                        ? Colors.white
+                        : Colors.black,
+                  ),
                 ),
-              ],
             ],
           ),
         ),
@@ -2252,7 +2278,11 @@ class _BackgroundChoiceCard extends StatelessWidget {
         child: SizedBox.expand(child: image),
       ),
       if (selected)
-        const Positioned(top: 2, right: 2, child: DrawnCheck(size: 16)),
+        const Positioned(
+          top: -5,
+          right: -5,
+          child: BusinessSelectionBadge(),
+        ),
     ],
   );
 }
@@ -2341,7 +2371,7 @@ class _AndroidLauncherIconSectionState
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: TjSpace.sm,
             mainAxisSpacing: TjSpace.sm,
-            childAspectRatio: 1.2,
+            childAspectRatio: 0.78,
             children: [
               for (final entry in labels.entries)
                 PressSurface(
@@ -2365,10 +2395,20 @@ class _AndroidLauncherIconSectionState
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Image.asset(
-                                'assets/images/launcher_icons/${entry.key}.png',
-                                width: 48,
-                                height: 48,
+                              AspectRatio(
+                                aspectRatio: 1,
+                                child: Center(
+                                  child: SizedBox.square(
+                                    dimension: 60,
+                                    child: ClipRSuperellipse(
+                                      borderRadius: AppRadius.sm,
+                                      child: Image.asset(
+                                        'assets/images/launcher_icons/${entry.key}.png',
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                               const SizedBox(height: TjSpace.xxs),
                               Text(
@@ -2383,9 +2423,9 @@ class _AndroidLauncherIconSectionState
                       ),
                       if (!_loading && _selected == entry.key)
                         const Positioned(
-                          top: TjSpace.xxs,
-                          right: TjSpace.xxs,
-                          child: DrawnCheck(size: 16),
+                          top: -6,
+                          right: -6,
+                          child: BusinessSelectionBadge(),
                         ),
                     ],
                   ),
