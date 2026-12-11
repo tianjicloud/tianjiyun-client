@@ -4,18 +4,20 @@ import 'dart:math' as math;
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/residential.dart';
+import 'package:fl_clash/core/device/device_binding.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/profiles/add.dart'
     show canScanBindQr, scanAndBindDevice, scanBindLabel, showBindCodeDialog;
-import 'package:fl_clash/ui/business_brand_mark.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/profiles/bind_code.dart'
+    show BindCodeAction, BindCodeField, bindDeviceWithCode;
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'plan_card.dart';
 
@@ -26,57 +28,56 @@ class OnboardingView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingProvider);
     final useDesktopSplit =
-        state is! OnboardingWelcome &&
         MediaQuery.sizeOf(context).width >= 1100 &&
         MediaQuery.sizeOf(context).height >= 620 &&
         MediaQuery.textScalerOf(context).scale(1) < 1.25 &&
         !context.isMobileView;
     return Surface(
       color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: _OnboardingBackdrop(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (BusinessTheme.of(context) &&
-                  context.isMobileView &&
-                  state is OnboardingFailed) {
-                return _BusinessFailedMobileView(
-                  failure: state.failure,
-                  url: state.url,
-                );
-              }
-              final gutter = TjSpace.pageGutter(context);
-              return SingleChildScrollView(
-                padding: useDesktopSplit
-                    ? EdgeInsets.zero
-                    : EdgeInsets.symmetric(
-                        horizontal: gutter,
-                        vertical: TjSpace.xl,
-                      ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: math.max(
-                      0,
-                      constraints.maxHeight -
-                          (useDesktopSplit ? 0 : TjSpace.xl * 2),
-                    ),
-                  ),
-                  child: useDesktopSplit
-                      ? _DesktopOnboardingLayout(
-                          state: state,
-                          content: _onboardingContent(state),
-                          minHeight: constraints.maxHeight,
-                        )
-                      : Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 520),
-                            child: _onboardingContent(state),
-                          ),
-                        ),
-                ),
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (BusinessTheme.of(context) &&
+                context.isMobileView &&
+                state is OnboardingFailed) {
+              return _BusinessFailedMobileView(
+                failure: state.failure,
+                url: state.url,
               );
-            },
-          ),
+            }
+            if (useDesktopSplit) {
+              return _DesktopOnboardingLayout(
+                state: state,
+                content: state is OnboardingWelcome || state is OnboardingDone
+                    ? const _WelcomeView(desktop: true)
+                    : _onboardingContent(state),
+                minHeight: constraints.maxHeight,
+              );
+            }
+            if (state is OnboardingWelcome || state is OnboardingDone) {
+              return const _WelcomeView();
+            }
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: TjSpace.pageGutter(context),
+                vertical: TjSpace.xl,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(
+                    0,
+                    constraints.maxHeight - TjSpace.xl * 2,
+                  ),
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: _onboardingContent(state),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -114,38 +115,120 @@ class _DesktopOnboardingLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeStep = _onboardingActiveStep(state);
-    final business = BusinessTheme.of(context) && system.isDesktop;
+    final welcome = state is OnboardingWelcome || state is OnboardingDone;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              width: 460,
-              child: _OnboardingBrandPanel(business: business),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 56,
-                  vertical: 36,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(width: 420, child: _OnboardingBrandPanel()),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(40),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, minHeight - 80),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _OnboardingSteps(activeStep: activeStep),
-                    const SizedBox(height: TjSpace.xxl),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _OnboardingSteps(activeStep: activeStep),
+                      SizedBox(height: welcome ? 42 : TjSpace.xxl),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: welcome ? 640 : 520,
+                        ),
                         child: content,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+const _brandGradient = LinearGradient(
+  begin: Alignment(-0.35, -0.94),
+  end: Alignment(0.35, 0.94),
+  colors: [Color(0xFF1F5BFF), Color(0xFF2BD4FF)],
+);
+
+const _brandMarkAsset = 'assets_source/images/icon/tianjiyun-mark-v2.svg';
+
+class _OnboardingBrandPanel extends StatelessWidget {
+  const _OnboardingBrandPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final facts = [
+      l10n.businessOnboardingFactImport,
+      l10n.businessOnboardingFactStatus,
+      l10n.businessOnboardingFactDashboard,
+    ];
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: _brandGradient),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 22,
+          children: [
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                color: const Color(0xEBFFFFFF),
+                shape: AppShape.all(18),
+              ),
+              child: const SizedBox.square(
+                dimension: 64,
+                child: Center(child: _OnboardingMark(width: 44, height: 32)),
+              ),
+            ),
+            Text(
+              l10n.businessOnboardingHeroTitle,
+              style: TjText.title1(context).copyWith(color: Colors.white),
+            ),
+            for (final (index, fact) in facts.indexed)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: TjSpace.sm,
+                children: [
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(
+                      color: Color(0x38FFFFFF),
+                      shape: AppShape.circle,
+                    ),
+                    child: SizedBox.square(
+                      dimension: 26,
+                      child: Center(
+                        child: Text(
+                          '${index + 1}',
+                          style: AppTextStyle.custom(
+                            context,
+                            size: 13,
+                            leading: 18,
+                            weight: FontWeight.w700,
+                          ).copyWith(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      fact,
+                      style: TjText.subheadline(
+                        context,
+                      ).copyWith(color: Colors.white, height: 26 / 15),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
@@ -153,64 +236,19 @@ class _DesktopOnboardingLayout extends StatelessWidget {
   }
 }
 
-class _OnboardingBrandPanel extends StatelessWidget {
-  const _OnboardingBrandPanel({required this.business});
+class _OnboardingMark extends StatelessWidget {
+  const _OnboardingMark({required this.width, required this.height});
 
-  final bool business;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final scheme = context.colorScheme;
-    final facts = [
-      l10n.businessOnboardingFactImport,
-      l10n.businessOnboardingFactStatus,
-      l10n.businessOnboardingFactDashboard,
-    ];
-    return ColoredBox(
-      color: Color.alphaBlend(
-        scheme.primary.withValues(alpha: 0.10),
-        SurfaceLevel.card.colorOf(scheme),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(TjSpace.xxl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const BusinessBrandMark(size: 48),
-            const SizedBox(height: TjSpace.xl),
-            Text(appName, style: TjText.title2(context)),
-            const SizedBox(height: TjSpace.sm),
-            Text(
-              business
-                  ? l10n.businessOnboardingHeroTitle
-                  : l10n.onboardingTitle,
-              style: TjText.title1(context),
-            ),
-            const SizedBox(height: TjSpace.sm),
-            if (business)
-              for (final fact in facts)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: TjSpace.sm),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('•', style: TjText.body(context)),
-                      const SizedBox(width: TjSpace.xs),
-                      Expanded(child: Text(fact, style: TjText.body(context))),
-                    ],
-                  ),
-                )
-            else
-              Text(l10n.onboardingDescription, style: TjText.body(context)),
-            const Spacer(),
-            TjButton.plain(
-              label: l10n.onboardingNoSubscription,
-              onPressed: () => dialogs.openUrl(userDevicesUrl),
-            ),
-          ],
-        ),
-      ),
+    return SvgPicture.asset(
+      _brandMarkAsset,
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
     );
   }
 }
@@ -228,14 +266,16 @@ class _OnboardingSteps extends StatelessWidget {
       l10n.onboardingConfirmTitle,
       l10n.onboardingConnect,
     ];
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: TjSpace.sm,
-      runSpacing: TjSpace.xs,
+    final lineColor = context.colorScheme.onSurface.withValues(alpha: 0.06);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
       children: [
-        for (var i = 0; i < labels.length; i++)
-          _OnboardingStep(index: i, activeStep: activeStep, label: labels[i]),
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0)
+            SizedBox(width: 40, height: 1, child: ColoredBox(color: lineColor)),
+          _OnboardingStep(index: i, active: i == activeStep, label: labels[i]),
+        ],
       ],
     );
   }
@@ -244,99 +284,53 @@ class _OnboardingSteps extends StatelessWidget {
 class _OnboardingStep extends StatelessWidget {
   const _OnboardingStep({
     required this.index,
-    required this.activeStep,
+    required this.active,
     required this.label,
   });
 
   final int index;
-  final int activeStep;
+  final bool active;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final selected = index == activeStep;
-    final done = index < activeStep;
-    final foreground = done
-        ? scheme.onPrimary
-        : selected
-        ? accentInkOf(scheme)
-        : scheme.onSurfaceVariant;
+    final foreground = active ? scheme.onSurface : scheme.onSurfaceVariant;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: TjSpace.xs,
       children: [
         DecoratedBox(
           decoration: ShapeDecoration(
-            color: done ? scheme.primary : SurfaceLevel.inset.colorOf(scheme),
+            color: active ? scheme.primary : SurfaceLevel.inset.colorOf(scheme),
             shape: AppShape.circle,
           ),
           child: SizedBox.square(
-            dimension: 26,
+            dimension: 22,
             child: Center(
               child: Text(
-                done ? '✓' : '${index + 1}',
-                style: TjText.caption(context).copyWith(color: foreground),
+                '${index + 1}',
+                style:
+                    AppTextStyle.custom(
+                      context,
+                      size: 12,
+                      leading: 16,
+                      weight: active ? FontWeight.w700 : FontWeight.w400,
+                    ).copyWith(
+                      color: active
+                          ? scheme.onPrimary
+                          : scheme.onSurfaceVariant,
+                    ),
               ),
             ),
           ),
         ),
         Text(
           label,
-          style: TjText.caption(context).copyWith(
-            color: done || selected
-                ? scheme.onSurface
-                : scheme.onSurfaceVariant,
-          ),
+          style: AppTextStyle.footnote
+              .of(context, emphasized: active)
+              .copyWith(color: foreground),
         ),
-      ],
-    );
-  }
-}
-
-class _OnboardingBackdrop extends StatelessWidget {
-  const _OnboardingBackdrop({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = context.colorScheme.brightness == Brightness.dark;
-    final primary = context.colorScheme.primary;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(-0.9, -0.85),
-                    radius: 1.05,
-                    colors: [
-                      primary.withValues(alpha: isDark ? 0.22 : 0.13),
-                      primary.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.95, 0.7),
-                      radius: 0.95,
-                      colors: [
-                        primary.withValues(alpha: isDark ? 0.14 : 0.10),
-                        primary.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        child,
       ],
     );
   }
@@ -381,7 +375,9 @@ void _finishTo(WidgetRef ref, PageLabel page) {
 }
 
 class _WelcomeView extends ConsumerWidget {
-  const _WelcomeView();
+  const _WelcomeView({this.desktop = false});
+
+  final bool desktop;
 
   Future<void> _scan(BuildContext context, WidgetRef ref) async {
     final bound = await scanAndBindDevice(context, ref);
@@ -397,59 +393,255 @@ class _WelcomeView extends ConsumerWidget {
     }
   }
 
+  Future<void> _openPanel() => dialogs.openUrl(userDevicesUrl);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (desktop) return const _DesktopWelcomeView();
     final appLocalizations = context.appLocalizations;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 18, 12, 30),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0, constraints.maxHeight - 48),
+            ),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _WelcomeIntro(
+                          title: appLocalizations.onboardingTitle,
+                          description: appLocalizations.onboardingDescription,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 10,
+                      children: [
+                        if (canScanBindQr) ...[
+                          TjButton.primary(
+                            label: scanBindLabel(appLocalizations),
+                            onPressed: () => _scan(context, ref),
+                          ),
+                          TjButton.secondary(
+                            label: appLocalizations.enterBindCode,
+                            onPressed: () => _enterCode(context, ref),
+                          ),
+                        ] else
+                          TjButton.primary(
+                            label: appLocalizations.enterBindCode,
+                            onPressed: () => _enterCode(context, ref),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Center(
+                            child: _OnboardingTextLink(
+                              label: appLocalizations.onboardingNoSubscription,
+                              onPressed: _openPanel,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _WelcomeIntro extends StatelessWidget {
+  const _WelcomeIntro({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: TjSpace.md,
       children: [
-        const Center(child: BusinessBrandMark(size: 56)),
-        const SizedBox(height: TjSpace.xxl),
+        const _OnboardingMark(width: 120, height: 87),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TjText.title1(context),
+          ),
+        ),
         Text(
-          appLocalizations.onboardingTitle,
+          description,
+          textAlign: TextAlign.center,
+          style: TjText.subheadline(context),
+        ),
+      ],
+    );
+  }
+}
+
+class _DesktopWelcomeView extends ConsumerStatefulWidget {
+  const _DesktopWelcomeView();
+
+  @override
+  ConsumerState<_DesktopWelcomeView> createState() =>
+      _DesktopWelcomeViewState();
+}
+
+class _DesktopWelcomeViewState extends ConsumerState<_DesktopWelcomeView> {
+  final _controller = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l10n = context.appLocalizations;
+    final value = _controller.text;
+    if (value.trim().isEmpty) {
+      setState(() => _error = l10n.emptyTip(l10n.enterBindCode));
+      return;
+    }
+    if (parseBindingCodeInput(value) == null) {
+      setState(() => _error = l10n.bindCodeInvalidError);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final error = await bindDeviceWithCode(ref, value);
+    if (!mounted) return;
+    if (error != null) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+      return;
+    }
+    dialogs.showBanner(l10n.bindDeviceSuccess, level: BannerLevel.success);
+    _finishTo(ref, PageLabel.dashboard);
+  }
+
+  Future<void> _scan() async {
+    final bound = await scanAndBindDevice(context, ref);
+    if (bound && mounted) {
+      _finishTo(ref, PageLabel.dashboard);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 18,
+      children: [
+        Text(
+          l10n.onboardingTitle,
           textAlign: TextAlign.center,
           style: TjText.title1(context),
         ),
-        const SizedBox(height: TjSpace.sm),
         Text(
-          appLocalizations.onboardingDescription,
+          l10n.onboardingDescription,
           textAlign: TextAlign.center,
-          style: TjText.footnote(context),
+          style: TjText.subheadline(context),
         ),
-        const SizedBox(height: TjSpace.xxl),
-        if (system.isDesktop || system.isTV)
-          TjButton.primary(
-            label: appLocalizations.enterBindCode,
-            icon: const GlyphIcon(AppGlyphs.key),
-            onPressed: () => _enterCode(context, ref),
-          )
-        else
-          TjButton.primary(
-            label: scanBindLabel(appLocalizations),
-            icon: const GlyphIcon(AppGlyphs.qrCode),
-            onPressed: () => _scan(context, ref),
-          ),
-        if (!system.isTV && (!system.isDesktop || canScanBindQr)) ...[
-          const SizedBox(height: TjSpace.xs),
-          if (system.isDesktop)
-            TjButton.secondary(
-              label: scanBindLabel(appLocalizations),
-              icon: const GlyphIcon(AppGlyphs.qrCode),
-              onPressed: () => _scan(context, ref),
-            )
-          else
-            TjButton.secondary(
-              label: appLocalizations.enterBindCode,
-              icon: const GlyphIcon(AppGlyphs.key),
-              onPressed: () => _enterCode(context, ref),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Center(
+            child: SizedBox(
+              width: 320,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  BindCodeField(
+                    controller: _controller,
+                    onSubmitted: _submit,
+                    onChanged: (_) {
+                      if (_error != null) {
+                        setState(() => _error = null);
+                      }
+                    },
+                  ),
+                  if (_error case final error?)
+                    Text(
+                      error,
+                      style: TjText.caption(
+                        context,
+                      ).copyWith(color: scheme.error),
+                    ),
+                  BindCodeAction(
+                    label: l10n.bind,
+                    primary: true,
+                    busy: _busy,
+                    onPressed: _submit,
+                  ),
+                  if (canScanBindQr)
+                    BindCodeAction(
+                      label: scanBindLabel(l10n),
+                      onPressed: _scan,
+                    ),
+                ],
+              ),
             ),
-        ],
-        const SizedBox(height: TjSpace.xl),
-        TjButton.plain(
-          label: appLocalizations.onboardingNoSubscription,
-          onPressed: () => dialogs.openUrl(userDevicesUrl),
+          ),
+        ),
+        Center(
+          child: _OnboardingTextLink(
+            label: l10n.onboardingNoSubscription,
+            onPressed: () => dialogs.openUrl(userDevicesUrl),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _OnboardingTextLink extends StatelessWidget {
+  const _OnboardingTextLink({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TjText.action(
+      context,
+    ).copyWith(color: accentInkOf(context.colorScheme));
+    return PressSurface(
+      fill: Colors.transparent,
+      shape: TjRadius.buttonShape,
+      foreground: style.color,
+      textStyle: style,
+      padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
+      onPressed: onPressed,
+      look: PressLook.tint,
+      child: Text(label, textAlign: TextAlign.center, style: style),
     );
   }
 }

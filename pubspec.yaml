@@ -104,6 +104,7 @@ flutter:
     - assets/images/launcher_icons/
     - assets/images/avatar/
     - assets/images/services/
+    - assets_source/images/icon/tianjiyun-mark-v2.svg
     - core/Clash.Meta/component/ca/ca-certificates.crt
     - path: assets/images/tray/unix/
       platforms: [ linux, macos ]
