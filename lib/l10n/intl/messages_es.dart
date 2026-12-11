@@ -551,6 +551,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Este perfil está cifrado con age y necesita una clave secreta de age para descifrarse",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("Aceptar"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage(
+      "Disponibilidad de IA",
+    ),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "«Disponibilidad de IA» en Inicio y el diagnóstico rápido comprueban estos servicios",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("Todo"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage(
       "Todos los proxies referenciados",
@@ -569,13 +575,22 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("VPN siempre activa"),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "La VPN siempre activa está activada. También conviene activar «Bloquear conexiones sin VPN»",
+      "Activo; activa también la protección",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "Activa Tianji Yun en los ajustes del sistema para que el tráfico no evite Tianji Cloud al desconectarte.",
+      "Actívalo en el sistema para evitar fugas al cortarse",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage(
       "Abrir ajustes del sistema",
+    ),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "Bloquear conexiones sin VPN",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage(
+      "Activa ambas en los ajustes del sistema",
+    ),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage(
+      "VPN siempre activa",
     ),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "Al activarlo, el teléfono se queda sin internet mientras la VPN no esté conectada (por ejemplo, cuando caduque el plan). Puedes desactivarlo en los ajustes del sistema cuando quieras.",
@@ -583,12 +598,34 @@ class MessageLookup extends MessageLookupByLibrary {
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "Google también estima la ubicación con las redes Wi-Fi y las antenas cercanas, y un proxy no puede evitarlo. Si te preocupa, desactiva «Precisión de ubicación de Google» en los ajustes del sistema.",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("Ahora no"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage(
+      "Sin conexión hasta conectar",
+    ),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "Por ejemplo al vencer el plan; puedes desactivarlo en el sistema",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage(
+      "Ubicación más estable",
+    ),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Reduce la probabilidad de que Google te ubique en China",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage(
+      "Sin fugas al cortarse",
+    ),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "Sin VPN, el tráfico no se salta Tianji Cloud",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage(
       "La protección ante cortes está activada",
     ),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "Recomendado: evita que el tráfico se escape cuando la VPN se desconecta y reduce la probabilidad de que Google marque tu cuenta como de China",
+      "Recomendado: sin fugas al cortarse",
     ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("Desactivado"),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("Activado"),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage("Parcial"),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "En Android, el núcleo comparte proceso con la aplicación, por eso la memoria aparece combinada.",
     ),
@@ -702,7 +739,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Amanecer y atardecer",
     ),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "Cambia automáticamente con el amanecer y el atardecer de tu región, sin permiso de ubicación.",
+      "Claro a las 6:00 y oscuro a las 18:00 cada día.",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage(
       "Tamaño del texto",
@@ -788,10 +825,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "backgroundResidentialCheck": MessageLookupByLibrary.simpleMessage(
       "Comprobación residencial en segundo plano",
     ),
-    "backgroundResidentialCheckDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
-        ),
+    "backgroundResidentialCheckDescription": MessageLookupByLibrary.simpleMessage(
+      "Comprueba la salida residencial actual cada 10 minutos en segundo plano. Usa una pequeña cantidad de datos.",
+    ),
     "backgroundSolid": MessageLookupByLibrary.simpleMessage("Color sólido"),
     "backgroundStarfield": MessageLookupByLibrary.simpleMessage(
       "Campo estelar",
@@ -1190,10 +1226,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessOnboardingFailedRenew": MessageLookupByLibrary.simpleMessage(
       "Renovar ahora",
     ),
-    "businessOnboardingFailedRetainedConfig":
-        MessageLookupByLibrary.simpleMessage(
-          "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
-        ),
+    "businessOnboardingFailedRetainedConfig": MessageLookupByLibrary.simpleMessage(
+      "Tu configuración anterior se conserva y el cliente puede seguir funcionando.",
+    ),
     "businessOnboardingFailedRetry": MessageLookupByLibrary.simpleMessage(
       "Volver a validar",
     ),
@@ -1244,10 +1279,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileAddAutoUpdate": MessageLookupByLibrary.simpleMessage(
       "Actualización automática",
     ),
-    "businessProfileAddClipboardRecognized":
-        MessageLookupByLibrary.simpleMessage(
-          "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
-        ),
+    "businessProfileAddClipboardRecognized": MessageLookupByLibrary.simpleMessage(
+      "Se detectó un enlace de suscripción de Tianji Cloud en el portapapeles.",
+    ),
     "businessProfileAddCustomDescription": MessageLookupByLibrary.simpleMessage(
       "Añadir reglas a una suscripción existente",
     ),
@@ -1293,10 +1327,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "businessProfileEditDelete": MessageLookupByLibrary.simpleMessage(
       "Eliminar esta suscripción",
     ),
-    "businessProfileEditDeleteDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
-        ),
+    "businessProfileEditDeleteDescription": MessageLookupByLibrary.simpleMessage(
+      "Solo elimina esta configuración local. Tu cuenta y plan de Tianji Cloud no se ven afectados.",
+    ),
     "businessProfileEditDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Eliminar suscripción",
     ),
@@ -1323,10 +1356,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "businessProfileEditOpen": MessageLookupByLibrary.simpleMessage("Abrir"),
     "businessProfileEditPlan": MessageLookupByLibrary.simpleMessage("Plan"),
-    "businessProfileEditPreviewDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
-        ),
+    "businessProfileEditPreviewDescription": MessageLookupByLibrary.simpleMessage(
+      "Vista previa de solo lectura. Usa la configuración personalizada para modificar.",
+    ),
     "businessProfileEditPrivacy": MessageLookupByLibrary.simpleMessage(
       "Este enlace contiene un token personal. No lo compartas.",
     ),
@@ -2134,6 +2166,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destinationIPASN": MessageLookupByLibrary.simpleMessage(
       "ASN de la IP de destino",
     ),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "Un cambio incorrecto puede romper la conexión. Modifícalo solo con la orientación del soporte.",
+    ),
     "details": m72,
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Depende de una API de terceros; solo con fines informativos",
@@ -2593,6 +2628,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "generateCertificate": MessageLookupByLibrary.simpleMessage(
       "Generar certificado",
     ),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Datos Geo"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m80,
     "geoUpdated": m81,
@@ -2728,6 +2764,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "Los atajos globales funcionan incluso con la ventana oculta. Toca una acción para grabar su combinación de teclas.",
     ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "Toca una fila y pulsa la nueva combinación; Esc para borrar.",
+    ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage(
       "Gestión de atajos",
     ),
@@ -2843,10 +2882,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificado instalado",
     ),
-    "installedAppsPermissionDeniedMessage":
-        MessageLookupByLibrary.simpleMessage(
-          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-        ),
+    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
+      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+    ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
@@ -2986,7 +3024,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage(
       "Intervalo de keep-alive TCP",
     ),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage("Conexión"),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage("Resolución"),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage(
+      "Si el núcleo procesa tráfico IPv6",
+    ),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("Memoria del núcleo"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage(
+      "Opciones del núcleo",
+    ),
     "key": MessageLookupByLibrary.simpleMessage("Clave"),
     "ko": MessageLookupByLibrary.simpleMessage("Coreano"),
     "label": MessageLookupByLibrary.simpleMessage("Etiqueta"),
@@ -3076,6 +3122,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("Información"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("Advertencia"),
     "logLevel": MessageLookupByLibrary.simpleMessage("Nivel de registro"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("Depuración"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("Desactivado"),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("Nivel de registro"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "Send the code to support and they can find the matching logs. Tap a row to copy it.",
     ),
@@ -3094,6 +3143,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestTitle": MessageLookupByLibrary.simpleMessage(
       "El soporte solicita tus registros",
     ),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage(
+      "Guardar registros en este dispositivo",
+    ),
+    "logSettings": MessageLookupByLibrary.simpleMessage("Ajustes del registro"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage(
       "Enviar registros al soporte",
     ),
@@ -3478,6 +3531,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Contraseña de ofuscación",
     ),
     "onDemand": MessageLookupByLibrary.simpleMessage("Bajo demanda"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("Añadir Wi-Fi"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("Permitido"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "Wi-Fi sin proxy",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("Autorizar"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "Necesario para leer el nombre del Wi-Fi",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("Permisos"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "Se desconecta en las redes Wi-Fi de abajo y se reanuda al salir",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "Comprobando el acceso a internet…",
     ),
@@ -3534,10 +3600,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingFailureUnknownTitle": MessageLookupByLibrary.simpleMessage(
       "No se pudo importar",
     ),
-    "onboardingFailureUnreachableDescription":
-        MessageLookupByLibrary.simpleMessage(
-          "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
-        ),
+    "onboardingFailureUnreachableDescription": MessageLookupByLibrary.simpleMessage(
+      "Puede que tu red actual bloquee este dominio. La página de estado tiene direcciones alternativas, o inténtalo más tarde.",
+    ),
     "onboardingFailureUnreachableTitle": MessageLookupByLibrary.simpleMessage(
       "No se puede acceder a la dirección de suscripción",
     ),
@@ -4640,6 +4705,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "Las entradas añadidas aquí sustituyen los ajustes de TUN de todos los perfiles; lo que no añadas conserva el ajuste del propio perfil. Las entradas que añade un perfil personalizado tienen prioridad.",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage(
+      "Parámetros del adaptador virtual",
+    ),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "No se pudo iniciar el adaptador de red virtual, así que se usa el proxy del sistema temporalmente.",
     ),
@@ -4667,6 +4735,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "undo": MessageLookupByLibrary.simpleMessage("Deshacer"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("Latencia unificada"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage(
+      "Excluir el tiempo de handshake del retardo",
+    ),
     "unknown": MessageLookupByLibrary.simpleMessage("Desconocido"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage(
       "Error de red desconocido",

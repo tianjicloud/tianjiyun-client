@@ -10,23 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-Glyph _glyphOf(HotAction action) {
-  return switch (action) {
-    HotAction.view => AppGlyphs.eye,
-    HotAction.start => AppGlyphs.playPause(0),
-    HotAction.exit => AppGlyphs.close,
-    HotAction.mode => AppGlyphs.split,
-    HotAction.ruleMode => AppGlyphs.rules,
-    HotAction.globalMode => AppGlyphs.language,
-    HotAction.directMode => AppGlyphs.target,
-    HotAction.proxy => AppGlyphs.shuffle,
-    HotAction.tun => AppGlyphs.vpn,
-    HotAction.copyEnv => AppGlyphs.code,
-    HotAction.delayTest => AppGlyphs.bolt,
-    HotAction.updateProfiles => AppGlyphs.sync,
-  };
-}
-
 List<(String, List<HotAction>)> _sections(AppLocalizations appLocalizations) {
   return [
     (
@@ -98,200 +81,96 @@ void _saveBinding(WidgetRef ref, HotKeyAction binding) {
   notifier.value = _withBinding(notifier.value, binding);
 }
 
-class HotKeyView extends StatelessWidget {
+class HotKeyView extends ConsumerWidget {
   const HotKeyView({super.key, this.business = false});
 
   final bool business;
 
   @override
-  Widget build(BuildContext context) {
-    final appLocalizations = context.appLocalizations;
-    final labels = ShortcutLabels.host();
-    if (business) {
-      return ListView(
-        padding: EdgeInsets.only(
-          left: TjSpace.pageGutter(context),
-          right: TjSpace.pageGutter(context),
-          top: context.sectionsTopPadding,
-          bottom: context.bottomInset + 20,
-        ),
-        children: [
-          for (final (index, (title, actions)) in _sections(
-            appLocalizations,
-          ).indexed)
-            TjSection(
-              first: index == 0,
-              gutter: 0,
-              title: title,
-              children: [
-                for (final action in actions)
-                  _HotKeyItem(action: action, labels: labels, business: true),
-              ],
-            ),
-        ],
-      );
-    }
-    return BaseScaffold(
-      title: appLocalizations.hotkeyManagement,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.contentTopPadding,
-          bottom: 20 + context.bottomInset,
-        ),
-        children: [
-          const _HotKeyIntro(),
-          for (final (title, actions) in _sections(appLocalizations))
-            generateSection(
-              title: title,
-              items: [
-                for (final action in actions)
-                  _HotKeyItem(action: action, labels: labels),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HotKeyIntro extends ConsumerWidget {
-  const _HotKeyIntro();
-
-  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = context.colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
-        shape: AppShape.xl,
-      ),
-      child: Row(
-        spacing: 14,
-        children: [
-          GlyphIcon(AppGlyphs.keyboard, color: colorScheme.primary),
-          Expanded(
-            child: Text(
-              context.appLocalizations.hotkeyDesc,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
-            ),
+    final l10n = context.appLocalizations;
+    final labels = ShortcutLabels.host();
+    return TjDetailPage(
+      title: l10n.hotkeyManagement,
+      footnote: l10n.hotkeyFootnote,
+      desktopCrumb: l10n.settings,
+      actions: [
+        IconButtonData(
+          glyph: AppGlyphs.reset,
+          tooltip: l10n.reset,
+          onPressed: () {
+            ref.read(hotKeyActionsProvider.notifier).value =
+                defaultHotKeyActions;
+          },
+        ),
+      ],
+      children: [
+        for (final (title, actions) in _sections(l10n))
+          TjDetailGroup(
+            title: title,
+            children: [
+              for (final action in actions)
+                _HotKeyItem(action: action, labels: labels),
+            ],
           ),
-          TextButton(
-            onPressed: () {
-              ref.read(hotKeyActionsProvider.notifier).value =
-                  defaultHotKeyActions;
-            },
-            child: Text(context.appLocalizations.reset),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
+
+Widget _tooltip(String? message, Widget child) =>
+    message == null ? child : Tooltip(message: message, child: child);
 
 class _HotKeyItem extends ConsumerWidget {
-  const _HotKeyItem({
-    required this.action,
-    required this.labels,
-    this.business = false,
-  });
+  const _HotKeyItem({required this.action, required this.labels});
 
   final HotAction action;
   final ShortcutLabels labels;
-  final bool business;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final colorScheme = context.colorScheme;
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
     final hotKeyAction = ref.watch(getHotKeyActionProvider(action));
     final failure = ref.watch(
       hotKeyFailuresProvider.select((state) => state[action]),
     );
     final key = hotKeyAction.key;
-    if (business) {
-      final keyLabel = key == null
-          ? appLocalizations.hotkeyNotSet
-          : labels.parts(hotKeyAction.modifiers, key).join(' + ');
-      void open() => dialogs.showCommonDialog(
+    final keyLabel = key == null
+        ? l10n.hotkeyNotSet
+        : labels.text(hotKeyAction.modifiers, key);
+    return TjRow(
+      title: action.label,
+      subtitle: failure == null ? null : l10n.hotkeyUnavailable,
+      trailing: _tooltip(
+        failure,
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: SurfaceLevel.inset.colorOf(scheme),
+            shape: AppShape.all(8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            child: Text(
+              keyLabel,
+              style: key == null
+                  ? TjText.captionRegular(
+                      context,
+                    ).copyWith(color: scheme.onSurface)
+                  : TjText.caption(context)
+                        .copyWith(
+                          color: failure == null
+                              ? scheme.onSurface
+                              : scheme.error,
+                        )
+                        .toJetBrainsMono,
+            ),
+          ),
+        ),
+      ),
+      onTap: () => dialogs.showCommonDialog(
         child: HotKeyRecorder(hotKeyAction: hotKeyAction, labels: labels),
-      );
-      return TjRow(
-        title: action.label,
-        subtitle: failure ?? appLocalizations.businessHotkeyHint,
-        trailing: key == null
-            ? TjButton.secondary(
-                label: appLocalizations.hotkeyNotSet,
-                size: TjButtonSize.small,
-                onPressed: open,
-              )
-            : DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: context.raisedSurfaceLevel.colorOf(
-                    context.colorScheme,
-                  ),
-                  shape: AppShape.sm,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  child: Text(
-                    keyLabel,
-                    style: AppTextStyle.caption1.of(context).toJetBrainsMono,
-                  ),
-                ),
-              ),
-        onTap: open,
-      );
-    }
-    return DecorationListItem(
-      contentPadding: EdgeInsets.only(left: 16, right: key == null ? 16 : 6),
-      leading: GlyphIcon(_glyphOf(action)),
-      title: Text(action.label, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: failure == null
-          ? null
-          : Tooltip(
-              message: failure,
-              child: Text(
-                appLocalizations.hotkeyUnavailable,
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .copyWith(color: colorScheme.error),
-              ),
-            ),
-      trailing: key == null
-          ? Text(
-              appLocalizations.hotkeyNotSet,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: colorScheme.outline),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                _KeyCaps(
-                  parts: labels.parts(hotKeyAction.modifiers, key),
-                  isError: failure != null,
-                ),
-                IconButton(
-                  tooltip: appLocalizations.remove,
-                  onPressed: () {
-                    _saveBinding(ref, HotKeyAction(action: action));
-                  },
-                  icon: const GlyphIcon(AppGlyphs.close, size: 20),
-                ),
-              ],
-            ),
-      onPressed: () {
-        dialogs.showCommonDialog(
-          child: HotKeyRecorder(hotKeyAction: hotKeyAction, labels: labels),
-        );
-      },
+      ),
     );
   }
 }

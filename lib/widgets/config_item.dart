@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/ui/list_item.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show ProviderListenable;
@@ -211,10 +212,12 @@ class ConfigTextItem extends _ConfigItem<String> {
   ) {
     final label = title(appLocalizations);
     final validator = this.validator;
+    final inRows = TjSection.containsRow(context);
     return ListItem.input(
       leading: leading,
       title: Text(label),
-      subtitle: value.isEmpty ? null : Text(value),
+      subtitle: value.isEmpty || inRows ? null : Text(value),
+      detail: inRows ? value : null,
       dialogTitle: label,
       value: value,
       maxLength: maxLength,

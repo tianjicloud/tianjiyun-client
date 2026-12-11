@@ -96,14 +96,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  IconButton barButton(WidgetTester tester, String tooltip) =>
-      tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byTooltip(tooltip),
-          matching: find.byType(IconButton),
-        ),
-      );
-
   testWidgets('a key picked from the sheet starts at its default', (
     tester,
   ) async {
@@ -160,7 +152,7 @@ void main() {
 
     expect(find.text(emptyLabel()), findsNothing);
     expect(find.text(l.dnsOverrideDesc), findsOneWidget);
-    await tester.tap(find.byTooltip(l.addOverrideEntry));
+    await tester.tap(find.text(l.addOverrideEntry));
     await tester.pumpAndSettle();
     expect(inSheet(l.addOverrideEntry), findsOneWidget);
     expect(inSheet('IPv6'), findsNothing);
@@ -303,15 +295,12 @@ void main() {
     expect(find.text(DnsMode.hosts.name), findsNothing);
   });
 
-  testWidgets('the add button disables while every key is listed', (
-    tester,
-  ) async {
+  testWidgets('the add row goes once every key is listed', (tester) async {
     await pumpView(tester);
     setKeys(DnsOverrideKey.normalProfileKeys);
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    final add = barButton(tester, currentAppLocalizations.addOverrideEntry);
-    expect(add.onPressed, isNull);
+    expect(find.text(currentAppLocalizations.addOverrideEntry), findsNothing);
   });
 
   Future<EditorPage> openQuickEdit(WidgetTester tester) async {
@@ -359,7 +348,7 @@ void main() {
 
       final l = currentAppLocalizations;
       double header(String title) =>
-          tester.getTopLeft(find.widgetWithText(ListHeader, title)).dy;
+          tester.getTopLeft(find.text(title).first).dy;
       final headers = [
         l.options,
         'Fake-IP',

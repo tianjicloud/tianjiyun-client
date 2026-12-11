@@ -1344,6 +1344,36 @@ abstract final class AppGlyphs {
     ], role: GlyphRole.line),
   ]);
 
+  static const globe = Glyph([
+    GlyphCircle(12, 12, 8.8),
+    GlyphPolyline([
+      GlyphVertex(3.2, 12),
+      GlyphVertex(20.8, 12),
+    ], role: GlyphRole.detail),
+    GlyphPolyline(
+      [
+        GlyphVertex(15.60, 12.00),
+        GlyphVertex(15.33, 15.37),
+        GlyphVertex(14.55, 18.22),
+        GlyphVertex(13.38, 20.13),
+        GlyphVertex(12.00, 20.80),
+        GlyphVertex(10.62, 20.13),
+        GlyphVertex(9.45, 18.22),
+        GlyphVertex(8.67, 15.37),
+        GlyphVertex(8.40, 12.00),
+        GlyphVertex(8.67, 8.63),
+        GlyphVertex(9.45, 5.78),
+        GlyphVertex(10.62, 3.87),
+        GlyphVertex(12.00, 3.20),
+        GlyphVertex(13.38, 3.87),
+        GlyphVertex(14.55, 5.78),
+        GlyphVertex(15.33, 8.63),
+      ],
+      closed: true,
+      role: GlyphRole.detail,
+    ),
+  ]);
+
   static const language = Glyph([
     GlyphPolyline([
       GlyphVertex(3.2, 3.9, 3),

@@ -114,13 +114,14 @@ class HostsItem extends ConsumerWidget {
     final hosts = ref.watch(
       patchClashConfigProvider.select((state) => state.hosts),
     );
+    final inRows = TjSection.containsRow(context);
+    final summary = hosts.isEmpty
+        ? appLocalizations.none
+        : appLocalizations.itemsCount(hosts.length);
     return ListItem.open(
       title: const Text('Hosts'),
-      subtitle: Text(
-        hosts.isEmpty
-            ? appLocalizations.none
-            : appLocalizations.itemsCount(hosts.length),
-      ),
+      subtitle: inRows ? null : Text(summary),
+      detail: inRows ? summary : null,
       widget: MapEditView(
         title: 'Hosts',
         entries: hosts,
@@ -559,7 +560,6 @@ class GeneralView extends ConsumerWidget {
         if (advancedOnly) ...[
           if (advancedItems.isNotEmpty)
             TjSection(first: true, gutter: 0, children: advancedItems),
-          core,
           TjSection(gutter: 0, title: l10n.logs, children: _logItems()),
         ] else if (!hideAdvanced)
           TjSection(
@@ -593,25 +593,58 @@ class GeneralView extends ConsumerWidget {
   }
 }
 
+/// 内核选项: the kernel switches a profile may leave to the app, then the
+/// resolving ones (Hosts, the system DNS appended to the kernel's).
 class GeneralOverridesView extends ConsumerWidget {
-  const GeneralOverridesView({super.key, this.showTitle = true});
-
-  final bool showTitle;
+  const GeneralOverridesView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ListView(
-    padding: EdgeInsets.only(
-      top: context.sectionsTopPadding,
-      bottom: context.bottomInset + 20,
-    ),
-    children: [
-      OverrideSection(
-        title: showTitle ? context.appLocalizations.general : null,
-        spec: _generalOverrideSpec,
-        items: [const HostsItem(key: ValueKey(#hosts))],
-      ),
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final spec = _generalOverrideSpec;
+    final keys = ref.watch(spec.target.select((state) => state.keys));
+    final listed = [
+      for (final key in spec.values)
+        if (keys.contains(key)) key,
+    ];
+    void handleAdd() => showOverrideAddSheet(context, ref, spec);
+    return TjDetailPage(
+      title: l10n.kernelOptions,
+      footnote: l10n.detailRiskFootnote,
+      children: [
+        TjDetailGroup(
+          title: l10n.kernelGroupConnection,
+          children: [
+            for (final key in listed)
+              OverrideEntry(key: ValueKey(key), spec: spec, overrideKey: key),
+            if (listed.length < spec.values.length)
+              TjAddRow(
+                key: const ValueKey(#add),
+                label: spec.target.addEntry(l10n),
+                onTap: handleAdd,
+              ),
+          ],
+        ),
+        TjDetailGroup(
+          title: l10n.kernelGroupResolve,
+          children: [
+            const HostsItem(key: ValueKey(#hosts)),
+            ConfigToggleItem(
+              key: const ValueKey(#appendSystemDns),
+              title: (l) => l.appendSystemDns,
+              selector: networkSettingProvider.select(
+                (state) => state.appendSystemDns,
+              ),
+              onChanged: (ref, value) => ref
+                  .read(networkSettingProvider.notifier)
+                  .update((state) => state.copyWith(appendSystemDns: value)),
+            ),
+          ],
+        ),
+        TjFootnote(spec.target.description(l10n)),
+      ],
+    );
+  }
 }
 
 class _SubscriptionUpdateDurationItem extends ConsumerWidget {

@@ -38,7 +38,8 @@ final activityTabProvider = NotifierProvider<ActivityTabNotifier, ActivityTab>(
 
 class ActivityTabNotifier extends Notifier<ActivityTab> {
   @override
-  ActivityTab build() => ActivityTab.connections;
+  ActivityTab build() =>
+      system.isDesktop ? ActivityTab.connections : ActivityTab.logs;
 
   void select(ActivityTab tab) => state = tab;
 }

@@ -34,10 +34,24 @@ class TjSwitch extends StatelessWidget {
           ),
         ),
       ),
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        semanticLabel: semanticLabel,
+      // The design's switch is 46 by 28; the shared one is drawn larger.
+      child: SizedBox(
+        width: 46,
+        height: 28,
+        child: OverflowBox(
+          minWidth: 60,
+          maxWidth: 60,
+          minHeight: 48,
+          maxHeight: 48,
+          child: Transform.scale(
+            scale: 46 / 52,
+            child: Switch(
+              value: value,
+              onChanged: onChanged,
+              semanticLabel: semanticLabel,
+            ),
+          ),
+        ),
       ),
     );
   }

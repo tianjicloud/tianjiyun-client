@@ -158,7 +158,7 @@ class _TunOverrideSpec extends OverrideSpec<TunOverrideKey, ProfileTun> {
   final bool isWindows;
 
   @override
-  String title(AppLocalizations l) => l.tun;
+  String title(AppLocalizations l) => l.tunParams;
 
   @override
   List<TunOverrideKey> get values =>

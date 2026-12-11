@@ -463,6 +463,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "该配置已用 age 加密，需要 age 私钥才能解密",
     ),
     "agree": MessageLookupByLibrary.simpleMessage("同意"),
+    "aiAvailability": MessageLookupByLibrary.simpleMessage("AI 可用性"),
+    "aiChecksFootnote": MessageLookupByLibrary.simpleMessage(
+      "首页「AI 可用性」与一键诊断会检测这些服务",
+    ),
     "all": MessageLookupByLibrary.simpleMessage("全部"),
     "allReferencedProxies": MessageLookupByLibrary.simpleMessage("全部被引用的代理"),
     "allReferencedProxyProviders": MessageLookupByLibrary.simpleMessage(
@@ -475,22 +479,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "alreadyLatest": MessageLookupByLibrary.simpleMessage("已是最新版本"),
     "alwaysOnVpn": MessageLookupByLibrary.simpleMessage("始终开启 VPN"),
     "alwaysOnVpnAlwaysOnOnly": MessageLookupByLibrary.simpleMessage(
-      "已始终开启，建议再打开「屏蔽未使用 VPN 的连接」",
+      "已开启，建议再打开断线保护",
     ),
     "alwaysOnVpnDescription": MessageLookupByLibrary.simpleMessage(
-      "在系统设置中为天机云开启，断网时也不会绕过天机云。",
+      "在系统设置中开启后，断线时不漏流量",
     ),
     "alwaysOnVpnGoToSettings": MessageLookupByLibrary.simpleMessage("去系统设置"),
+    "alwaysOnVpnHintLockdown": MessageLookupByLibrary.simpleMessage(
+      "屏蔽未使用 VPN 的连接",
+    ),
+    "alwaysOnVpnHintTitle": MessageLookupByLibrary.simpleMessage("在系统设置里打开两项"),
+    "alwaysOnVpnHintVpn": MessageLookupByLibrary.simpleMessage("始终开启的 VPN"),
     "alwaysOnVpnIntroConnected": MessageLookupByLibrary.simpleMessage(
       "开启后，VPN 没连上时手机会断网（例如套餐到期时），需要时可以随时在系统里关掉。",
     ),
     "alwaysOnVpnIntroLocation": MessageLookupByLibrary.simpleMessage(
       "谷歌还会根据周围的 Wi-Fi 和基站判断位置，这一点代理管不到；在意的话可以在系统设置里关掉「谷歌定位精确度」。",
     ),
+    "alwaysOnVpnLater": MessageLookupByLibrary.simpleMessage("暂不"),
+    "alwaysOnVpnPointCutoff": MessageLookupByLibrary.simpleMessage("没连上时会断网"),
+    "alwaysOnVpnPointCutoffDesc": MessageLookupByLibrary.simpleMessage(
+      "例如套餐到期时，可随时在系统里关闭",
+    ),
+    "alwaysOnVpnPointLocation": MessageLookupByLibrary.simpleMessage("位置更稳"),
+    "alwaysOnVpnPointLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "降低被谷歌判定为中国地区的概率",
+    ),
+    "alwaysOnVpnPointNoLeak": MessageLookupByLibrary.simpleMessage("断线时不漏流量"),
+    "alwaysOnVpnPointNoLeakDesc": MessageLookupByLibrary.simpleMessage(
+      "VPN 没连上时，流量不会绕过天机云直连",
+    ),
     "alwaysOnVpnProtected": MessageLookupByLibrary.simpleMessage("已开启断线保护"),
     "alwaysOnVpnRecommended": MessageLookupByLibrary.simpleMessage(
-      "建议开启：VPN 断开时不让流量漏出，降低谷歌判定为中国地区的概率",
+      "建议开启：断线时不漏流量",
     ),
+    "alwaysOnVpnStatusOff": MessageLookupByLibrary.simpleMessage("未开启"),
+    "alwaysOnVpnStatusOn": MessageLookupByLibrary.simpleMessage("已开启"),
+    "alwaysOnVpnStatusPartial": MessageLookupByLibrary.simpleMessage("部分开启"),
     "androidSharedMemory": MessageLookupByLibrary.simpleMessage(
       "Android 内核与界面运行在同一进程，因此显示合并内存。",
     ),
@@ -574,7 +599,7 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("深色时生效"),
     "appearanceSunriseSunset": MessageLookupByLibrary.simpleMessage("日出日落"),
     "appearanceSunriseSunsetHint": MessageLookupByLibrary.simpleMessage(
-      "按所在地区日出日落自动切换，不需要定位权限。",
+      "每天 6:00 切到浅色、18:00 切到深色。",
     ),
     "appearanceTextSize": MessageLookupByLibrary.simpleMessage("文字大小"),
     "appearanceThemeHelp": MessageLookupByLibrary.simpleMessage(
@@ -583,7 +608,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "appearanceThemeHelpDesktop": MessageLookupByLibrary.simpleMessage(
       "右键「我的主题」可改名或删除",
     ),
-    "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统DNS"),
+    "appendSystemDns": MessageLookupByLibrary.simpleMessage("追加系统 DNS"),
     "applied": MessageLookupByLibrary.simpleMessage("已应用"),
     "applyNow": MessageLookupByLibrary.simpleMessage("立即应用"),
     "arguments": MessageLookupByLibrary.simpleMessage("参数"),
@@ -1548,6 +1573,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "destination": MessageLookupByLibrary.simpleMessage("目标地址"),
     "destinationGeoIP": MessageLookupByLibrary.simpleMessage("目标地理定位"),
     "destinationIPASN": MessageLookupByLibrary.simpleMessage("目标IP ASN"),
+    "detailRiskFootnote": MessageLookupByLibrary.simpleMessage(
+      "改错可能导致无法连接，建议在客服指导下修改。",
+    ),
     "details": m72,
     "detectionTip": MessageLookupByLibrary.simpleMessage("依赖第三方api，仅供参考"),
     "developerMode": MessageLookupByLibrary.simpleMessage("开发者模式"),
@@ -1867,10 +1895,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "添加的项会覆写所有配置的对应设置，未添加的项沿用配置自身的设置，配置未设置时使用内核默认值。",
     ),
     "generateCertificate": MessageLookupByLibrary.simpleMessage("生成证书"),
+    "geoDataTitle": MessageLookupByLibrary.simpleMessage("Geo 数据"),
     "geoResources": MessageLookupByLibrary.simpleMessage("Geo"),
     "geoSkipped": m80,
     "geoUpdated": m81,
-    "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo低内存模式"),
+    "geodataLoader": MessageLookupByLibrary.simpleMessage("Geo 低内存模式"),
     "global": MessageLookupByLibrary.simpleMessage("全局"),
     "go": MessageLookupByLibrary.simpleMessage("前往"),
     "goDownload": MessageLookupByLibrary.simpleMessage("前往下载"),
@@ -1947,6 +1976,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "hotkeyConflictWith": m85,
     "hotkeyDesc": MessageLookupByLibrary.simpleMessage(
       "全局快捷键在窗口隐藏时依然生效，点击操作即可录制组合键。",
+    ),
+    "hotkeyFootnote": MessageLookupByLibrary.simpleMessage(
+      "点一行后直接按下新的组合键；按 Esc 清除。",
     ),
     "hotkeyManagement": MessageLookupByLibrary.simpleMessage("快捷键管理"),
     "hotkeyNeedsModifier": m86,
@@ -2128,7 +2160,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "justNow": MessageLookupByLibrary.simpleMessage("刚刚"),
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP 保持活动空闲时间"),
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage("TCP保持活动间隔"),
+    "kernelGroupConnection": MessageLookupByLibrary.simpleMessage("连接"),
+    "kernelGroupResolve": MessageLookupByLibrary.simpleMessage("解析"),
+    "kernelIpv6Desc": MessageLookupByLibrary.simpleMessage("内核是否处理 IPv6 流量"),
     "kernelMemory": MessageLookupByLibrary.simpleMessage("内核内存"),
+    "kernelOptions": MessageLookupByLibrary.simpleMessage("内核选项"),
     "key": MessageLookupByLibrary.simpleMessage("键"),
     "ko": MessageLookupByLibrary.simpleMessage("韩语"),
     "label": MessageLookupByLibrary.simpleMessage("标签"),
@@ -2196,6 +2232,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "logFilterInfo": MessageLookupByLibrary.simpleMessage("信息"),
     "logFilterWarning": MessageLookupByLibrary.simpleMessage("警告"),
     "logLevel": MessageLookupByLibrary.simpleMessage("日志等级"),
+    "logLevelDebug": MessageLookupByLibrary.simpleMessage("调试"),
+    "logLevelSilent": MessageLookupByLibrary.simpleMessage("不记录"),
+    "logRecordLevel": MessageLookupByLibrary.simpleMessage("记录级别"),
     "logRecordsDescription": MessageLookupByLibrary.simpleMessage(
       "把记录码发给客服，客服就能找到对应的日志。点一行即可复制。",
     ),
@@ -2208,6 +2247,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "logRequestDecline": MessageLookupByLibrary.simpleMessage("不同意"),
     "logRequestReason": m101,
     "logRequestTitle": MessageLookupByLibrary.simpleMessage("客服请求查看日志"),
+    "logSaveLocal": MessageLookupByLibrary.simpleMessage("保存日志到本机"),
+    "logSettings": MessageLookupByLibrary.simpleMessage("日志设置"),
     "logUploadAction": MessageLookupByLibrary.simpleMessage("上传日志给客服"),
     "logUploadCodeGuidance": MessageLookupByLibrary.simpleMessage(
       "请把日志码发给客服。之后也可以在『设置 → 日志上传记录』或网页面板『我的设备』里找到它。",
@@ -2474,6 +2515,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "obfsParam": MessageLookupByLibrary.simpleMessage("混淆参数"),
     "obfsPassword": MessageLookupByLibrary.simpleMessage("混淆密码"),
     "onDemand": MessageLookupByLibrary.simpleMessage("按需运行"),
+    "onDemandAddWifi": MessageLookupByLibrary.simpleMessage("添加 Wi-Fi"),
+    "onDemandAllowed": MessageLookupByLibrary.simpleMessage("已允许"),
+    "onDemandExcludeGroup": MessageLookupByLibrary.simpleMessage(
+      "不需要代理的 Wi-Fi",
+    ),
+    "onDemandGoAuthorize": MessageLookupByLibrary.simpleMessage("去授权"),
+    "onDemandLocationDesc": MessageLookupByLibrary.simpleMessage(
+      "读取 Wi-Fi 名称需要",
+    ),
+    "onDemandPermissions": MessageLookupByLibrary.simpleMessage("权限"),
+    "onDemandToggleDesc": MessageLookupByLibrary.simpleMessage(
+      "连上下面的 Wi-Fi 时自动断开，离开后恢复",
+    ),
     "onboardingCheckingInternet": MessageLookupByLibrary.simpleMessage(
       "正在确认外网…",
     ),
@@ -3230,7 +3284,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage("点击图标重试"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("点击授权"),
     "target": MessageLookupByLibrary.simpleMessage("目标"),
-    "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP并发"),
+    "tcpConcurrent": MessageLookupByLibrary.simpleMessage("TCP 并发"),
     "testInterval": MessageLookupByLibrary.simpleMessage("测试间隔"),
     "testUrl": MessageLookupByLibrary.simpleMessage("测速链接"),
     "testWhenUsed": MessageLookupByLibrary.simpleMessage("使用时测试"),
@@ -3304,6 +3358,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunOverrideDesc": MessageLookupByLibrary.simpleMessage(
       "添加的项会覆写所有配置的虚拟网卡设置，未添加的项沿用配置自身的设置。自定义配置自己添加的项优先。",
     ),
+    "tunParams": MessageLookupByLibrary.simpleMessage("虚拟网卡参数"),
     "tunStartFailedFallback": MessageLookupByLibrary.simpleMessage(
       "虚拟网卡未能启动，已临时改用系统代理",
     ),
@@ -3325,6 +3380,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "unbindDeviceSuccess": MessageLookupByLibrary.simpleMessage("已解除设备绑定"),
     "undo": MessageLookupByLibrary.simpleMessage("撤销"),
     "unifiedDelay": MessageLookupByLibrary.simpleMessage("统一延迟"),
+    "unifiedDelayDesc": MessageLookupByLibrary.simpleMessage("延迟结果去掉握手时间"),
     "unknown": MessageLookupByLibrary.simpleMessage("未知"),
     "unknownNetworkError": MessageLookupByLibrary.simpleMessage("未知网络错误"),
     "unmaximize": MessageLookupByLibrary.simpleMessage("向下还原"),

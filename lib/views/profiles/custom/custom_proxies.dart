@@ -528,12 +528,14 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
                 setState(() => _selected = {});
                 return false;
               },
-        child: Scaffold(
+        child: TjListPage(
           title: appLocalizations.proxies,
+          footnote: appLocalizations.detailRiskFootnote,
           searchState: AppBarSearchState(onSearch: _handleSearch),
           actions: [
             if (selected.isEmpty)
               ListEditorAddAction(
+                card: context.isMobileView,
                 onAdd: _handleAddOrUpdate,
                 onQuickEdit: _handleQuickEdit,
               ),
@@ -557,71 +559,63 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
                     tooltip: appLocalizations.selectAll,
                   ),
                 ],
-          body: NullStatusSwitcher(
-            isLoading: proxies == null,
-            isEmpty: visible.isEmpty,
-            isSearching: _query.isNotEmpty,
-            nullStatus: NullStatus(
-              label: appLocalizations.nullTip(appLocalizations.proxies),
-              illustration: NullStatusIllustration.proxies,
-              action: TonalButton(
-                size: TonalButtonSize.bar,
-                glyph: AppGlyphs.addCircle,
-                label: appLocalizations.add,
-                onPressed: _handleAddOrUpdate,
-              ),
-            ),
-            child: Builder(
-              builder: (context) => CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: SizedBox(height: context.contentTopPadding),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      0,
-                      16,
-                      16 + context.bottomInset,
-                    ),
-                    sliver: reorderable
-                        ? SliverPrismReorderableList(
-                            itemCount: visible.length,
-                            itemBuilder: (_, index) => _buildStandardNode(
-                              visible[index],
-                              selected: selected,
-                              position: ItemPosition.get(index, visible.length),
-                              dragIndex: index,
-                            ),
-                            proxyDecorator: (child, index, animation) =>
-                                commonProxyDecorator(
-                                  _buildStandardNode(
-                                    visible[index],
-                                    selected: selected,
-                                    position: ItemPosition.get(
-                                      index,
-                                      visible.length,
-                                    ),
-                                    dragIndex: index,
+          body: visible.isEmpty && proxies != null
+              ? TjEmpty(
+                  glyph: AppGlyphs.proxies,
+                  message: _query.isNotEmpty
+                      ? appLocalizations.noSearchResults
+                      : appLocalizations.nullTip(appLocalizations.proxies),
+                  actionLabel: _query.isNotEmpty ? null : appLocalizations.add,
+                  onAction: _query.isNotEmpty ? null : _handleAddOrUpdate,
+                )
+              : Builder(
+                  builder: (context) => CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: TjListPage.listPadding(context),
+                        sliver: reorderable
+                            ? SliverPrismReorderableList(
+                                itemCount: visible.length,
+                                itemBuilder: (_, index) => _buildStandardNode(
+                                  visible[index],
+                                  selected: selected,
+                                  position: ItemPosition.get(
+                                    index,
+                                    visible.length,
                                   ),
-                                  index,
-                                  animation,
+                                  dragIndex: index,
                                 ),
-                            onReorderItem: _handleReorder,
-                          )
-                        : SliverPrismList(
-                            itemCount: visible.length,
-                            itemBuilder: (_, index) => _buildStandardNode(
-                              visible[index],
-                              selected: selected,
-                              position: ItemPosition.get(index, visible.length),
-                            ),
-                          ),
+                                proxyDecorator: (child, index, animation) =>
+                                    commonProxyDecorator(
+                                      _buildStandardNode(
+                                        visible[index],
+                                        selected: selected,
+                                        position: ItemPosition.get(
+                                          index,
+                                          visible.length,
+                                        ),
+                                        dragIndex: index,
+                                      ),
+                                      index,
+                                      animation,
+                                    ),
+                                onReorderItem: _handleReorder,
+                              )
+                            : SliverPrismList(
+                                itemCount: visible.length,
+                                itemBuilder: (_, index) => _buildStandardNode(
+                                  visible[index],
+                                  selected: selected,
+                                  position: ItemPosition.get(
+                                    index,
+                                    visible.length,
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          ),
+                ),
         ),
       );
     }

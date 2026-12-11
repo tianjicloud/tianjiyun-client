@@ -5,7 +5,9 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/prism_ui.dart';
 
 enum AlwaysOnVpnStatus { unknown, off, on, onWithoutLockdown }
 
@@ -61,30 +63,11 @@ class _AlwaysOnVpnRowState extends State<AlwaysOnVpnRow>
   }
 
   Future<void> _onTap() async {
-    final l10n = context.appLocalizations;
-    final go = await showTjSheet<bool>(
-      context,
-      title: l10n.alwaysOnVpn,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.alwaysOnVpnIntroConnected, style: TjText.body(context)),
-          const SizedBox(height: TjSpace.sm),
-          Text(l10n.alwaysOnVpnIntroLocation, style: TjText.body(context)),
-        ],
-      ),
-      secondary: Builder(
-        builder: (sheetContext) => TjButton.secondary(
-          label: l10n.cancel,
-          onPressed: () => Navigator.of(sheetContext).pop(false),
-        ),
-      ),
-      primary: Builder(
-        builder: (sheetContext) => TjButton.primary(
-          label: l10n.alwaysOnVpnGoToSettings,
-          onPressed: () => Navigator.of(sheetContext).pop(true),
-        ),
-      ),
+    final status = _status;
+    final go = await showSheet<bool>(
+      context: context,
+      props: const SheetProps(detents: [0.68]),
+      builder: (_) => _AlwaysOnVpnPanel(status: status),
     );
     if (go == true) {
       await (widget.openSettings ?? _openNativeSettings)();
@@ -95,7 +78,7 @@ class _AlwaysOnVpnRowState extends State<AlwaysOnVpnRow>
   Widget build(BuildContext context) {
     final l10n = context.appLocalizations;
     return TjRow.nav(
-      leading: const GlyphIcon(AppGlyphs.vpn),
+      leading: const GlyphIcon(AppGlyphs.shield),
       title: l10n.alwaysOnVpn,
       subtitle: switch (_status) {
         AlwaysOnVpnStatus.on => l10n.alwaysOnVpnProtected,
@@ -103,7 +86,7 @@ class _AlwaysOnVpnRowState extends State<AlwaysOnVpnRow>
         AlwaysOnVpnStatus.off => l10n.alwaysOnVpnRecommended,
         AlwaysOnVpnStatus.unknown => l10n.alwaysOnVpnDescription,
       },
-      subtitleMaxLines: 3,
+      subtitleMaxLines: 1,
       onTap: _onTap,
     );
   }
@@ -127,4 +110,201 @@ Future<({bool alwaysOn, bool lockdown})?> _readNativeStatus() async {
 
 Future<void> _openNativeSettings() async {
   await app?.openVpnSettings();
+}
+
+/// The explanation a tap on the row opens: what the setting buys, what it
+/// costs, and the two switches to turn on in system settings.
+class _AlwaysOnVpnPanel extends StatelessWidget {
+  const _AlwaysOnVpnPanel({required this.status});
+
+  final AlwaysOnVpnStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.appLocalizations;
+    final scheme = context.colorScheme;
+    final brightness = scheme.brightness;
+    final (chip, chipBack, chipInk) = switch (status) {
+      AlwaysOnVpnStatus.on => (
+        l10n.alwaysOnVpnStatusOn,
+        BusinessPalette.connectedContainerFor(brightness),
+        BusinessPalette.connectedForegroundFor(brightness),
+      ),
+      AlwaysOnVpnStatus.onWithoutLockdown => (
+        l10n.alwaysOnVpnStatusPartial,
+        BusinessPalette.warningContainerFor(brightness),
+        BusinessPalette.warningForegroundFor(brightness),
+      ),
+      AlwaysOnVpnStatus.off => (
+        l10n.alwaysOnVpnStatusOff,
+        BusinessPalette.warningContainerFor(brightness),
+        BusinessPalette.warningForegroundFor(brightness),
+      ),
+      AlwaysOnVpnStatus.unknown => (
+        null,
+        scheme.surface,
+        scheme.onSurfaceVariant,
+      ),
+    };
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          TjSpace.md,
+          0,
+          TjSpace.md,
+          TjSpace.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Center(child: SheetDragHandle()),
+            const SizedBox(height: 14),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 14,
+                  children: [
+                    Row(
+                      spacing: 14,
+                      children: [
+                        SizedBox.square(
+                          dimension: 52,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: scheme.primary.withValues(alpha: 0.16),
+                              shape: AppShape.all(16),
+                            ),
+                            child: Center(
+                              child: GlyphIcon(
+                                AppGlyphs.shield,
+                                size: 26,
+                                color: accentInkOf(scheme),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 6,
+                            children: [
+                              Text(
+                                l10n.alwaysOnVpn,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TjText.title3(context),
+                              ),
+                              if (chip != null)
+                                DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: chipBack,
+                                    shape: AppShape.all(8),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    child: Text(
+                                      chip,
+                                      style: TjText.captionStrong(
+                                        context,
+                                      ).copyWith(color: chipInk),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    TjSection(
+                      first: true,
+                      gutter: 0,
+                      children: [
+                        TjRow(
+                          leading: const GlyphIcon(AppGlyphs.shield),
+                          title: l10n.alwaysOnVpnPointNoLeak,
+                          subtitle: l10n.alwaysOnVpnPointNoLeakDesc,
+                          subtitleMaxLines: 1,
+                          titleMaxLines: 1,
+                        ),
+                        TjRow(
+                          leading: const GlyphIcon(AppGlyphs.info),
+                          title: l10n.alwaysOnVpnPointCutoff,
+                          subtitle: l10n.alwaysOnVpnPointCutoffDesc,
+                          subtitleMaxLines: 1,
+                          titleMaxLines: 1,
+                        ),
+                        TjRow(
+                          leading: const GlyphIcon(AppGlyphs.globe),
+                          title: l10n.alwaysOnVpnPointLocation,
+                          subtitle: l10n.alwaysOnVpnPointLocationDesc,
+                          subtitleMaxLines: 1,
+                          titleMaxLines: 1,
+                        ),
+                      ],
+                    ),
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: SurfaceLevel.inset.colorOf(scheme),
+                        shape: AppShape.all(14),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [
+                            Text(
+                              l10n.alwaysOnVpnHintTitle,
+                              style: TjText.captionRegular(context),
+                            ),
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: l10n.alwaysOnVpnHintVpn),
+                                  TextSpan(
+                                    text: '　+　',
+                                    style: TjText.bodySmall(
+                                      context,
+                                    ).copyWith(color: scheme.onSurfaceVariant),
+                                  ),
+                                  TextSpan(text: l10n.alwaysOnVpnHintLockdown),
+                                ],
+                              ),
+                              style: TjText.bodySmallStrong(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Builder(
+              builder: (sheetContext) => TjButton.primary(
+                label: l10n.alwaysOnVpnGoToSettings,
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+              ),
+            ),
+            const SizedBox(height: TjSpace.xs),
+            Builder(
+              builder: (sheetContext) => TjButton.secondary(
+                label: l10n.alwaysOnVpnLater,
+                onPressed: () => Navigator.of(sheetContext).pop(false),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

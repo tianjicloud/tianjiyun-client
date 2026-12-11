@@ -34,7 +34,11 @@ class TjSubpageHeader extends StatelessWidget {
           spacing: TjSpace.sm - 2,
           children: [
             Tooltip(
-              message: UiLocalizations.of(context).back,
+              // A page another covers keeps its bar, but only the top page's
+              // back button is one to find.
+              message: ModalRoute.of(context)?.isCurrent == false
+                  ? ''
+                  : UiLocalizations.of(context).back,
               child: SizedBox.square(
                 dimension: 36,
                 child: PressSurface(
@@ -45,7 +49,7 @@ class TjSubpageHeader extends StatelessWidget {
                   child: Center(
                     child: IconTheme(
                       data: IconThemeData(size: 20, color: scheme.onSurface),
-                      child: const GlyphIcon(AppGlyphs.arrowBack),
+                      child: const GlyphIcon(AppGlyphs.chevronBack),
                     ),
                   ),
                 ),

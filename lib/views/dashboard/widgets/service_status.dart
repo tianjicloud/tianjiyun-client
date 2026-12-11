@@ -148,7 +148,7 @@ class BusinessAIStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
     return DashboardCard(
-      semanticLabel: strings.serviceStatus,
+      semanticLabel: strings.aiAvailability,
       radius: TjRadius.card,
       onTap: () => showServiceStatusSheet(context),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
@@ -545,7 +545,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
       gap: density.isCompact ? 6 : 8,
     );
     return DashboardCard(
-      semanticLabel: appLocalizations.serviceStatus,
+      semanticLabel: appLocalizations.aiAvailability,
       onTap: mobile ? openSheet : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -553,7 +553,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
         children: [
           DashboardCardHeader(
             glyph: AppGlyphs.verified,
-            title: appLocalizations.serviceStatus,
+            title: appLocalizations.aiAvailability,
             chevron: mobile,
             trailing: [
               if (!stacked) ?verdict,
@@ -570,7 +570,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
                         ),
                       DashboardIconButton(
                         glyph: AppGlyphs.chevronForward,
-                        tooltip: appLocalizations.serviceStatus,
+                        tooltip: appLocalizations.aiAvailability,
                         onPressed: openSheet,
                       ),
                     ],
@@ -864,7 +864,6 @@ class _ServiceBadge extends StatelessWidget {
     required this.size,
     this.radius,
     this.dot,
-    this.enabled = true,
     this.color,
     this.ink,
   });
@@ -875,7 +874,6 @@ class _ServiceBadge extends StatelessWidget {
   final double size;
   final double? radius;
   final Color? dot;
-  final bool enabled;
   final Color? color;
   final Color? ink;
 
@@ -899,13 +897,7 @@ class _ServiceBadge extends StatelessWidget {
             width: size * _glyphShare,
             height: size * _glyphShare,
             excludeFromSemantics: true,
-            theme: SvgTheme(
-              currentColor:
-                  ink ??
-                  (enabled
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.onSurfaceVariant.opacity38),
-            ),
+            theme: SvgTheme(currentColor: ink ?? colorScheme.onSurfaceVariant),
           ),
         ),
       ),
@@ -984,7 +976,7 @@ class ServiceStatusSheet extends ConsumerWidget {
     final services = ref.read(serviceStatusProvider.notifier);
     final localizations = context.appLocalizations;
     return Scaffold(
-      title: localizations.serviceStatus,
+      title: localizations.aiAvailability,
       iconActions: [
         IconButtonData(
           glyph: AppGlyphs.bolt,
@@ -1065,41 +1057,67 @@ class ServiceManageView extends ConsumerWidget {
       });
     }
 
+    final l10n = context.appLocalizations;
     final shown = enabled.take(ref.watch(shownServiceCountProvider)).toSet();
-
     Widget itemAt(int index) {
       final target = targets[index];
       final isEnabled = enabled.contains(target);
       final locked = isEnabled && enabled.length == 1;
-      return _ServiceManageItem(
+      return ReorderableDelayedDragStartListener(
         key: ValueKey(target),
-        target: target,
         index: index,
-        position: ItemPosition.get(index, targets.length),
-        enabled: isEnabled,
-        shown: shown.contains(target),
-        onChanged: locked ? null : (value) => toggle(target, value),
+        child: Column(
+          children: [
+            if (index > 0) const TjSectionDivider(),
+            TjRowContent(
+              title: Text(
+                target.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TjText.body(context),
+              ),
+              subtitle: shown.contains(target)
+                  ? Text(
+                      l10n.serviceShownOnDashboard,
+                      style: TjText.footnote(context),
+                    )
+                  : null,
+              trailing: TjSwitch(
+                value: isEnabled,
+                onChanged: locked ? null : (value) => toggle(target, value),
+              ),
+              onTap: locked ? null : () => toggle(target, !isEnabled),
+            ),
+          ],
+        ),
       );
     }
 
-    return Scaffold(
-      title: context.appLocalizations.serviceManage,
-      body: CustomScrollView(
-        shrinkWrap: true,
-        slivers: [
-          SliverToBoxAdapter(
-            child: SizedBox(height: context.contentTopPadding),
+    final level = context.raisedSurfaceLevel;
+    return TjDetailPage(
+      title: l10n.serviceManage,
+      footnote: l10n.aiChecksFootnote,
+      children: [
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: level.colorOf(context.colorScheme),
+            shape: TjRadius.cardShape,
+            shadows: TjElevation.card(context),
           ),
-          SliverPrismReorderableList(
-            itemBuilder: (_, index) => itemAt(index),
-            itemCount: targets.length,
-            proxyDecorator: (child, index, animation) =>
-                commonProxyDecorator(itemAt(index), index, animation),
-            onReorderItem: reorder,
+          child: SurfaceScope(
+            level: level,
+            child: ReorderableList(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: targets.length,
+              itemBuilder: (_, index) => itemAt(index),
+              proxyDecorator: (child, index, animation) =>
+                  commonProxyDecorator(itemAt(index), index, animation),
+              onReorderItem: reorder,
+            ),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: 16 + context.bottomInset)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -1109,63 +1127,6 @@ const _rowStatusShare = 0.5;
 const _rowBadgeInset = 12.0;
 // Concentric with the corners DecorationListItem gives the ends of a run.
 const _rowBadgeRadius = AppCorner.xl - _rowBadgeInset;
-
-class _ServiceManageItem extends StatelessWidget {
-  const _ServiceManageItem({
-    super.key,
-    required this.target,
-    required this.index,
-    required this.position,
-    required this.enabled,
-    required this.shown,
-    required this.onChanged,
-  });
-
-  final ServiceTarget target;
-  final int index;
-  final ItemPosition position;
-  final bool enabled;
-  final bool shown;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    return ReorderDragStartListener(
-      index: index,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: ItemPositionProvider(
-          position: position,
-          child: DecorationListItem(
-            minVerticalPadding: _rowBadgeInset,
-            contentPadding: const EdgeInsets.only(
-              left: _rowBadgeInset,
-              right: 16,
-            ),
-            onPressed: onChanged == null ? null : () => onChanged(!enabled),
-            leading: _ServiceBadge(
-              target: target,
-              size: _rowBadgeSize,
-              radius: _rowBadgeRadius,
-              enabled: enabled,
-            ),
-            title: Text(
-              target.label,
-              style: enabled
-                  ? null
-                  : TextStyle(color: context.colorScheme.onSurfaceVariant),
-            ),
-            subtitle: shown
-                ? Text(context.appLocalizations.serviceShownOnDashboard)
-                : null,
-            trailing: TjSwitch(value: enabled, onChanged: onChanged),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _ServiceRow extends ConsumerStatefulWidget {
   const _ServiceRow({

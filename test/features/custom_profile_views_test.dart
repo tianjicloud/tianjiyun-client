@@ -17,6 +17,7 @@ import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:fl_clash/views/profiles/custom/dialers.dart';
 import 'package:fl_clash/views/profiles/custom/groups.dart';
@@ -1274,7 +1275,8 @@ void main() {
     final l = currentAppLocalizations;
 
     expect(find.text(l.nullTip(l.proxies)), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, l.add), findsOneWidget);
+    expect(find.byType(TjEmpty), findsOneWidget);
+    expect(find.text(l.add), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

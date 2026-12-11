@@ -200,7 +200,7 @@ class _RecordTableFrameState<T> extends ConsumerState<RecordTableFrame<T>>
       return null;
     }
     final rowHeight = widget.cardSurface
-        ? 44.0
+        ? 42.0
         : MediaQuery.textScalerOf(context).scale(_recordCellLineHeight) +
               _recordRowPadding * 2;
     // Rows are memoized on the table, so a refresh must get the same one.
@@ -312,10 +312,13 @@ class _RecordTableHeader<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final height = table.cardSurface
-        ? 38.0
+        ? 40.0
         : MediaQuery.textScalerOf(context).scale(_recordHeaderLineHeight) +
               _recordRowPadding * 2;
-    final labelStyle = AppTextStyle.caption1.of(context, emphasized: true);
+    final labelStyle = AppTextStyle.caption1.of(
+      context,
+      emphasized: !table.cardSurface,
+    );
     final style = labelStyle.copyWith(
       color: colorScheme.onSurfaceVariant,
       height: _recordHeaderLineHeight / labelStyle.fontSize!,
@@ -502,7 +505,18 @@ class RecordTableRow extends StatelessWidget {
       ),
     );
     if (table.cardSurface) {
-      return row;
+      // A hairline over each row, which also closes the header.
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Divider.colorOf(context),
+              width: 0.5 / MediaQuery.devicePixelRatioOf(context),
+            ),
+          ),
+        ),
+        child: row,
+      );
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: _recordTableMargin),
