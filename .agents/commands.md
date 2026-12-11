@@ -387,11 +387,14 @@ warm default-branch entries.
   `actions/cache/restore`; Flutter SDK installation itself is still handled by the action.
 - `setup-gradle` uses `cache-read-only: true` outside `tianjiyun-dev`.
 - `Swatinem/rust-cache` uses `save-if: false` outside `tianjiyun-dev`.
-- The release workflow caches the desktop Core artifact by Clash.Meta submodule commit, Go version, target, and Go
-  build configuration/arguments. The hook trusts it only when the exact-key restore reports a hit. Android caches the
-  gomobile outputs for the all-ABI target set by the same source/version/config inputs; Gradle reuses the restored
-  `core.aar` and `classes.jar` and unpacks the requested ABI libraries. Android's cache represents the combined
-  arm, arm64, and x64 bind target because gomobile emits one AAR for that target set.
+- The release workflow caches the desktop Core artifact by Clash.Meta submodule commit, Go version, platform,
+  architecture, and Go build configuration/arguments. Thus macOS amd64 and arm64 have separate entries, as do every
+  other platform target. The hook trusts an artifact only when the exact-key restore reports a hit.
+- Android's cache key names the ABI set (`arm64` for test packages, `all` for previews, tags, and warm runs) along
+  with the Clash.Meta commit, Go version, wrapper sources, target set, and build configuration. Warm runs bind all
+  three targets (`android/arm`, `android/arm64`, `android/amd64`); test packages bind only arm64. Gradle reuses a
+  restored `core.aar` and `classes.jar` only when the AAR contains every ABI requested by that build, otherwise it
+  invokes gomobile normally. The v2 key version prevents reuse of earlier `all` entries that may contain arm64 only.
 - Dispatching `warm_cache=true` on `tianjiyun-dev` skips tests, packaging, upload, and release. It builds the Android
   all-ABI gomobile outputs and each desktop Core/helper target, then saves caches. Normal runs keep the existing target
   matrix: a test package is arm64/Windows/macOS arm64; previews and tags build every platform target.

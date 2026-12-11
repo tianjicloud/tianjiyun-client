@@ -148,6 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GOCACHE: ${{ runner.temp }}/go-build-cache
+      ANDROID_CORE_ABIS: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache && 'arm64' || 'all' }}
     steps:
       - name: Free disk space
         run: |
@@ -247,7 +248,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: android/core/build/gomobile
-          key: core-android-all-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
+          key: core-android-abis-${{ env.ANDROID_CORE_ABIS }}-v2-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
 
       - name: Setup NDK
         uses: nttld/setup-ndk@v1
@@ -262,6 +263,16 @@ jobs:
           flutter --version
           flutter pub get
 
+      # Same pinned bundle as build.yaml.
+      - name: Fetch CA certificates
+        env:
+          CA_BUNDLE: cacert-2026-09-25.pem
+          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+        run: |
+          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
       - name: Build Android Core for every ABI
         if: ${{ inputs.warm_cache }}
         working-directory: android
@@ -274,16 +285,6 @@ jobs:
             echo "sdk.dir=$ANDROID_HOME"
           } > local.properties
           ./gradlew :core:bindCore -Ptarget-platform=android-arm,android-arm64,android-x64
-
-      # Same pinned bundle as build.yaml.
-      - name: Fetch CA certificates
-        env:
-          CA_BUNDLE: cacert-2026-09-25.pem
-          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
-        run: |
-          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
-          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
-          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
 
       - name: Pin the preview build number
         if: github.event_name == 'workflow_dispatch' && inputs.publish_preview
@@ -358,7 +359,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: android/core/build/gomobile
-          key: core-android-all-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
+          key: core-android-abis-${{ env.ANDROID_CORE_ABIS }}-v2-${{ steps.core-cache-key.outputs.submodule }}-${{ steps.core-cache-key.outputs.go }}-${{ hashFiles('core/go.mod', 'core/go.sum', 'core/*.go', 'core/cmd/**/*.go', 'core/mobile/**/*.go', 'core/platform/**/*.go', 'core/tun/**/*.go', 'core/timezone/**/*.go', 'build_config.yaml', 'android/core/build.gradle.kts') }}
 
       - name: Save Go build and module caches
         if: ${{ env.CACHE_WRITE == 'true' && steps.go-cache.outputs.cache-hit != 'true' }}
