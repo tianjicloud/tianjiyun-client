@@ -32,7 +32,14 @@ void _openPage(BuildContext context, Widget page) {
 }
 
 void _openBody(BuildContext context, String title, Widget body) {
-  BaseNavigator.push(context, BaseScaffold(title: title, body: body));
+  BaseNavigator.push(
+    context,
+    BaseScaffold(
+      title: title,
+      desktopCrumb: context.appLocalizations.settings,
+      body: body,
+    ),
+  );
 }
 
 Future<void> _showLanguageSheet(BuildContext context, WidgetRef ref) {
@@ -137,15 +144,7 @@ class BusinessSettingsDesktopView extends ConsumerWidget {
       children: [
         TjPageToolbar(
           leading: null,
-          title: Text(
-            l10n.settings,
-            style: AppTextStyle.custom(
-              context,
-              size: 22,
-              leading: 28,
-              weight: FontWeight.w700,
-            ).copyWith(color: context.colorScheme.onSurface),
-          ),
+          title: Text(l10n.settings, style: TjText.desktopTitle(context)),
           actions: const [],
           top: TjPageToolbar.topOf(context),
         ),

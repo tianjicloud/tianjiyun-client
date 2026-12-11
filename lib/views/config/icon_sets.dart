@@ -281,6 +281,7 @@ class _IconSetPreviewViewState extends ConsumerState<_IconSetPreviewView> {
         .toList();
     return Scaffold(
       title: iconSet?.name ?? context.appLocalizations.iconSets,
+      desktopCrumb: context.appLocalizations.iconSets,
       searchState: AppBarSearchState(
         onSearch: (query) {
           setState(() {

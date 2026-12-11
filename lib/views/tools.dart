@@ -76,7 +76,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         ListItem.open(
           leading: const GlyphIcon(AppGlyphs.logs),
           title: Text(context.appLocalizations.logUploadRecords),
-          widget: const LogRecordsView(),
+          widget: LogRecordsView(
+            desktopCrumb: context.appLocalizations.settings,
+          ),
         ),
         if (enableDeveloperMode) const _DeveloperItem(),
         if (system.hasHelperService) const _SystemServiceItem(),
@@ -946,7 +948,9 @@ class _AdvancedConfigItem extends StatelessWidget {
     return ListItem.open(
       leading: const GlyphIcon(AppGlyphs.wrench),
       title: Text(context.appLocalizations.advancedConfig),
-      widget: const AdvancedConfigView(),
+      widget: AdvancedConfigView(
+        desktopCrumb: context.appLocalizations.settings,
+      ),
     );
   }
 }

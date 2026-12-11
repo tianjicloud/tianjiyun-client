@@ -103,7 +103,10 @@ void refreshDiagnostics(WidgetRef ref) {
 }
 
 class DiagnosticsView extends ConsumerWidget {
-  const DiagnosticsView({super.key});
+  const DiagnosticsView({super.key, this.desktopCrumb});
+
+  /// The parent a desktop page's bar names before the title.
+  final String? desktopCrumb;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,80 +114,63 @@ class DiagnosticsView extends ConsumerWidget {
     final isLoading = _isLoading(ref);
     final hasResult = _hasDiagnosticResult(ref);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return ColoredBox(
-      color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
-            18,
-            TjSpace.sm,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TjSubpageHeader(title: strings.diagnosticsTitle),
-              const SizedBox(height: 10),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: TjSpace.xs),
-                      child: DiagnosticsPanel(
-                        onRun: () => refreshDiagnostics(ref),
-                        isLoading: isLoading,
-                        showRunButton: false,
-                        mobileLayout: ViewScope.isMobileOf(context),
-                      ),
-                    ),
-                  ),
+    return TjSubpageLayout(
+      title: strings.diagnosticsTitle,
+      desktopCrumb: desktopCrumb,
+      children: [
+        Expanded(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: TjSpace.xs),
+                child: DiagnosticsPanel(
+                  onRun: () => refreshDiagnostics(ref),
+                  isLoading: isLoading,
+                  showRunButton: false,
+                  mobileLayout: ViewScope.isMobileOf(context),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  0,
-                  TjSpace.xs,
-                  0,
-                  TjSpace.xxl - TjSpace.xs + bottomInset,
-                ),
-                child: isLoading
-                    ? const _FooterButton(isPrimary: false, enabled: false)
-                    : Row(
-                        spacing: 10,
-                        children: [
-                          Expanded(
-                            child: _FooterButton(
-                              label: strings.logUploadAction,
-                              isPrimary: false,
-                              onPressed: () => showLogUploadSheet(
-                                context: context,
-                                ref: ref,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: KeyedSubtree(
-                              key: const ValueKey('diagnosticsRunButtonLabel'),
-                              child: _FooterButton(
-                                label: hasResult
-                                    ? strings.diagnosticsRunAgain
-                                    : strings.diagnosticsStart,
-                                isPrimary: true,
-                                onPressed: () => refreshDiagnostics(ref),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            0,
+            TjSpace.xs,
+            0,
+            TjSpace.xxl - TjSpace.xs + bottomInset,
+          ),
+          child: isLoading
+              ? const _FooterButton(isPrimary: false, enabled: false)
+              : Row(
+                  spacing: 10,
+                  children: [
+                    Expanded(
+                      child: _FooterButton(
+                        label: strings.logUploadAction,
+                        isPrimary: false,
+                        onPressed: () =>
+                            showLogUploadSheet(context: context, ref: ref),
+                      ),
+                    ),
+                    Expanded(
+                      child: KeyedSubtree(
+                        key: const ValueKey('diagnosticsRunButtonLabel'),
+                        child: _FooterButton(
+                          label: hasResult
+                              ? strings.diagnosticsRunAgain
+                              : strings.diagnosticsStart,
+                          isPrimary: true,
+                          onPressed: () => refreshDiagnostics(ref),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ],
     );
   }
 }

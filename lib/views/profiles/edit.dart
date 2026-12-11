@@ -505,40 +505,19 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             title: businessEdit
                 ? appLocalizations.businessProfileEditTitle
                 : appLocalizations.edit,
+            // A pushed page takes the standard bar (17/600 on a phone,
+            // "订阅 / title" at 22/700 on a desktop); a sheet sets the same
+            // sizes on its own bar.
             titleWidget: businessEdit && !standardHeader
-                ? mobileView
-                      ? Text(
-                          appLocalizations.businessProfileEditTitle,
-                          style: AppTextStyle.custom(
-                            context,
-                            size: 19,
-                            leading: 24,
-                            weight: FontWeight.w700,
-                          ),
-                        )
-                      : MacOSStyle.of(context)
-                      ? Text(
-                          appLocalizations.businessProfileEditTitle,
-                          style: BusinessText.pageTitle(context),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TextButton(
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              child: Text(
-                                '${appLocalizations.businessSubscriptions} ›',
-                                style: BusinessText.metaLabel(context).copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              appLocalizations.businessProfileEditTitle,
-                              style: BusinessText.pageTitle(context),
-                            ),
-                          ],
-                        )
+                ? Text(
+                    appLocalizations.businessProfileEditTitle,
+                    style: mobileView
+                        ? TjText.title2(context)
+                        : TjText.desktopTitle(context),
+                  )
+                : null,
+            desktopCrumb: businessEdit
+                ? appLocalizations.businessSubscriptions
                 : null,
             actions: businessEdit
                 ? mobileView

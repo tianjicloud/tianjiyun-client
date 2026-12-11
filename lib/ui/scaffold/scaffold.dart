@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/macos_style.dart';
 import 'package:fl_clash/ui/tj/tj_page_header.dart';
+import 'package:fl_clash/ui/tj/tj_subpage_header.dart';
 import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/common/window_drag_area.dart';
 
@@ -93,6 +94,10 @@ class Scaffold extends StatefulWidget {
   /// Puts the toggle of the sort mode in the bar.
   final bool canSort;
 
+  /// On a desktop page in the tianji style, the parent the bar names before
+  /// the title: "crumb / title". Phones and sheets ignore it.
+  final String? desktopCrumb;
+
   const Scaffold({
     super.key,
     required this.body,
@@ -119,6 +124,7 @@ class Scaffold extends StatefulWidget {
     this.keywords,
     this.resizeToAvoidBottomInset,
     this.canSort = false,
+    this.desktopCrumb,
   });
 
   @override
@@ -478,7 +484,11 @@ class ScaffoldState extends State<Scaffold>
     required VoidCallback onPressed,
   }) {
     if (BusinessPageStyle.useToolbar(context)) {
-      return TjBackButton(onPressed: onPressed);
+      // A pushed page: the 36 card back on a phone, the bare chevron before a
+      // desktop "crumb / title".
+      return ViewScope.isMobileOf(context)
+          ? TjSubpageBackButton(onPressed: onPressed)
+          : TjDesktopBackChevron(onPressed: onPressed);
     }
     final localizations = UiLocalizations.of(context);
     return AppBarActionButton(
@@ -566,10 +576,14 @@ class ScaffoldState extends State<Scaffold>
   }
 
   Widget _buildTitle({required bool compact}) {
+    final crumb =
+        BusinessPageStyle.useToolbar(context) && !ViewScope.isMobileOf(context)
+        ? widget.desktopCrumb
+        : null;
     final title =
         widget.titleWidget ??
         (widget.titleMenuItems.isEmpty
-            ? Text(widget.title!)
+            ? Text(TjDesktopSubpageBar.label(widget.title!, crumb))
             : PopupAnchor(
                 placement: PopupPlacement.overAnchorStart,
                 bare: true,
@@ -874,6 +888,14 @@ class ScaffoldState extends State<Scaffold>
                         : underField(title, _titleUnderSearch)!,
                     actions: actions,
                     top: top,
+                    // A pushed page: 17/600 beside the card back on a phone,
+                    // set in from the edge as TjSubpageHeader is; 22/700 on
+                    // a desktop.
+                    titleStyle: isMobileView
+                        ? TjText.title2(context)
+                        : TjText.desktopTitle(context),
+                    gutter: isMobileView ? TjSpace.sm + TjSpace.xxs : null,
+                    leadingGap: isMobileView ? TjSpace.sm - 2 : TjSpace.xxs,
                   ),
                 ),
               )
