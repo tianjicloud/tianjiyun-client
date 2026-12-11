@@ -87,6 +87,22 @@ PreviewReleaseTag? parsePreviewTag(String tag) {
   );
 }
 
+int compareReleaseTags(String left, String right) {
+  final leftPreview = parsePreviewTag(left);
+  final rightPreview = parsePreviewTag(right);
+  final versionResult = compareVersions(
+    leftPreview?.version ?? left.replaceFirst(RegExp(r'^v'), ''),
+    rightPreview?.version ?? right.replaceFirst(RegExp(r'^v'), ''),
+  );
+  if (versionResult != 0) return versionResult;
+  if (leftPreview == null && rightPreview != null) return 1;
+  if (leftPreview != null && rightPreview == null) return -1;
+  if (leftPreview != null && rightPreview != null) {
+    return leftPreview.build.compareTo(rightPreview.build);
+  }
+  return 0;
+}
+
 String releaseAssetName(String tag, String suffix) {
   final preview = parsePreviewTag(tag);
   final version =

@@ -510,6 +510,17 @@ List<Widget> _updateSections(BuildContext context, WidgetRef ref) {
       children: [
         TjRow.toggle(
           leading: const GlyphIcon(AppGlyphs.refresh),
+          title: l10n.betaChannel,
+          subtitle: l10n.betaChannelDesc,
+          value: ref.watch(
+            appSettingProvider.select(
+              (state) => state.updateChannel == UpdateChannel.beta,
+            ),
+          ),
+          onChanged: (value) => _changeUpdateChannel(context, ref, value),
+        ),
+        TjRow.toggle(
+          leading: const GlyphIcon(AppGlyphs.refresh),
           title: l10n.autoCheckUpdate,
           value: ref.watch(
             appSettingProvider.select((state) => state.autoCheckUpdate),
@@ -608,10 +619,12 @@ class _BusinessVersionRow extends ConsumerWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 220),
             child: Text(
-              globalState.isPreview
-                  ? '${appVersionLabel(globalState.packageInfo.version)} '
-                        '${l10n.preview} ${globalState.previewBuild}'
-                  : appVersionLabel(globalState.packageInfo.version),
+              installedVersionLabel(
+                globalState.packageInfo.version,
+                isPreview: globalState.isPreview,
+                previewBuild: globalState.previewBuild,
+                previewLabel: l10n.preview,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TjText.footnote(context),
@@ -629,6 +642,39 @@ class _BusinessVersionRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void> _changeUpdateChannel(
+  BuildContext context,
+  WidgetRef ref,
+  bool joinBeta,
+) async {
+  if (joinBeta) {
+    final accepted = await dialogs.showMessage(
+      context: context,
+      title: context.appLocalizations.betaChannelConfirmTitle,
+      message: TextSpan(text: context.appLocalizations.betaChannelConfirmDesc),
+    );
+    if (accepted != true) return;
+  }
+  ref
+      .read(appSettingProvider.notifier)
+      .update(
+        (state) => state.copyWith(
+          updateChannel: joinBeta ? UpdateChannel.beta : UpdateChannel.stable,
+        ),
+      );
+  try {
+    final release = await request.checkForUpdate();
+    await ref
+        .read(commonActionProvider.notifier)
+        .checkUpdateResultHandle(data: release);
+  } catch (error) {
+    commonPrint.log(
+      'update channel check failed: ${compactError(error)}',
+      logLevel: LogLevel.warning,
     );
   }
 }

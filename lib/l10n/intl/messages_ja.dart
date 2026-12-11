@@ -568,6 +568,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "1行に1つのURLを入力してください",
     ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage("ベータに参加"),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "ベータ版は安定性が低い場合があります。「ベータに参加」をオフにするといつでも退出でき、その後は正式版のみ更新されます。",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage("ベータに参加"),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "新機能をいち早く体験できますが、安定性が低い場合があります",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage("ベータ版の更新があります"),
     "binaryData": MessageLookupByLibrary.simpleMessage("バイナリデータ"),
     "bind": MessageLookupByLibrary.simpleMessage("連携"),
     "bindCodeHint": MessageLookupByLibrary.simpleMessage("例: ABCD-EFGH"),
@@ -2618,7 +2627,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "preferred": MessageLookupByLibrary.simpleMessage("優先"),
     "prerequisites": MessageLookupByLibrary.simpleMessage("前提条件"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("キーの組み合わせを押してください"),
-    "preview": MessageLookupByLibrary.simpleMessage("プレビュー"),
+    "preview": MessageLookupByLibrary.simpleMessage("ベータ"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("読み取り専用"),
     "previousMatch": MessageLookupByLibrary.simpleMessage("前の一致"),
     "privateKey": MessageLookupByLibrary.simpleMessage("秘密鍵"),

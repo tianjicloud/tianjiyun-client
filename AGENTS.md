@@ -110,10 +110,11 @@ Every release follows all of these; skipping one is how notes and privacy got lo
   is built. (GitHub branch protection is unavailable on this private free-plan repo, so the gate lives here.)
 - **Test builds** go through `workflow_dispatch` with `publish_preview=false` (artifacts only, nothing reaches dl or
   customers). Merging to `tianjiyun-dev` means the next release ships it to everyone.
-- **Preview channel:** `workflow_dispatch` with `publish_preview=true` publishes one preview build as a
-  `vX.Y.Z-preview.YYYYMMDDNN` prerelease; only builds installed as previews look at that channel, and a preview is never
-  offered to a stable build. One preview run runs at a time, and old previews are trimmed so at most three remain after
-  publishing, which keeps them from crowding the newest releases the stable download service reads. Tag releases and
+- **Beta channel:** customers choose 「参与内测」 in Settings → About and updates. `workflow_dispatch` with
+  `publish_preview=true` publishes one `vX.Y.Z-preview.YYYYMMDDNN` prerelease; only customers who joined beta are
+  offered previews. One preview run runs at a time, and old previews are trimmed so at most three remain after
+  publishing, which keeps them from crowding the newest releases the stable download service reads. Customers can turn
+  beta off at any time; previews are never offered to customers who have not joined beta. Tag releases and
   `publish_preview=false` runs follow the rules above unchanged.
 
 ## Repo Skills

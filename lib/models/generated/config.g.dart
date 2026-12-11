@@ -45,6 +45,9 @@ _AppSettingProps _$AppSettingPropsFromJson(
       TabAnimation.fade,
   floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
   autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
+  updateChannel:
+      $enumDecodeNullable(_$UpdateChannelEnumMap, json['updateChannel']) ??
+      defaultUpdateChannel,
   backgroundResidentialCheck:
       json['backgroundResidentialCheck'] as bool? ?? false,
   autoSwitchNotice: json['autoSwitchNotice'] as bool? ?? false,
@@ -129,6 +132,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tabAnimation': _$TabAnimationEnumMap[instance.tabAnimation]!,
       'floatingNavigationBar': instance.floatingNavigationBar,
       'autoCheckUpdate': instance.autoCheckUpdate,
+      'updateChannel': _$UpdateChannelEnumMap[instance.updateChannel]!,
       'backgroundResidentialCheck': instance.backgroundResidentialCheck,
       'autoSwitchNotice': instance.autoSwitchNotice,
       'sidebarExpanded': instance.sidebarExpanded,
@@ -160,6 +164,11 @@ const _$RequestFeedEnumMap = {
 const _$TabAnimationEnumMap = {
   TabAnimation.slide: 'slide',
   TabAnimation.fade: 'fade',
+};
+
+const _$UpdateChannelEnumMap = {
+  UpdateChannel.stable: 'stable',
+  UpdateChannel.beta: 'beta',
 };
 
 const _$RestoreStrategyEnumMap = {

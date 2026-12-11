@@ -33,6 +33,10 @@ const defaultBypassDomain = [
 
 const defaultUserAgents = ['clash-verge/v2.4.2', 'ClashforWindows/0.19.23'];
 
+const defaultUpdateChannel = String.fromEnvironment('APP_ENV') == 'preview'
+    ? UpdateChannel.beta
+    : UpdateChannel.stable;
+
 const defaultFilters = [
   Filter(
     label: 'Hong Kong',
@@ -339,6 +343,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
     @Default(true) bool autoCheckUpdate,
+    @Default(defaultUpdateChannel) UpdateChannel updateChannel,
     @Default(false) bool backgroundResidentialCheck,
     @Default(false) bool autoSwitchNotice,
     @Default(true)

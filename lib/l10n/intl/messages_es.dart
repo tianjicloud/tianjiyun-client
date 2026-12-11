@@ -690,6 +690,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "Una URL por línea",
     ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage(
+      "Participar en la beta",
+    ),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "Las versiones beta pueden ser menos estables. Puedes salir cuando quieras desactivando esta opción; después solo recibirás actualizaciones estables.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Participar en la beta",
+    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Prueba las novedades antes; la estabilidad puede ser menor",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
+      "Actualización beta disponible",
+    ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Datos binarios"),
     "bind": MessageLookupByLibrary.simpleMessage("Vincular"),
     "bindCodeHint": MessageLookupByLibrary.simpleMessage("Ej.: ABCD-EFGH"),
@@ -3288,7 +3303,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "Pulsa una combinación de teclas",
     ),
-    "preview": MessageLookupByLibrary.simpleMessage("Vista previa"),
+    "preview": MessageLookupByLibrary.simpleMessage("Beta"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("Solo lectura"),
     "previousMatch": MessageLookupByLibrary.simpleMessage(
       "Coincidencia anterior",

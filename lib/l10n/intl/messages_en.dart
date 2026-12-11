@@ -654,6 +654,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "One URL per line",
     ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage("Join the beta"),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Join the beta",
+    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Try new features early; things may be less stable",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
+      "Beta update available",
+    ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Binary data"),
     "bind": MessageLookupByLibrary.simpleMessage("Bind"),
     "bindCodeHint": MessageLookupByLibrary.simpleMessage("e.g. ABCD-EFGH"),
@@ -3088,7 +3101,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "Press a key combination",
     ),
-    "preview": MessageLookupByLibrary.simpleMessage("Preview"),
+    "preview": MessageLookupByLibrary.simpleMessage("Beta"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("Read-only"),
     "previousMatch": MessageLookupByLibrary.simpleMessage("Previous match"),
     "privateKey": MessageLookupByLibrary.simpleMessage("Private key"),

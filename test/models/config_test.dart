@@ -17,6 +17,27 @@ T roundTrip<T>(
 }
 
 void main() {
+  test(
+    'update channel defaults from build environment and survives backup JSON',
+    () {
+      expect(
+        defaultAppSettingProps.updateChannel,
+        const String.fromEnvironment('APP_ENV') == 'preview'
+            ? UpdateChannel.beta
+            : UpdateChannel.stable,
+      );
+      const settings = AppSettingProps(updateChannel: UpdateChannel.beta);
+      final json =
+          jsonDecode(jsonEncode(settings.toJson())) as Map<String, Object?>;
+      expect(json['updateChannel'], 'beta');
+      expect(AppSettingProps.fromJson(json).updateChannel, UpdateChannel.beta);
+      expect(
+        AppSettingProps.fromJson({'autoCheckUpdate': true}).updateChannel,
+        defaultUpdateChannel,
+      );
+    },
+  );
+
   group('GeoResource JSON', () {
     test('exposes mihomo raw config keys', () {
       expect(GeoResource.MMDB.configKey, 'mmdb');

@@ -790,9 +790,59 @@ class AppLocalizations {
     return Intl.message('Theme color', name: 'themeColor', desc: '', args: []);
   }
 
-  /// `Preview`
+  /// `Beta`
   String get preview {
-    return Intl.message('Preview', name: 'preview', desc: '', args: []);
+    return Intl.message('Beta', name: 'preview', desc: '', args: []);
+  }
+
+  /// `Join the beta`
+  String get betaChannel {
+    return Intl.message(
+      'Join the beta',
+      name: 'betaChannel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try new features early; things may be less stable`
+  String get betaChannelDesc {
+    return Intl.message(
+      'Try new features early; things may be less stable',
+      name: 'betaChannelDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Join the beta`
+  String get betaChannelConfirmTitle {
+    return Intl.message(
+      'Join the beta',
+      name: 'betaChannelConfirmTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.`
+  String get betaChannelConfirmDesc {
+    return Intl.message(
+      'Beta versions may be less stable. You can leave at any time by turning off Join the beta; after that, you will receive stable updates only.',
+      name: 'betaChannelConfirmDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Beta update available`
+  String get betaReleaseTitle {
+    return Intl.message(
+      'Beta update available',
+      name: 'betaReleaseTitle',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Auto`

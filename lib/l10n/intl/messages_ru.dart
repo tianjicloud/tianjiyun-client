@@ -677,6 +677,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "batchUrlInputTip": MessageLookupByLibrary.simpleMessage(
       "По одному URL на строку",
     ),
+    "betaChannel": MessageLookupByLibrary.simpleMessage(
+      "Участвовать в бета-тестировании",
+    ),
+    "betaChannelConfirmDesc": MessageLookupByLibrary.simpleMessage(
+      "Бета-версии могут быть менее стабильными. Вы можете выйти в любой момент, отключив участие; после этого будут доступны только стабильные обновления.",
+    ),
+    "betaChannelConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "Участвовать в бета-тестировании",
+    ),
+    "betaChannelDesc": MessageLookupByLibrary.simpleMessage(
+      "Новые функции раньше, но стабильность может быть ниже",
+    ),
+    "betaReleaseTitle": MessageLookupByLibrary.simpleMessage(
+      "Доступно бета-обновление",
+    ),
     "binaryData": MessageLookupByLibrary.simpleMessage("Двоичные данные"),
     "bind": MessageLookupByLibrary.simpleMessage("Привязать"),
     "bindCodeHint": MessageLookupByLibrary.simpleMessage("Напр.: ABCD-EFGH"),
@@ -3251,7 +3266,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "pressKeyboard": MessageLookupByLibrary.simpleMessage(
       "Нажмите сочетание клавиш",
     ),
-    "preview": MessageLookupByLibrary.simpleMessage("Предпросмотр"),
+    "preview": MessageLookupByLibrary.simpleMessage("Бета"),
     "previewReadOnly": MessageLookupByLibrary.simpleMessage("Только чтение"),
     "previousMatch": MessageLookupByLibrary.simpleMessage(
       "Предыдущее совпадение",

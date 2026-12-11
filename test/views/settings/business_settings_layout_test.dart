@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
@@ -172,5 +173,48 @@ void main() {
 
     expect(find.textContaining('0.9.10'), findsWidgets);
     expect(find.textContaining('2026121101'), findsOneWidget);
+  });
+
+  testWidgets('joining beta explains the stability risk before changing it', (
+    tester,
+  ) async {
+    final container = await _pumpDesktop(tester, const Size(1024, 2000));
+    container
+        .read(macOSSettingsSelectionProvider.notifier)
+        .select(BusinessSettingsCategory.update.name);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.current;
+    expect(find.text(l10n.betaChannelConfirmTitle), findsNWidgets(2));
+    expect(find.text(l10n.betaChannelConfirmDesc), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(appSettingProvider).updateChannel,
+      UpdateChannel.stable,
+    );
+  });
+
+  testWidgets('confirming beta participation changes the saved channel', (
+    tester,
+  ) async {
+    final container = await _pumpDesktop(tester, const Size(1024, 2000));
+    container
+        .read(macOSSettingsSelectionProvider.notifier)
+        .select(BusinessSettingsCategory.update.name);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppLocalizations.current.betaChannel).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppLocalizations.current.confirm).last);
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(appSettingProvider).updateChannel,
+      UpdateChannel.beta,
+    );
   });
 }

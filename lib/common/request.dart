@@ -29,9 +29,11 @@ class Request {
   String? userAgent;
 
   ProviderReader? _read;
+  UpdateChannel Function()? _updateChannel;
 
-  void attach(ProviderReader read) {
+  void attach(ProviderReader read, {UpdateChannel Function()? updateChannel}) {
     _read = read;
+    _updateChannel = updateChannel;
   }
 
   Request() {
@@ -254,22 +256,39 @@ class Request {
   }
 
   Future<Map<String, dynamic>?> _checkForUpdateOnce() async {
-    if (globalState.isPreview) {
-      final release = await previewRelease();
-      if (release == null) return null;
-      final parsed = parsePreviewTag(release['tag_name'] as String);
-      return parsed != null && parsed.build > globalState.previewBuild
-          ? release
-          : null;
+    final channel =
+        _updateChannel?.call() ??
+        (globalState.isPreview ? UpdateChannel.beta : UpdateChannel.stable);
+    final releases = channel == UpdateChannel.beta
+        ? await Future.wait<Map<String, dynamic>?>([
+            latestRelease(),
+            previewRelease(),
+          ])
+        : [await latestRelease(), null];
+    final release = releases[0];
+    final stable =
+        release != null &&
+            parsePreviewTag(release['tag_name'] as String) == null
+        ? release
+        : null;
+    final preview = releases[1];
+    Map<String, dynamic>? newest = stable;
+    if (preview != null &&
+        (newest == null ||
+            compareReleaseTags(
+                  preview['tag_name'] as String,
+                  newest['tag_name'] as String,
+                ) >
+                0)) {
+      newest = preview;
     }
-    final release = await latestRelease();
-    if (release == null) return null;
-    final remoteVersion = release['tag_name'] as String;
-    if (parsePreviewTag(remoteVersion) != null) return null;
-    final version = globalState.packageInfo.version;
-    final hasUpdate =
-        compareVersions(remoteVersion.replaceAll('v', ''), version) > 0;
-    return hasUpdate ? release : null;
+    if (newest == null) return null;
+    final currentTag = globalState.isPreview
+        ? 'v${globalState.packageInfo.version}-preview.${globalState.previewBuild.toString().padLeft(10, '0')}'
+        : 'v${globalState.packageInfo.version}';
+    return compareReleaseTags(newest['tag_name'] as String, currentTag) > 0
+        ? newest
+        : null;
   }
 
   /// The newest valid preview shipping this build's package; throws on failure.
@@ -300,7 +319,12 @@ class Request {
       };
       if (!names.contains(releaseChecksumsName)) continue;
       if (!names.contains(releaseAssetName(tag, suffix))) continue;
-      if (bestTag == null || parsed.build > bestTag.build) {
+      if (bestTag == null ||
+          compareReleaseTags(
+                tag,
+                'v${bestTag.version}-preview.${bestTag.build}',
+              ) >
+              0) {
         bestTag = parsed;
         best = {
           'tag_name': tag,
