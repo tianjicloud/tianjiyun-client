@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设计规范 · 交互与动效</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@keyframes bolt{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes roll{0%{transform:translateY(8px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.chk path{stroke-dasharray:30;animation:draw 350ms cubic-bezier(.22,1,.36,1) infinite alternate}
+.blt{animation:bolt 1000ms ease-in-out infinite}
+.spn{animation:spin 900ms linear infinite}
+.rol{animation:roll 260ms cubic-bezier(.22,1,.36,1) infinite alternate}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px 64px; background: #F2F2F7; font-family: 'PingFang SC','Noto Sans SC',system-ui,sans-serif; color: #0E1726; display: flex; flex-direction: column; gap: 32px">
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; color: #56616F; letter-spacing: 1px">天机云 · Tianji Quiet 设计规范</span>
+    <h1 style="margin: 0; font-size: 34px; font-weight: 700">三、交互与动效：同一类反馈只有一种样子</h1>
+    <p style="margin: 0; font-size: 15px; color: #56616F; line-height: 1.6; max-width: 1000px">反馈只在画面上，不加震动/触感（系统自带的就够）。所有动画遵守「减弱动态效果」：系统开启时动画时长归零，直接显示结果。任何运动中的画面不掉帧。</p>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">完成 · 画出的对勾</h2>
+      <svg class="chk" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E8A5F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.5l4.8 4.8 9.8-10.6"></path></svg>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">DrawnCheck · 350 ms · easeOutCubic。所有「成功 / 已选中 / 已复制 / 通过」的对勾都这样画出来，不出现静态对勾。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">测速 · 跳动的闪电</h2>
+      <svg class="blt" width="40" height="40" viewBox="0 0 24 24" fill="#0A55F5" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">TestingBolt · 1000 ms 循环轻跳。任何测速进行中都用它，不用转圈；结束后原位换成延迟数字。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">数字 · 滚动变化</h2>
+      <span style="height: 44px; overflow: hidden; display: block"><span class="rol" style="display: inline-block; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums">37 ms</span></span>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">RollingNumber · 260 ms 上滚淡入（位移 8）。延迟、网速、流量、剩余天数等变化的数字都滚动，数字用等宽字形。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">刷新 · 三段状态</h2>
+      <div style="display: flex; align-items: center; gap: 14px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#56616F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"></path><path d="M20 4v5h-5"></path></svg>
+        <span style="color: #8A94A3">→</span>
+        <span class="spn" style="width: 20px; height: 20px; border-radius: 999px; border: 2.4px solid #E2E6EC; border-top-color: #0A55F5; box-sizing: border-box; display: inline-block"></span>
+        <span style="color: #8A94A3">→</span>
+        <svg class="chk" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E8A5F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 12.5l4.8 4.8 9.8-10.6"></path></svg>
+      </div>
+      <span style="font-size: 12px; color: #56616F; line-height: 1.6">图标 → 转圈（至少 500 ms）→ 对勾或感叹号停留 1.1 s → 复原。刷新、更新、检查、复制按钮一律如此；忙碌时按钮不改宽度、不可重复点。</span>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">按下反馈</h2>
+      <span style="font-size: 13px; line-height: 1.7">卡片和行：状态层 10% 叠加，200 ms 淡出；安卓再加一次 617 ms 的光点扩散。<br>按钮：浅色按下时降到 75%，深色混入 20% 白。在滚动列表里延迟 150 ms 再显示，松开 250 ms 淡回。<br>桌面悬停：4% 的前景色叠加。<br><b>任何东西按下都不缩放、不位移。</b></span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">状态切换不改变布局</h2>
+      <span style="font-size: 13px; line-height: 1.7">切换用淡入淡出，不改尺寸：选中对勾的位置未选中时也留着；按钮忙碌时宽度不变；延迟列固定宽；提示条用固定高度的插槽。<br>状态变化 200 ms easeOut（TjMotion.state）。</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">面板与页面切换</h2>
+      <span style="font-size: 13px; line-height: 1.7">手机：底部弹出面板，顶部圆角 28，有拖拽条，按吸附高度停靠；背后 32% 遮罩，不模糊。<br>桌面：右侧面板，宽 380，距窗口 12，圆角 22，背后 38% 遮罩。<br>表单用表单面板，单个输入用对话框。<br>页面进入时先显示完整内容，不用骨架屏；需要等待的用页面级转圈。</span>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 600">五条原则（来自 .agents/tianji-design.md，所有页面都适用）</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6">
+      <span><b>一屏一件事</b><br>每屏最多一个主按钮。</span>
+      <span><b>零配置可用</b><br>其余放进「高级」。</span>
+      <span><b>状态诚实</b><br>一个问题只说一次，只给一个出路。</span>
+      <span><b>布局不跳动</b><br>状态变化不改变位置和尺寸。</span>
+      <span><b>一套组件</b><br>只用 lib/ui/tj 与 lib/ui/feedback。</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; font-size: 13px; line-height: 1.6; padding-top: 6px; border-top: 1px solid rgba(14,23,38,0.08)">
+      <span><b>每个功能只有一个入口</b>：首页（连接、当前线路、网速、常用线路、出站模式；电脑加网络接管；手机加订阅与流量）；线路（选线、自定义规则）；我的/账户（套餐、续费、订阅、帮助与反馈）；设置（通用、网络、外观与个性化、关于与更新、高级）。</span>
+      <span><b>常驻信息不能因为去重而消失</b>：剩余天数、已用流量、到期状态始终一眼可见——电脑在侧边栏底部套餐卡，手机在首页「订阅与流量」卡。界面图标只用字形，不用 emoji；线路与分组名里的 emoji 属于订阅数据，原样显示。</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
