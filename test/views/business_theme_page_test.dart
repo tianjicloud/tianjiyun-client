@@ -149,9 +149,6 @@ void main() {
       findsNWidgets(6),
     );
     final launcherCard = find.byKey(const ValueKey('launcher-icon-default'));
-    final iconAspectRatio = tester.widget<AspectRatio>(
-      find.descendant(of: launcherCard, matching: find.byType(AspectRatio)),
-    );
     final iconClip = tester.widget<ClipRSuperellipse>(
       find.descendant(
         of: launcherCard,
@@ -161,7 +158,12 @@ void main() {
     final launcherImage = tester.widget<Image>(
       find.descendant(of: launcherCard, matching: find.byType(Image)),
     );
-    expect(iconAspectRatio.aspectRatio, 1);
+    expect(
+      tester.getSize(
+        find.descendant(of: launcherCard, matching: find.byType(Image)),
+      ),
+      const Size(60, 60),
+    );
     expect(iconClip.borderRadius, AppRadius.all(17));
     expect(launcherImage.fit, BoxFit.contain);
     await tester.ensureVisible(find.text('White on blue'));

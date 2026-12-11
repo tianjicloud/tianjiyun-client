@@ -172,18 +172,36 @@ class _BusinessThemeContent extends ConsumerWidget {
                   ),
                   child: const _BusinessPreviewCard(),
                 ),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: _appearanceGutter(context),
-                  ),
-                  child: TjSection(
-                    key: const ValueKey('appearance-theme-section'),
-                    first: true,
-                    gutter: 0,
-                    title: l10n.themePresets,
-                    footer: l10n.appearanceThemeHelp,
-                    children: const [_ThemePresetPicker()],
-                  ),
+                Column(
+                  key: const ValueKey('appearance-theme-section'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: TjSpace.xs,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: _appearanceGutter(context) + TjSpace.xxs,
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            l10n.themePresets,
+                            style: TjText.subheadlineStrong(context),
+                          ),
+                          const SizedBox(width: TjSpace.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.appearanceThemeHelp,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: TjText.caption(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const _ThemePresetPicker(),
+                  ],
                 ),
                 if (system.isDesktop)
                   Padding(
@@ -202,9 +220,8 @@ class _BusinessThemeContent extends ConsumerWidget {
                           ),
                         ),
                         Expanded(
-                          child: TjSection(
+                          child: _AppearanceCard(
                             key: const ValueKey('appearance-text-section'),
-                            gutter: 0,
                             title: l10n.appearanceTextSize,
                             children: const [
                               _TextSizeSelector(),
@@ -222,7 +239,7 @@ class _BusinessThemeContent extends ConsumerWidget {
                     l10n: l10n,
                   ),
                   if (system.isAndroid) const _AndroidLauncherIconSection(),
-                  TjSection(
+                  _AppearanceCard(
                     key: const ValueKey('appearance-text-section'),
                     gutter: _appearanceGutter(context),
                     title: l10n.appearanceTextSize,
@@ -251,13 +268,13 @@ class _AppearanceSection extends ConsumerWidget {
   final double? gutter;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TjSection(
+  Widget build(BuildContext context, WidgetRef ref) => _AppearanceCard(
     gutter: gutter,
     title: l10n.businessToolsAppearance,
     children: [
       const _AppearanceSelector(),
+      const TjSectionDivider(startInset: 0),
       TjRow.toggle(
-        leading: const GlyphIcon(AppGlyphs.pureBlack),
         title: l10n.appearancePureBlackBackground,
         subtitle: system.isDesktop
             ? l10n.appearancePureBlackDescriptionDesktop
@@ -304,7 +321,7 @@ class _AppearanceSelector extends ConsumerWidget {
       _ => l10n.appearanceSunriseSunsetHint,
     };
     return Padding(
-      padding: const EdgeInsets.all(TjSpace.md),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           Row(
@@ -343,6 +360,41 @@ class _AppearanceSelector extends ConsumerWidget {
   }
 }
 
+class _AppearanceCard extends StatelessWidget {
+  const _AppearanceCard({
+    super.key,
+    required this.title,
+    required this.children,
+    this.gutter,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final double? gutter;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: gutter ?? 0),
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+        shape: AppShape.all(24),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(TjSpace.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TjSpace.sm,
+          children: [
+            Text(title, style: TjText.subheadlineStrong(context)),
+            ...children,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 enum _AppearancePreviewKind { light, dark, system, sunriseSunset }
 
 class _AppearanceChoice extends StatelessWidget {
@@ -365,9 +417,12 @@ class _AppearanceChoice extends StatelessWidget {
       SizedBox(
         width: double.infinity,
         child: PressSurface(
-          fill: selected
-              ? context.colorScheme.primary.withValues(alpha: 0.08)
-              : context.raisedSurfaceLevel.colorOf(context.colorScheme),
+          fill: switch ((selected, context.colorScheme.brightness)) {
+            (true, Brightness.light) => const Color(0xFFEEF3FF),
+            (true, _) => context.colorScheme.primary.withValues(alpha: 0.16),
+            (false, Brightness.light) => const Color(0xFFF5F6F9),
+            (false, _) => context.colorScheme.surfaceContainerHigh,
+          },
           shape: AppShape.all(context.isMobileView ? 16 : 14),
           onPressed: onPressed,
           child: Padding(
@@ -844,9 +899,11 @@ class _ThemeSetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = context.isMobileView;
-    final preview = ClipRSuperellipse(
-      borderRadius: AppRadius.all(mobile ? 20 : 14),
-      child: Stack(
+    return _ThemeCardFrame(
+      name: name,
+      selected: selected,
+      onPressed: onPressed,
+      preview: Stack(
         alignment: Alignment.center,
         children: [
           Positioned.fill(
@@ -858,12 +915,8 @@ class _ThemeSetCard extends StatelessWidget {
           ),
           DecoratedBox(
             decoration: ShapeDecoration(
-              color: color,
               shape: AppShape.circle.copyWith(
-                side: BorderSide(
-                  color: context.colorScheme.surface.withValues(alpha: 0.85),
-                  width: 3,
-                ),
+                side: BorderSide(color: color, width: 3),
               ),
             ),
             child: SizedBox.square(dimension: mobile ? 30 : 26),
@@ -884,47 +937,6 @@ class _ThemeSetCard extends StatelessWidget {
         ],
       ),
     );
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        PressSurface(
-          fill: Colors.transparent,
-          shape: AppShape.all(mobile ? 20 : 16),
-          onPressed: onPressed,
-          child: SizedBox(
-            width: mobile ? 96 : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (mobile)
-                  SizedBox(height: 120, child: preview)
-                else
-                  AspectRatio(aspectRatio: 16 / 10, child: preview),
-                SizedBox(height: mobile ? 7 : TjSpace.xxs),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TjText.footnote(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (selected)
-          Positioned(
-            top: -5,
-            right: -5,
-            child: BusinessSelectionBadge(
-              size: mobile ? 22 : 20,
-              outlineColor: context.colorScheme.surface,
-            ),
-          ),
-      ],
-    );
   }
 }
 
@@ -943,34 +955,101 @@ class _CustomThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = context.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return _ThemeCardFrame(
+      name: label,
+      selected: selected,
+      onPressed: onPressed,
+      shadow: false,
+      preview: ColoredBox(
+        color: dark ? scheme.surfaceContainerHigh : const Color(0xFFE7EAF0),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const GlyphIcon(AppGlyphs.add, size: 24),
+              const SizedBox(height: 6),
+              Text(
+                description,
+                style: TjText.micro(context).copyWith(
+                  color: dark
+                      ? scheme.onSurfaceVariant
+                      : const Color(0xFF4A5060),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shared frame for every theme tile: preview box, name below, unified badge.
+class _ThemeCardFrame extends StatelessWidget {
+  const _ThemeCardFrame({
+    required this.name,
+    required this.selected,
+    required this.onPressed,
+    required this.preview,
+    this.shadow = true,
+  });
+
+  final String name;
+  final bool selected;
+  final VoidCallback onPressed;
+  final Widget preview;
+  final bool shadow;
+
+  @override
+  Widget build(BuildContext context) {
     final mobile = context.isMobileView;
+    final radius = mobile ? 20.0 : 16.0;
+    final box = DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: AppShape.all(radius),
+        shadows: shadow
+            ? const [
+                BoxShadow(
+                  color: Color(0x140A1428),
+                  offset: Offset(0, 2),
+                  blurRadius: 8,
+                ),
+              ]
+            : const [],
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.all(radius),
+        child: preview,
+      ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
         PressSurface(
-          fill: context.colorScheme.surfaceContainerHigh,
-          shape: AppShape.all(mobile ? 20 : 16),
+          fill: Colors.transparent,
+          shape: AppShape.all(radius),
           onPressed: onPressed,
           child: SizedBox(
             width: mobile ? 96 : null,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: mobile ? 120 : 72,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const GlyphIcon(AppGlyphs.add, size: 24),
-                        const SizedBox(height: TjSpace.xs),
-                        Text(description, style: TjText.caption(context)),
-                      ],
-                    ),
+                if (mobile)
+                  SizedBox(height: 120, child: box)
+                else
+                  AspectRatio(aspectRatio: 16 / 10, child: box),
+                SizedBox(height: mobile ? 7 : TjSpace.xs),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TjText.footnote(context),
                   ),
                 ),
-                const SizedBox(height: TjSpace.xxs),
-                Text(label, style: TjText.footnote(context)),
               ],
             ),
           ),
@@ -1017,7 +1096,7 @@ Widget _themeCardBackground(
 void _showAppearanceDiy(BuildContext context) {
   showSheet<void>(
     context: context,
-    props: const SheetProps(detents: [0.9]),
+    props: const SheetProps(detents: [720 / 844]),
     builder: (_) => const _AppearanceDiySheet(),
   );
 }
@@ -1079,48 +1158,40 @@ class _DiyThemePreview extends ConsumerWidget {
               padding: const EdgeInsets.all(TjSpace.sm),
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: scheme.surface.withValues(alpha: 0.86),
+                  color: scheme.surface.withValues(alpha: 0.9),
                   shape: AppShape.all(16),
-                  shadows: TjElevation.card(context),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: TjSpace.md,
-                    vertical: TjSpace.xs,
+                    vertical: TjSpace.xs + 2,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: TjSpace.sm,
                     children: [
                       Flexible(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              currentLine?.displayName ?? '—',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TjText.footnoteStrong(context),
-                            ),
-                          ],
+                        child: Text(
+                          currentLine?.displayName ?? '—',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TjText.subheadlineStrong(context),
                         ),
                       ),
                       DecoratedBox(
                         decoration: ShapeDecoration(
-                          color: scheme.primary,
-                          shape: AppShape.circle,
-                          shadows: TjElevation.accent(
-                            scheme.primary.withValues(alpha: 0.24),
+                          shape: AppShape.circle.copyWith(
+                            side: BorderSide(color: scheme.primary, width: 3),
                           ),
                         ),
-                        child: SizedBox.square(
-                          dimension: context.isMobileView ? 34 : 40,
-                          child: Center(
-                            child: GlyphIcon(
-                              AppGlyphs.power,
-                              size: 18,
-                              color: scheme.onPrimary,
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 22,
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                color: scheme.primary,
+                                shape: AppShape.circle,
+                              ),
                             ),
                           ),
                         ),
@@ -1260,15 +1331,14 @@ class _AccentColorPicker extends ConsumerWidget {
       padding: const EdgeInsets.all(TjSpace.md),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          const gap = TjSpace.xxs;
+          const gap = 6.0;
           final swatchSize = min(
             _ColorSwatch._defaultSize,
-            (constraints.maxWidth - gap * (curated.length)) /
+            (constraints.maxWidth - gap * curated.length) /
                 (curated.length + 1),
           );
-          return Wrap(
+          return Row(
             spacing: gap,
-            runSpacing: TjSpace.sm,
             children: [
               for (var index = 0; index < curated.length; index++)
                 _ColorSwatch(
@@ -2950,77 +3020,85 @@ class _AndroidLauncherIconSectionState
             TjSpace.md,
             TjSpace.md,
           ),
-          child: GridView.count(
+          child: GridView.builder(
             key: const ValueKey('appearance-launcher-icon-grid'),
             padding: EdgeInsets.zero,
-            crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: TjSpace.xs,
-            mainAxisSpacing: TjSpace.sm + 2,
-            childAspectRatio: 0.78,
-            children: [
-              for (final entry in labels.entries)
-                PressSurface(
-                  key: ValueKey('launcher-icon-${entry.key}'),
-                  fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
-                  shape: AppShape.all(AppCorner.sm),
-                  onPressed: _loading || _changing || _selected == entry.key
-                      ? null
-                      : () => _selectIcon(entry.key),
-                  child: Stack(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          TjSpace.xxs,
-                          0,
-                          TjSpace.xxs,
-                          TjSpace.xxs,
-                        ),
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AspectRatio(
-                                aspectRatio: 1,
-                                child: Center(
-                                  child: SizedBox.square(
-                                    dimension: 60,
-                                    child: ClipRSuperellipse(
-                                      borderRadius: AppRadius.all(17),
-                                      child: Image.asset(
-                                        'assets/images/launcher_icons/${entry.key}.png',
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: TjSpace.xxs),
-                              Text(
-                                entry.value,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TjText.footnote(context),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (!_loading && _selected == entry.key)
-                        const Positioned(
-                          top: -5,
-                          right: -5,
-                          child: BusinessSelectionBadge(),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: TjSpace.xs,
+              mainAxisSpacing: TjSpace.sm + 2,
+              mainAxisExtent: 92,
+            ),
+            itemCount: labels.length,
+            itemBuilder: (context, index) {
+              final id = labels.keys.elementAt(index);
+              return _launcherIconItem(context, id, labels[id]!);
+            },
           ),
         ),
       ],
+    );
+  }
+
+  Widget _launcherIconItem(BuildContext context, String id, String label) {
+    final selected = !_loading && _selected == id;
+    return PressSurface(
+      key: ValueKey('launcher-icon-$id'),
+      fill: Colors.transparent,
+      shape: AppShape.all(AppCorner.sm),
+      onPressed: _loading || _changing || _selected == id
+          ? null
+          : () => _selectIcon(id),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: AppShape.all(17),
+                    shadows: const [
+                      BoxShadow(
+                        color: Color(0x1F0A1428),
+                        offset: Offset(0, 3),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: ClipRSuperellipse(
+                    borderRadius: AppRadius.all(17),
+                    child: SizedBox.square(
+                      dimension: 60,
+                      child: Image.asset(
+                        'assets/images/launcher_icons/$id.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+                if (selected)
+                  const Positioned(
+                    top: -5,
+                    right: -5,
+                    child: BusinessSelectionBadge(),
+                  ),
+              ],
+            ),
+            const SizedBox(height: TjSpace.xs),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.caption(context),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

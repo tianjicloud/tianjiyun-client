@@ -74,6 +74,12 @@ abstract final class TjText {
     weight: FontWeight.w600,
   ).copyWith(color: context.colorScheme.onSurface);
 
+  static TextStyle micro(BuildContext context) => _style(
+    context,
+    size: 11,
+    leading: 14,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
   static TextStyle caption(BuildContext context) => _style(
     context,
     size: 12,

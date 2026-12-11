@@ -20,8 +20,7 @@ import 'package:prism_ui/theme_data.dart' show ThemeMode;
 
 import '../helpers/test_app.dart';
 
-const _acceptanceDirectory =
-    '/home/nianyi778/wsl2/github/tianjiyun-flclash/build/_preview/accept';
+const _acceptanceDirectory = 'build/_tmp/accept';
 const _screenKey = ValueKey('appearance-acceptance-capture');
 const _runAcceptanceScreenshots = bool.fromEnvironment(
   'RUN_APPEARANCE_ACCEPTANCE_SCREENSHOTS',
@@ -234,7 +233,7 @@ Future<void> _renderCase(
     await tester.tap(customTile);
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.byType(TjSheet), findsOneWidget);
-    expect(find.text('把当前搭配存为我的主题'), findsOneWidget);
+    expect(find.text('存为我的主题'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('强调色')).dx,
       closeTo(tester.getTopLeft(find.text('背景')).dx, 0.01),
