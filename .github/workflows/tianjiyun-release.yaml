@@ -147,9 +147,12 @@ jobs:
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ubuntu-latest
     env:
-      GOCACHE: ${{ runner.temp }}/go-build-cache
       ANDROID_CORE_ABIS: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache && 'arm64' || 'all' }}
     steps:
+      - name: Point the Go build cache at the runner's temp dir
+        shell: bash
+        run: echo "GOCACHE=$RUNNER_TEMP/go-build-cache" >> "$GITHUB_ENV"
+
       - name: Free disk space
         run: |
           df -h
@@ -385,13 +388,16 @@ jobs:
       (needs.preview.result == 'success' || needs.preview.result == 'skipped')
     runs-on: ${{ matrix.os }}
     env:
-      GOCACHE: ${{ runner.temp }}/go-build-cache
     strategy:
       fail-fast: false
       # A test build skips Linux and Intel macOS; tags and previews ship every target.
       matrix:
         include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.publish_preview && !inputs.warm_cache && '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]' || '[{"platform":"windows","os":"windows-2022","arch":"amd64","targets":"exe,zip"},{"platform":"linux","os":"ubuntu-22.04","arch":"amd64","targets":"deb,appimage,rpm"},{"platform":"macos","os":"macos-15-intel","arch":"amd64","targets":"dmg"},{"platform":"macos","os":"macos-15","arch":"arm64","targets":"dmg"}]') }}
     steps:
+      - name: Point the Go build cache at the runner's temp dir
+        shell: bash
+        run: echo "GOCACHE=$RUNNER_TEMP/go-build-cache" >> "$GITHUB_ENV"
+
       - name: Enable git long paths
         if: matrix.platform == 'windows'
         run: git config --global core.longpaths true
