@@ -1445,25 +1445,30 @@ class _BusinessCurrentCard extends ConsumerWidget {
               BusyAction(
                 busy: isUpdating,
                 action: () => item.updateProfile(ref),
-                builder: (context, phase, onPressed) =>
-                    _SubsActionButton.secondary(
-                      label: l10n.immediateUpdate,
-                      height: _subsActionHeightDesktop,
-                      phase: phase,
-                      onPressed: onPressed,
-                    ),
+                builder: (context, phase, onPressed) => SizedBox(
+                  height: _subsActionHeightDesktop,
+                  child: TjButton.secondary(
+                    label: l10n.immediateUpdate,
+                    phase: phase,
+                    onPressed: onPressed,
+                  ),
+                ),
               ),
               if (!item.profile.sealed)
-                _SubsActionButton.secondary(
-                  label: l10n.copySubscriptionLink,
+                SizedBox(
                   height: _subsActionHeightDesktop,
-                  onPressed: () => item._handleCopyLink(context),
+                  child: TjButton.secondary(
+                    label: l10n.copySubscriptionLink,
+                    onPressed: () => item._handleCopyLink(context),
+                  ),
                 ),
               if (!item.profile.sealed)
-                _SubsActionButton.secondary(
-                  label: l10n.edit,
+                SizedBox(
                   height: _subsActionHeightDesktop,
-                  onPressed: () => item._handleEdit(context),
+                  child: TjButton.secondary(
+                    label: l10n.edit,
+                    onPressed: () => item._handleEdit(context),
+                  ),
                 ),
             ],
           ),
