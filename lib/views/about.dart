@@ -277,7 +277,7 @@ class AboutView extends ConsumerWidget {
                               ),
                             ),
                             TjRow.nav(
-                              title: l10n.disclaimerPrivacyTitle,
+                              title: l10n.businessDisclaimerAndPrivacy,
                               onTap: () => BaseNavigator.push(
                                 context,
                                 const DisclaimerView(),
@@ -401,12 +401,7 @@ class AboutView extends ConsumerWidget {
                   title: l10n.businessLegal,
                   children: [
                     TjRow.nav(
-                      title: l10n.disclaimer,
-                      onTap: () =>
-                          BaseNavigator.push(context, const DisclaimerView()),
-                    ),
-                    TjRow.nav(
-                      title: l10n.businessPrivacyTerms,
+                      title: l10n.businessDisclaimerAndPrivacy,
                       onTap: () =>
                           BaseNavigator.push(context, const DisclaimerView()),
                     ),

@@ -70,8 +70,9 @@ void main() {
     expect(find.text(l.backupAndRestore), findsNothing);
     expect(find.text(l.businessWebDavBackup), findsNothing);
     expect(find.text(l.businessLegal), findsOneWidget);
-    expect(find.text(l.disclaimer), findsOneWidget);
-    expect(find.text(l.businessPrivacyTerms), findsOneWidget);
+    expect(find.text(l.businessDisclaimerAndPrivacy), findsOneWidget);
+    expect(find.text(l.disclaimer), findsNothing);
+    expect(find.text(l.businessPrivacyTerms), findsNothing);
     expect(find.text(l.businessOpenSourceDescription), findsOneWidget);
   });
 
@@ -84,7 +85,7 @@ void main() {
     expect(find.text(l.onboardingOpenPanel), findsOneWidget);
     expect(find.text(l.lastBackupTime), findsNothing);
     expect(find.text(l.businessOpenSourceProjects), findsOneWidget);
-    expect(find.text(l.disclaimerPrivacyTitle), findsOneWidget);
+    expect(find.text(l.businessDisclaimerAndPrivacy), findsOneWidget);
     expect(find.text(l.businessWebDavBackup), findsNothing);
   });
 }

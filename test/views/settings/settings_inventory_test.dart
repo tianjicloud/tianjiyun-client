@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/activity/activity_view.dart';
 import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
+import 'package:fl_clash/views/system_service.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -246,7 +247,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('mobile advanced groups activity and keeps one entry per row', (
+  testWidgets('mobile advanced has one network activity entry, in 排查', (
     tester,
   ) async {
     await _pumpCategory(
@@ -256,14 +257,10 @@ void main() {
     );
     final l = currentAppLocalizations;
     expect(find.text(l.businessActivity), findsOneWidget);
-    expect(
-      _rowTitles(tester),
-      containsAll(<String>[
-        l.businessToolsRuntimeLogs,
-        l.businessToolsConnectionRequests,
-        l.dnsQueries,
-      ]),
-    );
+    expect(find.text(l.businessSettingsTroubleshoot), findsOneWidget);
+    expect(find.text(l.businessSettingsTroubleshootAndSystem), findsNothing);
+    expect(find.text(l.businessActivityDesc), findsOneWidget);
+    expect(_rowTitles(tester), isNot(contains(l.businessToolsRuntimeLogs)));
     expect(find.byType(ActivityView), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -304,7 +301,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('高级 keeps every setting the old advanced surface had', (
+  testWidgets('高级 is regrouped and every old setting stays reachable', (
     tester,
   ) async {
     await _pumpCategory(tester, BusinessSettingsCategory.advanced);
@@ -317,21 +314,61 @@ void main() {
         'DNS',
         l.sniffer,
         l.businessSettingsRules,
-        if (mitmFeature) l.mitm,
-        l.resources,
+        l.businessSettingsKernelOptions,
+        l.businessSettingsGeoData,
         l.delayTestTimeout,
-        l.testUrl,
         l.checkCertificate,
         l.findProcessMode,
         l.autoCloseConnections,
         l.onlyStatisticsProxy,
-        l.businessSettingsIcons,
         l.businessActivity,
         l.systemService,
         l.developerMode,
-        l.advancedConfig,
       ]),
     );
+    for (final title in [
+      l.connection,
+      l.businessSettingsRulesAndKernel,
+      l.businessSettingsBehavior,
+      l.businessSettingsTroubleshootAndSystem,
+    ]) {
+      expect(find.text(title), findsOneWidget);
+    }
+    // Old entries are gone: advanced config, test url row, resources and
+    // (on a Tianji subscription) the icons row.
+    expect(find.text(l.advancedConfig), findsNothing);
+    expect(find.text(l.testUrl), findsNothing);
+    expect(find.text(l.resources), findsNothing);
+    expect(find.text(l.businessSettingsIcons), findsNothing);
+  });
+
+  testWidgets('system service shows its real status', (tester) async {
+    final l = currentAppLocalizations;
+    for (final (name, label) in [
+      ('ready', l.systemServiceRunningShort),
+      ('notReady', l.systemServiceNotInstalled),
+      ('manifestMissing', l.systemServiceAbnormal),
+    ]) {
+      await _pumpCategory(
+        tester,
+        BusinessSettingsCategory.advanced,
+        overrides: [
+          systemServiceReadinessNameProvider.overrideWithValue(
+            () async => name,
+          ),
+        ],
+      );
+      final row = find.ancestor(
+        of: find.text(currentAppLocalizations.systemService),
+        matching: find.byType(TjRow),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text(label)),
+        findsOneWidget,
+        reason: name,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('android advanced exposes proxy connection and writes the vpn', (
@@ -361,7 +398,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('android advanced config keeps the inbound and auth rows', (
+  testWidgets('android advanced keeps inbound rows and the system toggles', (
     tester,
   ) async {
     system.isDesktopOverride = false;
@@ -377,17 +414,22 @@ void main() {
       size: const Size(390, 3000),
     );
     final l = currentAppLocalizations;
+    expect(find.text(l.businessSettingsTroubleshoot), findsOneWidget);
+    expect(find.text(l.exclude), findsOneWidget);
+    expect(find.text(l.showNotificationStopAction), findsOneWidget);
+    expect(find.text(l.businessSystemProxyHttp), findsOneWidget);
+    expect(find.text(l.allowBypass), findsOneWidget);
+    expect(find.text(l.advancedConfig), findsNothing);
 
-    await tester.tap(find.text(l.advancedConfig));
+    await tester.ensureVisible(find.text(l.businessSettingsInboundPorts));
+    await tester.tap(find.text(l.businessSettingsInboundPorts));
     await tester.pumpAndSettle();
-    expect(find.text(l.port), findsWidgets);
+    expect(find.text(l.mixedPort), findsWidgets);
     expect(find.text(l.allowLan), findsWidgets);
     expect(find.text(l.externalController), findsWidgets);
     expect(find.text(l.authentication), findsWidgets);
-    expect(find.text(l.exclude), findsOneWidget);
-    expect(find.text(l.showNotificationStopAction), findsOneWidget);
+    expect(find.text(l.bypassDomain), findsNothing);
     expect(find.text(l.userAgent), findsNothing);
-    expect(find.text(l.checkCertificate), findsNothing);
     expect(find.text(l.delayTestTimeout), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -440,23 +482,12 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(l.advancedConfig));
+    await tester.tap(find.text(l.businessSettingsKernelOptions));
     await tester.pumpAndSettle();
-    expect(find.text(l.advancedConfig), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(TjSection),
-        matching: find.byType(TjSection),
-      ),
-      findsNothing,
-    );
-    expect(find.text(l.logLevel), findsWidgets);
-    expect(find.text(l.logcat), findsWidgets);
     expect(find.text('Hosts'), findsWidgets);
+    expect(find.text(l.appendSystemDns), findsWidgets);
     expect(find.text(l.checkCertificate), findsNothing);
     expect(find.text(l.port), findsNothing);
-    expect(find.text(l.userAgent), findsNothing);
-    expect(find.text(l.mixedPort), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -577,5 +608,21 @@ void main() {
         l.businessSettingsAdvanced,
       ]),
     );
+    expect(find.text(l.businessSettingsGeneralSummary), findsOneWidget);
+    expect(find.text(l.businessSettingsAdvancedSummary), findsOneWidget);
+    // No version footer on the entry page.
+    expect(find.textContaining(globalState.packageInfo.version), findsNothing);
+  });
+
+  testWidgets('通用 has no dashboard cards row any more', (tester) async {
+    await _pumpCategory(
+      tester,
+      BusinessSettingsCategory.general,
+      mode: ViewMode.mobile,
+      size: const Size(390, 3000),
+    );
+    final l = currentAppLocalizations;
+    expect(find.text(l.dashboardCardsTitle), findsNothing);
+    expect(find.text(l.language), findsWidgets);
   });
 }

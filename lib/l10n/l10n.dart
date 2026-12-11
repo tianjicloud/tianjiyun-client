@@ -12778,10 +12778,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual adapter`
+  /// `Virtual adapter settings`
   String get businessSettingsTun {
     return Intl.message(
-      'Virtual adapter',
+      'Virtual adapter settings',
       name: 'businessSettingsTun',
       desc: '',
       args: [],
@@ -13633,10 +13633,10 @@ class AppLocalizations {
     );
   }
 
-  /// `System proxy (HTTP)`
+  /// `Provide HTTP proxy to apps`
   String get businessSystemProxyHttp {
     return Intl.message(
-      'System proxy (HTTP)',
+      'Provide HTTP proxy to apps',
       name: 'businessSystemProxyHttp',
       desc: '',
       args: [],
@@ -14643,10 +14643,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.`
+  /// `Recommended: no traffic leaks when the connection drops`
   String get alwaysOnVpnRecommended {
     return Intl.message(
-      'Recommended: keep traffic from leaking when the VPN drops, lowering the chance Google marks your account as being in China.',
+      'Recommended: no traffic leaks when the connection drops',
       name: 'alwaysOnVpnRecommended',
       desc: '',
       args: [],
@@ -17915,10 +17915,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Home cards, language, reminders, privacy`
+  /// `Language, reminders, privacy`
   String get businessSettingsGeneralSummary {
     return Intl.message(
-      'Home cards, language, reminders, privacy',
+      'Language, reminders, privacy',
       name: 'businessSettingsGeneralSummary',
       desc: '',
       args: [],
@@ -17945,10 +17945,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Virtual adapter, DNS, rules and overrides`
+  /// `Connection, rules and overrides, network activity`
   String get businessSettingsAdvancedSummary {
     return Intl.message(
-      'Virtual adapter, DNS, rules and overrides',
+      'Connection, rules and overrides, network activity',
       name: 'businessSettingsAdvancedSummary',
       desc: '',
       args: [],
@@ -18055,10 +18055,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure`
+  /// `Blocks traffic from bypassing Tianji Cloud while disconnected`
   String get antiLeakModeBusinessDesc {
     return Intl.message(
-      'Blocks traffic from bypassing the proxy while Tianji Cloud is disconnected, avoiding real IP exposure',
+      'Blocks traffic from bypassing Tianji Cloud while disconnected',
       name: 'antiLeakModeBusinessDesc',
       desc: '',
       args: [],
@@ -18310,6 +18310,166 @@ class AppLocalizations {
     return Intl.message(
       'e.g. Cursor.exe, ChatGPT*',
       name: 'appProxyManualInlineHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network stack, MTU, routes`
+  String get businessSettingsTunDescMobile {
+    return Intl.message(
+      'Network stack, MTU, routes',
+      name: 'businessSettingsTunDescMobile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Network stack, outbound adapter, MTU, routes`
+  String get businessSettingsTunDescDesktop {
+    return Intl.message(
+      'Network stack, outbound adapter, MTU, routes',
+      name: 'businessSettingsTunDescDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ports, LAN proxy, external controller, authentication`
+  String get businessSettingsInboundPortsDesc {
+    return Intl.message(
+      'Ports, LAN proxy, external controller, authentication',
+      name: 'businessSettingsInboundPortsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Added rules, scripts, rule sets, filters, proxies`
+  String get businessSettingsRulesDesc {
+    return Intl.message(
+      'Added rules, scripts, rule sets, filters, proxies',
+      name: 'businessSettingsRulesDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Core options`
+  String get businessSettingsKernelOptions {
+    return Intl.message(
+      'Core options',
+      name: 'businessSettingsKernelOptions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test URL, unified delay, TCP concurrency, Hosts`
+  String get businessSettingsKernelOptionsDesc {
+    return Intl.message(
+      'Test URL, unified delay, TCP concurrency, Hosts',
+      name: 'businessSettingsKernelOptionsDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Geo data`
+  String get businessSettingsGeoData {
+    return Intl.message(
+      'Geo data',
+      name: 'businessSettingsGeoData',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto update`
+  String get businessSettingsGeoDataDesc {
+    return Intl.message(
+      'Auto update',
+      name: 'businessSettingsGeoDataDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Daily`
+  String get businessGeoEveryDay {
+    return Intl.message(
+      'Daily',
+      name: 'businessGeoEveryDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every {hours} hours`
+  String businessGeoEveryHours(Object hours) {
+    return Intl.message(
+      'Every $hours hours',
+      name: 'businessGeoEveryHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
+  /// `Troubleshooting`
+  String get businessSettingsTroubleshoot {
+    return Intl.message(
+      'Troubleshooting',
+      name: 'businessSettingsTroubleshoot',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Troubleshooting and system`
+  String get businessSettingsTroubleshootAndSystem {
+    return Intl.message(
+      'Troubleshooting and system',
+      name: 'businessSettingsTroubleshootAndSystem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disclaimer and privacy`
+  String get businessDisclaimerAndPrivacy {
+    return Intl.message(
+      'Disclaimer and privacy',
+      name: 'businessDisclaimerAndPrivacy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Running`
+  String get systemServiceRunningShort {
+    return Intl.message(
+      'Running',
+      name: 'systemServiceRunningShort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules and core`
+  String get businessSettingsRulesAndKernel {
+    return Intl.message(
+      'Rules and core',
+      name: 'businessSettingsRulesAndKernel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Printers, NAS and similar skip the proxy`
+  String get businessLocalDirectDescMobile {
+    return Intl.message(
+      'Printers, NAS and similar skip the proxy',
+      name: 'businessLocalDirectDescMobile',
       desc: '',
       args: [],
     );
