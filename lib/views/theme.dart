@@ -2083,11 +2083,14 @@ class _BackgroundItem extends ConsumerWidget {
           child: GridView(
             padding: EdgeInsets.zero,
             gridDelegate: system.isDesktop
-                ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                ? SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 128,
                     crossAxisSpacing: TjSpace.sm,
                     mainAxisSpacing: TjSpace.sm,
-                    childAspectRatio: 1,
+                    // A 16:10 thumbnail of the widest cell plus the label,
+                    // which grows with the text scale.
+                    mainAxisExtent:
+                        84 + MediaQuery.textScalerOf(context).scale(26),
                   )
                 : const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 4,
@@ -2116,7 +2119,6 @@ class _BackgroundItem extends ConsumerWidget {
                         : Future<File?>.value(null),
                     builder: (context, snapshot) => _BackgroundChoiceCard(
                       label: label,
-                      compact: system.isDesktop,
                       selected:
                           background == value ||
                           (value == 'solid' &&
@@ -2206,14 +2208,12 @@ class _BackgroundChoiceCard extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.image,
-    required this.compact,
     required this.onPressed,
   });
 
   final String label;
   final bool selected;
   final Widget image;
-  final bool compact;
   final VoidCallback onPressed;
 
   @override
@@ -2231,10 +2231,7 @@ class _BackgroundChoiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (compact)
-            SizedBox(width: 128, height: 80, child: _thumbnail(selected, image))
-          else
-            Expanded(child: _thumbnail(selected, image)),
+          Expanded(child: _thumbnail(selected, image)),
           const SizedBox(height: TjSpace.xxs),
           Text(
             label,

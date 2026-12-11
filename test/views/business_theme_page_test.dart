@@ -300,6 +300,7 @@ void main() {
     );
     final thumbnailSize = tester.getSize(starfield);
     expect(thumbnailSize.width, inInclusiveRange(112, 128));
-    expect(thumbnailSize.height, 80);
+    expect(thumbnailSize.height, inInclusiveRange(64, 92));
+    expect(thumbnailSize.width / thumbnailSize.height, greaterThan(1.3));
   });
 }
