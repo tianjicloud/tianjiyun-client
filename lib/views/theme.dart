@@ -241,12 +241,11 @@ class _ThemePresetPicker extends ConsumerWidget {
         TjRow.value(title: l10n.currentThemeSet, value: selectedName),
         SizedBox(
           height: 142,
-          child: ListView.separated(
+          child: PrismListView(
             padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
             scrollDirection: Axis.horizontal,
             itemCount: themePresets.length + theme.savedThemes.length,
-            separatorBuilder: (context, index) =>
-                const SizedBox(width: TjSpace.sm),
+            gap: TjSpace.sm,
             itemBuilder: (context, index) {
               if (index < themePresets.length) {
                 final preset = themePresets[index];
@@ -2075,14 +2074,28 @@ class _BackgroundItem extends ConsumerWidget {
       title: strings.appBackground,
       children: [
         Padding(
-          padding: const EdgeInsets.all(TjSpace.md),
-          child: GridView.count(
-            crossAxisCount: 4,
+          padding: const EdgeInsets.fromLTRB(
+            TjSpace.md,
+            0,
+            TjSpace.md,
+            TjSpace.md,
+          ),
+          child: GridView(
+            gridDelegate: system.isDesktop
+                ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 128,
+                    crossAxisSpacing: TjSpace.sm,
+                    mainAxisSpacing: TjSpace.sm,
+                    childAspectRatio: 1,
+                  )
+                : const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: TjSpace.sm,
+                    mainAxisSpacing: TjSpace.sm,
+                    childAspectRatio: 0.72,
+                  ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: TjSpace.sm,
-            mainAxisSpacing: TjSpace.sm,
-            childAspectRatio: 0.8,
             children: [
               for (final (value, label) in [
                 ('solid', strings.backgroundSolid),
@@ -2102,6 +2115,7 @@ class _BackgroundItem extends ConsumerWidget {
                         : Future<File?>.value(null),
                     builder: (context, snapshot) => _BackgroundChoiceCard(
                       label: label,
+                      compact: system.isDesktop,
                       selected:
                           background == value ||
                           (value == 'solid' &&
@@ -2191,12 +2205,14 @@ class _BackgroundChoiceCard extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.image,
+    required this.compact,
     required this.onPressed,
   });
 
   final String label;
   final bool selected;
   final Widget image;
+  final bool compact;
   final VoidCallback onPressed;
 
   @override
@@ -2205,23 +2221,19 @@ class _BackgroundChoiceCard extends StatelessWidget {
     shape: AppShape.all(AppCorner.sm),
     onPressed: onPressed,
     child: Padding(
-      padding: const EdgeInsets.all(TjSpace.xxs),
+      padding: const EdgeInsets.fromLTRB(
+        TjSpace.xxs,
+        0,
+        TjSpace.xxs,
+        TjSpace.xxs,
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ClipRSuperellipse(borderRadius: AppRadius.xs, child: image),
-                if (selected)
-                  const Positioned(
-                    top: 2,
-                    right: 2,
-                    child: DrawnCheck(size: 16),
-                  ),
-              ],
-            ),
-          ),
+          if (compact)
+            SizedBox(width: 128, height: 80, child: _thumbnail(selected, image))
+          else
+            Expanded(child: _thumbnail(selected, image)),
           const SizedBox(height: TjSpace.xxs),
           Text(
             label,
@@ -2233,12 +2245,25 @@ class _BackgroundChoiceCard extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _thumbnail(bool selected, Widget image) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ClipRSuperellipse(
+        borderRadius: AppRadius.xs,
+        child: SizedBox.expand(child: image),
+      ),
+      if (selected)
+        const Positioned(top: 2, right: 2, child: DrawnCheck(size: 16)),
+    ],
+  );
 }
 
 Widget _backgroundThumbnail(BuildContext context, String value, {File? file}) =>
     SizedBox(
       width: 96,
       height: 64,
+      key: ValueKey('background-thumbnail-$value'),
       child: ClipRSuperellipse(
         borderRadius: AppRadius.sm,
         child: switch (value) {
@@ -2267,7 +2292,7 @@ class _AndroidLauncherIconSection extends StatefulWidget {
 
 class _AndroidLauncherIconSectionState
     extends State<_AndroidLauncherIconSection> {
-  String? _selected;
+  String? _selected = 'default';
   bool _loading = true;
   bool _changing = false;
 
@@ -2283,12 +2308,7 @@ class _AndroidLauncherIconSectionState
       if (selected == null) throw StateError('No launcher icon returned');
       if (mounted) setState(() => _selected = selected);
     } catch (_) {
-      if (mounted) {
-        dialogs.showBanner(
-          context.appLocalizations.launcherIconLoadFailed,
-          level: BannerLevel.error,
-        );
-      }
+      if (mounted) setState(() => _selected = 'default');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -2310,17 +2330,23 @@ class _AndroidLauncherIconSectionState
       footer: l10n.launcherIconRefreshNote,
       children: [
         Padding(
-          padding: const EdgeInsets.all(TjSpace.md),
+          padding: const EdgeInsets.fromLTRB(
+            TjSpace.md,
+            0,
+            TjSpace.md,
+            TjSpace.md,
+          ),
           child: GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: TjSpace.sm,
             mainAxisSpacing: TjSpace.sm,
-            childAspectRatio: 1.15,
+            childAspectRatio: 1.2,
             children: [
               for (final entry in labels.entries)
                 PressSurface(
+                  key: ValueKey('launcher-icon-${entry.key}'),
                   fill: context.raisedSurfaceLevel.colorOf(context.colorScheme),
                   shape: AppShape.all(AppCorner.sm),
                   onPressed: _loading || _changing || _selected == entry.key
@@ -2328,23 +2354,32 @@ class _AndroidLauncherIconSectionState
                       : () => _selectIcon(entry.key),
                   child: Stack(
                     children: [
-                      Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Image.asset(
-                              'assets/images/launcher_icons/${entry.key}.png',
-                              width: 48,
-                              height: 48,
-                            ),
-                            const SizedBox(height: TjSpace.xxs),
-                            Text(
-                              entry.value,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TjText.footnote(context),
-                            ),
-                          ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TjSpace.xxs,
+                          0,
+                          TjSpace.xxs,
+                          TjSpace.xxs,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/images/launcher_icons/${entry.key}.png',
+                                width: 48,
+                                height: 48,
+                              ),
+                              const SizedBox(height: TjSpace.xxs),
+                              Text(
+                                entry.value,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TjText.footnote(context),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       if (!_loading && _selected == entry.key)

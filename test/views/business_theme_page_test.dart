@@ -2,6 +2,7 @@ import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
 import 'package:flutter/widgets.dart';
@@ -18,9 +19,15 @@ void main() {
 
   setUp(() {
     container = ProviderContainer();
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = false;
   });
 
-  tearDown(() => container.dispose());
+  tearDown(() {
+    container.dispose();
+    system.isDesktopOverride = null;
+    system.isAndroidOverride = null;
+  });
 
   Future<void> pumpAt(WidgetTester tester, Size size) async {
     container.read(viewSizeProvider.notifier).value = size;
@@ -147,7 +154,7 @@ void main() {
     expect(selected, 'blueWhite');
   });
 
-  testWidgets('launcher icon read failures use a localized banner', (
+  testWidgets('launcher icon read failures silently select the default', (
     tester,
   ) async {
     system.isAndroidOverride = true;
@@ -179,10 +186,17 @@ void main() {
       find.text(
         'Couldn’t read the current app icon. You can still choose one below.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('raw launcher exception'), findsNothing);
     expect(find.text('App icon'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('launcher-icon-default')),
+        matching: find.byType(DrawnCheck),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('launcher icon change failures use a localized banner', (
@@ -234,9 +248,22 @@ void main() {
     });
 
     await pumpAt(tester, const Size(1280, 800));
+    await tester.ensureVisible(find.text('Starfield'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(MiniScreen), findsNothing);
     expect(find.byType(ThemeLivePreview), findsOneWidget);
+    expect(find.text('Proxies'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('desktop-preview-connect')),
+      findsOneWidget,
+    );
+    for (var index = 0; index < 3; index++) {
+      expect(
+        find.byKey(ValueKey('desktop-preview-quick-line-$index')),
+        findsOneWidget,
+      );
+    }
   });
 
   testWidgets('backgrounds use a thumbnail grid without a language list', (
@@ -254,5 +281,25 @@ void main() {
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('Solid color'), findsOneWidget);
     expect(find.text('Language'), findsNothing);
+  });
+
+  testWidgets('desktop background choices use compact wide thumbnails', (
+    tester,
+  ) async {
+    system.isDesktopOverride = true;
+    system.isAndroidOverride = false;
+    addTearDown(() {
+      system.isDesktopOverride = null;
+      system.isAndroidOverride = null;
+    });
+
+    await pumpAt(tester, const Size(1280, 800));
+
+    final starfield = find.byKey(
+      const ValueKey('background-thumbnail-starfield'),
+    );
+    final thumbnailSize = tester.getSize(starfield);
+    expect(thumbnailSize.width, inInclusiveRange(112, 128));
+    expect(thumbnailSize.height, 80);
   });
 }

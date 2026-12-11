@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/common/system_fonts.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -26,6 +27,8 @@ void main() {
   late ProviderContainer container;
 
   setUp(() {
+    system.isDesktopOverride = false;
+    system.isAndroidOverride = false;
     container = ProviderContainer(
       overrides: [profilesProvider.overrideWith(TestProfiles.new)],
     );
@@ -33,10 +36,18 @@ void main() {
     container.read(viewSizeProvider.notifier).value = const Size(1400, 2400);
   });
 
-  tearDown(() => container.dispose());
+  tearDown(() {
+    container.dispose();
+    system.isDesktopOverride = null;
+    system.isAndroidOverride = null;
+  });
 
-  Future<void> pumpThemeView(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1400, 2400);
+  Future<void> pumpThemeView(
+    WidgetTester tester, {
+    Size size = const Size(1400, 2400),
+  }) async {
+    container.read(viewSizeProvider.notifier).value = size;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -56,6 +67,7 @@ void main() {
     await pumpThemeView(tester);
     expect(readTheme().background, 'solid');
     await tester.ensureVisible(find.text('Starfield'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Starfield'));
     await tester.pumpAndSettle();
     expect(readTheme().background, 'starfield');
@@ -241,8 +253,16 @@ void main() {
       await tester.scrollUntilVisible(
         find.byTooltip('Add'),
         200,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  widget.axisDirection == AxisDirection.down,
+            )
+            .first,
       );
+      await tester.ensureVisible(find.byTooltip('Add'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Add'));
       await tester.pumpAndSettle();
 
@@ -351,7 +371,7 @@ void main() {
     testWidgets('the preview switches to the destination tapped', (
       tester,
     ) async {
-      await pumpThemeView(tester);
+      await pumpThemeView(tester, size: const Size(390, 844));
       Finder inPreview(Type type) => find.descendant(
         of: find.byType(ThemeLivePreview),
         matching: find.byType(type),
@@ -582,19 +602,26 @@ void main() {
   });
 
   group('text scale', () {
+    Finder textScaleChoice(String label) => find.descendant(
+      of: find.byType(SegmentedControl<bool>),
+      matching: find.text(label),
+    );
+
     testWidgets('follows the system until custom is picked', (tester) async {
       await pumpThemeView(tester);
 
       expect(readTheme().textScale.enable, isFalse);
       expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNull);
 
-      await tester.tap(find.text('Custom'));
+      await tester.ensureVisible(textScaleChoice('Custom'));
+      await tester.pumpAndSettle();
+      await tester.tap(textScaleChoice('Custom'));
       await tester.pumpAndSettle();
 
       expect(readTheme().textScale.enable, isTrue);
       expect(tester.widget<Slider>(find.byType(Slider)).onChanged, isNotNull);
 
-      await tester.tap(find.text('Follow system'));
+      await tester.tap(textScaleChoice('Follow system'));
       await tester.pumpAndSettle();
 
       expect(readTheme().textScale.enable, isFalse);
@@ -602,7 +629,9 @@ void main() {
 
     testWidgets('writes the scale only when the drag ends', (tester) async {
       await pumpThemeView(tester);
-      await tester.tap(find.text('Custom'));
+      await tester.ensureVisible(textScaleChoice('Custom'));
+      await tester.pumpAndSettle();
+      await tester.tap(textScaleChoice('Custom'));
       await tester.pumpAndSettle();
       final before = readTheme().textScale.scale;
 

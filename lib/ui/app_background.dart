@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
-import 'package:fl_clash/common/theme_background.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -10,13 +9,13 @@ class AppBackgroundScope extends InheritedWidget {
     super.key,
     required this.preset,
     this.customOverlay = 1,
-    this.customBackgroundId,
+    this.customBackground,
     required super.child,
   });
 
   final String preset;
   final int customOverlay;
-  final String? customBackgroundId;
+  final Future<File?>? customBackground;
 
   static String of(BuildContext context) =>
       context
@@ -40,7 +39,7 @@ class AppBackgroundScope extends InheritedWidget {
   bool updateShouldNotify(AppBackgroundScope oldWidget) =>
       preset != oldWidget.preset ||
       customOverlay != oldWidget.customOverlay ||
-      customBackgroundId != oldWidget.customBackgroundId;
+      customBackground != oldWidget.customBackground;
 }
 
 class AppBackground extends StatelessWidget {
@@ -65,9 +64,9 @@ class AppBackground extends StatelessWidget {
             .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
             ?.customOverlay ??
         1;
-    final customBackgroundId = context
+    final customBackground = context
         .dependOnInheritedWidgetOfExactType<AppBackgroundScope>()
-        ?.customBackgroundId;
+        ?.customBackground;
     return Stack(
       children: [
         Positioned.fill(
@@ -76,41 +75,38 @@ class AppBackground extends StatelessWidget {
               child: !visible || inherited
                   ? const SizedBox.shrink()
                   : preset == 'custom'
-                  ? ValueListenableBuilder<int>(
-                      valueListenable: themeBackgroundRevision,
-                      builder: (context, revision, _) => FutureBuilder<File?>(
-                        future: existingThemeBackground(id: customBackgroundId),
-                        builder: (context, snapshot) {
-                          final file = snapshot.data;
-                          if (file == null) {
-                            return ColoredBox(
-                              color: SurfaceLevel.page.colorOf(scheme),
-                            );
-                          }
-                          final alpha = switch (customOverlay.clamp(0, 2)) {
-                            0 => 0.58,
-                            1 => 0.72,
-                            _ => 0.84,
-                          };
-                          return Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              ImageFiltered(
-                                imageFilter: ImageFilter.blur(
-                                  sigmaX: 3,
-                                  sigmaY: 3,
-                                ),
-                                child: Image.file(file, fit: BoxFit.cover),
-                              ),
-                              ColoredBox(
-                                color: SurfaceLevel.page
-                                    .colorOf(scheme)
-                                    .withValues(alpha: alpha),
-                              ),
-                            ],
+                  ? FutureBuilder<File?>(
+                      future: customBackground ?? Future<File?>.value(null),
+                      builder: (context, snapshot) {
+                        final file = snapshot.data;
+                        if (file == null) {
+                          return ColoredBox(
+                            color: SurfaceLevel.page.colorOf(scheme),
                           );
-                        },
-                      ),
+                        }
+                        final alpha = switch (customOverlay.clamp(0, 2)) {
+                          0 => 0.58,
+                          1 => 0.72,
+                          _ => 0.84,
+                        };
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ImageFiltered(
+                              imageFilter: ImageFilter.blur(
+                                sigmaX: 3,
+                                sigmaY: 3,
+                              ),
+                              child: Image.file(file, fit: BoxFit.cover),
+                            ),
+                            ColoredBox(
+                              color: SurfaceLevel.page
+                                  .colorOf(scheme)
+                                  .withValues(alpha: alpha),
+                            ),
+                          ],
+                        );
+                      },
                     )
                   : LayoutBuilder(
                       builder: (context, constraints) {
