@@ -623,7 +623,7 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
       isLoading: proxies == null,
       isEmpty: visible.isEmpty,
       isSearching: _query.isNotEmpty,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: appLocalizations.nullTip(appLocalizations.proxies),
         illustration: NullStatusIllustration.proxies,
         action: TonalButton(
@@ -659,7 +659,7 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
                         children: [
                           Text(
                             appLocalizations.customProxyCardTitle,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.title2(context),
                           ),
                           const Spacer(),
                           if (widget.embedded && selected.isEmpty) ...[
@@ -907,7 +907,7 @@ class _NodeItem extends ConsumerWidget {
                             match?.group(2) ?? proxy.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.rowTitle(context),
                           ),
                           Text(
                             address,
@@ -1716,7 +1716,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
         if (!_shown.contains(field)) field,
     ];
     void handleAdd() => _handleAddOption(remaining);
-    return generateAnimatedSection(
+    return tjGroupAnimatedSection(
       title: appLocalizations.options,
       items: [
         for (final field in options)
@@ -1746,7 +1746,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
   Widget _buildEasyTierSection(CustomProxy proxy) {
     final appLocalizations = context.appLocalizations;
     final definition = proxy.definition;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.network,
       items: [
         _buildTextItem(
@@ -1872,7 +1872,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
             ).copyWith(bottom: 20 + context.bottomInset),
             sliver: SliverList.list(
               children: [
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.basicInfo,
                   items: [
                     _buildTextItem(
@@ -1912,7 +1912,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
                   ],
                 ),
                 if (easyTier) _buildEasyTierSection(proxy),
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.authentication,
                   items: [
                     for (final field in fields)
@@ -1920,7 +1920,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
                   ],
                 ),
                 _buildOptions(proxy),
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.action,
                   items: [
                     if (!_isNew)

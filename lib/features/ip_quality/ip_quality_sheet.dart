@@ -97,7 +97,7 @@ class _IpQualityDetail extends ConsumerWidget {
                 .copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ),
-        generateSection(
+        tjGroupSection(
           title: localizations.basicInfo,
           items: [
             DetailRow(
@@ -121,7 +121,7 @@ class _IpQualityDetail extends ConsumerWidget {
           ],
         ),
         if (!failed)
-          generateSection(
+          tjGroupSection(
             title: localizations.network,
             items: _networkRows(context, quality),
           ),
@@ -129,7 +129,7 @@ class _IpQualityDetail extends ConsumerWidget {
           alignment: Alignment.topCenter,
           duration: context.motionDuration(commonDuration),
           child: failed && error is IpQualityLookupException
-              ? generateSection(
+              ? tjGroupSection(
                   title: localizations.ipQualitySources,
                   items: [
                     for (final failure in error.failures)
@@ -141,7 +141,7 @@ class _IpQualityDetail extends ConsumerWidget {
                 )
               : const SizedBox.shrink(),
         ),
-        generateSection(
+        tjGroupSection(
           title: localizations.other,
           items: const [_HideIpItem()],
         ),

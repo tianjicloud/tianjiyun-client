@@ -114,7 +114,7 @@ class CustomProxyDialersView extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               appLocalizations.dialerProxy,
-              style: BusinessText.cardTitle(context),
+              style: TjText.title2(context),
             ),
           ),
           if (proxies != null)
@@ -152,7 +152,7 @@ class CustomProxyDialersView extends ConsumerWidget {
         isLoading: proxies == null,
         isEmpty: proxies?.isEmpty ?? true,
         isSearching: false,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: appLocalizations.appProxiesEmpty,
           illustration: NullStatusIllustration.data,
         ),
@@ -245,7 +245,7 @@ class _ProxyDialerItem extends ConsumerWidget {
                               proxy.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: BusinessText.cardTitle(context),
+                              style: TjText.rowTitle(context),
                             ),
                             Text(
                               target == null || target.isEmpty

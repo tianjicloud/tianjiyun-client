@@ -354,7 +354,7 @@ class _RuleFormState extends State<RuleForm> {
       onSave: _handleSubmit,
       error: issue?.message,
       children: [
-        generateSection(
+        tjGroupSection(
           title: appLocalizations.basicInfo,
           items: [
             ListItem<RuleAction>.options(
@@ -401,7 +401,7 @@ class _RuleFormState extends State<RuleForm> {
           ],
         ),
         if (_ruleAction.hasParams)
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.additionalParameters,
             items: [
               _buildSwitchRow(

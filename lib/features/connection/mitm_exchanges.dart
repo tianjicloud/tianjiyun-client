@@ -4,6 +4,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/mitm.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,7 +87,7 @@ class MitmExchangesView extends ConsumerWidget {
     return NullStatusSwitcher(
       isLoading: loading,
       isEmpty: exchanges.isEmpty,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: error != null
             ? userFacingErrorMessage(error, appLocalizations)
             : list?.capturing == false
@@ -100,7 +101,7 @@ class MitmExchangesView extends ConsumerWidget {
         slivers: [
           SliverPadding(
             padding: _detailPadding(context),
-            sliver: generateSliverSection(
+            sliver: tjGroupSliverSection(
               items: exchanges,
               itemBuilder: (exchange) => _MitmExchangeItem(exchange: exchange),
               footer: missing ? appLocalizations.httpRequestsMissing : null,
@@ -196,7 +197,7 @@ class MitmExchangeView extends ConsumerWidget {
       body: NullStatusSwitcher(
         isLoading: value.isLoading && !value.hasValue,
         isEmpty: exchange == null,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: appLocalizations.httpRequestCleared,
           illustration: NullStatusIllustration.requests,
         ),
@@ -241,14 +242,14 @@ class _MitmExchangeDetail extends StatelessWidget {
     return ListView(
       padding: _detailPadding(context),
       children: [
-        generateSection(
+        tjGroupSection(
           title: appLocalizations.basicInfo,
           items: [
             for (final (title, value) in overview)
               if (value.isNotEmpty) DetailRow.text(title: title, value: value),
           ],
         ),
-        generateSection(
+        tjGroupSection(
           title: appLocalizations.matchedRules,
           items: [
             for (final action in exchange.actions)
@@ -327,7 +328,7 @@ class _MitmSideView extends ConsumerWidget {
       isLoading:
           body != null && body.isLoading && !body.hasValue && bodyError == null,
       isEmpty: header.isEmpty && !sending && !kept && bodyError == null,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: exchange.pending
             ? appLocalizations.inProgress
             : appLocalizations.nullTip(
@@ -338,7 +339,7 @@ class _MitmSideView extends ConsumerWidget {
       child: ListView(
         padding: _detailPadding(context),
         children: [
-          generateSection(
+          tjGroupSection(
             title: response
                 ? appLocalizations.responseHeaders
                 : appLocalizations.requestHeaders,
@@ -349,13 +350,13 @@ class _MitmSideView extends ConsumerWidget {
             ],
           ),
           if (sending)
-            generateSection(
+            tjGroupSection(
               title: bodyTitle,
               items: [ListItem(title: Text(appLocalizations.inProgress))],
             ),
           if (kept) MitmBodySection(title: bodyTitle, content: content),
           if (bodyError != null)
-            generateSection(
+            tjGroupSection(
               title: bodyTitle,
               items: [
                 ListItem(

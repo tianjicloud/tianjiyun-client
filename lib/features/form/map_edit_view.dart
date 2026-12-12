@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -229,7 +230,7 @@ class _MapEntryFormState extends State<_MapEntryForm> {
   ) {
     final keyMaxLength = widget.keyMaxLength;
     final valueMaxLength = widget.valueMaxLength;
-    return generateSection(
+    return tjGroupSection(
       items: [
         FormRow(
           title: _keyLabel,

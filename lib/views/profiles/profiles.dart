@@ -165,7 +165,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
               Expanded(
                 child: NullStatusSwitcher(
                   isEmpty: state.profiles.isEmpty,
-                  nullStatus: NullStatus(
+                  nullStatus: TjNullStatus(
                     label: appLocalizations.nullTip(appLocalizations.profiles),
                     description: appLocalizations.nullProfileDesc,
                     illustration: NullStatusIllustration.profile,
@@ -1977,12 +1977,7 @@ TextStyle _subsRowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
   leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
-TextStyle _subsTagStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-  weight: FontWeight.w600,
-);
+TextStyle _subsTagStyle(BuildContext context) => TjText.captionStrong(context);
 
 TextStyle _subsPillStyle(BuildContext context) => AppTextStyle.custom(
   context,

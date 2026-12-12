@@ -1,4 +1,5 @@
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:flutter/widgets.dart';
 
 const _clearance = 16.0;
@@ -36,13 +37,16 @@ class _DetailTabsState extends State<DetailTabs> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: SegmentedControl<int>(
-                    segments: [
+                  child: BusinessSegmented<int>(
+                    expand: true,
+                    mobile: true,
+                    height: 32,
+                    items: [
                       for (final (index, (label, _)) in tabs.indexed)
-                        (index, label),
+                        BusinessSegment(value: index, label: label),
                     ],
-                    value: index,
-                    onChanged: (value) => setState(() => _index = value),
+                    selected: index,
+                    onSelected: (value) => setState(() => _index = value),
                   ),
                 ),
                 Expanded(

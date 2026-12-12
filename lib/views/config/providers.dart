@@ -373,7 +373,7 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
                     Flexible(
                       child: Text(
                         provider.label,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.rowTitle(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -636,7 +636,7 @@ class _BusinessProxyProviderItem extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         provider.name,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.rowTitle(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -894,7 +894,7 @@ class _ProviderFormState extends State<_ProviderForm> {
       onSave: _handleSubmit,
       error: issue?.message,
       children: [
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.name,

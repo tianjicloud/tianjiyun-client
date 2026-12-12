@@ -75,7 +75,7 @@ button{font:inherit;cursor:pointer}
 
       <section style="display: flex; flex-direction: column; gap: 10px">
         <div style="display: flex; align-items: baseline; justify-content: space-between">
-          <h2 style="margin: 0; font-size: 15px; font-weight: 600">主题</h2>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">主题</h2>
           <span style="font-size: 12px; color: #6B7080">右键「我的主题」可改名或删除</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px">
@@ -104,7 +104,7 @@ button{font:inherit;cursor:pointer}
 
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <section style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-          <h2 style="margin: 0; font-size: 15px; font-weight: 600">外观模式</h2>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">外观模式</h2>
           <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
               <button onClick="{{m.pick}}" style="border: 0; border-radius: 14px; padding: 10px 0 8px; background: {{m.bg}}; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative">
@@ -124,7 +124,7 @@ button{font:inherit;cursor:pointer}
           </div>
         </section>
         <section style="background: #FFFFFF; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-          <h2 style="margin: 0; font-size: 15px; font-weight: 600">文字大小</h2>
+          <h2 style="margin: 0; font-size: 17px; font-weight: 600">文字大小</h2>
           <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #F0F2F6; border-radius: 12px; padding: 4px; font-size: 12.5px; text-align: center">
             <span style="background: #FFFFFF; border-radius: 9px; padding: 8px 0; font-weight: 600; box-shadow: 0 1px 3px rgba(10,20,40,0.12)">跟随系统</span><span style="padding: 8px 0; color: #4A5060">标准</span><span style="padding: 8px 0; color: #4A5060">大</span><span style="padding: 8px 0; color: #4A5060">超大</span>
           </div>

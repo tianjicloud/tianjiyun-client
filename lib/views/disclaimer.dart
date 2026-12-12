@@ -238,10 +238,7 @@ class _BusinessDisclaimerCard extends StatelessWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            term.title,
-                            style: BusinessText.cardTitle(context),
-                          ),
+                          Text(term.title, style: TjText.bodyStrong(context)),
                           const SizedBox(height: 5),
                           Text(
                             term.content,

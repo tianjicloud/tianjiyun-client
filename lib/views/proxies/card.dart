@@ -158,7 +158,10 @@ class ProxyCard extends ConsumerWidget {
                 stripBusinessMultiplierSuffix(region.name),
                 scrollWhen: businessMobile ? selected : true,
                 hoverToScroll: !businessMobile,
-                style: BusinessText.cardTitle(context),
+                style: BusinessText.linesNodeTitle(
+                  context,
+                  emphasized: selected,
+                ),
               ),
             ),
             Align(alignment: Alignment.centerRight, child: delayText),

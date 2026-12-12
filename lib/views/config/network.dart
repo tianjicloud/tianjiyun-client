@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -447,7 +448,7 @@ class TunSection extends ConsumerWidget {
           (state) => state.tun.stack == TunStack.mips,
         ),
       );
-      return generateSection(
+      return tjGroupSection(
         title: appLocalizations.tun,
         items: tunItems(isMipsStack: isMipsStack),
       );
@@ -537,8 +538,8 @@ class VpnSections extends ConsumerWidget {
     );
     return Column(
       children: [
-        generateSection(items: const [VPNItem()]),
-        generateSection(
+        tjGroupSection(items: const [VPNItem()]),
+        tjGroupSection(
           title: 'VPN',
           items: const [
             VpnSystemProxyItem(),
@@ -564,7 +565,7 @@ class SystemProxySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.system,
       items: [
         const SystemProxyItem(),
@@ -586,7 +587,7 @@ class NetworkOptionsSection extends ConsumerWidget {
       ),
     );
     final appLocalizations = context.appLocalizations;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.options,
       items: networkOptionsItems(
         isDesktop: system.isDesktop,
@@ -617,7 +618,7 @@ class NetworkListView extends StatelessWidget {
           isLinux: system.isLinux,
           isWindows: system.isWindows,
         ),
-        generateSection(
+        tjGroupSection(
           title: context.appLocalizations.outbound,
           items: outboundItems(
             isDesktop: system.isDesktop,

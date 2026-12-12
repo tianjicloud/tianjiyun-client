@@ -226,7 +226,7 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
         final body = NullStatusSwitcher(
           isEmpty: dnsQueries.isEmpty,
           isSearching: state.isSearching || _filters.isFiltering,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: appLocalizations.nullTip(appLocalizations.dnsQueries),
             illustration: NullStatusIllustration.dns,
           ),
@@ -778,7 +778,7 @@ class _DnsQueryDetailViewState extends ConsumerState<DnsQueryDetailView> {
             ).copyWith(bottom: 16, top: context.appBarInset + 12),
             children: [
               _DnsQueryHeading(dnsQuery: dnsQuery),
-              generateSection(
+              tjGroupSection(
                 title: appLocalizations.basicInfo,
                 items: [
                   for (final (title, value) in entries)
@@ -788,12 +788,12 @@ class _DnsQueryDetailViewState extends ConsumerState<DnsQueryDetailView> {
               ),
               _routeResult(context),
               if (dnsQuery.error.isNotEmpty)
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.error,
                   items: [_ErrorRow(error: dnsQuery.error)],
                 ),
               if (dnsQuery.answers.isNotEmpty)
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.dnsAnswerResults,
                   items: [
                     for (final answer in dnsQuery.answers)

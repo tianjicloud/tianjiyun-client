@@ -309,9 +309,8 @@ double _appearanceGutter(BuildContext context) => context.isMobileView
     ? 36
     : 40;
 
-/// A section's title: 15 semibold on the design's 22 line.
-TextStyle _sectionTitle(BuildContext context) =>
-    TjText.subheadlineStrong(context).copyWith(height: 22 / 15);
+/// A section's title: the 17 semibold every card title shares.
+TextStyle _sectionTitle(BuildContext context) => TjText.title2(context);
 
 const _pageMutedLight = Color(0xFF6B7080);
 const _pageMutedDark = Color(0xFF8A93A6);
@@ -3237,13 +3236,19 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
           child: Column(
             spacing: 8,
             children: [
-              SegmentedControl<bool>(
-                segments: [
-                  (false, appLocalizations.followSystem),
-                  (true, appLocalizations.custom),
+              BusinessSegmented<bool>(
+                expand: true,
+                mobile: true,
+                height: 32,
+                items: [
+                  BusinessSegment(
+                    value: false,
+                    label: appLocalizations.followSystem,
+                  ),
+                  BusinessSegment(value: true, label: appLocalizations.custom),
                 ],
-                value: textScale.enable,
-                onChanged: (value) =>
+                selected: textScale.enable,
+                onSelected: (value) =>
                     _update((state) => state.copyWith(enable: value)),
               ),
               Container(

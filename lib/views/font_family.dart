@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +61,7 @@ class _FontFamilyViewState extends ConsumerState<FontFamilyView> {
     return SelectionSheet<_FontChoice>(
       title: appLocalizations.fontFamily,
       loadingStatus: _installed == null
-          ? const NullStatus(illustration: NullStatusIllustration.fonts)
+          ? const TjNullStatus(illustration: NullStatusIllustration.fonts)
           : null,
       sections: [
         const SelectionSection(items: [_DefaultFont()]),

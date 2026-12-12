@@ -17,6 +17,7 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
@@ -623,22 +624,13 @@ class _SearchNoMatch extends StatelessWidget {
             Text(
               l10n.noSearchResults,
               textAlign: TextAlign.center,
-              style: AppTextStyle.custom(
-                context,
-                size: 16,
-                leading: 22,
-                weight: FontWeight.w600,
-              ).copyWith(color: scheme.onSurface),
+              style: TjEmpty.titleStyle(context),
             ),
             const SizedBox(height: 10),
             Text(
               l10n.businessSearchNoMatchHint,
               textAlign: TextAlign.center,
-              style: AppTextStyle.custom(
-                context,
-                size: 13,
-                leading: 18,
-              ).copyWith(color: scheme.onSurfaceVariant),
+              style: TjEmpty.descriptionStyle(context),
             ),
           ],
         ),
@@ -1002,10 +994,8 @@ class _SortButton extends ConsumerWidget {
             byDelay
                 ? context.appLocalizations.businessSortDelay
                 : context.appLocalizations.businessSortDefault,
-            style: AppTextStyle.custom(
+            style: TjText.footnote(
               context,
-              size: 12.5,
-              leading: 18,
             ).copyWith(color: context.colorScheme.onSurface),
           ),
         ],
@@ -1321,13 +1311,8 @@ class _Segment extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyle.custom(
-                    context,
-                    size: 13,
-                    leading: 18,
-                    weight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ).copyWith(
+              style: BusinessSegmented.labelStyle(context, selected: selected)
+                  .copyWith(
                     color: selected
                         ? scheme.onSurface
                         : scheme.onSurfaceVariant,

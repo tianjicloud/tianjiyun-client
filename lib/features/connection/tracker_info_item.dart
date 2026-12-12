@@ -343,7 +343,7 @@ class _MitmHostSection extends ConsumerWidget {
     final title = excludes
         ? appLocalizations.mitmExcludeHost
         : appLocalizations.mitmDecryptHost;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.mitm,
       items: [
         ListItem(
@@ -431,7 +431,7 @@ class TrackerInfoDetailView extends ConsumerWidget {
             children: [
               _ConnectionHeading(trackerInfo: trackerInfo),
               if (route.isNotEmpty) _ConnectionRouteCard(route: route),
-              generateSection(
+              tjGroupSection(
                 title: appLocalizations.basicInfo,
                 items: _buildRows([
                   (appLocalizations.creationTime, trackerInfo.start.showFull),
@@ -444,7 +444,7 @@ class TrackerInfoDetailView extends ConsumerWidget {
                   ),
                 ]),
               ),
-              generateSection(
+              tjGroupSection(
                 title: appLocalizations.address,
                 items: _buildRows([
                   (
@@ -461,7 +461,7 @@ class TrackerInfoDetailView extends ConsumerWidget {
                   ),
                 ]),
               ),
-              generateSection(
+              tjGroupSection(
                 title: appLocalizations.proxies,
                 items: [
                   ..._buildRows([

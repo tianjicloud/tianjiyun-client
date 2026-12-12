@@ -38,7 +38,6 @@ class BusinessSegmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = DashboardColors.of(context);
-    final style = BusinessText.segment(context, mobile: mobile);
     final business = BusinessTheme.of(context);
     final row = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -46,9 +45,9 @@ class BusinessSegmented<T> extends StatelessWidget {
       children: [
         for (final item in items)
           if (expand)
-            Expanded(child: _option(context, item, style))
+            Expanded(child: _option(context, item))
           else
-            _option(context, item, style),
+            _option(context, item),
       ],
     );
     return Container(
@@ -69,11 +68,11 @@ class BusinessSegmented<T> extends StatelessWidget {
     );
   }
 
-  Widget _option(
-    BuildContext context,
-    BusinessSegment<T> item,
-    TextStyle style,
-  ) {
+  /// A segment's label: 13, semibold only where it is chosen.
+  static TextStyle labelStyle(BuildContext context, {required bool selected}) =>
+      selected ? TjText.footnoteStrong(context) : TjText.footnote(context);
+
+  Widget _option(BuildContext context, BusinessSegment<T> item) {
     final controlHeight = BusinessTheme.of(context)
         ? height
         : MacOSMetrics.segmentedHeight(context, fallback: height);
@@ -81,6 +80,7 @@ class BusinessSegmented<T> extends StatelessWidget {
     final foreground = isSelected
         ? context.colorScheme.onSurface
         : context.colorScheme.onSurfaceVariant;
+    final style = labelStyle(context, selected: isSelected);
     return PressRegion(
       shape: AppShape.full,
       overlay: PressRegion.hoverOverlay,

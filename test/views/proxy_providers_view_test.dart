@@ -12,6 +12,7 @@ import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/provider_update_failures.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
 import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
@@ -218,9 +219,9 @@ void main() {
     ]);
     await pump(tester, container);
 
-    expect(find.byType(ListHeader), findsOne);
+    expect(find.byType(TjGroupListHeader), findsOne);
     expect(
-      find.widgetWithText(ListHeader, currentAppLocalizations.providers),
+      find.widgetWithText(TjGroupListHeader, currentAppLocalizations.providers),
       findsOne,
     );
     expect(find.text('proxy-a'), findsOne);
@@ -602,7 +603,7 @@ void main() {
     await tester.tap(find.byGlyph(AppGlyphs.sync));
     await tester.pump();
 
-    final header = find.byType(ListHeader);
+    final header = find.byType(TjGroupListHeader);
     final pendingRow = find.ancestor(
       of: find.text('proxy-a'),
       matching: find.byType(DecorationListItem),

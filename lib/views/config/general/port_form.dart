@@ -174,7 +174,7 @@ class _PortFormState extends ConsumerState<_PortForm> {
       onSave: _handleUpdate,
       error: issues.values.firstOrNull,
       children: [
-        generateSection(
+        tjGroupSection(
           items: [
             for (final field in _fields)
               FormRow(
@@ -196,7 +196,7 @@ class _PortFormState extends ConsumerState<_PortForm> {
               ),
           ],
         ),
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(title: appLocalizations.reset, onPressed: _handleReset),
           ],

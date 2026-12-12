@@ -5,6 +5,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/tun.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/custom/providers.dart';
@@ -414,7 +415,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final header = find.widgetWithText(ListHeader, l.proxyGroup);
+      final header = find.widgetWithText(TjGroupListHeader, l.proxyGroup);
       expect(
         tester.getTopLeft(header).dy,
         lessThan(tester.getTopLeft(find.text('Proxy')).dy),

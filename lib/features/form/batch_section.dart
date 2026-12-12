@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
@@ -20,7 +21,7 @@ class BatchSection<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parsed = this.parsed;
-    return generateSection(
+    return tjGroupSection(
       footer: parsed == null || controller.text.trim().isEmpty
           ? null
           : context.appLocalizations.batchPreviewTip(

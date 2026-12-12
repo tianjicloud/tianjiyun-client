@@ -1071,12 +1071,10 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
       child: Text(
         text,
-        style: AppTextStyle.footnote
-            .of(context, emphasized: true)
-            .copyWith(color: context.colorScheme.onSurfaceVariant),
+        style: TjSectionHeader.styleOf(context, TjSectionTitleKind.group),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,9 +31,7 @@ class ExpireChip extends StatelessWidget {
           child: Text(
             expire.show,
             maxLines: 1,
-            style: AppTextStyle.caption1
-                .of(context, emphasized: true)
-                .copyWith(color: color),
+            style: TjText.captionStrong(context).copyWith(color: color),
           ),
         ),
       ),

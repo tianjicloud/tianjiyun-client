@@ -232,7 +232,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'nothing like it');
     await tester.pumpAndSettle();
 
-    expect(find.byType(NullStatus), findsOne);
+    expect(find.bySubtype<NullStatus>(), findsOne);
   });
 
   testWidgets('a search shows an icon once, under the first source with it', (
@@ -295,7 +295,7 @@ void main() {
     await _pumpPicker(tester, iconSets: [many], groupName: 'YouTube');
 
     expect(find.text('Suggested'), findsNothing);
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
 
     for (var attempt = 0; attempt < 40; attempt++) {
       await tester.runAsync(

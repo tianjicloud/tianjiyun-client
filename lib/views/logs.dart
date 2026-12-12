@@ -283,7 +283,7 @@ class _LogsViewState extends ConsumerState<LogsView>
         final feed = NullStatusSwitcher(
           isEmpty: logs.isEmpty,
           isSearching: state.isSearching || _filters.isFiltering,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             illustration: NullStatusIllustration.logs,
             label: appLocalizations.nullTip(appLocalizations.logs),
           ),

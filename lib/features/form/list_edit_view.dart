@@ -227,7 +227,7 @@ abstract class EditViewState<W extends ConsumerStatefulWidget, T>
         ],
         body: NullStatusSwitcher(
           isEmpty: _entries.isEmpty,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: appLocalizations.noData,
             description: description,
             illustration: NullStatusIllustration.data,

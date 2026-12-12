@@ -1,6 +1,7 @@
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -30,7 +31,7 @@ class ScriptContent extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ListHeader(title: appLocalizations.extendScript),
+            child: TjGroupListHeader(title: appLocalizations.extendScript),
           ),
         ),
         SliverToBoxAdapter(

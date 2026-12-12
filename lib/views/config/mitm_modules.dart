@@ -247,7 +247,7 @@ class MitmModulesView extends ConsumerWidget {
       body: NullStatusSwitcher(
         isLoading: state.isLoading && !state.hasValue,
         isEmpty: modules.isEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           illustration: NullStatusIllustration.scripts,
           label: appLocalizations.nullTip(appLocalizations.mitmModule),
         ),
@@ -618,7 +618,7 @@ class MitmModuleView extends ConsumerWidget {
                   bottom: 16 + context.bottomInset,
                 ),
                 children: [
-                  generateSection(
+                  tjGroupSection(
                     items: [
                       ListItem.toggle(
                         title: Text(appLocalizations.enabled),
@@ -629,18 +629,18 @@ class MitmModuleView extends ConsumerWidget {
                     ],
                     footer: _aboutFooter(appLocalizations, module),
                   ),
-                  generateSection(
+                  tjGroupSection(
                     title: appLocalizations.source,
                     items: _sourceItems(context, ref, module),
                   ),
                   if (!module.isRemote)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.mitmAttachments,
                       items: _attachmentItems(context, ref, module),
                       footer: appLocalizations.mitmAttachmentsDesc,
                     ),
                   if (content != null && content.arguments.isNotEmpty)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.arguments,
                       items: [
                         for (final argument in content.arguments)
@@ -649,7 +649,7 @@ class MitmModuleView extends ConsumerWidget {
                       footer: _argumentsFooter(content),
                     ),
                   if (content != null)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.rules,
                       items: [
                         for (final list in MitmList.values)

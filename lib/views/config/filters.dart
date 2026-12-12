@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -244,7 +245,7 @@ class _FilterFormState extends State<_FilterForm> {
       saving: _checking,
       error: issue?.message,
       children: [
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.label,

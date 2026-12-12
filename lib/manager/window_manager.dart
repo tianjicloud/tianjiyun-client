@@ -10,6 +10,7 @@ import 'package:fl_clash/models/config.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/business_brand_mark.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, ValueListenable, defaultTargetPlatform;
@@ -492,7 +493,7 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
                 const BusinessBrandMark(size: 22),
                 Text(
                   context.appLocalizations.brandName,
-                  style: AppTextStyle.subheadline.of(context, emphasized: true),
+                  style: TjText.captionRegular(context),
                 ),
               ],
             )

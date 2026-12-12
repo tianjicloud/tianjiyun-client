@@ -33,13 +33,7 @@ class QuickLines extends ConsumerWidget {
       children: [
         Text(
           context.appLocalizations.quickLines,
-          style: density.isDesktop
-              ? BusinessText.cardTitle(
-                  context,
-                ).copyWith(color: context.colorScheme.onSurface)
-              : BusinessText.quickSectionTitle(
-                  context,
-                ).copyWith(color: context.colorScheme.onSurface),
+          style: TjText.captionRegular(context),
         ),
         const Spacer(),
         PressRegion(
