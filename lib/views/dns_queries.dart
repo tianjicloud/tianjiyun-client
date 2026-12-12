@@ -318,10 +318,7 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
                 children: [
                   Text(
                     context.appLocalizations.recentDnsQueries,
-                    style: AppTextStyle.subheadline.of(
-                      context,
-                      emphasized: true,
-                    ),
+                    style: TjText.subheadlineStrong(context),
                   ),
                   if (MacOSStyle.of(context)) ...[
                     const SizedBox(width: 8),
@@ -379,9 +376,9 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     context.appLocalizations.desktopFakeIpExplanation,
-                    style: AppTextStyle.caption1
-                        .of(context)
-                        .copyWith(color: context.colorScheme.onSurfaceVariant),
+                    style: TjText.captionRegular(
+                      context,
+                    ).copyWith(color: context.colorScheme.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -1034,14 +1031,11 @@ class _DnsQueryHeading extends StatelessWidget {
         children: [
           Text(
             appLocalizations.dnsQueries,
-            style: AppTextStyle.footnote
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
+            style: TjText.footnote(
+              context,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
-          SelectableText(
-            dnsQuery.domain,
-            style: AppTextStyle.title3.of(context, emphasized: true),
-          ),
+          SelectableText(dnsQuery.domain, style: TjText.title3(context)),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -1105,9 +1099,9 @@ class _ErrorRow extends StatelessWidget {
       minVerticalPadding: 14,
       title: Text(
         error,
-        style: AppTextStyle.subheadline
-            .of(context)
-            .copyWith(color: context.colorScheme.error),
+        style: TjText.rowTitle(
+          context,
+        ).copyWith(color: context.colorScheme.error),
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:fl_clash/widgets/marquee_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 
 void selectGroupProxy(
   WidgetRef ref, {
@@ -141,9 +142,9 @@ class ProxyCard extends ConsumerWidget {
         node?.multiplier?.toString() ??
         businessMultiplierFromName(proxy.name)?.toString();
     final delayText = _BusinessDelayText(proxy: proxy, testUrl: testUrl);
-    final chipStyle = AppTextStyle.caption1
-        .of(context)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
+    final chipStyle = TjText.captionRegular(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,26 +238,30 @@ class ProxyCard extends ConsumerWidget {
                         label: context.appLocalizations.businessMultiplier(
                           multiplier,
                         ),
-                        style: AppTextStyle.caption1.of(context),
+                        style: TjText.captionRegular(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface),
                       ),
                     if (node?.expectedExit?.kind == 'residential')
                       _ProxyMetaChip(
                         label: context.appLocalizations.businessResidential,
-                        style: AppTextStyle.caption1.of(context),
+                        style: TjText.captionRegular(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface),
                       ),
                     if (node?.expectedExit?.kind == 'datacenter')
                       _ProxyMetaChip(
                         label: context.appLocalizations.businessDatacenter,
-                        style: AppTextStyle.caption1.of(context),
+                        style: TjText.captionRegular(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurface),
                       ),
                     if (node != null && node.expectedExit == null)
                       Text(
                         context.appLocalizations.businessNoExitInfo,
-                        style: AppTextStyle.caption1
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
+                        style: TjText.captionRegular(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       ),
                   ],
                 ),
@@ -315,9 +320,9 @@ class ProxyCard extends ConsumerWidget {
               ),
               child: Text(
                 context.appLocalizations.businessMultiplier(multiplier),
-                style: AppTextStyle.caption1
-                    .of(context)
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
+                style: TjText.captionRegular(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurfaceVariant),
               ),
             ),
         ],
@@ -352,27 +357,30 @@ class ProxyCard extends ConsumerWidget {
             if (multiplier case final value?)
               Text(
                 context.appLocalizations.businessMultiplier(value),
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .toJetBrainsMono
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
+                style: TjText.footnote(context).toJetBrainsMono.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
             if (node?.expectedExit?.kind == 'residential')
               _ProxyMetaChip(
                 label: context.appLocalizations.businessResidential,
-                style: AppTextStyle.footnote.of(context),
+                style: TjText.footnote(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface),
               ),
             if (node?.expectedExit?.kind == 'datacenter')
               _ProxyMetaChip(
                 label: context.appLocalizations.businessDatacenter,
-                style: AppTextStyle.footnote.of(context),
+                style: TjText.footnote(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface),
               ),
             if (node != null && node.expectedExit == null)
               Text(
                 context.appLocalizations.businessNoExitInfo,
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .copyWith(color: context.colorScheme.onSurfaceVariant),
+                style: TjText.footnote(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurfaceVariant),
               ),
             _BusinessDelayText(proxy: proxy, testUrl: testUrl),
           ],
@@ -446,12 +454,10 @@ class ProxyCard extends ConsumerWidget {
       alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
     );
     final proxyNameText = _buildProxyNameText(context);
-    final typeStyle = AppTextStyle.footnote
-        .of(context)
-        .copyWith(
-          overflow: TextOverflow.ellipsis,
-          color: context.colorScheme.onSurface.opacity80,
-        );
+    final typeStyle = TjText.footnote(context).copyWith(
+      overflow: TextOverflow.ellipsis,
+      color: context.colorScheme.onSurface.opacity80,
+    );
     final details = isLoose
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -639,7 +645,7 @@ class _BusinessDelayText extends ConsumerWidget {
         phase == DelayTestPhase.running || phase == DelayTestPhase.queued;
     final style =
         (delay != null && delay <= 0
-                ? AppTextStyle.footnote.of(context, emphasized: true)
+                ? TjText.footnoteStrong(context)
                 : BusinessText.cardDelay(context))
             .copyWith(color: color);
     final value = RollingNumber(
@@ -667,9 +673,7 @@ class _BusinessDelayText extends ConsumerWidget {
 
 double _businessDelayWidth(BuildContext context) {
   final delayStyle = BusinessText.cardDelay(context);
-  final timeoutStyle = AppTextStyle.footnote
-      .of(context, emphasized: true)
-      .toTabular;
+  final timeoutStyle = TjText.footnoteStrong(context).toTabular;
   final labels = [
     ('9999 ms', delayStyle),
     (context.appLocalizations.businessDelayTimeout, timeoutStyle),

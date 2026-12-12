@@ -271,14 +271,11 @@ class _MatchTargetItem extends ConsumerWidget {
       label: appLocalizations.matchTarget,
       trailing: Text(
         matchTarget ?? appLocalizations.followProfile,
-        style: AppTextStyle.subheadline
-            .of(context)
-            .toJetBrainsMono
-            .copyWith(
-              color: invalid
-                  ? context.colorScheme.error
-                  : context.colorScheme.tertiary,
-            ),
+        style: TjText.rowTitle(context).toJetBrainsMono.copyWith(
+          color: invalid
+              ? context.colorScheme.error
+              : context.colorScheme.tertiary,
+        ),
       ),
       onPressed: () {
         _handleSelect(context, ref);

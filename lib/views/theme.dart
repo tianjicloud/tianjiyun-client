@@ -3142,21 +3142,17 @@ class _FontFamilyItem extends ConsumerWidget {
         children: [
           Text(
             'Aa',
-            style: AppTextStyle.headline
-                .of(context)
-                .copyWith(fontFamily: fontFamily),
+            style: TjText.title2(context).copyWith(fontFamily: fontFamily),
           ),
           Expanded(
             child: Text(
               fontFamily ?? appLocalizations.defaultText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(
-                    fontFamily: fontFamily,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: TjText.subheadline(context).copyWith(
+                fontFamily: fontFamily,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           GlyphIcon(
@@ -3304,11 +3300,9 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                                   ),
                                   Text(
                                     appLocalizations.textScalePreview,
-                                    style: AppTextStyle.subheadline
-                                        .of(context)
-                                        .copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
+                                    style: TjText.subheadline(context).copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -3326,14 +3320,12 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                           ),
                           child: Text(
                             percent,
-                            style: AppTextStyle.subheadline
-                                .of(context, emphasized: true)
-                                .copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
+                            style: TjText.subheadlineStrong(context).copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -3346,11 +3338,9 @@ class _TextScaleFactorItemState extends ConsumerState<_TextScaleFactorItem> {
                           ExcludeSemantics(
                             child: Text(
                               'A',
-                              style: AppTextStyle.footnote
-                                  .of(context)
-                                  .copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                              style: TjText.footnote(
+                                context,
+                              ).copyWith(color: colorScheme.onSurfaceVariant),
                             ),
                           ),
                           Expanded(

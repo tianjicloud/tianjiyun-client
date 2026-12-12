@@ -1012,7 +1012,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
               spacing: 4,
               children: [
                 Flexible(child: field),
-                Text(suffix, style: AppTextStyle.subheadline.of(context)),
+                Text(suffix, style: TjText.rowTitle(context)),
               ],
             ),
     );

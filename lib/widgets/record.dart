@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 double recordSpeedSlotWidth(BuildContext context) {
-  final style = AppTextStyle.caption1.of(context).toTabular;
+  final style = TjText.captionRegular(
+    context,
+  ).copyWith(color: context.colorScheme.onSurface).toTabular;
   var maximum = 0.0;
   for (final unit in ['KB/s', 'MB/s', 'GB/s']) {
     final painter = TextPainter(
@@ -37,15 +39,13 @@ class RecordTextStyles {
   factory RecordTextStyles.of(BuildContext context) {
     final colorScheme = context.colorScheme;
     return RecordTextStyles._(
-      title: AppTextStyle.subheadline
-          .of(context, emphasized: true)
-          .copyWith(color: colorScheme.onSurface),
-      primary: AppTextStyle.subheadline
-          .of(context)
-          .copyWith(color: colorScheme.onSurface),
-      secondary: AppTextStyle.footnote
-          .of(context)
-          .copyWith(color: colorScheme.onSurfaceVariant),
+      title: TjText.subheadlineStrong(
+        context,
+      ).copyWith(color: colorScheme.onSurface),
+      primary: TjText.rowTitle(context).copyWith(color: colorScheme.onSurface),
+      secondary: TjText.footnote(
+        context,
+      ).copyWith(color: colorScheme.onSurfaceVariant),
     );
   }
 }
@@ -111,10 +111,9 @@ class RecordHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final trailing = this.trailing;
     return DefaultTextStyle.merge(
-      style: AppTextStyle.caption1
-          .of(context)
-          .toTabular
-          .copyWith(color: context.colorScheme.onSurfaceVariant),
+      style: TjText.captionRegular(
+        context,
+      ).toTabular.copyWith(color: context.colorScheme.onSurfaceVariant),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final preferredWidth = recordSpeedSlotWidth(context);
@@ -232,11 +231,9 @@ class DetailRow extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: DefaultTextStyle.merge(
                       textAlign: TextAlign.end,
-                      style: AppTextStyle.subheadline
-                          .of(context)
-                          .copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
+                      style: TjText.subheadline(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       child: value,
                     ),
                   ),

@@ -228,7 +228,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                   context.appLocalizations.connectionsAndRequests,
                   style: BusinessPageStyle.useToolbar(context)
                       ? null
-                      : AppTextStyle.pageTitle.of(context, emphasized: true),
+                      : TjText.title1(context),
                 )
               : null,
           searchState: pinned || businessMobile
@@ -358,7 +358,7 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                 overflow: TextOverflow.ellipsis,
                 style: BusinessPageStyle.useToolbar(context)
                     ? null
-                    : AppTextStyle.pageTitle.of(context, emphasized: true),
+                    : TjText.title1(context),
               ),
             ),
             selector,
@@ -426,11 +426,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                     children: [
                       Text(
                         l10n.groupBy,
-                        style: AppTextStyle.footnote
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
+                        style: TjText.footnote(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       ),
                       _groupingSelector(),
                     ],
@@ -453,11 +451,9 @@ class _RequestsViewState extends ConsumerState<RequestsView>
                       Expanded(child: _filterBar(context)),
                       Text(
                         l10n.groupBy,
-                        style: AppTextStyle.footnote
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
+                        style: TjText.footnote(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       ),
                       _groupingSelector(),
                     ],
@@ -586,13 +582,12 @@ class _RequestsViewState extends ConsumerState<RequestsView>
     }
     final strings = context.appLocalizations;
     final scheme = context.colorScheme;
-    final labelStyle = AppTextStyle.footnote
-        .of(context)
-        .copyWith(color: scheme.onSurfaceVariant);
-    final valueStyle = AppTextStyle.footnote
-        .of(context)
-        .toTabular
-        .copyWith(color: scheme.onSurface);
+    final labelStyle = TjText.footnote(
+      context,
+    ).copyWith(color: scheme.onSurfaceVariant);
+    final valueStyle = TjText.footnote(
+      context,
+    ).toTabular.copyWith(color: scheme.onSurface);
     double measure(String value, TextStyle style) {
       final painter = TextPainter(
         text: TextSpan(text: value, style: style),

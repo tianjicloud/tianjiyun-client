@@ -143,7 +143,7 @@ class DisclaimerView extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 20),
                     child: Text(
                       appLocalizations.disclaimer,
-                      style: AppTextStyle.title2.of(context, emphasized: true),
+                      style: TjText.desktopTitle(context),
                     ),
                   ),
                   ...terms,
@@ -253,12 +253,10 @@ class _BusinessDisclaimerCard extends StatelessWidget {
                           const SizedBox(height: 5),
                           Text(
                             term.content,
-                            style: AppTextStyle.subheadline
-                                .of(context)
-                                .copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                  height: 22 / 15,
-                                ),
+                            style: TjText.subheadline(context).copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              height: 22 / 15,
+                            ),
                           ),
                         ],
                       );
@@ -314,9 +312,9 @@ class _DisclaimerIntro extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: AppTextStyle.subheadline
-                    .of(context)
-                    .copyWith(color: colorScheme.onSurfaceVariant, height: 1.6),
+                style: TjText.subheadline(
+                  context,
+                ).copyWith(color: colorScheme.onSurfaceVariant, height: 1.6),
               ),
             ),
           ],
@@ -359,17 +357,15 @@ class _DisclaimerTerm extends StatelessWidget {
                   child: Center(
                     child: Text(
                       '$index',
-                      style: AppTextStyle.caption1
-                          .of(context, emphasized: true)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
+                      style: TjText.captionStrong(
+                        context,
+                      ).copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(title, style: AppTextStyle.headline.of(context)),
-              ),
+              Expanded(child: Text(title, style: TjText.title2(context))),
             ],
           ),
           const SizedBox(height: 12),
@@ -387,9 +383,9 @@ class _TermParagraphs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyle.subheadline
-        .of(context)
-        .copyWith(color: context.colorScheme.onSurfaceVariant, height: 1.6);
+    final style = TjText.subheadline(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant, height: 1.6);
     final paragraphs = text.split('\n\n');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -560,7 +556,7 @@ class _RestateDialogState extends State<_RestateDialog> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: SelectableText(
           statement,
-          style: AppTextStyle.subheadline.of(context).copyWith(height: 1.6),
+          style: TjText.rowTitle(context).copyWith(height: 1.6),
         ),
       ),
     );
@@ -597,9 +593,9 @@ class _RestateDialogState extends State<_RestateDialog> {
         children: [
           Text(
             tip,
-            style: AppTextStyle.subheadline
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
+            style: TjText.subheadline(
+              context,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           _buildStatement(statement),

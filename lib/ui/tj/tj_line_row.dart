@@ -79,11 +79,9 @@ class TjLineRow extends StatelessWidget {
     final showRegion = !narrow;
     final showTags = !compact && !narrow && tags.isNotEmpty;
     final shape = AppShape.all(_radius);
-    final nameStyle = AppTextStyle.custom(
+    final nameStyle = BusinessText.linesNodeTitle(
       context,
-      size: 15,
-      leading: 21,
-      weight: selected ? FontWeight.w600 : FontWeight.w500,
+      emphasized: selected,
     ).copyWith(color: scheme.onSurface);
     return DecoratedBox(
       decoration: ShapeDecoration(

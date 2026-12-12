@@ -46,7 +46,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView> {
       dialogs.showAlert(
         title: appLocalizations.locationPermissionRequired,
         message: TextSpan(
-          style: AppTextStyle.subheadline.of(context),
+          style: TjText.rowTitle(context),
           text: appLocalizations.locationPermissionGuide(appName),
         ),
       );

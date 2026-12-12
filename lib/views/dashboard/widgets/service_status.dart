@@ -663,10 +663,9 @@ class _ServiceCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = service.statusOf(context);
-    final status = AppTextStyle.caption1
-        .of(context, emphasized: true)
-        .toTabular
-        .copyWith(color: color);
+    final status = TjText.captionStrong(
+      context,
+    ).toTabular.copyWith(color: color);
     final badge = _ServiceBadge(
       target: service.target,
       size: height - _inset * 2,
@@ -1147,9 +1146,9 @@ class _ServiceRowState extends ConsumerState<_ServiceRow>
     with _NodeAddressWatch<_ServiceRow> {
   @override
   Widget build(BuildContext context) {
-    final secondary = AppTextStyle.footnote
-        .of(context)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
+    final secondary = TjText.footnote(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant);
     final target = widget.target;
     final entry = widget.entry;
     final check = entry.value;
@@ -1211,10 +1210,9 @@ class _ServiceRowStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = service.statusOf(context);
-    final style = AppTextStyle.footnote
-        .of(context, emphasized: true)
-        .toTabular
-        .copyWith(color: color);
+    final style = TjText.footnoteStrong(
+      context,
+    ).toTabular.copyWith(color: color);
     if (loading) {
       return SkeletonText(width: 44, style: style);
     }

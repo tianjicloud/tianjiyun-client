@@ -464,11 +464,8 @@ class _FeedbackPageHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(
+                style: TjText.title2(
                   context,
-                  size: 17,
-                  leading: 22,
-                  weight: FontWeight.w600,
                 ).copyWith(color: context.colorScheme.onSurface),
               ),
             ),
@@ -639,10 +636,8 @@ class _FeedbackContentSection extends StatelessWidget {
                             IgnorePointer(
                               child: Text(
                                 l10n.feedbackContentHint,
-                                style: AppTextStyle.custom(
+                                style: TjText.rowTitle(
                                   context,
-                                  size: 15,
-                                  leading: 22,
                                 ).copyWith(color: scheme.onSurfaceVariant),
                               ),
                             ),
@@ -651,10 +646,8 @@ class _FeedbackContentSection extends StatelessWidget {
                             minLines: 4,
                             maxLines: null,
                             keyboardType: TextInputType.multiline,
-                            style: AppTextStyle.custom(
+                            style: TjText.rowTitle(
                               context,
-                              size: 15,
-                              leading: 22,
                             ).copyWith(color: scheme.onSurface),
                             inputFormatters: TextInputLimits.limit(
                               TextInputLimits.feedback,
@@ -712,11 +705,7 @@ class _FeedbackErrorBanner extends StatelessWidget {
           children: [
             Text(
               message,
-              style: AppTextStyle.custom(
-                context,
-                size: 13,
-                leading: 18,
-              ).copyWith(color: error),
+              style: TjText.footnote(context).copyWith(color: error),
             ),
             if (actionLabel != null)
               Padding(
@@ -769,12 +758,7 @@ class _FeedbackSuccessContent extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: AppTextStyle.custom(
-            context,
-            size: 20,
-            leading: 29,
-            weight: FontWeight.w700,
-          ).copyWith(color: scheme.onSurface),
+          style: TjText.title3(context).copyWith(color: scheme.onSurface),
         ),
         const SizedBox(height: 14),
         ConstrainedBox(
@@ -782,10 +766,8 @@ class _FeedbackSuccessContent extends StatelessWidget {
           child: Text(
             description,
             textAlign: TextAlign.center,
-            style: AppTextStyle.custom(
+            style: TjText.bodySmall(
               context,
-              size: 14,
-              leading: 20,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
         ),

@@ -92,9 +92,9 @@ class _IpQualityDetail extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(_tipInset, 8, _tipInset, 0),
           child: Text(
             localizations.detectionTip,
-            style: AppTextStyle.body
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
+            style: TjText.body(
+              context,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ),
         tjGroupSection(

@@ -59,10 +59,8 @@ class BusinessDashboardEditPage extends ConsumerWidget {
             ),
             child: Text(
               strings.businessDashboardEditorHint,
-              style: AppTextStyle.custom(
+              style: TjText.footnote(
                 context,
-                size: 13,
-                leading: 18,
               ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
           ),
@@ -129,12 +127,7 @@ class _MobileHeader extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.custom(
-              context,
-              size: 17,
-              leading: 22,
-              weight: FontWeight.w600,
-            ),
+            style: TjText.title2(context),
           ),
         ),
         FocusRing(
@@ -147,11 +140,8 @@ class _MobileHeader extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 resetLabel,
-                style: AppTextStyle.custom(
+                style: TjText.subheadlineStrong(
                   context,
-                  size: 15,
-                  leading: 20,
-                  weight: FontWeight.w600,
                 ).copyWith(color: accentInkOf(context.colorScheme)),
               ),
             ),
@@ -208,10 +198,8 @@ class _DesktopHeader extends StatelessWidget {
                     ),
                     Text(
                       strings.reset,
-                      style: AppTextStyle.custom(
+                      style: TjText.footnote(
                         context,
-                        size: 13,
-                        leading: 18,
                       ).copyWith(color: context.colorScheme.onSurface),
                     ),
                   ],

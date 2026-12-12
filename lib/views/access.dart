@@ -712,9 +712,9 @@ class _BusinessPackageGroup extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
           child: Text(
             title,
-            style: AppTextStyle.caption1
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
+            style: TjText.captionRegular(
+              context,
+            ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ),
         ClipRSuperellipse(
@@ -767,9 +767,9 @@ class _BusinessProxyRestartBar extends StatelessWidget {
           Expanded(
             child: Text(
               context.appLocalizations.businessProxyNextConnection,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: BusinessPalette.onBlue),
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: BusinessPalette.onBlue),
             ),
           ),
           const SizedBox(width: 12),
@@ -838,9 +838,9 @@ class _AccessStatus extends ConsumerWidget {
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurface),
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: colorScheme.onSurface),
             ),
           ),
           if (authorizes)
@@ -893,22 +893,17 @@ class PackageListItem extends StatelessWidget {
       title: Text(
         package.label,
         style: businessMobile
-            ? AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(overflow: TextOverflow.ellipsis)
+            ? TjText.rowTitle(context).copyWith(overflow: TextOverflow.ellipsis)
             : const TextStyle(overflow: TextOverflow.ellipsis),
         maxLines: 1,
       ),
       subtitle: Text(
         package.packageName,
         style: businessMobile
-            ? AppTextStyle.caption1
-                  .of(context)
-                  .toJetBrainsMono
-                  .copyWith(
-                    overflow: TextOverflow.ellipsis,
-                    color: BusinessPalette.secondary,
-                  )
+            ? TjText.captionRegular(context).toJetBrainsMono.copyWith(
+                overflow: TextOverflow.ellipsis,
+                color: BusinessPalette.secondary,
+              )
             : const TextStyle(overflow: TextOverflow.ellipsis),
         maxLines: 1,
       ),

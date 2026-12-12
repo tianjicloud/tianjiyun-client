@@ -431,7 +431,7 @@ class _CurrentIcon extends StatelessWidget {
                       description.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.body.of(context),
+                      style: TjText.body(context),
                     ),
                   ),
                   if (subtitle != null && subtitle.isNotEmpty)
@@ -439,11 +439,9 @@ class _CurrentIcon extends StatelessWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.footnote
-                          .of(context)
-                          .copyWith(
-                            color: context.colorScheme.onSurfaceVariant,
-                          ),
+                      style: TjText.footnote(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurfaceVariant),
                     ),
                 ],
               ),
@@ -575,9 +573,9 @@ class _IconTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ],
         ),

@@ -620,9 +620,9 @@ class _BusinessProxyProviderItem extends ConsumerWidget {
         : provider.path == null
         ? 'inline'
         : 'file';
-    final metadataStyle = AppTextStyle.caption1
-        .of(context)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
+    final metadataStyle = TjText.captionRegular(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(

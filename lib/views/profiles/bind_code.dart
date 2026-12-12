@@ -57,12 +57,7 @@ class BindCodeAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final foreground = primary ? scheme.onPrimary : scheme.onSurface;
-    final style = AppTextStyle.custom(
-      context,
-      size: 15,
-      leading: 22,
-      weight: FontWeight.w600,
-    ).copyWith(color: foreground);
+    final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     return SizedBox(
       height: 44,
       child: DecoratedBox(

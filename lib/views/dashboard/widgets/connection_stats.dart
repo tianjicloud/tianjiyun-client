@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -86,10 +87,8 @@ class _ConnectionStatsCardState extends ConsumerState<ConnectionStatsCard>
             Text(
               context.appLocalizations.connectionStats,
               maxLines: 1,
-              style: AppTextStyle.custom(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 16,
               ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
             stats,

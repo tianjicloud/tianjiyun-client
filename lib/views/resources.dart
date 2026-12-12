@@ -382,7 +382,7 @@ class _ResourceItem extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.subheadline.of(context, emphasized: true),
+          style: TjText.subheadlineStrong(context),
         ),
         subtitle: Text(
           [
@@ -391,9 +391,9 @@ class _ResourceItem extends StatelessWidget {
           ].join(' · '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.caption1
-              .of(context)
-              .copyWith(color: context.colorScheme.onSurfaceVariant),
+          style: TjText.captionRegular(
+            context,
+          ).copyWith(color: context.colorScheme.onSurfaceVariant),
         ),
         trailing: _buildTrailing(context),
       ),
