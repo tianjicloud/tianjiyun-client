@@ -9,6 +9,8 @@ const inboxMessageLimit = 50;
 class InboxAction {
   const InboxAction({required this.label, required this.url});
 
+  static const hosts = {'panel.tianjiyun.org', 'cn-panel.tianjiyun.org'};
+
   final String label;
   final String url;
 
@@ -24,7 +26,8 @@ class InboxAction {
     final raw = _stringOf(url);
     if (text == null || raw == null) return null;
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.isScheme('https') || uri.host.isEmpty) return null;
+    if (uri == null || !uri.isScheme('https')) return null;
+    if (!hosts.contains(uri.host.toLowerCase())) return null;
     return InboxAction(label: text, url: uri.toString());
   }
 }
@@ -39,7 +42,7 @@ class InboxMessage {
     this.action,
     this.createdAt = 0,
     this.expiresAt,
-    this.readAt,
+    this.read = false,
   });
 
   final String id;
@@ -50,11 +53,9 @@ class InboxMessage {
 
   final int createdAt;
   final int? expiresAt;
-  final int? readAt;
+  final bool read;
 
   bool get isGiftCard => kind == 'giftcard.received';
-
-  bool get read => readAt != null && readAt! > 0;
 
   DateTime? get createdAtTime => _timeOf(createdAt);
 
@@ -72,7 +73,7 @@ class InboxMessage {
     return expiresAt <= now.millisecondsSinceEpoch ~/ 1000;
   }
 
-  InboxMessage copyWith({int? readAt}) {
+  InboxMessage copyWith({bool? read}) {
     return InboxMessage(
       id: id,
       kind: kind,
@@ -81,7 +82,7 @@ class InboxMessage {
       action: action,
       createdAt: createdAt,
       expiresAt: expiresAt,
-      readAt: readAt ?? this.readAt,
+      read: read ?? this.read,
     );
   }
 
@@ -93,7 +94,7 @@ class InboxMessage {
     if (action != null) 'action': action!.toJson(),
     'created_at': createdAt,
     if (expiresAt != null) 'expires_at': expiresAt,
-    if (readAt != null) 'read_at': readAt,
+    'read': read,
   };
 
   static InboxMessage? fromJson(Object? json) {
@@ -103,6 +104,8 @@ class InboxMessage {
     final action = json['action'] == null
         ? null
         : InboxAction.fromJson(json['action']);
+    final flag = json['read'];
+    final read = flag is bool ? flag : (_intOf(json['read_at']) ?? 0) > 0;
     return InboxMessage(
       id: id,
       kind: _stringOf(json['kind']) ?? '',
@@ -111,7 +114,7 @@ class InboxMessage {
       action: action,
       createdAt: _intOf(json['created_at']) ?? 0,
       expiresAt: _intOf(json['expires_at']),
-      readAt: _intOf(json['read_at']),
+      read: read,
     );
   }
 }

@@ -6,6 +6,45 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart' hide AlertDialog;
 
+Future<void> _showFittedSheet(
+  BuildContext context, {
+  required String title,
+  required Widget child,
+}) {
+  final scheme = context.colorScheme;
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: UiLocalizations.of(context).close,
+    barrierColor: scheme.modalScrim,
+    transitionDuration: const Duration(milliseconds: 280),
+    pageBuilder: (dialogContext, _, _) => Align(
+      alignment: Alignment.bottomCenter,
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.top(AppCorner.xxl),
+        child: ColoredBox(
+          color: SurfaceLevel.page.colorOf(scheme),
+          child: TjSheet(title: title, mobileClose: true, child: child),
+        ),
+      ),
+    ),
+    transitionBuilder: (context, animation, _, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      );
+    },
+  );
+}
+
 Future<void> showDetailPanel(
   BuildContext context, {
   required String title,
@@ -19,10 +58,9 @@ Future<void> showDetailPanel(
 }) {
   final hasAction = actionLabel != null && actionUrl != null;
   if (context.isMobileView) {
-    return showTjSheet<void>(
+    return _showFittedSheet(
       context,
       title: title,
-      mobileClose: true,
       child: _DetailPanelBody(
         body: body,
         chip: chip,
@@ -127,6 +165,7 @@ class _DetailPanelBody extends StatelessWidget {
             child: TjButton.plain(label: footerLabel, onPressed: onFooter),
           ),
         ],
+        if (context.isMobileView) const SizedBox(height: TjSpace.md),
       ],
     );
   }

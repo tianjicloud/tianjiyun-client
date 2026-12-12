@@ -167,13 +167,12 @@ class InboxController extends Notifier<InboxState> {
 
   Future<void> _markRead({List<String>? ids, required bool all}) async {
     await _ready;
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     var changed = false;
     final next = <InboxMessage>[];
     for (final message in state.messages) {
       final target = all ? !message.read : ids?.contains(message.id) ?? false;
       if (target && !message.read) {
-        next.add(message.copyWith(readAt: now));
+        next.add(message.copyWith(read: true));
         changed = true;
       } else {
         next.add(message);

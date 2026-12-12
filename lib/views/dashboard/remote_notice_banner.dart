@@ -5,6 +5,7 @@ import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/banner.dart';
+import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/inbox/inbox_presenter.dart';
 import 'package:fl_clash/views/notice/notice_presenter.dart';
@@ -12,9 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart' hide BannerHost;
 
-/// Shows the one warning or info notice that may present itself on the home
-/// page: its title, a way in and the panel with the whole text. A dismissible
-/// notice disappears from here once shown but stays in the list.
+/// Shows the one home banner: warning notice, unread message, then info.
 class RemoteNoticeBanner extends ConsumerStatefulWidget {
   const RemoteNoticeBanner({super.key});
 
@@ -51,7 +50,7 @@ class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
     final notice = intent.notice;
     final message = intent.message;
     final level = message != null
-        ? BannerLevel.success
+        ? BannerLevel.info
         : switch (notice!.levelValue) {
             RemoteNoticeLevel.critical => BannerLevel.error,
             RemoteNoticeLevel.warning => BannerLevel.warning,
@@ -80,6 +79,7 @@ class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
         title: title,
         level: level,
         label: l10n.noticeView,
+        success: message != null,
       );
       final host = BannerHost.maybeOf(context);
       if (host != null) {
@@ -104,16 +104,21 @@ class _NotificationBannerRow extends StatelessWidget {
     required this.title,
     required this.level,
     required this.label,
+    this.success = false,
   });
 
   final String title;
   final BannerLevel level;
   final String label;
+  final bool success;
 
   @override
   Widget build(BuildContext context) {
-    final color = level.contentOf(context.colorScheme);
-    return Padding(
+    final scheme = context.colorScheme;
+    final color = success
+        ? BusinessPalette.okForegroundFor(scheme.brightness)
+        : level.contentOf(scheme);
+    final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Row(
         children: [
@@ -137,6 +142,14 @@ class _NotificationBannerRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!success) return row;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: BusinessPalette.connectedContainerFor(scheme.brightness),
+        shape: AppShape.xl,
+      ),
+      child: row,
     );
   }
 }

@@ -45,6 +45,8 @@ class _MemoryInboxStore implements InboxStore {
 class _FakeInboxTransport implements InboxTransport {
   final reads = <Map<String, Object?>>[];
   int readStatus = 200;
+  int fetchStatus = 304;
+  String? fetchBody;
 
   @override
   Future<InboxHttpResponse> fetch({
@@ -53,7 +55,7 @@ class _FakeInboxTransport implements InboxTransport {
     String? etag,
     required Duration timeout,
   }) async {
-    return const InboxHttpResponse(statusCode: 304);
+    return InboxHttpResponse(statusCode: fetchStatus, body: fetchBody);
   }
 
   @override
@@ -123,7 +125,7 @@ InboxMessage _message({
         ? null
         : InboxAction(label: actionLabel, url: actionUrl),
     createdAt: _secondsAgo(const Duration(minutes: 30)),
-    readAt: read ? _secondsAgo(const Duration(minutes: 1)) : null,
+    read: read,
   );
 }
 
@@ -247,7 +249,7 @@ void main() {
           title: '礼品卡已到账',
           body: '¥50.00 已存入账户余额',
           actionLabel: '查看余额',
-          actionUrl: 'https://tianjiyun.org/balance',
+          actionUrl: 'https://panel.tianjiyun.org/topup',
         ),
         _message(id: 'n102', title: '账号安全提醒', body: '建议定期更换密码', read: true),
       ],
@@ -259,6 +261,33 @@ void main() {
     expect(find.byKey(const ValueKey('inbox-row-unread:g101')), findsOneWidget);
     expect(find.byKey(const ValueKey('inbox-row-unread:n102')), findsNothing);
     expect(find.text('全部已读'), findsOneWidget);
+  });
+
+  testWidgets('an empty inbox shows the empty state', (tester) async {
+    await _pump(tester, child: const InboxListView());
+
+    expect(find.text('暂无消息'), findsOneWidget);
+    expect(find.text('全部已读'), findsNothing);
+  });
+
+  testWidgets('a 404 refresh is silent and leaves the inbox empty', (
+    tester,
+  ) async {
+    final transport = _FakeInboxTransport()..fetchStatus = 404;
+    final container = await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账')],
+      transport: transport,
+    );
+
+    await container.read(inboxProvider.notifier).refresh();
+    await tester.pump();
+
+    expect(container.read(inboxProvider).messages, isEmpty);
+    expect(container.read(inboxUnreadCountProvider), 0);
+    expect(find.text('暂无消息'), findsOneWidget);
+    expect(find.text('全部已读'), findsNothing);
   });
 
   testWidgets('mark all read clears the dots and sends the all request', (
@@ -289,6 +318,39 @@ void main() {
     expect(transport.reads.last, {'all': true});
   });
 
+  testWidgets('a failed read request keeps the mark until the next fetch', (
+    tester,
+  ) async {
+    final transport = _FakeInboxTransport()..readStatus = 500;
+    final container = await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账')],
+      transport: transport,
+    );
+
+    await container.read(inboxProvider.notifier).markAllRead();
+    expect(container.read(inboxProvider).messages.single.read, isTrue);
+
+    transport
+      ..fetchStatus = 200
+      ..fetchBody = json.encode({
+        'items': [
+          {
+            'id': 'g101',
+            'title': '礼品卡已到账',
+            'created_at': _secondsAgo(const Duration(minutes: 30)),
+            'read': false,
+          },
+        ],
+      });
+    await container.read(inboxProvider.notifier).refresh();
+    await tester.pump();
+
+    expect(container.read(inboxProvider).messages.single.read, isFalse);
+    expect(container.read(inboxUnreadCountProvider), 1);
+  });
+
   testWidgets('opening a message shows its action and marks it read', (
     tester,
   ) async {
@@ -303,7 +365,7 @@ void main() {
           title: '礼品卡已到账',
           body: '¥50.00 已存入账户余额',
           actionLabel: '查看余额',
-          actionUrl: 'https://tianjiyun.org/balance',
+          actionUrl: 'https://panel.tianjiyun.org/topup',
         ),
       ],
       transport: transport,
@@ -368,7 +430,7 @@ void main() {
           kind: 'giftcard.received',
           title: '礼品卡已到账',
           actionLabel: '查看余额',
-          actionUrl: 'https://tianjiyun.org/balance',
+          actionUrl: 'https://panel.tianjiyun.org/topup',
         ),
       ],
     );
@@ -398,7 +460,7 @@ void main() {
           kind: 'giftcard.received',
           title: '礼品卡已到账',
           actionLabel: '查看余额',
-          actionUrl: 'https://tianjiyun.org/balance',
+          actionUrl: 'https://panel.tianjiyun.org/topup',
         ),
       ],
     );
@@ -429,7 +491,7 @@ void main() {
           kind: 'giftcard.received',
           title: '礼品卡已到账',
           actionLabel: '查看余额',
-          actionUrl: 'https://tianjiyun.org/balance',
+          actionUrl: 'https://panel.tianjiyun.org/topup',
         ),
       ],
     );

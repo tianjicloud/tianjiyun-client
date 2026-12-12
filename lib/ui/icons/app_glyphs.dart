@@ -493,17 +493,16 @@ abstract final class AppGlyphs {
 
   static const messages = Glyph([
     GlyphPolyline([
-      GlyphVertex(6, 10.5),
-      GlyphVertex(6, 9),
-      GlyphVertex(12, 3.2, 1.8),
-      GlyphVertex(18, 9),
-      GlyphVertex(18, 14.6),
-      GlyphVertex(20.2, 18),
-      GlyphVertex(3.8, 18),
-      GlyphVertex(6, 14.6),
+      GlyphVertex(3.5, 5.5, 1.5),
+      GlyphVertex(20.5, 5.5, 1.5),
+      GlyphVertex(20.5, 18.5, 1.5),
+      GlyphVertex(3.5, 18.5, 1.5),
     ], closed: true),
-    GlyphPolyline([GlyphVertex(9.6, 20.4), GlyphVertex(14.4, 20.4)]),
-    GlyphCircle(18.6, 5.2, 2.6, role: GlyphRole.detail, solid: true),
+    GlyphPolyline([
+      GlyphVertex(4.2, 6.6),
+      GlyphVertex(12, 12.6),
+      GlyphVertex(19.8, 6.6),
+    ], role: GlyphRole.detail),
   ]);
 
   static const warningCircle = Glyph([

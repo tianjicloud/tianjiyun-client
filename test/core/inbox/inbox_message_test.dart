@@ -20,7 +20,7 @@ void main() {
             "kind": "giftcard.received",
             "title": "礼品卡已到账",
             "body": "¥50.00 已存入账户余额",
-            "action": {"label": "查看余额", "url": "https://tianjiyun.org/balance"},
+            "action": {"label": "查看余额", "url": "https://panel.tianjiyun.org/topup"},
             "created_at": ${_seconds(_now.subtract(const Duration(hours: 1)))},
             "expires_at": null,
             "read_at": null
@@ -37,17 +37,17 @@ void main() {
     expect(message.isGiftCard, isTrue);
     expect(message.displayTitle, '礼品卡已到账');
     expect(message.action?.label, '查看余额');
-    expect(message.action?.url, 'https://tianjiyun.org/balance');
+    expect(message.action?.url, 'https://panel.tianjiyun.org/topup');
     expect(message.read, isFalse);
     expect(message.createdAtTime, isNotNull);
   });
 
-  test('drops a non-https or malformed action', () {
+  test('keeps only an https action on a whitelisted panel host', () {
     final messages = parseInboxMessages({
       'items': [
         {
           'id': '1',
-          'action': {'label': '不安全', 'url': 'http://example.com'},
+          'action': {'label': 'http', 'url': 'http://panel.tianjiyun.org/x'},
         },
         {
           'id': '2',
@@ -59,13 +59,35 @@ void main() {
         },
         {
           'id': '4',
-          'action': {'url': 'https://example.com'},
+          'action': {'url': 'https://panel.tianjiyun.org/x'},
+        },
+        {
+          'id': '5',
+          'action': {'label': '其他域名', 'url': 'https://example.com/x'},
+        },
+        {
+          'id': '6',
+          'action': {
+            'label': 'panel',
+            'url': 'https://panel.tianjiyun.org/topup',
+          },
+        },
+        {
+          'id': '7',
+          'action': {
+            'label': 'cn panel',
+            'url': 'https://cn-panel.tianjiyun.org/topup',
+          },
         },
       ],
     }, now: _now);
 
-    expect(messages, hasLength(4));
-    expect(messages!.every((message) => message.action == null), isTrue);
+    expect(messages, hasLength(7));
+    for (final message in messages!.take(5)) {
+      expect(message.action, isNull);
+    }
+    expect(messages[5].action?.label, 'panel');
+    expect(messages[6].action?.label, 'cn panel');
   });
 
   test('filters expired items and keeps the newest first', () {
@@ -118,11 +140,14 @@ void main() {
     expect(parseInboxMessages({'items': 'nope'}, now: _now), isNull);
   });
 
-  test('a zero read_at is unread and a positive one is read', () {
-    final message = InboxMessage.fromJson({'id': '1', 'read_at': 0})!;
-    expect(message.read, isFalse);
-    final read = InboxMessage.fromJson({'id': '2', 'read_at': 1765530000})!;
-    expect(read.read, isTrue);
+  test('reads the boolean field and the older read_at field', () {
+    expect(InboxMessage.fromJson({'id': '1', 'read': false})!.read, isFalse);
+    expect(InboxMessage.fromJson({'id': '2', 'read': true})!.read, isTrue);
+    expect(InboxMessage.fromJson({'id': '3', 'read_at': 0})!.read, isFalse);
+    expect(
+      InboxMessage.fromJson({'id': '4', 'read_at': 1765530000})!.read,
+      isTrue,
+    );
   });
 
   test('parses the cache and drops entries that expired since then', () {
