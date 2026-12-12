@@ -18839,6 +18839,151 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Notices`
+  String get notices {
+    return Intl.message('Notices', name: 'notices', desc: '', args: []);
+  }
+
+  /// `View`
+  String get noticeView {
+    return Intl.message('View', name: 'noticeView', desc: '', args: []);
+  }
+
+  /// `Got it`
+  String get noticeAcknowledge {
+    return Intl.message(
+      'Got it',
+      name: 'noticeAcknowledge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View details`
+  String get noticeViewDetails {
+    return Intl.message(
+      'View details',
+      name: 'noticeViewDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Info`
+  String get noticeLevelInfo {
+    return Intl.message('Info', name: 'noticeLevelInfo', desc: '', args: []);
+  }
+
+  /// `Warning`
+  String get noticeLevelWarning {
+    return Intl.message(
+      'Warning',
+      name: 'noticeLevelWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Critical`
+  String get noticeLevelCritical {
+    return Intl.message(
+      'Critical',
+      name: 'noticeLevelCritical',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active now`
+  String get noticesActive {
+    return Intl.message(
+      'Active now',
+      name: 'noticesActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ended`
+  String get noticesEnded {
+    return Intl.message('Ended', name: 'noticesEnded', desc: '', args: []);
+  }
+
+  /// `No notices`
+  String get noticesEmpty {
+    return Intl.message('No notices', name: 'noticesEmpty', desc: '', args: []);
+  }
+
+  /// `All notices ({count})`
+  String noticesAllCount(int count) {
+    return Intl.message(
+      'All notices ($count)',
+      name: 'noticesAllCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{month}/{day} {time}`
+  String noticeDateTime(int month, int day, String time) {
+    return Intl.message(
+      '$month/$day $time',
+      name: 'noticeDateTime',
+      desc: '',
+      args: [month, day, time],
+    );
+  }
+
+  /// `Posted {date}`
+  String noticePublishedAt(String date) {
+    return Intl.message(
+      'Posted $date',
+      name: 'noticePublishedAt',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Valid until {date}`
+  String noticeValidUntil(String date) {
+    return Intl.message(
+      'Valid until $date',
+      name: 'noticeValidUntil',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Starts {date}`
+  String noticeValidFrom(String date) {
+    return Intl.message(
+      'Starts $date',
+      name: 'noticeValidFrom',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `{start} – {end}`
+  String noticeValidBetween(String start, String end) {
+    return Intl.message(
+      '$start – $end',
+      name: 'noticeValidBetween',
+      desc: '',
+      args: [start, end],
+    );
+  }
+
+  /// `{level} · {date}`
+  String noticeMeta(String level, String date) {
+    return Intl.message(
+      '$level · $date',
+      name: 'noticeMeta',
+      desc: '',
+      args: [level, date],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

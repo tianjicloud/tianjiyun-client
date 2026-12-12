@@ -31,8 +31,15 @@ TextAlign alertMessageAlignOf(String message) =>
 /// 17/600 centred, the message 15/22 and every action 15/600.
 class AlertDialog extends StatelessWidget {
   final String title;
+
+  /// A round level mark or other lead above the title.
+  final Widget? header;
+
   final Widget? trailing;
   final Widget? child;
+
+  /// A quiet link below the actions, such as the way into the whole list.
+  final Widget? footer;
 
   /// Text buttons: the last one is the default action and is filled, and the
   /// first one, the cancel action by convention, ends a stack.
@@ -51,14 +58,20 @@ class AlertDialog extends StatelessWidget {
   const AlertDialog({
     super.key,
     required this.title,
+    this.header,
     this.trailing,
     this.actions,
     this.child,
+    this.footer,
     this.padding,
+    this.maxWidth = TjDialog.width,
     this.hasFields = false,
     this.destructive = false,
     this.messageAlign = TextAlign.start,
   });
+
+  /// The widest the card may grow; a desktop notice uses its own 420.
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +101,10 @@ class AlertDialog extends StatelessWidget {
             : child,
       ),
     );
+    final header = this.header;
+    final footer = this.footer;
     final dialog = _AlertFrame(
+      maxWidth: maxWidth,
       color: glass
           ? const Color(0x00000000)
           : SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
@@ -97,8 +113,23 @@ class AlertDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (header != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                inset.left,
+                inset.top,
+                inset.right,
+                0,
+              ),
+              child: Center(child: header),
+            ),
           Padding(
-            padding: EdgeInsets.fromLTRB(inset.left, inset.top, inset.right, 0),
+            padding: EdgeInsets.fromLTRB(
+              inset.left,
+              header == null ? inset.top : TjDialog.gap,
+              inset.right,
+              0,
+            ),
             child: DefaultTextStyle(
               style: TjText.title2(context),
               textAlign: TextAlign.center,
@@ -113,7 +144,7 @@ class AlertDialog extends StatelessWidget {
                     inset.left,
                     TjDialog.gap,
                     inset.right,
-                    actions.isEmpty ? inset.bottom : 0,
+                    actions.isEmpty && footer == null ? inset.bottom : 0,
                   ),
               child: DefaultTextStyle(
                 style: message,
@@ -128,7 +159,7 @@ class AlertDialog extends StatelessWidget {
                 inset.left,
                 padding == null ? TjDialog.gap : 0,
                 inset.right,
-                inset.bottom,
+                footer == null ? inset.bottom : 0,
               ),
               child: _AlertActions(
                 children: [
@@ -141,6 +172,16 @@ class AlertDialog extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+          if (footer != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                inset.left,
+                actions.isEmpty ? 0 : TjDialog.gap,
+                inset.right,
+                inset.bottom,
+              ),
+              child: Center(child: footer),
             ),
         ],
       ),
@@ -408,11 +449,13 @@ class _RenderAlertActions extends RenderBox
 /// Keeps an alert clear of the keyboard and the window's edge, centered.
 class _AlertFrame extends StatelessWidget {
   const _AlertFrame({
+    required this.maxWidth,
     required this.color,
     required this.shadows,
     required this.child,
   });
 
+  final double maxWidth;
   final Color color;
   final List<BoxShadow>? shadows;
   final Widget child;
@@ -448,7 +491,7 @@ class _AlertFrame extends StatelessWidget {
         context: context,
         child: Align(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TjDialog.width),
+            constraints: BoxConstraints(maxWidth: maxWidth),
             child: card,
           ),
         ),

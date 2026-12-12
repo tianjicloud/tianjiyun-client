@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/remote_config/notice_history.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/banner.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/notice/notice_presenter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fl_clash/ui/banner.dart';
 import 'package:prism_ui/prism_ui.dart' hide BannerHost;
 
-/// Surfaces at most one remote notice as a floating banner on mount so dynamic
-/// notices never shift the dashboard layout.
+/// Shows the one warning or info notice that may present itself on the home
+/// page: its title, a way in and the panel with the whole text. A dismissible
+/// notice disappears from here once shown but stays in the list.
 class RemoteNoticeBanner extends ConsumerStatefulWidget {
   const RemoteNoticeBanner({super.key});
 
@@ -16,42 +23,110 @@ class RemoteNoticeBanner extends ConsumerStatefulWidget {
 }
 
 class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
+  var _shown = false;
+
   @override
   void initState() {
     super.initState();
-    final notice = ref.read(remoteNoticeBannerProvider);
-    if (notice == null) return;
-    final title = notice.title?.trim();
-    final body = notice.body?.trim();
-    final text = switch ((title, body)) {
-      (final t?, final b?) when t.isNotEmpty && b.isNotEmpty => '$t · $b',
-      (final t?, _) when t.isNotEmpty => t,
-      (_, final b?) when b.isNotEmpty => b,
-      _ => null,
-    };
-    if (text == null) return;
+    ref.listenManual(remoteNoticeBannerProvider, (_, next) {
+      _maybeShow(next);
+    });
+    ref.listenManual(currentPageLabelProvider, (previous, next) {
+      if (next == PageLabel.dashboard && previous != PageLabel.dashboard) {
+        _shown = false;
+        _maybeShow(ref.read(remoteNoticeBannerProvider));
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _maybeShow(ref.read(remoteNoticeBannerProvider));
+    });
+  }
+
+  void _maybeShow(NoticeRecord? notice) {
+    if (!mounted || _shown || notice == null) return;
+    _shown = true;
+    final title = notice.displayTitle;
+    if (title.isEmpty) return;
     final level = switch (notice.levelValue) {
       RemoteNoticeLevel.critical => BannerLevel.error,
       RemoteNoticeLevel.warning => BannerLevel.warning,
       RemoteNoticeLevel.info => BannerLevel.info,
     };
-    final url = notice.url;
+    final l10n = context.appLocalizations;
+    final crumb = context.isMobileView ? null : l10n.businessHome;
+    void openDetail() {
+      unawaited(
+        showNoticeDetail(
+          context,
+          ref,
+          notice,
+          onOpenAll: () => openNoticeList(context, desktopCrumb: crumb),
+        ),
+      );
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final onTap = url == null ? null : () => dialogs.openUrl(url);
+      final child = _NotificationBannerRow(
+        title: title,
+        level: level,
+        label: l10n.noticeView,
+      );
       final host = BannerHost.maybeOf(context);
       if (host != null) {
-        host.show(text, level: level, onTap: onTap);
+        host.show(title, level: level, onTap: openDetail, child: child);
       } else {
-        dialogs.showBanner(text, level: level, onTap: onTap);
+        dialogs.showBanner(title, level: level, onTap: openDetail);
       }
-      final id = notice.id;
-      if (notice.dismissible == true && id != null) {
-        ref.read(remoteNoticeStateProvider.notifier).dismiss(id);
+      if (notice.dismissible == true) {
+        unawaited(
+          ref.read(remoteNoticeStateProvider.notifier).dismiss(notice.id),
+        );
       }
     });
   }
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class _NotificationBannerRow extends StatelessWidget {
+  const _NotificationBannerRow({
+    required this.title,
+    required this.level,
+    required this.label,
+  });
+
+  final String title;
+  final BannerLevel level;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = level.contentOf(context.colorScheme);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.footnoteStrong(context).copyWith(color: color),
+            ),
+          ),
+          const SizedBox(width: TjSpace.sm),
+          Text(
+            label,
+            maxLines: 1,
+            style: TjText.footnoteStrong(context).copyWith(color: color),
+          ),
+          const SizedBox(width: TjSpace.xxs),
+          TjChevron(size: 16, color: color),
+        ],
+      ),
+    );
+  }
 }

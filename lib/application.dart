@@ -21,6 +21,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/log_upload.dart';
+import 'package:fl_clash/views/notice/notice_gate.dart';
 import 'package:fl_clash/widgets/brand_splash.dart';
 import 'package:fl_clash/views/remote/remote_update_guard.dart';
 import 'package:flutter/widgets.dart';
@@ -229,15 +230,17 @@ class ApplicationState extends ConsumerState<Application>
               leftInset: ref.watch(isMobileViewProvider)
                   ? 0
                   : ref.watch(sideWidthProvider),
-              child: buildManagerStack(
-                isDesktop: system.isDesktop,
-                onConnectivityChanged: _handleConnectivityChanged,
-                terminateSignals: _terminateSignals,
-                child: ScrollConfiguration(
-                  behavior: const TjScrollBehavior(),
-                  child: ButtonTheme.merge(
-                    data: _labelButtonShapes,
-                    child: child!,
+              child: RemoteNoticeGate(
+                child: buildManagerStack(
+                  isDesktop: system.isDesktop,
+                  onConnectivityChanged: _handleConnectivityChanged,
+                  terminateSignals: _terminateSignals,
+                  child: ScrollConfiguration(
+                    behavior: const TjScrollBehavior(),
+                    child: ButtonTheme.merge(
+                      data: _labelButtonShapes,
+                      child: child!,
+                    ),
                   ),
                 ),
               ),

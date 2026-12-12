@@ -2465,5 +2465,22 @@
   "logLevelDebug": "Depuración",
   "logLevelSilent": "Desactivado",
   "hotkeyFootnote": "Toca una fila y pulsa la nueva combinación; Esc para borrar.",
-  "tunParams": "Parámetros del adaptador virtual"
+  "tunParams": "Parámetros del adaptador virtual",
+  "notices": "Avisos",
+  "noticeView": "Ver",
+  "noticeAcknowledge": "Entendido",
+  "noticeViewDetails": "Ver detalles",
+  "noticeLevelInfo": "Información",
+  "noticeLevelWarning": "Aviso",
+  "noticeLevelCritical": "Urgente",
+  "noticesActive": "En curso",
+  "noticesEnded": "Finalizados",
+  "noticesEmpty": "No hay avisos",
+  "noticesAllCount": "Todos los avisos ({count})",
+  "noticeDateTime": "{day}/{month} {time}",
+  "noticePublishedAt": "Publicado el {date}",
+  "noticeValidUntil": "Válido hasta el {date}",
+  "noticeValidFrom": "Empieza el {date}",
+  "noticeValidBetween": "Del {start} al {end}",
+  "noticeMeta": "{level} · {date}"
 }

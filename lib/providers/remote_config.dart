@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/subscription_hosts.dart';
+import 'package:fl_clash/core/remote_config/notice_history.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/core/remote_config/remote_config_client.dart';
 import 'package:fl_clash/core/remote_config/remote_config_verifier.dart';
@@ -10,7 +11,6 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/traffic.dart';
 import 'package:fl_clash/state.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 String remoteConfigPlatformName() {
@@ -38,14 +38,13 @@ bool remoteUpdateRequired(String currentVersion, String? minVersion) {
 List<RemoteNotice> activeRemoteNotices(
   RemoteConfig? config, {
   required DateTime now,
-  required Set<String> dismissed,
 }) {
   final notices = config?.notices;
   if (notices == null || notices.isEmpty) return const [];
   final active = <RemoteNotice>[];
   for (final notice in notices) {
     final id = notice.id;
-    if (id == null || dismissed.contains(id)) continue;
+    if (id == null) continue;
     final startsAt = notice.startsAtTime;
     if (startsAt != null && now.isBefore(startsAt)) continue;
     final endsAt = notice.endsAtTime;
@@ -140,6 +139,95 @@ final remoteNoticeStateProvider =
       RemoteNoticeStateController.new,
     );
 
+/// Keeps the notices this device has received for thirty days, whether or not
+/// the server still sends them, and which of them the customer has read.
+class RemoteNoticeHistoryController extends Notifier<List<NoticeRecord>> {
+  Future<void>? _ready;
+
+  @override
+  List<NoticeRecord> build() {
+    _ready = _restore();
+    return const [];
+  }
+
+  Future<void> _restore() async {
+    final records = await ref
+        .read(remoteConfigStoreProvider)
+        .readNoticeHistory();
+    state = records;
+  }
+
+  Future<void> syncFromServer(List<RemoteNotice> notices, DateTime now) async {
+    await _ready;
+    final merged = mergeNoticeHistory(
+      history: state,
+      notices: notices,
+      now: now,
+    );
+    state = merged;
+    await ref.read(remoteConfigStoreProvider).saveNoticeHistory(merged);
+  }
+
+  Future<void> markRead(String id) async {
+    await _ready;
+    if (!state.any((record) => record.id == id && !record.read)) return;
+    final next = [
+      for (final record in state)
+        record.id == id ? record.copyWith(read: true) : record,
+    ];
+    state = next;
+    await ref.read(remoteConfigStoreProvider).saveNoticeHistory(next);
+  }
+}
+
+final remoteNoticeHistoryProvider =
+    NotifierProvider<RemoteNoticeHistoryController, List<NoticeRecord>>(
+      RemoteNoticeHistoryController.new,
+    );
+
+DateTime _noticeNow() => DateTime.now();
+
+final remoteNoticeFeedProvider = Provider<NoticeFeed>((ref) {
+  final config = ref.watch(remoteConfigProvider);
+  final history = ref.watch(remoteNoticeHistoryProvider);
+  return buildNoticeFeed(
+    history: history,
+    serverNotices: config?.notices,
+    now: _noticeNow(),
+  );
+});
+
+/// The one warning or info notice that may show itself on the home page. A
+/// critical notice takes the dialog instead, and a dismissible one that was
+/// already shown or read stays only in the list.
+final remoteNoticeBannerProvider = Provider<NoticeRecord?>((ref) {
+  final feed = ref.watch(remoteNoticeFeedProvider);
+  final dismissed = ref.watch(
+    remoteNoticeStateProvider.select((state) => state.dismissed),
+  );
+  final top = topNoticeRecord(feed.active);
+  if (top == null) return null;
+  if (top.levelValue == RemoteNoticeLevel.critical) return null;
+  if (top.dismissible == true && (top.read || dismissed.contains(top.id))) {
+    return null;
+  }
+  return top;
+});
+
+/// The critical notice the dialog may present, highest first.
+final remoteCriticalNoticeProvider = Provider<NoticeRecord?>((ref) {
+  final feed = ref.watch(remoteNoticeFeedProvider);
+  return topNoticeRecord(
+    feed.active.where(
+      (notice) => notice.levelValue == RemoteNoticeLevel.critical,
+    ),
+  );
+});
+
+final remoteUnreadNoticeCountProvider = Provider<int>((ref) {
+  return ref.watch(remoteNoticeFeedProvider).unreadCount;
+});
+
 class RemoteConfigController extends Notifier<RemoteConfig?> {
   DateTime? _lastAttempt;
   bool _loading = false;
@@ -223,7 +311,14 @@ class RemoteConfigController extends Notifier<RemoteConfig?> {
         applyTianjiSubscriptionEntries(null);
       }
       state = config;
-      _announceCritical(config);
+      final notices = config.notices;
+      if (notices != null) {
+        unawaited(
+          ref
+              .read(remoteNoticeHistoryProvider.notifier)
+              .syncFromServer(notices, DateTime.now()),
+        );
+      }
     } catch (error) {
       commonPrint.log(
         'remoteConfig refresh failed: ${compactError(error)}',
@@ -233,54 +328,12 @@ class RemoteConfigController extends Notifier<RemoteConfig?> {
       _loading = false;
     }
   }
-
-  void _announceCritical(RemoteConfig config) {
-    final noticeState = ref.read(remoteNoticeStateProvider);
-    final active = activeRemoteNotices(
-      config,
-      now: DateTime.now(),
-      dismissed: noticeState.dismissed,
-    );
-    for (final notice in active) {
-      if (notice.levelValue != RemoteNoticeLevel.critical) continue;
-      final id = notice.id;
-      if (id == null || noticeState.seenCritical.contains(id)) continue;
-      unawaited(
-        ref.read(remoteNoticeStateProvider.notifier).markCriticalSeen(id),
-      );
-      final title = notice.title;
-      final body = notice.body;
-      if (title == null && body == null) continue;
-      if (globalState.navigatorKey.currentContext == null) continue;
-      unawaited(
-        dialogs.showAlert(
-          title: title,
-          message: TextSpan(text: body ?? ''),
-        ),
-      );
-      break;
-    }
-  }
 }
 
 final remoteConfigProvider =
     NotifierProvider<RemoteConfigController, RemoteConfig?>(
       RemoteConfigController.new,
     );
-
-final remoteNoticesProvider = Provider<List<RemoteNotice>>((ref) {
-  final config = ref.watch(remoteConfigProvider);
-  final noticeState = ref.watch(remoteNoticeStateProvider);
-  return activeRemoteNotices(
-    config,
-    now: DateTime.now(),
-    dismissed: noticeState.dismissed,
-  );
-});
-
-final remoteNoticeBannerProvider = Provider<RemoteNotice?>((ref) {
-  return topRemoteNotice(ref.watch(remoteNoticesProvider));
-});
 
 class RemoteSupportLinks {
   const RemoteSupportLinks({

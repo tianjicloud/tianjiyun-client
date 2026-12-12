@@ -343,6 +343,18 @@ class Preferences {
     );
   }
 
+  Future<String?> getRemoteConfigNoticeHistory() async =>
+      (await _store.value)?.getString(remoteConfigNoticeHistoryKey);
+
+  Future<void> saveRemoteConfigNoticeHistory(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(remoteConfigNoticeHistoryKey);
+    } else {
+      await store?.setString(remoteConfigNoticeHistoryKey, value);
+    }
+  }
+
   Future<bool> getHealthTelemetryEnabled() async =>
       (await _store.value)?.getBool(healthTelemetryEnabledKey) ?? true;
 

@@ -2465,5 +2465,22 @@
   "logLevelDebug": "デバッグ",
   "logLevelSilent": "記録しない",
   "hotkeyFootnote": "行をタップして新しい組み合わせキーを押します。Esc でクリア。",
-  "tunParams": "仮想アダプターの設定"
+  "tunParams": "仮想アダプターの設定",
+  "notices": "お知らせ",
+  "noticeView": "表示",
+  "noticeAcknowledge": "了解",
+  "noticeViewDetails": "詳細を見る",
+  "noticeLevelInfo": "情報",
+  "noticeLevelWarning": "警告",
+  "noticeLevelCritical": "緊急",
+  "noticesActive": "現在有効",
+  "noticesEnded": "終了",
+  "noticesEmpty": "お知らせはありません",
+  "noticesAllCount": "すべてのお知らせ（{count}）",
+  "noticeDateTime": "{month}月{day}日 {time}",
+  "noticePublishedAt": "{date} に公開",
+  "noticeValidUntil": "{date} まで有効",
+  "noticeValidFrom": "{date} から有効",
+  "noticeValidBetween": "{start} から {end} まで有効",
+  "noticeMeta": "{level} · {date}"
 }

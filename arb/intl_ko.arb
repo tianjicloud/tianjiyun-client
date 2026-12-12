@@ -2465,5 +2465,22 @@
   "logLevelDebug": "디버그",
   "logLevelSilent": "기록 안 함",
   "hotkeyFootnote": "행을 누른 뒤 새 조합키를 누르세요. Esc로 지웁니다.",
-  "tunParams": "가상 어댑터 설정"
+  "tunParams": "가상 어댑터 설정",
+  "notices": "알림",
+  "noticeView": "보기",
+  "noticeAcknowledge": "확인",
+  "noticeViewDetails": "자세히 보기",
+  "noticeLevelInfo": "정보",
+  "noticeLevelWarning": "경고",
+  "noticeLevelCritical": "긴급",
+  "noticesActive": "현재 적용",
+  "noticesEnded": "종료됨",
+  "noticesEmpty": "알림이 없습니다",
+  "noticesAllCount": "전체 알림 ({count})",
+  "noticeDateTime": "{month}월 {day}일 {time}",
+  "noticePublishedAt": "{date} 게시",
+  "noticeValidUntil": "{date}까지 유효",
+  "noticeValidFrom": "{date}부터 적용",
+  "noticeValidBetween": "{start} ~ {end}",
+  "noticeMeta": "{level} · {date}"
 }

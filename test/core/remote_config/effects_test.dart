@@ -88,8 +88,8 @@ void main() {
           notice('critical', 'critical'),
         ],
       );
-      final active = activeRemoteNotices(config, now: now, dismissed: {'info'});
-      expect(active.map((item) => item.id), ['critical']);
+      final active = activeRemoteNotices(config, now: now);
+      expect(active.map((item) => item.id), ['info', 'critical']);
       expect(topRemoteNotice(active)?.id, 'critical');
     });
 
@@ -105,13 +105,13 @@ void main() {
       expect(topRemoteNotice(const []), isNull);
     });
 
-    test('a notice is hidden once it is dismissed', () {
+    test('a dismissed notice stays in the list and only stops the banner', () {
       final config = RemoteConfig(
         notices: [notice('a', 'info'), notice('b', 'critical')],
       );
-      final active = activeRemoteNotices(config, now: now, dismissed: {'b'});
-      expect(active.map((item) => item.id), ['a']);
-      expect(topRemoteNotice(active)?.id, 'a');
+      final active = activeRemoteNotices(config, now: now);
+      expect(active.map((item) => item.id), ['a', 'b']);
+      expect(topRemoteNotice(active)?.id, 'b');
     });
   });
 

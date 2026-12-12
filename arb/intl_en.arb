@@ -2472,5 +2472,83 @@
   "logLevelDebug": "Debug",
   "logLevelSilent": "Off",
   "hotkeyFootnote": "Tap a row, then press the new combination; press Esc to clear.",
-  "tunParams": "Virtual adapter settings"
+  "tunParams": "Virtual adapter settings",
+  "notices": "Notices",
+  "noticeView": "View",
+  "noticeAcknowledge": "Got it",
+  "noticeViewDetails": "View details",
+  "noticeLevelInfo": "Info",
+  "noticeLevelWarning": "Warning",
+  "noticeLevelCritical": "Critical",
+  "noticesActive": "Active now",
+  "noticesEnded": "Ended",
+  "noticesEmpty": "No notices",
+  "noticesAllCount": "All notices ({count})",
+  "noticeDateTime": "{month}/{day} {time}",
+  "noticePublishedAt": "Posted {date}",
+  "noticeValidUntil": "Valid until {date}",
+  "noticeValidFrom": "Starts {date}",
+  "noticeValidBetween": "{start} – {end}",
+  "noticeMeta": "{level} · {date}",
+  "@noticesAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@noticeDateTime": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticePublishedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeValidFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeValidBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "@noticeMeta": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
