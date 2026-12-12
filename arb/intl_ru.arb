@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "Live traffic",
   "homeLast60Seconds": "Last 60 seconds",
   "homeExitIp": "Exit IP",
+  "homeExitIpUnavailable": "Временно недоступно",
   "homeSubscriptionTraffic": "Subscription & traffic",
   "homeTunHint": "Виртуальный адаптер: весь трафик приложений идёт через 天机云, включая игры и командную строку, которые игнорируют системный прокси. Без прав он переключается на системный прокси и возвращается после разрешения.",
   "homeOutboundRuleHint": "Domestic direct, foreign proxied",

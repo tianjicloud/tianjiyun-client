@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "Live traffic",
   "homeLast60Seconds": "Last 60 seconds",
   "homeExitIp": "Exit IP",
+  "homeExitIpUnavailable": "一時的に検出できません",
   "homeSubscriptionTraffic": "Subscription & traffic",
   "homeTunHint": "仮想アダプター: すべてのアプリが天机云を経由します。システムプロキシを使わないゲームやコマンドラインも対象です。権限がない場合はシステムプロキシに切り替わり、許可後に戻ります。",
   "homeOutboundRuleHint": "Domestic direct, foreign proxied",

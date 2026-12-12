@@ -2227,6 +2227,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Edit home cards",
     ),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("Exit IP"),
+    "homeExitIpUnavailable": MessageLookupByLibrary.simpleMessage(
+      "一時的に検出できません",
+    ),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage(
       "プランの期限が切れました。更新すると接続できます。",
     ),

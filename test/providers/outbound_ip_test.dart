@@ -84,6 +84,19 @@ void main() {
     },
   );
 
+  test('a selected group change probes the routed outbound again', () async {
+    when(() => core.outboundIp(any())).thenAnswer((_) async => _answer);
+    final container = build();
+    final probe = container.read(outboundIpProbeProvider.notifier);
+
+    probe.watch(routedOutbound);
+    await asked();
+    container.read(routeTrackerProvider.notifier).markPicked();
+    await pumpEventQueue();
+
+    verify(() => core.outboundIp(any())).called(1);
+  });
+
   test('pins the direct outbound while the proxy is off', () async {
     when(() => core.outboundIp(any())).thenAnswer((_) async => _answer);
     final container = build(proxied: false);
@@ -141,7 +154,9 @@ void main() {
     ]);
   });
 
-  test('a Core error is a failure until it is refreshed', () async {
+  testWidgets('a Core timeout gets one automatic retry before failing', (
+    tester,
+  ) async {
     when(() => core.outboundIp(any())).thenAnswer(
       (_) async => const OutboundIpResult(
         error: 'timeout',
@@ -153,18 +168,20 @@ void main() {
     final probe = container.read(outboundIpProbeProvider.notifier);
 
     probe.watch(routedOutbound);
-    await pumpEventQueue();
+    await tester.pump();
 
+    expect(
+      container.read(outboundIpProbeProvider).entryOf(routedOutbound).phase,
+      ProbePhase.probing,
+    );
+    await tester.pump(probeConfirmDelay);
+    await tester.pump();
     expect(
       container.read(outboundIpProbeProvider).entryOf(routedOutbound).phase,
       ProbePhase.failed,
     );
-    verify(() => core.outboundIp(any())).called(1);
-
-    probe.refresh([routedOutbound]);
-    await pumpEventQueue();
-
-    verify(() => core.outboundIp(any())).called(1);
+    verify(() => core.outboundIp(any())).called(2);
+    container.dispose();
   });
 
   test(

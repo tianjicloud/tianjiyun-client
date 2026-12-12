@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "实时流量",
   "homeLast60Seconds": "近 60 秒",
   "homeExitIp": "出口 IP",
+  "homeExitIpUnavailable": "暂时无法检测",
   "homeSubscriptionTraffic": "订阅与流量",
   "homeTunHint": "虚拟网卡：所有软件都经过天机云，包括不认系统代理的游戏和命令行。没授权时自动退回系统代理，授权后恢复。",
   "homeOutboundRuleHint": "国内直连，国外走代理",

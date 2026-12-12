@@ -28,6 +28,7 @@ import 'package:fl_clash/views/dashboard/widgets/connection_stats.dart';
 import 'package:fl_clash/views/dashboard/widgets/service_status.dart';
 import 'package:fl_clash/views/dashboard/widgets/tun_fallback_notice.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
+import 'package:fl_clash/views/proxies/business_line_catalog.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -437,13 +438,14 @@ class _MainCard extends ConsumerWidget {
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
     );
     final info = entry.value;
-    final code = line?.countryCode ?? info?.countryCode;
-    final name = _currentLineName(
+    final presentation = _currentLinePresentation(
       ref,
       line,
       entry,
       strings.businessSmartRouting,
     );
+    final code = presentation.code ?? info?.countryCode;
+    final name = presentation.name;
     final delay = line?.delay;
     final traffics = ref.watch(
       trafficsProvider.select((state) => state.list.safeLast(const Traffic())),
@@ -484,6 +486,25 @@ class _MainCard extends ConsumerWidget {
     ];
     final status = _StatusRow(state: state, desktop: desktop, expired: expired);
     final lineRow = _LineRow(code: code, name: name, desktop: desktop);
+    final lineContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        lineRow,
+        if (presentation.groupName != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 38),
+            child: Text(
+              presentation.groupName!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.captionRegular(
+                context,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
+          ),
+      ],
+    );
     final data = desktop
         ? LayoutBuilder(
             builder: (context, constraints) {
@@ -513,7 +534,7 @@ class _MainCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
-          children: [status, lineRow, data],
+          children: [status, lineContent, data],
         ),
       );
     }
@@ -543,7 +564,7 @@ class _MainCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
-              children: [status, lineRow, data],
+              children: [status, lineContent, data],
             ),
           ),
           SizedBox(
@@ -569,15 +590,39 @@ class _MainCard extends ConsumerWidget {
   }
 }
 
-String _currentLineName(
+({String name, String? groupName, String? code}) _currentLinePresentation(
   WidgetRef ref,
   DashboardLine? line,
   ProbeEntry<IpInfo> entry,
   String fallback,
 ) {
-  final resolved = (line?.displayName ?? entry.stamp?.chains.firstOrNull ?? '')
-      .trim();
-  if (resolved.isNotEmpty) return resolved;
+  if (line != null) {
+    final groups = ref.watch(groupsProvider);
+    final selected = groups.getGroup(line.name);
+    final leaf = selected == null
+        ? line.name
+        : computeRealSelectedProxyState(
+            line.name,
+            groups: groups,
+            selectedMap: ref.watch(selectedMapProvider),
+          ).proxyName;
+    final region = businessLineRegionOf(
+      leaf.isEmpty ? line.name : leaf,
+      line.countryCode,
+    );
+    return (
+      name: region.name,
+      groupName: selected == null
+          ? null
+          : businessLineGroupLabel(selected.name),
+      code: region.code,
+    );
+  }
+  final resolved = (entry.stamp?.chains.firstOrNull ?? '').trim();
+  if (resolved.isNotEmpty) {
+    final region = businessLineRegionOf(resolved, null);
+    return (name: region.name, groupName: null, code: region.code);
+  }
   final saved = ref.watch(
     currentProfileProvider.select((profile) {
       final map = profile?.selectedMap;
@@ -591,7 +636,11 @@ String _currentLineName(
       return null;
     }),
   );
-  return saved?.trim().isNotEmpty == true ? saved!.trim() : fallback;
+  final region = businessLineRegionOf(
+    saved?.trim().isNotEmpty == true ? saved!.trim() : fallback,
+    null,
+  );
+  return (name: region.name, groupName: null, code: region.code);
 }
 
 class _ConnectionState {
@@ -702,6 +751,41 @@ class _CodePill extends StatelessWidget {
   );
 }
 
+class _ChevronLabel extends StatelessWidget {
+  const _ChevronLabel({
+    required this.label,
+    required this.color,
+    required this.style,
+    this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final TextStyle style;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: 3,
+      children: [
+        Text(label, maxLines: 1, style: style.copyWith(color: color)),
+        GlyphIcon(AppGlyphs.chevronForward, size: 16, color: color),
+      ],
+    );
+    return onTap == null
+        ? content
+        : PressRegion(
+            onTap: onTap,
+            shape: AppShape.sm,
+            overlay: PressRegion.hoverOverlay,
+            child: content,
+          );
+  }
+}
+
 class _LineRow extends ConsumerWidget {
   const _LineRow({
     required this.code,
@@ -731,30 +815,20 @@ class _LineRow extends ConsumerWidget {
           spacing: 10,
           children: [
             if (code != null && code!.isNotEmpty) _CodePill(code: code!),
-            if (desktop)
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BusinessText.homeLineName(context, desktop: true),
-                ),
-              )
-            else
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BusinessText.homeLineName(context, desktop: false),
-                ),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: BusinessText.homeLineName(context, desktop: desktop),
               ),
+            ),
             if (desktop) ...[
               const SizedBox(width: 6),
-              Text(
-                '${strings.homeSwitchLine} ›',
-                maxLines: 1,
-                style: TjText.footnote(context).copyWith(color: linkColor),
+              _ChevronLabel(
+                label: strings.homeSwitchLine,
+                color: linkColor,
+                style: TjText.footnote(context),
               ),
             ] else ...[
               Text(
@@ -1424,10 +1498,10 @@ class _RenewLink extends ConsumerWidget {
         overlay: PressRegion.hoverOverlay,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: Text(
-            '$label ›',
-            maxLines: 1,
-            style: TjText.footnoteStrong(context).copyWith(color: color),
+          child: _ChevronLabel(
+            label: label,
+            color: color,
+            style: TjText.footnoteStrong(context),
           ),
         ),
       ),
@@ -1536,12 +1610,10 @@ class _NetworkTakeoverCard extends ConsumerWidget {
                 onTap: change,
                 shape: AppShape.sm,
                 overlay: PressRegion.hoverOverlay,
-                child: Text(
-                  '${strings.homeTakeoverChange} ›',
-                  maxLines: 1,
-                  style: TjText.footnoteStrong(
-                    context,
-                  ).copyWith(color: accentInkOf(scheme)),
+                child: _ChevronLabel(
+                  label: strings.homeTakeoverChange,
+                  color: accentInkOf(scheme),
+                  style: TjText.footnoteStrong(context),
                 ),
               ),
             ),
@@ -1584,8 +1656,7 @@ class _QuickLinesCard extends ConsumerWidget {
         spacing: 10,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Text(
@@ -1604,12 +1675,10 @@ class _QuickLinesCard extends ConsumerWidget {
                       .toPage(PageLabel.proxies),
                   shape: AppShape.sm,
                   overlay: PressRegion.hoverOverlay,
-                  child: Text(
-                    '${strings.businessAllLines} ›',
-                    maxLines: 1,
-                    style: TjText.captionRegular(
-                      context,
-                    ).copyWith(color: linkColor),
+                  child: _ChevronLabel(
+                    label: strings.businessAllLines,
+                    color: linkColor,
+                    style: TjText.captionRegular(context),
                   ),
                 ),
               ),
@@ -1846,11 +1915,30 @@ class _RealtimeTrafficCard extends ConsumerWidget {
   }
 }
 
-class _ExitIpCard extends ConsumerWidget {
+class _ExitIpCard extends ConsumerStatefulWidget {
   const _ExitIpCard();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ExitIpCard> createState() => _ExitIpCardState();
+}
+
+class _ExitIpCardState extends ConsumerState<_ExitIpCard> {
+  late final OutboundIpProbe _probe;
+
+  @override
+  void initState() {
+    super.initState();
+    _probe = ref.read(outboundIpProbeProvider.notifier)..watch(routedOutbound);
+  }
+
+  @override
+  void dispose() {
+    _probe.unwatch(routedOutbound);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final strings = context.appLocalizations;
     final entry = ref.watch(
       outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
@@ -1874,6 +1962,15 @@ class _ExitIpCard extends ConsumerWidget {
       if (type != null && type.isNotEmpty) type,
       if (verified) strings.homeVerified,
     ].join(' · ');
+    final running = ref.watch(isStartProvider);
+    final primary = info != null
+        ? _maskedIp(info.ip, hideIp)
+        : entry.phase == ProbePhase.probing ||
+              entry.phase == ProbePhase.empty && running
+        ? strings.diagnosticsChecking
+        : entry.phase == ProbePhase.failed
+        ? strings.homeExitIpUnavailable
+        : '—';
     return DashboardCard(
       key: const ValueKey('home-exit-ip-card'),
       radius: 20,
@@ -1890,19 +1987,27 @@ class _ExitIpCard extends ConsumerWidget {
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           Text(
-            info == null ? '—' : _maskedIp(info.ip, hideIp),
+            primary,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: _tabular(TjText.title2(context)),
           ),
-          Text(
-            detail.isEmpty ? '—' : detail,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TjText.captionRegular(
-              context,
-            ).copyWith(color: context.colorScheme.onSurfaceVariant),
-          ),
+          if (entry.phase == ProbePhase.failed && info == null)
+            _ChevronLabel(
+              label: strings.retry,
+              color: accentInkOf(context.colorScheme),
+              style: TjText.captionRegular(context),
+              onTap: () => _probe.recheck(routedOutbound),
+            )
+          else
+            Text(
+              detail.isEmpty ? '—' : detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TjText.captionRegular(
+                context,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            ),
         ],
       ),
     );

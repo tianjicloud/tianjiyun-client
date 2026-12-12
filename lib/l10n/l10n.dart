@@ -11343,6 +11343,16 @@ class AppLocalizations {
     return Intl.message('Exit IP', name: 'homeExitIp', desc: '', args: []);
   }
 
+  /// `Temporarily unavailable`
+  String get homeExitIpUnavailable {
+    return Intl.message(
+      'Temporarily unavailable',
+      name: 'homeExitIpUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Subscription & traffic`
   String get homeSubscriptionTraffic {
     return Intl.message(

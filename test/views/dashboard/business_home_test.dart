@@ -36,6 +36,27 @@ const _groups = [
     ],
   ),
 ];
+const _nestedGroups = [
+  Group(
+    name: _lineGroup,
+    type: GroupType.Selector,
+    testUrl: _probeUrl,
+    all: [Proxy(name: '指定节点', type: 'selector')],
+  ),
+  Group(
+    name: '指定节点',
+    type: GroupType.Selector,
+    testUrl: _probeUrl,
+    all: [Proxy(name: '自动选择', type: 'url-test')],
+  ),
+  Group(
+    name: '自动选择',
+    type: GroupType.URLTest,
+    now: '🇯🇵 东京 · 10',
+    testUrl: _probeUrl,
+    all: [Proxy(name: '🇯🇵 东京 · 10', type: 'anytls')],
+  ),
+];
 
 final _profile = Profile(
   id: 1,
@@ -93,6 +114,9 @@ const _businessDockItems = [
 ];
 
 class _VerifiedProbe extends OutboundIpProbe {
+  static final watched = <String>[];
+  static final rechecks = <String>[];
+
   @override
   RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
     routedOutbound: ProbeEntry(
@@ -102,10 +126,13 @@ class _VerifiedProbe extends OutboundIpProbe {
   });
 
   @override
-  void watch(String target) {}
+  void watch(String target) => watched.add(target);
 
   @override
   void unwatch(String target) {}
+
+  @override
+  void recheck(String target) => rechecks.add(target);
 }
 
 class _TestCommonAction extends CommonAction {
@@ -158,6 +185,7 @@ Future<_Harness> _harness({
   required bool desktop,
   Profile? profile,
   bool started = true,
+  List<Group> groupCatalog = _groups,
   List<Override> overrides = const [],
 }) async {
   await preferences.mockPreferences();
@@ -167,13 +195,15 @@ Future<_Harness> _harness({
     overrides: [
       ...overrides,
       currentProfileProvider.overrideWithValue(profile ?? _profile),
-      groupsProvider.overrideWithBuild((_, _) => _groups),
+      groupsProvider.overrideWithBuild((_, _) => groupCatalog),
       currentGroupsStateProvider.overrideWithValue(
-        const GroupsState(value: _groups),
+        GroupsState(value: groupCatalog),
       ),
-      selectedProxyNameProvider(
-        _lineGroup,
-      ).overrideWithValue('JP · 东京家宽 · 04 · 0.50x'),
+      for (final group in groupCatalog)
+        selectedProxyNameProvider(group.name).overrideWithValue(
+          (profile ?? _profile).selectedMap[group.name] ??
+              (group.name == _lineGroup ? 'JP · 东京家宽 · 04 · 0.50x' : group.now),
+        ),
       delayDataSourceProvider.overrideWithBuild(
         (_, _) => const {
           _probeUrl: {
@@ -244,6 +274,15 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('desktop exit IP card watches routed outbound', (tester) async {
+    _VerifiedProbe.watched.clear();
+    final harness = await _harness(size: const Size(1280, 800), desktop: true);
+    addTearDown(harness.container.dispose);
+    await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
+
+    expect(_VerifiedProbe.watched, contains(routedOutbound));
+  });
+
   testWidgets('phone home shows the compact cards and floating power switch', (
     tester,
   ) async {
@@ -262,7 +301,7 @@ void main() {
     expect(find.text('出站模式'), findsOneWidget);
     expect(find.text('订阅与流量'), findsOneWidget);
     expect(find.text('常用线路'), findsOneWidget);
-    expect(find.text('全部线路 ›'), findsOneWidget);
+    expect(find.text('全部线路'), findsOneWidget);
     expect(find.text('倍率 0.50x'), findsOneWidget);
     expect(find.text('倍率 1.50x'), findsWidgets);
     expect(find.byKey(const ValueKey('home-connect-toggle')), findsOneWidget);
@@ -357,13 +396,13 @@ void main() {
     expect(find.text('首页'), findsOneWidget);
     expect(find.byTooltip('编辑卡片'), findsOneWidget);
     expect(find.text('已连接 · 出口已校验'), findsOneWidget);
-    expect(find.text('切换线路 ›'), findsOneWidget);
+    expect(find.text('切换线路'), findsOneWidget);
     expect(find.text('本次时长'), findsOneWidget);
     expect(find.text('02:14:24'), findsOneWidget);
     expect(find.text('网络接管'), findsOneWidget);
     expect(find.text('系统代理'), findsNothing);
     expect(find.text('虚拟网卡'), findsOneWidget);
-    expect(find.text('更改 ›'), findsOneWidget);
+    expect(find.text('更改'), findsOneWidget);
     expect(find.text('实时流量'), findsOneWidget);
     expect(find.text('近 60 秒'), findsOneWidget);
     expect(find.text('出口 IP'), findsOneWidget);
@@ -371,6 +410,58 @@ void main() {
     expect(find.text('日本 · 住宅宽带 · 已校验'), findsOneWidget);
     expect(find.text('已保护 · 点击断开\nCtrl+Shift+T'), findsOneWidget);
     expect(find.text('倍率 0.50x · 当前'), findsOneWidget);
+  });
+
+  testWidgets('nested selected group shows its leaf node on the main card', (
+    tester,
+  ) async {
+    final nestedProfile = _profile.copyWith(
+      selectedMap: const {_lineGroup: '指定节点', '指定节点': '自动选择'},
+    );
+    final harness = await _harness(
+      size: const Size(1280, 800),
+      desktop: true,
+      profile: nestedProfile,
+      groupCatalog: _nestedGroups,
+    );
+    addTearDown(harness.container.dispose);
+    await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
+
+    final mainCard = find.byKey(const ValueKey('home-main-card'));
+    expect(
+      find.descendant(of: mainCard, matching: find.text('东京 · 10')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: mainCard, matching: find.text('指定节点')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('failed exit IP probe shows a retry action', (tester) async {
+    _VerifiedProbe.rechecks.clear();
+    final harness = await _harness(size: const Size(1280, 800), desktop: true);
+    addTearDown(harness.container.dispose);
+    await _pump(tester, harness, size: const Size(1280, 800), desktop: true);
+    harness.container
+        .read(outboundIpProbeProvider.notifier)
+        .state = const RoutedProbeState({
+      routedOutbound: ProbeEntry(phase: ProbePhase.probing),
+    });
+    await tester.pump();
+    expect(find.text('检测中…'), findsOneWidget);
+    harness.container
+        .read(outboundIpProbeProvider.notifier)
+        .state = const RoutedProbeState({
+      routedOutbound: ProbeEntry(phase: ProbePhase.failed),
+    });
+    await tester.pump();
+
+    expect(find.text('暂时无法检测'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+    await tester.tap(find.text('重试'));
+    await tester.pump();
+    expect(_VerifiedProbe.rechecks, [routedOutbound]);
   });
 
   testWidgets(
@@ -427,7 +518,7 @@ void main() {
 
     expect(find.text('剩余 5 天 · 续费'), findsOneWidget);
     expect(find.text('套餐 5 天后到期，到期将无法连接'), findsOneWidget);
-    expect(find.text('续费'), findsOneWidget);
+    expect(find.text('续费'), findsWidgets);
   });
 
   testWidgets('desktop home shows the virtual adapter notice', (tester) async {

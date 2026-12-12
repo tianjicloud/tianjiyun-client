@@ -221,7 +221,7 @@ class _RuleSettingsView extends ConsumerWidget {
             for (final rule in rules.take(5)) _RuleSummaryItem(rule: rule),
             if (rules.length > 5)
               TjRow.nav(
-                title: '${l10n.viewAll} ${l10n.itemsCount(rules.length)} ›',
+                title: '${l10n.viewAll} ${l10n.itemsCount(rules.length)}',
                 onTap: () => Navigator.of(context).push(
                   MacOSPagedSheetRoute(
                     macOS: MacOSStyle.of(context),

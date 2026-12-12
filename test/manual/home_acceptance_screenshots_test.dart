@@ -33,18 +33,33 @@ const _runAcceptanceScreenshots = bool.fromEnvironment(
 );
 const _probeUrl = 'https://home.invalid/ping';
 const _lineGroup = '线路';
-const _lineName = 'JP · 东京家宽 · 04 · 0.50x';
+const _selectedGroup = '指定节点';
+const _automaticGroup = '自动选择';
+const _lineName = '🇯🇵 东京 · 10';
 const _groups = [
   Group(
     name: _lineGroup,
     type: GroupType.Selector,
     testUrl: _probeUrl,
     all: [
-      Proxy(name: _lineName, type: 'anytls'),
+      Proxy(name: _selectedGroup, type: 'selector'),
       Proxy(name: 'HK · 香港家宽 · 1.50x', type: 'anytls'),
       Proxy(name: 'SG · 新加坡 01 · 1.00x', type: 'anytls'),
       Proxy(name: 'US · 洛杉矶住宅 · 1.50x', type: 'anytls'),
     ],
+  ),
+  Group(
+    name: _selectedGroup,
+    type: GroupType.Selector,
+    testUrl: _probeUrl,
+    all: [Proxy(name: _automaticGroup, type: 'url-test')],
+  ),
+  Group(
+    name: _automaticGroup,
+    type: GroupType.URLTest,
+    now: _lineName,
+    testUrl: _probeUrl,
+    all: [Proxy(name: _lineName, type: 'anytls')],
   ),
 ];
 
@@ -55,7 +70,10 @@ Profile _profile({required DateTime expire}) => Profile(
   url: 'https://sub1.tianjiyun.org/s/home',
   autoUpdateDuration: Duration.zero,
   currentGroupName: _lineGroup,
-  selectedMap: const {_lineGroup: _lineName},
+  selectedMap: const {
+    _lineGroup: _selectedGroup,
+    _selectedGroup: _automaticGroup,
+  },
   subscriptionInfo: SubscriptionInfo(
     upload: 20 * 1024 * 1024 * 1024,
     download: (26.7 * 1024 * 1024 * 1024).round(),
@@ -99,6 +117,19 @@ class _ScreenshotProbe extends OutboundIpProbe {
   void unwatch(String target) {}
 }
 
+class _FailedScreenshotProbe extends OutboundIpProbe {
+  @override
+  RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
+    routedOutbound: ProbeEntry(phase: ProbePhase.failed),
+  });
+
+  @override
+  void watch(String target) {}
+
+  @override
+  void unwatch(String target) {}
+}
+
 class _HotKeys extends HotKeyActions {
   @override
   List<HotKeyAction> build() => [
@@ -132,7 +163,7 @@ void main() {
     size: const Size(390, 844),
     desktop: false,
     dark: false,
-    filename: 'home-phone-light.png',
+    filename: 'home-exit-phone-light.png',
     profile: _profile(expire: farExpiry),
   );
   _case(
@@ -149,7 +180,7 @@ void main() {
     size: const Size(1280, 800),
     desktop: true,
     dark: false,
-    filename: 'home-windows.png',
+    filename: 'home-exit-windows.png',
     profile: _profile(expire: farExpiry),
     sidebar: _SidebarMode.expanded,
   );
@@ -158,8 +189,18 @@ void main() {
     size: const Size(1280, 800),
     desktop: true,
     dark: true,
-    filename: 'home-mac.png',
+    filename: 'home-exit-macos.png',
     profile: _profile(expire: farExpiry),
+    sidebar: _SidebarMode.expanded,
+  );
+  _case(
+    'HomeWinExitIpFailed',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    filename: 'home-exit-probe-failed.png',
+    profile: _profile(expire: farExpiry),
+    failedProbe: true,
     sidebar: _SidebarMode.expanded,
   );
   _case(
@@ -231,6 +272,7 @@ void _case(
   required Profile profile,
   bool started = true,
   bool editor = false,
+  bool failedProbe = false,
   bool tunNotice = false,
   _SidebarMode sidebar = _SidebarMode.none,
 }) {
@@ -245,6 +287,7 @@ void _case(
         filename: filename,
         profile: profile,
         started: started,
+        failedProbe: failedProbe,
         editor: editor,
         tunNotice: tunNotice,
         sidebar: sidebar,
@@ -263,6 +306,7 @@ Future<void> _render(
   required String filename,
   required Profile profile,
   required bool started,
+  required bool failedProbe,
   required bool editor,
   required bool tunNotice,
   required _SidebarMode sidebar,
@@ -283,7 +327,7 @@ Future<void> _render(
       currentGroupsStateProvider.overrideWithValue(
         const GroupsState(value: _groups),
       ),
-      selectedProxyNameProvider(_lineGroup).overrideWithValue(_lineName),
+      selectedProxyNameProvider(_lineGroup).overrideWithValue(_selectedGroup),
       delayDataSourceProvider.overrideWithBuild(
         (_, _) => const {
           _probeUrl: {
@@ -304,7 +348,10 @@ Future<void> _render(
       isStartProvider.overrideWithValue(started),
       runTimeProvider.overrideWithValue(8064000),
       suspendProvider.overrideWithValue(false),
-      if (started) outboundIpProbeProvider.overrideWith(_ScreenshotProbe.new),
+      if (started)
+        outboundIpProbeProvider.overrideWith(
+          failedProbe ? _FailedScreenshotProbe.new : _ScreenshotProbe.new,
+        ),
       ipQualityProvider.overrideWith(
         (_, _) async => const IpQuality(
           ip: '60.66.1.43',

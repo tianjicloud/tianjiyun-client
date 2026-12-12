@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "Live traffic",
   "homeLast60Seconds": "Last 60 seconds",
   "homeExitIp": "Exit IP",
+  "homeExitIpUnavailable": "Temporarily unavailable",
   "homeSubscriptionTraffic": "Subscription & traffic",
   "homeTunHint": "Virtual adapter: every app goes through Tianji Cloud, including games and command-line tools that ignore the system proxy. Without authorization it falls back to the system proxy and returns once authorized.",
   "homeOutboundRuleHint": "Domestic direct, foreign proxied",
