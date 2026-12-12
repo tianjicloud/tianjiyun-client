@@ -135,16 +135,20 @@ def background_path(name, density):
 
 
 def adaptive_xml(name):
+    # Only the default icon carries a monochrome layer: with themed icons on,
+    # the launcher draws that layer in its own colours, so a colour the user
+    # picked (blue, gold...) would turn into the launcher's theme instead.
     if name == 'default':
-        foreground, monochrome = 'ic_launcher_foreground', 'ic_launcher_monochrome'
+        foreground = 'ic_launcher_foreground'
+        monochrome = '<monochrome android:drawable="@drawable/ic_launcher_monochrome"/>'
     else:
         foreground = f'ic_launcher_{name}_foreground'
-        monochrome = f'ic_launcher_{name}_monochrome'
+        monochrome = ''
     return (
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
         f'<background android:drawable="@drawable/{background_name(name)}"/>'
         f'<foreground android:drawable="@drawable/{foreground}"/>'
-        f'<monochrome android:drawable="@drawable/{monochrome}"/>'
+        f'{monochrome}'
         '</adaptive-icon>\n'
     )
 
@@ -186,11 +190,14 @@ def main():
                     adaptive,
                 )
                 run('magick', str(foreground), str(foreground_path(name, density)))
-                monochrome = center_layer(
-                    monochrome_layer(marks[name], round(adaptive * ADAPTIVE_WIDTH)),
-                    adaptive,
-                )
-                run('magick', str(monochrome), str(monochrome_path(name, density)))
+                if name == 'default':
+                    monochrome = center_layer(
+                        monochrome_layer(marks[name], round(adaptive * ADAPTIVE_WIDTH)),
+                        adaptive,
+                    )
+                    run('magick', str(monochrome), str(monochrome_path(name, density)))
+                else:
+                    monochrome_path(name, density).unlink(missing_ok=True)
 
         for name, (start, end, colors) in VARIANTS.items():
             mark = marks[name]

@@ -70,11 +70,13 @@ void main() {
           ).existsSync(),
           isTrue,
         );
+        // Only the default icon has a monochrome layer: a themed launcher
+        // would otherwise repaint a colour the user picked in its own theme.
         expect(
           File(
             'android/app/src/main/res/drawable-$density/${name == 'default' ? 'ic_launcher_monochrome' : 'ic_launcher_${name}_monochrome'}.png',
           ).existsSync(),
-          isTrue,
+          name == 'default',
         );
         if (name != 'default') {
           expect(
@@ -85,6 +87,22 @@ void main() {
           );
         }
       }
+    }
+  });
+
+  test('only the default adaptive icon carries a monochrome layer', () {
+    for (final file in Directory(
+      'android/app/src/main/res/mipmap-anydpi-v26',
+    ).listSync().whereType<File>()) {
+      final name = file.uri.pathSegments.last;
+      if (!name.startsWith('ic_launcher')) continue;
+      final isDefault =
+          name == 'ic_launcher.xml' || name == 'ic_launcher_round.xml';
+      expect(
+        file.readAsStringSync().contains('<monochrome'),
+        isDefault,
+        reason: name,
+      );
     }
   });
 }
