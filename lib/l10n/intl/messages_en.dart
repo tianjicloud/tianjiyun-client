@@ -3156,6 +3156,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "messageTestTip": MessageLookupByLibrary.simpleMessage(
       "This is a message.",
     ),
+    "messages": MessageLookupByLibrary.simpleMessage("Messages"),
+    "messagesAllRead": MessageLookupByLibrary.simpleMessage("Mark all as read"),
+    "messagesEmpty": MessageLookupByLibrary.simpleMessage("No messages"),
     "method": MessageLookupByLibrary.simpleMessage("Method"),
     "mihomoCompatibleUserAgent": MessageLookupByLibrary.simpleMessage(
       "Mihomo compatible",

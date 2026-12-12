@@ -1,0 +1,468 @@
+import 'dart:convert';
+
+import 'package:fl_clash/core/inbox/inbox_client.dart';
+import 'package:fl_clash/core/inbox/inbox_message.dart';
+import 'package:fl_clash/core/remote_config/notice_history.dart';
+import 'package:fl_clash/core/remote_config/remote_config.dart';
+import 'package:fl_clash/core/remote_config/remote_config_client.dart';
+import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/account/account_view.dart';
+import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
+import 'package:fl_clash/views/inbox/inbox_list_view.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/test_app.dart';
+import '../../helpers/test_profiles.dart';
+import '../../helpers/traffic_stats_store.dart';
+
+class _MemoryInboxStore implements InboxStore {
+  _MemoryInboxStore({this.cache});
+
+  String? cache;
+  String? etag;
+
+  @override
+  Future<String?> readCache() async => cache;
+
+  @override
+  Future<void> saveCache(String? value) async {
+    cache = value;
+  }
+
+  @override
+  Future<String?> readEtag() async => etag;
+
+  @override
+  Future<void> saveEtag(String? value) async {
+    etag = value;
+  }
+}
+
+class _FakeInboxTransport implements InboxTransport {
+  final reads = <Map<String, Object?>>[];
+  int readStatus = 200;
+
+  @override
+  Future<InboxHttpResponse> fetch({
+    required Uri endpoint,
+    required String authorization,
+    String? etag,
+    required Duration timeout,
+  }) async {
+    return const InboxHttpResponse(statusCode: 304);
+  }
+
+  @override
+  Future<int> markRead({
+    required Uri endpoint,
+    required String authorization,
+    required Map<String, Object?> body,
+    required Duration timeout,
+  }) async {
+    reads.add(body);
+    return readStatus;
+  }
+}
+
+class _FakeRemoteConfigStore implements RemoteConfigStore {
+  _FakeRemoteConfigStore({this.history = const []});
+
+  List<NoticeRecord> history;
+
+  @override
+  Future<StoredRemoteConfigEnvelope?> readEnvelope() async => null;
+
+  @override
+  Future<void> saveEnvelope(StoredRemoteConfigEnvelope envelope) async {}
+
+  @override
+  Future<Set<String>> readDismissedNoticeIds() async => {};
+
+  @override
+  Future<void> saveDismissedNoticeIds(Set<String> ids) async {}
+
+  @override
+  Future<Set<String>> readSeenCriticalNoticeIds() async => {};
+
+  @override
+  Future<void> saveSeenCriticalNoticeIds(Set<String> ids) async {}
+
+  @override
+  Future<List<NoticeRecord>> readNoticeHistory() async => history;
+
+  @override
+  Future<void> saveNoticeHistory(List<NoticeRecord> records) async {
+    history = records;
+  }
+}
+
+DateTime _ago(Duration duration) => DateTime.now().subtract(duration);
+
+int _secondsAgo(Duration duration) =>
+    _ago(duration).millisecondsSinceEpoch ~/ 1000;
+
+InboxMessage _message({
+  required String id,
+  String kind = 'notice',
+  String? title,
+  String? body,
+  String? actionLabel,
+  String? actionUrl,
+  bool read = false,
+}) {
+  return InboxMessage(
+    id: id,
+    kind: kind,
+    title: title,
+    body: body,
+    action: actionLabel == null || actionUrl == null
+        ? null
+        : InboxAction(label: actionLabel, url: actionUrl),
+    createdAt: _secondsAgo(const Duration(minutes: 30)),
+    readAt: read ? _secondsAgo(const Duration(minutes: 1)) : null,
+  );
+}
+
+RemoteNotice _notice({
+  required String id,
+  required String level,
+  required String title,
+  String? body,
+}) {
+  return RemoteNotice(id: id, level: level, title: title, body: body);
+}
+
+NoticeRecord _record({
+  required String id,
+  required String level,
+  required String title,
+  String? body,
+}) {
+  return NoticeRecord(
+    id: id,
+    level: level,
+    title: title,
+    body: body,
+    firstSeenAt: _ago(const Duration(minutes: 30)),
+  );
+}
+
+ProviderContainer _container({
+  List<InboxMessage> messages = const [],
+  RemoteConfig config = const RemoteConfig(),
+  List<NoticeRecord> history = const [],
+  _FakeInboxTransport? transport,
+}) {
+  final store = _MemoryInboxStore(
+    cache: messages.isEmpty
+        ? null
+        : json.encode([for (final message in messages) message.toJson()]),
+  );
+  return ProviderContainer(
+    overrides: [
+      remoteConfigProvider.overrideWithBuild((_, _) => config),
+      remoteConfigStoreProvider.overrideWithValue(
+        _FakeRemoteConfigStore(history: history),
+      ),
+      inboxStoreProvider.overrideWithValue(store),
+      inboxTransportProvider.overrideWithValue(
+        transport ?? _FakeInboxTransport(),
+      ),
+      inboxSessionProvider.overrideWith(
+        (ref) async => InboxSession(
+          endpoint: Uri.parse(
+            'https://sub1.tianjiyun.org/s/tianji-client/inbox',
+          ),
+          readEndpoint: Uri.parse(
+            'https://sub1.tianjiyun.org/s/tianji-client/inbox/read',
+          ),
+          authorization: () async => 'Bearer token',
+          invalidate: () {},
+        ),
+      ),
+      viewModeProvider.overrideWithValue(ViewMode.mobile),
+      idleTrafficStatsOverride(),
+      profilesProvider.overrideWith(() => TestProfiles(const [])),
+      currentProfileIdProvider.overrideWithBuild((_, _) => null),
+    ],
+  );
+}
+
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  required Widget child,
+  List<InboxMessage> messages = const [],
+  RemoteConfig config = const RemoteConfig(),
+  List<NoticeRecord> history = const [],
+  _FakeInboxTransport? transport,
+  Size size = const Size(390, 844),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final container = _container(
+    messages: messages,
+    config: config,
+    history: history,
+    transport: transport,
+  );
+  addTearDown(container.dispose);
+  globalState.container = container;
+  container.read(viewSizeProvider.notifier).value = size;
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: TestApp(
+        locale: const Locale('zh', 'CN'),
+        debugShowCheckedModeBanner: false,
+        child: child,
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
+  return container;
+}
+
+Future<void> _letProvidersSettle() async {
+  await Future<void>.delayed(const Duration(milliseconds: 20));
+}
+
+void main() {
+  testWidgets('the list shows gift rows, unread dots and the read-all action', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [
+        _message(
+          id: 'g101',
+          kind: 'giftcard.received',
+          title: '礼品卡已到账',
+          body: '¥50.00 已存入账户余额',
+          actionLabel: '查看余额',
+          actionUrl: 'https://tianjiyun.org/balance',
+        ),
+        _message(id: 'n102', title: '账号安全提醒', body: '建议定期更换密码', read: true),
+      ],
+    );
+
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.text('礼品卡已到账'), findsOneWidget);
+    expect(find.text('账号安全提醒'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-row-unread:g101')), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-row-unread:n102')), findsNothing);
+    expect(find.text('全部已读'), findsOneWidget);
+  });
+
+  testWidgets('mark all read clears the dots and sends the all request', (
+    tester,
+  ) async {
+    final transport = _FakeInboxTransport();
+    final container = await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [
+        _message(id: 'g101', title: '礼品卡已到账'),
+        _message(id: 'n102', title: '账号安全提醒'),
+      ],
+      transport: transport,
+    );
+
+    await tester.tap(find.text('全部已读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(container.read(inboxUnreadCountProvider), 0);
+    expect(
+      container.read(inboxProvider).messages.every((message) => message.read),
+      isTrue,
+    );
+    expect(find.byKey(const ValueKey('inbox-row-unread:g101')), findsNothing);
+    expect(find.text('全部已读'), findsNothing);
+    expect(transport.reads.last, {'all': true});
+  });
+
+  testWidgets('opening a message shows its action and marks it read', (
+    tester,
+  ) async {
+    final transport = _FakeInboxTransport();
+    final container = await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [
+        _message(
+          id: 'g101',
+          kind: 'giftcard.received',
+          title: '礼品卡已到账',
+          body: '¥50.00 已存入账户余额',
+          actionLabel: '查看余额',
+          actionUrl: 'https://tianjiyun.org/balance',
+        ),
+      ],
+      transport: transport,
+    );
+
+    await tester.tap(find.text('礼品卡已到账'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('¥50.00 已存入账户余额'), findsWidgets);
+    expect(find.text('查看余额'), findsOneWidget);
+    expect(container.read(inboxProvider).messages.single.read, isTrue);
+    expect(transport.reads.last, {
+      'ids': ['g101'],
+    });
+  });
+
+  testWidgets('my page shows the message row with an unread dot', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const AccountView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账')],
+      size: const Size(390, 2000),
+    );
+
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.text('公告'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-unread-dot')), findsOneWidget);
+    expect(find.byKey(const ValueKey('notice-unread-dot')), findsNothing);
+  });
+
+  testWidgets('my page hides the message dot once read', (tester) async {
+    await _pump(
+      tester,
+      child: const AccountView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账', read: true)],
+      size: const Size(390, 2000),
+    );
+
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-unread-dot')), findsNothing);
+  });
+
+  testWidgets('the home banner shows a message when no warning notice exists', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const RemoteNoticeBanner(),
+      config: RemoteConfig(
+        notices: [
+          _notice(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+        ],
+      ),
+      history: [
+        _record(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+      messages: [
+        _message(
+          id: 'g101',
+          kind: 'giftcard.received',
+          title: '礼品卡已到账',
+          actionLabel: '查看余额',
+          actionUrl: 'https://tianjiyun.org/balance',
+        ),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('礼品卡已到账'), findsOneWidget);
+    expect(find.text('新版已发布'), findsNothing);
+    expect(find.text('查看'), findsOneWidget);
+  });
+
+  test('a warning notice outranks an unread message', () async {
+    final config = RemoteConfig(
+      notices: [
+        _notice(id: 'w1', level: 'warning', title: '线路维护', body: '维护中'),
+        _notice(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+    );
+    final container = _container(
+      config: config,
+      history: [
+        _record(id: 'w1', level: 'warning', title: '线路维护', body: '维护中'),
+        _record(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+      messages: [
+        _message(
+          id: 'g101',
+          kind: 'giftcard.received',
+          title: '礼品卡已到账',
+          actionLabel: '查看余额',
+          actionUrl: 'https://tianjiyun.org/balance',
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(remoteNoticeHistoryProvider.notifier)
+        .syncFromServer(config.notices!, DateTime.now());
+    await container.read(inboxProvider.notifier).markRead('missing');
+
+    expect(container.read(homeBannerIntentProvider)?.title, '线路维护');
+    await _letProvidersSettle();
+  });
+
+  test('an unread message outranks an info notice', () async {
+    final config = RemoteConfig(
+      notices: [
+        _notice(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+    );
+    final container = _container(
+      config: config,
+      history: [
+        _record(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+      messages: [
+        _message(
+          id: 'g101',
+          kind: 'giftcard.received',
+          title: '礼品卡已到账',
+          actionLabel: '查看余额',
+          actionUrl: 'https://tianjiyun.org/balance',
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(remoteNoticeHistoryProvider.notifier)
+        .syncFromServer(config.notices!, DateTime.now());
+    await container.read(inboxProvider.notifier).markRead('missing');
+
+    expect(container.read(homeBannerIntentProvider)?.title, '礼品卡已到账');
+    await _letProvidersSettle();
+  });
+
+  test('an info notice shows when no message needs attention', () async {
+    final config = RemoteConfig(
+      notices: [
+        _notice(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+    );
+    final container = _container(
+      config: config,
+      history: [
+        _record(id: 'i1', level: 'info', title: '新版已发布', body: '优化了线路'),
+      ],
+      messages: [_message(id: 'g101', title: '礼品卡已到账', read: true)],
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(remoteNoticeHistoryProvider.notifier)
+        .syncFromServer(config.notices!, DateTime.now());
+    await container.read(inboxProvider.notifier).markRead('missing');
+
+    expect(container.read(homeBannerIntentProvider)?.title, '新版已发布');
+    await _letProvidersSettle();
+  });
+}

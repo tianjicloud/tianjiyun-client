@@ -13,6 +13,7 @@
 | [system/](system/README.md) | 设计与交互规范：颜色、文字、间距、圆角、阴影、组件、动效、五条原则 |
 | [home/](home/README.md) | 首页：手机（深/浅）、Windows、macOS |
 | [notices/](notices/README.md) | 公告：紧急对话框、警告/信息提示条与详情、公告列表、本地历史 |
+| [inbox/](inbox/README.md) | 消息：一人一条的通知收件箱、礼品卡到账、列表与详情、首页提示条 |
 | [lines/](lines/README.md) | 线路 |
 | [rules/](rules/README.md) | 自定义规则（App / 网站，与账号同步） |
 | [mine/](mine/README.md) | 我的（手机）/ 账户（桌面） |

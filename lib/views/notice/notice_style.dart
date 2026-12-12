@@ -128,3 +128,22 @@ class NoticeIconWell extends StatelessWidget {
     );
   }
 }
+
+class UnreadDot extends StatelessWidget {
+  const UnreadDot({super.key, this.dimension = 8});
+
+  final double dimension;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: dimension,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.colorScheme.error,
+          shape: AppShape.circle,
+        ),
+      ),
+    );
+  }
+}

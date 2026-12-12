@@ -3306,6 +3306,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "menuWindow": MessageLookupByLibrary.simpleMessage("Окно"),
     "messageTest": MessageLookupByLibrary.simpleMessage("Тест сообщения"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("Это сообщение."),
+    "messages": MessageLookupByLibrary.simpleMessage("Сообщения"),
+    "messagesAllRead": MessageLookupByLibrary.simpleMessage("Прочитать все"),
+    "messagesEmpty": MessageLookupByLibrary.simpleMessage("Нет сообщений"),
     "method": MessageLookupByLibrary.simpleMessage("Метод"),
     "mihomoCompatibleUserAgent": MessageLookupByLibrary.simpleMessage(
       "Совместимый с Mihomo",

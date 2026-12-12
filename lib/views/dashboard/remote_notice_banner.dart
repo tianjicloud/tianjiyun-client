@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/core/remote_config/notice_history.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/banner.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/inbox/inbox_presenter.dart';
 import 'package:fl_clash/views/notice/notice_presenter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,39 +28,47 @@ class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual(remoteNoticeBannerProvider, (_, next) {
+    ref.listenManual(homeBannerIntentProvider, (_, next) {
       _maybeShow(next);
     });
     ref.listenManual(currentPageLabelProvider, (previous, next) {
       if (next == PageLabel.dashboard && previous != PageLabel.dashboard) {
         _shown = false;
-        _maybeShow(ref.read(remoteNoticeBannerProvider));
+        _maybeShow(ref.read(homeBannerIntentProvider));
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _maybeShow(ref.read(remoteNoticeBannerProvider));
+      _maybeShow(ref.read(homeBannerIntentProvider));
     });
   }
 
-  void _maybeShow(NoticeRecord? notice) {
-    if (!mounted || _shown || notice == null) return;
+  void _maybeShow(HomeBannerIntent? intent) {
+    if (!mounted || _shown || intent == null) return;
     _shown = true;
-    final title = notice.displayTitle;
+    final title = intent.title;
     if (title.isEmpty) return;
-    final level = switch (notice.levelValue) {
-      RemoteNoticeLevel.critical => BannerLevel.error,
-      RemoteNoticeLevel.warning => BannerLevel.warning,
-      RemoteNoticeLevel.info => BannerLevel.info,
-    };
+    final notice = intent.notice;
+    final message = intent.message;
+    final level = message != null
+        ? BannerLevel.success
+        : switch (notice!.levelValue) {
+            RemoteNoticeLevel.critical => BannerLevel.error,
+            RemoteNoticeLevel.warning => BannerLevel.warning,
+            RemoteNoticeLevel.info => BannerLevel.info,
+          };
     final l10n = context.appLocalizations;
     final crumb = context.isMobileView ? null : l10n.businessHome;
     void openDetail() {
+      if (message != null) {
+        unawaited(showInboxDetail(context, ref, message));
+        return;
+      }
       unawaited(
         showNoticeDetail(
           context,
           ref,
-          notice,
+          notice!,
           onOpenAll: () => openNoticeList(context, desktopCrumb: crumb),
         ),
       );
@@ -79,9 +87,9 @@ class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
       } else {
         dialogs.showBanner(title, level: level, onTap: openDetail);
       }
-      if (notice.dismissible == true) {
+      if (notice?.dismissible == true) {
         unawaited(
-          ref.read(remoteNoticeStateProvider.notifier).dismiss(notice.id),
+          ref.read(remoteNoticeStateProvider.notifier).dismiss(notice!.id),
         );
       }
     });

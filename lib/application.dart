@@ -164,8 +164,10 @@ class ApplicationState extends ConsumerState<Application>
 
   void _remoteConfigTask() {
     unawaited(ref.read(remoteConfigProvider.notifier).initialize());
+    unawaited(ref.read(inboxProvider.notifier).initialize());
     _remoteConfigTaskTimer ??= Timer.periodic(remoteConfigRefreshInterval, (_) {
       unawaited(ref.read(remoteConfigProvider.notifier).refresh());
+      unawaited(ref.read(inboxProvider.notifier).refresh());
     });
   }
 
@@ -175,6 +177,7 @@ class ApplicationState extends ConsumerState<Application>
       unawaited(
         ref.read(remoteConfigProvider.notifier).maybeRefreshOnForeground(),
       );
+      unawaited(ref.read(inboxProvider.notifier).maybeRefreshOnForeground());
     }
   }
 

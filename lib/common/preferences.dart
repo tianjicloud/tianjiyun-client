@@ -355,6 +355,30 @@ class Preferences {
     }
   }
 
+  Future<String?> getInboxCache() async =>
+      (await _store.value)?.getString(inboxCacheKey);
+
+  Future<void> saveInboxCache(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(inboxCacheKey);
+    } else {
+      await store?.setString(inboxCacheKey, value);
+    }
+  }
+
+  Future<String?> getInboxEtag() async =>
+      (await _store.value)?.getString(inboxEtagKey);
+
+  Future<void> saveInboxEtag(String? value) async {
+    final store = await _store.value;
+    if (value == null) {
+      await store?.remove(inboxEtagKey);
+    } else {
+      await store?.setString(inboxEtagKey, value);
+    }
+  }
+
   Future<bool> getHealthTelemetryEnabled() async =>
       (await _store.value)?.getBool(healthTelemetryEnabledKey) ?? true;
 
