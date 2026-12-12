@@ -32,19 +32,20 @@ Future<void> renderIaPage(
   required bool desktop,
   required bool dark,
   required Widget Function(BuildContext context) page,
+  String directory = iaScreenshotDirectory,
   List<Override> overrides = const [],
+  bool defaultProfiles = true,
+  double bottomInset = 0,
   void Function(ProviderContainer container)? seed,
   void Function()? verify,
   Future<void> Function(WidgetTester tester)? afterPump,
 }) async {
   await loadIaFont(tester);
-  await tester.runAsync(
-    () => Directory(iaScreenshotDirectory).create(recursive: true),
-  );
+  await tester.runAsync(() => Directory(directory).create(recursive: true));
   final container = ProviderContainer(
     overrides: [
       tianjiApiEnabledProvider.overrideWithValue(false),
-      profilesProvider.overrideWith(TestProfiles.new),
+      if (defaultProfiles) profilesProvider.overrideWith(TestProfiles.new),
       ...overrides,
     ],
   );
@@ -60,9 +61,11 @@ Future<void> renderIaPage(
 
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPadding);
   tester.view
     ..physicalSize = size
-    ..devicePixelRatio = 1;
+    ..devicePixelRatio = 1
+    ..padding = FakeViewPadding(bottom: bottomInset);
 
   final pageKey = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
@@ -123,7 +126,7 @@ Future<void> renderIaPage(
   if (png == null) throw StateError('Could not encode $filename');
   await tester.runAsync(
     () => File(
-      '$iaScreenshotDirectory/$filename',
+      '$directory/$filename',
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
   );
   await tester.pumpWidget(const SizedBox.shrink());

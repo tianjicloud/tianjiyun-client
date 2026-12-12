@@ -73,7 +73,8 @@ void main() {
       );
       expect(back, findsOneWidget);
       expect(find.byType(TjBackButton), findsNothing);
-      expect(tester.getTopLeft(back).dx, mobile ? 16 : 32);
+      // The phone back aligns with the page content, at the page inset.
+      expect(tester.getTopLeft(back).dx, mobile ? TjSpace.pageInset : 32);
       if (mobile) expect(tester.getSize(back), const Size(36, 36));
       final title = find.text('Resources');
       final context = tester.element(title);

@@ -38,6 +38,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name">
         <activity
             android:name=".MainActivity"
@@ -78,6 +79,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -91,6 +93,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_midnight"
+            android:roundIcon="@mipmap/ic_launcher_midnight_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -104,6 +107,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_minimal_white"
+            android:roundIcon="@mipmap/ic_launcher_minimal_white_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -117,6 +121,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_blue_white"
+            android:roundIcon="@mipmap/ic_launcher_blue_white_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -130,6 +135,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_aurora"
+            android:roundIcon="@mipmap/ic_launcher_aurora_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -143,6 +149,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_warm_gold"
+            android:roundIcon="@mipmap/ic_launcher_warm_gold_round"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>

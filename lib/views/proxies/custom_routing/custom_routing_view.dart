@@ -453,7 +453,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
     final groups = ref.watch(groupsProvider);
     final delays = ref.watch(delayDataSourceProvider);
     final testUrl = ref.watch(realTestUrlProvider());
-    final gutter = mobile ? 12.0 : TjSpace.pageGutter(context);
+    final gutter = mobile ? TjSpace.pageInset : TjSpace.pageGutter(context);
     final appGroup = _buildAppGroup(
       context,
       l10n,
@@ -713,7 +713,7 @@ class _RulesPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = desktop ? TjSpace.pageGutter(context) : 12.0;
+    final gutter = desktop ? TjSpace.pageGutter(context) : TjSpace.pageInset;
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
     final action = this.action;

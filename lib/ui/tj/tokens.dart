@@ -10,6 +10,10 @@ abstract final class TjSpace {
   static const xl = 24.0;
   static const xxl = 32.0;
 
+  /// The phone page's left and right margin. A page header's back button and
+  /// its body cards both start here.
+  static const pageInset = 12.0;
+
   static double pageGutter(BuildContext context) =>
       context.isMobileView ? 20 : 32;
 }

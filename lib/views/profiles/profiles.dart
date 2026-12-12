@@ -334,7 +334,6 @@ class _ProfilesGridState extends ConsumerState<_ProfilesGrid> {
   }
 }
 
-const _subsMobileGutter = 12.0;
 const _subsDesktopGutter = 32.0;
 const _subsContentTop = 10.0;
 const _subsHeaderBottom = 6.0;
@@ -449,9 +448,9 @@ class _BusinessProfilesPage extends ConsumerWidget {
             child: ListView(
               key: profilesStoreKey,
               padding: EdgeInsets.fromLTRB(
-                mobile ? _subsMobileGutter : _subsDesktopGutter,
+                mobile ? TjSpace.pageInset : _subsDesktopGutter,
                 _subsContentTop,
-                mobile ? _subsMobileGutter : _subsDesktopGutter,
+                mobile ? TjSpace.pageInset : _subsDesktopGutter,
                 (mobile ? 20 : 28) + context.bottomInset,
               ),
               children: children,
@@ -504,7 +503,7 @@ class _BusinessHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = mobile ? 16.0 : _subsDesktopGutter;
+    final gutter = mobile ? TjSpace.pageInset : _subsDesktopGutter;
     final style = mobile
         ? TjText.title2(context)
         : TjText.desktopTitle(context);
