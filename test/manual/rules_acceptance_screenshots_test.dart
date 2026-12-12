@@ -14,6 +14,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/fonts.dart';
+import 'package:fl_clash/ui/search_field.dart' as app_search;
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:flutter/foundation.dart';
@@ -42,6 +43,7 @@ const _regionGroups = <Group>[
   Group(
     name: '🇺🇸 美国',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
       Proxy(name: 'US - 1', type: 'ss'),
       Proxy(name: 'US - 2', type: 'ss'),
@@ -50,6 +52,7 @@ const _regionGroups = <Group>[
   Group(
     name: '🇯🇵 日本',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
       Proxy(name: 'JP - 1', type: 'ss'),
       Proxy(name: 'JP - 2', type: 'ss'),
@@ -58,6 +61,7 @@ const _regionGroups = <Group>[
   Group(
     name: '🇭🇰 香港',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
       Proxy(name: 'HK - 1', type: 'ss'),
       Proxy(name: 'HK - 2', type: 'ss'),
@@ -66,6 +70,7 @@ const _regionGroups = <Group>[
   Group(
     name: '🇸🇬 新加坡',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
       Proxy(name: 'SG - 1', type: 'ss'),
       Proxy(name: 'SG - 2', type: 'ss'),
@@ -265,6 +270,62 @@ void main() {
     filename: 'rules-exit-phone.png',
     open: _OpenSheet.exit,
   );
+  for (final (name, dark) in [('light', false), ('dark', true)]) {
+    _addCase(
+      'phone $name picker default',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-default.png',
+      open: _OpenSheet.exit,
+    );
+    _addCase(
+      'phone $name picker search',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-search.png',
+      open: _OpenSheet.exitSearch,
+    );
+    _addCase(
+      'phone $name picker selected',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-selected.png',
+      open: _OpenSheet.exitSelected,
+    );
+  }
+  _addCase(
+    'windows picker default',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-default.png',
+    open: _OpenSheet.exit,
+  );
+  _addCase(
+    'windows picker search',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-search.png',
+    open: _OpenSheet.exitSearch,
+  );
+  _addCase(
+    'windows picker selected',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-selected.png',
+    open: _OpenSheet.exitSelected,
+  );
   _addCase(
     'desktop windows',
     size: const Size(1280, 800),
@@ -332,7 +393,16 @@ void main() {
   );
 }
 
-enum _OpenSheet { add, exit, addApp, addPerm, addSite, addSiteErr }
+enum _OpenSheet {
+  add,
+  exit,
+  exitSearch,
+  exitSelected,
+  addApp,
+  addPerm,
+  addSite,
+  addSiteErr,
+}
 
 void _addCase(
   String description, {
@@ -389,6 +459,10 @@ Future<void> _render(
       groupsProvider.overrideWithBuild((_, _) => _groups),
       delayDataSourceProvider.overrideWithBuild((_, _) => {_probe: _delays}),
       realTestUrlProvider().overrideWithValue(_probe),
+      if (open == _OpenSheet.exit ||
+          open == _OpenSheet.exitSearch ||
+          open == _OpenSheet.exitSelected)
+        tianjiApiEnabledProvider.overrideWithValue(false),
       currentProfileProvider.overrideWithValue(
         fidelitySubscriptionProfile(
           _appleProfile.copyWith(label: 'AI 住宅原生 IP · 年付'),
@@ -539,23 +613,27 @@ Future<void> _render(
         await tester.pump(const Duration(milliseconds: 50));
       }
     case _OpenSheet.exit:
-      // The design opens the exit picker out of the add flow, for Gemini.
-      await tester.tap(find.text(l10n.customRoutingAdd).first);
+    case _OpenSheet.exitSearch:
+    case _OpenSheet.exitSelected:
+      // Opening the configured app row shows the exit picker for ChatGPT.
+      await tester.tap(find.text('ChatGPT').first);
       await _pumpSheet(tester);
-      await tester.tap(find.text(l10n.customRoutingServiceTab));
-      for (var index = 0; index < 4; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.tap(find.text('Gemini'));
-      for (var index = 0; index < 10; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.tap(find.text(l10n.customRoutingNextChooseExitCount(1)));
-      await _pumpSheet(tester);
-      expect(find.text(l10n.customRoutingChooseExit('Gemini')), findsOneWidget);
-      await tester.tap(find.text('美国').last);
-      for (var index = 0; index < 8; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.text(l10n.customRoutingChooseExit('ChatGPT')),
+        findsOneWidget,
+      );
+      if (open == _OpenSheet.exitSearch) {
+        await tester.enterText(find.byType(app_search.SearchField), 'US');
+        for (var index = 0; index < 8; index++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      } else if (open == _OpenSheet.exitSelected) {
+        await tester.tap(
+          find.byKey(const ValueKey('exit-picker:🇺🇸 美国:US - 1')),
+        );
+        for (var index = 0; index < 8; index++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
       }
     case null:
       break;

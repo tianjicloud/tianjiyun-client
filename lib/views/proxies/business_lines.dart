@@ -18,6 +18,7 @@ import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
+import 'package:fl_clash/views/proxies/business_line_catalog.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
@@ -119,7 +120,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     final groupOrder = ref.watch(
       appSettingProvider.select((state) => state.businessLineGroupOrder),
     );
-    final allGroups = _businessGroups(
+    final allGroups = businessLineGroups(
       ref.watch(visibleGroupsStateProvider).value,
       groupOrder,
     );
@@ -256,7 +257,7 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
                 final group = groups[index];
                 return Center(
                   child: TjChoiceChip(
-                    label: _cleanGroupName(group.name),
+                    label: businessLineGroupLabel(group.name),
                     count: group.all.length,
                     selected: group.name == selected.name,
                     onTap: () => _selectGroup(group.name),
@@ -924,7 +925,7 @@ class _GroupHeader extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                text: _cleanGroupName(group.name),
+                text: businessLineGroupLabel(group.name),
                 style: TjText.title2(context),
                 children: [
                   const TextSpan(text: ' '),
@@ -1508,7 +1509,7 @@ class _DesktopGroupRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  _cleanGroupName(group.name),
+                  businessLineGroupLabel(group.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: BusinessText.sidebarNav(
@@ -1582,37 +1583,6 @@ class _EmptyBody extends StatelessWidget {
   }
 }
 
-List<Group> _businessGroups(List<Group> groups, List<String> customOrder) {
-  final lineGroups = [
-    for (final group in groups)
-      if ((group.type == GroupType.Selector ||
-              group.type == GroupType.URLTest) &&
-          !isInternalLineGroup(group))
-        group,
-  ];
-  final index = lineGroups.indexWhere(
-    (group) => group.name == tianjiResidentialRootName,
-  );
-  if (index >= 0) {
-    final residential = lineGroups.removeAt(index);
-    var after = lineGroups.length - 1;
-    for (var i = 0; i < lineGroups.length; i++) {
-      final name = lineGroups[i].name.toLowerCase();
-      if (name.contains('ai')) after = i;
-    }
-    lineGroups.insert((after + 1).clamp(0, lineGroups.length), residential);
-  }
-  if (customOrder.isEmpty) return lineGroups;
-  final byName = {for (final group in lineGroups) group.name: group};
-  final ordered = <Group>[];
-  for (final name in customOrder) {
-    final group = byName.remove(name);
-    if (group != null) ordered.add(group);
-  }
-  ordered.addAll(byName.values);
-  return ordered;
-}
-
 Future<void> _showGroupOrderSheet(BuildContext context) {
   final l10n = context.appLocalizations;
   return showTjSheet<void>(
@@ -1657,7 +1627,7 @@ class _GroupOrderSheetBody extends ConsumerWidget {
     final order = ref.watch(
       appSettingProvider.select((state) => state.businessLineGroupOrder),
     );
-    final groups = _businessGroups(
+    final groups = businessLineGroups(
       ref.watch(visibleGroupsStateProvider).value,
       order,
     );
@@ -1711,7 +1681,7 @@ class _GroupOrderSheetBody extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              _cleanGroupName(group.name),
+                              businessLineGroupLabel(group.name),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TjText.bodyStrong(context),
@@ -1975,12 +1945,13 @@ class _LineRow extends ConsumerWidget {
         ? (group.realNow.isNotEmpty ? group.realNow : selectedName)
         : selectedName;
     final selected = currentPick == proxy.name;
-    final region = _regionOf(proxy.name, node?.countryCode);
+    final region = businessLineRegionOf(proxy.name, node?.countryCode);
     final multiplier =
         node?.multiplier ?? businessMultiplierFromName(proxy.name);
     final kind = node?.expectedExit?.kind;
     final tags = [
-      if (multiplier != null) l10n.businessMultiplier(_rateLabel(multiplier)),
+      if (multiplier != null)
+        l10n.businessMultiplier(businessLineRateLabel(multiplier)),
       if (kind == 'residential') l10n.businessResidential,
       if (kind == 'datacenter') l10n.businessDatacenter,
     ];
@@ -2027,57 +1998,6 @@ class _LineRow extends ConsumerWidget {
       ),
     );
   }
-}
-
-({String? code, String name}) _regionOf(String raw, String? fallbackCode) {
-  final coded = RegExp(r'^([A-Z]{2})\s*[·|—-]\s*(.+)$').firstMatch(raw);
-  if (coded != null) {
-    return (
-      code: coded.group(1),
-      name: stripBusinessMultiplierSuffix(coded.group(2)!.trim()),
-    );
-  }
-  final runes = raw.runes.toList();
-  var start = 0;
-  while (start < runes.length &&
-      (runes[start] == 0x20 || runes[start] == 0xA0)) {
-    start++;
-  }
-  if (start + 1 < runes.length &&
-      runes[start] >= 0x1F1E6 &&
-      runes[start] <= 0x1F1FF &&
-      runes[start + 1] >= 0x1F1E6 &&
-      runes[start + 1] <= 0x1F1FF) {
-    final code = String.fromCharCodes([
-      runes[start] - 0x1F1E6 + 65,
-      runes[start + 1] - 0x1F1E6 + 65,
-    ]);
-    return (
-      code: code,
-      name: stripBusinessMultiplierSuffix(
-        String.fromCharCodes(runes.skip(start + 2)).trim(),
-      ),
-    );
-  }
-  return (code: fallbackCode, name: stripBusinessMultiplierSuffix(raw.trim()));
-}
-
-String _rateLabel(double rate) =>
-    rate == rate.roundToDouble() ? rate.toStringAsFixed(0) : '$rate';
-
-String _cleanGroupName(String name) {
-  final runes = name.runes.toList();
-  var start = 0;
-  while (start < runes.length &&
-      (runes[start] == 0x20 ||
-          runes[start] == 0xA0 ||
-          runes[start] == 0x00B7 ||
-          (runes[start] >= 0x1F000 && runes[start] <= 0x1FAFF))) {
-    start++;
-  }
-  return stripBusinessMultiplierSuffix(
-    String.fromCharCodes(runes.skip(start)).trim(),
-  );
 }
 
 String _verdictSummary(
