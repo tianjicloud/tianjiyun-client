@@ -1762,6 +1762,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkUpdateError": MessageLookupByLibrary.simpleMessage(
       "У вас уже последняя версия",
     ),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "Слишком частые проверки обновлений. Повторите попытку позже",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage("Проверяем выход…"),
     "chooseFile": MessageLookupByLibrary.simpleMessage("Выбрать файл"),
     "cipher": MessageLookupByLibrary.simpleMessage("Шифр"),

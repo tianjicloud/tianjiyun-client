@@ -1361,6 +1361,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Too many update checks. Please try again later`
+  String get checkUpdateTooFrequent {
+    return Intl.message(
+      'Too many update checks. Please try again later',
+      name: 'checkUpdateTooFrequent',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Download`
   String get goDownload {
     return Intl.message('Download', name: 'goDownload', desc: '', args: []);

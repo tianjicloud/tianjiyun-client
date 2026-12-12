@@ -21,6 +21,11 @@ final class SystemDownloadException implements Exception {
   String toString() => 'SystemDownloadException: $reason';
 }
 
+/// GitHub answered an update check with 403 and no quota left for this IP.
+final class UpdateRateLimitedException implements Exception {
+  const UpdateRateLimitedException();
+}
+
 final class ReleaseNotVerifiedException implements Exception {
   final String name;
 

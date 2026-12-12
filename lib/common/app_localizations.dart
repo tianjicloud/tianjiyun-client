@@ -123,6 +123,7 @@ String userFacingErrorMessage(Object error, AppLocalizations appLocalizations) {
           appLocalizations.ageSecretKeyRequiredTip,
         SubscriptionAllEntriesFailed() =>
           appLocalizations.subscriptionAllEntriesFailed,
+        UpdateRateLimitedException() => appLocalizations.checkUpdateTooFrequent,
         ReleaseNotVerifiedException() => appLocalizations.updateNotVerified,
         SystemDownloadException() => appLocalizations.updateDownloadFailed,
         CoreMethodException(code: 'rule_set_empty') =>
