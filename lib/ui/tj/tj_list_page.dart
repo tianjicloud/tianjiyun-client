@@ -1,6 +1,6 @@
-import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
+import 'package:fl_clash/ui/tj/tj_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -74,7 +74,7 @@ class _TjListPageState extends State<TjListPage> {
     if (!mobile) {
       return Scaffold(
         title: widget.title,
-        desktopCrumb: widget.desktopCrumb ?? context.appLocalizations.settings,
+        desktopCrumb: widget.desktopCrumb ?? context.tjStrings.settings,
         actions: widget.actions,
         iconActions: widget.iconActions,
         selectionActions: widget.selectionActions,
