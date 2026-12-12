@@ -14,6 +14,7 @@ import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/business_line_catalog.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_widgets.dart';
 import 'package:fl_clash/views/proxies/custom_routing/helpers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -1084,7 +1085,7 @@ String _draftSummary(
   if (region != null && groups.any((item) => item.name == single)) {
     return l10n.customRoutingRegionAutoFastest(region);
   }
-  return single;
+  return businessLineRegionOf(single, null).name;
 }
 
 String? _regionLabelOf(String name) {
@@ -1271,11 +1272,12 @@ String _siteTargetName(
       if (group.key == 'home') return l10n.residentialTitle;
       return _regionLabelOf(group.name) ?? group.name;
     case 'node':
-      return data.nodes
-              .where((node) => node.id == target.value)
-              .firstOrNull
-              ?.name ??
-          target.value;
+      final node = data.nodes
+          .where((node) => node.id == target.value)
+          .firstOrNull;
+      return node == null
+          ? target.value
+          : businessLineRegionOf(node.name, null).name;
     case 'nodes':
       return l10n.appProxyRouteMultiCount(target.values.length);
     default:
@@ -1301,11 +1303,12 @@ String _siteDraftSummary(
       if (region != null) return l10n.customRoutingRegionAutoFastest(region);
       return group.name;
     case 'node':
-      return data.nodes
-              .where((node) => node.id == target.value)
-              .firstOrNull
-              ?.name ??
-          target.value;
+      final node = data.nodes
+          .where((node) => node.id == target.value)
+          .firstOrNull;
+      return node == null
+          ? target.value
+          : businessLineRegionOf(node.name, null).name;
     case 'nodes':
       return l10n.appProxyRouteMultiCount(target.values.length);
     default:
@@ -2320,8 +2323,8 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
                 top: TjSpace.sm,
                 bottom: TjSpace.xs,
               ),
-              child: SearchField(
-                hintText: l10n.businessSearchHint,
+              child: BusinessLineSearchField(
+                desktop: !context.isMobileView,
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
@@ -2348,13 +2351,13 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
                           final group = entry.group;
                           return Padding(
                             padding: EdgeInsets.only(
-                              top: index == 0 ? 0 : TjSpace.md,
+                              top: index == 0 ? 0 : TjSpace.xxs,
                             ),
-                            child: RulesPickRow(
+                            child: _PickerGroupHeader(
                               title: l10n.customRoutingRegionAutoFastest(
                                 businessLineGroupLabel(group.name),
                               ),
-                              subtitle: l10n.customRoutingLineCount(
+                              count: l10n.customRoutingLineCount(
                                 entry.nodeCount,
                               ),
                               selected:
@@ -2387,6 +2390,43 @@ bool _pickerNodeMatches(Proxy proxy, String query) {
   final label = businessLineRegionOf(proxy.name, null).name;
   return proxy.name.toLowerCase().contains(query) ||
       label.toLowerCase().contains(query);
+}
+
+class _PickerGroupHeader extends StatelessWidget {
+  const _PickerGroupHeader({
+    required this.title,
+    this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = this.count;
+    return TjRowContent(
+      minHeight: 40,
+      highlighted: selected,
+      onTap: onTap,
+      title: Text.rich(
+        TextSpan(
+          text: title,
+          children: [
+            if (count != null)
+              TextSpan(text: '  $count', style: TjText.footnote(context)),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TjText.bodyStrong(context),
+      ),
+      trailing: RulesSelectionMark(selected: selected, size: 22),
+    );
+  }
 }
 
 class _ExitPickerEntry {
@@ -2511,8 +2551,8 @@ class _SiteExitOptionsState extends State<_SiteExitOptions> {
                 top: TjSpace.sm,
                 bottom: TjSpace.xs,
               ),
-              child: SearchField(
-                hintText: l10n.businessSearchHint,
+              child: BusinessLineSearchField(
+                desktop: !context.isMobileView,
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
@@ -2539,9 +2579,9 @@ class _SiteExitOptionsState extends State<_SiteExitOptions> {
                           final group = entry.group!;
                           return Padding(
                             padding: EdgeInsets.only(
-                              top: index == 0 ? 0 : TjSpace.md,
+                              top: index == 0 ? 0 : TjSpace.xxs,
                             ),
-                            child: RulesPickRow(
+                            child: _PickerGroupHeader(
                               title: group.key == 'home'
                                   ? l10n.residentialTitle
                                   : l10n.customRoutingRegionAutoFastest(

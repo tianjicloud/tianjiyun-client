@@ -46,7 +46,10 @@ List<Group> businessLineGroups(List<Group> groups, List<String> customOrder) {
   if (coded != null) {
     return (
       code: coded.group(1),
-      name: stripBusinessMultiplierSuffix(coded.group(2)!.trim()),
+      name: _regionName(
+        stripBusinessMultiplierSuffix(coded.group(2)!.trim()),
+        raw,
+      ),
     );
   }
   final runes = raw.runes.toList();
@@ -66,12 +69,26 @@ List<Group> businessLineGroups(List<Group> groups, List<String> customOrder) {
     ]);
     return (
       code: code,
-      name: stripBusinessMultiplierSuffix(
-        String.fromCharCodes(runes.skip(start + 2)).trim(),
+      name: _regionName(
+        stripBusinessMultiplierSuffix(
+          String.fromCharCodes(runes.skip(start + 2)).trim(),
+        ),
+        raw,
       ),
     );
   }
-  return (code: fallbackCode, name: stripBusinessMultiplierSuffix(raw.trim()));
+  return (
+    code: fallbackCode,
+    name: _regionName(stripBusinessMultiplierSuffix(raw.trim()), raw),
+  );
+}
+
+/// A name that is not worth showing on its own falls back to the full one, so
+/// a legacy code-and-number label never becomes a bare digit.
+String _regionName(String candidate, String raw) {
+  final name = candidate.trim();
+  if (name.isEmpty || RegExp(r'^\d+$').hasMatch(name)) return raw.trim();
+  return name;
 }
 
 /// A group's label on the line page: no leading flag, no multiplier suffix.

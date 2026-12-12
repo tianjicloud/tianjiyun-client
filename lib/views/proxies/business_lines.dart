@@ -18,6 +18,7 @@ import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/views/proxies/business_line_catalog.dart';
 import 'package:fl_clash/views/proxies/card.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
@@ -230,10 +231,11 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
               bindings: {
                 const SingleActivator(LogicalKeyboardKey.escape): _closeSearch,
               },
-              child: _InlineSearchField(
+              child: BusinessLineSearchField(
                 controller: _searchController,
                 focusNode: _searchFocusNode,
                 onChanged: _setQuery,
+                autofocus: true,
               ),
             ),
           ),
@@ -407,81 +409,6 @@ class _BusinessLinesPageState extends ConsumerState<BusinessLinesPage> {
     );
     final autoColumns = desktop ? 2 : 1;
     return savedColumns == 0 ? autoColumns : savedColumns.clamp(1, maxColumns);
-  }
-}
-
-class _InlineSearchField extends StatelessWidget {
-  const _InlineSearchField({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final shape = AppShape.all(14);
-    return ListenableBuilder(
-      listenable: focusNode,
-      builder: (_, _) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: shape,
-          shadows: TjElevation.card(context),
-        ),
-        child: SizedBox(
-          height: 44,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              children: [
-                GlyphIcon(
-                  AppGlyphs.search,
-                  size: 17,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    autofocus: true,
-                    maxLines: 1,
-                    textAlignVertical: TextAlignVertical.center,
-                    style: TjText.rowTitle(
-                      context,
-                    ).copyWith(color: scheme.onSurface),
-                    onChanged: onChanged,
-                    decoration: InputDecoration.collapsed(
-                      hintText: controller.text.isEmpty
-                          ? context.appLocalizations.businessSearchHint
-                          : null,
-                      hintStyle: TjText.rowTitle(
-                        context,
-                      ).copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                ),
-                if (!context.isMobileView && focusNode.hasFocus) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    context.appLocalizations.businessSearchEscClose,
-                    maxLines: 1,
-                    style: TjText.captionRegular(
-                      context,
-                    ).copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -716,10 +643,12 @@ class _LinesHeader extends StatelessWidget {
                 ),
               ),
               if (desktop)
-                _DesktopSearchField(
+                BusinessLineSearchField(
                   controller: searchController,
                   focusNode: searchFocusNode,
                   onChanged: onQueryChanged,
+                  desktop: true,
+                  width: 240,
                 )
               else
                 _HeaderIconButton(
@@ -733,66 +662,6 @@ class _LinesHeader extends StatelessWidget {
                 ),
               SizedBox(width: desktop ? 12 : 8),
               _DelayTestAction(desktop: desktop, groupName: groupName),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DesktopSearchField extends StatelessWidget {
-  const _DesktopSearchField({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final shape = AppShape.all(12);
-    return SizedBox(
-      width: 240,
-      height: 36,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(scheme),
-          shape: shape,
-          shadows: TjElevation.card(context),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              GlyphIcon(
-                AppGlyphs.search,
-                size: 16,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  maxLines: 1,
-                  textAlignVertical: TextAlignVertical.center,
-                  style: TjText.footnote(
-                    context,
-                  ).copyWith(color: scheme.onSurface),
-                  onChanged: onChanged,
-                  decoration: InputDecoration.collapsed(
-                    hintText: context.appLocalizations.businessSearchHint,
-                    hintStyle: TjText.footnote(
-                      context,
-                    ).copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                ),
-              ),
             ],
           ),
         ),

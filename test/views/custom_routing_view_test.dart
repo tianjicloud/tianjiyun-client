@@ -13,7 +13,7 @@ import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
-import 'package:fl_clash/ui/search_field.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/foundation.dart';
@@ -242,9 +242,9 @@ void main() {
         SiteRoutingGroup(id: 'home', key: 'home', name: '🏠 家宽', type: 'home'),
       ],
       nodes: [
-        SiteRoutingNode(id: 'n1', name: 'jp-01'),
-        SiteRoutingNode(id: 'n2', name: 'jp-02'),
-        SiteRoutingNode(id: 'n3', name: 'hk-01'),
+        SiteRoutingNode(id: 'n1', name: '🇯🇵 东京 · 10'),
+        SiteRoutingNode(id: 'n2', name: '🇭🇰 香港 · 06'),
+        SiteRoutingNode(id: 'n3', name: '🇺🇸 美国 · 02'),
       ],
     );
     final container = ProviderContainer();
@@ -252,7 +252,7 @@ void main() {
     globalState.container = container;
     final testUrl = container.read(realTestUrlProvider());
     container.read(delayDataSourceProvider.notifier).value = {
-      testUrl: {'jp-01': 40},
+      testUrl: {'🇯🇵 东京 · 10': 40},
     };
     final draft = ValueNotifier<SiteRuleTarget>(
       const SiteRuleTarget(type: 'global'),
@@ -282,12 +282,14 @@ void main() {
         .widgetList<TjLineRow>(find.byType(TjLineRow))
         .firstWhere((line) => line.name == name);
 
-    expect(find.text('jp-01'), findsOneWidget);
-    expect(find.text('hk-01'), findsOneWidget);
+    expect(find.text('东京 · 10'), findsOneWidget);
+    expect(find.text('香港 · 06'), findsOneWidget);
     expect(find.text(l10n.customRoutingMore), findsNothing);
-    expect(row('jp-01').delayMs, 40);
+    expect(row('东京 · 10').delayMs, 40);
+    expect(row('东京 · 10').regionCode, 'JP');
+    expect(row('香港 · 06').regionCode, 'HK');
 
-    await tester.tap(find.text('jp-01'));
+    await tester.tap(find.text('东京 · 10'));
     await tester.pump();
     expect(draft.value.type, 'node');
     expect(draft.value.value, 'n1');
@@ -297,10 +299,10 @@ void main() {
     expect(draft.value.type, 'group');
     expect(draft.value.value, 'hk');
 
-    await tester.enterText(find.byType(SearchField), 'hk-01');
+    await tester.enterText(find.byType(BusinessLineSearchField), '香港');
     await tester.pumpAndSettle();
-    expect(find.text('jp-01'), findsNothing);
-    expect(row('hk-01').name, 'hk-01');
+    expect(find.text('东京 · 10'), findsNothing);
+    expect(row('香港 · 06').name, '香港 · 06');
     expect(find.text(l10n.customRoutingRegionAutoFastest('日本')), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
@@ -923,8 +925,8 @@ void main() {
         type: GroupType.URLTest,
         hidden: false,
         all: [
-          Proxy(name: 'jp-10-01', type: 'ss'),
-          Proxy(name: 'jp-10-02', type: 'ss'),
+          Proxy(name: '🇯🇵 东京 · 10', type: 'ss'),
+          Proxy(name: '🇯🇵 东京 · 11', type: 'ss'),
         ],
       ),
       Group(
@@ -932,8 +934,8 @@ void main() {
         type: GroupType.URLTest,
         hidden: false,
         all: [
-          Proxy(name: 'hk-06-01', type: 'ss'),
-          Proxy(name: 'hk-06-02', type: 'ss'),
+          Proxy(name: '🇭🇰 香港 · 06', type: 'ss'),
+          Proxy(name: '🇭🇰 香港 · 07', type: 'ss'),
         ],
       ),
       Group(
@@ -941,21 +943,24 @@ void main() {
         type: GroupType.URLTest,
         hidden: false,
         all: [
-          Proxy(name: 'us-02-01', type: 'ss'),
-          Proxy(name: 'us-02-02', type: 'ss'),
+          Proxy(name: '🇺🇸 洛杉矶住宅', type: 'ss'),
+          Proxy(name: '🇺🇸 美国 · 02', type: 'ss'),
         ],
       ),
       Group(
         name: '⚡ 自动选择',
         type: GroupType.Selector,
         hidden: false,
-        all: [Proxy(name: 'auto-one', type: 'ss')],
+        all: [Proxy(name: '🇯🇵 东京 · 10', type: 'ss')],
       ),
       Group(
         name: tianjiResidentialRootName,
         type: GroupType.Selector,
         hidden: false,
-        all: [Proxy(name: '🇯🇵 东京家宽 · 01', type: 'selector')],
+        all: [
+          Proxy(name: '🇯🇵 东京家宽 · 04', type: 'selector'),
+          Proxy(name: '🇯🇵 大阪家宽', type: 'selector'),
+        ],
       ),
     ];
     final container = ProviderContainer();
@@ -964,7 +969,7 @@ void main() {
     container.read(groupsProvider.notifier).value = groups;
     final testUrl = container.read(realTestUrlProvider());
     container.read(delayDataSourceProvider.notifier).value = {
-      testUrl: {'jp-10-01': 38, 'hk-06-01': 80},
+      testUrl: {'🇯🇵 东京 · 10': 38, '🇭🇰 香港 · 06': 80},
     };
     final draft = ValueNotifier<List<String>>([]);
     addTearDown(draft.dispose);
@@ -996,34 +1001,37 @@ void main() {
       );
     }
 
-    expect(find.text('jp-10-01'), findsOneWidget);
     expect(find.text(l10n.customRoutingMore), findsNothing);
-    expect(row('jp-10-01').delayMs, 38);
-
-    await tester.tap(find.text('jp-10-01'));
-    await tester.pump();
-    expect(draft.value, ['jp-10-01']);
-    expect(row('jp-10-01').selected, isTrue);
+    expect(row('东京 · 10').delayMs, 38);
+    expect(row('香港 · 06').delayMs, 80);
 
     final hkHeader = l10n.customRoutingRegionAutoFastest('香港 · 06');
-    await tester.tap(find.text(hkHeader));
+    await tester.tap(find.textContaining(hkHeader));
     await tester.pump();
     expect(draft.value, ['🇭🇰 香港 · 06']);
 
-    await reveal('us-02-02');
-    expect(row('us-02-02').name, 'us-02-02');
-    await reveal('东京家宽 · 01');
-    expect(find.text('东京家宽 · 01'), findsOneWidget);
-    await tester.tap(find.text('东京家宽 · 01'));
+    await reveal('洛杉矶住宅');
+    expect(row('洛杉矶住宅').delayMs, isNull);
+    expect(row('洛杉矶住宅').regionCode, 'US');
+    await tester.tap(find.text('洛杉矶住宅'));
     await tester.pump();
-    expect(draft.value, ['🇯🇵 东京家宽 · 01']);
+    expect(draft.value, ['🇺🇸 洛杉矶住宅']);
+    expect(row('洛杉矶住宅').selected, isTrue);
 
-    await tester.enterText(find.byType(SearchField), 'us-02');
+    await reveal('东京家宽 · 04');
+    expect(row('东京家宽 · 04').regionCode, 'JP');
+    await tester.tap(find.text('东京家宽 · 04'));
+    await tester.pump();
+    expect(draft.value, ['🇯🇵 东京家宽 · 04']);
+    await reveal('大阪家宽');
+    expect(row('大阪家宽').regionCode, 'JP');
+
+    await tester.enterText(find.byType(BusinessLineSearchField), '洛杉矶');
     await tester.pumpAndSettle();
-    expect(find.text('jp-10-01'), findsNothing);
-    expect(find.text(hkHeader), findsNothing);
-    expect(find.text('us-02-01'), findsOneWidget);
-    expect(find.text('us-02-02'), findsOneWidget);
+    expect(find.text('东京 · 10'), findsNothing);
+    expect(find.textContaining(hkHeader), findsNothing);
+    expect(find.text('洛杉矶住宅'), findsOneWidget);
+    expect(find.text('美国 · 02'), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
 }
