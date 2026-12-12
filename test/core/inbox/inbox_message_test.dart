@@ -114,6 +114,21 @@ void main() {
     expect(messages!.map((message) => message.id), ['new', 'live', 'old']);
   });
 
+  test('every giftcard kind shows the gift glyph', () {
+    final messages = parseInboxMessages({
+      'items': [
+        {'id': 'gifted', 'kind': 'giftcard.gifted'},
+        {'id': 'received', 'kind': 'giftcard.received'},
+        {'id': 'other', 'kind': 'account.security'},
+      ],
+    }, now: _now);
+
+    expect(
+      {for (final message in messages!) message.id: message.isGiftCard},
+      {'gifted': true, 'received': true, 'other': false},
+    );
+  });
+
   test('tolerates missing fields and unknown kinds', () {
     final messages = parseInboxMessages({
       'items': [
