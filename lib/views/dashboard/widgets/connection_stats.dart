@@ -114,10 +114,9 @@ class _Count extends StatelessWidget {
     return Text(
       dashboardCount(count),
       maxLines: 1,
-      style: DashboardText.figure(context, AppTextStyle.title2).copyWith(
-        letterSpacing: 0,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
+      // The title2 figure of the other dashboard cards, 22/28 at 700, with
+      // its digits at their own width so a count never shifts.
+      style: TjText.number(TjText.desktopTitle(context)),
     );
   }
 }

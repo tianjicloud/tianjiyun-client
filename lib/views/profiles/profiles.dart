@@ -28,11 +28,16 @@ import 'preview.dart';
 
 const _infoGap = 4.0;
 
+/// A profile card's name, and the line under it; [_profileItemHeight] fits
+/// one line of each.
+const TjTextStep _profileTitleStyle = TjText.title2;
+const TjTextStep _profileSubtitleStyle = TjText.footnote;
+
 double get _profileItemHeight {
   final measure = globalState.measure;
-  return measure.textHeight(AppTextStyle.headline) +
+  return measure.lineHeight(_profileTitleStyle) +
       _infoGap +
-      measure.textHeight(AppTextStyle.footnote) +
+      measure.lineHeight(_profileSubtitleStyle) +
       2 * listRowVerticalPadding;
 }
 
@@ -2262,12 +2267,12 @@ class _ProfileCardTitle extends StatelessWidget {
         ChipTitle(
           title: profile.realLabel,
           expire: expire,
-          style: TjText.title2(context),
+          style: _profileTitleStyle(context),
         ),
         const SizedBox(height: _infoGap),
         Text(
           subtitle,
-          style: TjText.footnote(
+          style: _profileSubtitleStyle(
             context,
           ).copyWith(color: context.colorScheme.onSurface).toLighter,
           maxLines: 1,

@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -360,7 +361,9 @@ class _TrackerInfoGroupedListState
       download += trackerInfo.downloadSpeed ?? 0;
     }
     final color = context.colorScheme.onSurfaceVariant;
-    final style = AppTextStyle.caption1.of(context).toTabular;
+    final style = TjText.captionRegular(
+      context,
+    ).toTabular.copyWith(color: DefaultTextStyle.of(context).style.color);
     WidgetSpan arrow(Glyph glyph) => WidgetSpan(
       alignment: PlaceholderAlignment.middle,
       child: GlyphIcon(glyph, size: 12, color: color),

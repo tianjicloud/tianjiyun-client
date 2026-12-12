@@ -561,9 +561,10 @@ class _RequestsViewState extends ConsumerState<RequestsView>
         child: Center(
           child: Text(
             label,
-            style: (mobile ? AppTextStyle.caption1 : AppTextStyle.footnote)
-                .of(context, emphasized: true)
-                .copyWith(
+            style:
+                (mobile ? TjText.captionStrong : TjText.footnoteStrong)(
+                  context,
+                ).copyWith(
                   color: selected ? colorScheme.surface : colorScheme.onSurface,
                 ),
           ),

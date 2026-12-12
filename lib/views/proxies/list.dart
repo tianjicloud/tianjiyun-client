@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
@@ -783,13 +784,13 @@ class _GroupSummary extends ConsumerWidget {
           group.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.callout.of(context, emphasized: true),
+          style: proxyGroupNameStyle(context),
         ),
         const SizedBox(height: 2),
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: SizedBox(
-            height: AppTextStyle.caption2.of(context).height ?? 16,
+            height: globalState.measure.lineHeight(proxyGroupSummaryStyle),
             child: health != null
                 ? Text(
                     context.appLocalizations.proxyAvailability(
@@ -798,7 +799,9 @@ class _GroupSummary extends ConsumerWidget {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.caption2.of(context).toLight,
+                    style: proxyGroupSummaryStyle(
+                      context,
+                    ).copyWith(color: context.colorScheme.onSurface).toLight,
                   )
                 : Align(
                     alignment: Alignment.centerLeft,

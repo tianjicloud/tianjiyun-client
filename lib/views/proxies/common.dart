@@ -2,40 +2,56 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/typography.dart';
 
 const proxyGridSpacing = 8.0;
 
 double businessListItemHeight(BuildContext context) => MacOSStyle.of(context)
     ? MacOSMetrics.singleLineRowHeight(context, fallback: 30) +
-          globalState.measure.textHeight(AppTextStyle.caption1) +
+          globalState.measure.lineHeight(TjText.captionRegular) +
           12
     : 48;
 
+/// The group header of the list layout: the group name over its summary
+/// line, inside the header's insets.
 double get listHeaderHeight {
   final measure = globalState.measure;
   return 20 +
-      measure.textHeight(AppTextStyle.callout) +
+      measure.lineHeight(proxyGroupNameStyle) +
       2 +
-      measure.textHeight(AppTextStyle.caption1) +
+      measure.lineHeight(proxyGroupSummaryStyle) +
       2;
 }
+
+/// A group header's name in the list layout.
+const TjTextStep proxyGroupNameStyle = TjText.bodyStrong;
+
+/// The line under a group header's name: its availability, or the proxy in
+/// use, which share one slot.
+const TjTextStep proxyGroupSummaryStyle = TjText.captionRegular;
+
+/// A proxy card's name, on one line in the compact card and two otherwise.
+const TjTextStep proxyNameStyle = TjText.rowTitle;
+
+/// A proxy card's protocol line.
+const TjTextStep proxyTypeStyle = TjText.footnote;
+
+/// A proxy card's delay, and the size of the bolt that stands in for it.
+const TjTextStep proxyDelayStyle = TjText.microStrong;
 
 double getItemHeight(ProxyCardType proxyCardType) {
   final measure = globalState.measure;
   final baseHeight =
       16 +
-      measure.textHeight(AppTextStyle.subheadline) * 2 +
-      measure.textHeight(AppTextStyle.footnote) +
+      measure.lineHeight(proxyNameStyle) * 2 +
+      measure.lineHeight(proxyTypeStyle) +
       8 +
       4;
   return switch (proxyCardType) {
-    ProxyCardType.loose =>
-      baseHeight + measure.textHeight(AppTextStyle.caption2) + 6,
+    ProxyCardType.loose => baseHeight + measure.lineHeight(proxyDelayStyle) + 6,
     ProxyCardType.standard => baseHeight,
-    ProxyCardType.compact =>
-      baseHeight - measure.textHeight(AppTextStyle.subheadline),
+    ProxyCardType.compact => baseHeight - measure.lineHeight(proxyNameStyle),
   };
 }
 
