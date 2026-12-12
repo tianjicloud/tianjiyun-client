@@ -117,6 +117,46 @@ Future<ProviderContainer> _pumpSidebar(
 }
 
 void main() {
+  testWidgets('selected navigation glyphs use opaque body fill', (
+    tester,
+  ) async {
+    const glyphs = [
+      AppGlyphs.businessHomeFilled,
+      AppGlyphs.route,
+      AppGlyphs.userFilled,
+      AppGlyphs.gear,
+    ];
+    for (final glyph in glyphs) {
+      await tester.pumpWidget(
+        BusinessNavigationGlyph(
+          glyph: glyph,
+          selected: true,
+          color: const Color(0xFF2675E8),
+          size: 24,
+        ),
+      );
+      final glyphFinder = find.byType(BusinessNavigationGlyph);
+      expect(glyphFinder, findsOneWidget);
+      final selectedGlyph = tester.widget<BusinessNavigationGlyph>(glyphFinder);
+      expect(selectedGlyph.fill, 1.0);
+      expect(selectedGlyph.fillColor.a, 1.0);
+
+      await tester.pumpWidget(
+        BusinessNavigationGlyph(
+          glyph: glyph,
+          selected: false,
+          color: const Color(0xFF2675E8),
+          size: 24,
+        ),
+      );
+      final unselectedGlyph = tester.widget<BusinessNavigationGlyph>(
+        find.byType(BusinessNavigationGlyph),
+      );
+      expect(unselectedGlyph.fill, 0.0);
+      expect(unselectedGlyph.fillColor.a, 0.0);
+    }
+  });
+
   setUp(() {
     navigationPort = navigation;
     addTearDown(() => navigationPort = null);
@@ -170,7 +210,7 @@ void main() {
       matching: find.byWidgetPredicate(
         (widget) =>
             widget is BusinessNavigationGlyph &&
-            widget.glyph == AppGlyphs.businessHome,
+            widget.glyph == AppGlyphs.businessHomeFilled,
       ),
     );
     expect(tester.getCenter(dashboardGlyph).dy, moreOrLessEquals(rowCenter));

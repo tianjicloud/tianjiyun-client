@@ -46,7 +46,7 @@ const _groups = [
 Profile _profile() =>
     Profile.normal(
       label: 'Tianji',
-      url: 'https://sub1.tianjiyun.org/s/sidebar',
+      url: 'https://sub1.tianjiyun.org/s/sidebar1',
     ).copyWith(
       subscriptionInfo: SubscriptionInfo(
         upload: 20 * 1024 * 1024 * 1024,
@@ -80,12 +80,16 @@ void main() {
       );
     }
   }
-  testWidgets(
-    'sidebar phone dock selected home',
-    (tester) => _capturePhone(tester),
-    skip: !_run,
-    timeout: const Timeout(Duration(seconds: 300)),
-  );
+  for (final destination in _Destination.values.where(
+    (destination) => destination != _Destination.settings,
+  )) {
+    testWidgets(
+      'sidebar phone dock selected ${destination.name}',
+      (tester) => _capturePhone(tester, destination),
+      skip: !_run,
+      timeout: const Timeout(Duration(seconds: 300)),
+    );
+  }
 }
 
 Future<void> _capture(
@@ -158,6 +162,7 @@ Future<void> _capture(
     await _captureImage(
       tester,
       'sidebar-${_platformFileName(platform)}-${_destinationFileName(destination)}.png',
+      zoomRect: const Rect.fromLTWH(0, 0, 220, 800),
     );
   } finally {
     _resetPlatform();
@@ -165,7 +170,10 @@ Future<void> _capture(
   }
 }
 
-Future<void> _capturePhone(WidgetTester tester) async {
+Future<void> _capturePhone(
+  WidgetTester tester,
+  _Destination destination,
+) async {
   await _prepare(tester);
   const size = Size(390, 844);
   final profile = _profile();
@@ -193,7 +201,14 @@ Future<void> _capturePhone(WidgetTester tester) async {
               themeMode: ThemeMode.light,
               debugShowCheckedModeBanner: false,
               child: fidelityPhoneShell(
-                selected: PageLabel.dashboard,
+                selected: switch (destination) {
+                  _Destination.dashboard => PageLabel.dashboard,
+                  _Destination.proxies => PageLabel.proxies,
+                  _Destination.account => PageLabel.account,
+                  _Destination.settings => throw StateError(
+                    'Settings are not part of the phone dock',
+                  ),
+                },
                 child: const BusinessDashboardView(
                   platform: SupportPlatform.Android,
                 ),
@@ -205,7 +220,11 @@ Future<void> _capturePhone(WidgetTester tester) async {
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await _captureImage(tester, 'sidebar-phone-dock-home.png');
+    await _captureImage(
+      tester,
+      'sidebar-phone-dock-${_destinationFileName(destination)}.png',
+      zoomRect: const Rect.fromLTWH(0, 730, 390, 114),
+    );
   } finally {
     _resetPlatform();
     debugDisableShadows = true;
@@ -270,6 +289,7 @@ ProviderContainer _container(Profile profile, Size size, ThemeProps theme) {
       runTimeProvider.overrideWithValue(8064000),
       suspendProvider.overrideWithValue(false),
       desktopTakeoverProvider.overrideWithValue(DesktopTakeover.tun),
+      healthServiceProvider.overrideWith(_ScreenshotHealthService.new),
     ],
   );
   container.listen(themeSettingProvider, (_, _) {});
@@ -278,6 +298,11 @@ ProviderContainer _container(Profile profile, Size size, ThemeProps theme) {
       .read(trafficsProvider.notifier)
       .addTraffic(const Traffic(down: 2516582, up: 319488));
   return container;
+}
+
+class _ScreenshotHealthService extends HealthService {
+  @override
+  HealthServiceState build() => const HealthServiceState(loaded: true);
 }
 
 void _setPlatform({required bool macOS, required bool phone}) {
@@ -308,7 +333,11 @@ void _setViewport(WidgetTester tester, Size size) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-Future<void> _captureImage(WidgetTester tester, String filename) async {
+Future<void> _captureImage(
+  WidgetTester tester,
+  String filename, {
+  required Rect zoomRect,
+}) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(_screenKey),
   );
@@ -316,12 +345,35 @@ Future<void> _captureImage(WidgetTester tester, String filename) async {
   final png = await tester.runAsync(
     () => image.toByteData(format: ui.ImageByteFormat.png),
   );
+  final zoomRecorder = ui.PictureRecorder();
+  final zoomCanvas = Canvas(zoomRecorder);
+  zoomCanvas.scale(3);
+  zoomCanvas.drawImageRect(
+    image,
+    zoomRect,
+    Rect.fromLTWH(0, 0, zoomRect.width, zoomRect.height),
+    Paint()..filterQuality = FilterQuality.none,
+  );
+  final zoomImage = await zoomRecorder.endRecording().toImage(
+    (zoomRect.width * 3).round(),
+    (zoomRect.height * 3).round(),
+  );
+  final zoomPng = await tester.runAsync(
+    () => zoomImage.toByteData(format: ui.ImageByteFormat.png),
+  );
   image.dispose();
+  zoomImage.dispose();
   if (png == null) throw StateError('Could not encode $filename');
+  if (zoomPng == null) throw StateError('Could not encode zoom for $filename');
   await tester.runAsync(
     () => File(
       '$_acceptanceDirectory/$filename',
     ).writeAsBytes(png.buffer.asUint8List(), flush: true),
+  );
+  await tester.runAsync(
+    () => File(
+      '$_acceptanceDirectory/sidebar-zoom-${filename.substring('sidebar-'.length)}',
+    ).writeAsBytes(zoomPng.buffer.asUint8List(), flush: true),
   );
   await tester.pumpWidget(const SizedBox.shrink());
 }

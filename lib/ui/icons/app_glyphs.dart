@@ -1062,10 +1062,20 @@ abstract final class AppGlyphs {
     GlyphPath('M4 11l8-7 8 7v9H4z', role: GlyphRole.body),
   ]);
 
+  static const businessHomeFilled = Glyph([
+    GlyphPath('M4 11l8-7 8 7v9H4z', role: GlyphRole.body),
+    GlyphPath('M10 20v-6h4v6', role: GlyphRole.detail),
+  ]);
+
   /// 与设计稿 kit 的 'user' 一致：头 + 肩（线性，无外圈）。
   static const user = Glyph([
     GlyphCircle(12, 8, 4),
     GlyphPath('M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', role: GlyphRole.line),
+  ]);
+
+  static const userFilled = Glyph([
+    GlyphCircle(12, 8, 4),
+    GlyphPath('M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6z', role: GlyphRole.body),
   ]);
 
   /// 与设计稿 kit 的 'gear' 一致：中心圆 + 八向短线。
