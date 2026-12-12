@@ -596,41 +596,56 @@ class _OverrideList<K extends OverrideKey, M> extends ConsumerWidget {
     final addEntry = spec.target.addEntry(appLocalizations);
     void handleAdd() => showOverrideAddSheet(context, ref, spec);
     return ListView(
-      padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
+      padding: ViewScope.isMobileOf(context)
+          ? EdgeInsets.only(bottom: 16 + context.bottomInset)
+          : EdgeInsets.fromLTRB(
+              TjSpace.pageGutter(context),
+              0,
+              TjSpace.pageGutter(context),
+              16 + context.bottomInset,
+            ),
       children: [
         if (spec.target.issues case final issues?)
-          CustomIssuesBanner(issues: ref.watch(issues)),
+          TjDesktopContent(
+            child: CustomIssuesBanner(issues: ref.watch(issues)),
+          ),
         for (final (title, keys) in spec.sectionsOf(appLocalizations, entries))
-          Padding(
-            padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
-            child: TjDetailGroup(
-              key: ValueKey(title),
-              title: title,
-              footer: spec.footerOf(keys, appLocalizations),
-              children: [
-                for (final key in keys)
-                  OverrideEntry(
-                    key: ValueKey(key),
-                    spec: spec,
-                    overrideKey: key,
-                  ),
-              ],
+          TjDesktopContent(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
+              child: TjDetailGroup(
+                key: ValueKey(title),
+                title: title,
+                footer: spec.footerOf(keys, appLocalizations),
+                children: [
+                  for (final key in keys)
+                    OverrideEntry(
+                      key: ValueKey(key),
+                      spec: spec,
+                      overrideKey: key,
+                    ),
+                ],
+              ),
             ),
           ),
         if (canAdd)
-          Padding(
-            padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
-            child: TjDetailGroup(
-              children: [
-                TjAddRow(
-                  key: const ValueKey(#add),
-                  label: addEntry,
-                  onTap: handleAdd,
-                ),
-              ],
+          TjDesktopContent(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: TjDetailPage.groupGap),
+              child: TjDetailGroup(
+                children: [
+                  TjAddRow(
+                    key: const ValueKey(#add),
+                    label: addEntry,
+                    onTap: handleAdd,
+                  ),
+                ],
+              ),
             ),
           ),
-        TjFootnote(spec.target.description(appLocalizations)),
+        TjDesktopContent(
+          child: TjFootnote(spec.target.description(appLocalizations)),
+        ),
       ],
     );
   }

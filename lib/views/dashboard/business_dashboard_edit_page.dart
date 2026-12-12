@@ -35,21 +35,21 @@ class BusinessDashboardEditPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              desktop ? gutter : TjSpace.pageInset,
-              desktop ? 10 : top + 20,
-              desktop ? gutter : TjSpace.pageInset,
-              0,
-            ),
-            child: desktop
-                ? _DesktopHeader(onReset: reset)
-                : _MobileHeader(
+          desktop
+              ? _DesktopHeader(onReset: reset)
+              : Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    TjSpace.pageInset,
+                    top + 20,
+                    TjSpace.pageInset,
+                    0,
+                  ),
+                  child: _MobileHeader(
                     title: strings.homeCardsTitle,
                     resetLabel: strings.reset,
                     onReset: reset,
                   ),
-          ),
+                ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               desktop ? gutter : TjSpace.pageInset,
@@ -59,9 +59,8 @@ class BusinessDashboardEditPage extends ConsumerWidget {
             ),
             child: Text(
               strings.businessDashboardEditorHint,
-              style: TjText.footnote(
-                context,
-              ).copyWith(color: context.colorScheme.onSurfaceVariant),
+              style: TjText.footnote(context)
+                  .copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
           ),
           Expanded(
@@ -140,9 +139,8 @@ class _MobileHeader extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 resetLabel,
-                style: TjText.subheadlineStrong(
-                  context,
-                ).copyWith(color: accentInkOf(context.colorScheme)),
+                style: TjText.subheadlineStrong(context)
+                    .copyWith(color: accentInkOf(context.colorScheme)),
               ),
             ),
           ),
@@ -160,20 +158,8 @@ class _DesktopHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(
-            '‹ ${strings.businessHome} / ${strings.homeCardsTitle}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BusinessText.pageTitle(context),
-          ),
-        ),
-        if (!MacOSStyle.of(context))
-          FocusRing(
+    final reset = !MacOSStyle.of(context)
+        ? FocusRing(
             shape: AppShape.all(12),
             child: PressRegion(
               onTap: onReset,
@@ -198,16 +184,19 @@ class _DesktopHeader extends StatelessWidget {
                     ),
                     Text(
                       strings.reset,
-                      style: TjText.footnote(
-                        context,
-                      ).copyWith(color: context.colorScheme.onSurface),
+                      style: TjText.footnote(context)
+                          .copyWith(color: context.colorScheme.onSurface),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-      ],
+          )
+        : null;
+    return TjDesktopSubpageBar(
+      title: strings.homeCardsTitle,
+      crumb: strings.businessHome,
+      actions: [?reset],
     );
   }
 }

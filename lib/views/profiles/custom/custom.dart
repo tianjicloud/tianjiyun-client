@@ -608,7 +608,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
                 illustration: NullStatusIllustration.profile,
               ),
               child: ScrollConfiguration(
-                behavior: const ShowBarScrollBehavior(),
+                behavior: const TjShowBarScrollBehavior(),
                 child: ArrivalCacheExtentBuilder(
                   builder: (cacheExtent) => LayoutBuilder(
                     builder: (context, constraints) {

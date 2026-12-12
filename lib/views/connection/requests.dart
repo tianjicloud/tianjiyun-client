@@ -852,7 +852,7 @@ class _RecentFeedState extends State<_RecentFeed> {
               );
               final groups = widget.filters.groupsOf(requests, reverse: true);
               if (groups != null) {
-                return FloatingScrollbar(
+                return TjFloatingScrollbar(
                   controller: _scrollController,
                   hintBuilder: (fraction) {
                     final index = (fraction * (groups.length - 1)).round();
@@ -871,7 +871,7 @@ class _RecentFeedState extends State<_RecentFeed> {
               }
               return Align(
                 alignment: Alignment.topCenter,
-                child: FloatingScrollbar(
+                child: TjFloatingScrollbar(
                   controller: _scrollController,
                   hintBuilder: (fraction) {
                     final index = (fraction * (requests.length - 1)).round();

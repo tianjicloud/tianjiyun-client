@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 abstract final class TjSpace {
+  static const contentMaxWidth = 680.0;
   static const xxs = 4.0;
   static const xs = 8.0;
   static const sm = 12.0;

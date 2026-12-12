@@ -299,7 +299,7 @@ class ProxyGroupView extends ConsumerWidget {
         },
       );
     }
-    return Scrollbar(
+    return TjScrollbar(
       controller: controller,
       thumbVisibility: true,
       child: GridView.builder(

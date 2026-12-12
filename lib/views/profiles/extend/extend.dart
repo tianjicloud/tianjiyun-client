@@ -137,7 +137,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
           body: LayoutBuilder(
             builder: (context, constraints) {
               final modePane = ScrollConfiguration(
-                behavior: const ShowBarScrollBehavior(),
+                behavior: const TjShowBarScrollBehavior(),
                 child: CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(
@@ -151,7 +151,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
                 ),
               );
               final contentPane = ScrollConfiguration(
-                behavior: const ShowBarScrollBehavior(),
+                behavior: const TjShowBarScrollBehavior(),
                 child: CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(
@@ -166,7 +166,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
               );
               if (!system.isDesktop || constraints.maxWidth < 900) {
                 return ScrollConfiguration(
-                  behavior: const ShowBarScrollBehavior(),
+                  behavior: const TjShowBarScrollBehavior(),
                   child: CustomScrollView(
                     slivers: [
                       SliverToBoxAdapter(

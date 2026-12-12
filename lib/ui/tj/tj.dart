@@ -15,5 +15,6 @@ export 'tj_section.dart';
 export 'tj_sheet.dart';
 export 'tj_stat.dart';
 export 'tj_subpage_header.dart';
+export 'tj_scroll_behavior.dart';
 export 'tj_switch.dart';
 export 'tokens.dart';

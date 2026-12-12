@@ -347,7 +347,7 @@ class _EditGlobalAddedRulesState extends ConsumerState<_EditGlobalAddedRules> {
           ),
         ),
         child: ScrollConfiguration(
-          behavior: const ShowBarScrollBehavior(),
+          behavior: const TjShowBarScrollBehavior(),
           child: Builder(
             builder: (context) => CustomScrollView(
               slivers: [

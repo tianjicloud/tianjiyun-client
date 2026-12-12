@@ -246,7 +246,7 @@ class _ListEditorPageState<T, K> extends ConsumerState<ListEditorPage<T, K>> {
                     selected,
                     reorderable: !isSearching,
                   );
-                  return Scrollbar(
+                  return TjScrollbar(
                     controller: _scrollController,
                     child: ArrivalCacheExtentBuilder(
                       builder: (cacheExtent) => isSearching
