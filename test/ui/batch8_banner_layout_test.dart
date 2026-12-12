@@ -83,7 +83,7 @@ void main() {
   });
 
   test('the phone banner top keeps its clearance', () {
-    _overrideSystem(desktop: true, windows: true);
+    _overrideSystem(desktop: false);
     final container = _container(const Size(390, 844));
     expect(container.read(overlayTopOffsetProvider), 59);
   });
@@ -138,7 +138,7 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    _overrideSystem(desktop: true, windows: true);
+    _overrideSystem(desktop: false);
     final container = _container(const Size(390, 844));
     final topInset = container.read(overlayTopOffsetProvider);
     final host = GlobalKey<BannerHostState>();
