@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "Live traffic",
   "homeLast60Seconds": "Last 60 seconds",
   "homeExitIp": "Exit IP",
+  "homeExitIpUnavailable": "Temporalmente no disponible",
   "homeSubscriptionTraffic": "Subscription & traffic",
   "homeTunHint": "Adaptador virtual: todas las apps pasan por 天机云, incluidos juegos y herramientas de línea de comandos que ignoran el proxy del sistema. Sin autorización vuelve al proxy del sistema y se restablece al autorizar.",
   "homeOutboundRuleHint": "Domestic direct, foreign proxied",

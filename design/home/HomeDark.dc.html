@@ -36,10 +36,11 @@ button{font:inherit;cursor:pointer}
       </div>
       <button style="border: 0; padding: 0; background: transparent; color: {{c.fg}}; display: flex; align-items: center; gap: 10px; text-align: left">
         <span style="font-size: 11px; padding: 3px 7px; border-radius: 8px; background: {{c.inset}}; color: {{c.sub}}">JP</span>
-        <span style="font-size: 21px; font-weight: 700; flex: 1">东京家宽 · 04</span>
+        <span style="font-size: 21px; font-weight: 700; flex: 1">东京 · 10</span>
         <span style="font-size: 12px; color: {{c.sub}}">切换</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{c.sub}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
       </button>
+      <span style="font-size: 11px; color: {{c.sub}}; margin-left: 38px">指定节点</span>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
         <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 11px; color: {{c.sub}}">延迟</span><span style="font-size: 15px; font-weight: 600; color: {{c.good}}">37 ms</span></span>
         <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 11px; color: {{c.sub}}">下载</span><span style="font-size: 15px; font-weight: 600">2.4 MB/s</span></span>
@@ -61,12 +62,12 @@ button{font:inherit;cursor:pointer}
         <div style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 22px; font-weight: 700">46.7</span><span style="font-size: 12px; color: {{c.sub}}">/ 200 GB</span></div>
         <span style="height: 6px; border-radius: 999px; background: {{c.inset}}; display: block"><span style="display: block; width: 23%; height: 6px; border-radius: 999px; background: {{c.accent}}"></span></span>
         <span style="font-size: 11px; color: {{c.sub}}">2028-01-02 到期</span>
-        <span style="margin-top: 2px; font-size: 13px; color: {{c.accentInk}}; font-weight: 600">续费 ›</span>
+        <span style="margin-top: 2px; font-size: 13px; color: {{c.accentInk}}; font-weight: 600">续费 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M9 6l6 6-6 6"></path></svg></span>
       </section>
     </div>
 
     <section style="background: {{c.card}}; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: {{c.shadow}}">
-      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 12px; color: {{c.sub}}">常用线路</span><span style="font-size: 12px; color: {{c.accentInk}}">全部线路 ›</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 12px; color: {{c.sub}}">常用线路</span><span style="font-size: 12px; color: {{c.accentInk}}">全部线路 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M9 6l6 6-6 6"></path></svg></span></div>
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
         <sc-for list="{{lines}}" as="l" hint-placeholder-count="4">
           <span style="background: {{l.bg}}; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">

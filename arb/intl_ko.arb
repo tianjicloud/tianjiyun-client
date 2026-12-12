@@ -1375,6 +1375,7 @@
   "homeRealtimeTraffic": "Live traffic",
   "homeLast60Seconds": "Last 60 seconds",
   "homeExitIp": "Exit IP",
+  "homeExitIpUnavailable": "일시적으로 감지할 수 없습니다",
   "homeSubscriptionTraffic": "Subscription & traffic",
   "homeTunHint": "가상 어댑터: 모든 앱이 天机云를 거치며, 시스템 프록시를 따르지 않는 게임과 명령줄 도구도 포함됩니다. 권한이 없으면 시스템 프록시로 전환되고 허용 후 복구됩니다.",
   "homeOutboundRuleHint": "Domestic direct, foreign proxied",

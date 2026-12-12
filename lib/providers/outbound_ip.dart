@@ -34,6 +34,15 @@ class OutboundIpProbe extends _$OutboundIpProbe
   bool get showUnverifiedFresh => true;
 
   @override
+  int get maxAutomaticRetries => 1;
+
+  @override
+  bool get retryTimedOutFailures => true;
+
+  @override
+  bool get recheckOnPick => true;
+
+  @override
   RoutedProbeState<String, IpInfo> build() {
     ref.listen(routeTrackerProvider, (previous, next) {
       if (previous != null && !previous.proxied && next.proxied) {

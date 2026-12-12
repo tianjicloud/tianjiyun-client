@@ -100,6 +100,7 @@ mixin RoutedProbe<K, V>
   final Map<K, _Landing<V>> _landed = {};
   final Map<K, Timer> _cooling = {};
   final Map<K, List<RouteHit>> _failures = {};
+  final Map<K, int> _failureRetries = {};
   final Map<K, Timer> _retries = {};
   final Map<K, int> _launchPicks = {};
   bool _scheduled = false;
@@ -137,6 +138,15 @@ mixin RoutedProbe<K, V>
 
   @protected
   bool get showUnverifiedFresh => false;
+
+  @protected
+  int? get maxAutomaticRetries => null;
+
+  @protected
+  bool get retryTimedOutFailures => false;
+
+  @protected
+  bool get recheckOnPick => false;
 
   @protected
   Future<RouteCheck> checkRoutes(List<List<RouteHit>> routes) => ref
@@ -196,6 +206,7 @@ mixin RoutedProbe<K, V>
     }
     _watchers.remove(target);
     _failures.remove(target);
+    _failureRetries.remove(target);
     _launchPicks.remove(target);
     final retry = _retries.remove(target);
     retry?.cancel();
@@ -433,9 +444,6 @@ mixin RoutedProbe<K, V>
     );
   }
 
-  /// A failure back before its deadline may be the route settling or a
-  /// connection something else closed, so it shows once a second one through
-  /// the same exits agrees.
   void _show(
     K target,
     ProbeEntry<V> entry,
@@ -445,6 +453,7 @@ mixin RoutedProbe<K, V>
     _retries.remove(target)?.cancel();
     if (entry.phase != ProbePhase.failed) {
       _failures.remove(target);
+      _failureRetries.remove(target);
       entries[target] = entry;
       return;
     }
@@ -455,10 +464,15 @@ mixin RoutedProbe<K, V>
     final previous = _failures[target];
     final hits = entry.stamp?.hits ?? const <RouteHit>[];
     _failures[target] = hits;
-    if (timedOut || previous != null && _sameExits(previous, hits)) {
+    final retries = _failureRetries[target] ?? 0;
+    final limit = maxAutomaticRetries;
+    if (timedOut && !retryTimedOutFailures ||
+        previous != null && _sameExits(previous, hits) ||
+        limit != null && retries >= limit) {
       entries[target] = entry;
       return;
     }
+    _failureRetries[target] = retries + 1;
     _retries[target] = Timer(confirmDelay, () => _retry(target));
   }
 
@@ -482,6 +496,7 @@ mixin RoutedProbe<K, V>
 
   void _forgetFailures(K target) {
     _failures.remove(target);
+    _failureRetries.remove(target);
     _retries.remove(target)?.cancel();
   }
 
@@ -515,14 +530,16 @@ mixin RoutedProbe<K, V>
         _invalidate(target, entries);
       }
     } else if (picked) {
-      // The user's own switch is no churn: asked now, once past the throttle.
       _settle?.cancel();
       _settle = null;
       final failed = [
         for (final MapEntry(:key, :value) in state.entries.entries)
           if (value.phase == ProbePhase.failed) key,
       ];
-      for (final target in {..._retries.keys, ..._inFlight.keys, ...failed}) {
+      for (final target
+          in recheckOnPick
+              ? _watchers.keys.toSet()
+              : {..._retries.keys, ..._inFlight.keys, ...failed}) {
         if (_watchers.containsKey(target)) {
           _forgetFailures(target);
           _due[target] = (

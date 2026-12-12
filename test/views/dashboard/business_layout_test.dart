@@ -413,7 +413,7 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.text('更改 ›'));
+      await tester.tap(find.text('更改'));
       await tester.pump();
       expect(container.read(currentPageLabelProvider), PageLabel.tools);
       expect(container.read(macOSSettingsSelectionProvider), 'network');

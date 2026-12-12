@@ -1985,6 +1985,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeEditCards": MessageLookupByLibrary.simpleMessage("编辑卡片"),
     "homeEditHomeCards": MessageLookupByLibrary.simpleMessage("编辑首页卡片"),
     "homeExitIp": MessageLookupByLibrary.simpleMessage("出口 IP"),
+    "homeExitIpUnavailable": MessageLookupByLibrary.simpleMessage("暂时无法检测"),
     "homeExpiredNotice": MessageLookupByLibrary.simpleMessage("套餐已过期，续费后即可连接"),
     "homeExpiredStatus": MessageLookupByLibrary.simpleMessage("未连接 · 套餐已过期"),
     "homeLast60Seconds": MessageLookupByLibrary.simpleMessage("近 60 秒"),
