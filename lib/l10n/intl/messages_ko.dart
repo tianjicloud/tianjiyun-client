@@ -3009,6 +3009,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "클립보드에서 가져오기",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("피어"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "사진 보관함을 열 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("앨범에서 선택"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("창 고정"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("WebDAV를 연결하세요"),

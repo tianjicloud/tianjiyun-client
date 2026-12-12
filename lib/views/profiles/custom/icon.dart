@@ -8,6 +8,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -348,7 +349,7 @@ class _IconPickerViewState extends ConsumerState<IconPickerView> {
             if (isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: NullStatus(
+                child: TjNullStatus(
                   label: _query.isNotEmpty
                       ? appLocalizations.noSearchResults
                       : appLocalizations.iconSetsEmptyTip,

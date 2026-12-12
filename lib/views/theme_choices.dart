@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/business_style.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,14 +62,20 @@ class BusinessThemeChoices extends ConsumerWidget {
                               ThemeMode.dark => labels.dark,
                               ThemeMode.system => labels.businessFollowSystem,
                             },
-                            style: AppTextStyle.custom(
-                              context,
-                              size: 13,
-                              leading: 18,
-                              weight: selected == mode
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                            ),
+                            // The appearance page's choice labels: 12,
+                            // semibold where chosen.
+                            style:
+                                (selected == mode
+                                        ? TjText.captionStrong(context)
+                                        : TjText.captionRegular(context))
+                                    .copyWith(
+                                      color:
+                                          selected == mode ||
+                                              context.colorScheme.brightness ==
+                                                  Brightness.dark
+                                          ? context.colorScheme.onSurface
+                                          : const Color(0xFF4A5060),
+                                    ),
                           ),
                         ],
                       ),

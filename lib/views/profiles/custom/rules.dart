@@ -204,7 +204,7 @@ class _CustomRulesViewState extends ConsumerState<CustomRulesView> {
       isLoading: all == null,
       isEmpty: rules.isEmpty,
       isSearching: _query.isNotEmpty,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: appLocalizations.ruleEmpty,
         illustration: NullStatusIllustration.data,
       ),
@@ -225,7 +225,7 @@ class _CustomRulesViewState extends ConsumerState<CustomRulesView> {
                 children: [
                   Text(
                     appLocalizations.customRuleCardTitle,
-                    style: BusinessText.cardTitle(context),
+                    style: TjText.title2(context),
                   ),
                   const Spacer(),
                   if (_showSearch)
@@ -536,9 +536,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                 action.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.listTitleStyle.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+                style: TjText.rowValue(context),
               ),
             ),
           ),
@@ -639,7 +637,9 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                 ruleProvider ?? appLocalizations.selectRuleSet,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.listTitleStyle.copyWith(color: foregroundColor),
+                style: TjText.rowValue(
+                  context,
+                ).copyWith(color: foregroundColor),
               ),
             ),
           ),
@@ -736,9 +736,9 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                     target ?? appLocalizations.selectSplitStrategy,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.listTitleStyle.copyWith(
-                      color: foregroundColor,
-                    ),
+                    style: TjText.rowValue(
+                      context,
+                    ).copyWith(color: foregroundColor),
                   ),
                 ),
               ),
@@ -823,7 +823,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
           top: context.sectionsTopPadding,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.basicInfo,
             items: [
               _buildTypeItem(rule.ruleAction),
@@ -835,14 +835,14 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
             ],
           ),
           if (rule.ruleAction.hasParams)
-            generateSection(
+            tjGroupSection(
               title: appLocalizations.additionalParameters,
               items: [
                 _buildNoResolveItem(rule.noResolve, rule.src),
                 _buildSrcItem(rule.src),
               ],
             ),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.action,
             items: [
               if (rule.id != -1)

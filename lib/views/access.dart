@@ -358,7 +358,7 @@ class _AccessViewState extends ConsumerState<AccessView>
       isEmpty: packages.isEmpty,
       isSearching: isSearching,
       loadingStatus: const Center(child: ActivityIndicator.page()),
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: context.appLocalizations.noData,
         illustration: NullStatusIllustration.apps,
       ),
@@ -368,7 +368,7 @@ class _AccessViewState extends ConsumerState<AccessView>
 
   Widget _buildInstalledAppsPermissionStatus() {
     final appLocalizations = context.appLocalizations;
-    return NullStatus(
+    return TjNullStatus(
       label: appLocalizations.installedAppsPermissionRequired,
       description: appLocalizations.installedAppsPermissionDesc,
       illustration: NullStatusIllustration.permission,

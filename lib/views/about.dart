@@ -113,7 +113,7 @@ class AboutView extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 8),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.more,
             items: [
               _buildLinkItem(
@@ -161,7 +161,7 @@ class AboutView extends ConsumerWidget {
               ),
             ],
           ),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.otherContributors,
             items: [
               for (final contributor in _contributors)
@@ -221,12 +221,7 @@ class AboutView extends ConsumerWidget {
             leading: null,
             title: Text(
               '‹ ${l10n.settings} / ${l10n.about}',
-              style: AppTextStyle.custom(
-                context,
-                size: 22,
-                leading: 28,
-                weight: FontWeight.w700,
-              ).copyWith(color: context.colorScheme.onSurface),
+              style: TjText.desktopTitle(context),
             ),
             actions: const [],
             top: TjPageToolbar.topOf(context),
@@ -280,7 +275,7 @@ class AboutView extends ConsumerWidget {
                               title: l10n.businessDisclaimerAndPrivacy,
                               onTap: () => BaseNavigator.push(
                                 context,
-                                const DisclaimerView(),
+                                DisclaimerView(desktopCrumb: l10n.about),
                               ),
                             ),
                           ],
@@ -405,8 +400,10 @@ class AboutView extends ConsumerWidget {
                   children: [
                     TjRow.nav(
                       title: l10n.businessDisclaimerAndPrivacy,
-                      onTap: () =>
-                          BaseNavigator.push(context, const DisclaimerView()),
+                      onTap: () => BaseNavigator.push(
+                        context,
+                        DisclaimerView(desktopCrumb: l10n.about),
+                      ),
                     ),
                     TjRow.nav(
                       title: l10n.businessOpenSource,
@@ -752,9 +749,7 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Text(
           label,
-          style: AppTextStyle.caption1
-              .of(context, emphasized: true)
-              .copyWith(color: foregroundColor),
+          style: TjText.captionStrong(context).copyWith(color: foregroundColor),
         ),
       ),
     );

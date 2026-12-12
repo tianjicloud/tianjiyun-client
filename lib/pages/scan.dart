@@ -627,7 +627,7 @@ class _ScannerError extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final status = switch (errorCode) {
-      MobileScannerErrorCode.permissionDenied => NullStatus(
+      MobileScannerErrorCode.permissionDenied => TjNullStatus(
         label: appLocalizations.cameraPermissionRequired,
         description: appLocalizations.cameraPermissionDesc,
         illustration: NullStatusIllustration.permission,
@@ -638,11 +638,11 @@ class _ScannerError extends StatelessWidget {
           onPressed: onOpenSettings,
         ),
       ),
-      MobileScannerErrorCode.unsupported => NullStatus(
+      MobileScannerErrorCode.unsupported => TjNullStatus(
         label: appLocalizations.cameraUnavailable,
         illustration: NullStatusIllustration.camera,
       ),
-      _ => NullStatus(
+      _ => TjNullStatus(
         label: appLocalizations.cameraUnavailable,
         illustration: NullStatusIllustration.camera,
         action: TonalButton(

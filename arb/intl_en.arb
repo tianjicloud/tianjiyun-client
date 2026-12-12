@@ -2332,6 +2332,7 @@
   "renameLook": "Rename",
   "deleteLook": "Delete",
   "saveLookFailed": "Couldn’t save this look. Please try again.",
+  "photoLibraryOpenFailed": "Couldn’t open the photo library. Please try again later.",
   "launcherIconDefault": "Default",
   "launcherIconMinimalWhite": "Minimal white",
   "launcherIconBlueWhite": "White on blue",

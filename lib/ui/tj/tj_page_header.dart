@@ -6,6 +6,7 @@ import 'package:fl_clash/ui/macos_style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'tj_subpage_header.dart';
 import 'tokens.dart';
 
 class BusinessPageStyle extends InheritedWidget {
@@ -63,18 +64,32 @@ class TjPageHeader extends StatelessWidget {
     assert(actions.length <= 2, 'A TjPageHeader holds at most two actions.');
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
+    final mobile = ViewScope.isMobileOf(context);
+    void pop() => context.safeNestedPop();
+    // A pushed page reads as the Scaffold bar does: the 36 card back and a
+    // 17/600 title on a phone, the bare chevron and 22/700 on a desktop.
+    final pushedPhone = canPop && mobile;
     return TjPageToolbar(
       leading:
           leading ??
-          (canPop
-              ? TjBackButton(onPressed: () => context.safeNestedPop())
-              : null),
+          (!canPop
+              ? null
+              : mobile
+              ? TjSubpageBackButton(onPressed: pop)
+              : TjDesktopBackChevron(onPressed: pop)),
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       actions: actions,
       top: top ?? TjPageToolbar.topOf(context),
-      gutter: gutter,
-      titleStyle: titleStyle,
+      gutter: gutter ?? (pushedPhone ? TjSpace.sm + TjSpace.xxs : null),
+      titleStyle:
+          titleStyle ??
+          (!canPop
+              ? null
+              : mobile
+              ? TjText.title2(context)
+              : TjText.desktopTitle(context)),
       minHeight: minHeight,
+      leadingGap: pushedPhone && leading == null ? TjSpace.sm - 2 : TjSpace.xxs,
     );
   }
 }
@@ -107,6 +122,7 @@ class TjPageToolbar extends StatelessWidget {
     this.gutter,
     this.titleStyle,
     this.minHeight,
+    this.leadingGap = TjSpace.xxs,
   });
 
   final Widget? leading;
@@ -116,6 +132,9 @@ class TjPageToolbar extends StatelessWidget {
   final double? gutter;
   final TextStyle? titleStyle;
   final double? minHeight;
+
+  /// The gap after [leading]; a phone subpage spaces its card back by 10.
+  final double leadingGap;
 
   static const barHeight = 48.0 + TjSpace.xs;
 
@@ -138,7 +157,7 @@ class TjPageToolbar extends StatelessWidget {
             children: [
               if (leading case final leading?) ...[
                 leading,
-                const SizedBox(width: TjSpace.xxs),
+                SizedBox(width: leadingGap),
               ],
               Expanded(
                 child: DefaultTextStyle(

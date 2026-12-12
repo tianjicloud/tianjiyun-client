@@ -691,6 +691,8 @@ abstract class ThemeProps with _$ThemeProps {
     @Default('solid') String background,
     @Default(1) int customBackgroundOverlay,
     String? customBackgroundId,
+    // The preset last applied, which deleting the look in use falls back to.
+    String? lastPresetId,
     @Default([])
     @JsonKey(fromJson: savedThemesFromJson)
     List<SavedThemeProps> savedThemes,

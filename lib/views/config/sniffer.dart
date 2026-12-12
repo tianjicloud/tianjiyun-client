@@ -4,6 +4,7 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -245,13 +246,14 @@ class _SniffView extends ConsumerWidget {
     final ports = ref.watch(_sniffSelector((sniff) => sniff.ports));
     return BaseScaffold(
       title: overrideKey.label(appLocalizations),
+      desktopCrumb: appLocalizations.sniffer,
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
           top: context.sectionsTopPadding,
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             items: [
               ConfigListEditItem(
                 title: (l) => l.ports,

@@ -3358,7 +3358,7 @@ as String?,
 /// @nodoc
 mixin _$ThemeProps {
 
- int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode; bool get followSunriseSunset;@JsonKey(readValue: _readColorStyle) ColorStyle get colorStyle; String get background; int get customBackgroundOverlay; String? get customBackgroundId;@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> get savedThemes; bool get pureBlack; bool get sidebarBlur; bool get followSystemAccent;@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode get liquidGlass; TextScale get textScale;@JsonKey(name: 'systemFontFamily') String? get fontFamily;
+ int? get primaryColor; List<int> get primaryColors; ThemeMode get themeMode; bool get followSunriseSunset;@JsonKey(readValue: _readColorStyle) ColorStyle get colorStyle; String get background; int get customBackgroundOverlay; String? get customBackgroundId; String? get lastPresetId;@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> get savedThemes; bool get pureBlack; bool get sidebarBlur; bool get followSystemAccent;@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode get liquidGlass; TextScale get textScale;@JsonKey(name: 'systemFontFamily') String? get fontFamily;
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3372,20 +3372,20 @@ $ThemePropsCopyWith<ThemeProps> get copyWith => _$ThemePropsCopyWithImpl<ThemePr
 @override
 bool operator ==(Object other) {
   final _this = this as ThemeProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeProps&&(identical(other.primaryColor, _this.primaryColor) || other.primaryColor == _this.primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _this.primaryColors)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.followSunriseSunset, _this.followSunriseSunset) || other.followSunriseSunset == _this.followSunriseSunset)&&(identical(other.colorStyle, _this.colorStyle) || other.colorStyle == _this.colorStyle)&&(identical(other.background, _this.background) || other.background == _this.background)&&(identical(other.customBackgroundOverlay, _this.customBackgroundOverlay) || other.customBackgroundOverlay == _this.customBackgroundOverlay)&&(identical(other.customBackgroundId, _this.customBackgroundId) || other.customBackgroundId == _this.customBackgroundId)&&const DeepCollectionEquality().equals(other.savedThemes, _this.savedThemes)&&(identical(other.pureBlack, _this.pureBlack) || other.pureBlack == _this.pureBlack)&&(identical(other.sidebarBlur, _this.sidebarBlur) || other.sidebarBlur == _this.sidebarBlur)&&(identical(other.followSystemAccent, _this.followSystemAccent) || other.followSystemAccent == _this.followSystemAccent)&&(identical(other.liquidGlass, _this.liquidGlass) || other.liquidGlass == _this.liquidGlass)&&(identical(other.textScale, _this.textScale) || other.textScale == _this.textScale)&&(identical(other.fontFamily, _this.fontFamily) || other.fontFamily == _this.fontFamily));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ThemeProps&&(identical(other.primaryColor, _this.primaryColor) || other.primaryColor == _this.primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _this.primaryColors)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.followSunriseSunset, _this.followSunriseSunset) || other.followSunriseSunset == _this.followSunriseSunset)&&(identical(other.colorStyle, _this.colorStyle) || other.colorStyle == _this.colorStyle)&&(identical(other.background, _this.background) || other.background == _this.background)&&(identical(other.customBackgroundOverlay, _this.customBackgroundOverlay) || other.customBackgroundOverlay == _this.customBackgroundOverlay)&&(identical(other.customBackgroundId, _this.customBackgroundId) || other.customBackgroundId == _this.customBackgroundId)&&(identical(other.lastPresetId, _this.lastPresetId) || other.lastPresetId == _this.lastPresetId)&&const DeepCollectionEquality().equals(other.savedThemes, _this.savedThemes)&&(identical(other.pureBlack, _this.pureBlack) || other.pureBlack == _this.pureBlack)&&(identical(other.sidebarBlur, _this.sidebarBlur) || other.sidebarBlur == _this.sidebarBlur)&&(identical(other.followSystemAccent, _this.followSystemAccent) || other.followSystemAccent == _this.followSystemAccent)&&(identical(other.liquidGlass, _this.liquidGlass) || other.liquidGlass == _this.liquidGlass)&&(identical(other.textScale, _this.textScale) || other.textScale == _this.textScale)&&(identical(other.fontFamily, _this.fontFamily) || other.fontFamily == _this.fontFamily));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ThemeProps;
-  return Object.hash(runtimeType,_this.primaryColor,const DeepCollectionEquality().hash(_this.primaryColors),_this.themeMode,_this.followSunriseSunset,_this.colorStyle,_this.background,_this.customBackgroundOverlay,_this.customBackgroundId,const DeepCollectionEquality().hash(_this.savedThemes),_this.pureBlack,_this.sidebarBlur,_this.followSystemAccent,_this.liquidGlass,_this.textScale,_this.fontFamily);
+  return Object.hash(runtimeType,_this.primaryColor,const DeepCollectionEquality().hash(_this.primaryColors),_this.themeMode,_this.followSunriseSunset,_this.colorStyle,_this.background,_this.customBackgroundOverlay,_this.customBackgroundId,_this.lastPresetId,const DeepCollectionEquality().hash(_this.savedThemes),_this.pureBlack,_this.sidebarBlur,_this.followSystemAccent,_this.liquidGlass,_this.textScale,_this.fontFamily);
 }
 
 @override
 String toString() {
   final _this = this as ThemeProps;
-  return 'ThemeProps(primaryColor: ${_this.primaryColor}, primaryColors: ${_this.primaryColors}, themeMode: ${_this.themeMode}, followSunriseSunset: ${_this.followSunriseSunset}, colorStyle: ${_this.colorStyle}, background: ${_this.background}, customBackgroundOverlay: ${_this.customBackgroundOverlay}, customBackgroundId: ${_this.customBackgroundId}, savedThemes: ${_this.savedThemes}, pureBlack: ${_this.pureBlack}, sidebarBlur: ${_this.sidebarBlur}, followSystemAccent: ${_this.followSystemAccent}, liquidGlass: ${_this.liquidGlass}, textScale: ${_this.textScale}, fontFamily: ${_this.fontFamily})';
+  return 'ThemeProps(primaryColor: ${_this.primaryColor}, primaryColors: ${_this.primaryColors}, themeMode: ${_this.themeMode}, followSunriseSunset: ${_this.followSunriseSunset}, colorStyle: ${_this.colorStyle}, background: ${_this.background}, customBackgroundOverlay: ${_this.customBackgroundOverlay}, customBackgroundId: ${_this.customBackgroundId}, lastPresetId: ${_this.lastPresetId}, savedThemes: ${_this.savedThemes}, pureBlack: ${_this.pureBlack}, sidebarBlur: ${_this.sidebarBlur}, followSystemAccent: ${_this.followSystemAccent}, liquidGlass: ${_this.liquidGlass}, textScale: ${_this.textScale}, fontFamily: ${_this.fontFamily})';
 }
 
 
@@ -3396,7 +3396,7 @@ abstract mixin class $ThemePropsCopyWith<$Res>  {
   factory $ThemePropsCopyWith(ThemeProps value, $Res Function(ThemeProps) _then) = _$ThemePropsCopyWithImpl;
 @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode, bool followSunriseSunset,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode, bool followSunriseSunset,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId, String? lastPresetId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
 });
 
 
@@ -3413,7 +3413,7 @@ class _$ThemePropsCopyWithImpl<$Res>
 
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? followSunriseSunset = null,Object? colorStyle = null,Object? background = null,Object? customBackgroundOverlay = null,Object? customBackgroundId = freezed,Object? savedThemes = null,Object? pureBlack = null,Object? sidebarBlur = null,Object? followSystemAccent = null,Object? liquidGlass = null,Object? textScale = null,Object? fontFamily = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? followSunriseSunset = null,Object? colorStyle = null,Object? background = null,Object? customBackgroundOverlay = null,Object? customBackgroundId = freezed,Object? lastPresetId = freezed,Object? savedThemes = null,Object? pureBlack = null,Object? sidebarBlur = null,Object? followSystemAccent = null,Object? liquidGlass = null,Object? textScale = null,Object? fontFamily = freezed,}) {
   return _then(ThemeProps(
 primaryColor: freezed == primaryColor ? _self.primaryColor : primaryColor // ignore: cast_nullable_to_non_nullable
 as int?,primaryColors: null == primaryColors ? _self.primaryColors : primaryColors // ignore: cast_nullable_to_non_nullable
@@ -3423,6 +3423,7 @@ as bool,colorStyle: null == colorStyle ? _self.colorStyle : colorStyle // ignore
 as ColorStyle,background: null == background ? _self.background : background // ignore: cast_nullable_to_non_nullable
 as String,customBackgroundOverlay: null == customBackgroundOverlay ? _self.customBackgroundOverlay : customBackgroundOverlay // ignore: cast_nullable_to_non_nullable
 as int,customBackgroundId: freezed == customBackgroundId ? _self.customBackgroundId : customBackgroundId // ignore: cast_nullable_to_non_nullable
+as String?,lastPresetId: freezed == lastPresetId ? _self.lastPresetId : lastPresetId // ignore: cast_nullable_to_non_nullable
 as String?,savedThemes: null == savedThemes ? _self.savedThemes : savedThemes // ignore: cast_nullable_to_non_nullable
 as List<SavedThemeProps>,pureBlack: null == pureBlack ? _self.pureBlack : pureBlack // ignore: cast_nullable_to_non_nullable
 as bool,sidebarBlur: null == sidebarBlur ? _self.sidebarBlur : sidebarBlur // ignore: cast_nullable_to_non_nullable
@@ -3524,10 +3525,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  String? lastPresetId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.lastPresetId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
   return orElse();
 
 }
@@ -3545,10 +3546,10 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.fol
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  String? lastPresetId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps():
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.lastPresetId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3565,10 +3566,10 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.fol
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? primaryColor,  List<int> primaryColors,  ThemeMode themeMode,  bool followSunriseSunset, @JsonKey(readValue: _readColorStyle)  ColorStyle colorStyle,  String background,  int customBackgroundOverlay,  String? customBackgroundId,  String? lastPresetId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes,  bool pureBlack,  bool sidebarBlur,  bool followSystemAccent, @JsonKey(readValue: _readLiquidGlass)  LiquidGlassMode liquidGlass,  TextScale textScale, @JsonKey(name: 'systemFontFamily')  String? fontFamily)?  $default,) {final _that = this;
 switch (_that) {
 case _ThemeProps() when $default != null:
-return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
+return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.followSunriseSunset,_that.colorStyle,_that.background,_that.customBackgroundOverlay,_that.customBackgroundId,_that.lastPresetId,_that.savedThemes,_that.pureBlack,_that.sidebarBlur,_that.followSystemAccent,_that.liquidGlass,_that.textScale,_that.fontFamily);case _:
   return null;
 
 }
@@ -3580,7 +3581,7 @@ return $default(_that.primaryColor,_that.primaryColors,_that.themeMode,_that.fol
 @JsonSerializable()
 
 class _ThemeProps implements ThemeProps {
-  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.light, this.followSunriseSunset = false, @JsonKey(readValue: _readColorStyle) this.colorStyle = ColorStyle.vivid, this.background = 'solid', this.customBackgroundOverlay = 1, this.customBackgroundId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes = const [], this.pureBlack = false, this.sidebarBlur = false, this.followSystemAccent = false, @JsonKey(readValue: _readLiquidGlass) this.liquidGlass = LiquidGlassMode.none, this.textScale = const TextScale(), @JsonKey(name: 'systemFontFamily') this.fontFamily}): _primaryColors = primaryColors,_savedThemes = savedThemes;
+  const _ThemeProps({this.primaryColor,  List<int> primaryColors = defaultPrimaryColors, this.themeMode = ThemeMode.light, this.followSunriseSunset = false, @JsonKey(readValue: _readColorStyle) this.colorStyle = ColorStyle.vivid, this.background = 'solid', this.customBackgroundOverlay = 1, this.customBackgroundId, this.lastPresetId, @JsonKey(fromJson: savedThemesFromJson)  List<SavedThemeProps> savedThemes = const [], this.pureBlack = false, this.sidebarBlur = false, this.followSystemAccent = false, @JsonKey(readValue: _readLiquidGlass) this.liquidGlass = LiquidGlassMode.none, this.textScale = const TextScale(), @JsonKey(name: 'systemFontFamily') this.fontFamily}): _primaryColors = primaryColors,_savedThemes = savedThemes;
   factory _ThemeProps.fromJson(Map<String, dynamic> json) => _$ThemePropsFromJson(json);
 
 @override final  int? primaryColor;
@@ -3597,6 +3598,7 @@ class _ThemeProps implements ThemeProps {
 @override@JsonKey() final  String background;
 @override@JsonKey() final  int customBackgroundOverlay;
 @override final  String? customBackgroundId;
+@override final  String? lastPresetId;
  final  List<SavedThemeProps> _savedThemes;
 @override@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> get savedThemes {
   if (_savedThemes is EqualUnmodifiableListView) return _savedThemes;
@@ -3624,18 +3626,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeProps&&(identical(other.primaryColor, primaryColor) || other.primaryColor == primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _primaryColors)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.followSunriseSunset, followSunriseSunset) || other.followSunriseSunset == followSunriseSunset)&&(identical(other.colorStyle, colorStyle) || other.colorStyle == colorStyle)&&(identical(other.background, background) || other.background == background)&&(identical(other.customBackgroundOverlay, customBackgroundOverlay) || other.customBackgroundOverlay == customBackgroundOverlay)&&(identical(other.customBackgroundId, customBackgroundId) || other.customBackgroundId == customBackgroundId)&&const DeepCollectionEquality().equals(other.savedThemes, _savedThemes)&&(identical(other.pureBlack, pureBlack) || other.pureBlack == pureBlack)&&(identical(other.sidebarBlur, sidebarBlur) || other.sidebarBlur == sidebarBlur)&&(identical(other.followSystemAccent, followSystemAccent) || other.followSystemAccent == followSystemAccent)&&(identical(other.liquidGlass, liquidGlass) || other.liquidGlass == liquidGlass)&&(identical(other.textScale, textScale) || other.textScale == textScale)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ThemeProps&&(identical(other.primaryColor, primaryColor) || other.primaryColor == primaryColor)&&const DeepCollectionEquality().equals(other.primaryColors, _primaryColors)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.followSunriseSunset, followSunriseSunset) || other.followSunriseSunset == followSunriseSunset)&&(identical(other.colorStyle, colorStyle) || other.colorStyle == colorStyle)&&(identical(other.background, background) || other.background == background)&&(identical(other.customBackgroundOverlay, customBackgroundOverlay) || other.customBackgroundOverlay == customBackgroundOverlay)&&(identical(other.customBackgroundId, customBackgroundId) || other.customBackgroundId == customBackgroundId)&&(identical(other.lastPresetId, lastPresetId) || other.lastPresetId == lastPresetId)&&const DeepCollectionEquality().equals(other.savedThemes, _savedThemes)&&(identical(other.pureBlack, pureBlack) || other.pureBlack == pureBlack)&&(identical(other.sidebarBlur, sidebarBlur) || other.sidebarBlur == sidebarBlur)&&(identical(other.followSystemAccent, followSystemAccent) || other.followSystemAccent == followSystemAccent)&&(identical(other.liquidGlass, liquidGlass) || other.liquidGlass == liquidGlass)&&(identical(other.textScale, textScale) || other.textScale == textScale)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,primaryColor,const DeepCollectionEquality().hash(_primaryColors),themeMode,followSunriseSunset,colorStyle,background,customBackgroundOverlay,customBackgroundId,const DeepCollectionEquality().hash(_savedThemes),pureBlack,sidebarBlur,followSystemAccent,liquidGlass,textScale,fontFamily);
+    return Object.hash(runtimeType,primaryColor,const DeepCollectionEquality().hash(_primaryColors),themeMode,followSunriseSunset,colorStyle,background,customBackgroundOverlay,customBackgroundId,lastPresetId,const DeepCollectionEquality().hash(_savedThemes),pureBlack,sidebarBlur,followSystemAccent,liquidGlass,textScale,fontFamily);
 }
 
 @override
 String toString() {
-    return 'ThemeProps(primaryColor: $primaryColor, primaryColors: $primaryColors, themeMode: $themeMode, followSunriseSunset: $followSunriseSunset, colorStyle: $colorStyle, background: $background, customBackgroundOverlay: $customBackgroundOverlay, customBackgroundId: $customBackgroundId, savedThemes: $savedThemes, pureBlack: $pureBlack, sidebarBlur: $sidebarBlur, followSystemAccent: $followSystemAccent, liquidGlass: $liquidGlass, textScale: $textScale, fontFamily: $fontFamily)';
+    return 'ThemeProps(primaryColor: $primaryColor, primaryColors: $primaryColors, themeMode: $themeMode, followSunriseSunset: $followSunriseSunset, colorStyle: $colorStyle, background: $background, customBackgroundOverlay: $customBackgroundOverlay, customBackgroundId: $customBackgroundId, lastPresetId: $lastPresetId, savedThemes: $savedThemes, pureBlack: $pureBlack, sidebarBlur: $sidebarBlur, followSystemAccent: $followSystemAccent, liquidGlass: $liquidGlass, textScale: $textScale, fontFamily: $fontFamily)';
 }
 
 
@@ -3646,7 +3648,7 @@ abstract mixin class _$ThemePropsCopyWith<$Res> implements $ThemePropsCopyWith<$
   factory _$ThemePropsCopyWith(_ThemeProps value, $Res Function(_ThemeProps) _then) = __$ThemePropsCopyWithImpl;
 @override @useResult
 $Res call({
- int? primaryColor, List<int> primaryColors, ThemeMode themeMode, bool followSunriseSunset,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
+ int? primaryColor, List<int> primaryColors, ThemeMode themeMode, bool followSunriseSunset,@JsonKey(readValue: _readColorStyle) ColorStyle colorStyle, String background, int customBackgroundOverlay, String? customBackgroundId, String? lastPresetId,@JsonKey(fromJson: savedThemesFromJson) List<SavedThemeProps> savedThemes, bool pureBlack, bool sidebarBlur, bool followSystemAccent,@JsonKey(readValue: _readLiquidGlass) LiquidGlassMode liquidGlass, TextScale textScale,@JsonKey(name: 'systemFontFamily') String? fontFamily
 });
 
 
@@ -3663,7 +3665,7 @@ class __$ThemePropsCopyWithImpl<$Res>
 
 /// Create a copy of ThemeProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? followSunriseSunset = null,Object? colorStyle = null,Object? background = null,Object? customBackgroundOverlay = null,Object? customBackgroundId = freezed,Object? savedThemes = null,Object? pureBlack = null,Object? sidebarBlur = null,Object? followSystemAccent = null,Object? liquidGlass = null,Object? textScale = null,Object? fontFamily = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? primaryColor = freezed,Object? primaryColors = null,Object? themeMode = null,Object? followSunriseSunset = null,Object? colorStyle = null,Object? background = null,Object? customBackgroundOverlay = null,Object? customBackgroundId = freezed,Object? lastPresetId = freezed,Object? savedThemes = null,Object? pureBlack = null,Object? sidebarBlur = null,Object? followSystemAccent = null,Object? liquidGlass = null,Object? textScale = null,Object? fontFamily = freezed,}) {
   return _then(_ThemeProps(
 primaryColor: freezed == primaryColor ? _self.primaryColor : primaryColor // ignore: cast_nullable_to_non_nullable
 as int?,primaryColors: null == primaryColors ? _self._primaryColors : primaryColors // ignore: cast_nullable_to_non_nullable
@@ -3673,6 +3675,7 @@ as bool,colorStyle: null == colorStyle ? _self.colorStyle : colorStyle // ignore
 as ColorStyle,background: null == background ? _self.background : background // ignore: cast_nullable_to_non_nullable
 as String,customBackgroundOverlay: null == customBackgroundOverlay ? _self.customBackgroundOverlay : customBackgroundOverlay // ignore: cast_nullable_to_non_nullable
 as int,customBackgroundId: freezed == customBackgroundId ? _self.customBackgroundId : customBackgroundId // ignore: cast_nullable_to_non_nullable
+as String?,lastPresetId: freezed == lastPresetId ? _self.lastPresetId : lastPresetId // ignore: cast_nullable_to_non_nullable
 as String?,savedThemes: null == savedThemes ? _self._savedThemes : savedThemes // ignore: cast_nullable_to_non_nullable
 as List<SavedThemeProps>,pureBlack: null == pureBlack ? _self.pureBlack : pureBlack // ignore: cast_nullable_to_non_nullable
 as bool,sidebarBlur: null == sidebarBlur ? _self.sidebarBlur : sidebarBlur // ignore: cast_nullable_to_non_nullable

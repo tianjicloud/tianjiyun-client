@@ -515,6 +515,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
   customBackgroundOverlay:
       (json['customBackgroundOverlay'] as num?)?.toInt() ?? 1,
   customBackgroundId: json['customBackgroundId'] as String?,
+  lastPresetId: json['lastPresetId'] as String?,
   savedThemes: json['savedThemes'] == null
       ? const []
       : savedThemesFromJson(json['savedThemes']),
@@ -543,6 +544,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'background': instance.background,
       'customBackgroundOverlay': instance.customBackgroundOverlay,
       'customBackgroundId': instance.customBackgroundId,
+      'lastPresetId': instance.lastPresetId,
       'savedThemes': instance.savedThemes,
       'pureBlack': instance.pureBlack,
       'sidebarBlur': instance.sidebarBlur,

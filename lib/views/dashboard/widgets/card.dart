@@ -193,10 +193,7 @@ class DashboardCardHeader extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final iconColor = colorScheme.onSurfaceVariant;
     final style = BusinessTheme.of(context)
-        ? BusinessText.cardTitle(
-            context,
-            mobile: mobile,
-          ).copyWith(color: colorScheme.onSurfaceVariant)
+        ? TjText.captionRegular(context)
         : mobile
         ? DashboardText.mobileCardTitle(context)
         : DashboardText.cardTitle(context);

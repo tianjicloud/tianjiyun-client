@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -75,14 +76,26 @@ class _PaletteState extends State<Palette> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedControl<_PaletteMode>(
-          segments: [
-            (_PaletteMode.grid, appLocalizations.grid),
-            (_PaletteMode.spectrum, appLocalizations.spectrum),
-            (_PaletteMode.sliders, appLocalizations.sliders),
+        BusinessSegmented<_PaletteMode>(
+          expand: true,
+          mobile: true,
+          height: 32,
+          items: [
+            BusinessSegment(
+              value: _PaletteMode.grid,
+              label: appLocalizations.grid,
+            ),
+            BusinessSegment(
+              value: _PaletteMode.spectrum,
+              label: appLocalizations.spectrum,
+            ),
+            BusinessSegment(
+              value: _PaletteMode.sliders,
+              label: appLocalizations.sliders,
+            ),
           ],
-          value: _mode,
-          onChanged: (mode) => setState(() => _mode = mode),
+          selected: _mode,
+          onSelected: (mode) => setState(() => _mode = mode),
         ),
         const SizedBox(height: 16),
         AnimatedSize(

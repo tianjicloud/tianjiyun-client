@@ -241,11 +241,19 @@ class BaseScaffold extends StatelessWidget {
   final String title;
   final Widget body;
 
-  const BaseScaffold({super.key, required this.title, required this.body});
+  /// See [Scaffold.desktopCrumb].
+  final String? desktopCrumb;
+
+  const BaseScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.desktopCrumb,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: body, title: title);
+    return Scaffold(body: body, title: title, desktopCrumb: desktopCrumb);
   }
 }
 

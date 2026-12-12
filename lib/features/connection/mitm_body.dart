@@ -6,6 +6,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
@@ -54,7 +55,7 @@ class MitmBodySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     if (content.bytes.isEmpty) {
-      return generateSection(
+      return tjGroupSection(
         title: title,
         items: [ListItem(title: Text(appLocalizations.httpBodyNotKept))],
       );
@@ -66,7 +67,7 @@ class MitmBodySection extends StatelessWidget {
           .copyWith(color: context.colorScheme.onSurfaceVariant),
     );
     final hex = _MitmHexView(title: title, content: content);
-    return generateSection(
+    return tjGroupSection(
       title: title,
       footer: _footer(appLocalizations),
       items: switch (content.kind) {

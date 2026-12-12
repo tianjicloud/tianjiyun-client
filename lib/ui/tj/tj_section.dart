@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -36,6 +38,14 @@ class TjSectionDivider extends StatelessWidget {
   }
 }
 
+enum TjSectionTitleKind {
+  /// Above a card of several rows: 12 muted, 6 above the card.
+  group,
+
+  /// Inside a card at its top: 17 semibold.
+  block,
+}
+
 class TjSectionHeader extends StatelessWidget {
   const TjSectionHeader({
     super.key,
@@ -43,12 +53,25 @@ class TjSectionHeader extends StatelessWidget {
     this.trailing,
     this.gutter,
     this.top = TjSpace.xl,
+    this.kind = TjSectionTitleKind.group,
   });
 
   final String title;
   final Widget? trailing;
   final double? gutter;
   final double top;
+  final TjSectionTitleKind kind;
+
+  static TextStyle styleOf(BuildContext context, TjSectionTitleKind kind) =>
+      switch (kind) {
+        TjSectionTitleKind.group => TjText.rowSubtitle(context),
+        TjSectionTitleKind.block => TjText.title2(context),
+      };
+
+  static double gapOf(TjSectionTitleKind kind) => switch (kind) {
+    TjSectionTitleKind.group => _groupGap,
+    TjSectionTitleKind.block => TjSpace.xs,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +82,7 @@ class TjSectionHeader extends StatelessWidget {
         start: inset + TjSpace.md,
         end: inset + TjSpace.md,
         top: top,
-        bottom: TjSpace.xs,
+        bottom: gapOf(kind),
       ),
       child: Row(
         children: [
@@ -68,7 +91,7 @@ class TjSectionHeader extends StatelessWidget {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TjText.title2(context),
+              style: styleOf(context, kind),
             ),
           ),
           if (trailing != null) ...[
@@ -79,6 +102,161 @@ class TjSectionHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+const _groupGap = 6.0;
+
+/// prism's [ListHeader] in the group style.
+class TjGroupListHeader extends StatelessWidget {
+  const TjGroupListHeader({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.trailing,
+    this.padding,
+  });
+
+  static const _actionSize = TonalButtonSize.section;
+
+  final String title;
+  final List<IconButtonData> actions;
+  final Widget? trailing;
+  final EdgeInsets? padding;
+
+  Widget _buildActions() {
+    final grouped = actions.length > 1 ? actions.take(2) : null;
+    return TonalButtonTheme(
+      size: _actionSize,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: appBarActionSpace,
+        children: [
+          if (grouped != null)
+            TonalButtonGroup(
+              size: _actionSize,
+              children: [
+                for (final data in grouped) AppBarActionButton(data: data),
+              ],
+            ),
+          for (final data in actions.skip(grouped?.length ?? 0))
+            ElasticPress(
+              enabled: !data.isLoading && data.onPressed != null,
+              child: AppBarActionButton(data: data),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = this.padding ?? listHeaderPaddingOf(context);
+    final style = TjSectionHeader.styleOf(context, TjSectionTitleKind.group);
+    final text = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    final trailing = this.trailing;
+    if (actions.isEmpty && trailing == null) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          padding.left,
+          padding.top,
+          padding.right,
+          _groupGap,
+        ),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: text),
+      );
+    }
+    final buttonHeight = _actionSize.button;
+    final lineHeight = (style.fontSize ?? 12) * (style.height ?? 1);
+    final overhang = (buttonHeight - lineHeight) / 2;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        padding.left,
+        math.max(0, padding.top - overhang),
+        padding.right,
+        math.max(0, _groupGap - overhang),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: buttonHeight),
+        child: Row(
+          spacing: 12,
+          children: [
+            Expanded(child: text),
+            ?trailing,
+            if (actions.isNotEmpty) _buildActions(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Widget tjGroupSection({
+  String? title,
+  required Iterable<Widget> items,
+  List<IconButtonData> actions = const [],
+  String? footer,
+}) {
+  return Column(
+    children: [
+      if (items.isNotEmpty)
+        title != null
+            ? TjGroupListHeader(title: title, actions: actions)
+            : const ListSectionGap(),
+      generateGroup(items),
+      if (items.isNotEmpty && footer != null) ListFooter(text: footer),
+    ],
+  );
+}
+
+Widget tjGroupSliverSection<T>({
+  String? title,
+  required List<T> items,
+  required Widget Function(T item) itemBuilder,
+  List<IconButtonData> actions = const [],
+  String? footer,
+}) {
+  if (items.isEmpty) {
+    return const SliverToBoxAdapter();
+  }
+  return SliverMainAxisGroup(
+    slivers: [
+      SliverToBoxAdapter(
+        child: title != null
+            ? TjGroupListHeader(title: title, actions: actions)
+            : const ListSectionGap(),
+      ),
+      SliverPrismList(
+        itemCount: items.length,
+        itemBuilder: (_, index) => ItemPositionProvider(
+          position: ItemPosition.get(index, items.length),
+          child: itemBuilder(items[index]),
+        ),
+      ),
+      if (footer != null) SliverToBoxAdapter(child: ListFooter(text: footer)),
+    ],
+  );
+}
+
+Widget tjGroupAnimatedSection({
+  String? title,
+  required List<Widget> items,
+  String? footer,
+}) {
+  return Column(
+    children: [
+      if (items.isNotEmpty)
+        title != null
+            ? TjGroupListHeader(title: title)
+            : const ListSectionGap(),
+      AnimatedEntries(grouped: true, children: items),
+      if (items.isNotEmpty && footer != null) ListFooter(text: footer),
+    ],
+  );
 }
 
 class TjSectionColumn extends InheritedWidget {
@@ -98,10 +276,13 @@ class TjSection extends StatelessWidget {
     this.gutter,
     this.headerTop = TjSpace.xl,
     this.edgeToEdgeDividers = false,
+    this.titleKind = TjSectionTitleKind.group,
     required this.children,
   });
 
   final String? title;
+
+  final TjSectionTitleKind titleKind;
   final Widget? trailing;
   final String? footer;
   final bool first;
@@ -166,6 +347,7 @@ class TjSection extends StatelessWidget {
             trailing: trailing,
             gutter: gutter,
             top: headerTop,
+            kind: titleKind,
           ),
         if (children.isNotEmpty)
           Padding(
@@ -192,6 +374,7 @@ class TjSection extends StatelessWidget {
                             trailing: trailing,
                             gutter: 0,
                             top: TjSpace.sm,
+                            kind: TjSectionTitleKind.block,
                           ),
                         ..._rows(),
                       ],

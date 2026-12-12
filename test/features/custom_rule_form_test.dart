@@ -7,6 +7,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/rules.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -15,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 class _RecordingProfileRules extends ProfileRules {
   _RecordingProfileRules(this.initial);
@@ -234,7 +234,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SelectionSheet<String>),
-        matching: find.byType(ListHeader),
+        matching: find.byType(TjGroupListHeader),
       ),
       findsNothing,
     );

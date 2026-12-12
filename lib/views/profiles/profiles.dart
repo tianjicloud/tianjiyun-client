@@ -37,10 +37,13 @@ double get _profileItemHeight {
 }
 
 class ProfilesView extends ConsumerStatefulWidget {
-  const ProfilesView({super.key, this.picker = false});
+  const ProfilesView({super.key, this.picker = false, this.desktopCrumb});
 
   /// Clears the bar and opens at the top, for switching profiles from a sheet.
   final bool picker;
+
+  /// The parent a pushed desktop page's bar names before the title.
+  final String? desktopCrumb;
 
   @override
   ConsumerState<ProfilesView> createState() => _ProfilesViewState();
@@ -120,6 +123,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
         final picker = widget.picker;
         if (business && !picker && state.profiles.isNotEmpty) {
           return _BusinessProfilesPage(
+            desktopCrumb: widget.desktopCrumb,
             profiles: state.profiles,
             currentProfileId: state.currentProfileId,
             unreadableRows: unreadableRows,
@@ -165,7 +169,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
               Expanded(
                 child: NullStatusSwitcher(
                   isEmpty: state.profiles.isEmpty,
-                  nullStatus: NullStatus(
+                  nullStatus: TjNullStatus(
                     label: appLocalizations.nullTip(appLocalizations.profiles),
                     description: appLocalizations.nullProfileDesc,
                     illustration: NullStatusIllustration.profile,
@@ -341,10 +345,13 @@ const _subsTitleActionHeight = 36.0;
 
 class _BusinessProfilesPage extends ConsumerWidget {
   const _BusinessProfilesPage({
+    this.desktopCrumb,
     required this.profiles,
     required this.currentProfileId,
     required this.unreadableRows,
   });
+
+  final String? desktopCrumb;
 
   final List<Profile> profiles;
   final int? currentProfileId;
@@ -361,6 +368,7 @@ class _BusinessProfilesPage extends ConsumerWidget {
     final l10n = context.appLocalizations;
     final header = _BusinessHeader(
       mobile: mobile,
+      desktopCrumb: desktopCrumb,
       actions: mobile
           ? [
               AddProfileMenu(
@@ -479,29 +487,32 @@ Future<bool> _updateAllProfiles(
 }
 
 class _BusinessHeader extends StatelessWidget {
-  const _BusinessHeader({required this.mobile, required this.actions});
+  const _BusinessHeader({
+    required this.mobile,
+    required this.actions,
+    this.desktopCrumb,
+  });
 
   final bool mobile;
   final List<Widget> actions;
+  final String? desktopCrumb;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
     final gutter = mobile ? 16.0 : _subsDesktopGutter;
     final style = mobile
-        ? AppTextStyle.custom(
-            context,
-            size: 17,
-            leading: 22,
-            weight: FontWeight.w600,
-          ).copyWith(color: scheme.onSurface)
-        : AppTextStyle.custom(
-            context,
-            size: 22,
-            leading: 28,
-            weight: FontWeight.w700,
-          ).copyWith(color: scheme.onSurface);
+        ? TjText.title2(context)
+        : TjText.desktopTitle(context);
     final canPop = Navigator.of(context).canPop();
+    if (canPop && !mobile) {
+      // A pushed desktop page: the "crumb / title" bar at 22/700.
+      return TjDesktopSubpageBar(
+        title: context.appLocalizations.businessSubscriptions,
+        crumb: desktopCrumb,
+        onBack: () => context.safeNestedPop(),
+        actions: actions,
+      );
+    }
     if (canPop) {
       return MacOSWindowDragArea(
         enabled: MacOSStyle.of(context),
@@ -1977,12 +1988,7 @@ TextStyle _subsRowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
   leading: 17,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
-TextStyle _subsTagStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-  weight: FontWeight.w600,
-);
+TextStyle _subsTagStyle(BuildContext context) => TjText.captionStrong(context);
 
 TextStyle _subsPillStyle(BuildContext context) => AppTextStyle.custom(
   context,

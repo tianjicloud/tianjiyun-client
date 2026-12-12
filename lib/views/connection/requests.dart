@@ -305,14 +305,23 @@ class _RequestsViewState extends ConsumerState<RequestsView>
   Widget _buildMobileFeedSelector(BuildContext context) {
     return ValueListenableBuilder<TrackerInfosState>(
       valueListenable: _live,
-      builder: (context, _, _) => SegmentedControl<RequestFeed>(
+      builder: (context, _, _) => BusinessSegmented<RequestFeed>(
         key: const ValueKey('requestFeedSelector'),
-        segments: [
-          (RequestFeed.live, context.appLocalizations.running),
-          (RequestFeed.recent, context.appLocalizations.recentRequests),
+        selected: _feed,
+        height: 32,
+        expand: true,
+        mobile: true,
+        items: [
+          BusinessSegment(
+            value: RequestFeed.live,
+            label: context.appLocalizations.running,
+          ),
+          BusinessSegment(
+            value: RequestFeed.recent,
+            label: context.appLocalizations.recentRequests,
+          ),
         ],
-        value: _feed,
-        onChanged: _selectFeed,
+        onSelected: _selectFeed,
       ),
     );
   }
@@ -705,7 +714,7 @@ class _RequestFeedSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = BusinessText.segment(context);
+    final style = BusinessSegmented.labelStyle(context, selected: true);
     final labels = [
       liveLabel.replaceFirst(RegExp(r'\d+$'), '9999'),
       recentLabel,
@@ -827,7 +836,7 @@ class _RecentFeedState extends State<_RecentFeed> {
         return NullStatusSwitcher(
           isEmpty: requests.isEmpty,
           isSearching: state.isSearching || widget.filters.isFiltering,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: appLocalizations.nullTip(appLocalizations.requests),
             illustration: NullStatusIllustration.requests,
           ),
@@ -1055,7 +1064,7 @@ class _LiveFeedState extends ConsumerState<_LiveFeed>
           loadingStatus: const Center(child: ActivityIndicator.page()),
           isEmpty: connections.isEmpty,
           isSearching: searching,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: appLocalizations.nullTip(appLocalizations.connections),
             illustration: NullStatusIllustration.connections,
           ),

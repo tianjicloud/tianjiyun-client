@@ -29,6 +29,15 @@ abstract final class TjText {
     weight: FontWeight.w700,
   ).copyWith(color: context.colorScheme.onSurface);
 
+  /// A desktop content page's title, and a desktop subpage's "crumb / title"
+  /// bar: 22/700.
+  static TextStyle desktopTitle(BuildContext context) => _style(
+    context,
+    size: 22,
+    leading: 28,
+    weight: FontWeight.w700,
+  ).copyWith(color: context.colorScheme.onSurface);
+
   static TextStyle title2(BuildContext context) => _style(
     context,
     size: 17,

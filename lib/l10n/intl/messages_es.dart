@@ -3756,6 +3756,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Importar del portapapeles",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("Pares"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo abrir la galería. Inténtalo de nuevo más tarde.",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("Elegir del álbum"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("Fijar ventana"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("Vincula WebDAV"),

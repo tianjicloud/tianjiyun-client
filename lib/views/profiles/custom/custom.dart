@@ -131,9 +131,7 @@ Widget _sectionRow(
       children: [
         Flexible(
           child: DefaultTextStyle.merge(
-            style: context.listTitleStyle.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            style: TjText.rowValue(context),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             child: state,
@@ -606,7 +604,7 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
             ],
             body: NullStatusSwitcher(
               isLoading: !_loaded,
-              loadingStatus: const NullStatus(
+              loadingStatus: const TjNullStatus(
                 illustration: NullStatusIllustration.profile,
               ),
               child: ScrollConfiguration(
@@ -845,7 +843,7 @@ class _Overview extends ConsumerWidget {
               ? appLocalizations.customIssuesSummary(issueCount)
               : null,
         ),
-        generateSection(
+        tjGroupSection(
           items: [
             row(0, _CountText(count: ruleNum, issueCount: issueCounts.rules)),
             row(
@@ -930,7 +928,7 @@ class _MoreSectionsView extends ConsumerWidget {
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             items: [
               _sectionRow(
                 context,

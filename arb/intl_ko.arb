@@ -2325,6 +2325,7 @@
   "renameLook": "이름 변경",
   "deleteLook": "삭제",
   "saveLookFailed": "스타일을 저장할 수 없습니다. 다시 시도해 주세요.",
+  "photoLibraryOpenFailed": "사진 보관함을 열 수 없습니다. 잠시 후 다시 시도해 주세요.",
   "launcherIconDefault": "기본",
   "launcherIconMinimalWhite": "미니멀 화이트",
   "launcherIconBlueWhite": "블루 바탕 흰색",

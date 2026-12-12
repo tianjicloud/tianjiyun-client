@@ -243,11 +243,7 @@ class RulesCapsule extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.custom(
-            context,
-            size: 12.5,
-            leading: 18,
-          ).copyWith(color: scheme.onSurface),
+          style: TjText.footnote(context).copyWith(color: scheme.onSurface),
         ),
       ),
     );

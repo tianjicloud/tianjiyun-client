@@ -93,6 +93,7 @@ ThemeProps applyThemePreset(
   liquidGlass: desktop ? preset.liquidGlass : theme.liquidGlass,
   sidebarBlur: preset.sidebarBlur,
   followSystemAccent: false,
+  lastPresetId: preset.id,
 );
 
 SavedThemeProps saveThemeProps(
@@ -116,10 +117,53 @@ bool matchesSavedTheme(SavedThemeProps saved, ThemeProps theme) =>
     (saved.background != 'custom' ||
         theme.customBackgroundId == saved.customBackgroundId);
 
-ThemeProps applySavedTheme(ThemeProps theme, SavedThemeProps saved) =>
-    theme.copyWith(
-      primaryColor: saved.primaryColor,
-      background: saved.background,
-      customBackgroundOverlay: saved.customBackgroundOverlay,
-      customBackgroundId: saved.customBackgroundId,
-    );
+ThemeProps applySavedTheme(
+  ThemeProps theme,
+  SavedThemeProps saved, {
+  bool desktop = false,
+}) => theme.copyWith(
+  primaryColor: saved.primaryColor,
+  background: saved.background,
+  customBackgroundOverlay: saved.customBackgroundOverlay,
+  customBackgroundId: saved.customBackgroundId,
+  // Leaving a preset for a look remembers the preset.
+  lastPresetId:
+      matchingThemePreset(theme, desktop: desktop)?.id ?? theme.lastPresetId,
+);
+
+/// The preset to fall back to: the last one applied, else the default.
+ThemePreset fallbackThemePreset(ThemeProps theme) => themePresets.firstWhere(
+  (preset) => preset.id == theme.lastPresetId,
+  orElse: () => themePresets.first,
+);
+
+/// Whether deleting [saved] takes away the look now in use.
+bool deletingSavedThemeChangesLook(
+  ThemeProps theme,
+  SavedThemeProps saved, {
+  required bool desktop,
+}) =>
+    matchesSavedTheme(saved, theme) &&
+    matchingThemePreset(theme, desktop: desktop) == null;
+
+/// The theme once [saved] is deleted. Deleting the look in use falls back to
+/// the last preset (the default when none is known), with its background,
+/// accent and overlay; deleting any other look leaves the theme alone.
+ThemeProps themeAfterDeletingSaved(
+  ThemeProps theme,
+  SavedThemeProps saved, {
+  required bool desktop,
+}) {
+  final remaining = [
+    for (final item in theme.savedThemes)
+      if (item.id != saved.id) item,
+  ];
+  final base = deletingSavedThemeChangesLook(theme, saved, desktop: desktop)
+      ? applyThemePreset(
+          theme,
+          fallbackThemePreset(theme),
+          desktop: desktop,
+        ).copyWith(customBackgroundOverlay: 1)
+      : theme;
+  return base.copyWith(savedThemes: remaining);
+}

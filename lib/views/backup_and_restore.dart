@@ -186,7 +186,7 @@ class _BackupAndRestoreState extends ConsumerState<BackupAndRestore> {
             top: context.sectionsTopPadding,
             bottom: context.bottomInset + 24,
           ),
-      children: [generateSection(title: l10n.cloudBackupTitle, items: items)],
+      children: [tjGroupSection(title: l10n.cloudBackupTitle, items: items)],
     );
   }
 }

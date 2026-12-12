@@ -2689,6 +2689,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "paste": MessageLookupByLibrary.simpleMessage("粘贴"),
     "pasteFromClipboardImport": MessageLookupByLibrary.simpleMessage("从剪贴板导入"),
     "peers": MessageLookupByLibrary.simpleMessage("初始节点"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "打不开相册，请稍后再试。",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage("从相册选择"),
     "pinWindow": MessageLookupByLibrary.simpleMessage("窗口置顶"),
     "pleaseBindWebDAV": MessageLookupByLibrary.simpleMessage("请绑定WebDAV"),

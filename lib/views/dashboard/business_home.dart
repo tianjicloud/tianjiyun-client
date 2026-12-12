@@ -249,12 +249,7 @@ class _ExpiryPill extends ConsumerWidget {
           child: Text(
             label,
             maxLines: 1,
-            style: _homeText(
-              context,
-              size: 12,
-              leading: 16,
-              weight: FontWeight.w600,
-            ).copyWith(color: foreground),
+            style: TjText.captionStrong(context).copyWith(color: foreground),
           ),
         ),
       ),

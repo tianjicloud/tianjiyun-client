@@ -17470,6 +17470,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Couldn’t open the photo library. Please try again later.`
+  String get photoLibraryOpenFailed {
+    return Intl.message(
+      'Couldn’t open the photo library. Please try again later.',
+      name: 'photoLibraryOpenFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Default`
   String get launcherIconDefault {
     return Intl.message(

@@ -66,13 +66,22 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(TjPageToolbar), findsOneWidget);
-      final back = find.byType(TjBackButton);
-      expect(tester.getTopLeft(back).dx, mobile ? 20 : 32);
+      // A pushed page: the 36 card back and 17/600 on a phone, the bare
+      // chevron and 22/700 on a desktop.
+      final back = find.byType(
+        mobile ? TjSubpageBackButton : TjDesktopBackChevron,
+      );
+      expect(back, findsOneWidget);
+      expect(find.byType(TjBackButton), findsNothing);
+      expect(tester.getTopLeft(back).dx, mobile ? 16 : 32);
+      if (mobile) expect(tester.getSize(back), const Size(36, 36));
       final title = find.text('Resources');
       final context = tester.element(title);
       expect(
         DefaultTextStyle.of(context).style.fontSize,
-        TjText.title1(context).fontSize,
+        mobile
+            ? TjText.title2(context).fontSize
+            : TjText.desktopTitle(context).fontSize,
       );
       await tester.tap(find.byTooltip('Add'));
       await tester.tap(find.byTooltip('More'));
@@ -144,7 +153,7 @@ void main() {
       expect(query, 'error');
       await tester.tap(find.byTooltip('Cancel'));
       await tester.pumpAndSettle();
-      expect(find.byType(TjBackButton), findsOneWidget);
+      expect(find.byType(TjSubpageBackButton), findsOneWidget);
       await tester.tap(find.text('Open details'));
       await tester.pumpAndSettle();
       expect(
@@ -243,6 +252,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
         TestApp(
+          // A fresh navigator per page: the initial routes are built once.
+          key: ValueKey(toolbar),
           theme: ThemeData(platform: TargetPlatform.android),
           homeBuilder: (child) => BusinessPageStyle(
             enabled: true,
@@ -263,12 +274,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final back = find.byType(TjBackButton);
+      final back = find.byType(TjDesktopBackChevron);
       expect(back, findsOneWidget);
-      final theme = tester.widget<ButtonTheme>(
-        find.descendant(of: back, matching: find.byType(ButtonTheme)),
-      );
-      expect(theme.data.icon, isNull);
       final rect = tester.getRect(back);
       return (
         left: rect.left,

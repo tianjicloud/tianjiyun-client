@@ -169,7 +169,7 @@ class ProfilesCard extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         appLocalizations.businessSubscriptions,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.captionRegular(context),
                       ),
                     ),
                     if (profile != null)

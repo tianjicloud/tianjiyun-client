@@ -214,6 +214,7 @@ class MitmModulesView extends ConsumerWidget {
     final modules = state.value ?? const <MitmModule>[];
     return Scaffold(
       title: appLocalizations.mitmModules,
+      desktopCrumb: appLocalizations.mitm,
       canSort: modules.length > 1,
       isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       actions: [
@@ -247,7 +248,7 @@ class MitmModulesView extends ConsumerWidget {
       body: NullStatusSwitcher(
         isLoading: state.isLoading && !state.hasValue,
         isEmpty: modules.isEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           illustration: NullStatusIllustration.scripts,
           label: appLocalizations.nullTip(appLocalizations.mitmModule),
         ),
@@ -350,7 +351,7 @@ class _MitmModuleRow extends ConsumerWidget {
               module.isRemote
                   ? appLocalizations.remote
                   : appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: SizedBox(
               width: 56,
@@ -462,7 +463,7 @@ class MitmModuleView extends ConsumerWidget {
         title: Text(appLocalizations.lastUpdated),
         trailing: LastUpdateTimeText(
           lastUpdateDate: module.lastUpdateTime,
-          style: context.listCaptionStyle,
+          style: TjText.rowValue(context),
         ),
       ),
       if (url == null)
@@ -608,6 +609,7 @@ class MitmModuleView extends ConsumerWidget {
     final issues = details.value?.issues ?? const {};
     return Scaffold(
       title: module?.name ?? appLocalizations.mitmModule,
+      desktopCrumb: appLocalizations.mitmModules,
       body: NullStatusSwitcher(
         isLoading: module == null || details.isLoading && !details.hasValue,
         child: module == null
@@ -618,7 +620,7 @@ class MitmModuleView extends ConsumerWidget {
                   bottom: 16 + context.bottomInset,
                 ),
                 children: [
-                  generateSection(
+                  tjGroupSection(
                     items: [
                       ListItem.toggle(
                         title: Text(appLocalizations.enabled),
@@ -629,18 +631,18 @@ class MitmModuleView extends ConsumerWidget {
                     ],
                     footer: _aboutFooter(appLocalizations, module),
                   ),
-                  generateSection(
+                  tjGroupSection(
                     title: appLocalizations.source,
                     items: _sourceItems(context, ref, module),
                   ),
                   if (!module.isRemote)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.mitmAttachments,
                       items: _attachmentItems(context, ref, module),
                       footer: appLocalizations.mitmAttachmentsDesc,
                     ),
                   if (content != null && content.arguments.isNotEmpty)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.arguments,
                       items: [
                         for (final argument in content.arguments)
@@ -649,7 +651,7 @@ class MitmModuleView extends ConsumerWidget {
                       footer: _argumentsFooter(content),
                     ),
                   if (content != null)
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.rules,
                       items: [
                         for (final list in MitmList.values)
@@ -718,7 +720,7 @@ class _MitmModuleLinesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final noteStyle = notes
-        ? context.listCaptionStyle
+        ? TjText.rowSubtitle(context)
         : TextStyle(color: context.colorScheme.error);
     return Scaffold(
       title: title,

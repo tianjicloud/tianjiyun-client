@@ -2325,6 +2325,7 @@
   "renameLook": "改名",
   "deleteLook": "删除",
   "saveLookFailed": "保存失败，请稍后重试。",
+  "photoLibraryOpenFailed": "打不开相册，请稍后再试。",
   "launcherIconDefault": "默认",
   "launcherIconMinimalWhite": "极简白",
   "launcherIconBlueWhite": "蓝底白",

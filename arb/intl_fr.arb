@@ -2325,6 +2325,7 @@
   "renameLook": "Renommer",
   "deleteLook": "Supprimer",
   "saveLookFailed": "Impossible d’enregistrer cette apparence. Réessayez.",
+  "photoLibraryOpenFailed": "Impossible d’ouvrir la photothèque. Réessayez plus tard.",
   "launcherIconDefault": "Par défaut",
   "launcherIconMinimalWhite": "Blanc minimal",
   "launcherIconBlueWhite": "Blanc sur bleu",

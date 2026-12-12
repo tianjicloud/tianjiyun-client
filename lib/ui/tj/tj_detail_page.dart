@@ -1,10 +1,11 @@
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
+import 'package:fl_clash/ui/tj/tj_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import 'tj_page_header.dart' show BusinessPageStyle, TjPageToolbar;
+import 'tj_page_header.dart' show BusinessPageStyle;
 import 'tj_row.dart';
 import 'tj_section.dart';
 import 'tj_subpage_header.dart';
@@ -168,7 +169,7 @@ class TjDetailPage extends StatelessWidget {
   final AppBarSearchState? searchState;
 
   /// On a desktop page (not a sheet) the bar reads "crumb / title" over a 680
-  /// column, as the desktop boards draw it; null keeps the [Scaffold] bar.
+  /// column, as the desktop boards draw it; null names the settings.
   final String? desktopCrumb;
 
   static const groupGap = 10.0;
@@ -204,28 +205,10 @@ class TjDetailPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TjPageToolbar(
-            leading: Tooltip(
-              message: UiLocalizations.of(context).back,
-              child: PressRegion(
-                onTap: () => Navigator.of(context).maybePop(),
-                shape: AppShape.all(8),
-                child: GlyphIcon(
-                  AppGlyphs.chevronBack,
-                  size: 24,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ),
-            title: Text('$crumb / $title'),
+          TjDesktopSubpageBar(
+            title: title,
+            crumb: crumb,
             actions: [for (final a in actions) TjHeaderAction.fromData(a)],
-            top: TjPageToolbar.topOf(context),
-            titleStyle: AppTextStyle.custom(
-              context,
-              size: 22,
-              leading: 28,
-              weight: FontWeight.w700,
-            ).copyWith(color: context.colorScheme.onSurface),
           ),
           if (footnote != null)
             Padding(
@@ -272,13 +255,15 @@ class TjDetailPage extends StatelessWidget {
     final mobile =
         ViewScope.isMobileOf(context) && !ScaffoldSurface.of(context).isModal;
     final body = this.body;
-    final crumb = desktopCrumb;
-    if (!mobile && crumb != null && !ScaffoldSurface.of(context).isModal) {
+    final modal = ScaffoldSurface.of(context).isModal;
+    final crumb = desktopCrumb ?? context.tjStrings.settings;
+    if (!mobile && !modal && searchState == null) {
       return _desktopPage(context, crumb);
     }
     if (!mobile) {
       return Scaffold(
         title: title,
+        desktopCrumb: crumb,
         iconActions: actions,
         searchState: searchState,
         body: body == null

@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -112,7 +113,7 @@ class SubscriptionInfoDetailView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.trafficUsage,
             items: [
               _buildItem(
@@ -125,7 +126,7 @@ class SubscriptionInfoDetailView extends StatelessWidget {
               ),
             ],
           ),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.expireTime,
             items: [_buildItem(value: expire)],
           ),

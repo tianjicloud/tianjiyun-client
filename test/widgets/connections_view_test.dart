@@ -245,7 +245,7 @@ void main() {
     await tester.pump();
 
     verifyNever(() => core.getConnections());
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

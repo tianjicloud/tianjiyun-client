@@ -2325,6 +2325,7 @@
   "renameLook": "Renombrar",
   "deleteLook": "Eliminar",
   "saveLookFailed": "No se pudo guardar el aspecto. Inténtalo de nuevo.",
+  "photoLibraryOpenFailed": "No se pudo abrir la galería. Inténtalo de nuevo más tarde.",
   "launcherIconDefault": "Predeterminado",
   "launcherIconMinimalWhite": "Blanco minimalista",
   "launcherIconBlueWhite": "Blanco sobre azul",

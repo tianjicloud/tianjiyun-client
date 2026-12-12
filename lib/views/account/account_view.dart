@@ -400,12 +400,12 @@ class _EmptySubscriptionCard extends ConsumerWidget {
                   Text(
                     l10n.businessNoSubscription,
                     textAlign: TextAlign.center,
-                    style: _emptyTitleStyle(context),
+                    style: TjEmpty.titleStyle(context),
                   ),
                   Text(
                     l10n.businessUnboundDescription,
                     textAlign: TextAlign.center,
-                    style: _emptyDescriptionStyle(context),
+                    style: TjEmpty.descriptionStyle(context),
                   ),
                 ],
               ),
@@ -675,7 +675,10 @@ class _ManageSubscriptionRow extends ConsumerWidget {
       glyph: AppGlyphs.businessReceipt,
       title: l10n.residentialManageSubscription,
       subtitle: summary,
-      onTap: () => BaseNavigator.push(context, const ProfilesView()),
+      onTap: () => BaseNavigator.push(
+        context,
+        ProfilesView(desktopCrumb: l10n.businessAccount),
+      ),
     );
   }
 }
@@ -696,7 +699,10 @@ class _HelpSection extends ConsumerWidget {
         _NavRow(
           glyph: AppGlyphs.businessPulse,
           title: l10n.diagnosticsTitle,
-          onTap: () => BaseNavigator.push(context, const DiagnosticsView()),
+          onTap: () => BaseNavigator.push(
+            context,
+            DiagnosticsView(desktopCrumb: l10n.businessAccount),
+          ),
         ),
         _NavRow(
           glyph: AppGlyphs.businessChat,
@@ -723,7 +729,10 @@ class _HelpSection extends ConsumerWidget {
           _NavRow(
             glyph: AppGlyphs.businessUpload,
             title: l10n.logUploadRecords,
-            onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+            onTap: () => BaseNavigator.push(
+              context,
+              LogRecordsView(desktopCrumb: l10n.businessAccount),
+            ),
           ),
       ],
     );
@@ -881,30 +890,12 @@ TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
       ).copyWith(color: color ?? context.colorScheme.onSurface),
     );
 
-TextStyle _chipStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-  weight: FontWeight.w600,
-);
+TextStyle _chipStyle(BuildContext context) => TjText.captionStrong(context);
 
 TextStyle _groupTitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
   leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _emptyTitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 17,
-  leading: 22,
-  weight: FontWeight.w700,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _emptyDescriptionStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 13,
-  leading: 19,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _noticeTextStyle(BuildContext context, Color color) =>

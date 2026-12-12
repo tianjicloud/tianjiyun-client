@@ -345,7 +345,7 @@ abstract final class BusinessText {
     size: 22,
     leading: 28,
     weight: FontWeight.w700,
-  ).copyWith(letterSpacing: 0.5);
+  );
 
   static TextStyle customEditorTitle(BuildContext context) =>
       AppTextStyle.custom(
@@ -483,14 +483,6 @@ abstract final class BusinessText {
     weight: FontWeight.w600,
   ).copyWith(fontFeatures: _tabular);
 
-  static TextStyle cardTitle(BuildContext context, {bool mobile = false}) =>
-      AppTextStyle.custom(
-        context,
-        size: mobile ? 12.5 : 14,
-        leading: mobile ? 18 : 20,
-        weight: FontWeight.w600,
-      );
-
   static TextStyle subscriptionTitle(BuildContext context) =>
       AppTextStyle.custom(
         context,
@@ -561,7 +553,7 @@ abstract final class BusinessText {
     context,
     size: 15,
     leading: 19,
-    weight: emphasized ? FontWeight.w600 : FontWeight.w400,
+    weight: emphasized ? FontWeight.w600 : FontWeight.w500,
   );
 
   static TextStyle inlineIp(BuildContext context) =>
@@ -676,14 +668,14 @@ abstract final class BusinessText {
   static TextStyle sidebarNav(BuildContext context, {bool selected = false}) =>
       AppTextStyle.custom(
         context,
-        size: 14,
+        size: 13.5,
         leading: 20,
         weight: selected ? FontWeight.w600 : FontWeight.w400,
       );
 
   static TextStyle sidebarAccount(BuildContext context) => AppTextStyle.custom(
     context,
-    size: 13,
+    size: 12.5,
     leading: 18,
     weight: FontWeight.w600,
   );
@@ -740,14 +732,6 @@ abstract final class BusinessText {
     leading: 16,
   ).copyWith(fontFeatures: _tabular);
 
-  static TextStyle quickSectionTitle(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 15,
-        leading: 20,
-        weight: FontWeight.w700,
-      );
-
   static TextStyle mobileMetricLabel(BuildContext context) =>
       AppTextStyle.custom(context, size: 12, leading: 16);
 
@@ -791,14 +775,6 @@ abstract final class BusinessText {
 
   static TextStyle toggleSub(BuildContext context) =>
       AppTextStyle.custom(context, size: 11, leading: 15);
-
-  static TextStyle segment(BuildContext context, {bool mobile = false}) =>
-      AppTextStyle.custom(
-        context,
-        size: mobile ? 12.5 : 13.5,
-        leading: mobile ? 17 : 18,
-        weight: FontWeight.w600,
-      );
 
   static TextStyle startLabel(
     BuildContext context, {

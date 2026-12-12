@@ -10,9 +10,11 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_preview.dart';
+import 'package:fl_clash/widgets/palette.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -401,8 +403,10 @@ void main() {
 
     final fontsIllustration = find.descendant(
       of: find.byType(FontFamilyView),
-      matching: find.byKey(
-        const ValueKey<Illustration>(NullStatusIllustration.fonts),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is NullStatus &&
+            widget.illustration == NullStatusIllustration.fonts,
       ),
     );
 
@@ -603,7 +607,7 @@ void main() {
 
   group('text scale', () {
     Finder textScaleChoice(String label) => find.descendant(
-      of: find.byType(SegmentedControl<bool>),
+      of: find.byType(BusinessSegmented<bool>),
       matching: find.text(label),
     );
 

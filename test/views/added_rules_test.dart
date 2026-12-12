@@ -109,7 +109,7 @@ void main() {
   testWidgets('lists every rule when the store is populated', (tester) async {
     await pumpRules(tester, [_rule(1, 'a.com'), _rule(2, 'b.com')]);
 
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
     expect(find.text('a.com'), findsOneWidget);
     expect(find.text('b.com'), findsOneWidget);
   });

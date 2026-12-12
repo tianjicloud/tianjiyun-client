@@ -380,7 +380,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     final isUrl = widget.profile.type == ProfileType.url;
     final issue = _attempted ? _issue(appLocalizations) : null;
     final sections = <Widget>[
-      generateSection(
+      tjGroupSection(
         items: [
           _ProfileNameField(
             controller: _labelController,
@@ -403,7 +403,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
         ],
       ),
       if (isUrl)
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.autoUpdate,
@@ -443,7 +443,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           ],
         ),
       if (isUrl)
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.extend,
@@ -463,7 +463,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             ),
           ],
         ),
-      generateSection(
+      tjGroupSection(
         items: [
           _ProfileFileItem(
             fileInfoNotifier: _fileInfoNotifier,
@@ -473,7 +473,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
         ],
       ),
       if (isUrl)
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.delete,
@@ -505,40 +505,19 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             title: businessEdit
                 ? appLocalizations.businessProfileEditTitle
                 : appLocalizations.edit,
+            // A pushed page takes the standard bar (17/600 on a phone,
+            // "订阅 / title" at 22/700 on a desktop); a sheet sets the same
+            // sizes on its own bar.
             titleWidget: businessEdit && !standardHeader
-                ? mobileView
-                      ? Text(
-                          appLocalizations.businessProfileEditTitle,
-                          style: AppTextStyle.custom(
-                            context,
-                            size: 19,
-                            leading: 24,
-                            weight: FontWeight.w700,
-                          ),
-                        )
-                      : MacOSStyle.of(context)
-                      ? Text(
-                          appLocalizations.businessProfileEditTitle,
-                          style: BusinessText.pageTitle(context),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TextButton(
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              child: Text(
-                                '${appLocalizations.businessSubscriptions} ›',
-                                style: BusinessText.metaLabel(context).copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              appLocalizations.businessProfileEditTitle,
-                              style: BusinessText.pageTitle(context),
-                            ),
-                          ],
-                        )
+                ? Text(
+                    appLocalizations.businessProfileEditTitle,
+                    style: mobileView
+                        ? TjText.title2(context)
+                        : TjText.desktopTitle(context),
+                  )
+                : null,
+            desktopCrumb: businessEdit
+                ? appLocalizations.businessSubscriptions
                 : null,
             actions: businessEdit
                 ? mobileView
@@ -659,7 +638,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     }
     Widget fieldLabel(String label) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(label, style: BusinessText.cardTitle(context)),
+      child: Text(label, style: TjText.rowTitle(context)),
     );
     return LayoutBuilder(
       builder: (context, constraints) => ListView(
@@ -767,7 +746,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                         children: [
                           Text(
                             l10n.businessProfileEditSummaryTitle,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.title2(context),
                           ),
                           const SizedBox(height: 14),
                           if (widget.profile.label.isNotEmpty)
@@ -820,7 +799,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                         children: [
                           Text(
                             l10n.businessProfileEditDeleteTitle,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.title2(context),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -1220,7 +1199,7 @@ class _BusinessEditRow extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: BusinessText.cardTitle(context)),
+              Text(title, style: TjText.rowTitle(context)),
               Text(subtitle, style: BusinessText.quickMeta(context)),
             ],
           ),
@@ -1268,7 +1247,7 @@ class _DeleteProfileAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.delete,
       items: [
         FormRow(
@@ -1295,7 +1274,7 @@ class _SubscriptionSummary extends StatelessWidget {
     final info = profile.subscriptionInfo;
     final used = (info?.upload ?? 0) + (info?.download ?? 0);
     final expireDate = info?.expireDate;
-    return generateSection(
+    return tjGroupSection(
       title: appLocalizations.subscriptionInfo,
       items: [
         if (expireDate != null)
@@ -1537,7 +1516,7 @@ class _ProfileFileItem extends StatelessWidget {
   final VoidCallback onUpload;
 
   Widget _buildSubtitle(BuildContext context, FileInfo fileInfo) {
-    final style = context.listCaptionStyle;
+    final style = TjText.rowSubtitle(context);
     final lastModified = fileInfo.lastModified;
     if (lastModified == null) {
       return Text(context.appLocalizations.unknown, style: style);
@@ -1582,7 +1561,7 @@ class _ProfileFileItem extends StatelessWidget {
                       children: [
                         Text(
                           fileInfo.size.traffic.show,
-                          style: context.listCaptionStyle,
+                          style: TjText.rowValue(context),
                         ),
                         const DisclosureIndicator(),
                       ],

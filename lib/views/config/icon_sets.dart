@@ -8,6 +8,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/custom/icon.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -175,7 +176,7 @@ class _IconSetsViewState extends ConsumerState<IconSetsView> {
               iconSet.isRemote
                   ? appLocalizations.remote
                   : appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: const DisclosureIndicator(),
             onPressed: () {
@@ -192,7 +193,7 @@ class _IconSetsViewState extends ConsumerState<IconSetsView> {
     return NullStatusSwitcher(
       isLoading: loading,
       isEmpty: iconSets.isEmpty,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: appLocalizations.nullTip(appLocalizations.iconSets),
         illustration: NullStatusIllustration.icons,
       ),
@@ -281,6 +282,7 @@ class _IconSetPreviewViewState extends ConsumerState<_IconSetPreviewView> {
         .toList();
     return Scaffold(
       title: iconSet?.name ?? context.appLocalizations.iconSets,
+      desktopCrumb: context.appLocalizations.iconSets,
       searchState: AppBarSearchState(
         onSearch: (query) {
           setState(() {
@@ -291,7 +293,7 @@ class _IconSetPreviewViewState extends ConsumerState<_IconSetPreviewView> {
       body: NullStatusSwitcher(
         isEmpty: icons.isEmpty,
         isSearching: _query.isNotEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: context.appLocalizations.nullTip(
             context.appLocalizations.icon,
           ),

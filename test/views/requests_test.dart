@@ -204,7 +204,7 @@ void main() {
   testWidgets('shows the empty state without any request', (tester) async {
     await pumpRequests(tester);
 
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
     expect(tester.takeException(), null);
 
     await teardownView(tester);
@@ -220,7 +220,7 @@ void main() {
 
     await pumpRequests(tester);
 
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
     expect(find.textContaining('alpha.test'), findsWidgets);
     expect(find.textContaining('beta.test'), findsWidgets);
 

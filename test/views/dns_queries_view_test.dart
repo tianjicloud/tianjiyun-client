@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -106,7 +107,7 @@ void main() {
   testWidgets('shows the empty state without any query', (tester) async {
     await pumpDnsQueries(tester);
 
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
     expect(find.text('No DNS queries yet'), findsOneWidget);
 
     await teardownView(tester);
@@ -415,7 +416,7 @@ void main() {
 
     final errorHeader = find.descendant(
       of: find.byType(DnsQueryDetailView),
-      matching: find.widgetWithText(ListHeader, 'Error'),
+      matching: find.widgetWithText(TjGroupListHeader, 'Error'),
     );
     expect(errorHeader, findsOneWidget);
     final errorText = find.descendant(

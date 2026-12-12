@@ -3763,6 +3763,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Importer du presse-papiers",
     ),
     "peers": MessageLookupByLibrary.simpleMessage("Pairs"),
+    "photoLibraryOpenFailed": MessageLookupByLibrary.simpleMessage(
+      "Impossible d’ouvrir la photothèque. Réessayez plus tard.",
+    ),
     "pickFromAlbum": MessageLookupByLibrary.simpleMessage(
       "Choisir dans l’album",
     ),

@@ -194,12 +194,7 @@ class _ActivityViewState extends ConsumerState<ActivityView> {
               ),
             ),
             title: '${l10n.settings} / ${l10n.businessActivity}',
-            titleStyle: AppTextStyle.custom(
-              context,
-              size: 22,
-              leading: 28,
-              weight: FontWeight.w700,
-            ).copyWith(color: context.colorScheme.onSurface),
+            titleStyle: TjText.desktopTitle(context),
             actions: [
               TjHeaderAction(
                 glyph: AppGlyphs.search,

@@ -16,7 +16,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
 import 'package:fl_clash/views/business_settings_card.dart'
     show BusinessWarningBanner;
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -119,9 +118,8 @@ class _MitmViewState extends ConsumerState<MitmView> {
           padding: const EdgeInsets.only(bottom: 14),
           child: Row(
             children: [
-              Expanded(
-                child: Text(l10n.mitm, style: BusinessText.pageTitle(context)),
-              ),
+              // The bar already names the page.
+              const Spacer(),
               SizedBox(
                 width: 190,
                 child: ListItem.toggle(
@@ -579,13 +577,13 @@ class _MitmViewState extends ConsumerState<MitmView> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        generateSection(
+                        tjGroupSection(
                           items: [
                             const _MitmEnableItem(),
                             _MitmCaptureItem(isAndroid: isAndroid),
                           ],
                         ),
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.certificate,
                           items: _certificateItems(
                             context,
@@ -605,15 +603,15 @@ class _MitmViewState extends ConsumerState<MitmView> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.mitmModules,
                           items: const [MitmModulesItem()],
                         ),
-                        generateSection(
+                        tjGroupSection(
                           items: const [_MitmHostnameItem()],
                           footer: appLocalizations.mitmHostnameDesc,
                         ),
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.options,
                           items: [
                             ConfigToggleItem(
@@ -778,7 +776,7 @@ class _MitmCaptureView extends ConsumerWidget {
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             items: [
               ListItem.toggle(
                 title: Text(appLocalizations.httpCapture),
@@ -795,7 +793,7 @@ class _MitmCaptureView extends ConsumerWidget {
                 ? appLocalizations.httpCaptureNoHosts
                 : appLocalizations.httpCaptureDesc,
           ),
-          generateSection(
+          tjGroupSection(
             items: [
               ListItem<int>.options(
                 title: Text(appLocalizations.httpCaptureLimit),

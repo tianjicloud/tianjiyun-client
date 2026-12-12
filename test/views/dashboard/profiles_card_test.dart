@@ -589,7 +589,7 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
     expect(find.byType(ProfileDetailSheet), findsNothing);
     final sheet = find.byType(NestedPagedSheet);
     expect(

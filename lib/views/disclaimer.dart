@@ -21,7 +21,14 @@ Future<bool> requestDisclaimerConsent() async {
 class DisclaimerView extends StatelessWidget {
   final bool requireConsent;
 
-  const DisclaimerView({super.key, this.requireConsent = false});
+  /// The parent a pushed desktop page's bar names before the title.
+  final String? desktopCrumb;
+
+  const DisclaimerView({
+    super.key,
+    this.requireConsent = false,
+    this.desktopCrumb,
+  });
 
   static const _maxContentWidth = 720.0;
 
@@ -85,7 +92,11 @@ class DisclaimerView extends StatelessWidget {
       children: terms,
     );
     if (!requireConsent) {
-      return Scaffold(title: appLocalizations.disclaimer, body: body);
+      return Scaffold(
+        title: appLocalizations.disclaimer,
+        desktopCrumb: desktopCrumb,
+        body: body,
+      );
     }
     return Consumer(
       builder: (context, ref, _) {
@@ -238,10 +249,7 @@ class _BusinessDisclaimerCard extends StatelessWidget {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            term.title,
-                            style: BusinessText.cardTitle(context),
-                          ),
+                          Text(term.title, style: TjText.bodyStrong(context)),
                           const SizedBox(height: 5),
                           Text(
                             term.content,

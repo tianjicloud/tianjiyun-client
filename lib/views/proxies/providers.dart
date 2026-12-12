@@ -97,7 +97,7 @@ class _ExternalProvidersSliverState
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: ListHeader(
+          child: TjGroupListHeader(
             title: appLocalizations.providers,
             actions: [
               IconButtonData(
@@ -158,7 +158,7 @@ class _BusinessProviderRow extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         provider.name,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.rowTitle(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -484,7 +484,7 @@ class _ExternalProviderItem extends StatelessWidget {
                     ? updateAt
                     : null,
                 compact: true,
-                style: context.listCaptionStyle,
+                style: TjText.rowValue(context),
               ),
       ),
     );

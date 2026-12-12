@@ -158,7 +158,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     );
     final body = NullStatusSwitcher(
       isLoading: fileInfos == null,
-      loadingStatus: const NullStatus(
+      loadingStatus: const TjNullStatus(
         illustration: NullStatusIllustration.data,
       ),
       child: ListView(
@@ -304,7 +304,7 @@ class _ResourceItem extends StatelessWidget {
                 if (lastUpdateTime case final date?)
                   LastUpdateTimeText(
                     lastUpdateDate: date,
-                    style: context.listCaptionStyle,
+                    style: TjText.rowSubtitle(context),
                   ),
                 BusyAction(
                   action: () async {

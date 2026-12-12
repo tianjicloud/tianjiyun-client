@@ -2325,6 +2325,7 @@
   "renameLook": "名前を変更",
   "deleteLook": "削除",
   "saveLookFailed": "外観を保存できませんでした。もう一度お試しください。",
+  "photoLibraryOpenFailed": "フォトライブラリを開けませんでした。しばらくしてからもう一度お試しください。",
   "launcherIconDefault": "デフォルト",
   "launcherIconMinimalWhite": "ミニマルホワイト",
   "launcherIconBlueWhite": "ブルーに白",

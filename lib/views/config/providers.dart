@@ -337,7 +337,7 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
               provider.isRemote
                   ? context.appLocalizations.remote
                   : context.appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: _RuleSetUpdateTime(provider: provider),
             onPressed: () {
@@ -373,7 +373,7 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
                     Flexible(
                       child: Text(
                         provider.label,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.rowTitle(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -636,7 +636,7 @@ class _BusinessProxyProviderItem extends ConsumerWidget {
                     Flexible(
                       child: Text(
                         provider.name,
-                        style: BusinessText.cardTitle(context),
+                        style: TjText.rowTitle(context),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -759,7 +759,7 @@ class _RuleSetUpdateTimeState extends ConsumerState<_RuleSetUpdateTime> {
         builder: (context, snapshot) => LastUpdateTimeText(
           lastUpdateDate: snapshot.data?.lastModified,
           compact: true,
-          style: context.listCaptionStyle,
+          style: TjText.rowValue(context),
         ),
       ),
     );
@@ -894,7 +894,7 @@ class _ProviderFormState extends State<_ProviderForm> {
       onSave: _handleSubmit,
       error: issue?.message,
       children: [
-        generateSection(
+        tjGroupSection(
           items: [
             FormRow(
               title: appLocalizations.name,

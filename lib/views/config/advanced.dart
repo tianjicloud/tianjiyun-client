@@ -16,9 +16,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'rules.dart';
 
 class AdvancedConfigView extends StatelessWidget {
-  const AdvancedConfigView({super.key, this.isAndroid});
+  const AdvancedConfigView({super.key, this.isAndroid, this.desktopCrumb});
 
   final bool? isAndroid;
+
+  /// The parent a desktop page's bar names before the title.
+  final String? desktopCrumb;
 
   @override
   Widget build(BuildContext context) {
@@ -66,49 +69,37 @@ class AdvancedConfigView extends StatelessWidget {
         widget: const IconSetsView(),
       ),
     ];
-    final scheme = context.colorScheme;
-    return ColoredBox(
-      color: SurfaceLevel.page.colorOf(scheme),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
-            18,
-            TjSpace.sm,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TjSubpageHeader(title: appLocalizations.advancedConfig),
-              const SizedBox(height: 10),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
-                  children: [
-                    TjNotice(
-                      dense: true,
-                      level: TjNoticeLevel.warn,
-                      title: appLocalizations.advancedConfigNotice,
-                    ),
-                    const SizedBox(height: 10),
-                    _Group(
-                      title: appLocalizations.advancedConfigGroup,
-                      items: items,
-                    ),
-                    const SizedBox(height: 10),
-                    _Group(
-                      title: appLocalizations.resources,
-                      items: customItems,
-                    ),
-                  ],
-                ),
+    return TjSubpageLayout(
+      title: appLocalizations.advancedConfig,
+      desktopCrumb: desktopCrumb,
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            // A desktop page keeps the 680 column of the T3 pages.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: ListView(
+                padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
+                children: [
+                  TjNotice(
+                    dense: true,
+                    level: TjNoticeLevel.warn,
+                    title: appLocalizations.advancedConfigNotice,
+                  ),
+                  const SizedBox(height: 10),
+                  _Group(
+                    title: appLocalizations.advancedConfigGroup,
+                    items: items,
+                  ),
+                  const SizedBox(height: 10),
+                  _Group(title: appLocalizations.resources, items: customItems),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -152,7 +143,7 @@ class _OutboundModeItem extends ConsumerWidget {
           Text(l10n.outboundMode),
           Text(
             l10n.outboundModeDescription,
-            style: context.listSubtitleStyle,
+            style: TjText.rowSubtitle(context),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

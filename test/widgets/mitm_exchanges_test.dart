@@ -6,6 +6,7 @@ import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter/services.dart';
@@ -154,7 +155,7 @@ Future<void> _openBarMenu(WidgetTester tester) async {
 }
 
 Finder _tab(String label) => find.descendant(
-  of: find.byType(SegmentedControl<int>).last,
+  of: find.byType(BusinessSegmented<int>).last,
   matching: find.text(label),
 );
 
@@ -299,7 +300,7 @@ void main() {
       'alone', (tester) async {
     await _pumpDetail(tester, list: const MitmExchangeList(), capture: false);
 
-    expect(find.byType(SegmentedControl<int>), findsNothing);
+    expect(find.byType(BusinessSegmented<int>), findsNothing);
     expect(find.text(currentAppLocalizations.basicInfo), findsOneWidget);
     expect(find.text(currentAppLocalizations.httpRequests), findsNothing);
 
@@ -383,7 +384,7 @@ void main() {
 
     final detail = find.byType(MitmExchangeView);
     expect(
-      find.descendant(of: detail, matching: find.byType(NullStatus)),
+      find.descendant(of: detail, matching: find.bySubtype<NullStatus>()),
       findsOneWidget,
     );
     expect(

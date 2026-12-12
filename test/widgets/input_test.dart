@@ -9,6 +9,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart' as prism show AlertDialog;
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
@@ -372,7 +373,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final scrollables = find.descendant(
-      of: find.byType(AlertDialog),
+      of: find.byType(prism.AlertDialog),
       matching: find.byType(Scrollable),
     );
     expect(scrollables, findsWidgets);
