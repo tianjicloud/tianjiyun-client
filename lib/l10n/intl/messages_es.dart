@@ -1787,6 +1787,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkUpdateError": MessageLookupByLibrary.simpleMessage(
       "La app ya está actualizada",
     ),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "Demasiadas comprobaciones de actualizaciones. Inténtalo de nuevo más tarde",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage(
       "Comprobando la salida…",
     ),

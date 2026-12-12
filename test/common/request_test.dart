@@ -31,6 +31,7 @@ class _HostAdapter implements HttpClientAdapter {
   _HostAdapter(this.byHost);
 
   final Map<String, ResponseBody Function()> byHost;
+  final List<String> requested = [];
 
   @override
   Future<ResponseBody> fetch(
@@ -38,6 +39,7 @@ class _HostAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    requested.add(options.uri.authority);
     return (byHost[options.uri.authority] ?? byHost[options.uri.host])!();
   }
 
@@ -279,6 +281,131 @@ void main() {
 
       await expectLater(request.previewRelease(), throwsA(isA<DioException>()));
       await expectLater(request.checkForUpdate(), throwsA(isA<DioException>()));
+    });
+
+    test('prefers the release mirror list and leaves GitHub unasked', () async {
+      final request = Request();
+      final adapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString(
+          jsonEncode([
+            releaseListing(
+              tag: 'v0.9.103-preview.2026121102',
+              assets: [releaseChecksumsName, localAsset],
+            ),
+          ]),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+        'api.github.com': () => ResponseBody.fromString(
+          '[]',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+      request.dio.httpClientAdapter = adapter;
+
+      final release = await request.previewRelease();
+
+      expect(release?['tag_name'], 'v0.9.103-preview.2026121102');
+      expect(adapter.requested, isNot(contains('api.github.com')));
+    });
+
+    test('falls back to GitHub when every mirror misses', () async {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString('', 404),
+        releaseMirrorHosts.last: () => ResponseBody.fromString('', 404),
+        'api.github.com': () => ResponseBody.fromString(
+          jsonEncode([
+            releaseListing(
+              tag: 'v0.9.103-preview.2026121102',
+              assets: [releaseChecksumsName, localAsset],
+            ),
+          ]),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+
+      expect(
+        (await request.previewRelease())?['tag_name'],
+        'v0.9.103-preview.2026121102',
+      );
+    });
+
+    test('falls back to GitHub when a mirror times out', () async {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => throw DioException.receiveTimeout(
+          timeout: const Duration(seconds: 6),
+          requestOptions: RequestOptions(path: '/releases.json'),
+        ),
+        releaseMirrorHosts.last: () => ResponseBody.fromString('', 404),
+        'api.github.com': () => ResponseBody.fromString(
+          jsonEncode([
+            releaseListing(
+              tag: 'v0.9.103-preview.2026121102',
+              assets: [releaseChecksumsName, localAsset],
+            ),
+          ]),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      });
+
+      expect(
+        (await request.previewRelease())?['tag_name'],
+        'v0.9.103-preview.2026121102',
+      );
+    });
+
+    test('asks the user to retry later when GitHub rate-limits', () async {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString('', 404),
+        releaseMirrorHosts.last: () => ResponseBody.fromString('', 404),
+        'api.github.com': () => ResponseBody.fromString(
+          '{"message":"API rate limit exceeded"}',
+          403,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'x-ratelimit-remaining': ['0'],
+          },
+        ),
+      });
+
+      await expectLater(
+        request.previewRelease(),
+        throwsA(isA<UpdateRateLimitedException>()),
+      );
+    });
+
+    test('leaves an ordinary GitHub 403 unchanged', () async {
+      final request = Request();
+      request.dio.httpClientAdapter = _HostAdapter({
+        releaseMirrorHosts.first: () => ResponseBody.fromString('', 404),
+        releaseMirrorHosts.last: () => ResponseBody.fromString('', 404),
+        'api.github.com': () => ResponseBody.fromString('{}', 403),
+      });
+
+      await expectLater(
+        request.previewRelease(),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.response?.statusCode,
+            'statusCode',
+            403,
+          ),
+        ),
+      );
     });
 
     test('beta channel also offers a newer stable release', () async {
@@ -541,6 +668,24 @@ void main() {
         expect(await request.latestRelease(), {'tag_name': 'v1.2.4'});
       },
     );
+
+    test('reports a rate limit when the page fallback fails too', () async {
+      final request = requestAnswering({
+        'api.github.com': () => ResponseBody.fromString(
+          '{}',
+          403,
+          headers: {
+            'x-ratelimit-remaining': ['0'],
+          },
+        ),
+        'github.com': () => ResponseBody.fromString('', 503),
+      });
+
+      await expectLater(
+        request.latestRelease(),
+        throwsA(isA<UpdateRateLimitedException>()),
+      );
+    });
 
     test('reports no update when there is no stable release', () async {
       final request = requestAnswering({

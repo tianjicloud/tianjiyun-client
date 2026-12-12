@@ -29,7 +29,6 @@ PREVIEW_NAMES = {
 }
 PREVIEW_DIR = ROOT / 'assets/images/launcher_icons'
 ACCEPT_DIR = ROOT / 'build/_tmp/accept'
-DEFAULT_BACKGROUND = '#F7F9FB'
 
 # The 108dp adaptive layer shows only its middle 72dp, so a 0.38 * 108 long
 # edge is 57% of what a launcher draws. The mark is 0.725 as tall as it is
@@ -40,7 +39,7 @@ ADAPTIVE_WIDTH = 0.38
 LEGACY_WIDTH = 0.57
 PREVIEW_WIDTH = 0.57
 LEGACY_CORNER = 0.22
-MASK_IMAGE = ACCEPT_DIR / 'batch9-icons-masks.png'
+MASK_IMAGE = ACCEPT_DIR / 'icon-bg-masks.png'
 
 
 def run(*command):
@@ -127,12 +126,25 @@ def clipped(image, size, shape, radius=0):
     return output
 
 
+def background_name(name):
+    return 'ic_launcher_background' if name == 'default' else f'ic_launcher_{name}_background'
+
+
+def background_path(name, density):
+    return RES / f'drawable-{density}' / f'{background_name(name)}.png'
+
+
 def adaptive_xml(name):
+    if name == 'default':
+        foreground, monochrome = 'ic_launcher_foreground', 'ic_launcher_monochrome'
+    else:
+        foreground = f'ic_launcher_{name}_foreground'
+        monochrome = f'ic_launcher_{name}_monochrome'
     return (
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
-        f'<background android:drawable="@drawable/ic_launcher_{name}_background"/>'
-        f'<foreground android:drawable="@drawable/ic_launcher_{name}_foreground"/>'
-        f'<monochrome android:drawable="@drawable/ic_launcher_{name}_monochrome"/>'
+        f'<background android:drawable="@drawable/{background_name(name)}"/>'
+        f'<foreground android:drawable="@drawable/{foreground}"/>'
+        f'<monochrome android:drawable="@drawable/{monochrome}"/>'
         '</adaptive-icon>\n'
     )
 
@@ -158,8 +170,17 @@ def main():
         marks = {}
         for name, (start, end, colors) in ALL_VARIANTS.items():
             marks[name] = icon_source(original, start, end, temporary / f'{name}.svg')
+            background = render_svg(
+                gradient_svg(colors), temporary / f'{name}_adaptive_background.svg', 512,
+            )
             for density, scale in DENSITIES.items():
                 adaptive = round(108 * scale)
+                # The adaptive background is the same SVG gradient the preview
+                # renders: Android's drawable <gradient android:angle="135">
+                # runs from the bottom-right corner instead of the top-left.
+                run('magick', str(background), '-resize', f'{adaptive}x{adaptive}',
+                    '-colorspace', 'sRGB', '-define', 'png:color-type=6',
+                    str(background_path(name, density)))
                 foreground = center_layer(
                     fit_mark(marks[name], round(adaptive * ADAPTIVE_WIDTH)),
                     adaptive,
@@ -209,16 +230,14 @@ def main():
                     if stale.exists():
                         stale.unlink()
 
-            (RES / 'drawable' / f'ic_launcher_{name}_background.xml').write_text(
-                '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
-                '<gradient android:type="linear" android:angle="135">'
-                + ''.join(
-                    f'<item android:offset="{index / (len(colors) - 1):.2f}" android:color="{color}" />'
-                    for index, color in enumerate(colors)
-                ) + '</gradient></shape>\n'
+            (RES / 'drawable' / f'ic_launcher_{name}_background.xml').unlink(
+                missing_ok=True,
             )
+
+        for name in ALL_VARIANTS:
+            icon = 'ic_launcher' if name == 'default' else f'ic_launcher_{name}'
             for suffix in ('', '_round'):
-                (RES / 'mipmap-anydpi-v26' / f'ic_launcher_{name}{suffix}.xml').write_text(
+                (RES / 'mipmap-anydpi-v26' / f'{icon}{suffix}.xml').write_text(
                     adaptive_xml(name),
                 )
 
@@ -241,19 +260,10 @@ def main():
         ACCEPT_DIR.mkdir(parents=True, exist_ok=True)
         tiles = []
         visible = 288
-        for name, (start, end, colors) in ALL_VARIANTS.items():
-            if name == 'default':
-                background = temporary / 'default_background.png'
-                run('magick', '-size', '432x432', f'xc:{DEFAULT_BACKGROUND}',
-                    '-colorspace', 'sRGB', '-define', 'png:color-type=6', str(background))
-            else:
-                background = temporary / f'{name}_adaptive_background.png'
-                gradient = render_svg(
-                    gradient_svg(colors), temporary / f'{name}_adaptive_background.svg', 512,
-                )
-                run('magick', str(gradient), '-resize', '432x432',
-                    '-colorspace', 'sRGB', '-define', 'png:color-type=6',
-                    str(background))
+        for name in ALL_VARIANTS:
+            # Composite the background bitmap the launchers actually ship, so
+            # a wrong gradient direction shows up here instead of on a phone.
+            background = background_path(name, 'xxxhdpi')
             full = temporary / f'{name}_adaptive.png'
             run(
                 'magick', str(background), str(foreground_path(name, 'xxxhdpi')),
@@ -271,25 +281,11 @@ def main():
             for mask, path in masks.items():
                 run('magick', str(path), '-resize', '160x160',
                     str(temporary / f'{name}_{mask}.png'))
-            mono_background = temporary / f'{name}_mono_background.png'
-            run('magick', '-size', '432x432', 'xc:#E8EEF7',
-                '-colorspace', 'sRGB', '-type', 'TrueColor', str(mono_background))
-            mono_full = temporary / f'{name}_mono_full.png'
-            run(
-                'magick', str(mono_background), str(monochrome_path(name, 'xxxhdpi')),
-                '-gravity', 'center', '-composite', str(mono_full),
-            )
-            mono_window = temporary / f'{name}_mono_window.png'
-            run('magick', str(mono_full), '-gravity', 'center',
-                '-crop', f'{visible}x{visible}+0+0', '+repage', str(mono_window))
-            monoTile = clipped(mono_window, visible, 'circle')
-            run('magick', str(monoTile), '-resize', '160x160',
-                str(temporary / f'{name}_monochrome.png'))
             run('magick', str(previews[name]), '-resize', '160x160',
                 str(temporary / f'{name}_preview.png'))
             tiles.append(name)
 
-        columns = ['preview', 'circle', 'squircle', 'rounded', 'teardrop', 'monochrome']
+        columns = ['preview', 'circle', 'squircle', 'rounded', 'teardrop']
         montage = ['magick', 'montage']
         for name in tiles:
             for column in columns:

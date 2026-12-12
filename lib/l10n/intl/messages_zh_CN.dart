@@ -1326,6 +1326,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "checkUpdate": MessageLookupByLibrary.simpleMessage("检查更新"),
     "checkUpdateError": MessageLookupByLibrary.simpleMessage("当前应用已经是最新版了"),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "检查更新太频繁，请稍后再试",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage("正在确认出口…"),
     "chooseFile": MessageLookupByLibrary.simpleMessage("选择文件"),
     "cipher": MessageLookupByLibrary.simpleMessage("加密方式"),

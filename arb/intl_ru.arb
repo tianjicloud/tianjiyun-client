@@ -191,6 +191,7 @@
   "checkUpdate": "Проверить обновления",
   "discoverNewVersion": "Доступна новая версия",
   "checkUpdateError": "У вас уже последняя версия",
+  "checkUpdateTooFrequent": "Слишком частые проверки обновлений. Повторите попытку позже",
   "goDownload": "Скачать",
   "unknown": "Неизвестно",
   "country": "Регион",

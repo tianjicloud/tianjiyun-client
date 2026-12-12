@@ -1462,6 +1462,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "checkUpdate": MessageLookupByLibrary.simpleMessage("更新を確認"),
     "checkUpdateError": MessageLookupByLibrary.simpleMessage("すでに最新バージョンです"),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "更新の確認が頻繁すぎます。しばらくしてから再試行してください",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage("出口を確認中…"),
     "chooseFile": MessageLookupByLibrary.simpleMessage("ファイルを選択"),
     "cipher": MessageLookupByLibrary.simpleMessage("暗号方式"),

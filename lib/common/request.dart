@@ -291,16 +291,16 @@ class Request {
         : null;
   }
 
-  /// The newest valid preview shipping this build's package; throws on failure.
-  Future<Map<String, dynamic>?> previewRelease() async {
-    final suffix = selfUpdateSuffix;
-    if (suffix == null) return null;
-    final response = await dio.get<List<dynamic>>(
-      'https://api.github.com/repos/$repository/releases',
-      queryParameters: {'per_page': 20},
-      options: Options(responseType: ResponseType.json),
-    );
-    final releases = response.data;
+  bool _isGithubRateLimited(DioException error) {
+    final response = error.response;
+    return response?.statusCode == HttpStatus.forbidden &&
+        response?.headers.value('x-ratelimit-remaining')?.trim() == '0';
+  }
+
+  Map<String, dynamic>? _selectPreviewRelease(
+    List<dynamic>? releases,
+    String suffix,
+  ) {
     if (releases == null) return null;
     Map<String, dynamic>? best;
     PreviewReleaseTag? bestTag;
@@ -336,6 +336,53 @@ class Request {
     return best;
   }
 
+  /// The newest valid preview shipping this build's package; throws on failure.
+  ///
+  /// Tries the release mirrors before GitHub, so a shared home IP does not
+  /// exhaust the unauthenticated API quota.
+  Future<Map<String, dynamic>?> previewRelease() async {
+    final suffix = selfUpdateSuffix;
+    if (suffix == null) return null;
+    for (final host in releaseMirrorHosts) {
+      try {
+        final response = await dio.get<List<dynamic>>(
+          'https://$host/releases.json',
+          options: Options(
+            responseType: ResponseType.json,
+            sendTimeout: const Duration(seconds: 4),
+            receiveTimeout: const Duration(seconds: 6),
+          ),
+        );
+        final releases = response.data;
+        if (releases == null) {
+          throw const FormatException('empty release list');
+        }
+        return _selectPreviewRelease(releases, suffix);
+      } catch (error) {
+        commonPrint.log(
+          'preview release mirror ($host) failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+      }
+    }
+    try {
+      final response = await dio.get<List<dynamic>>(
+        'https://api.github.com/repos/$repository/releases',
+        queryParameters: {'per_page': 20},
+        options: Options(responseType: ResponseType.json),
+      );
+      return _selectPreviewRelease(response.data, suffix);
+    } on DioException catch (error, stackTrace) {
+      if (_isGithubRateLimited(error)) {
+        Error.throwWithStackTrace(
+          const UpdateRateLimitedException(),
+          stackTrace,
+        );
+      }
+      rethrow;
+    }
+  }
+
   /// Null without a stable release; tries release mirrors in order before
   /// falling back to GitHub API and page redirect.
   Future<Map<String, dynamic>?> latestRelease() async {
@@ -365,6 +412,7 @@ class Request {
         );
       }
     }
+    var rateLimited = false;
     try {
       final response = await dio.get<Map<String, dynamic>>(
         'https://api.github.com/repos/$repository/releases/latest',
@@ -373,29 +421,40 @@ class Request {
       return response.data!;
     } on DioException catch (error) {
       if (error.response?.statusCode == HttpStatus.notFound) return null;
+      rateLimited = _isGithubRateLimited(error);
       commonPrint.log(
         'latest release API failed: ${compactError(error)}',
         logLevel: LogLevel.warning,
       );
     }
-    final response = await dio.get<void>(
-      'https://github.com/$repository/releases/latest',
-      options: Options(
-        followRedirects: false,
-        validateStatus: (status) => status != null && status < 400,
-      ),
-    );
-    final location = response.headers.value(HttpHeaders.locationHeader);
-    final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
-    if (segments.where((segment) => segment.isNotEmpty).join('/') ==
-        '$repository/releases') {
-      return null;
+    try {
+      final response = await dio.get<void>(
+        'https://github.com/$repository/releases/latest',
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) => status != null && status < 400,
+        ),
+      );
+      final location = response.headers.value(HttpHeaders.locationHeader);
+      final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
+      if (segments.where((segment) => segment.isNotEmpty).join('/') ==
+          '$repository/releases') {
+        return null;
+      }
+      final tagIndex = segments.indexOf('tag') + 1;
+      if (tagIndex == 0 || tagIndex >= segments.length) {
+        throw FormatException('No release tag in the redirect', location);
+      }
+      return {'tag_name': segments[tagIndex]};
+    } catch (error, stackTrace) {
+      if (rateLimited) {
+        Error.throwWithStackTrace(
+          const UpdateRateLimitedException(),
+          stackTrace,
+        );
+      }
+      rethrow;
     }
-    final tagIndex = segments.indexOf('tag') + 1;
-    if (tagIndex == 0 || tagIndex >= segments.length) {
-      throw FormatException('No release tag in the redirect', location);
-    }
-    return {'tag_name': segments[tagIndex]};
   }
 
   Future<String> downloadVerifiedRelease({
