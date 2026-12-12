@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:fl_clash/ui/app_background.dart';
 import 'package:fl_clash/ui/macos_style.dart';
+import 'package:fl_clash/ui/search_field.dart';
 import 'package:fl_clash/ui/tj/tj_page_header.dart';
 import 'package:fl_clash/ui/tj/tj_subpage_header.dart';
 import 'package:fl_clash/ui/tj/tokens.dart';
@@ -13,7 +14,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:prism_ui/prism_ui.dart' hide SearchField;
 
 part 'scaffold_actions.dart';
 part 'scaffold_search.dart';

@@ -10,6 +10,8 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+// The find bar keeps prism's own field, as the editor sizes its own text.
+import 'package:prism_ui/prism_ui.dart' as prism show SearchField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -1285,7 +1287,7 @@ class _FindField extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElasticPress(
       child: GooPane(
-        child: SearchField(
+        child: prism.SearchField(
           height: _findButtonSize.button,
           glyph: glyph,
           hintText: hintText,

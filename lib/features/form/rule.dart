@@ -16,10 +16,12 @@ const _ruleRowVerticalPadding = 7.0;
 
 /// Rule lists run to thousands of rows, so a rule row is padded tighter than
 /// other list rows.
-double get ruleItemHeight =>
-    globalState.measure.listTitleHeight +
-    globalState.measure.listSubtitleHeight +
-    2 * _ruleRowVerticalPadding;
+double get ruleItemHeight {
+  final measure = globalState.measure;
+  return measure.lineHeight(TjText.rowTitle) +
+      measure.lineHeight(TjText.rowSubtitle) +
+      2 * _ruleRowVerticalPadding;
+}
 
 class RuleItem extends StatelessWidget {
   static const _targetMaxWidthFactor = 0.5;
@@ -114,9 +116,7 @@ class RuleItem extends StatelessWidget {
       title: Center(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final labelStyle = DefaultTextStyle.of(
-              context,
-            ).style.toJetBrainsMono;
+            final labelStyle = TjText.rowTitle(context).toJetBrainsMono;
             final actionWidth = globalState.measure
                 .computeTextSize(Text(rule.ruleAction.name, style: labelStyle))
                 .width;
@@ -153,9 +153,7 @@ class RuleItem extends StatelessWidget {
                                   : rule.realTarget!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyle.subheadline
-                                  .of(context)
-                                  .toJetBrainsMono
+                              style: TjText.rowTitle(context).toJetBrainsMono
                                   .copyWith(color: checkResult.color),
                             ),
                           ),
@@ -202,9 +200,9 @@ class _RuleItemLabel extends StatelessWidget {
                 content,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.listSubtitleStyle.toJetBrainsMono.copyWith(
-                  color: style.color?.opacity60,
-                ),
+                style: TjText.rowSubtitle(
+                  context,
+                ).toJetBrainsMono.copyWith(color: style.color?.opacity60),
               ),
             ),
           ),
@@ -233,7 +231,7 @@ class RuleStatusItem extends StatelessWidget {
           rule.rawValue,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.subheadline.of(context).toJetBrainsMono,
+          style: TjText.rowTitle(context).toJetBrainsMono,
         ),
       ),
       trailing: TjSwitch(value: status, onChanged: onChange),

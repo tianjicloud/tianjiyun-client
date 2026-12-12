@@ -234,7 +234,16 @@ class _AlertAction extends StatelessWidget {
           ringStandsOff: isDefault,
         ),
       ),
-      child: child,
+      child: isDefault && !destructive
+          // The one filled action glows as BusinessDialogButton.primary does.
+          ? DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: AppShape.all(TjRadius.button),
+                shadows: TjElevation.accent(colorScheme.primary),
+              ),
+              child: child,
+            )
+          : child,
     );
   }
 }

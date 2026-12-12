@@ -1,8 +1,9 @@
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
+import 'package:fl_clash/ui/search_field.dart';
 import 'package:fl_clash/ui/tj/tj_strings.dart';
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:prism_ui/prism_ui.dart' hide SearchField;
 
 import 'tj_detail_page.dart';
 import 'tj_page_header.dart' show BusinessPageStyle;

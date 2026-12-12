@@ -212,7 +212,9 @@ void main() {
     expect(await alignOf(null), TextAlign.start);
   });
 
-  testWidgets('a form row field sets its text and its hint 15', (tester) async {
+  testWidgets('a form row field sets its text 15 and its hint 13', (
+    tester,
+  ) async {
     final controller = TextEditingController(text: 'Value');
     addTearDown(controller.dispose);
     await _pump(
@@ -228,7 +230,9 @@ void main() {
       ),
     );
 
-    expect(_styleOf(tester, 'Hint').fontSize, 15);
+    final hint = _styleOf(tester, 'Hint');
+    expect(hint.fontSize, 13);
+    expect(hint.height, closeTo(18 / 13, 1e-9));
     final input = tester
         .widgetList<EditableText>(find.byType(EditableText))
         .first

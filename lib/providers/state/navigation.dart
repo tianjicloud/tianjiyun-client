@@ -158,12 +158,16 @@ double overlayTopOffset(Ref ref) {
   final isMobileView = ref.watch(isMobileViewProvider);
   final version = ref.watch(versionProvider);
   ref.watch(viewSizeProvider);
+  if (isMobileView) {
+    return bannerBarClearance;
+  }
   final showsHeader = showsWindowHeader(
     isDesktop: system.isDesktop,
     isMacOS: system.isMacOS,
     version: version,
     isMobileView: isMobileView,
   );
-  // The window controls over a page sit within its app bar.
-  return (showsHeader ? kHeaderHeight : 0) + bannerBarClearance;
+  // Below the window header and the page's title row, so a desktop banner
+  // never covers the title or the page actions at the end of that row.
+  return (showsHeader ? kHeaderHeight : 0) + pageToolbarHeight + 12;
 }

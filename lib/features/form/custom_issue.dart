@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -161,9 +162,9 @@ class _Banner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: foregroundColor),
+              style: TjText.subheadline(
+                context,
+              ).copyWith(color: foregroundColor),
             ),
           ),
         ],

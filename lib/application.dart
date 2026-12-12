@@ -226,6 +226,9 @@ class ApplicationState extends ConsumerState<Application>
             return BannerHost(
               stacked: !ref.watch(isMobileViewProvider),
               topInset: ref.watch(overlayTopOffsetProvider),
+              leftInset: ref.watch(isMobileViewProvider)
+                  ? 0
+                  : ref.watch(sideWidthProvider),
               child: buildManagerStack(
                 isDesktop: system.isDesktop,
                 onConnectivityChanged: _handleConnectivityChanged,

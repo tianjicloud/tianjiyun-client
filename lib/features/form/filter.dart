@@ -1,5 +1,6 @@
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,10 +52,9 @@ class FilterRegexText extends StatelessWidget {
       regex,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTextStyle.footnote
-          .of(context)
-          .toJetBrainsMono
-          .copyWith(color: context.colorScheme.tertiary),
+      style: TjText.footnote(
+        context,
+      ).toJetBrainsMono.copyWith(color: context.colorScheme.tertiary),
     );
   }
 }
