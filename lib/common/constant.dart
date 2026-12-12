@@ -234,6 +234,7 @@ const remoteConfigEnvelopeKey = 'remoteConfigEnvelope';
 const remoteConfigEtagKey = 'remoteConfigEtag';
 const remoteConfigDismissedNoticesKey = 'remoteConfigDismissedNotices';
 const remoteConfigSeenCriticalNoticesKey = 'remoteConfigSeenCriticalNotices';
+const remoteConfigNoticeHistoryKey = 'remoteConfigNoticeHistory';
 const remoteConfigRefreshInterval = Duration(minutes: 60);
 const remoteConfigForegroundRefreshInterval = Duration(minutes: 15);
 

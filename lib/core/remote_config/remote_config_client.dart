@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/core/remote_config/notice_history.dart';
 import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/core/remote_config/remote_config_verifier.dart';
 import 'package:fl_clash/core/traffic/auth.dart';
@@ -148,6 +149,10 @@ abstract interface class RemoteConfigStore {
   Future<Set<String>> readSeenCriticalNoticeIds();
 
   Future<void> saveSeenCriticalNoticeIds(Set<String> ids);
+
+  Future<List<NoticeRecord>> readNoticeHistory();
+
+  Future<void> saveNoticeHistory(List<NoticeRecord> records);
 }
 
 class PreferencesRemoteConfigStore implements RemoteConfigStore {
@@ -189,6 +194,26 @@ class PreferencesRemoteConfigStore implements RemoteConfigStore {
   @override
   Future<void> saveSeenCriticalNoticeIds(Set<String> ids) async {
     await preferences.saveRemoteConfigSeenCriticalNotices(ids.toList());
+  }
+
+  @override
+  Future<List<NoticeRecord>> readNoticeHistory() async {
+    try {
+      final raw = await preferences.getRemoteConfigNoticeHistory();
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = json.decode(raw);
+      if (decoded is! List) return const [];
+      return [for (final item in decoded) ?NoticeRecord.fromJson(item)];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> saveNoticeHistory(List<NoticeRecord> records) async {
+    await preferences.saveRemoteConfigNoticeHistory(
+      json.encode([for (final record in records) record.toJson()]),
+    );
   }
 }
 

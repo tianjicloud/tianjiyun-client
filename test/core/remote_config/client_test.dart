@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fl_clash/core/remote_config/notice_history.dart';
 import 'package:fl_clash/core/remote_config/remote_config_client.dart';
 import 'package:fl_clash/core/remote_config/remote_config_verifier.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +55,7 @@ class _FakeStore implements RemoteConfigStore {
   StoredRemoteConfigEnvelope? envelope;
   Set<String> dismissed;
   Set<String> seenCritical;
+  List<NoticeRecord> history = const [];
   var saves = 0;
 
   @override
@@ -79,6 +81,14 @@ class _FakeStore implements RemoteConfigStore {
   @override
   Future<void> saveSeenCriticalNoticeIds(Set<String> ids) async {
     seenCritical = ids;
+  }
+
+  @override
+  Future<List<NoticeRecord>> readNoticeHistory() async => history;
+
+  @override
+  Future<void> saveNoticeHistory(List<NoticeRecord> records) async {
+    history = records;
   }
 }
 

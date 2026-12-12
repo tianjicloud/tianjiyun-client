@@ -2465,5 +2465,22 @@
   "logLevelDebug": "Отладка",
   "logLevelSilent": "Выкл.",
   "hotkeyFootnote": "Нажмите строку и затем новую комбинацию; Esc — сбросить.",
-  "tunParams": "Параметры виртуального адаптера"
+  "tunParams": "Параметры виртуального адаптера",
+  "notices": "Уведомления",
+  "noticeView": "Открыть",
+  "noticeAcknowledge": "Понятно",
+  "noticeViewDetails": "Подробнее",
+  "noticeLevelInfo": "Информация",
+  "noticeLevelWarning": "Предупреждение",
+  "noticeLevelCritical": "Важно",
+  "noticesActive": "Сейчас действуют",
+  "noticesEnded": "Завершены",
+  "noticesEmpty": "Уведомлений нет",
+  "noticesAllCount": "Все уведомления ({count})",
+  "noticeDateTime": "{day}.{month} {time}",
+  "noticePublishedAt": "Опубликовано {date}",
+  "noticeValidUntil": "Действует до {date}",
+  "noticeValidFrom": "Действует с {date}",
+  "noticeValidBetween": "{start} — {end}",
+  "noticeMeta": "{level} · {date}"
 }

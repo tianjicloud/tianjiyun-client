@@ -2465,5 +2465,22 @@
   "logLevelDebug": "Débogage",
   "logLevelSilent": "Désactivé",
   "hotkeyFootnote": "Touchez une ligne puis appuyez sur la nouvelle combinaison ; Échap pour effacer.",
-  "tunParams": "Paramètres de la carte virtuelle"
+  "tunParams": "Paramètres de la carte virtuelle",
+  "notices": "Avis",
+  "noticeView": "Voir",
+  "noticeAcknowledge": "Compris",
+  "noticeViewDetails": "Voir les détails",
+  "noticeLevelInfo": "Information",
+  "noticeLevelWarning": "Avertissement",
+  "noticeLevelCritical": "Urgent",
+  "noticesActive": "En cours",
+  "noticesEnded": "Terminés",
+  "noticesEmpty": "Aucun avis",
+  "noticesAllCount": "Tous les avis ({count})",
+  "noticeDateTime": "{day}/{month} {time}",
+  "noticePublishedAt": "Publié le {date}",
+  "noticeValidUntil": "Valable jusqu’au {date}",
+  "noticeValidFrom": "À partir du {date}",
+  "noticeValidBetween": "Du {start} au {end}",
+  "noticeMeta": "{level} · {date}"
 }

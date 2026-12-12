@@ -37,12 +37,14 @@ class _BannerMessage {
     required this.text,
     required this.level,
     required this.onTap,
+    this.child,
   });
 
   final int id;
   final String text;
   final BannerLevel level;
   final VoidCallback? onTap;
+  final Widget? child;
 
   Duration get duration {
     final duration = level.duration;
@@ -116,6 +118,7 @@ class BannerHostState extends State<BannerHost> {
     String text, {
     BannerLevel level = BannerLevel.info,
     VoidCallback? onTap,
+    Widget? child,
   }) {
     if (text.isEmpty) {
       return;
@@ -125,6 +128,7 @@ class BannerHostState extends State<BannerHost> {
       text: text,
       level: level,
       onTap: onTap,
+      child: child,
     );
     if (_merge(message)) {
       return;
@@ -146,6 +150,7 @@ class BannerHostState extends State<BannerHost> {
         text: message.text,
         level: message.level,
         onTap: message.onTap,
+        child: message.child,
       );
       _entriesNotifier.value = List<_BannerEntry>.from(entries)
         ..[index] = _BannerEntry(message: merged, visible: true);
@@ -627,6 +632,10 @@ class _BannerContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final child = message.child;
+    if (child != null) {
+      return child;
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Align(

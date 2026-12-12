@@ -14,6 +14,7 @@ import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/log_records.dart';
+import 'package:fl_clash/views/notice/notice_list_view.dart';
 import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/tools.dart' show BusinessMobileSettingsView;
@@ -690,10 +691,22 @@ class _HelpSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final supportLinks = ref.watch(remoteSupportLinksProvider);
+    final unread = ref.watch(remoteUnreadNoticeCountProvider);
     return _GroupSection(
       key: const ValueKey('account-help-section'),
       title: l10n.businessHelp,
       children: [
+        _NavRow(
+          glyph: AppGlyphs.notice,
+          title: l10n.notices,
+          dot: unread > 0,
+          onTap: () => BaseNavigator.push(
+            context,
+            NoticeListView(
+              desktopCrumb: context.isMobileView ? null : l10n.businessAccount,
+            ),
+          ),
+        ),
         _NavRow(
           glyph: AppGlyphs.businessPulse,
           title: l10n.diagnosticsTitle,
@@ -835,20 +848,52 @@ class _NavRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.onTap,
+    this.dot = false,
   });
 
   final Glyph glyph;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
+  final bool dot;
 
   @override
   Widget build(BuildContext context) {
-    return TjRow.nav(
+    if (!dot) {
+      return TjRow.nav(
+        leading: GlyphIcon(glyph),
+        title: title,
+        subtitle: subtitle,
+        onTap: onTap,
+      );
+    }
+    return TjRow(
       leading: GlyphIcon(glyph),
       title: title,
       subtitle: subtitle,
+      trailing: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [_UnreadDot(), SizedBox(width: 6), TjNavTrailing(null)],
+      ),
       onTap: onTap,
+    );
+  }
+}
+
+class _UnreadDot extends StatelessWidget {
+  const _UnreadDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      key: const ValueKey('notice-unread-dot'),
+      dimension: 8,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.colorScheme.error,
+          shape: AppShape.circle,
+        ),
+      ),
     );
   }
 }

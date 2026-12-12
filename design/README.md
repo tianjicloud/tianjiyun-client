@@ -12,6 +12,7 @@
 | [global/](global/README.md) | **全局：产品功能全景、设计原则、7 种页面骨架、结构改动清单（最高优先级）** |
 | [system/](system/README.md) | 设计与交互规范：颜色、文字、间距、圆角、阴影、组件、动效、五条原则 |
 | [home/](home/README.md) | 首页：手机（深/浅）、Windows、macOS |
+| [notices/](notices/README.md) | 公告：紧急对话框、警告/信息提示条与详情、公告列表、本地历史 |
 | [lines/](lines/README.md) | 线路 |
 | [rules/](rules/README.md) | 自定义规则（App / 网站，与账号同步） |
 | [mine/](mine/README.md) | 我的（手机）/ 账户（桌面） |

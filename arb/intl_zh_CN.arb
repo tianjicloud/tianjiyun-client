@@ -2472,5 +2472,22 @@
   "logLevelDebug": "调试",
   "logLevelSilent": "不记录",
   "hotkeyFootnote": "点一行后直接按下新的组合键；按 Esc 清除。",
-  "tunParams": "虚拟网卡参数"
+  "tunParams": "虚拟网卡参数",
+  "notices": "公告",
+  "noticeView": "查看",
+  "noticeAcknowledge": "知道了",
+  "noticeViewDetails": "查看详情",
+  "noticeLevelInfo": "信息",
+  "noticeLevelWarning": "警告",
+  "noticeLevelCritical": "紧急",
+  "noticesActive": "当前生效",
+  "noticesEnded": "已结束",
+  "noticesEmpty": "暂无公告",
+  "noticesAllCount": "全部公告（{count}）",
+  "noticeDateTime": "{month} 月 {day} 日 {time}",
+  "noticePublishedAt": "{date} 发布",
+  "noticeValidUntil": "有效期至 {date}",
+  "noticeValidFrom": "生效时间 {date}",
+  "noticeValidBetween": "有效期 {start} 至 {end}",
+  "noticeMeta": "{level} · {date}"
 }
