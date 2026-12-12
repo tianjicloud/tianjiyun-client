@@ -14,6 +14,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/fonts.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:flutter/foundation.dart';
@@ -40,35 +41,39 @@ const _fontFamily = 'Noto Sans CJK SC';
 
 const _regionGroups = <Group>[
   Group(
-    name: '🇺🇸 美国',
+    name: '🇺🇸 美国 · 02',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
-      Proxy(name: 'US - 1', type: 'ss'),
-      Proxy(name: 'US - 2', type: 'ss'),
+      Proxy(name: '🇺🇸 洛杉矶住宅', type: 'ss'),
+      Proxy(name: '🇺🇸 美国 · 02', type: 'ss'),
     ],
   ),
   Group(
-    name: '🇯🇵 日本',
+    name: '🇯🇵 东京 · 10',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
-      Proxy(name: 'JP - 1', type: 'ss'),
-      Proxy(name: 'JP - 2', type: 'ss'),
+      Proxy(name: '🇯🇵 东京 · 10', type: 'ss'),
+      Proxy(name: '🇯🇵 东京 · 11', type: 'ss'),
     ],
   ),
   Group(
-    name: '🇭🇰 香港',
+    name: '🇭🇰 香港 · 06',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
-      Proxy(name: 'HK - 1', type: 'ss'),
-      Proxy(name: 'HK - 2', type: 'ss'),
+      Proxy(name: '🇭🇰 香港 · 06', type: 'ss'),
+      Proxy(name: '🇭🇰 香港 · 07', type: 'ss'),
     ],
   ),
   Group(
-    name: '🇸🇬 新加坡',
+    name: '🇸🇬 新加坡 · 01',
     type: GroupType.URLTest,
+    hidden: false,
     all: [
-      Proxy(name: 'SG - 1', type: 'ss'),
-      Proxy(name: 'SG - 2', type: 'ss'),
+      Proxy(name: '🇸🇬 新加坡住宅', type: 'ss'),
+      Proxy(name: '🇸🇬 新加坡 · 02', type: 'ss'),
     ],
   ),
 ];
@@ -77,10 +82,9 @@ const _residentialGroup = Group(
   name: tianjiResidentialRootName,
   type: GroupType.Selector,
   all: [
-    Proxy(name: '🇯🇵 东京家宽 · 01', type: 'selector'),
-    Proxy(name: '🇯🇵 东京家宽 · 02', type: 'selector'),
+    Proxy(name: '🇯🇵 东京家宽 · 04', type: 'selector'),
+    Proxy(name: '🇯🇵 大阪家宽', type: 'selector'),
     Proxy(name: '🇺🇸 洛杉矶家宽 · 01', type: 'selector'),
-    Proxy(name: '🇺🇸 洛杉矶家宽 · 02', type: 'selector'),
     Proxy(name: '🇬🇧 伦敦家宽 · 01', type: 'selector'),
     Proxy(name: '🇸🇬 新加坡家宽 · 01', type: 'selector'),
     Proxy(name: '🇭🇰 香港家宽 · 01', type: 'selector'),
@@ -92,22 +96,22 @@ const _moreGroup = Group(
   name: '⚡ 自动选择',
   type: GroupType.Selector,
   all: [
-    Proxy(name: 'US - 1', type: 'ss'),
-    Proxy(name: 'JP - 1', type: 'ss'),
+    Proxy(name: '🇺🇸 洛杉矶住宅', type: 'ss'),
+    Proxy(name: '🇯🇵 东京 · 10', type: 'ss'),
   ],
 );
 
 const _groups = <Group>[..._regionGroups, _residentialGroup, _moreGroup];
 
 const _delays = <String, int?>{
-  'US - 1': 162,
-  'US - 2': 190,
-  'JP - 1': 37,
-  'JP - 2': 66,
-  'HK - 1': 42,
-  'HK - 2': 71,
-  'SG - 1': 159,
-  'SG - 2': 201,
+  '🇺🇸 洛杉矶住宅': 162,
+  '🇺🇸 美国 · 02': 190,
+  '🇯🇵 东京 · 10': 37,
+  '🇯🇵 东京 · 11': 66,
+  '🇭🇰 香港 · 06': 42,
+  '🇭🇰 香港 · 07': 71,
+  '🇸🇬 新加坡住宅': 159,
+  '🇸🇬 新加坡 · 02': 201,
 };
 
 const _appleProfile = Profile(
@@ -230,7 +234,7 @@ NetworkProps _network({required bool desktop}) => NetworkProps(
   ],
   appProxyTargets: {
     'preset:chatgpt': const ['美国家宽 · 洛杉矶'],
-    'preset:claude': const ['🇺🇸 美国'],
+    'preset:claude': const ['🇺🇸 美国 · 02'],
     if (desktop) 'preset:cursor': const [appProxyDirectTarget],
     if (!desktop) _cursorKey: const [appProxyDirectTarget],
   },
@@ -264,6 +268,62 @@ void main() {
     platform: TargetPlatform.android,
     filename: 'rules-exit-phone.png',
     open: _OpenSheet.exit,
+  );
+  for (final (name, dark) in [('light', false), ('dark', true)]) {
+    _addCase(
+      'phone $name picker default',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-default.png',
+      open: _OpenSheet.exit,
+    );
+    _addCase(
+      'phone $name picker search',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-search.png',
+      open: _OpenSheet.exitSearch,
+    );
+    _addCase(
+      'phone $name picker selected',
+      size: const Size(390, 844),
+      desktop: false,
+      dark: dark,
+      platform: TargetPlatform.android,
+      filename: 'rule-picker-phone-$name-selected.png',
+      open: _OpenSheet.exitSelected,
+    );
+  }
+  _addCase(
+    'windows picker default',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-default.png',
+    open: _OpenSheet.exit,
+  );
+  _addCase(
+    'windows picker search',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-search.png',
+    open: _OpenSheet.exitSearch,
+  );
+  _addCase(
+    'windows picker selected',
+    size: const Size(1280, 800),
+    desktop: true,
+    dark: false,
+    platform: TargetPlatform.windows,
+    filename: 'rule-picker-win-selected.png',
+    open: _OpenSheet.exitSelected,
   );
   _addCase(
     'desktop windows',
@@ -332,7 +392,16 @@ void main() {
   );
 }
 
-enum _OpenSheet { add, exit, addApp, addPerm, addSite, addSiteErr }
+enum _OpenSheet {
+  add,
+  exit,
+  exitSearch,
+  exitSelected,
+  addApp,
+  addPerm,
+  addSite,
+  addSiteErr,
+}
 
 void _addCase(
   String description, {
@@ -389,6 +458,10 @@ Future<void> _render(
       groupsProvider.overrideWithBuild((_, _) => _groups),
       delayDataSourceProvider.overrideWithBuild((_, _) => {_probe: _delays}),
       realTestUrlProvider().overrideWithValue(_probe),
+      if (open == _OpenSheet.exit ||
+          open == _OpenSheet.exitSearch ||
+          open == _OpenSheet.exitSelected)
+        tianjiApiEnabledProvider.overrideWithValue(false),
       currentProfileProvider.overrideWithValue(
         fidelitySubscriptionProfile(
           _appleProfile.copyWith(label: 'AI 住宅原生 IP · 年付'),
@@ -539,23 +612,27 @@ Future<void> _render(
         await tester.pump(const Duration(milliseconds: 50));
       }
     case _OpenSheet.exit:
-      // The design opens the exit picker out of the add flow, for Gemini.
-      await tester.tap(find.text(l10n.customRoutingAdd).first);
+    case _OpenSheet.exitSearch:
+    case _OpenSheet.exitSelected:
+      // Opening the configured app row shows the exit picker for ChatGPT.
+      await tester.tap(find.text('ChatGPT').first);
       await _pumpSheet(tester);
-      await tester.tap(find.text(l10n.customRoutingServiceTab));
-      for (var index = 0; index < 4; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.tap(find.text('Gemini'));
-      for (var index = 0; index < 10; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await tester.tap(find.text(l10n.customRoutingNextChooseExitCount(1)));
-      await _pumpSheet(tester);
-      expect(find.text(l10n.customRoutingChooseExit('Gemini')), findsOneWidget);
-      await tester.tap(find.text('美国').last);
-      for (var index = 0; index < 8; index++) {
-        await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        find.text(l10n.customRoutingChooseExit('ChatGPT')),
+        findsOneWidget,
+      );
+      if (open == _OpenSheet.exitSearch) {
+        await tester.enterText(find.byType(BusinessLineSearchField), '洛杉矶');
+        for (var index = 0; index < 8; index++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      } else if (open == _OpenSheet.exitSelected) {
+        await tester.tap(
+          find.byKey(const ValueKey('exit-picker:🇺🇸 美国 · 02:🇺🇸 洛杉矶住宅')),
+        );
+        for (var index = 0; index < 8; index++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
       }
     case null:
       break;

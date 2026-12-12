@@ -5,8 +5,6 @@ import 'package:fl_clash/common/residential.dart';
 import 'package:fl_clash/core/app_proxy.dart';
 import 'package:fl_clash/core/app_proxy_discovery.dart';
 import 'package:fl_clash/core/custom_routing/site_rules.dart';
-import 'package:fl_clash/core/residential.dart';
-import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/dashboard_lines.dart';
@@ -15,6 +13,8 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/proxies/business_line_catalog.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_widgets.dart';
 import 'package:fl_clash/views/proxies/custom_routing/helpers.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -33,6 +33,7 @@ Future<T?> _showRulesSheet<T>(
   required Widget child,
   Widget? primary,
   bool scrollable = false,
+  bool fillBody = false,
 }) => showSheet<T>(
   context: context,
   props: const SheetProps(detents: [0.83]),
@@ -42,6 +43,7 @@ Future<T?> _showRulesSheet<T>(
     mobileClose: true,
     fixedHeight: 700,
     scrollBody: scrollable,
+    fillBody: fillBody,
     child: child,
   ),
 );
@@ -344,6 +346,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
       final saved = await _showRulesSheet<bool>(
         context,
         title: l10n.customRoutingChooseExit(label),
+        fillBody: true,
         child: CustomRoutingExitPicker.site(
           data: data,
           siteDraft: draft,
@@ -1082,7 +1085,7 @@ String _draftSummary(
   if (region != null && groups.any((item) => item.name == single)) {
     return l10n.customRoutingRegionAutoFastest(region);
   }
-  return single;
+  return businessLineRegionOf(single, null).name;
 }
 
 String? _regionLabelOf(String name) {
@@ -1269,11 +1272,12 @@ String _siteTargetName(
       if (group.key == 'home') return l10n.residentialTitle;
       return _regionLabelOf(group.name) ?? group.name;
     case 'node':
-      return data.nodes
-              .where((node) => node.id == target.value)
-              .firstOrNull
-              ?.name ??
-          target.value;
+      final node = data.nodes
+          .where((node) => node.id == target.value)
+          .firstOrNull;
+      return node == null
+          ? target.value
+          : businessLineRegionOf(node.name, null).name;
     case 'nodes':
       return l10n.appProxyRouteMultiCount(target.values.length);
     default:
@@ -1299,11 +1303,12 @@ String _siteDraftSummary(
       if (region != null) return l10n.customRoutingRegionAutoFastest(region);
       return group.name;
     case 'node':
-      return data.nodes
-              .where((node) => node.id == target.value)
-              .firstOrNull
-              ?.name ??
-          target.value;
+      final node = data.nodes
+          .where((node) => node.id == target.value)
+          .firstOrNull;
+      return node == null
+          ? target.value
+          : businessLineRegionOf(node.name, null).name;
     case 'nodes':
       return l10n.appProxyRouteMultiCount(target.values.length);
     default:
@@ -2252,38 +2257,20 @@ class CustomRoutingExitPicker extends ConsumerStatefulWidget {
 }
 
 class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
-  bool _more = false;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     if (widget.siteData case final data?) {
       return _SiteExitOptions(data: data, draft: widget.siteDraft!);
     }
-    final groups = ref.watch(groupsProvider);
-    final delays = ref.watch(delayDataSourceProvider);
-    final testUrl = ref.watch(realTestUrlProvider());
-    final residential = groups.getGroup(tianjiResidentialRootName);
-    final residentialGraph = residentialGraphOfGroups(groups);
-    final regions = <String, List<Proxy>>{};
-    final otherGroups = <Group>[];
-    final proxies = <String>[];
-    for (final group in groups) {
-      if (group.name == tianjiResidentialRootName) continue;
-      if (group.hidden == true || isInternalLineGroup(group)) continue;
-      if (residentialGraph.choices.contains(group.name)) continue;
-      final children = group.all;
-      if (_startsWithFlagEmoji(group.name)) {
-        regions[group.name] = children;
-      } else if (group.type == GroupType.Selector ||
-          group.type == GroupType.URLTest ||
-          group.type == GroupType.Fallback) {
-        otherGroups.add(group);
-      }
-      for (final proxy in children) {
-        if (!proxies.contains(proxy.name)) proxies.add(proxy.name);
-      }
-    }
-    final regionDelays = delays[testUrl] ?? const <String, int?>{};
+    final groups = ref.watch(visibleGroupsStateProvider).value;
+    final groupOrder = ref.watch(
+      appSettingProvider.select((state) => state.businessLineGroupOrder),
+    );
+    final lineGroups = businessLineGroups(groups, groupOrder);
+    final l10n = context.appLocalizations;
+    final query = _query.trim().toLowerCase();
     return ValueListenableBuilder<List<String>>(
       valueListenable: widget.draft!,
       builder: (context, selected, _) {
@@ -2292,14 +2279,27 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
             selected.single.toUpperCase() == appProxyDirectTarget;
         final selectedSet = selected.toSet();
         void choose(List<String> targets) => widget.draft!.value = targets;
-        void toggle(String target) {
-          final values = isDirect ? <String>[] : List<String>.from(selected);
-          values.contains(target) ? values.remove(target) : values.add(target);
-          widget.draft!.value = values;
+
+        final entries = <_ExitPickerEntry>[];
+        for (final group in lineGroups) {
+          final label = businessLineGroupLabel(group.name);
+          final groupMatches =
+              query.isNotEmpty &&
+              (label.toLowerCase().contains(query) ||
+                  group.name.toLowerCase().contains(query));
+          final nodes = query.isEmpty || groupMatches
+              ? group.all
+              : group.all
+                    .where((proxy) => _pickerNodeMatches(proxy, query))
+                    .toList();
+          if (query.isNotEmpty && nodes.isEmpty) continue;
+          entries.add(_ExitPickerEntry.group(group, nodes.length));
+          for (final proxy in nodes) {
+            entries.add(_ExitPickerEntry.node(group, proxy));
+          }
         }
 
         return Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TjSection(
@@ -2307,96 +2307,78 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
               gutter: 0,
               children: [
                 RulesPickRow(
-                  title: context.appLocalizations.customRoutingFollowGlobal,
+                  title: l10n.customRoutingFollowGlobal,
                   selected: selected.isEmpty,
                   onTap: () => choose(const []),
                 ),
                 RulesPickRow(
-                  title: context.appLocalizations.customRoutingDirect,
+                  title: l10n.customRoutingDirect,
                   selected: isDirect,
                   onTap: () => choose(const [appProxyDirectTarget]),
                 ),
               ],
             ),
-            if (regions.isNotEmpty) ...[
-              const SizedBox(height: TjSpace.md),
-              Text(
-                context.appLocalizations.customRoutingByRegion,
-                style: TjText.captionRegular(
-                  context,
-                ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            Padding(
+              padding: const EdgeInsets.only(
+                top: TjSpace.sm,
+                bottom: TjSpace.xs,
               ),
-              const SizedBox(height: TjSpace.xs),
-              _RegionGrid(
-                regions: regions,
-                delays: regionDelays,
-                selected: selectedSet,
-                onSelect: (name) => choose([name]),
+              child: BusinessLineSearchField(
+                desktop: !context.isMobileView,
+                onChanged: (value) => setState(() => _query = value),
               ),
-            ],
-            const SizedBox(height: TjSpace.md),
-            TjSection(
-              first: true,
-              gutter: 0,
-              children: [
-                if (residential != null && residential.all.isNotEmpty)
-                  RulesPickRow(
-                    title: context.appLocalizations.residentialTitle,
-                    selected: selectedSet.contains(tianjiResidentialRootName),
-                    trailing: selectedSet.contains(tianjiResidentialRootName)
-                        ? const RulesSelectionMark(selected: true)
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                context.appLocalizations.customRoutingLineCount(
-                                  residential.all.length,
-                                ),
-                                style: TjText.footnote(context),
-                              ),
-                              const SizedBox(width: TjSpace.xxs),
-                              GlyphIcon(
-                                AppGlyphs.chevronForward,
-                                size: 16,
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                    onTap: () => choose(const [tianjiResidentialRootName]),
-                  ),
-                RulesPickRow(
-                  title: context.appLocalizations.customRoutingMore,
-                  selected: false,
-                  trailing: GlyphIcon(
-                    _more ? AppGlyphs.chevronUp : AppGlyphs.chevronForward,
-                    size: 16,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                  onTap: () => setState(() => _more = !_more),
-                ),
-              ],
             ),
-            if (_more) ...[
-              const SizedBox(height: TjSpace.md),
-              TjSection(
-                first: true,
-                gutter: 0,
-                children: [
-                  for (final group in otherGroups)
-                    RulesPickRow(
-                      title: group.name,
-                      selected: selectedSet.contains(group.name),
-                      onTap: () => toggle(group.name),
+            Expanded(
+              child: entries.isEmpty
+                  ? TjEmpty(
+                      message: query.isEmpty
+                          ? l10n.nullTip(l10n.proxies)
+                          : l10n.noSearchResults,
+                      description: query.isEmpty
+                          ? null
+                          : l10n.businessSearchNoMatchHint,
+                      glyph: query.isEmpty
+                          ? AppGlyphs.proxies
+                          : AppGlyphs.search,
+                    )
+                  : PrismListView(
+                      padding: const EdgeInsets.only(bottom: TjSpace.md),
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final proxy = entry.proxy;
+                        if (proxy == null) {
+                          final group = entry.group;
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : TjSpace.xxs,
+                            ),
+                            child: _PickerGroupHeader(
+                              title: l10n.customRoutingRegionAutoFastest(
+                                businessLineGroupLabel(group.name),
+                              ),
+                              count: l10n.customRoutingLineCount(
+                                entry.nodeCount,
+                              ),
+                              selected:
+                                  selected.length == 1 &&
+                                  selected.single == group.name,
+                              onTap: () => choose([group.name]),
+                            ),
+                          );
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _ExitNodeRow(
+                            group: entry.group,
+                            proxy: proxy,
+                            selected: selectedSet.contains(proxy.name),
+                            onTap: () => choose([proxy.name]),
+                          ),
+                        );
+                      },
                     ),
-                  for (final name in proxies)
-                    RulesPickRow(
-                      title: name,
-                      selected: selectedSet.contains(name),
-                      onTap: () => toggle(name),
-                    ),
-                ],
-              ),
-            ],
+            ),
           ],
         );
       },
@@ -2404,41 +2386,104 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
   }
 }
 
-class _RegionGrid extends StatelessWidget {
-  const _RegionGrid({
-    required this.regions,
-    required this.delays,
+bool _pickerNodeMatches(Proxy proxy, String query) {
+  final label = businessLineRegionOf(proxy.name, null).name;
+  return proxy.name.toLowerCase().contains(query) ||
+      label.toLowerCase().contains(query);
+}
+
+class _PickerGroupHeader extends StatelessWidget {
+  const _PickerGroupHeader({
+    required this.title,
+    this.count,
     required this.selected,
-    required this.onSelect,
+    required this.onTap,
   });
 
-  final Map<String, List<Proxy>> regions;
-  final Map<String, int?> delays;
-  final Set<String> selected;
-  final ValueChanged<String> onSelect;
+  final String title;
+  final String? count;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final width = (constraints.maxWidth - TjSpace.xs) / 2;
-      return Wrap(
-        spacing: TjSpace.xs,
-        runSpacing: TjSpace.xs,
-        children: [
-          for (final entry in regions.entries)
-            SizedBox(
-              width: width,
-              child: RulesRegionTile(
-                name: _regionLabelOf(entry.key) ?? entry.key,
-                delay: _fastestDelay(entry.value, delays),
-                selected: selected.contains(entry.key),
-                onTap: () => onSelect(entry.key),
-              ),
-            ),
-        ],
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    final count = this.count;
+    return TjRowContent(
+      minHeight: 40,
+      highlighted: selected,
+      onTap: onTap,
+      title: Text.rich(
+        TextSpan(
+          text: title,
+          children: [
+            if (count != null)
+              TextSpan(text: '  $count', style: TjText.footnote(context)),
+          ],
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TjText.bodyStrong(context),
+      ),
+      trailing: RulesSelectionMark(selected: selected, size: 22),
+    );
+  }
+}
+
+class _ExitPickerEntry {
+  const _ExitPickerEntry.group(this.group, this.nodeCount) : proxy = null;
+
+  const _ExitPickerEntry.node(this.group, this.proxy) : nodeCount = 0;
+
+  final Group group;
+  final Proxy? proxy;
+  final int nodeCount;
+}
+
+class _ExitNodeRow extends ConsumerWidget {
+  const _ExitNodeRow({
+    required this.group,
+    required this.proxy,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Group group;
+  final Proxy proxy;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final node = ref.watch(tianjiNodeProvider(proxy.name));
+    final delay = ref.watch(
+      delayProvider(proxyName: proxy.name, testUrl: group.testUrl),
+    );
+    final phase = ref.watch(
+      delayTestPhaseProvider(proxyName: proxy.name, testUrl: group.testUrl),
+    );
+    final region = businessLineRegionOf(proxy.name, node?.countryCode);
+    final multiplier =
+        node?.multiplier ?? businessMultiplierFromName(proxy.name);
+    final kind = node?.expectedExit?.kind;
+    final tags = [
+      if (multiplier != null)
+        l10n.businessMultiplier(businessLineRateLabel(multiplier)),
+      if (kind == 'residential') l10n.businessResidential,
+      if (kind == 'datacenter') l10n.businessDatacenter,
+    ];
+    return TjLineRow(
+      key: ValueKey('exit-picker:${group.name}:${proxy.name}'),
+      regionCode: region.code ?? '--',
+      name: region.name,
+      tags: tags,
+      delayMs: delay,
+      timeout: delay != null && delay < 0,
+      testing: phase != null,
+      selected: selected,
+      onTap: onTap,
+    );
+  }
 }
 
 class _SiteExitOptions extends StatefulWidget {
@@ -2452,36 +2497,35 @@ class _SiteExitOptions extends StatefulWidget {
 }
 
 class _SiteExitOptionsState extends State<_SiteExitOptions> {
-  bool _more = false;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
     final draft = widget.draft;
     final l10n = context.appLocalizations;
+    final query = _query.trim().toLowerCase();
     return ValueListenableBuilder<SiteRuleTarget>(
       valueListenable: draft,
       builder: (context, selected, _) {
         final selectedNodes = selected.type == 'nodes'
             ? Set<String>.from(selected.values)
             : <String>{};
-        final home = data.groups
-            .where((group) => group.key == 'home')
-            .firstOrNull;
-        final regions = data.groups
-            .where(
-              (group) =>
-                  group.type == 'line' && _startsWithFlagEmoji(group.name),
-            )
-            .toList();
-        final regionKeys = regions.map((group) => group.key).toSet();
-        final otherGroups = data.groups
-            .where(
-              (group) => group.key != 'home' && !regionKeys.contains(group.key),
-            )
-            .toList();
+        final entries = <_SiteExitPickerEntry>[];
+        for (final group in data.groups) {
+          final label = businessLineGroupLabel(group.name);
+          final groupMatches =
+              query.isNotEmpty &&
+              (label.toLowerCase().contains(query) ||
+                  group.name.toLowerCase().contains(query));
+          if (query.isNotEmpty && !groupMatches) continue;
+          entries.add(_SiteExitPickerEntry.group(group));
+        }
+        for (final node in data.nodes) {
+          if (query.isNotEmpty && !_siteNodeMatches(node, query)) continue;
+          entries.add(_SiteExitPickerEntry.node(node));
+        }
         return Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TjSection(
@@ -2502,132 +2546,138 @@ class _SiteExitOptionsState extends State<_SiteExitOptions> {
                 ),
               ],
             ),
-            if (regions.isNotEmpty) ...[
-              const SizedBox(height: TjSpace.md),
-              Text(
-                l10n.customRoutingByRegion,
-                style: TjText.captionRegular(
-                  context,
-                ).copyWith(color: context.colorScheme.onSurfaceVariant),
+            Padding(
+              padding: const EdgeInsets.only(
+                top: TjSpace.sm,
+                bottom: TjSpace.xs,
               ),
-              const SizedBox(height: TjSpace.xs),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = (constraints.maxWidth - TjSpace.xs) / 2;
-                  return Wrap(
-                    spacing: TjSpace.xs,
-                    runSpacing: TjSpace.xs,
-                    children: [
-                      for (final group in regions)
-                        SizedBox(
-                          width: width,
-                          child: RulesRegionTile(
-                            name: _regionLabelOf(group.name) ?? group.name,
-                            delay: null,
+              child: BusinessLineSearchField(
+                desktop: !context.isMobileView,
+                onChanged: (value) => setState(() => _query = value),
+              ),
+            ),
+            Expanded(
+              child: entries.isEmpty
+                  ? TjEmpty(
+                      message: query.isEmpty
+                          ? l10n.nullTip(l10n.proxies)
+                          : l10n.noSearchResults,
+                      description: query.isEmpty
+                          ? null
+                          : l10n.businessSearchNoMatchHint,
+                      glyph: query.isEmpty
+                          ? AppGlyphs.proxies
+                          : AppGlyphs.search,
+                    )
+                  : PrismListView(
+                      padding: const EdgeInsets.only(bottom: TjSpace.md),
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final node = entry.node;
+                        if (node == null) {
+                          final group = entry.group!;
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : TjSpace.xxs,
+                            ),
+                            child: _PickerGroupHeader(
+                              title: group.key == 'home'
+                                  ? l10n.residentialTitle
+                                  : l10n.customRoutingRegionAutoFastest(
+                                      businessLineGroupLabel(group.name),
+                                    ),
+                              selected:
+                                  selected.type == 'group' &&
+                                  selected.value == group.key,
+                              onTap: () => draft.value = SiteRuleTarget(
+                                type: 'group',
+                                value: group.key,
+                              ),
+                            ),
+                          );
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _SiteExitNodeRow(
+                            node: node,
                             selected:
-                                selected.type == 'group' &&
-                                selected.value == group.key,
+                                selected.type == 'node' &&
+                                    selected.value == node.id ||
+                                selectedNodes.contains(node.id),
                             onTap: () => draft.value = SiteRuleTarget(
-                              type: 'group',
-                              value: group.key,
+                              type: 'node',
+                              value: node.id,
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
-            const SizedBox(height: TjSpace.md),
-            TjSection(
-              first: true,
-              gutter: 0,
-              children: [
-                if (home != null)
-                  RulesPickRow(
-                    title: l10n.residentialTitle,
-                    selected:
-                        selected.type == 'group' && selected.value == home.key,
-                    trailing:
-                        selected.type == 'group' && selected.value == home.key
-                        ? const RulesSelectionMark(selected: true)
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l10n.customRoutingLineCount(data.nodes.length),
-                                style: TjText.footnote(context),
-                              ),
-                              const SizedBox(width: TjSpace.xxs),
-                              GlyphIcon(
-                                AppGlyphs.chevronForward,
-                                size: 16,
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                            ],
-                          ),
-                    onTap: () => draft.value = SiteRuleTarget(
-                      type: 'group',
-                      value: home.key,
-                    ),
-                  ),
-                RulesPickRow(
-                  title: l10n.customRoutingMore,
-                  selected: false,
-                  trailing: GlyphIcon(
-                    _more ? AppGlyphs.chevronUp : AppGlyphs.chevronForward,
-                    size: 16,
-                    color: context.colorScheme.onSurfaceVariant,
-                  ),
-                  onTap: () => setState(() => _more = !_more),
-                ),
-              ],
-            ),
-            if (_more && (otherGroups.isNotEmpty || data.nodes.isNotEmpty)) ...[
-              const SizedBox(height: TjSpace.md),
-              TjSection(
-                first: true,
-                gutter: 0,
-                children: [
-                  for (final group in otherGroups)
-                    RulesPickRow(
-                      title: group.name,
-                      selected:
-                          selected.type == 'group' &&
-                          selected.value == group.key,
-                      onTap: () => draft.value = SiteRuleTarget(
-                        type: 'group',
-                        value: group.key,
-                      ),
-                    ),
-                  for (final node in data.nodes)
-                    RulesPickRow(
-                      title: node.name,
-                      selected:
-                          selected.type == 'node' &&
-                              selected.value == node.id ||
-                          selectedNodes.contains(node.id),
-                      onTap: () {
-                        final values = selected.type == 'node'
-                            ? {selected.value}
-                            : Set<String>.from(selectedNodes);
-                        if (!values.remove(node.id)) values.add(node.id);
-                        draft.value = values.isEmpty
-                            ? const SiteRuleTarget(type: 'global')
-                            : values.length == 1
-                            ? SiteRuleTarget(type: 'node', value: values.single)
-                            : SiteRuleTarget(
-                                type: 'nodes',
-                                values: values.toList(),
-                              );
+                        );
                       },
                     ),
-                ],
-              ),
-            ],
+            ),
           ],
         );
       },
+    );
+  }
+}
+
+bool _siteNodeMatches(SiteRoutingNode node, String query) {
+  final label = businessLineRegionOf(node.name, null).name;
+  return node.name.toLowerCase().contains(query) ||
+      label.toLowerCase().contains(query);
+}
+
+class _SiteExitPickerEntry {
+  const _SiteExitPickerEntry.group(this.group) : node = null;
+
+  const _SiteExitPickerEntry.node(this.node) : group = null;
+
+  final SiteRoutingGroup? group;
+  final SiteRoutingNode? node;
+}
+
+class _SiteExitNodeRow extends ConsumerWidget {
+  const _SiteExitNodeRow({
+    required this.node,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final SiteRoutingNode node;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.appLocalizations;
+    final tianjiNode = ref.watch(tianjiNodeProvider(node.name));
+    final testUrl = ref.watch(realTestUrlProvider());
+    final delay = ref.watch(
+      delayProvider(proxyName: node.name, testUrl: testUrl),
+    );
+    final phase = ref.watch(
+      delayTestPhaseProvider(proxyName: node.name, testUrl: testUrl),
+    );
+    final region = businessLineRegionOf(node.name, tianjiNode?.countryCode);
+    final multiplier =
+        tianjiNode?.multiplier ?? businessMultiplierFromName(node.name);
+    final kind = tianjiNode?.expectedExit?.kind;
+    final tags = [
+      if (multiplier != null)
+        l10n.businessMultiplier(businessLineRateLabel(multiplier)),
+      if (kind == 'residential') l10n.businessResidential,
+      if (kind == 'datacenter') l10n.businessDatacenter,
+    ];
+    return TjLineRow(
+      key: ValueKey('site-exit-picker:${node.id}'),
+      regionCode: region.code ?? '--',
+      name: region.name,
+      tags: tags,
+      delayMs: delay,
+      timeout: delay != null && delay < 0,
+      testing: phase != null,
+      selected: selected,
+      onTap: onTap,
     );
   }
 }
@@ -2728,6 +2778,7 @@ Future<void> _openRoutePicker(
     final saved = await _showRulesSheet<bool>(
       context,
       title: context.appLocalizations.customRoutingChooseExit(objectName),
+      fillBody: true,
       child: CustomRoutingExitPicker(draft: draft, objectName: objectName),
       primary: Builder(
         builder: (sheetContext) => ValueListenableBuilder<List<String>>(

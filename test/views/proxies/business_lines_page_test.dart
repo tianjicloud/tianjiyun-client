@@ -13,6 +13,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:fl_clash/views/proxies/business_lines.dart';
+import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,6 +112,61 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets(
+    'exit picker shows the same names and regions as the lines page',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const group = Group(
+        name: '🇺🇸 美国 · 02',
+        type: GroupType.URLTest,
+        hidden: false,
+        all: [
+          Proxy(name: '🇺🇸 洛杉矶住宅', type: 'ss'),
+          Proxy(name: '🇺🇸 美国 · 02', type: 'ss'),
+        ],
+      );
+      final profile = _profile(group: group.name);
+      final container = _container(profile, const [group]);
+      addTearDown(container.dispose);
+
+      await _pumpPage(tester, container);
+      final lines = {
+        for (final row in tester.widgetList<TjLineRow>(find.byType(TjLineRow)))
+          row.name: row.regionCode,
+      };
+      expect(lines, {'洛杉矶住宅': 'US', '美国 · 02': 'US'});
+
+      final draft = ValueNotifier<List<String>>([]);
+      addTearDown(draft.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            child: SizedBox(
+              width: 390,
+              height: 600,
+              child: CustomRoutingExitPicker(
+                draft: draft,
+                objectName: 'ChatGPT',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final picker = {
+        for (final row in tester.widgetList<TjLineRow>(find.byType(TjLineRow)))
+          row.name: row.regionCode,
+      };
+      expect(picker, lines);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
 
   testWidgets('mobile lines show the routing card without any groups', (
     tester,

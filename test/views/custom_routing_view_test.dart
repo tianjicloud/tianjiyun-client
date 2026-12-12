@@ -13,6 +13,7 @@ import 'package:fl_clash/providers/device_binding.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_view.dart';
 import 'package:fl_clash/ui/feedback/business_selection_badge.dart';
+import 'package:fl_clash/views/proxies/business_line_search_field.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/proxies/custom_routing/custom_routing_entry.dart';
 import 'package:flutter/foundation.dart';
@@ -225,95 +226,84 @@ void main() {
     );
   });
 
-  testWidgets('exit picker separates region groups and selects home root', (
+  testWidgets('site exit picker lists groups and nodes and targets them', (
     tester,
   ) async {
-    const groups = <Group>[
-      Group(
-        name: '🇭🇰 香港 · 03',
-        type: GroupType.URLTest,
-        all: [
-          Proxy(name: 'hk-one', type: 'ss'),
-          Proxy(name: 'hk-two', type: 'ss'),
-        ],
-      ),
-      Group(
-        name: '🇰🇷 首尔 · 02',
-        type: GroupType.URLTest,
-        all: [
-          Proxy(name: 'kr-one', type: 'ss'),
-          Proxy(name: 'kr-two', type: 'ss'),
-        ],
-      ),
-      Group(
-        name: '🇯🇵 东京家宽 · 01',
-        type: GroupType.URLTest,
-        all: [
-          Proxy(name: 'jp-home-one', type: 'ss'),
-          Proxy(name: 'jp-home-two', type: 'ss'),
-        ],
-      ),
-      Group(
-        name: '⚡ 自动选择',
-        type: GroupType.Selector,
-        all: [
-          Proxy(name: 'hk-one', type: 'ss'),
-          Proxy(name: 'jp-home-one', type: 'ss'),
-        ],
-      ),
-      Group(
-        name: '🛟 备用线路',
-        type: GroupType.Selector,
-        all: [Proxy(name: 'backup-one', type: 'ss')],
-      ),
-      Group(
-        name: '📍 指定节点',
-        type: GroupType.Selector,
-        all: [Proxy(name: 'manual-one', type: 'ss')],
-      ),
-      Group(
-        name: tianjiResidentialRootName,
-        type: GroupType.Selector,
-        all: [Proxy(name: '🇯🇵 东京家宽 · 01', type: 'selector')],
-      ),
-      Group(
-        name: '天机 TIANJI',
-        type: GroupType.Selector,
-        all: [Proxy(name: 'hk-one', type: 'ss')],
-      ),
-    ];
+    const data = SiteRulesLoaded(
+      eligible: true,
+      enabled: true,
+      version: 1,
+      rules: [],
+      presets: {},
+      protected: [],
+      groups: [
+        SiteRoutingGroup(id: 'g1', key: 'jp', name: '🇯🇵 日本', type: 'line'),
+        SiteRoutingGroup(id: 'g2', key: 'hk', name: '🇭🇰 香港', type: 'line'),
+        SiteRoutingGroup(id: 'home', key: 'home', name: '🏠 家宽', type: 'home'),
+      ],
+      nodes: [
+        SiteRoutingNode(id: 'n1', name: '🇯🇵 东京 · 10'),
+        SiteRoutingNode(id: 'n2', name: '🇭🇰 香港 · 06'),
+        SiteRoutingNode(id: 'n3', name: '🇺🇸 美国 · 02'),
+      ],
+    );
     final container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
-    container.read(groupsProvider.notifier).value = groups;
     final testUrl = container.read(realTestUrlProvider());
     container.read(delayDataSourceProvider.notifier).value = {
-      testUrl: {'hk-one': 120, 'hk-two': 45},
+      testUrl: {'🇯🇵 东京 · 10': 40},
     };
-    final draft = ValueNotifier<List<String>>([]);
+    final draft = ValueNotifier<SiteRuleTarget>(
+      const SiteRuleTarget(type: 'global'),
+    );
     addTearDown(draft.dispose);
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          child: SingleChildScrollView(
-            child: CustomRoutingExitPicker(draft: draft, objectName: 'ChatGPT'),
+          child: SizedBox(
+            width: 390,
+            height: 800,
+            child: CustomRoutingExitPicker.site(
+              data: data,
+              siteDraft: draft,
+              objectName: 'ChatGPT',
+            ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('香港 · 03'), findsOneWidget);
-    expect(find.textContaining('45 ms'), findsOneWidget);
-    expect(find.textContaining('0 ms'), findsNothing);
-    expect(find.text('⚡ 自动选择'), findsNothing);
-    await tester.tap(find.text(currentAppLocalizations.customRoutingMore));
+    final l10n = currentAppLocalizations;
+
+    TjLineRow row(String name) => tester
+        .widgetList<TjLineRow>(find.byType(TjLineRow))
+        .firstWhere((line) => line.name == name);
+
+    expect(find.text('东京 · 10'), findsOneWidget);
+    expect(find.text('香港 · 06'), findsOneWidget);
+    expect(find.text(l10n.customRoutingMore), findsNothing);
+    expect(row('东京 · 10').delayMs, 40);
+    expect(row('东京 · 10').regionCode, 'JP');
+    expect(row('香港 · 06').regionCode, 'HK');
+
+    await tester.tap(find.text('东京 · 10'));
+    await tester.pump();
+    expect(draft.value.type, 'node');
+    expect(draft.value.value, 'n1');
+
+    await tester.tap(find.text(l10n.customRoutingRegionAutoFastest('香港')));
+    await tester.pump();
+    expect(draft.value.type, 'group');
+    expect(draft.value.value, 'hk');
+
+    await tester.enterText(find.byType(BusinessLineSearchField), '香港');
     await tester.pumpAndSettle();
-    expect(find.text('⚡ 自动选择'), findsOneWidget);
-    expect(find.text('🇯🇵 东京家宽 · 01'), findsNothing);
-    await tester.tap(find.text(currentAppLocalizations.residentialTitle).last);
-    expect(draft.value, [tianjiResidentialRootName]);
+    expect(find.text('东京 · 10'), findsNothing);
+    expect(row('香港 · 06').name, '香港 · 06');
+    expect(find.text(l10n.customRoutingRegionAutoFastest('日本')), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });
 
@@ -926,37 +916,71 @@ void main() {
     expect(find.text(l10n.customRoutingChooseExit('ChatGPT')), findsNothing);
   });
 
-  testWidgets('exit picker more multi-selects lines and groups', (
+  testWidgets('exit picker lists every line and selects nodes and groups', (
     tester,
   ) async {
-    const groups = [
+    const groups = <Group>[
       Group(
-        name: '🇺🇸 美国',
+        name: '🇯🇵 东京 · 10',
         type: GroupType.URLTest,
-        all: [Proxy(name: 'US - 1', type: 'ss')],
+        hidden: false,
+        all: [
+          Proxy(name: '🇯🇵 东京 · 10', type: 'ss'),
+          Proxy(name: '🇯🇵 东京 · 11', type: 'ss'),
+        ],
+      ),
+      Group(
+        name: '🇭🇰 香港 · 06',
+        type: GroupType.URLTest,
+        hidden: false,
+        all: [
+          Proxy(name: '🇭🇰 香港 · 06', type: 'ss'),
+          Proxy(name: '🇭🇰 香港 · 07', type: 'ss'),
+        ],
+      ),
+      Group(
+        name: '🇺🇸 美国 · 02',
+        type: GroupType.URLTest,
+        hidden: false,
+        all: [
+          Proxy(name: '🇺🇸 洛杉矶住宅', type: 'ss'),
+          Proxy(name: '🇺🇸 美国 · 02', type: 'ss'),
+        ],
       ),
       Group(
         name: '⚡ 自动选择',
         type: GroupType.Selector,
-        all: [Proxy(name: 'auto-one', type: 'ss')],
+        hidden: false,
+        all: [Proxy(name: '🇯🇵 东京 · 10', type: 'ss')],
       ),
       Group(
-        name: '📍 指定节点',
+        name: tianjiResidentialRootName,
         type: GroupType.Selector,
-        all: [Proxy(name: 'manual-one', type: 'ss')],
+        hidden: false,
+        all: [
+          Proxy(name: '🇯🇵 东京家宽 · 04', type: 'selector'),
+          Proxy(name: '🇯🇵 大阪家宽', type: 'selector'),
+        ],
       ),
     ];
     final container = ProviderContainer();
     addTearDown(container.dispose);
     globalState.container = container;
     container.read(groupsProvider.notifier).value = groups;
+    final testUrl = container.read(realTestUrlProvider());
+    container.read(delayDataSourceProvider.notifier).value = {
+      testUrl: {'🇯🇵 东京 · 10': 38, '🇭🇰 香港 · 06': 80},
+    };
     final draft = ValueNotifier<List<String>>([]);
     addTearDown(draft.dispose);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: TestApp(
-          child: SingleChildScrollView(
+          child: SizedBox(
+            width: 390,
+            height: 1400,
             child: CustomRoutingExitPicker(draft: draft, objectName: 'ChatGPT'),
           ),
         ),
@@ -964,14 +988,51 @@ void main() {
     );
     await tester.pumpAndSettle();
     final l10n = currentAppLocalizations;
-    await tester.tap(find.text(l10n.customRoutingMore));
+
+    TjLineRow row(String name) => tester
+        .widgetList<TjLineRow>(find.byType(TjLineRow))
+        .firstWhere((line) => line.name == name);
+
+    Future<void> reveal(String text) async {
+      await tester.scrollUntilVisible(
+        find.text(text),
+        160,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
+
+    expect(find.text(l10n.customRoutingMore), findsNothing);
+    expect(row('东京 · 10').delayMs, 38);
+    expect(row('香港 · 06').delayMs, 80);
+
+    final hkHeader = l10n.customRoutingRegionAutoFastest('香港 · 06');
+    await tester.tap(find.textContaining(hkHeader));
+    await tester.pump();
+    expect(draft.value, ['🇭🇰 香港 · 06']);
+
+    await reveal('洛杉矶住宅');
+    expect(row('洛杉矶住宅').delayMs, isNull);
+    expect(row('洛杉矶住宅').regionCode, 'US');
+    await tester.tap(find.text('洛杉矶住宅'));
+    await tester.pump();
+    expect(draft.value, ['🇺🇸 洛杉矶住宅']);
+    expect(row('洛杉矶住宅').selected, isTrue);
+
+    await reveal('东京家宽 · 04');
+    expect(row('东京家宽 · 04').regionCode, 'JP');
+    await tester.tap(find.text('东京家宽 · 04'));
+    await tester.pump();
+    expect(draft.value, ['🇯🇵 东京家宽 · 04']);
+    await reveal('大阪家宽');
+    expect(row('大阪家宽').regionCode, 'JP');
+
+    await tester.enterText(find.byType(BusinessLineSearchField), '洛杉矶');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('⚡ 自动选择'));
-    await tester.pump();
-    await tester.tap(find.text('📍 指定节点'));
-    await tester.pump();
-    expect(draft.value, containsAll(<String>['⚡ 自动选择', '📍 指定节点']));
-    expect(draft.value.length, 2);
+    expect(find.text('东京 · 10'), findsNothing);
+    expect(find.textContaining(hkHeader), findsNothing);
+    expect(find.text('洛杉矶住宅'), findsOneWidget);
+    expect(find.text('美国 · 02'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 }
 
