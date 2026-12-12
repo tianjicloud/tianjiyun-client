@@ -634,11 +634,7 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                         ),
                       ),
                       const SizedBox(width: TjSpace.xs),
-                      GlyphIcon(
-                        AppGlyphs.chevronForward,
-                        size: 16,
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
+                      const TjChevron.row(),
                     ],
                   ),
                   onTap: () => _editRoute(route.key, route.label),

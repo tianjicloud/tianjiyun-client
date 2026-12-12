@@ -178,7 +178,7 @@ class _IconSetsViewState extends ConsumerState<IconSetsView> {
                   : appLocalizations.local,
               style: TjText.rowSubtitle(context),
             ),
-            trailing: const DisclosureIndicator(),
+            trailing: const TjChevron.row(),
             onPressed: () {
               _handlePreview(iconSet);
             },

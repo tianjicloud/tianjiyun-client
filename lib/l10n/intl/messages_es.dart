@@ -3678,7 +3678,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Acceso a internet · verificado",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "¿Aún no tienes código de vinculación? Abrir el panel de usuario ›",
+      "¿Aún no tienes código de vinculación? Abrir el panel de usuario",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "El nodo actual puede no estar disponible temporalmente. Cambiar de nodo suele resolverlo.",

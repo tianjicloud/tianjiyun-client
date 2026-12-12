@@ -1581,7 +1581,7 @@ class _EditCustomProxyViewState extends ConsumerState<_EditCustomProxyView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(child: Text(value, style: TjText.rowValue(context))),
-          const GlyphIcon(AppGlyphs.chevronForward),
+          const TjChevron.row(),
         ],
       ),
     );

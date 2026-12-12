@@ -1,8 +1,8 @@
 import 'package:fl_clash/ui/feedback/feedback.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'tj_chevron.dart';
 import 'tj_row_surface.dart';
 import 'tj_switch.dart';
 import 'tokens.dart';
@@ -306,11 +306,7 @@ class TjNavTrailing extends StatelessWidget {
           ),
           const SizedBox(width: 6),
         ],
-        GlyphIcon(
-          AppGlyphs.chevronForward,
-          size: 16,
-          color: context.colorScheme.onSurfaceVariant,
-        ),
+        const TjChevron.row(),
       ],
     );
   }

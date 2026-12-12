@@ -568,8 +568,7 @@ class _ServiceStatusCardState extends ConsumerState<ServiceStatusCard> {
                           loading: shown.any(state.isLoading),
                           onPressed: () => _services.refresh(shown),
                         ),
-                      DashboardIconButton(
-                        glyph: AppGlyphs.chevronForward,
+                      DashboardIconButton.chevron(
                         tooltip: appLocalizations.aiAvailability,
                         onPressed: openSheet,
                       ),

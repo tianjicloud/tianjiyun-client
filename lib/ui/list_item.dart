@@ -323,11 +323,7 @@ class ListItem<T> extends StatelessWidget {
   Widget _pageTrailing(BuildContext context) =>
       trailing ??
       (TjSection.containsRow(context) ? TjNavTrailing(detail) : null) ??
-      GlyphIcon(
-        Glyphs.chevronForward,
-        size: 18,
-        color: context.colorScheme.onSurfaceVariant,
-      );
+      const TjChevron.row();
 
   @override
   Widget build(BuildContext context) {

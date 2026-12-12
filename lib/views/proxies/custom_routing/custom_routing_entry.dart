@@ -84,11 +84,7 @@ class CustomRoutingEntryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: TjSpace.sm),
-              GlyphIcon(
-                AppGlyphs.chevronForward,
-                size: 16,
-                color: scheme.onSurfaceVariant,
-              ),
+              const TjChevron.row(),
             ],
           ),
         ),

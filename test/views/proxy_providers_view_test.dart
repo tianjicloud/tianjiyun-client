@@ -677,7 +677,7 @@ void main() {
     expect(find.text(l10n.upload), findsOne);
     await closeMenu(tester);
     expect(find.byGlyph(AppGlyphs.edit), findsNothing);
-    expect(find.byType(DisclosureIndicator), findsNothing);
+    expect(find.byType(TjChevron), findsNothing);
 
     await openMenu(tester, 'compressed');
     expect(find.text(l10n.edit), findsNothing);

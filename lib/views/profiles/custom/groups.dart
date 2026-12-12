@@ -1060,7 +1060,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
           Flexible(
             child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          const GlyphIcon(AppGlyphs.chevronForward),
+          const TjChevron.row(),
         ],
       ),
     );
@@ -1136,7 +1136,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const GlyphIcon(AppGlyphs.chevronForward),
+          const TjChevron.row(),
         ],
       ),
     );
@@ -1164,7 +1164,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
             )
           else
             Text(appLocalizations.optional, style: TjText.rowValue(context)),
-          const GlyphIcon(AppGlyphs.chevronForward),
+          const TjChevron.row(),
         ],
       ),
     );

@@ -137,7 +137,7 @@ Widget _sectionRow(
             child: state,
           ),
         ),
-        const GlyphIcon(AppGlyphs.chevronForward),
+        const TjChevron.row(),
       ],
     ),
     onTap: () => _push(context, view),
@@ -541,8 +541,8 @@ class _CustomProfileViewState extends ConsumerState<CustomProfileView> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              GlyphIcon(
-                                AppGlyphs.chevronForward,
+                              TjChevron.inline(
+                                style: BusinessText.metaLabel(context),
                                 size: 14,
                                 color: context.colorScheme.onSurfaceVariant,
                               ),

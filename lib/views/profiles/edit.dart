@@ -447,7 +447,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           items: [
             FormRow(
               title: appLocalizations.extend,
-              trailing: const GlyphIcon(AppGlyphs.chevronForward),
+              trailing: const TjChevron.row(),
               onPressed: () => BaseNavigator.push(
                 context,
                 ExtendView(profileId: widget.profile.id),
@@ -455,7 +455,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
             ),
             FormRow(
               title: appLocalizations.runtimeConfig,
-              trailing: const GlyphIcon(AppGlyphs.chevronForward),
+              trailing: const TjChevron.row(),
               onPressed: () => BaseNavigator.push(
                 context,
                 PreviewProfileView(profile: widget.profile),
@@ -934,7 +934,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
                       ).copyWith(color: context.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(width: 6),
-                    const GlyphIcon(AppGlyphs.chevronForward),
+                    const TjChevron.row(),
                   ],
                 ),
                 onTap: () => BaseNavigator.push(
@@ -944,7 +944,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               ),
               ListItem(
                 title: Text(l10n.businessProfileEditRawTitle),
-                trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                trailing: const TjChevron.row(),
                 onTap: () => BaseNavigator.push(
                   context,
                   PreviewProfileView(profile: widget.profile),
@@ -1549,7 +1549,7 @@ class _ProfileFileItem extends StatelessWidget {
                           fileInfo.size.traffic.show,
                           style: TjText.rowValue(context),
                         ),
-                        const DisclosureIndicator(),
+                        const TjChevron.row(),
                       ],
                     ),
                     onPressed: onEdit,

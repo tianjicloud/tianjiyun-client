@@ -183,15 +183,29 @@ abstract final class AppGlyphs {
 
   static const chevronBack = Glyphs.chevronBack;
 
-  static const chevronForward = Glyphs.chevronForward;
+  /// Fills more of the 24 box than the kit's chevron, so a 20 row arrow still
+  /// reads at 12–13 of visible height. [chevronDown] and [chevronUp] match it.
+  static const chevronForward = Glyph([
+    GlyphPolyline([
+      GlyphVertex(8, 4.6),
+      GlyphVertex(15.4, 12, 0.4),
+      GlyphVertex(8, 19.4),
+    ], role: GlyphRole.line),
+  ], matchTextDirection: true);
 
-  static const chevronDown = Glyphs.chevronDown;
+  static const chevronDown = Glyph([
+    GlyphPolyline([
+      GlyphVertex(4.6, 8),
+      GlyphVertex(12, 15.4, 0.4),
+      GlyphVertex(19.4, 8),
+    ], role: GlyphRole.line),
+  ]);
 
   static const chevronUp = Glyph([
     GlyphPolyline([
-      GlyphVertex(5.5, 15.25),
-      GlyphVertex(12, 8.75, 0.4),
-      GlyphVertex(18.5, 15.25),
+      GlyphVertex(4.6, 16),
+      GlyphVertex(12, 8.6, 0.4),
+      GlyphVertex(19.4, 16),
     ], role: GlyphRole.line),
   ]);
 

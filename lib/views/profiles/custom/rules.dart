@@ -541,7 +541,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
               ),
             ),
           ),
-          const GlyphIcon(AppGlyphs.chevronForward),
+          const TjChevron.row(),
         ],
       ),
     );
@@ -644,7 +644,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
               ),
             ),
           ),
-          GlyphIcon(AppGlyphs.chevronForward, color: foregroundColor),
+          TjChevron.row(color: foregroundColor),
         ],
       ),
     );
@@ -744,7 +744,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                 ),
               ),
               const SizedBox(width: 4),
-              GlyphIcon(AppGlyphs.chevronForward, color: foregroundColor),
+              TjChevron.row(color: foregroundColor),
             ],
           ),
         );

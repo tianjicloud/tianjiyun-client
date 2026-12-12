@@ -633,7 +633,16 @@ class _OnboardingTextLink extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: TjSpace.xs),
       onPressed: onPressed,
       look: PressLook.tint,
-      child: Text(label, textAlign: TextAlign.center, style: style),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          Flexible(
+            child: Text(label, textAlign: TextAlign.center, style: style),
+          ),
+          TjChevron.inline(style: style),
+        ],
+      ),
     );
   }
 }
