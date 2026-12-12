@@ -4,6 +4,7 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/clash_config.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/rules.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -135,7 +136,7 @@ class _StandardContentState extends ConsumerState<StandardContent> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ListHeader(
+              child: TjGroupListHeader(
                 title: appLocalizations.addedRules,
                 actions: [
                   if (selectedRules.isNotEmpty) ...[
@@ -339,7 +340,7 @@ class _EditGlobalAddedRulesState extends ConsumerState<_EditGlobalAddedRules> {
         isLoading: rulesState.isLoading || disabledRuleIdsState.isLoading,
         isEmpty: rules.isEmpty,
         isSearching: _query.isNotEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: appLocalizations.nullTip(appLocalizations.rule),
           illustration: NullStatusIllustration.rules,
           action: TonalButton(

@@ -245,6 +245,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('sidebar items set 13.5 and the plan name 12.5 semibold', (
+    tester,
+  ) async {
+    await _pumpSidebar(
+      tester,
+      _profile(business: true, expiry: const Duration(days: 30)),
+    );
+    final sidebar = find.byType(BusinessNavigationSidebar);
+    final item = tester.widget<Text>(
+      find.descendant(of: sidebar, matching: find.text('Home')),
+    );
+    expect(item.style?.fontSize, 13.5);
+    final plan = tester.widget<Text>(find.text('Tianji Plan'));
+    expect(plan.style?.fontSize, 12.5);
+    expect(plan.style?.fontWeight, FontWeight.w600);
+  });
+
   testWidgets('sidebar plan card turns orange when renewal is due', (
     tester,
   ) async {

@@ -193,7 +193,7 @@ class _IconSetsViewState extends ConsumerState<IconSetsView> {
     return NullStatusSwitcher(
       isLoading: loading,
       isEmpty: iconSets.isEmpty,
-      nullStatus: NullStatus(
+      nullStatus: TjNullStatus(
         label: appLocalizations.nullTip(appLocalizations.iconSets),
         illustration: NullStatusIllustration.icons,
       ),
@@ -293,7 +293,7 @@ class _IconSetPreviewViewState extends ConsumerState<_IconSetPreviewView> {
       body: NullStatusSwitcher(
         isEmpty: icons.isEmpty,
         isSearching: _query.isNotEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: context.appLocalizations.nullTip(
             context.appLocalizations.icon,
           ),

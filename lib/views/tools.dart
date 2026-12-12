@@ -65,7 +65,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   }
 
   Widget _getOtherList(bool enableDeveloperMode) {
-    return generateSection(
+    return tjGroupSection(
       title: context.appLocalizations.other,
       items: [
         ListItem(
@@ -88,7 +88,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   }
 
   Widget _getSettingList() {
-    return generateSection(
+    return tjGroupSection(
       title: context.appLocalizations.settings,
       items: [
         const _LocaleItem(),
@@ -122,7 +122,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           if (state.navigationItems.isEmpty) {
             return Container();
           }
-          return generateSection(
+          return tjGroupSection(
             items: state.navigationItems.map(_buildNavigationMenuItem),
           );
         },

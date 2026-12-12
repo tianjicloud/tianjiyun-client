@@ -3,6 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/proxies/proxies.dart';
@@ -185,15 +186,13 @@ class _GroupsEmpty extends ConsumerWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTextStyle.subheadline.of(context, emphasized: true),
+            style: TjEmpty.titleStyle(context),
           ),
           if (subtitle != null)
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
+              style: TjEmpty.descriptionStyle(context),
             ),
         ],
       ),

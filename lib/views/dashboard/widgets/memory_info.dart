@@ -9,6 +9,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/business_theme.dart';
 import 'package:fl_clash/views/dashboard/core_detail.dart';
@@ -490,7 +491,7 @@ class _MemorySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ListHeader(
+        TjGroupListHeader(
           title: title,
           trailing: Text(
             bytes.traffic.show,

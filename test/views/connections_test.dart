@@ -116,7 +116,7 @@ void main() {
 
     await pumpConnections(tester);
 
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
     expect(tester.takeException(), null);
 
     await teardownView(tester);
@@ -129,14 +129,14 @@ void main() {
     when(core.getConnections).thenAnswer((_) => pending.future);
 
     await pumpConnections(tester);
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
     expect(find.textContaining('alpha.test'), findsNothing);
 
     pending.complete([_tracker(id: 'a', host: 'alpha.test')]);
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
     expect(find.textContaining('alpha.test'), findsWidgets);
     expect(tester.takeException(), null);
 
@@ -195,7 +195,7 @@ void main() {
     await pumpConnections(tester);
     await pumpSettled(tester);
 
-    expect(find.byType(NullStatus), findsNothing);
+    expect(find.bySubtype<NullStatus>(), findsNothing);
     expect(find.textContaining('alpha.test'), findsWidgets);
     expect(find.textContaining('beta.test'), findsWidgets);
     expect(tester.takeException(), null);
@@ -376,7 +376,7 @@ void main() {
 
     await pumpConnections(tester);
 
-    expect(find.byType(NullStatus), findsOneWidget);
+    expect(find.bySubtype<NullStatus>(), findsOneWidget);
     expect(tester.takeException(), null);
 
     await teardownView(tester);

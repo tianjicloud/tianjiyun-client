@@ -565,7 +565,7 @@ class OverrideView<K extends OverrideKey, M> extends ConsumerWidget {
       ],
       body: NullStatusSwitcher(
         isEmpty: isEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: appLocalizations.nullTip(target.entries(appLocalizations)),
           description: target.description(appLocalizations),
           illustration: spec.illustration,
@@ -690,7 +690,7 @@ class OverrideSection<K extends OverrideKey, M> extends ConsumerWidget {
     ].join('\n');
     return card
         ? TjSection(title: title, gutter: 0, footer: note, children: rows)
-        : generateAnimatedSection(title: title, footer: note, items: rows);
+        : tjGroupAnimatedSection(title: title, footer: note, items: rows);
   }
 }
 

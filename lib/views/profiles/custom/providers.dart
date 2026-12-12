@@ -83,7 +83,7 @@ class CustomProvidersView extends ConsumerWidget {
       title: appLocalizations.providers,
       body: NullStatusSwitcher(
         isEmpty: proxy.isEmpty && rule.isEmpty,
-        nullStatus: NullStatus(
+        nullStatus: TjNullStatus(
           label: appLocalizations.nullTip(appLocalizations.providers),
           illustration: NullStatusIllustration.proxies,
         ),
@@ -93,7 +93,7 @@ class CustomProvidersView extends ConsumerWidget {
             bottom: 16 + context.bottomInset,
           ),
           children: [
-            generateSection(
+            tjGroupSection(
               title: appLocalizations.proxies,
               items: [
                 for (final name in proxy)
@@ -106,7 +106,7 @@ class CustomProvidersView extends ConsumerWidget {
                   ),
               ],
             ),
-            generateSection(
+            tjGroupSection(
               title: appLocalizations.rules,
               items: [
                 for (final name in rule)
@@ -369,7 +369,7 @@ class _BusinessProviderCard extends StatelessWidget {
                 : AppShape.top(BusinessPalette.cardRadius),
           ),
           alignment: Alignment.centerLeft,
-          child: Text(title, style: BusinessText.cardTitle(context)),
+          child: Text(title, style: TjText.title2(context)),
         ),
         ...children,
       ],
@@ -429,7 +429,7 @@ class _BusinessProviderRow extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.rowTitle(context),
                           ),
                           if (path.isNotEmpty)
                             Text(
@@ -845,7 +845,7 @@ class _ProxyProviderOptionsViewState
             ).copyWith(bottom: 20 + context.bottomInset),
             sliver: SliverList.list(
               children: [
-                generateAnimatedSection(
+                tjGroupAnimatedSection(
                   title: appLocalizations.options,
                   items: [
                     for (final option in _ProviderOption.values)

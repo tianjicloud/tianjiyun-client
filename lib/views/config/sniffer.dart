@@ -4,6 +4,7 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/editor.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -252,7 +253,7 @@ class _SniffView extends ConsumerWidget {
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             items: [
               ConfigListEditItem(
                 title: (l) => l.ports,

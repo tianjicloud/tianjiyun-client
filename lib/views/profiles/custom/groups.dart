@@ -399,7 +399,7 @@ class _CustomProxyGroupsSectionState
                         children: [
                           Text(
                             appLocalizations.customGroupsLabel,
-                            style: BusinessText.cardTitle(context),
+                            style: TjText.title2(context),
                           ),
                           const Spacer(),
                           if (proxyGroups != null && proxyGroups.length > 1)
@@ -422,7 +422,7 @@ class _CustomProxyGroupsSectionState
                       ),
                     )
                   : TonalButtonTheme(
-                      child: ListHeader(
+                      child: TjGroupListHeader(
                         title: appLocalizations.proxyGroup,
                         actions: _buildActions(ids, selected),
                       ),
@@ -434,7 +434,7 @@ class _CustomProxyGroupsSectionState
                       padding: widget.embedded
                           ? const EdgeInsets.fromLTRB(18, 24, 18, 24)
                           : const EdgeInsets.symmetric(vertical: 24),
-                      child: NullStatus(
+                      child: TjNullStatus(
                         label: appLocalizations.proxyGroupEmpty,
                         illustration: NullStatusIllustration.data,
                       ),
@@ -544,7 +544,7 @@ class _ProxyGroupItem extends ConsumerWidget {
                                 proxyGroup.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: BusinessText.cardTitle(context),
+                                style: TjText.rowTitle(context),
                               ),
                             ),
                             DashboardChip(
@@ -1538,7 +1538,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
         if (!_shown.contains(option)) option,
     ];
     void handleAdd() => _handleAddOption(remaining);
-    return generateAnimatedSection(
+    return tjGroupAnimatedSection(
       title: appLocalizations.options,
       items: [
         for (final option in shown)
@@ -1592,7 +1592,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList.list(
               children: [
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.general,
                   items: [
                     _field(
@@ -1617,7 +1617,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
             sliver: SliverList.list(
               children: [
                 _buildOptions(emptyFallbackIssues: emptyFallbackIssues),
-                generateSection(
+                tjGroupSection(
                   title: appLocalizations.action,
                   items: [
                     if (!_isNew)

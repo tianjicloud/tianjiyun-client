@@ -1,5 +1,6 @@
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -217,7 +218,7 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
   Widget _buildHeader(SelectionSection<T> section) {
     final label = section.label;
     final header = label != null
-        ? ListHeader(title: label)
+        ? TjGroupListHeader(title: label)
         : const ListSectionGap();
     if (!widget.removeOnSelect) {
       return header;
@@ -304,7 +305,7 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
               count == 0 && (widget.emptyLabel != null || _query.isNotEmpty),
           isSearching: _query.isNotEmpty,
           loadingStatus: loadingStatus,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: widget.emptyLabel ?? '',
             illustration: NullStatusIllustration.data,
           ),

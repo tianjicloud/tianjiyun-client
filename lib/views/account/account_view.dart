@@ -400,12 +400,12 @@ class _EmptySubscriptionCard extends ConsumerWidget {
                   Text(
                     l10n.businessNoSubscription,
                     textAlign: TextAlign.center,
-                    style: _emptyTitleStyle(context),
+                    style: TjEmpty.titleStyle(context),
                   ),
                   Text(
                     l10n.businessUnboundDescription,
                     textAlign: TextAlign.center,
-                    style: _emptyDescriptionStyle(context),
+                    style: TjEmpty.descriptionStyle(context),
                   ),
                 ],
               ),
@@ -890,30 +890,12 @@ TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
       ).copyWith(color: color ?? context.colorScheme.onSurface),
     );
 
-TextStyle _chipStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-  weight: FontWeight.w600,
-);
+TextStyle _chipStyle(BuildContext context) => TjText.captionStrong(context);
 
 TextStyle _groupTitleStyle(BuildContext context) => AppTextStyle.custom(
   context,
   size: 12,
   leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _emptyTitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 17,
-  leading: 22,
-  weight: FontWeight.w700,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _emptyDescriptionStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 13,
-  leading: 19,
 ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
 TextStyle _noticeTextStyle(BuildContext context, Color color) =>

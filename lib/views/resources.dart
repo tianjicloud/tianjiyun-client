@@ -158,7 +158,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     );
     final body = NullStatusSwitcher(
       isLoading: fileInfos == null,
-      loadingStatus: const NullStatus(
+      loadingStatus: const TjNullStatus(
         illustration: NullStatusIllustration.data,
       ),
       child: ListView(

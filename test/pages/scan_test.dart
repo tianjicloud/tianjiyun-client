@@ -787,7 +787,7 @@ void main() {
       );
       await pumpScanPage(tester, onPopped: (_) {});
 
-      final status = tester.getRect(find.byType(NullStatus));
+      final status = tester.getRect(find.bySubtype<NullStatus>());
       final label = tester.getRect(
         find.text(currentAppLocalizations.cameraPermissionRequired),
       );

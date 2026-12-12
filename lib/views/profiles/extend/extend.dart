@@ -338,7 +338,7 @@ class _BusinessExtendRow extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: BusinessText.cardTitle(context),
+            style: TjText.rowTitle(context),
           ),
         ),
         DecoratedBox(
@@ -389,7 +389,7 @@ class _ModeSection extends ConsumerWidget {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverToBoxAdapter(
-        child: generateSection(
+        child: tjGroupSection(
           title: appLocalizations.extendMode,
           items: [
             for (final type in ExtendType.values)

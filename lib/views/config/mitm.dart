@@ -577,13 +577,13 @@ class _MitmViewState extends ConsumerState<MitmView> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        generateSection(
+                        tjGroupSection(
                           items: [
                             const _MitmEnableItem(),
                             _MitmCaptureItem(isAndroid: isAndroid),
                           ],
                         ),
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.certificate,
                           items: _certificateItems(
                             context,
@@ -603,15 +603,15 @@ class _MitmViewState extends ConsumerState<MitmView> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.mitmModules,
                           items: const [MitmModulesItem()],
                         ),
-                        generateSection(
+                        tjGroupSection(
                           items: const [_MitmHostnameItem()],
                           footer: appLocalizations.mitmHostnameDesc,
                         ),
-                        generateSection(
+                        tjGroupSection(
                           title: appLocalizations.options,
                           items: [
                             ConfigToggleItem(
@@ -776,7 +776,7 @@ class _MitmCaptureView extends ConsumerWidget {
           bottom: 16 + context.bottomInset,
         ),
         children: [
-          generateSection(
+          tjGroupSection(
             items: [
               ListItem.toggle(
                 title: Text(appLocalizations.httpCapture),
@@ -793,7 +793,7 @@ class _MitmCaptureView extends ConsumerWidget {
                 ? appLocalizations.httpCaptureNoHosts
                 : appLocalizations.httpCaptureDesc,
           ),
-          generateSection(
+          tjGroupSection(
             items: [
               ListItem<int>.options(
                 title: Text(appLocalizations.httpCaptureLimit),

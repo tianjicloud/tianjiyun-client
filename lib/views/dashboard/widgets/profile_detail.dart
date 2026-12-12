@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
 import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/views/proxies/providers.dart';
@@ -200,7 +201,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                       failed: configCountsFailed,
                     ),
                     if (subscriptionInfo != null && subscriptionInfo.total > 0)
-                      generateSection(
+                      tjGroupSection(
                         title: appLocalizations.subscriptionInfo,
                         items: [
                           ListItem(
@@ -210,7 +211,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                           ),
                         ],
                       ),
-                    generateSection(
+                    tjGroupSection(
                       title: appLocalizations.profile,
                       items: [
                         _InfoRow(

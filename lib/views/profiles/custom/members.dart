@@ -7,6 +7,7 @@ import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart' hide FileInfo;
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -526,7 +527,7 @@ class _MembersSliverState<M> extends ConsumerState<_MembersSliver<M>>
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: ListHeader(title: _host.title(appLocalizations)),
+          child: TjGroupListHeader(title: _host.title(appLocalizations)),
         ),
         SliverPrismReorderableList(
           itemBuilder: (_, index) => itemAt(index),
@@ -815,7 +816,7 @@ class _MemberPickerState<M> extends ConsumerState<_MemberPicker<M>> {
         builder: (context) => NullStatusSwitcher(
           isEmpty: categories.isEmpty,
           isSearching: _query.isNotEmpty,
-          nullStatus: NullStatus(
+          nullStatus: TjNullStatus(
             label: appLocalizations.noData,
             illustration: NullStatusIllustration.data,
           ),

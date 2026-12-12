@@ -113,7 +113,7 @@ class AboutView extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 8),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.more,
             items: [
               _buildLinkItem(
@@ -161,7 +161,7 @@ class AboutView extends ConsumerWidget {
               ),
             ],
           ),
-          generateSection(
+          tjGroupSection(
             title: appLocalizations.otherContributors,
             items: [
               for (final contributor in _contributors)
@@ -749,9 +749,7 @@ class _Pill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Text(
           label,
-          style: AppTextStyle.caption1
-              .of(context, emphasized: true)
-              .copyWith(color: foregroundColor),
+          style: TjText.captionStrong(context).copyWith(color: foregroundColor),
         ),
       ),
     );
