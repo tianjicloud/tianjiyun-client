@@ -837,15 +837,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              label,
-              style: AppTextStyle.custom(
-                context,
-                size: 13,
-                leading: 18,
-                weight: FontWeight.w600,
-              ),
-            ),
+            child: Text(label, style: TjText.footnoteStrong(context)),
           ),
           child,
         ],
@@ -979,11 +971,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
               ),
               child: Text(
                 l10n.businessProfileEditDelete,
-                style: AppTextStyle.custom(
+                style: TjText.subheadlineStrong(
                   context,
-                  size: 15,
-                  leading: 20,
-                  weight: FontWeight.w600,
                 ).copyWith(color: context.colorScheme.error),
               ),
             ),

@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
+
 import 'fonts.dart';
+import 'tj/tokens.dart';
 
 abstract final class BusinessPalette {
   /// The one colour for a plan's remaining time, wherever it is shown.
@@ -304,17 +306,10 @@ Color businessDelayColor(ColorScheme colorScheme, int? delay) {
 }
 
 /// The business home's off-scale type roles. The Dynamic Type steps are close but
-/// not the design's: its headline IP, 14 dp card titles and 10.5 dp dock
+/// not the design's: its headline IP, 14 dp card titles and 11.5 dp dock
 /// labels sit between steps, so they are named here once instead of repeated
 /// as bare sizes at call sites.
 abstract final class BusinessText {
-  static TextStyle dnsDomain(BuildContext context) => AppTextStyle.custom(
-    context,
-    size: 13.5,
-    leading: 18,
-    weight: FontWeight.w500,
-  ).toJetBrainsMono;
-
   static TextStyle dnsPreviewTitle(BuildContext context) => AppTextStyle.custom(
     context,
     size: 13,
@@ -440,7 +435,7 @@ abstract final class BusinessText {
   ).toJetBrainsMono;
 
   static TextStyle logBody(BuildContext context) =>
-      AppTextStyle.custom(context, size: 12.5, leading: 18).toJetBrainsMono;
+      AppTextStyle.custom(context, size: 13, leading: 18).toJetBrainsMono;
 
   static TextStyle metaValue(BuildContext context) => AppTextStyle.custom(
     context,
@@ -491,54 +486,6 @@ abstract final class BusinessText {
         weight: FontWeight.w700,
       );
 
-  static TextStyle mobileSubscriptionTitle(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 16,
-        leading: 20,
-        weight: FontWeight.w700,
-      );
-
-  static TextStyle mobileSubscriptionMetric(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 28,
-        leading: 34,
-        weight: FontWeight.w700,
-      ).toJetBrainsMono;
-
-  static TextStyle mobileSubscriptionLargeUnit(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 28,
-        leading: 34,
-        weight: FontWeight.w700,
-      );
-
-  static TextStyle mobileSubscriptionUnit(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 13,
-        leading: 18,
-        weight: FontWeight.w700,
-      );
-
-  static TextStyle subscriptionMetric(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 18,
-        leading: 22,
-        weight: FontWeight.w600,
-      ).toJetBrainsMono;
-
-  static TextStyle subscriptionSecondaryValue(BuildContext context) =>
-      AppTextStyle.custom(
-        context,
-        size: 16,
-        leading: 20,
-        weight: FontWeight.w700,
-      );
-
   static TextStyle cardDelay(BuildContext context) => AppTextStyle.custom(
     context,
     size: 15,
@@ -546,13 +493,15 @@ abstract final class BusinessText {
     weight: FontWeight.w600,
   ).copyWith(fontFeatures: _tabular);
 
+  /// A line's name in a line row (design/lines: 15 / 500, selected 600), the
+  /// one spec for the lines page rows and the proxy cards.
   static TextStyle linesNodeTitle(
     BuildContext context, {
     required bool emphasized,
   }) => AppTextStyle.custom(
     context,
     size: 15,
-    leading: 19,
+    leading: 20,
     weight: emphasized ? FontWeight.w600 : FontWeight.w500,
   );
 
@@ -565,16 +514,8 @@ abstract final class BusinessText {
     bool compact = false,
   }) => AppTextStyle.custom(
     context,
-    size: mobile
-        ? 13.5
-        : compact
-        ? 14
-        : 15.5,
-    leading: mobile
-        ? 18
-        : compact
-        ? 20
-        : 22,
+    size: mobile || compact ? 14 : 15,
+    leading: mobile || compact ? 20 : 22,
     weight: FontWeight.w600,
   );
 
@@ -608,13 +549,13 @@ abstract final class BusinessText {
   ).copyWith(fontFeatures: _tabular);
 
   static TextStyle quickMetaCompact(BuildContext context) =>
-      AppTextStyle.custom(context, size: 11.5, leading: 15);
+      AppTextStyle.custom(context, size: 11, leading: 14);
 
   static TextStyle quickMeta(BuildContext context) =>
-      AppTextStyle.custom(context, size: 12.5, leading: 17);
+      AppTextStyle.custom(context, size: 12, leading: 16);
 
   static TextStyle quickMetaMobile(BuildContext context) =>
-      AppTextStyle.custom(context, size: 11.5, leading: 16);
+      AppTextStyle.custom(context, size: 11, leading: 14);
 
   static TextStyle dataBig(BuildContext context, {bool mobile = false}) =>
       AppTextStyle.custom(
@@ -644,8 +585,8 @@ abstract final class BusinessText {
   static TextStyle dataBody(BuildContext context, {bool mobile = false}) =>
       AppTextStyle.custom(
         context,
-        size: mobile ? 11.5 : 12.5,
-        leading: mobile ? 18 : 20,
+        size: mobile ? 12 : 13,
+        leading: mobile ? 16 : 18,
       );
 
   static TextStyle notice(BuildContext context) => AppTextStyle.custom(
@@ -681,7 +622,7 @@ abstract final class BusinessText {
   );
 
   static TextStyle sidebarAccountSub(BuildContext context) =>
-      AppTextStyle.custom(context, size: 11.5, leading: 16);
+      AppTextStyle.custom(context, size: 11, leading: 14);
 
   static TextStyle dockLabel(BuildContext context, {bool selected = false}) =>
       AppTextStyle.custom(
@@ -764,17 +705,7 @@ abstract final class BusinessText {
       AppTextStyle.custom(context, size: 12, leading: 16);
 
   static TextStyle sceneNote(BuildContext context) =>
-      AppTextStyle.custom(context, size: 12.5, leading: 18);
-
-  static TextStyle toggleTitle(BuildContext context) => AppTextStyle.custom(
-    context,
-    size: 13.5,
-    leading: 18,
-    weight: FontWeight.w600,
-  );
-
-  static TextStyle toggleSub(BuildContext context) =>
-      AppTextStyle.custom(context, size: 11, leading: 15);
+      AppTextStyle.custom(context, size: 13, leading: 18);
 
   static TextStyle startLabel(
     BuildContext context, {
@@ -785,6 +716,68 @@ abstract final class BusinessText {
     leading: 18,
     weight: emphasized ? FontWeight.w600 : FontWeight.w500,
   );
+
+  /// The plan name on a subscription card, shared by the account page and
+  /// the subscriptions page (design/mine: 17 / 700 phone, 20 / 700 desktop).
+  static TextStyle subscriptionPlanName(
+    BuildContext context, {
+    bool desktop = false,
+  }) => desktop ? TjText.title3(context) : TjText.title2Strong(context);
+
+  /// A figure on a subscription card (days left, used traffic, expiry):
+  /// 17 / 600 phone, 20 / 700 desktop.
+  static TextStyle subscriptionMetricValue(
+    BuildContext context, {
+    bool desktop = false,
+  }) =>
+      TjText.number(desktop ? TjText.title3(context) : TjText.title2(context));
+
+  /// The initial letter on an app's placeholder icon, sized to the icon.
+  static TextStyle appInitial(BuildContext context, {required double size}) =>
+      AppTextStyle.custom(
+        context,
+        size: size * 0.47,
+        leading: size * 0.6,
+        weight: FontWeight.w700,
+      );
+
+  /// The home page's brand name beside the mark (design/home: 18 / 700).
+  static TextStyle homeBrand(BuildContext context) =>
+      TjText.sheetTitle(context);
+
+  /// The connected line's name in the home hero card: 26 / 700 on desktop,
+  /// 21 / 700 on a phone (design/home).
+  static TextStyle homeLineName(
+    BuildContext context, {
+    required bool desktop,
+  }) => desktop
+      ? TjText.title1(context)
+      : AppTextStyle.custom(
+          context,
+          size: 21,
+          leading: 27,
+          weight: FontWeight.w700,
+        );
+
+  /// A value in the home hero card's latency / download / upload row:
+  /// 17 / 600 on desktop, 15 / 600 on a phone.
+  static TextStyle homeMetricValue(
+    BuildContext context, {
+    required bool desktop,
+  }) => (desktop ? TjText.title2(context) : TjText.subheadlineStrong(context))
+      .copyWith(fontFeatures: _tabular);
+
+  /// The used traffic in the home subscription card: 24 / 700 on desktop,
+  /// 22 / 700 on a phone.
+  static TextStyle homeUsageValue(
+    BuildContext context, {
+    required bool desktop,
+  }) => AppTextStyle.custom(
+    context,
+    size: desktop ? 24 : 22,
+    leading: desktop ? 30 : 28,
+    weight: FontWeight.w700,
+  ).copyWith(fontFeatures: _tabular);
 }
 
 /// The design's per-surface corner values, which one card token cannot carry.

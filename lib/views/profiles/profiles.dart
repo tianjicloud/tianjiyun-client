@@ -586,11 +586,7 @@ class _BusinessBarAction extends StatelessWidget {
     final scheme = context.colorScheme;
     final fill = context.raisedSurfaceLevel.colorOf(scheme);
     final foreground = scheme.onSurface;
-    final style = AppTextStyle.custom(
-      context,
-      size: 13,
-      leading: 18,
-    ).copyWith(color: foreground);
+    final style = TjText.footnote(context).copyWith(color: foreground);
     return SizedBox(
       height: 36,
       child: DecoratedBox(
@@ -633,10 +629,8 @@ class _BusinessImportHint extends StatelessWidget {
     final hint = context.appLocalizations.zzProfileImportHint(
       '$tianjiUriScheme://',
     );
-    final style = AppTextStyle.custom(
+    final style = TjText.captionRegular(
       context,
-      size: 12,
-      leading: 16,
     ).copyWith(color: context.colorScheme.onSurfaceVariant);
     return Text(
       hint,
@@ -721,7 +715,7 @@ class _BusinessOtherProfilesGroup extends StatelessWidget {
           ),
           child: Text(
             l10n.otherProfilesTitle,
-            style: _subsGroupLabelStyle(context),
+            style: TjText.captionRegular(context),
           ),
         ),
         _SubsCard(
@@ -777,13 +771,13 @@ class _BusinessOtherProfileRow extends StatelessWidget {
                     profile.realLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _subsRowTitleStyle(context),
+                    style: TjText.rowTitle(context),
                   ),
                   Text(
                     _businessOtherSubtitle(context, profile),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _subsRowSubtitleStyle(context),
+                    style: TjText.rowSubtitle(context),
                   ),
                 ],
               ),
@@ -1211,7 +1205,7 @@ class _BusinessCurrentCard extends ConsumerWidget {
                     item.profile.realLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _subsPlanStyle(context),
+                    style: BusinessText.subscriptionPlanName(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1252,7 +1246,7 @@ class _BusinessCurrentCard extends ConsumerWidget {
                       daysLeft == null
                           ? '—'
                           : '$daysLeft ${l10n.zzRemainingDayUnit}',
-                      style: _subsValueStyle(context),
+                      style: BusinessText.subscriptionMetricValue(context),
                     ),
                     footnote: expire == null
                         ? null
@@ -1262,7 +1256,10 @@ class _BusinessCurrentCard extends ConsumerWidget {
                 Expanded(
                   child: _SubsMetric(
                     label: l10n.currentUsage,
-                    value: Text(usedText, style: _subsValueStyle(context)),
+                    value: Text(
+                      usedText,
+                      style: BusinessText.subscriptionMetricValue(context),
+                    ),
                     footnote: hasQuota
                         ? l10n.zzTotalQuota(
                             '${total.traffic.value} ${total.traffic.unit}',
@@ -1280,7 +1277,7 @@ class _BusinessCurrentCard extends ConsumerWidget {
             _SubsUpdateLine(
               lastUpdateDate: item.profile.lastUpdateDate,
               intervalLabel: intervalLabel,
-              style: _subsUpdateLineStyle(context),
+              style: TjText.captionRegular(context),
             ),
             Row(
               spacing: 10,
@@ -1347,8 +1344,11 @@ class _BusinessCurrentCard extends ConsumerWidget {
     final usedText = info == null || used == null
         ? '—'
         : formatTianjiTrafficUsage(used.traffic, info.total.traffic);
-    final valueStyle = _subsDesktopValueStyle(context);
-    final footnoteStyle = _subsRowSubtitleStyle(context);
+    final valueStyle = BusinessText.subscriptionMetricValue(
+      context,
+      desktop: true,
+    );
+    final footnoteStyle = TjText.rowSubtitle(context);
     return _SubsCard(
       child: Padding(
         padding: const EdgeInsets.all(_subsCardPaddingDesktop),
@@ -1364,7 +1364,10 @@ class _BusinessCurrentCard extends ConsumerWidget {
                     profile.realLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _subsPlanDesktopStyle(context),
+                    style: BusinessText.subscriptionPlanName(
+                      context,
+                      desktop: true,
+                    ),
                   ),
                 ),
                 _SubsTag(label: l10n.inUse, tone: _SubsTagTone.inUse),
@@ -1406,7 +1409,7 @@ class _BusinessCurrentCard extends ConsumerWidget {
                       maskedUrl,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _subsMaskedUrlStyle(context),
+                      style: TjText.captionRegular(context).toJetBrainsMono,
                     ),
                   ),
                   if (!profile.sealed)
@@ -1585,7 +1588,7 @@ class _SubsTag extends StatelessWidget {
         child: Text(
           label,
           maxLines: 1,
-          style: _subsTagStyle(context).copyWith(color: foreground),
+          style: TjText.captionStrong(context).copyWith(color: foreground),
         ),
       ),
     );
@@ -1610,7 +1613,9 @@ class _SubsPill extends StatelessWidget {
         child: Text(
           label,
           maxLines: 1,
-          style: _subsPillStyle(context).copyWith(color: accentInkOf(scheme)),
+          style: TjText.footnoteStrong(
+            context,
+          ).copyWith(color: accentInkOf(scheme)),
         ),
       ),
     );
@@ -1641,7 +1646,7 @@ class _SubsMetric extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _subsMetricLabelStyle(context),
+          style: TjText.captionRegular(context),
         ),
         value,
         if (footnote != null)
@@ -1649,7 +1654,7 @@ class _SubsMetric extends StatelessWidget {
             footnote,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: footnoteStyle ?? _subsFootnoteStyle(context),
+            style: footnoteStyle ?? TjText.micro(context),
           ),
       ],
     );
@@ -1745,10 +1750,8 @@ class _SubsCopyLinkButton extends StatelessWidget {
               Text(
                 context.appLocalizations.copyLink,
                 maxLines: 1,
-                style: AppTextStyle.custom(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: foreground),
               ),
             ],
@@ -1806,7 +1809,7 @@ class _SubsActionButton extends StatelessWidget {
     final fill = isPrimary
         ? scheme.primary
         : SurfaceLevel.block.colorOf(scheme);
-    final style = _subsButtonStyle(context).copyWith(color: foreground);
+    final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     final busy = phase != BusyPhase.idle;
     return SizedBox(
       height: height,
@@ -1955,96 +1958,6 @@ Future<void> _confirmDeleteSubscription(
   if (confirmed != true) return;
   await ref.read(profilesActionProvider.notifier).deleteProfile(profile.id);
 }
-
-TextStyle _subsPlanStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 17,
-  leading: 25,
-  weight: FontWeight.w700,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _subsPlanDesktopStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 20,
-  leading: 29,
-  weight: FontWeight.w700,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _subsGroupLabelStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _subsRowTitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 15,
-  leading: 22,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _subsRowSubtitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _subsTagStyle(BuildContext context) => TjText.captionStrong(context);
-
-TextStyle _subsPillStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 13,
-  leading: 18,
-  weight: FontWeight.w600,
-);
-
-TextStyle _subsMetricLabelStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _subsValueStyle(BuildContext context) => TjText.number(
-  AppTextStyle.custom(
-    context,
-    size: 17,
-    leading: 25,
-    weight: FontWeight.w600,
-  ).copyWith(color: context.colorScheme.onSurface),
-);
-
-TextStyle _subsDesktopValueStyle(BuildContext context) => TjText.number(
-  AppTextStyle.custom(
-    context,
-    size: 20,
-    leading: 29,
-    weight: FontWeight.w700,
-  ).copyWith(color: context.colorScheme.onSurface),
-);
-
-TextStyle _subsFootnoteStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 11,
-  leading: 15,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _subsUpdateLineStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _subsButtonStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 15,
-  leading: 20,
-  weight: FontWeight.w600,
-);
-
-TextStyle _subsMaskedUrlStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12.5,
-  leading: 16,
-).copyWith(color: context.colorScheme.onSurfaceVariant).toJetBrainsMono;
 
 class ProfileItem extends ConsumerWidget {
   final Profile profile;

@@ -778,7 +778,8 @@ class _BusinessLogItem extends StatelessWidget {
           ),
           Text(
             log.payload,
-            style: AppTextStyle.custom(context, size: 13, leading: 18)
+            style: TjText.footnote(context)
+                .copyWith(color: context.colorScheme.onSurface)
                 .toJetBrainsMono
                 .copyWith(fontFamilyFallback: const ['Noto Sans CJK SC']),
           ),

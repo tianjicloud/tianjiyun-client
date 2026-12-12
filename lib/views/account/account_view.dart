@@ -62,12 +62,9 @@ class AccountView extends ConsumerWidget {
           : MacOSStyle.of(context)
           ? null
           : 14,
-      titleStyle: AppTextStyle.custom(
-        context,
-        size: mobile ? 26 : 22,
-        leading: mobile ? 32 : 28,
-        weight: FontWeight.w700,
-      ).copyWith(color: context.colorScheme.onSurface),
+      titleStyle:
+          (mobile ? TjText.title1(context) : TjText.desktopTitle(context))
+              .copyWith(color: context.colorScheme.onSurface),
     );
     return Column(
       children: [
@@ -211,7 +208,7 @@ class _SubscriptionCard extends ConsumerWidget {
                     profile.realLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _planStyle(context),
+                    style: BusinessText.subscriptionPlanName(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -234,13 +231,14 @@ class _SubscriptionCard extends ConsumerWidget {
                           ? '—'
                           : '$daysLeft ${l10n.daysUnit}',
                       style: expired
-                          ? _statValueStyle(
+                          ? BusinessText.subscriptionMetricValue(
                               context,
+                            ).copyWith(
                               color: BusinessPalette.errorForegroundFor(
                                 context.colorScheme.brightness,
                               ),
                             )
-                          : _statValueStyle(context),
+                          : BusinessText.subscriptionMetricValue(context),
                     ),
                   ),
                 ),
@@ -251,7 +249,7 @@ class _SubscriptionCard extends ConsumerWidget {
                       value: usedShow == null
                           ? '—'
                           : '${usedShow.value} ${usedShow.unit}',
-                      style: _statValueStyle(context),
+                      style: BusinessText.subscriptionMetricValue(context),
                     ),
                     footnote: expired || totalShow == null
                         ? null
@@ -267,7 +265,7 @@ class _SubscriptionCard extends ConsumerWidget {
                       expiry?.show ?? '—',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _statValueStyle(context),
+                      style: BusinessText.subscriptionMetricValue(context),
                     ),
                   ),
                 ),
@@ -446,7 +444,7 @@ class _ExpiredNotice extends ConsumerWidget {
                 l10n.businessExpiredNotice,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _noticeTextStyle(context, accent),
+                style: TjText.footnote(context).copyWith(color: accent),
               ),
             ),
             PressSurface(
@@ -462,7 +460,7 @@ class _ExpiredNotice extends ConsumerWidget {
                 ),
                 child: Text(
                   l10n.renew,
-                  style: _noticeActionStyle(context, accent),
+                  style: TjText.footnoteStrong(context).copyWith(color: accent),
                 ),
               ),
             ),
@@ -491,7 +489,7 @@ class _Metric extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _metricLabelStyle(context),
+          style: TjText.captionRegular(context),
         ),
         value,
         if (footnote != null)
@@ -499,7 +497,7 @@ class _Metric extends StatelessWidget {
             footnote,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _metricFootnoteStyle(context),
+            style: TjText.micro(context),
           ),
       ],
     );
@@ -575,7 +573,7 @@ class _AccountButton extends StatelessWidget {
     final fill = isPrimary
         ? scheme.primary
         : SurfaceLevel.block.colorOf(scheme);
-    final style = _buttonStyle(context).copyWith(color: foreground);
+    final style = TjText.subheadlineStrong(context).copyWith(color: foreground);
     final busy = phase != BusyPhase.idle;
     final content = Stack(
       alignment: Alignment.center,
@@ -650,7 +648,7 @@ class _StatusChip extends StatelessWidget {
         child: Text(
           label,
           maxLines: 1,
-          style: _chipStyle(context).copyWith(color: color),
+          style: TjText.captionStrong(context).copyWith(color: color),
         ),
       ),
     );
@@ -781,7 +779,7 @@ class _GroupSection extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _groupTitleStyle(context),
+              style: TjText.captionRegular(context),
             ),
           ),
         _SurfaceCard(
@@ -860,58 +858,3 @@ Color _dividerColor(BuildContext context) {
   final alpha = scheme.brightness == Brightness.dark ? 0.06 : 0.08;
   return scheme.onSurface.withValues(alpha: alpha);
 }
-
-TextStyle _planStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 17,
-  leading: 25,
-  weight: FontWeight.w700,
-).copyWith(color: context.colorScheme.onSurface);
-
-TextStyle _metricLabelStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 16,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _metricFootnoteStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 11,
-  leading: 14,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _statValueStyle(BuildContext context, {Color? color}) =>
-    TjText.number(
-      AppTextStyle.custom(
-        context,
-        size: 17,
-        leading: 24,
-        weight: FontWeight.w600,
-      ).copyWith(color: color ?? context.colorScheme.onSurface),
-    );
-
-TextStyle _chipStyle(BuildContext context) => TjText.captionStrong(context);
-
-TextStyle _groupTitleStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 12,
-  leading: 17,
-).copyWith(color: context.colorScheme.onSurfaceVariant);
-
-TextStyle _noticeTextStyle(BuildContext context, Color color) =>
-    AppTextStyle.custom(context, size: 13, leading: 18).copyWith(color: color);
-
-TextStyle _noticeActionStyle(BuildContext context, Color color) =>
-    AppTextStyle.custom(
-      context,
-      size: 13,
-      leading: 18,
-      weight: FontWeight.w600,
-    ).copyWith(color: color);
-
-TextStyle _buttonStyle(BuildContext context) => AppTextStyle.custom(
-  context,
-  size: 15,
-  leading: 20,
-  weight: FontWeight.w600,
-);

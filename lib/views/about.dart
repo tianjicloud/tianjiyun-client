@@ -348,11 +348,8 @@ class AboutView extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Text(
                         appName,
-                        style: AppTextStyle.custom(
+                        style: TjText.title3(
                           context,
-                          size: 20,
-                          leading: 29,
-                          weight: FontWeight.w700,
                         ).copyWith(color: context.colorScheme.onSurface),
                       ),
                       const SizedBox(height: 8),
@@ -476,11 +473,8 @@ class _AboutMobileHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(
+                style: TjText.title2(
                   context,
-                  size: 17,
-                  leading: 22,
-                  weight: FontWeight.w600,
                 ).copyWith(color: context.colorScheme.onSurface),
               ),
             ),
@@ -530,24 +524,16 @@ class _AboutDesktopHeaderCard extends StatelessWidget {
                         children: [
                           TextSpan(
                             text: appName,
-                            style: AppTextStyle.custom(
+                            style: TjText.title3(
                               context,
-                              size: 20,
-                              leading: 26,
-                              weight: FontWeight.w700,
                             ).copyWith(color: scheme.onSurface),
                           ),
                           TextSpan(
                             text: '  TIANJI CLOUD',
-                            style:
-                                AppTextStyle.custom(
-                                  context,
-                                  size: 10,
-                                  leading: 14,
-                                ).copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  letterSpacing: 1.6,
-                                ),
+                            style: TjText.micro(context).copyWith(
+                              color: scheme.onSurfaceVariant,
+                              letterSpacing: 1.6,
+                            ),
                           ),
                         ],
                       ),

@@ -57,10 +57,8 @@ class RulesGroupLabel extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: AppTextStyle.custom(
+      style: TjText.captionRegular(
         context,
-        size: 12,
-        leading: 17,
       ).copyWith(color: context.colorScheme.onSurfaceVariant),
     ),
   );
@@ -143,10 +141,8 @@ class RulesRegionTile extends StatelessWidget {
     final delayColor = delay == null
         ? scheme.onSurfaceVariant
         : businessDelayColor(scheme, delay);
-    final delayStyle = AppTextStyle.custom(
+    final delayStyle = TjText.micro(
       context,
-      size: 11,
-      leading: 14,
     ).copyWith(color: scheme.onSurfaceVariant);
     return PressSurface(
       fill: selected
@@ -166,12 +162,7 @@ class RulesRegionTile extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(
-                    context,
-                    size: 14,
-                    leading: 20,
-                    weight: FontWeight.w600,
-                  ),
+                  style: TjText.bodySmallStrong(context),
                 ),
                 const SizedBox(height: 2),
                 Text.rich(
@@ -212,11 +203,7 @@ class RulesAddRow extends StatelessWidget {
       leading: GlyphIcon(AppGlyphs.add, size: 18, color: accent),
       title: Text(
         context.appLocalizations.customRoutingAdd,
-        style: AppTextStyle.custom(
-          context,
-          size: 15,
-          leading: 20,
-        ).copyWith(color: accent),
+        style: TjText.rowTitle(context).copyWith(color: accent),
       ),
       onTap: onTap,
     );
@@ -324,18 +311,14 @@ class RulesTabs<T> extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
-                              AppTextStyle.custom(
-                                context,
-                                size: 13,
-                                leading: 18,
-                                weight: value == selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ).copyWith(
-                                color: value == selected
-                                    ? scheme.onSurface
-                                    : scheme.onSurfaceVariant,
-                              ),
+                              (value == selected
+                                      ? TjText.footnoteStrong(context)
+                                      : TjText.footnote(context))
+                                  .copyWith(
+                                    color: value == selected
+                                        ? scheme.onSurface
+                                        : scheme.onSurfaceVariant,
+                                  ),
                         ),
                       ),
                     ),

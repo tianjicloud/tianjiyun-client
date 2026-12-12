@@ -208,11 +208,8 @@ class _OnboardingBrandPanel extends StatelessWidget {
                       child: Center(
                         child: Text(
                           '${index + 1}',
-                          style: AppTextStyle.custom(
+                          style: TjText.footnoteBold(
                             context,
-                            size: 13,
-                            leading: 18,
-                            weight: FontWeight.w700,
                           ).copyWith(color: Colors.white),
                         ),
                       ),
@@ -293,16 +290,14 @@ class _OnboardingStep extends StatelessWidget {
               child: Text(
                 '${index + 1}',
                 style:
-                    AppTextStyle.custom(
-                      context,
-                      size: 12,
-                      leading: 16,
-                      weight: active ? FontWeight.w700 : FontWeight.w400,
-                    ).copyWith(
-                      color: active
-                          ? scheme.onPrimary
-                          : scheme.onSurfaceVariant,
-                    ),
+                    (active
+                            ? TjText.captionStrong(context)
+                            : TjText.captionRegular(context))
+                        .copyWith(
+                          color: active
+                              ? scheme.onPrimary
+                              : scheme.onSurfaceVariant,
+                        ),
               ),
             ),
           ),

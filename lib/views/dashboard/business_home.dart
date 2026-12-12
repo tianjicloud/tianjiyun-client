@@ -40,14 +40,6 @@ const _desktopGap = 16.0;
 const _quickGapMobile = 8.0;
 const _quickGapDesktop = 10.0;
 
-TextStyle _homeText(
-  BuildContext context, {
-  required double size,
-  required double leading,
-  FontWeight weight = FontWeight.w400,
-}) =>
-    AppTextStyle.custom(context, size: size, leading: leading, weight: weight);
-
 TextStyle _tabular(TextStyle style) =>
     style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
@@ -188,12 +180,7 @@ class _MobileHeader extends ConsumerWidget {
               strings.brandName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _homeText(
-                context,
-                size: 18,
-                leading: 22,
-                weight: FontWeight.w700,
-              ),
+              style: BusinessText.homeBrand(context),
             ),
           ),
           if (status.expired)
@@ -331,11 +318,7 @@ class _HomeNoticeBar extends ConsumerWidget {
               message,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _homeText(
-                context,
-                size: 13,
-                leading: 18,
-              ).copyWith(color: foreground),
+              style: TjText.footnote(context).copyWith(color: foreground),
             ),
           ),
           const SizedBox(width: 10),
@@ -350,11 +333,8 @@ class _HomeNoticeBar extends ConsumerWidget {
                 child: Text(
                   actionLabel,
                   maxLines: 1,
-                  style: _homeText(
+                  style: TjText.footnoteStrong(
                     context,
-                    size: 13,
-                    leading: 18,
-                    weight: FontWeight.w600,
                   ).copyWith(color: foreground),
                 ),
               ),
@@ -410,11 +390,7 @@ class _EditCardsButton extends StatelessWidget {
           Text(
             label,
             maxLines: 1,
-            style: _homeText(
-              context,
-              size: 13,
-              leading: 18,
-            ).copyWith(color: foreground),
+            style: TjText.footnote(context).copyWith(color: foreground),
           ),
       ],
     );
@@ -541,10 +517,8 @@ class _MainCard extends ConsumerWidget {
         ),
       );
     }
-    final captionStyle = _homeText(
+    final captionStyle = TjText.captionRegular(
       context,
-      size: 12,
-      leading: 17,
     ).copyWith(color: context.colorScheme.onSurfaceVariant);
     final hotkey = ref.watch(getHotKeyActionProvider(HotAction.start));
     final shortcut = hotkey.key == null
@@ -698,11 +672,7 @@ class _StatusRow extends StatelessWidget {
             state.label(context, expired: expired),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _homeText(
-              context,
-              size: 13,
-              leading: 18,
-            ).copyWith(color: color),
+            style: TjText.footnote(context).copyWith(color: color),
           ),
         ),
       ],
@@ -725,10 +695,8 @@ class _CodePill extends StatelessWidget {
     child: Text(
       code.toUpperCase(),
       maxLines: 1,
-      style: _homeText(
+      style: TjText.micro(
         context,
-        size: 11,
-        leading: 14,
       ).copyWith(color: context.colorScheme.onSurfaceVariant),
     ),
   );
@@ -769,12 +737,7 @@ class _LineRow extends ConsumerWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
-                    context,
-                    size: 26,
-                    leading: 32,
-                    weight: FontWeight.w700,
-                  ),
+                  style: BusinessText.homeLineName(context, desktop: true),
                 ),
               )
             else
@@ -783,12 +746,7 @@ class _LineRow extends ConsumerWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
-                    context,
-                    size: 21,
-                    leading: 27,
-                    weight: FontWeight.w700,
-                  ),
+                  style: BusinessText.homeLineName(context, desktop: false),
                 ),
               ),
             if (desktop) ...[
@@ -796,20 +754,14 @@ class _LineRow extends ConsumerWidget {
               Text(
                 '${strings.homeSwitchLine} ›',
                 maxLines: 1,
-                style: _homeText(
-                  context,
-                  size: 13,
-                  leading: 18,
-                ).copyWith(color: linkColor),
+                style: TjText.footnote(context).copyWith(color: linkColor),
               ),
             ] else ...[
               Text(
                 strings.toggle,
                 maxLines: 1,
-                style: _homeText(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: secondary),
               ),
               GlyphIcon(AppGlyphs.chevronForward, size: 16, color: secondary),
@@ -840,12 +792,7 @@ class _Metric extends StatelessWidget {
   Widget build(BuildContext context) {
     final valueStyle =
         _tabular(
-          _homeText(
-            context,
-            size: desktop ? 17 : 15,
-            leading: desktop ? 22 : 20,
-            weight: FontWeight.w600,
-          ),
+          BusinessText.homeMetricValue(context, desktop: desktop),
         ).copyWith(
           color: active
               ? color ?? context.colorScheme.onSurface
@@ -860,11 +807,9 @@ class _Metric extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _homeText(
-            context,
-            size: desktop ? 12 : 11,
-            leading: desktop ? 16 : 14,
-          ).copyWith(color: context.colorScheme.onSurfaceVariant),
+          style:
+              (desktop ? TjText.captionRegular(context) : TjText.micro(context))
+                  .copyWith(color: context.colorScheme.onSurfaceVariant),
         ),
         RollingNumber(value: active ? value : '—', style: valueStyle),
       ],
@@ -1202,10 +1147,8 @@ class _OutboundModeCard extends ConsumerWidget {
           Text(
             strings.outboundMode,
             maxLines: 1,
-            style: _homeText(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           for (final item in Mode.values)
@@ -1258,12 +1201,9 @@ class _ModeOption extends StatelessWidget {
               Text(
                 mode.label,
                 maxLines: 1,
-                style: _homeText(
-                  context,
-                  size: 14,
-                  leading: 18,
-                  weight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
+                style: (selected
+                    ? TjText.bodySmallStrong(context)
+                    : TjText.bodySmall(context)),
               ),
               if (desktop) ...[
                 const Spacer(),
@@ -1274,10 +1214,8 @@ class _ModeOption extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
-                    style: _homeText(
+                    style: TjText.captionRegular(
                       context,
-                      size: 12,
-                      leading: 16,
                     ).copyWith(color: context.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -1365,10 +1303,8 @@ class _SubscriptionCard extends ConsumerWidget {
                   strings.homeSubscriptionTraffic,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
+                  style: TjText.captionRegular(
                     context,
-                    size: 12,
-                    leading: 16,
                   ).copyWith(color: secondary),
                 ),
               ),
@@ -1376,7 +1312,7 @@ class _SubscriptionCard extends ConsumerWidget {
                 Text(
                   left,
                   maxLines: 1,
-                  style: _homeText(context, size: 12, leading: 16).copyWith(
+                  style: TjText.captionRegular(context).copyWith(
                     color: BusinessPalette.expiryTone(
                       context.colorScheme,
                       expired: status.expired,
@@ -1396,12 +1332,7 @@ class _SubscriptionCard extends ConsumerWidget {
                 total > 0 ? usage.value : '—',
                 maxLines: 1,
                 style: _tabular(
-                  _homeText(
-                    context,
-                    size: desktop ? 24 : 22,
-                    leading: desktop ? 30 : 28,
-                    weight: FontWeight.w700,
-                  ),
+                  BusinessText.homeUsageValue(context, desktop: desktop),
                 ),
               ),
               Flexible(
@@ -1412,10 +1343,8 @@ class _SubscriptionCard extends ConsumerWidget {
                       : '/ —',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
+                  style: TjText.captionRegular(
                     context,
-                    size: 12,
-                    leading: 16,
                   ).copyWith(color: secondary),
                 ),
               ),
@@ -1470,11 +1399,8 @@ class _ExpiryText extends StatelessWidget {
       expiry == null ? '—' : strings.businessExpiryDate(expiry!.show),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: _homeText(
-        context,
-        size: desktop ? 12 : 11,
-        leading: desktop ? 16 : 14,
-      ).copyWith(color: context.colorScheme.onSurfaceVariant),
+      style: (desktop ? TjText.captionRegular(context) : TjText.micro(context))
+          .copyWith(color: context.colorScheme.onSurfaceVariant),
     );
   }
 }
@@ -1501,12 +1427,7 @@ class _RenewLink extends ConsumerWidget {
           child: Text(
             '$label ›',
             maxLines: 1,
-            style: _homeText(
-              context,
-              size: 13,
-              leading: 18,
-              weight: FontWeight.w600,
-            ).copyWith(color: color),
+            style: TjText.footnoteStrong(context).copyWith(color: color),
           ),
         ),
       ),
@@ -1562,10 +1483,8 @@ class _NetworkTakeoverCard extends ConsumerWidget {
           Text(
             strings.networkTakeover,
             maxLines: 1,
-            style: _homeText(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
           Row(
@@ -1581,12 +1500,7 @@ class _NetworkTakeoverCard extends ConsumerWidget {
                   tun ? strings.tun : strings.systemProxy,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
-                    context,
-                    size: 20,
-                    leading: 26,
-                    weight: FontWeight.w700,
-                  ),
+                  style: TjText.title3(context),
                 ),
               ),
               Container(
@@ -1599,11 +1513,8 @@ class _NetworkTakeoverCard extends ConsumerWidget {
                 child: Text(
                   status,
                   maxLines: 1,
-                  style: _homeText(
+                  style: TjText.captionStrong(
                     context,
-                    size: 12,
-                    leading: 16,
-                    weight: FontWeight.w600,
                   ).copyWith(color: statusColor),
                 ),
               ),
@@ -1611,10 +1522,8 @@ class _NetworkTakeoverCard extends ConsumerWidget {
           ),
           Text(
             description,
-            style: _homeText(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 17,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
           const Spacer(),
@@ -1630,11 +1539,8 @@ class _NetworkTakeoverCard extends ConsumerWidget {
                 child: Text(
                   '${strings.homeTakeoverChange} ›',
                   maxLines: 1,
-                  style: _homeText(
+                  style: TjText.footnoteStrong(
                     context,
-                    size: 13,
-                    leading: 18,
-                    weight: FontWeight.w600,
                   ).copyWith(color: accentInkOf(scheme)),
                 ),
               ),
@@ -1685,10 +1591,8 @@ class _QuickLinesCard extends ConsumerWidget {
                 child: Text(
                   strings.quickLines,
                   maxLines: 1,
-                  style: _homeText(
+                  style: TjText.captionRegular(
                     context,
-                    size: 12,
-                    leading: 16,
                   ).copyWith(color: context.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -1703,10 +1607,8 @@ class _QuickLinesCard extends ConsumerWidget {
                   child: Text(
                     '${strings.businessAllLines} ›',
                     maxLines: 1,
-                    style: _homeText(
+                    style: TjText.captionRegular(
                       context,
-                      size: 12,
-                      leading: 16,
                     ).copyWith(color: linkColor),
                   ),
                 ),
@@ -1716,10 +1618,8 @@ class _QuickLinesCard extends ConsumerWidget {
           if (tiles.isEmpty)
             Text(
               strings.businessLinesEmpty,
-              style: _homeText(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 17,
               ).copyWith(color: context.colorScheme.onSurfaceVariant),
             )
           else if (desktop)
@@ -1811,28 +1711,15 @@ class _QuickLineTile extends StatelessWidget {
                       region.name.isEmpty ? line.name : region.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _homeText(
-                        context,
-                        size: 14,
-                        leading: 18,
-                        weight: FontWeight.w600,
-                      ),
+                      style: TjText.bodySmallStrong(context),
                     ),
                   ),
                   Text(
                     delayText,
                     maxLines: 1,
-                    style:
-                        _tabular(
-                          _homeText(
-                            context,
-                            size: 13,
-                            leading: 17,
-                            weight: FontWeight.w600,
-                          ),
-                        ).copyWith(
-                          color: businessDelayColor(context.colorScheme, delay),
-                        ),
+                    style: _tabular(TjText.footnoteStrong(context)).copyWith(
+                      color: businessDelayColor(context.colorScheme, delay),
+                    ),
                   ),
                 ],
               ),
@@ -1841,11 +1728,7 @@ class _QuickLineTile extends StatelessWidget {
                   meta,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _homeText(
-                    context,
-                    size: desktop ? 11.5 : 11,
-                    leading: desktop ? 15 : 14,
-                  ).copyWith(color: secondary),
+                  style: TjText.micro(context).copyWith(color: secondary),
                 ),
             ],
           ),
@@ -1870,10 +1753,8 @@ class _QuickCodePill extends StatelessWidget {
     child: Text(
       code.toUpperCase(),
       maxLines: 1,
-      style: _homeText(
+      style: TjText.micro(
         context,
-        size: 10.5,
-        leading: 13,
       ).copyWith(color: context.colorScheme.onSurfaceVariant),
     ),
   );
@@ -1931,20 +1812,16 @@ class _RealtimeTrafficCard extends ConsumerWidget {
                 child: Text(
                   strings.homeRealtimeTraffic,
                   maxLines: 1,
-                  style: _homeText(
+                  style: TjText.captionRegular(
                     context,
-                    size: 12,
-                    leading: 16,
                   ).copyWith(color: context.colorScheme.onSurfaceVariant),
                 ),
               ),
               Text(
                 strings.homeLast60Seconds,
                 maxLines: 1,
-                style: _homeText(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: context.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -2008,33 +1885,22 @@ class _ExitIpCard extends ConsumerWidget {
           Text(
             strings.homeExitIp,
             maxLines: 1,
-            style: _homeText(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
           Text(
             info == null ? '—' : _maskedIp(info.ip, hideIp),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _tabular(
-              _homeText(
-                context,
-                size: 17,
-                leading: 22,
-                weight: FontWeight.w600,
-              ),
-            ),
+            style: _tabular(TjText.title2(context)),
           ),
           Text(
             detail.isEmpty ? '—' : detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _homeText(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ],
