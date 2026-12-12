@@ -1702,6 +1702,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "checkUpdateError": MessageLookupByLibrary.simpleMessage(
       "The app is already up to date",
     ),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "Too many update checks. Please try again later",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage("Checking exit…"),
     "chooseFile": MessageLookupByLibrary.simpleMessage("Choose file"),
     "cipher": MessageLookupByLibrary.simpleMessage("Cipher"),

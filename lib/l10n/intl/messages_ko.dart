@@ -1452,6 +1452,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "checkUpdate": MessageLookupByLibrary.simpleMessage("업데이트 확인"),
     "checkUpdateError": MessageLookupByLibrary.simpleMessage("이미 최신 버전입니다"),
+    "checkUpdateTooFrequent": MessageLookupByLibrary.simpleMessage(
+      "업데이트 확인이 너무 잦습니다. 잠시 후 다시 시도하세요",
+    ),
     "checkingExit": MessageLookupByLibrary.simpleMessage("출구 확인 중…"),
     "chooseFile": MessageLookupByLibrary.simpleMessage("파일 선택"),
     "cipher": MessageLookupByLibrary.simpleMessage("암호화 방식"),

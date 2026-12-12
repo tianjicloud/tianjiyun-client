@@ -191,6 +191,7 @@
   "checkUpdate": "Rechercher des mises à jour",
   "discoverNewVersion": "Nouvelle version disponible",
   "checkUpdateError": "L’app est déjà à jour",
+  "checkUpdateTooFrequent": "Trop de vérifications de mise à jour. Réessayez plus tard",
   "goDownload": "Télécharger",
   "unknown": "Inconnu",
   "country": "Région",

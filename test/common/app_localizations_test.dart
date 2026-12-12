@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/network_error.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
 import 'package:fl_clash/core/desktop/launch_policy.dart';
@@ -95,6 +96,16 @@ void main() {
         );
       });
     }
+  });
+
+  test('asks the user to retry later when GitHub rate-limits', () {
+    expect(
+      userFacingErrorMessage(
+        const UpdateRateLimitedException(),
+        appLocalizations,
+      ),
+      appLocalizations.checkUpdateTooFrequent,
+    );
   });
 
   test('keeps the detail of an unclassified Dio failure', () {
