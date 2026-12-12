@@ -32,10 +32,14 @@ DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 # The glow is drawn below this alpha; masks keep only the solid shape.
 SILHOUETTE_ALPHA = 220
 
-# Widths of the mark as a share of its canvas.
-ADAPTIVE_WIDTH = 0.50  # fits the 66dp circle of a 108dp adaptive layer
+# Widths of the mark as a share of its canvas. The 108dp adaptive layer shows
+# only its middle 72dp: 0.38 * 108 is 57% of that visible area, and its 0.725
+# aspect puts the whole bounding box inside the 66dp safe circle. The legacy
+# icon shows the whole square, so it takes the same 57% of 48dp.
+ADAPTIVE_WIDTH = 0.38
 TV_WIDTH = 0.50
-LEGACY_WIDTH = 0.66
+TV_LEGACY_WIDTH = 0.66
+LEGACY_WIDTH = 0.57
 SMALL_ICON_WIDTH = 0.92
 
 
@@ -216,7 +220,7 @@ def main():
 
         tv = round(80 * scale)
         save(
-            place(mark, tv, LEGACY_WIDTH, BACKGROUND).convert('RGB'),
+            place(mark, tv, TV_LEGACY_WIDTH, BACKGROUND).convert('RGB'),
             APP_RES / f'mipmap-television-{density}/ic_launcher.webp',
         )
 
