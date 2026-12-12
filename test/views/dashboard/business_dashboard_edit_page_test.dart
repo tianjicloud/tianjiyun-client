@@ -2,6 +2,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/business.dart';
 import 'package:fl_clash/views/dashboard/business_dashboard_edit_page.dart';
 import 'package:fl_clash/views/dashboard/edit.dart';
@@ -136,6 +137,61 @@ void main() {
       findsOneWidget,
     );
     debugDefaultTargetPlatformOverride = previousPlatform;
+    await _disposeTestApp(tester);
+  });
+
+  testWidgets('editor icon wells align across all three groups', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    system.isAndroidOverride = false;
+    addTearDown(() => system.isAndroidOverride = null);
+    await preferences.mockPreferences();
+    await tester.pumpWidget(
+      const TestApp(
+        locale: Locale('zh', 'CN'),
+        wrapInProviderScope: true,
+        child: BusinessDashboardEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    const glyphs = {
+      'status': AppGlyphs.status,
+      'outboundMode': AppGlyphs.split,
+      'subscription': AppGlyphs.profiles,
+      'networkTakeover': AppGlyphs.vpn,
+      'residentialLines': AppGlyphs.shuffle,
+      'realtimeTraffic': AppGlyphs.dataUsage,
+      'exitIp': AppGlyphs.devices,
+      'aiAvailability': AppGlyphs.verified,
+      'connectionStats': AppGlyphs.connections,
+    };
+    final iconFinders = [
+      for (final entry in glyphs.entries)
+        find.byKey(ValueKey('business-dashboard-editor-icon-${entry.key}')),
+    ];
+    for (final (index, entry) in glyphs.entries.indexed) {
+      final finder = iconFinders[index];
+      expect(finder, findsOneWidget);
+      expect(tester.getSize(finder), const Size(30, 30));
+      expect(
+        tester
+            .widget<GlyphIcon>(
+              find.descendant(of: finder, matching: find.byType(GlyphIcon)),
+            )
+            .glyph,
+        entry.value,
+      );
+    }
+    final iconLefts = [
+      for (final finder in iconFinders) tester.getTopLeft(finder).dx,
+    ];
+    expect(iconLefts.toSet(), hasLength(1));
     await _disposeTestApp(tester);
   });
 
