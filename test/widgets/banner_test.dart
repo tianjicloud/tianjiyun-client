@@ -209,6 +209,57 @@ void main() {
     expect(find.text('next'), findsOneWidget);
   });
 
+  testWidgets('a tagged message replaces its tag\'s shown banner at once', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+    host.show(
+      'global on',
+      level: BannerLevel.warning,
+      onTap: () {},
+      tag: 'mode',
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    host.show(
+      'direct on',
+      level: BannerLevel.warning,
+      onTap: () {},
+      tag: 'mode',
+    );
+    await tester.pump();
+
+    expect(find.text('global on'), findsNothing);
+    expect(find.text('direct on'), findsOneWidget);
+  });
+
+  testWidgets('a tagged message drops its tag\'s waiting messages', (
+    tester,
+  ) async {
+    final host = await _pumpHost(tester);
+    host.show('restart needed', onTap: () {});
+    host.show('global on', tag: 'mode');
+    host.show('direct on', tag: 'mode');
+    await tester.pump();
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('global on'), findsNothing);
+    expect(find.text('direct on'), findsOneWidget);
+  });
+
+  testWidgets('dismissing a tag takes its banner away', (tester) async {
+    final host = await _pumpHost(tester);
+    host.show('global on', onTap: () {}, tag: 'mode');
+    await tester.pump();
+    expect(find.text('global on'), findsOneWidget);
+
+    host.dismissTag('mode');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('global on'), findsNothing);
+  });
+
   testWidgets('an error jumps ahead of the messages waiting in the queue', (
     tester,
   ) async {

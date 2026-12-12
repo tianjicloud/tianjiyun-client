@@ -38,6 +38,7 @@ class _BannerMessage {
     required this.level,
     required this.onTap,
     this.child,
+    this.tag,
   });
 
   final int id;
@@ -45,6 +46,10 @@ class _BannerMessage {
   final BannerLevel level;
   final VoidCallback? onTap;
   final Widget? child;
+
+  /// Messages sharing a tag tell of one state: a newer one takes the older
+  /// one's place at once instead of waiting its turn behind it.
+  final Object? tag;
 
   Duration get duration {
     final duration = level.duration;
@@ -119,6 +124,7 @@ class BannerHostState extends State<BannerHost> {
     BannerLevel level = BannerLevel.info,
     VoidCallback? onTap,
     Widget? child,
+    Object? tag,
   }) {
     if (text.isEmpty) {
       return;
@@ -129,13 +135,52 @@ class BannerHostState extends State<BannerHost> {
       level: level,
       onTap: onTap,
       child: child,
+      tag: tag,
     );
-    if (_merge(message)) {
+    if (_replaceTagged(message) || _merge(message)) {
       return;
     }
     _buffer.add(message);
     _trimBuffer();
     _processQueue();
+  }
+
+  /// Takes [tag]'s banner away, shown or waiting, as when the state it told
+  /// of is over.
+  void dismissTag(Object tag) {
+    _buffer.removeWhere((message) => message.tag == tag);
+    for (final entry in _visibleEntries.toList()) {
+      if (entry.message.tag == tag) {
+        _dismiss(entry.id);
+      }
+    }
+  }
+
+  bool _replaceTagged(_BannerMessage message) {
+    final tag = message.tag;
+    if (tag == null) {
+      return false;
+    }
+    _buffer.removeWhere((buffered) => buffered.tag == tag);
+    final entries = _entries;
+    final index = entries.indexWhere(
+      (entry) => entry.visible && entry.message.tag == tag,
+    );
+    if (index == -1) {
+      return false;
+    }
+    final replaced = _BannerMessage(
+      id: entries[index].id,
+      text: message.text,
+      level: message.level,
+      onTap: message.onTap,
+      child: message.child,
+      tag: tag,
+    );
+    _entriesNotifier.value = List<_BannerEntry>.from(entries)
+      ..[index] = _BannerEntry(message: replaced, visible: true);
+    _startTimers(replaced);
+    return true;
   }
 
   bool _merge(_BannerMessage message) {
@@ -151,6 +196,7 @@ class BannerHostState extends State<BannerHost> {
         level: message.level,
         onTap: message.onTap,
         child: message.child,
+        tag: message.tag,
       );
       _entriesNotifier.value = List<_BannerEntry>.from(entries)
         ..[index] = _BannerEntry(message: merged, visible: true);

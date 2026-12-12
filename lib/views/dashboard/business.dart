@@ -38,6 +38,10 @@ class BusinessDashboardView extends StatelessWidget {
   );
 }
 
+/// The outbound mode warning's banner tag: a newer mode's warning replaces
+/// the shown one at once, and going back to rules takes it away.
+const _outboundModeBannerTag = 'outbound-mode';
+
 class BusinessOutboundModeWarning extends ConsumerStatefulWidget {
   const BusinessOutboundModeWarning({super.key});
 
@@ -52,6 +56,12 @@ class _BusinessOutboundModeWarningState
 
   void _maybeShow(Mode mode) {
     if (mode == Mode.rule) {
+      if (_lastShown != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          BannerHost.maybeOf(context)?.dismissTag(_outboundModeBannerTag);
+        });
+      }
       _lastShown = null;
       return;
     }
@@ -66,6 +76,7 @@ class _BusinessOutboundModeWarningState
       _showFloatingBanner(
         context,
         title,
+        tag: _outboundModeBannerTag,
         onTap: () =>
             ref.read(setupActionProvider.notifier).changeMode(Mode.rule),
       );
@@ -772,10 +783,11 @@ void _showFloatingBanner(
   String text, {
   BannerLevel level = BannerLevel.warning,
   VoidCallback? onTap,
+  Object? tag,
 }) {
   final host = BannerHost.maybeOf(context);
   if (host != null) {
-    host.show(text, level: level, onTap: onTap);
+    host.show(text, level: level, onTap: onTap, tag: tag);
     return;
   }
   dialogs.showBanner(text, level: level, onTap: onTap);
