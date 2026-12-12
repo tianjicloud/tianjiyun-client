@@ -55,7 +55,7 @@ class InboxMessage {
   final int? expiresAt;
   final bool read;
 
-  bool get isGiftCard => kind == 'giftcard.received';
+  bool get isGiftCard => kind.startsWith('giftcard.');
 
   DateTime? get createdAtTime => _timeOf(createdAt);
 
