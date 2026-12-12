@@ -118,6 +118,14 @@ abstract final class TjText {
     leading: 14,
   ).copyWith(color: context.colorScheme.onSurfaceVariant);
 
+  /// [micro] at 600, for a figure that reads at a glance, such as a delay.
+  static TextStyle microStrong(BuildContext context) => _style(
+    context,
+    size: 11,
+    leading: 14,
+    weight: FontWeight.w600,
+  ).copyWith(color: context.colorScheme.onSurfaceVariant);
+
   static TextStyle caption(BuildContext context) => _style(
     context,
     size: 12,

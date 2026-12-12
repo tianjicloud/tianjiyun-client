@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 
+import 'common.dart';
+
 void selectGroupProxy(
   WidgetRef ref, {
   required String groupName,
@@ -88,22 +90,22 @@ class ProxyCard extends ConsumerWidget {
         : proxy.name;
     if (type == ProxyCardType.compact) {
       return SizedBox(
-        height: measure.textHeight(AppTextStyle.subheadline) * 1,
+        height: measure.lineHeight(proxyNameStyle),
         child: EmojiText(
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.subheadline.of(context),
+          style: proxyNameStyle(context),
         ),
       );
     } else {
       return SizedBox(
-        height: measure.textHeight(AppTextStyle.subheadline) * 2,
+        height: measure.lineHeight(proxyNameStyle) * 2,
         child: EmojiText(
           name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyle.subheadline.of(context),
+          style: proxyNameStyle(context),
         ),
       );
     }
@@ -454,7 +456,7 @@ class ProxyCard extends ConsumerWidget {
       alignment: isLoose ? Alignment.centerLeft : Alignment.centerRight,
     );
     final proxyNameText = _buildProxyNameText(context);
-    final typeStyle = TjText.footnote(context).copyWith(
+    final typeStyle = proxyTypeStyle(context).copyWith(
       overflow: TextOverflow.ellipsis,
       color: context.colorScheme.onSurface.opacity80,
     );
@@ -463,7 +465,7 @@ class ProxyCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: measure.textHeight(AppTextStyle.footnote),
+                height: measure.lineHeight(proxyTypeStyle),
                 child: _ProxyDesc(proxy: proxy, style: typeStyle),
               ),
               const SizedBox(height: 6),
@@ -471,7 +473,7 @@ class ProxyCard extends ConsumerWidget {
             ],
           )
         : SizedBox(
-            height: measure.textHeight(AppTextStyle.footnote),
+            height: measure.lineHeight(proxyTypeStyle),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -698,7 +700,7 @@ double _businessDelayWidth(BuildContext context) {
 }
 
 double _delayTextWidth(BuildContext context, Measure measure) {
-  final style = AppTextStyle.caption2.of(context, emphasized: true).toTabular;
+  final style = proxyDelayStyle(context).toTabular;
   final labels = ['9999 ms', context.appLocalizations.timeout];
   var width = 0.0;
   for (final label in labels) {
@@ -711,7 +713,7 @@ double _delayTextWidth(BuildContext context, Measure measure) {
     if (painter.width > width) width = painter.width;
     painter.dispose();
   }
-  final iconSize = measure.textHeight(AppTextStyle.caption2);
+  final iconSize = measure.lineHeight(proxyDelayStyle);
   return width > iconSize ? width : iconSize;
 }
 
@@ -893,6 +895,7 @@ class _DelayTextState extends ConsumerState<_DelayText> {
   @override
   Widget build(BuildContext context) {
     final measure = globalState.measure;
+    final lineHeight = measure.lineHeight(proxyDelayStyle);
     final delay = ref.watch(
       delayProvider(proxyName: widget.proxy.name, testUrl: widget.testUrl),
     );
@@ -915,21 +918,21 @@ class _DelayTextState extends ConsumerState<_DelayText> {
         focusNode: _focusNode,
         child: SizedBox(
           width: _delayTextWidth(context, measure),
-          height: measure.textHeight(AppTextStyle.caption2),
+          height: lineHeight,
           child: FadeBox(
             alignment: widget.alignment,
             child: phase != null || delay == null
                 ? SizedBox(
-                    height: measure.textHeight(AppTextStyle.caption2),
-                    width: measure.textHeight(AppTextStyle.caption2),
+                    height: lineHeight,
+                    width: lineHeight,
                     child: _withFocusRing(context, switch (phase) {
                       DelayTestPhase.running => TestingBolt(
                         testing: true,
-                        size: measure.textHeight(AppTextStyle.caption2),
+                        size: lineHeight,
                       ),
                       DelayTestPhase.queued => GlyphIcon(
                         AppGlyphs.clock,
-                        size: measure.textHeight(AppTextStyle.caption2),
+                        size: lineHeight,
                         color: context.colorScheme.onSurfaceVariant.opacity38,
                       ),
                       null => HoverTooltip(
@@ -937,10 +940,7 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _handleTestCurrentDelay,
-                          child: TestingBolt(
-                            testing: false,
-                            size: measure.textHeight(AppTextStyle.caption2),
-                          ),
+                          child: TestingBolt(testing: false, size: lineHeight),
                         ),
                       ),
                     }),
@@ -954,13 +954,10 @@ class _DelayTextState extends ConsumerState<_DelayText> {
                             ? '$delay ms'
                             : delayFailureText(delay, context.appLocalizations),
                         maxLines: 1,
-                        style: AppTextStyle.caption2
-                            .of(context, emphasized: true)
-                            .toTabular
-                            .copyWith(
-                              overflow: TextOverflow.ellipsis,
-                              color: context.colorScheme.delayColor(delay),
-                            ),
+                        style: proxyDelayStyle(context).toTabular.copyWith(
+                          overflow: TextOverflow.ellipsis,
+                          color: context.colorScheme.delayColor(delay),
+                        ),
                       ),
                     ),
                   ),
