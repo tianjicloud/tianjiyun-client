@@ -309,9 +309,9 @@ class TjDetailPage extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
+            TjSpace.pageInset,
             18,
-            TjSpace.sm,
+            TjSpace.pageInset,
             0,
           ),
           child: Column(

@@ -37,9 +37,9 @@ class BusinessDashboardEditPage extends ConsumerWidget {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(
-              desktop ? gutter : 12,
+              desktop ? gutter : TjSpace.pageInset,
               desktop ? 10 : top + 20,
-              desktop ? gutter : 12,
+              desktop ? gutter : TjSpace.pageInset,
               0,
             ),
             child: desktop
@@ -52,9 +52,9 @@ class BusinessDashboardEditPage extends ConsumerWidget {
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(
-              desktop ? gutter : 16,
+              desktop ? gutter : TjSpace.pageInset,
               desktop ? 12 : 18,
-              desktop ? gutter : 16,
+              desktop ? gutter : TjSpace.pageInset,
               0,
             ),
             child: Text(
@@ -67,9 +67,9 @@ class BusinessDashboardEditPage extends ConsumerWidget {
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                desktop ? gutter : 12,
+                desktop ? gutter : TjSpace.pageInset,
                 desktop ? 16 : 10,
-                desktop ? gutter : 12,
+                desktop ? gutter : TjSpace.pageInset,
                 context.bottomInset + TjSpace.xxl,
               ),
               child: BusinessDashboardEditor(cards: cards),

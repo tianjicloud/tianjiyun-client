@@ -385,9 +385,9 @@ class _BusinessSettingsSurface extends StatelessWidget {
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(
-                TjSpace.sm,
+                TjSpace.pageInset,
                 10,
-                TjSpace.sm,
+                TjSpace.pageInset,
                 context.bottomInset + TjSpace.xxl,
               ),
               children: _spaced(children, 10),
@@ -409,7 +409,12 @@ class _BusinessSettingsHeader extends StatelessWidget {
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
     if (canPop) {
       return Padding(
-        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 18),
+        padding: EdgeInsets.fromLTRB(
+          TjSpace.pageInset,
+          MediaQuery.paddingOf(context).top + 18,
+          TjSpace.pageInset,
+          0,
+        ),
         child: TjSubpageHeader(
           title: title,
           onBack: () => context.safeNestedPop(),
@@ -418,9 +423,9 @@ class _BusinessSettingsHeader extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        TjSpace.sm,
+        TjSpace.pageInset,
         MediaQuery.paddingOf(context).top + 18,
-        TjSpace.sm,
+        TjSpace.pageInset,
         6,
       ),
       child: ConstrainedBox(

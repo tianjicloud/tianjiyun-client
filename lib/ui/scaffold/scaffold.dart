@@ -895,7 +895,7 @@ class ScaffoldState extends State<Scaffold>
                     titleStyle: isMobileView
                         ? TjText.title2(context)
                         : TjText.desktopTitle(context),
-                    gutter: isMobileView ? TjSpace.sm + TjSpace.xxs : null,
+                    gutter: isMobileView ? TjSpace.pageInset : null,
                     leadingGap: isMobileView ? TjSpace.sm - 2 : TjSpace.xxs,
                   ),
                 ),

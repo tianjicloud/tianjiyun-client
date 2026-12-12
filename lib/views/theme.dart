@@ -165,8 +165,8 @@ class _AppearancePage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(
                   top: 18,
-                  start: TjSpace.sm,
-                  end: TjSpace.sm,
+                  start: TjSpace.pageInset,
+                  end: TjSpace.pageInset,
                 ),
                 child: TjSubpageHeader(
                   key: const ValueKey('appearance-header'),
@@ -326,7 +326,7 @@ class _BusinessThemeContent extends ConsumerWidget {
 }
 
 double _appearanceGutter(BuildContext context) => context.isMobileView
-    ? 16
+    ? TjSpace.pageInset
     : system.isMacOS
     ? 36
     : 40;

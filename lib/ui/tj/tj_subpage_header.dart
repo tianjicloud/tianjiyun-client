@@ -57,12 +57,7 @@ class TjSubpageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        TjSpace.xxs,
-        0,
-        TjSpace.xxs,
-        6,
-      ),
+      padding: const EdgeInsetsDirectional.only(bottom: 6),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40),
         child: Row(
@@ -193,9 +188,9 @@ class TjSubpageLayout extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
+            TjSpace.pageInset,
             18,
-            TjSpace.sm,
+            TjSpace.pageInset,
             0,
           ),
           child: Column(

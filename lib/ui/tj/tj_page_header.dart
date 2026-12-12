@@ -80,7 +80,7 @@ class TjPageHeader extends StatelessWidget {
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       actions: actions,
       top: top ?? TjPageToolbar.topOf(context),
-      gutter: gutter ?? (pushedPhone ? TjSpace.sm + TjSpace.xxs : null),
+      gutter: gutter ?? (pushedPhone ? TjSpace.pageInset : null),
       titleStyle:
           titleStyle ??
           (!canPop
