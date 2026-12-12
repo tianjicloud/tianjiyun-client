@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
   <nav style="position: absolute; left: 16px; right: 16px; bottom: 20px; height: 64px; border-radius: 999px; background: {{c.glass}}; box-shadow: 0 0 0 0.5px {{c.edge}}, 0 10px 30px {{c.dockShadow}}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 0 3px; box-sizing: border-box">
     <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
       <span style="height: 50px; margin: 0 4px; border-radius: 999px; background: {{tb.pill}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11.5px; color: {{tb.fg}}; font-weight: {{tb.weight}}">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="{{tb.fill}}" fill-opacity="0.22" stroke="{{tb.fg}}" stroke-width="{{tb.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.d1}}"></path><path d="{{tb.d2}}"></path><path d="{{tb.d3}}"></path></svg>{{tb.label}}</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="{{tb.fill}}" stroke="{{tb.fg}}" stroke-width="{{tb.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.d1}}"></path><path d="{{tb.d2}}"></path><path d="{{tb.d3}}" fill="none"></path><rect x="10" y="14" width="4" height="6" fill="{{tb.pill}}" stroke="none"></rect></svg>{{tb.label}}</span>
     </sc-for>
   </nav>
 </div>
@@ -110,7 +110,7 @@ class Component extends DCLogic {
       d1: on ? 'M12 2.8l7.5 2.8v5.9c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V5.6z' : 'M12 3v8', d2: on ? 'M8.6 12.2l2.4 2.4 4.6-4.8' : 'M6.3 7.3a8 8 0 1 0 11.4 0', shieldFill: on ? (dark ? 'rgba(6,35,26,0.16)' : 'rgba(255,255,255,0.18)') : 'none',
       modes: ['规则', '全局', '直连'].map((label, i) => ({ label, pick: () => this.setState({ mode: i }), ring: this.state.mode === i ? c.accent : c.sub, dot: this.state.mode === i ? c.accent : 'transparent', weight: this.state.mode === i ? 600 : 400 })),
       lines: lines.map(([name, ms, rate, sel]) => ({ name, ms, rate, color: tone(ms), bg: sel ? (dark ? 'rgba(79,134,255,0.16)' : 'rgba(10,85,245,0.08)') : c.inset })),
-      tabs: [['首页', 'M4 11l8-7 8 7v9H4z', '', ''], ['线路', 'M3.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5'], ['我的', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', '']].map(([label, d1, d2, d3], i) => ({ label, d1, d2, d3, fg: i === 0 ? c.accentInk : c.sub, fill: i === 0 ? c.accentInk : 'none', sw: i === 0 ? 2.2 : 1.9, weight: i === 0 ? 600 : 500, pill: i === 0 ? (dark ? 'rgba(79,134,255,0.20)' : 'rgba(10,85,245,0.10)') : 'transparent' }))
+      tabs: [['首页', 'M4 11l8-7 8 7v9H4z', '', ''], ['线路', 'M3.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5'], ['我的', 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6z', '']].map(([label, d1, d2, d3], i) => ({ label, d1, d2, d3, fg: i === 0 ? c.accentInk : c.sub, fill: i === 0 ? c.accentInk : 'none', sw: i === 0 ? 2.2 : 1.9, weight: i === 0 ? 600 : 500, pill: i === 0 ? (dark ? 'rgba(79,134,255,0.20)' : 'rgba(10,85,245,0.10)') : 'transparent' }))
     };
   }
 }
