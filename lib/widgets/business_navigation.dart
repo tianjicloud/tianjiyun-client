@@ -20,13 +20,15 @@ const _compactSidebarWidth = 56.0;
 const _dockHeight = 64.0;
 
 /// 业务导航字形与设计稿统一：首页=房子、线路=路线、账户/我的=人像、设置=齿轮。
-Glyph _businessGlyph(NavigationItem item) => switch (item.label) {
-  PageLabel.dashboard => AppGlyphs.businessHome,
-  PageLabel.proxies => AppGlyphs.route,
-  PageLabel.account => AppGlyphs.user,
-  PageLabel.tools => AppGlyphs.gear,
-  _ => item.glyph,
-};
+Glyph _businessGlyph(NavigationItem item, {required bool selected}) =>
+    switch (item.label) {
+      PageLabel.dashboard =>
+        selected ? AppGlyphs.businessHomeFilled : AppGlyphs.businessHome,
+      PageLabel.proxies => AppGlyphs.route,
+      PageLabel.account => selected ? AppGlyphs.userFilled : AppGlyphs.user,
+      PageLabel.tools => AppGlyphs.gear,
+      _ => item.glyph,
+    };
 
 String _navigationLabel(
   BuildContext context,
@@ -484,18 +486,18 @@ class _BusinessSidebarItem extends StatelessWidget {
                         children: [
                           IconTheme.merge(
                             data: IconThemeData(
-                              size: expanded ? 20 : 18,
+                              size: 17,
                               color: selected
-                                  ? context.colorScheme.primary
+                                  ? accentInkOf(context.colorScheme)
                                   : foreground,
                             ),
                             child: BusinessNavigationGlyph(
-                              glyph: _businessGlyph(item),
+                              glyph: _businessGlyph(item, selected: selected),
                               selected: selected,
                               color: selected
-                                  ? context.colorScheme.primary
+                                  ? accentInkOf(context.colorScheme)
                                   : foreground,
-                              size: expanded ? 20 : 18,
+                              size: 17,
                             ),
                           ),
                           if (expanded) ...[
@@ -629,7 +631,7 @@ class _BusinessDockItem extends StatelessWidget {
                     IconTheme.merge(
                       data: IconThemeData(size: 21, color: color),
                       child: BusinessNavigationGlyph(
-                        glyph: _businessGlyph(item),
+                        glyph: _businessGlyph(item, selected: selected),
                         selected: selected,
                         color: color,
                         size: 21,
@@ -657,10 +659,11 @@ class _BusinessDockItem extends StatelessWidget {
 }
 
 /// Draws a navigation glyph in the design's two states: unselected is a
-/// 1.9 stroke in the secondary colour with no fill; selected is a 2.2 stroke
-/// in the accent colour with the body filled at 22% opacity.
+/// 1.9 stroke in the secondary colour with no fill; selected uses an opaque
+/// accent fill for closed body shapes and keeps details cut out.
 class BusinessNavigationGlyph extends StatelessWidget {
   const BusinessNavigationGlyph({
+    super.key,
     required this.glyph,
     required this.selected,
     required this.color,
@@ -672,59 +675,77 @@ class BusinessNavigationGlyph extends StatelessWidget {
   final Color color;
   final double size;
 
+  double get fill => selected ? 1 : 0;
+  Color get fillColor =>
+      selected ? color.withValues(alpha: 1) : const Color(0x00000000);
+
   @override
-  Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: _BusinessGlyphPainter(
-          glyph: glyph,
-          selected: selected,
-          color: color,
-        ),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(
+      painter: _BusinessGlyphPainter(
+        glyph: glyph,
+        fill: fill,
+        color: color,
+        fillColor: fillColor,
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _BusinessGlyphPainter extends CustomPainter {
   const _BusinessGlyphPainter({
     required this.glyph,
-    required this.selected,
+    required this.fill,
     required this.color,
+    required this.fillColor,
   });
 
   final Glyph glyph;
-  final bool selected;
+  final double fill;
   final Color color;
+  final Color fillColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / Glyph.size);
+    final ink = color.withValues(alpha: 1);
+    final bodyFill = fillColor;
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = selected ? 2.2 : 1.9
-      ..color = color;
+      ..strokeWidth = fill == 1 ? 2.2 : 1.9
+      ..color = ink;
+    final hasCutouts =
+        fill == 1 &&
+        glyph.shapes.any((shape) => shape.role == GlyphRole.detail);
+    if (hasCutouts) canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.save();
+    canvas.scale(size.width / Glyph.size);
+    if (fill == 1) {
+      for (final shape in glyph.shapes) {
+        if (shape.role == GlyphRole.body || shape.solid) {
+          canvas.drawPath(shape.path, Paint()..color = bodyFill);
+        }
+      }
+      for (final shape in glyph.shapes) {
+        if (shape.role == GlyphRole.detail) {
+          canvas.drawPath(shape.path, Paint()..blendMode = BlendMode.clear);
+        }
+      }
+    }
     for (final shape in glyph.shapes) {
-      final path = shape.path;
-      if (shape.solid) {
-        canvas.drawPath(path, Paint()..color = color);
-        continue;
+      if (shape.role != GlyphRole.detail) {
+        canvas.drawPath(shape.path, stroke);
       }
-      if (selected && shape.role == GlyphRole.body) {
-        canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.22));
-      }
-      canvas.drawPath(path, stroke);
     }
     canvas.restore();
+    if (hasCutouts) canvas.restore();
   }
 
   @override
   bool shouldRepaint(_BusinessGlyphPainter oldDelegate) =>
       glyph != oldDelegate.glyph ||
-      selected != oldDelegate.selected ||
+      fill != oldDelegate.fill ||
       color != oldDelegate.color;
 }

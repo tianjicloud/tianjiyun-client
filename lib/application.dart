@@ -233,9 +233,12 @@ class ApplicationState extends ConsumerState<Application>
                 isDesktop: system.isDesktop,
                 onConnectivityChanged: _handleConnectivityChanged,
                 terminateSignals: _terminateSignals,
-                child: ButtonTheme.merge(
-                  data: _labelButtonShapes,
-                  child: child!,
+                child: ScrollConfiguration(
+                  behavior: const TjScrollBehavior(),
+                  child: ButtonTheme.merge(
+                    data: _labelButtonShapes,
+                    child: child!,
+                  ),
                 ),
               ),
             );

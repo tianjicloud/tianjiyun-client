@@ -132,8 +132,14 @@ class BusinessDashboardEditor extends ConsumerWidget {
           _BusinessFixedRow(
             title: strings.status,
             description: strings.currentOutboundDesc,
+            glyph: AppGlyphs.status,
+            iconKey: 'status',
           ),
-          _BusinessFixedRow(title: strings.outboundMode),
+          _BusinessFixedRow(
+            title: strings.outboundMode,
+            glyph: BusinessDashboardCard.outboundMode.glyph,
+            iconKey: 'outboundMode',
+          ),
         ],
       ),
     );
@@ -289,10 +295,29 @@ class _BusinessGroupDivider extends StatelessWidget {
 }
 
 class _BusinessRowLead extends StatelessWidget {
-  const _BusinessRowLead();
+  const _BusinessRowLead({required this.glyph, required this.iconKey});
+
+  final Glyph glyph;
+  final String iconKey;
 
   @override
-  Widget build(BuildContext context) => const SizedBox(width: 18, height: 18);
+  Widget build(BuildContext context) => SizedBox.square(
+    key: ValueKey('business-dashboard-editor-icon-$iconKey'),
+    dimension: 30,
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: SurfaceLevel.inset.colorOf(context.colorScheme),
+        shape: AppShape.all(9),
+      ),
+      child: Center(
+        child: GlyphIcon(
+          glyph,
+          size: 17,
+          color: context.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ),
+  );
 }
 
 class _BusinessRowTitle extends StatelessWidget {
@@ -366,14 +391,21 @@ class _BusinessRowShell extends StatelessWidget {
 }
 
 class _BusinessFixedRow extends StatelessWidget {
-  const _BusinessFixedRow({required this.title, this.description});
+  const _BusinessFixedRow({
+    required this.title,
+    required this.glyph,
+    required this.iconKey,
+    this.description,
+  });
 
   final String title;
+  final Glyph glyph;
+  final String iconKey;
   final String? description;
 
   @override
   Widget build(BuildContext context) => _BusinessRowShell(
-    lead: const _BusinessRowLead(),
+    lead: _BusinessRowLead(glyph: glyph, iconKey: iconKey),
     title: title,
     description: description,
     trailing: Text(
@@ -410,17 +442,27 @@ class _BusinessShownRow extends StatelessWidget {
       _ => false,
     };
     return _BusinessRowShell(
-      lead: pointer
-          ? ReorderableDragStartListener(index: index, child: handle)
-          : ReorderableDelayedDragStartListener(index: index, child: handle),
+      lead: _BusinessRowLead(glyph: card.glyph, iconKey: card.name),
       title: card.label(context),
-      trailing: _RoundButton(
-        glyph: AppGlyphs.close,
-        iconSize: 14,
-        tooltip: context.appLocalizations.remove,
-        background: DashboardColors.of(context).tone,
-        foreground: context.colorScheme.onSurfaceVariant,
-        onPressed: onRemove,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          pointer
+              ? ReorderableDragStartListener(index: index, child: handle)
+              : ReorderableDelayedDragStartListener(
+                  index: index,
+                  child: handle,
+                ),
+          _RoundButton(
+            glyph: AppGlyphs.close,
+            iconSize: 14,
+            tooltip: context.appLocalizations.remove,
+            background: DashboardColors.of(context).tone,
+            foreground: context.colorScheme.onSurfaceVariant,
+            onPressed: onRemove,
+          ),
+        ],
       ),
     );
   }
@@ -441,7 +483,7 @@ class _BusinessAddRow extends StatelessWidget {
       SurfaceLevel.card.colorOf(context.colorScheme),
     );
     return _BusinessRowShell(
-      lead: const _BusinessRowLead(),
+      lead: _BusinessRowLead(glyph: card.glyph, iconKey: card.name),
       title: card.label(context),
       trailing: _RoundButton(
         glyph: AppGlyphs.add,

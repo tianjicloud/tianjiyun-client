@@ -7,11 +7,13 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/service_status.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/prism_ui.dart' show ThemeData, ViewScope;
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
@@ -72,6 +74,62 @@ class _MutableOutbound extends OutboundIpProbe {
 }
 
 void main() {
+  for (final size in [const Size(1280, 800), const Size(1600, 1000)]) {
+    testWidgets('desktop diagnostic content and action align at $size', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final oldDesktop = system.isDesktopOverride;
+      final oldAndroid = system.isAndroidOverride;
+      system.isDesktopOverride = true;
+      system.isAndroidOverride = false;
+      addTearDown(() {
+        system.isDesktopOverride = oldDesktop;
+        system.isAndroidOverride = oldAndroid;
+      });
+      final container = ProviderContainer(
+        overrides: [profilesProvider.overrideWith(TestProfiles.new)],
+      );
+      addTearDown(container.dispose);
+      container.read(viewSizeProvider.notifier).value = size;
+      globalState.container = container;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: TestApp(
+            theme: ThemeData(platform: TargetPlatform.windows),
+            homeBuilder: (child) =>
+                ViewScope(size: size, isMobile: false, child: child),
+            child: const DiagnosticsView(desktopCrumb: '账户'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final summary = tester.getRect(
+        find.byKey(const ValueKey('diagnostics-summary')),
+      );
+      final card = tester.getRect(
+        find.byKey(const ValueKey('diagnostics-checks-card')),
+      );
+      final action = tester.getRect(
+        find.byKey(const ValueKey('diagnosticsRunButtonLabel')),
+      );
+      final back = tester.getRect(find.byType(TjDesktopBackChevron));
+      expect(summary.left, 32);
+      expect(card.left, summary.left);
+      expect(action.left, card.left);
+      expect(action.width, card.width);
+      expect(back.left, card.left);
+      expect(card.width, TjSpace.contentMaxWidth);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   test(
     'IPv6 diagnostic distinguishes missing network, takeover and proxy-only',
     () {
@@ -333,13 +391,13 @@ void main() {
     );
     final runLabel = find.byKey(const ValueKey('diagnosticsRunButtonLabel'));
     expect(rows, findsNWidgets(8));
-    expect(runLabel, findsNothing);
+    expect(runLabel, findsOneWidget);
     expect(
       find.text('Checking each item. This takes about 10 seconds.'),
       findsOneWidget,
     );
     expect(find.text('Diagnosing…'), findsOneWidget);
-    expect(find.text('Upload logs to support'), findsNothing);
+    expect(find.text('Upload logs to support'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     for (final target in [

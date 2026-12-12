@@ -243,7 +243,7 @@ class _DnsQueriesViewState extends ConsumerState<DnsQueriesView>
                   ),
             builder: (context, table, dnsQueries) => Align(
               alignment: Alignment.topCenter,
-              child: FloatingScrollbar(
+              child: TjFloatingScrollbar(
                 controller: _scrollController,
                 hintBuilder: (fraction) {
                   final index = (fraction * (dnsQueries.length - 1)).round();

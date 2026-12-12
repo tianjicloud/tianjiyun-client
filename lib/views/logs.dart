@@ -564,7 +564,7 @@ class _LogsViewState extends ConsumerState<LogsView>
     );
     return Align(
       alignment: Alignment.topCenter,
-      child: FloatingScrollbar(
+      child: TjFloatingScrollbar(
         controller: _scrollController,
         hintBuilder: (fraction) {
           final index = (fraction * (logs.length - 1)).round();

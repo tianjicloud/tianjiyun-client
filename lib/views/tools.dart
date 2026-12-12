@@ -36,6 +36,7 @@ import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/views/log_records.dart';
 import 'package:fl_clash/views/feedback.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
+import 'package:fl_clash/widgets/business_navigation.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

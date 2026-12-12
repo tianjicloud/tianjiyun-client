@@ -156,29 +156,48 @@ class TjSubpageLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final fill = SurfaceLevel.page.colorOf(context.colorScheme);
     if (!ViewScope.isMobileOf(context)) {
+      final gutter = TjSpace.pageGutter(context);
       return ColoredBox(
         color: fill,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TjDesktopSubpageBar(
-              title: title,
-              crumb: desktopCrumb,
-              actions: actions,
-            ),
-            const SizedBox(height: TjSpace.sm),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: TjSpace.pageGutter(context),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final contentWidth = (TjSpace.contentMaxWidth + gutter * 2).clamp(
+              0.0,
+              constraints.maxWidth,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(
+                    width: contentWidth,
+                    child: TjDesktopSubpageBar(
+                      title: title,
+                      crumb: desktopCrumb,
+                      actions: actions,
+                    ),
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
+                const SizedBox(height: TjSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final child in children)
+                        if (child is Expanded || child is Flexible)
+                          child
+                        else
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: gutter),
+                            child: child,
+                          ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       );
     }

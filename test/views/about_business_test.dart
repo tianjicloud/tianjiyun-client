@@ -81,7 +81,7 @@ void main() {
   ) async {
     await _pump(tester, size: const Size(1280, 2000), desktop: true);
     final l = currentAppLocalizations;
-    expect(find.text('‹ ${l.settings} / ${l.about}'), findsOneWidget);
+    expect(find.text('${l.settings} / ${l.about}'), findsOneWidget);
     expect(find.text(l.onboardingOpenPanel), findsOneWidget);
     expect(find.text(l.lastBackupTime), findsNothing);
     expect(find.text(l.businessOpenSourceProjects), findsOneWidget);
