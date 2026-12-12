@@ -25,8 +25,23 @@ class _Scaled extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = style(context);
-    return DefaultTextStyle.merge(
-      style: TextStyle(fontSize: scale.fontSize, height: scale.height),
+    final inherited = DefaultTextStyle.of(context);
+    final base = inherited.style;
+    // Scale the inherited style rather than restate it, so prism's colour and
+    // weight stay and no size is spelled out here.
+    final from = base.fontSize;
+    return DefaultTextStyle(
+      style: from == null
+          ? base.merge(scale)
+          : base
+                .apply(fontSizeFactor: scale.fontSize! / from)
+                .copyWith(height: scale.height),
+      textAlign: inherited.textAlign,
+      softWrap: inherited.softWrap,
+      overflow: inherited.overflow,
+      maxLines: inherited.maxLines,
+      textWidthBasis: inherited.textWidthBasis,
+      textHeightBehavior: inherited.textHeightBehavior,
       child: child,
     );
   }

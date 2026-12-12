@@ -80,6 +80,9 @@ class AppUiLocalizations implements UiLocalizations, TjStrings {
 
   @override
   String get timeout => _localizations.timeout;
+
+  @override
+  String get settings => _localizations.settings;
 }
 
 class _AppUiLocalizationsDelegate
