@@ -89,6 +89,18 @@ void main() {
     page: (context) => const InboxListView(),
   );
   _addCase(
+    'phone light notices tab',
+    size: _phoneSize,
+    mode: ViewMode.mobile,
+    dark: false,
+    macOS: false,
+    filename: 'inbox-phone-notices.png',
+    config: _warningConfig(),
+    history: _warningHistory(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
+  );
+  _addCase(
     'phone light mine unread',
     size: _phoneSize,
     mode: ViewMode.mobile,
@@ -105,6 +117,18 @@ void main() {
     macOS: false,
     filename: 'inbox-win-list.png',
     page: (context) => const InboxListView(),
+  );
+  _addCase(
+    'windows light notices tab',
+    size: _desktopSize,
+    mode: ViewMode.desktop,
+    dark: false,
+    macOS: false,
+    filename: 'inbox-win-notices.png',
+    config: _warningConfig(),
+    history: _warningHistory(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
   );
   _addCase(
     'windows light message detail',
@@ -258,6 +282,8 @@ void _addCase(
   required String filename,
   required Widget Function(BuildContext context) page,
   _Overlay overlay = _Overlay.none,
+  RemoteConfig config = const RemoteConfig(),
+  List<NoticeRecord> history = const [],
 }) {
   testWidgets(
     description,
@@ -271,6 +297,8 @@ void _addCase(
         filename: filename,
         page: page,
         overlay: overlay,
+        config: config,
+        history: history,
       );
     },
     skip: !_runScreenshots,
@@ -287,6 +315,8 @@ Future<void> _renderCase(
   required String filename,
   required Widget Function(BuildContext context) page,
   required _Overlay overlay,
+  required RemoteConfig config,
+  required List<NoticeRecord> history,
 }) async {
   await _loadChineseFont(tester);
   debugDisableShadows = false;
@@ -296,8 +326,8 @@ Future<void> _renderCase(
   final messages = _messages();
   final container = ProviderContainer(
     overrides: [
-      remoteConfigProvider.overrideWithBuild((_, _) => const RemoteConfig()),
-      remoteConfigStoreProvider.overrideWithValue(_ScreenConfigStore()),
+      remoteConfigProvider.overrideWithBuild((_, _) => config),
+      remoteConfigStoreProvider.overrideWithValue(_ScreenConfigStore(history)),
       inboxStoreProvider.overrideWithValue(
         _ScreenInboxStore(_cacheOf(messages)),
       ),

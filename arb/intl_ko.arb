@@ -2469,6 +2469,7 @@
   "messages": "메시지",
   "messagesEmpty": "메시지가 없습니다",
   "messagesAllRead": "모두 읽음으로 표시",
+  "messagesNotifications": "알림",
   "notices": "알림",
   "noticeView": "보기",
   "noticeAcknowledge": "확인",

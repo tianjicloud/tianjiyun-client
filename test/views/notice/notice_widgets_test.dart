@@ -408,7 +408,7 @@ void main() {
     expect(container.read(remoteUnreadNoticeCountProvider), 1);
   });
 
-  testWidgets('the account help group shows a red dot while unread', (
+  testWidgets('the help group message row dots while a notice is unread', (
     tester,
   ) async {
     final config = RemoteConfig(
@@ -427,11 +427,14 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('公告'), findsOneWidget);
-    expect(find.byKey(const ValueKey('notice-unread-dot')), findsOneWidget);
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.text('公告'), findsNothing);
+    expect(find.byKey(const ValueKey('inbox-unread-dot')), findsOneWidget);
   });
 
-  testWidgets('the account help group hides the dot once read', (tester) async {
+  testWidgets('the help group message row hides its dot once read', (
+    tester,
+  ) async {
     final config = RemoteConfig(
       notices: [
         _notice(id: 'w1', level: 'warning', title: '线路维护', body: '维护中'),
@@ -454,7 +457,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('公告'), findsOneWidget);
-    expect(find.byKey(const ValueKey('notice-unread-dot')), findsNothing);
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inbox-unread-dot')), findsNothing);
   });
 }

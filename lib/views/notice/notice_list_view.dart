@@ -9,11 +9,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+/// The notices tab of the merged messages page: the live and ended groups of
+/// the local notice history.
 class NoticeListView extends ConsumerWidget {
-  const NoticeListView({super.key, this.desktopCrumb});
-
-  /// The parent a desktop page's bar names before the title.
-  final String? desktopCrumb;
+  const NoticeListView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,58 +20,48 @@ class NoticeListView extends ConsumerWidget {
     final feed = ref.watch(remoteNoticeFeedProvider);
     final mobile = context.isMobileView;
     final gutter = mobile ? 0.0 : TjSpace.pageGutter(context);
-    return TjSubpageLayout(
-      title: l10n.notices,
-      desktopCrumb: desktopCrumb,
-      children: [
-        Expanded(
-          child: feed.all.isEmpty
-              ? TjEmpty(message: l10n.noticesEmpty, glyph: AppGlyphs.notice)
-              : SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    gutter,
-                    0,
-                    gutter,
-                    MediaQuery.paddingOf(context).bottom + TjSpace.xl,
-                  ),
-                  child: TjDesktopContent(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return feed.all.isEmpty
+        ? TjEmpty(message: l10n.noticesEmpty, glyph: AppGlyphs.notice)
+        : SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              gutter,
+              0,
+              gutter,
+              MediaQuery.paddingOf(context).bottom + TjSpace.xl,
+            ),
+            child: TjDesktopContent(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (feed.active.isNotEmpty)
+                    TjSection(
+                      title: l10n.noticesActive,
+                      gutter: 0,
+                      headerTop: TjSpace.xs,
                       children: [
-                        if (feed.active.isNotEmpty)
-                          TjSection(
-                            title: l10n.noticesActive,
-                            gutter: 0,
-                            headerTop: TjSpace.xs,
-                            children: [
-                              for (final notice in feed.active)
-                                _NoticeRow(
-                                  key: ValueKey('notice-row:${notice.id}'),
-                                  notice: notice,
-                                ),
-                            ],
-                          ),
-                        if (feed.ended.isNotEmpty)
-                          TjSection(
-                            title: l10n.noticesEnded,
-                            gutter: 0,
-                            children: [
-                              for (final notice in feed.ended)
-                                _NoticeRow(
-                                  key: ValueKey(
-                                    'notice-row-ended:${notice.id}',
-                                  ),
-                                  notice: notice,
-                                ),
-                            ],
+                        for (final notice in feed.active)
+                          _NoticeRow(
+                            key: ValueKey('notice-row:${notice.id}'),
+                            notice: notice,
                           ),
                       ],
                     ),
-                  ),
-                ),
-        ),
-      ],
-    );
+                  if (feed.ended.isNotEmpty)
+                    TjSection(
+                      title: l10n.noticesEnded,
+                      gutter: 0,
+                      children: [
+                        for (final notice in feed.ended)
+                          _NoticeRow(
+                            key: ValueKey('notice-row-ended:${notice.id}'),
+                            notice: notice,
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          );
   }
 }
 

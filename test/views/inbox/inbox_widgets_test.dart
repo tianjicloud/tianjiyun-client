@@ -143,6 +143,7 @@ NoticeRecord _record({
   required String level,
   required String title,
   String? body,
+  bool read = false,
 }) {
   return NoticeRecord(
     id: id,
@@ -150,8 +151,17 @@ NoticeRecord _record({
     title: title,
     body: body,
     firstSeenAt: _ago(const Duration(minutes: 30)),
+    read: read,
   );
 }
+
+RemoteConfig _warningConfig() => RemoteConfig(
+  notices: [_notice(id: 'w1', level: 'warning', title: '线路维护', body: '维护中')],
+);
+
+List<NoticeRecord> _warningHistory({bool read = false}) => [
+  _record(id: 'w1', level: 'warning', title: '线路维护', body: '维护中', read: read),
+];
 
 ProviderContainer _container({
   List<InboxMessage> messages = const [],
@@ -382,7 +392,7 @@ void main() {
     });
   });
 
-  testWidgets('my page shows the message row with an unread dot', (
+  testWidgets('my page shows one message row with a dot for unread messages', (
     tester,
   ) async {
     await _pump(
@@ -393,21 +403,181 @@ void main() {
     );
 
     expect(find.text('消息'), findsOneWidget);
-    expect(find.text('公告'), findsOneWidget);
+    expect(find.text('公告'), findsNothing);
     expect(find.byKey(const ValueKey('inbox-unread-dot')), findsOneWidget);
-    expect(find.byKey(const ValueKey('notice-unread-dot')), findsNothing);
   });
 
-  testWidgets('my page hides the message dot once read', (tester) async {
+  testWidgets('the message row shows a dot for unread notices only', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const AccountView(),
+      config: _warningConfig(),
+      history: _warningHistory(),
+      size: const Size(390, 2000),
+    );
+
+    expect(find.text('消息'), findsOneWidget);
+    expect(find.text('公告'), findsNothing);
+    expect(find.byKey(const ValueKey('inbox-unread-dot')), findsOneWidget);
+  });
+
+  testWidgets('the message row hides its dot when nothing is unread', (
+    tester,
+  ) async {
     await _pump(
       tester,
       child: const AccountView(),
       messages: [_message(id: 'g101', title: '礼品卡已到账', read: true)],
+      config: _warningConfig(),
+      history: _warningHistory(read: true),
       size: const Size(390, 2000),
     );
 
     expect(find.text('消息'), findsOneWidget);
     expect(find.byKey(const ValueKey('inbox-unread-dot')), findsNothing);
+  });
+
+  testWidgets('opening messages lands on the unread notices tab', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const AccountView(),
+      config: _warningConfig(),
+      history: _warningHistory(),
+      size: const Size(390, 2000),
+    );
+
+    await tester.tap(find.text('消息'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('当前生效'), findsOneWidget);
+    expect(find.text('暂无消息'), findsNothing);
+  });
+
+  testWidgets('notifications are the default when messages are unread', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账')],
+      config: _warningConfig(),
+      history: _warningHistory(),
+    );
+
+    expect(find.text('通知'), findsOneWidget);
+    expect(find.text('公告'), findsOneWidget);
+    expect(find.text('礼品卡已到账'), findsOneWidget);
+    expect(find.text('当前生效'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notifications')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notices')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('notices are the default when only notices are unread', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const InboxListView(),
+      config: _warningConfig(),
+      history: _warningHistory(),
+    );
+
+    expect(find.text('当前生效'), findsOneWidget);
+    expect(find.text('线路维护'), findsOneWidget);
+    expect(find.text('暂无消息'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notifications')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notices')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('notifications are the default when nothing is unread', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const InboxListView(),
+      config: _warningConfig(),
+      history: _warningHistory(read: true),
+    );
+
+    expect(find.text('暂无消息'), findsOneWidget);
+    expect(find.text('当前生效'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notifications')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('inbox-tab-unread:notices')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('mark all as read acts on the tab in view', (tester) async {
+    final transport = _FakeInboxTransport();
+    final container = await _pump(
+      tester,
+      child: const InboxListView(),
+      messages: [_message(id: 'g101', title: '礼品卡已到账')],
+      config: _warningConfig(),
+      history: _warningHistory(),
+      transport: transport,
+    );
+
+    await tester.tap(find.text('全部已读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(inboxUnreadCountProvider), 0);
+    expect(container.read(remoteUnreadNoticeCountProvider), 1);
+    expect(transport.reads.last, {'all': true});
+
+    await tester.tap(find.text('公告'));
+    await tester.pump();
+    expect(find.text('当前生效'), findsOneWidget);
+    expect(find.text('全部已读'), findsOneWidget);
+
+    await tester.tap(find.text('全部已读'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(remoteUnreadNoticeCountProvider), 0);
+    expect(container.read(inboxUnreadCountProvider), 0);
+    expect(find.text('全部已读'), findsNothing);
+  });
+
+  testWidgets('all notices in a notice detail opens the notices tab', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      child: const RemoteNoticeBanner(),
+      config: _warningConfig(),
+      history: _warningHistory(),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.text('线路维护'));
+    await tester.pumpAndSettle();
+    expect(find.text('全部公告（1）'), findsOneWidget);
+
+    await tester.tap(find.text('全部公告（1）'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('当前生效'), findsOneWidget);
+    expect(find.text('暂无消息'), findsNothing);
   });
 
   testWidgets('the home banner shows a message when no warning notice exists', (
