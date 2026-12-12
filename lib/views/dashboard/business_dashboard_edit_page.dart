@@ -59,8 +59,9 @@ class BusinessDashboardEditPage extends ConsumerWidget {
             ),
             child: Text(
               strings.businessDashboardEditorHint,
-              style: TjText.footnote(context)
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
           ),
           Expanded(
@@ -139,8 +140,9 @@ class _MobileHeader extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 resetLabel,
-                style: TjText.subheadlineStrong(context)
-                    .copyWith(color: accentInkOf(context.colorScheme)),
+                style: TjText.subheadlineStrong(
+                  context,
+                ).copyWith(color: accentInkOf(context.colorScheme)),
               ),
             ),
           ),
@@ -184,8 +186,9 @@ class _DesktopHeader extends StatelessWidget {
                     ),
                     Text(
                       strings.reset,
-                      style: TjText.footnote(context)
-                          .copyWith(color: context.colorScheme.onSurface),
+                      style: TjText.footnote(
+                        context,
+                      ).copyWith(color: context.colorScheme.onSurface),
                     ),
                   ],
                 ),
