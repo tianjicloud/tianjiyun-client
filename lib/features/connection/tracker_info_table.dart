@@ -6,6 +6,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 
 import 'tracker_info_item.dart';
 
@@ -360,9 +361,7 @@ class TrackerRuleChip extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.caption1
-            .of(context, emphasized: true)
-            .copyWith(color: foreground),
+        style: TjText.captionStrong(context).copyWith(color: foreground),
       ),
     );
   }
@@ -385,10 +384,9 @@ class TrackerTargetText extends StatelessWidget {
             target,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.footnote
-                .of(context)
-                .toJetBrainsMono
-                .copyWith(color: context.colorScheme.onSurface),
+            style: TjText.footnote(
+              context,
+            ).toJetBrainsMono.copyWith(color: context.colorScheme.onSurface),
           )
         : Text.rich(
             TextSpan(

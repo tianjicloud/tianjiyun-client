@@ -72,9 +72,7 @@ class PortItem extends ConsumerWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       '$mixedPort',
-                      style: AppTextStyle.subheadline
-                          .of(context)
-                          .toJetBrainsMono,
+                      style: TjText.rowTitle(context).toJetBrainsMono,
                     ),
                   ),
                 ),

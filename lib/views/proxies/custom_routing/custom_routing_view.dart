@@ -740,8 +740,8 @@ class _RulesPageHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: desktop
-                    ? AppTextStyle.title2.of(context, emphasized: true)
-                    : AppTextStyle.headline.of(context),
+                    ? TjText.desktopTitle(context)
+                    : TjText.title2(context),
               ),
             ),
             if (action != null) ...[const SizedBox(width: TjSpace.sm), action],
@@ -2162,7 +2162,7 @@ class _AddPickRow extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.subheadline.of(context),
+        style: TjText.rowTitle(context),
       ),
       trailing: RulesSelectionMark(selected: selected, size: 22),
       onTap: onTap,

@@ -6,6 +6,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 
 const _stripInset = 16.0;
 const _tabSpacing = 8.0;
@@ -264,7 +265,7 @@ class _TabExtents {
     List<Group> groups,
     _TabExtents? previous,
   ) {
-    final style = AppTextStyle.subheadline.of(context, emphasized: true);
+    final style = TjText.subheadlineStrong(context);
     final minWidth = Card.minimumOf(context).minWidth;
     final padding = Card.paddingOf(
       context,
@@ -391,13 +392,11 @@ class _GroupTabState extends State<_GroupTab> {
       onPressed: widget.onPressed,
       child: AnimatedDefaultTextStyle(
         duration: midDuration,
-        style: AppTextStyle.subheadline
-            .of(context, emphasized: true)
-            .copyWith(
-              color: selected
-                  ? colorScheme.onPrimary
-                  : colorScheme.onSurfaceVariant,
-            ),
+        style: TjText.subheadlineStrong(context).copyWith(
+          color: selected
+              ? colorScheme.onPrimary
+              : colorScheme.onSurfaceVariant,
+        ),
         child: EmojiText(widget.name, maxLines: 1),
       ),
     );

@@ -658,7 +658,7 @@ class _AboutHero extends StatelessWidget {
     final details = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(appName, style: AppTextStyle.title2.of(context, emphasized: true)),
+        Text(appName, style: TjText.title3(context)),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -684,9 +684,9 @@ class _AboutHero extends StatelessWidget {
           child: Text(
             appLocalizations.desc,
             textAlign: TextAlign.center,
-            style: AppTextStyle.subheadline
-                .of(context)
-                .copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
+            style: TjText.subheadline(
+              context,
+            ).copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
           ),
         ),
         const SizedBox(height: 20),

@@ -543,9 +543,9 @@ class _LogsViewState extends ConsumerState<LogsView>
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
             child: Text(
               appLocalizations.logRedactionNotice,
-              style: AppTextStyle.caption2
-                  .of(context)
-                  .copyWith(color: context.colorScheme.onSurfaceVariant),
+              style: TjText.micro(
+                context,
+              ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
           ),
           Expanded(child: feed),
@@ -770,9 +770,7 @@ class _BusinessLogItem extends StatelessWidget {
               Text(log.dateTime, style: BusinessText.logTimestamp(context)),
               Text(
                 label,
-                style: AppTextStyle.caption1
-                    .of(context, emphasized: true)
-                    .copyWith(color: color),
+                style: TjText.captionStrong(context).copyWith(color: color),
               ),
             ],
           ),

@@ -1125,7 +1125,7 @@ class _AddRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context, emphasized: true),
+                  style: TjText.subheadlineStrong(context),
                 ),
                 if (description != null)
                   Text(

@@ -673,7 +673,7 @@ class _ProxyProviderOptionsViewState
               hintText: context.appLocalizations.optional,
             ),
           ),
-          Text(suffix, style: AppTextStyle.subheadline.of(context)),
+          Text(suffix, style: TjText.rowTitle(context)),
         ],
       ),
     );

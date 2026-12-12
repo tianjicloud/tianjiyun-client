@@ -4,6 +4,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 
 const _recordTableMinWidth = 720.0;
 const recordWideTableWidth = 1000.0;
@@ -315,10 +316,13 @@ class _RecordTableHeader<T> extends StatelessWidget {
         ? 40.0
         : MediaQuery.textScalerOf(context).scale(_recordHeaderLineHeight) +
               _recordRowPadding * 2;
-    final labelStyle = AppTextStyle.caption1.of(
-      context,
-      emphasized: !table.cardSurface,
-    );
+    final labelStyle = (!table.cardSurface
+        ? TjText.captionStrong(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface)
+        : TjText.captionRegular(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface));
     final style = labelStyle.copyWith(
       color: colorScheme.onSurfaceVariant,
       height: _recordHeaderLineHeight / labelStyle.fontSize!,
@@ -371,7 +375,9 @@ double recordHeaderWidth(BuildContext context, String label) =>
         .computeTextSize(
           Text(
             label,
-            style: AppTextStyle.caption1.of(context, emphasized: true),
+            style: TjText.captionStrong(
+              context,
+            ).copyWith(color: context.colorScheme.onSurface),
           ),
         )
         .width
@@ -461,8 +467,10 @@ class RecordTableRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final style = table.cardSurface
-        ? AppTextStyle.footnote.of(context)
-        : AppTextStyle.subheadline.of(context);
+        ? TjText.footnote(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface)
+        : TjText.rowTitle(context);
     final shape = table.cardSurface
         ? AppShape.none
         : AppShape.all(AppCorner.fit(table.rowHeight));
@@ -542,7 +550,11 @@ class RecordCellText extends StatelessWidget {
     return Text(
       text.isEmpty ? '—' : text,
       style:
-          (mono ? AppTextStyle.footnote.of(context).toJetBrainsMono : null)
+          (mono
+                  ? TjText.footnote(context)
+                        .copyWith(color: context.colorScheme.onSurface)
+                        .toJetBrainsMono
+                  : null)
               ?.copyWith(
                 color: muted ? context.colorScheme.onSurfaceVariant : null,
               ) ??

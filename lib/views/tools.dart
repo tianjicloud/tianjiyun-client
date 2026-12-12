@@ -343,10 +343,9 @@ class _RuleSummaryItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                 type,
-                style: AppTextStyle.caption1
-                    .of(context)
-                    .toJetBrainsMono
-                    .copyWith(color: colorScheme.onSurfaceVariant),
+                style: TjText.captionRegular(
+                  context,
+                ).toJetBrainsMono.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ),
           ),
@@ -356,7 +355,7 @@ class _RuleSummaryItem extends StatelessWidget {
               content,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.subheadline.of(context).toJetBrainsMono,
+              style: TjText.rowTitle(context).toJetBrainsMono,
             ),
           ),
         ],
@@ -367,9 +366,7 @@ class _RuleSummaryItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Text(
             label,
-            style: AppTextStyle.caption1
-                .of(context, emphasized: true)
-                .copyWith(color: foreground),
+            style: TjText.captionStrong(context).copyWith(color: foreground),
           ),
         ),
       ),
@@ -514,8 +511,8 @@ class _BusinessBypassDomainsRow extends ConsumerWidget {
                       ),
                       child: Text(
                         domain,
-                        style: AppTextStyle.caption1
-                            .of(context)
+                        style: TjText.captionRegular(context)
+                            .copyWith(color: context.colorScheme.onSurface)
                             .toJetBrainsMono,
                       ),
                     ),
@@ -691,7 +688,9 @@ class _TunSettingsView extends ConsumerWidget {
                 title: Text(l10n.businessTunDevice),
                 trailing: Text(
                   tun.device,
-                  style: AppTextStyle.footnote.of(context).toJetBrainsMono,
+                  style: TjText.footnote(context)
+                      .copyWith(color: context.colorScheme.onSurface)
+                      .toJetBrainsMono,
                 ),
               ),
               AnimatedSize(
@@ -703,8 +702,8 @@ class _TunSettingsView extends ConsumerWidget {
                         title: Text(l10n.businessTunMtu),
                         trailing: Text(
                           '$mtuOverride',
-                          style: AppTextStyle.footnote
-                              .of(context)
+                          style: TjText.footnote(context)
+                              .copyWith(color: context.colorScheme.onSurface)
                               .toJetBrainsMono,
                         ),
                       ),

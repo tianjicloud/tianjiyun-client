@@ -2057,7 +2057,9 @@ class ProfileItem extends ConsumerWidget {
           : LastUpdateTimeText(
               key: const ValueKey('lastUpdate'),
               lastUpdateDate: profile.lastUpdateDate,
-              style: AppTextStyle.footnote.of(context).toLighter,
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: context.colorScheme.onSurface).toLighter,
               compact: true,
             ),
     );
@@ -2260,12 +2262,14 @@ class _ProfileCardTitle extends StatelessWidget {
         ChipTitle(
           title: profile.realLabel,
           expire: expire,
-          style: AppTextStyle.headline.of(context),
+          style: TjText.title2(context),
         ),
         const SizedBox(height: _infoGap),
         Text(
           subtitle,
-          style: AppTextStyle.footnote.of(context).toLighter,
+          style: TjText.footnote(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface).toLighter,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

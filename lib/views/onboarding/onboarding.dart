@@ -304,9 +304,11 @@ class _OnboardingStep extends StatelessWidget {
         ),
         Text(
           label,
-          style: AppTextStyle.footnote
-              .of(context, emphasized: active)
-              .copyWith(color: foreground),
+          style:
+              (active
+                      ? TjText.footnoteStrong(context)
+                      : TjText.footnote(context))
+                  .copyWith(color: foreground),
         ),
       ],
     );

@@ -1483,10 +1483,7 @@ class _AutoUpdateIntervalField extends StatelessWidget {
               onChanged: onChanged,
             ),
           ),
-          Text(
-            appLocalizations.minutes,
-            style: AppTextStyle.subheadline.of(context),
-          ),
+          Text(appLocalizations.minutes, style: TjText.rowTitle(context)),
         ],
       ),
     );

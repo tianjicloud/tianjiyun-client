@@ -39,10 +39,12 @@ class SubscriptionInfoView extends StatelessWidget {
     final expireShow = info.expire != 0
         ? DateTime.fromMillisecondsSinceEpoch(info.expire * 1000).show
         : context.appLocalizations.infiniteTime;
-    final valueStyle = AppTextStyle.subheadline
-        .of(context, emphasized: true)
-        .copyWith(color: context.colorScheme.onSurfaceVariant);
-    final metaStyle = AppTextStyle.footnote.of(context).toLight;
+    final valueStyle = TjText.subheadlineStrong(
+      context,
+    ).copyWith(color: context.colorScheme.onSurfaceVariant);
+    final metaStyle = TjText.footnote(
+      context,
+    ).copyWith(color: context.colorScheme.onSurface).toLight;
     final trafficLabel = '$useShow / $totalShow';
     final trafficText = Text(
       trafficLabel,

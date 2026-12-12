@@ -62,9 +62,9 @@ class MitmBodySection extends StatelessWidget {
     }
     final size = Text(
       content.bytes.length.traffic.show,
-      style: AppTextStyle.subheadline
-          .of(context)
-          .copyWith(color: context.colorScheme.onSurfaceVariant),
+      style: TjText.subheadline(
+        context,
+      ).copyWith(color: context.colorScheme.onSurfaceVariant),
     );
     final hex = _MitmHexView(title: title, content: content);
     return tjGroupSection(
@@ -76,7 +76,9 @@ class MitmBodySection extends StatelessWidget {
             onPressed: () => _open(context),
             title: Text(
               content.preview,
-              style: AppTextStyle.footnote.of(context).toJetBrainsMono,
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: context.colorScheme.onSurface).toJetBrainsMono,
             ),
           ),
           if (content.isCut)
@@ -150,7 +152,9 @@ class _MitmHexView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final style = AppTextStyle.footnote.of(context).toJetBrainsMono;
+    final style = TjText.footnote(
+      context,
+    ).copyWith(color: context.colorScheme.onSurface).toJetBrainsMono;
     return Scaffold(
       title: title,
       menuItems: [
@@ -190,11 +194,9 @@ class _MitmHexView extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
                               appLocalizations.httpBodyTruncated,
-                              style: AppTextStyle.footnote
-                                  .of(context)
-                                  .copyWith(
-                                    color: context.colorScheme.onSurfaceVariant,
-                                  ),
+                              style: TjText.footnote(context).copyWith(
+                                color: context.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                         ),
