@@ -15,7 +15,7 @@ VARIANTS = {
     'aurora': ('#FFFFFF', '#FFFFFF', ['#7B5CFF', '#3D7BFF', '#22D3C5']),
     'warm_gold': ('#F8DC9A', '#C08A2E', ['#24242A', '#121215']),
 }
-PREVIEW_VARIANTS = {
+ALL_VARIANTS = {
     'default': ('#2BD4FF', '#1F5BFF', ['#F7F9FB']),
     **VARIANTS,
 }
@@ -29,14 +29,14 @@ PREVIEW_NAMES = {
 }
 PREVIEW_DIR = ROOT / 'assets/images/launcher_icons'
 ACCEPT_DIR = ROOT / 'build/_tmp/accept'
+DEFAULT_BACKGROUND = '#F7F9FB'
 
-# The 108dp adaptive layer shows only its middle 72dp, so a 0.38 * 108 width
-# is 57% of what a launcher draws. That width's whole bounding box (the mark
-# is 0.725 as tall as it is wide) has a diagonal of 51dp, inside the 66dp
+# The 108dp adaptive layer shows only its middle 72dp, so a 0.38 * 108 long
+# edge is 57% of what a launcher draws. The mark is 0.725 as tall as it is
+# wide, so the whole bounding box's diagonal is about 51dp, inside the 66dp
 # safe circle with about 7.6dp to spare.
 ADAPTIVE_WIDTH = 0.38
-# The legacy icon shows the whole square: 0.57 of 48dp reads the same as the
-# adaptive mark in its 72dp visible area.
+# The legacy icon shows the whole 48dp square: 0.57 reads the same.
 LEGACY_WIDTH = 0.57
 PREVIEW_WIDTH = 0.57
 LEGACY_CORNER = 0.22
@@ -47,10 +47,16 @@ def run(*command):
     subprocess.run(command, check=True)
 
 
-def render_svg(svg, path, size):
+def render_svg(svg, path, width):
     path.write_text(svg)
-    run('rsvg-convert', '-w', str(size), '-h', str(size), '-o', str(path.with_suffix('.png')), str(path))
-    return path.with_suffix('.png')
+    # Only the width is pinned: -h together with -w stretches the viewBox.
+    run('rsvg-convert', '-w', str(width), '-o', str(path.with_suffix('.png')), str(path))
+    output = path.with_suffix('.png')
+    # rsvg writes a white-only drawing as a grayscale PNG, which makes every
+    # later composite gray; keep every layer in sRGB with a real alpha channel.
+    run('magick', str(output), '-colorspace', 'sRGB',
+        '-define', 'png:color-type=6', str(output))
+    return output
 
 
 def gradient_svg(colors):
@@ -65,17 +71,23 @@ def gradient_svg(colors):
     )
 
 
-def mark_layer(mark, width):
+def fit_mark(mark, long_edge):
     output = mark.with_suffix('.fitted.png')
-    run('magick', str(mark), '-trim', '+repage', '-resize', f'{width}x', str(output))
+    run(
+        'magick', str(mark), '-trim', '+repage',
+        '-resize', f'{long_edge}x{long_edge}',
+        '-define', 'png:color-type=6', str(output),
+    )
     return output
 
 
-def monochrome_layer(mark, width):
+def monochrome_layer(mark, long_edge):
     output = mark.with_suffix('.mono.png')
     run(
-        'magick', str(mark), '-trim', '+repage', '-resize', f'{width}x',
-        '-fill', 'white', '-colorize', '100', str(output),
+        'magick', str(mark), '-trim', '+repage',
+        '-resize', f'{long_edge}x{long_edge}',
+        '-fill', 'white', '-colorize', '100',
+        '-define', 'png:color-type=6', str(output),
     )
     return output
 
@@ -83,8 +95,9 @@ def monochrome_layer(mark, width):
 def center_layer(layer, size):
     output = layer.with_suffix('.canvas.png')
     run(
-        'magick', str(layer), '-gravity', 'center', '-background', 'none',
-        '-extent', f'{size}x{size}', str(output),
+        'magick', '-size', f'{size}x{size}', 'xc:none', str(layer),
+        '-gravity', 'center', '-composite',
+        '-define', 'png:color-type=6', str(output),
     )
     return output
 
@@ -108,7 +121,8 @@ def clipped(image, size, shape, radius=0):
         'magick', str(image),
         '(', '-size', f'{size}x{size}', 'xc:none', '-fill', 'white',
         '-draw', draw, ')',
-        '-alpha', 'set', '-compose', 'DstIn', '-composite', str(output),
+        '-alpha', 'set', '-compose', 'DstIn', '-composite',
+        '-define', 'png:color-type=6', str(output),
     )
     return output
 
@@ -127,58 +141,65 @@ def icon_source(original, start, end, path):
     return render_svg(original.replace('#2BD4FF', start).replace('#1F5BFF', end), path, 1200)
 
 
+def foreground_path(name, density):
+    file = 'ic_launcher_foreground.png' if name == 'default' else f'ic_launcher_{name}_foreground.png'
+    return RES / f'drawable-{density}' / file
+
+
+def monochrome_path(name, density):
+    file = 'ic_launcher_monochrome.png' if name == 'default' else f'ic_launcher_{name}_monochrome.png'
+    return RES / f'drawable-{density}' / file
+
+
 def main():
     original = SOURCE.read_text()
     with tempfile.TemporaryDirectory() as directory:
         temporary = Path(directory)
+        marks = {}
+        for name, (start, end, colors) in ALL_VARIANTS.items():
+            marks[name] = icon_source(original, start, end, temporary / f'{name}.svg')
+            for density, scale in DENSITIES.items():
+                adaptive = round(108 * scale)
+                foreground = center_layer(
+                    fit_mark(marks[name], round(adaptive * ADAPTIVE_WIDTH)),
+                    adaptive,
+                )
+                run('magick', str(foreground), str(foreground_path(name, density)))
+                monochrome = center_layer(
+                    monochrome_layer(marks[name], round(adaptive * ADAPTIVE_WIDTH)),
+                    adaptive,
+                )
+                run('magick', str(monochrome), str(monochrome_path(name, density)))
+
         for name, (start, end, colors) in VARIANTS.items():
-            mark = icon_source(original, start, end, temporary / f'{name}.svg')
+            mark = marks[name]
             background = render_svg(
                 gradient_svg(colors), temporary / f'{name}_background.svg', 512,
             )
             for density, scale in DENSITIES.items():
-                adaptive = round(108 * scale)
-                foreground = center_layer(
-                    mark_layer(mark, round(adaptive * ADAPTIVE_WIDTH)), adaptive,
-                )
-                run(
-                    'magick', str(foreground),
-                    str(RES / f'drawable-{density}/ic_launcher_{name}_foreground.png'),
-                )
-                monochrome = center_layer(
-                    monochrome_layer(
-                        mark, round(adaptive * ADAPTIVE_WIDTH),
-                    ),
-                    adaptive,
-                )
-                run(
-                    'magick', str(monochrome),
-                    str(RES / f'drawable-{density}/ic_launcher_{name}_monochrome.png'),
-                )
-
                 legacy = round(48 * scale)
-                fitted = mark_layer(mark, round(legacy * LEGACY_WIDTH))
+                fitted = fit_mark(mark, round(legacy * LEGACY_WIDTH))
+                background_image = temporary / f'{name}_{density}_background.png'
+                run('magick', str(background), '-resize', f'{legacy}x{legacy}',
+                    '-colorspace', 'sRGB', '-define', 'png:color-type=6',
+                    str(background_image))
                 full = temporary / f'{name}_{density}_full.png'
                 run(
-                    'magick', str(background), '-resize', f'{legacy}x{legacy}',
-                    str(temporary / f'{name}_{density}_background.png'),
-                )
-                run(
-                    'magick', str(temporary / f'{name}_{density}_background.png'),
-                    str(fitted), '-gravity', 'center', '-composite', str(full),
+                    'magick', str(background_image), str(fitted),
+                    '-gravity', 'center', '-composite',
+                    '-define', 'png:color-type=6', str(full),
                 )
                 radius = round(legacy * LEGACY_CORNER)
                 rounded = clipped(full, legacy, 'square', radius)
-                run(
-                    'magick', str(rounded),
-                    str(RES / f'mipmap-{density}/ic_launcher_{name}.png'),
-                )
+                run('magick', str(rounded), '-define', 'png:color-type=6',
+                    str(RES / f'mipmap-{density}/ic_launcher_{name}.png'))
                 run(
                     'magick', str(full),
                     '(', '-size', f'{legacy}x{legacy}', 'xc:none',
                     '-fill', 'white', '-draw',
                     f'circle {legacy / 2},{legacy / 2} {legacy / 2},0', ')',
                     '-alpha', 'set', '-compose', 'DstIn', '-composite',
+                    '-define', 'png:color-type=6',
                     str(RES / f'mipmap-{density}/ic_launcher_{name}_round.png'),
                 )
                 for stale in (
@@ -203,62 +224,65 @@ def main():
 
         PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
         previews = {}
-        for name, (start, end, colors) in PREVIEW_VARIANTS.items():
-            mark = icon_source(original, start, end, temporary / f'{name}_preview.svg')
+        for name, (start, end, colors) in ALL_VARIANTS.items():
             background = render_svg(
                 gradient_svg(colors), temporary / f'{name}_preview_background.svg', 512,
             )
-            fitted = mark_layer(mark, round(144 * PREVIEW_WIDTH))
+            fitted = fit_mark(marks[name], round(144 * PREVIEW_WIDTH))
             output = PREVIEW_DIR / f'{PREVIEW_NAMES[name]}.png'
             run(
-                'magick', str(background), '-resize', '144x144', str(fitted),
-                '-gravity', 'center', '-composite', str(output),
+                'magick', str(background), '-resize', '144x144',
+                '-colorspace', 'sRGB', str(fitted),
+                '-gravity', 'center', '-composite',
+                '-define', 'png:color-type=6', str(output),
             )
             previews[name] = output
 
         ACCEPT_DIR.mkdir(parents=True, exist_ok=True)
         tiles = []
-        for name in PREVIEW_VARIANTS:
-            foreground = RES / f'drawable-xxxhdpi/ic_launcher_{name}_foreground.png'
+        visible = 288
+        for name, (start, end, colors) in ALL_VARIANTS.items():
             if name == 'default':
-                foreground = RES / 'drawable-xxxhdpi/ic_launcher_foreground.png'
-            tile = temporary / f'{name}_tile.png'
-            if name == 'default':
-                run('magick', '-size', '432x432', 'xc:#F7F9FB',
-                    str(RES / 'drawable-xxxhdpi/ic_launcher_foreground.png'),
-                    '-gravity', 'center', '-composite', str(tile))
+                background = temporary / 'default_background.png'
+                run('magick', '-size', '432x432', f'xc:{DEFAULT_BACKGROUND}',
+                    '-colorspace', 'sRGB', '-define', 'png:color-type=6', str(background))
             else:
-                run(
-                    'magick', str(RES / f'drawable-xxxhdpi/ic_launcher_{name}_foreground.png'),
-                    str(temporary / f'{name}_foreground.png'),
+                background = temporary / f'{name}_adaptive_background.png'
+                gradient = render_svg(
+                    gradient_svg(colors), temporary / f'{name}_adaptive_background.svg', 512,
                 )
-                run(
-                    'magick', str(RES / f'mipmap-xxxhdpi/ic_launcher_{name}.png'),
-                    '-resize', '432x432', str(temporary / f'{name}_background.png'),
-                )
-                run(
-                    'magick', str(temporary / f'{name}_background.png'),
-                    str(temporary / f'{name}_foreground.png'),
-                    '-gravity', 'center', '-composite', str(tile),
-                )
+                run('magick', str(gradient), '-resize', '432x432',
+                    '-colorspace', 'sRGB', '-define', 'png:color-type=6',
+                    str(background))
+            full = temporary / f'{name}_adaptive.png'
+            run(
+                'magick', str(background), str(foreground_path(name, 'xxxhdpi')),
+                '-gravity', 'center', '-composite', str(full),
+            )
+            window = temporary / f'{name}_window.png'
+            run('magick', str(full), '-gravity', 'center',
+                '-crop', f'{visible}x{visible}+0+0', '+repage', str(window))
             masks = {
-                'circle': clipped(tile, 432, 'circle'),
-                'squircle': clipped(tile, 432, 'square', 118),
-                'rounded': clipped(tile, 432, 'square', 86),
-                'teardrop': clipped(tile, 432, 'teardrop'),
+                'circle': clipped(window, visible, 'circle'),
+                'squircle': clipped(window, visible, 'square', round(visible * 0.27)),
+                'rounded': clipped(window, visible, 'square', round(visible * 0.19)),
+                'teardrop': clipped(window, visible, 'teardrop'),
             }
             for mask, path in masks.items():
                 run('magick', str(path), '-resize', '160x160',
                     str(temporary / f'{name}_{mask}.png'))
-            mono = RES / f'drawable-xxxhdpi/ic_launcher_{name}_monochrome.png'
-            if name == 'default':
-                mono = RES / 'drawable-xxxhdpi/ic_launcher_monochrome.png'
+            mono_background = temporary / f'{name}_mono_background.png'
+            run('magick', '-size', '432x432', 'xc:#E8EEF7',
+                '-colorspace', 'sRGB', '-type', 'TrueColor', str(mono_background))
+            mono_full = temporary / f'{name}_mono_full.png'
             run(
-                'magick', '-size', '432x432', 'xc:#E8EEF7', str(mono),
-                '-gravity', 'center', '-composite',
-                str(temporary / 'mono_theme.png'),
+                'magick', str(mono_background), str(monochrome_path(name, 'xxxhdpi')),
+                '-gravity', 'center', '-composite', str(mono_full),
             )
-            monoTile = clipped(temporary / 'mono_theme.png', 432, 'circle')
+            mono_window = temporary / f'{name}_mono_window.png'
+            run('magick', str(mono_full), '-gravity', 'center',
+                '-crop', f'{visible}x{visible}+0+0', '+repage', str(mono_window))
+            monoTile = clipped(mono_window, visible, 'circle')
             run('magick', str(monoTile), '-resize', '160x160',
                 str(temporary / f'{name}_monochrome.png'))
             run('magick', str(previews[name]), '-resize', '160x160',
