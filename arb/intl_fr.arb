@@ -2469,6 +2469,7 @@
   "messages": "Messages",
   "messagesEmpty": "Aucun message",
   "messagesAllRead": "Tout marquer comme lu",
+  "messagesNotifications": "Notifications",
   "notices": "Avis",
   "noticeView": "Voir",
   "noticeAcknowledge": "Compris",

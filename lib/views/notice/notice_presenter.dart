@@ -8,15 +8,10 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/notice/notice_detail_panel.dart';
-import 'package:fl_clash/views/notice/notice_list_view.dart';
 import 'package:fl_clash/views/notice/notice_style.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart' hide AlertDialog;
-
-void openNoticeList(BuildContext context, {String? desktopCrumb}) {
-  BaseNavigator.push(context, NoticeListView(desktopCrumb: desktopCrumb));
-}
 
 /// The critical notice's centered dialog: a 52 error mark, the title, the whole
 /// body and when it was published, with one action or a details action.

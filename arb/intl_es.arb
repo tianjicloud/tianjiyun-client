@@ -2469,6 +2469,7 @@
   "messages": "Mensajes",
   "messagesEmpty": "No hay mensajes",
   "messagesAllRead": "Marcar todo como leído",
+  "messagesNotifications": "Notificaciones",
   "notices": "Avisos",
   "noticeView": "Ver",
   "noticeAcknowledge": "Entendido",

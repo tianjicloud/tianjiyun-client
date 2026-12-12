@@ -18865,6 +18865,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Notifications`
+  String get messagesNotifications {
+    return Intl.message(
+      'Notifications',
+      name: 'messagesNotifications',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Notices`
   String get notices {
     return Intl.message('Notices', name: 'notices', desc: '', args: []);

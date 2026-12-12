@@ -178,6 +178,28 @@ class RemoteNoticeHistoryController extends Notifier<List<NoticeRecord>> {
     state = next;
     await ref.read(remoteConfigStoreProvider).saveNoticeHistory(next);
   }
+
+  /// Marks every notice live right now as read; the ended history keeps the
+  /// state it already shows.
+  Future<void> markAllActiveRead() async {
+    await _ready;
+    final feed = buildNoticeFeed(
+      history: state,
+      serverNotices: ref.read(remoteConfigProvider)?.notices,
+      now: DateTime.now(),
+    );
+    final ids = {
+      for (final notice in feed.active)
+        if (!notice.read) notice.id,
+    };
+    if (ids.isEmpty) return;
+    final next = [
+      for (final record in state)
+        ids.contains(record.id) ? record.copyWith(read: true) : record,
+    ];
+    state = next;
+    await ref.read(remoteConfigStoreProvider).saveNoticeHistory(next);
+  }
 }
 
 final remoteNoticeHistoryProvider =

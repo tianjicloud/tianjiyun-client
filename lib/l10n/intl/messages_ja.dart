@@ -2698,6 +2698,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "messages": MessageLookupByLibrary.simpleMessage("メッセージ"),
     "messagesAllRead": MessageLookupByLibrary.simpleMessage("すべて既読にする"),
     "messagesEmpty": MessageLookupByLibrary.simpleMessage("メッセージはありません"),
+    "messagesNotifications": MessageLookupByLibrary.simpleMessage("通知"),
     "method": MessageLookupByLibrary.simpleMessage("メソッド"),
     "mihomoCompatibleUserAgent": MessageLookupByLibrary.simpleMessage(
       "Mihomo 互換",

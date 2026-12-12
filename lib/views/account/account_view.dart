@@ -13,9 +13,8 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/diagnostics.dart';
 import 'package:fl_clash/views/feedback.dart';
-import 'package:fl_clash/views/inbox/inbox_list_view.dart';
+import 'package:fl_clash/views/inbox/inbox_presenter.dart';
 import 'package:fl_clash/views/log_records.dart';
-import 'package:fl_clash/views/notice/notice_list_view.dart';
 import 'package:fl_clash/views/notice/notice_style.dart';
 import 'package:fl_clash/views/profiles/add.dart' show showBindCodeDialog;
 import 'package:fl_clash/views/profiles/profiles.dart';
@@ -693,7 +692,7 @@ class _HelpSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.appLocalizations;
     final supportLinks = ref.watch(remoteSupportLinksProvider);
-    final unread = ref.watch(remoteUnreadNoticeCountProvider);
+    final unreadNotices = ref.watch(remoteUnreadNoticeCountProvider);
     final unreadMessages = ref.watch(inboxUnreadCountProvider);
     return _GroupSection(
       key: const ValueKey('account-help-section'),
@@ -702,25 +701,11 @@ class _HelpSection extends ConsumerWidget {
         _NavRow(
           glyph: AppGlyphs.messages,
           title: l10n.messages,
-          dot: unreadMessages > 0,
+          dot: unreadMessages > 0 || unreadNotices > 0,
           dotKey: const ValueKey('inbox-unread-dot'),
-          onTap: () => BaseNavigator.push(
+          onTap: () => openInboxList(
             context,
-            InboxListView(
-              desktopCrumb: context.isMobileView ? null : l10n.businessAccount,
-            ),
-          ),
-        ),
-        _NavRow(
-          glyph: AppGlyphs.notice,
-          title: l10n.notices,
-          dot: unread > 0,
-          dotKey: const ValueKey('notice-unread-dot'),
-          onTap: () => BaseNavigator.push(
-            context,
-            NoticeListView(
-              desktopCrumb: context.isMobileView ? null : l10n.businessAccount,
-            ),
+            desktopCrumb: context.isMobileView ? null : l10n.businessAccount,
           ),
         ),
         _NavRow(

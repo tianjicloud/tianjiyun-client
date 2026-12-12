@@ -3354,6 +3354,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Marcar todo como leído",
     ),
     "messagesEmpty": MessageLookupByLibrary.simpleMessage("No hay mensajes"),
+    "messagesNotifications": MessageLookupByLibrary.simpleMessage(
+      "Notificaciones",
+    ),
     "method": MessageLookupByLibrary.simpleMessage("Método"),
     "mihomoCompatibleUserAgent": MessageLookupByLibrary.simpleMessage(
       "Compatible con Mihomo",

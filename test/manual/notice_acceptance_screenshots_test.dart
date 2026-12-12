@@ -11,7 +11,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/account/account_view.dart';
 import 'package:fl_clash/views/dashboard/remote_notice_banner.dart';
 import 'package:fl_clash/views/notice/notice_gate.dart';
-import 'package:fl_clash/views/notice/notice_list_view.dart';
+import 'package:fl_clash/views/inbox/inbox_list_view.dart';
 import 'package:fl_clash/views/notice/notice_presenter.dart';
 import 'package:prism_ui/prism_ui.dart' show ThemeMode;
 import 'package:flutter/rendering.dart';
@@ -56,7 +56,8 @@ void main() {
     filename: 'notice-phone-critical.png',
     config: _config(critical: true),
     history: _history(critical: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.critical,
   );
   _addCase(
@@ -68,7 +69,8 @@ void main() {
     filename: 'notice-phone-warning-banner.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.banner,
   );
   _addCase(
@@ -80,7 +82,8 @@ void main() {
     filename: 'notice-phone-warning-detail.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.detail,
   );
   _addCase(
@@ -92,7 +95,8 @@ void main() {
     filename: 'notice-phone-list.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
   );
   _addCase(
     'phone light mine unread dot',
@@ -114,7 +118,8 @@ void main() {
     filename: 'notice-win-critical.png',
     config: _config(critical: true),
     history: _history(critical: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.critical,
   );
   _addCase(
@@ -126,7 +131,8 @@ void main() {
     filename: 'notice-win-warning-banner.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.banner,
   );
   _addCase(
@@ -138,7 +144,8 @@ void main() {
     filename: 'notice-win-warning-detail.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
     overlay: _Overlay.detail,
   );
   _addCase(
@@ -150,7 +157,8 @@ void main() {
     filename: 'notice-mac-list.png',
     config: _config(warning: true),
     history: _history(warning: true),
-    page: (context) => const NoticeListView(),
+    page: (context) =>
+        const InboxListView(initialSection: InboxSection.notices),
   );
 }
 

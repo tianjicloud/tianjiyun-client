@@ -10,8 +10,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-void openInboxList(BuildContext context, {String? desktopCrumb}) {
-  BaseNavigator.push(context, InboxListView(desktopCrumb: desktopCrumb));
+void openInboxList(
+  BuildContext context, {
+  String? desktopCrumb,
+  InboxSection? initialSection,
+}) {
+  BaseNavigator.push(
+    context,
+    InboxListView(desktopCrumb: desktopCrumb, initialSection: initialSection),
+  );
 }
 
 Future<void> showInboxDetail(

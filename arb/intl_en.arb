@@ -2476,6 +2476,7 @@
   "messages": "Messages",
   "messagesEmpty": "No messages",
   "messagesAllRead": "Mark all as read",
+  "messagesNotifications": "Notifications",
   "notices": "Notices",
   "noticeView": "View",
   "noticeAcknowledge": "Got it",

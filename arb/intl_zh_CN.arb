@@ -2476,6 +2476,7 @@
   "messages": "消息",
   "messagesEmpty": "暂无消息",
   "messagesAllRead": "全部已读",
+  "messagesNotifications": "通知",
   "notices": "公告",
   "noticeView": "查看",
   "noticeAcknowledge": "知道了",

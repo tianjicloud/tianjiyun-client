@@ -7,6 +7,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/banner.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/inbox/inbox_list_view.dart';
 import 'package:fl_clash/views/inbox/inbox_presenter.dart';
 import 'package:fl_clash/views/notice/notice_presenter.dart';
 import 'package:flutter/widgets.dart';
@@ -68,7 +69,11 @@ class _RemoteNoticeBannerState extends ConsumerState<RemoteNoticeBanner> {
           context,
           ref,
           notice!,
-          onOpenAll: () => openNoticeList(context, desktopCrumb: crumb),
+          onOpenAll: () => openInboxList(
+            context,
+            desktopCrumb: crumb,
+            initialSection: InboxSection.notices,
+          ),
         ),
       );
     }
