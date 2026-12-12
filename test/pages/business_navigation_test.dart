@@ -175,6 +175,27 @@ void main() {
     );
     expect(tester.getCenter(dashboardGlyph).dy, moreOrLessEquals(rowCenter));
     expect(tester.getCenter(find.text('Home')).dy, moreOrLessEquals(rowCenter));
+    final selectedDashboardGlyph = tester.widget<BusinessNavigationGlyph>(
+      dashboardGlyph,
+    );
+    expect(selectedDashboardGlyph.selected, isTrue);
+    expect(selectedDashboardGlyph.size, 17);
+    expect(
+      selectedDashboardGlyph.color,
+      accentInkOf(tester.element(dashboardGlyph).colorScheme),
+    );
+    final unselectedLinesGlyph = tester.widget<BusinessNavigationGlyph>(
+      find.descendant(
+        of: find.byKey(const ValueKey('business-sidebar-proxies')),
+        matching: find.byType(BusinessNavigationGlyph),
+      ),
+    );
+    expect(unselectedLinesGlyph.selected, isFalse);
+    expect(unselectedLinesGlyph.size, 17);
+    expect(
+      unselectedLinesGlyph.color,
+      tester.element(dashboardGlyph).colorScheme.onSurfaceVariant,
+    );
 
     final dashboardLabel = find.text('Home');
     final proxiesLabel = find.text('Lines');

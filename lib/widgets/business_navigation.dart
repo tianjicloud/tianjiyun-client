@@ -484,18 +484,18 @@ class _BusinessSidebarItem extends StatelessWidget {
                         children: [
                           IconTheme.merge(
                             data: IconThemeData(
-                              size: expanded ? 20 : 18,
+                              size: 17,
                               color: selected
-                                  ? context.colorScheme.primary
+                                  ? accentInkOf(context.colorScheme)
                                   : foreground,
                             ),
                             child: BusinessNavigationGlyph(
                               glyph: _businessGlyph(item),
                               selected: selected,
                               color: selected
-                                  ? context.colorScheme.primary
+                                  ? accentInkOf(context.colorScheme)
                                   : foreground,
-                              size: expanded ? 20 : 18,
+                              size: 17,
                             ),
                           ),
                           if (expanded) ...[

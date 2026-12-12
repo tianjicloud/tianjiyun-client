@@ -267,7 +267,12 @@ class _BusinessSettingsCategoryItem extends StatelessWidget {
           onPressed: onTap,
           child: Row(
             children: [
-              GlyphIcon(category.glyph, size: 16),
+              BusinessNavigationGlyph(
+                glyph: category.glyph,
+                selected: selected,
+                color: selected ? accentInkOf(scheme) : scheme.onSurfaceVariant,
+                size: 16,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

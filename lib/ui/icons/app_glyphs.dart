@@ -1952,6 +1952,7 @@ abstract final class AppGlyphs {
     GlyphCircle(12, 12, 3),
     GlyphPath(
       'M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+      role: GlyphRole.line,
     ),
   ]);
 
@@ -1980,7 +1981,10 @@ abstract final class AppGlyphs {
 
   static const businessGlobe = Glyph([
     GlyphCircle(12, 12, 9),
-    GlyphPath('M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18'),
+    GlyphPath(
+      'M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+      role: GlyphRole.line,
+    ),
   ]);
 
   static const businessDevice = Glyph([
@@ -2015,8 +2019,8 @@ abstract final class AppGlyphs {
   ]);
 
   static const businessUpdate = Glyph([
-    GlyphPath('M20 11a8 8 0 1 0-2.3 5.7'),
-    GlyphPath('M20 4v7h-7'),
+    GlyphPath('M20 11a8 8 0 1 0-2.3 5.7', role: GlyphRole.line),
+    GlyphPath('M20 4v7h-7', role: GlyphRole.line),
   ]);
 
   static const businessNic = Glyph([
