@@ -226,9 +226,9 @@ class _LogsViewState extends ConsumerState<LogsView>
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
+            TjSpace.pageInset,
             18,
-            TjSpace.sm,
+            TjSpace.pageInset,
             0,
           ),
           child: Column(
@@ -402,6 +402,7 @@ class _LogsViewState extends ConsumerState<LogsView>
         Flexible(child: _businessLogCard(context, logs)),
         const SizedBox(height: TjDetailPage.groupGap),
         const _LogSettingsGroup(),
+        SizedBox(height: context.bottomInset + TjSpace.pageInset),
       ],
     );
   }
