@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -357,7 +358,7 @@ class _FailureDetailsSheet extends StatelessWidget {
           itemCount: groups.length,
           itemBuilder: (_, index) {
             final MapEntry(key: message, value: labels) = groups[index];
-            return generateSection(
+            return tjGroupSection(
               items: [
                 for (final label in labels)
                   DecorationListItem(

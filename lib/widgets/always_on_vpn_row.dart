@@ -194,7 +194,7 @@ class _AlwaysOnVpnPanel extends StatelessWidget {
                                 l10n.alwaysOnVpn,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TjText.title3(context),
+                                style: TjText.title2(context),
                               ),
                               if (chip != null)
                                 DecoratedBox(

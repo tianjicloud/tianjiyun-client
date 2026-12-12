@@ -1,4 +1,5 @@
 import 'package:fl_clash/widgets/vpn_authorization_sheet.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,6 +86,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('需要一次系统授权'), findsOneWidget);
+    final title = tester
+        .renderObject<RenderParagraph>(find.text('需要一次系统授权'))
+        .text
+        .style!;
+    expect(title.fontSize, 17, reason: 'a bottom sheet title is 17/600');
+    expect(title.fontWeight, FontWeight.w600);
     expect(
       find.text('接下来系统会询问是否允许天机云建立 VPN 连接，点「确定」即可。只需授权一次，天机云不会读取你的浏览内容。'),
       findsOneWidget,
