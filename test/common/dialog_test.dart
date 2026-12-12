@@ -73,8 +73,8 @@ Future<void> _agreeAndRestate(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// [PrismApp] mounts the [BannerHost] above its navigator, so
-/// [Dialogs.showBanner] can reach it from `navigatorKey.currentContext`.
+/// The app mounts its [BannerHost] above the navigator, as Application does,
+/// so [Dialogs.showBanner] can reach it from `navigatorKey.currentContext`.
 Future<void> _pumpBannerHost(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1000, 800);
   tester.view.devicePixelRatio = 1;
@@ -96,7 +96,7 @@ Future<void> _pumpBannerHost(WidgetTester tester) async {
         supportedLocales: AppLocalizations.delegate.supportedLocales,
         builder: (context, child) {
           globalState.measure = MeasureScope.of(context);
-          return child!;
+          return BannerHost(stacked: false, topInset: 0, child: child!);
         },
         home: const HostScaffold(body: SizedBox.shrink()),
       ),
@@ -515,7 +515,7 @@ void main() {
   });
 
   testWidgets(
-    'showBanner delivers text through the banner host PrismApp mounts',
+    'showBanner delivers text through the banner host the app mounts',
     (tester) async {
       await _pumpBannerHost(tester);
 

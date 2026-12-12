@@ -223,11 +223,18 @@ class ApplicationState extends ConsumerState<Application>
             GlobalWidgetsLocalizations.delegate,
           ],
           builder: (context, child) {
-            return buildManagerStack(
-              isDesktop: system.isDesktop,
-              onConnectivityChanged: _handleConnectivityChanged,
-              terminateSignals: _terminateSignals,
-              child: ButtonTheme.merge(data: _labelButtonShapes, child: child!),
+            return BannerHost(
+              stacked: !ref.watch(isMobileViewProvider),
+              topInset: ref.watch(overlayTopOffsetProvider),
+              child: buildManagerStack(
+                isDesktop: system.isDesktop,
+                onConnectivityChanged: _handleConnectivityChanged,
+                terminateSignals: _terminateSignals,
+                child: ButtonTheme.merge(
+                  data: _labelButtonShapes,
+                  child: child!,
+                ),
+              ),
             );
           },
           title: appName,
@@ -245,8 +252,6 @@ class ApplicationState extends ConsumerState<Application>
             LiquidGlassMode.standard => LiquidGlassQuality.standard,
           },
           emojiFont: (family: FontFamily.twEmoji.value, pattern: emojiPattern),
-          stackedBanners: !ref.watch(isMobileViewProvider),
-          bannerTopInset: ref.watch(overlayTopOffsetProvider),
           remoteFocus: system.isTV,
           floatingKeyboard: app?.floatingKeyboard,
           onGenerateRoute: (settings) => HomeRoute(

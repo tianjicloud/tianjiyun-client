@@ -6,9 +6,6 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart' as prism;
 import 'package:prism_ui/prism_ui.dart'
     show
-        ButtonStyle,
-        ButtonTheme,
-        ButtonThemeData,
         IconButtonData,
         ItemPosition,
         ItemPositionProvider,
@@ -68,60 +65,6 @@ class TjRowSubtitleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       _Scaled(style: TjText.rowSubtitle, child: child);
-}
-
-/// Message 15/22 and every action 15/600, as a primary button is.
-class AlertDialog extends StatelessWidget {
-  final String title;
-  final Widget? trailing;
-  final Widget? child;
-  final List<Widget>? actions;
-  final EdgeInsets? padding;
-  final bool hasFields;
-  final bool destructive;
-
-  const AlertDialog({
-    super.key,
-    required this.title,
-    this.trailing,
-    this.actions,
-    this.child,
-    this.padding,
-    this.hasFields = false,
-    this.destructive = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final child = this.child;
-    return prism.AlertDialog(
-      title: title,
-      trailing: trailing,
-      padding: padding,
-      hasFields: hasFields,
-      destructive: destructive,
-      actions: actions
-          ?.map((action) => _AlertActionText(child: action))
-          .toList(),
-      child: child == null
-          ? null
-          : _Scaled(style: TjText.subheadline, child: child),
-    );
-  }
-}
-
-class _AlertActionText extends StatelessWidget {
-  const _AlertActionText({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ButtonTheme.merge(
-    data: ButtonThemeData(
-      text: ButtonStyle(textStyle: TjText.subheadlineStrong(context)),
-    ),
-    child: child,
-  );
 }
 
 class DecorationListItem extends StatelessWidget {

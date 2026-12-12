@@ -55,10 +55,15 @@ class InitErrorApp extends StatelessWidget {
       supportedLocales: AppLocalizations.delegate.supportedLocales,
       builder: (context, child) {
         final size = MediaQuery.sizeOf(context);
+        final mobile = getViewMode(size.width) == ViewMode.mobile;
         return ViewScope(
           size: size,
-          isMobile: getViewMode(size.width) == ViewMode.mobile,
-          child: child ?? const SizedBox.shrink(),
+          isMobile: mobile,
+          child: BannerHost(
+            stacked: !mobile,
+            topInset: 0,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       home: InitErrorScreen(

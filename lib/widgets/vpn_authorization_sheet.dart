@@ -130,7 +130,7 @@ class VpnAuthorizationSheet extends StatelessWidget {
                           Text(
                             strings.onboardingVpnTitle,
                             textAlign: TextAlign.center,
-                            style: TjText.title3(context),
+                            style: TjText.title2(context),
                           ),
                           const SizedBox(height: 12),
                           Text(

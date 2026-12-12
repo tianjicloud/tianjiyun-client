@@ -3,7 +3,8 @@ import 'package:fl_clash/core/remote_config/remote_config.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:fl_clash/ui/banner.dart';
+import 'package:prism_ui/prism_ui.dart' hide BannerHost;
 
 /// Surfaces at most one remote notice as a floating banner on mount so dynamic
 /// notices never shift the dashboard layout.

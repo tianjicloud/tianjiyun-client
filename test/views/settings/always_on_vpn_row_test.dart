@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/widgets/always_on_vpn_row.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +88,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.alwaysOnVpnPointCutoffDesc), findsOneWidget);
     expect(find.text(l.alwaysOnVpnPointLocationDesc), findsOneWidget);
+    final title = tester
+        .renderObject<RenderParagraph>(find.text(l.alwaysOnVpn).last)
+        .text
+        .style!;
+    expect(title.fontSize, 17, reason: 'a bottom sheet title is 17/600');
+    expect(title.fontWeight, FontWeight.w600);
     expect(opened, 0);
 
     await tester.tap(find.text(l.alwaysOnVpnLater));

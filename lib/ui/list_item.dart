@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:fl_clash/ui/macos_style.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:fl_clash/ui/prism_type.dart';
-import 'package:prism_ui/prism_ui.dart' hide DecorationListItem;
+import 'package:fl_clash/ui/alert_dialog.dart';
+import 'package:prism_ui/prism_ui.dart'
+    hide AlertDialog, DecorationListItem, InputDialog;
 
 sealed class _ListItemAction {
   const _ListItemAction();

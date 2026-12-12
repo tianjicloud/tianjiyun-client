@@ -123,33 +123,54 @@ class ThemeView extends StatelessWidget {
   }
 }
 
-/// The T2 shell of the appearance page: the shared back-and-title bar over
-/// the content, on the page color.
+/// The T2 shell of the appearance page: on a phone the shared back-and-title
+/// header, on a desktop the "Settings / title" bar every desktop subpage has,
+/// over the content on the page color.
 class _AppearancePage extends StatelessWidget {
   const _AppearancePage();
 
   @override
   Widget build(BuildContext context) {
-    final mobile = context.isMobileView;
-    final gutter = _appearanceGutter(context);
+    final l10n = context.appLocalizations;
+    final fill = SurfaceLevel.page.colorOf(context.colorScheme);
+    if (!context.isMobileView) {
+      return BusinessPageStyle(
+        enabled: true,
+        child: ColoredBox(
+          color: fill,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TjDesktopSubpageBar(
+                key: const ValueKey('appearance-header'),
+                title: l10n.businessPersonalizationTitle,
+                crumb: l10n.settings,
+                onBack: () => context.safeNestedPop(),
+              ),
+              const Expanded(child: _BusinessThemeContent()),
+            ],
+          ),
+        ),
+      );
+    }
     return BusinessPageStyle(
       enabled: true,
       child: ColoredBox(
-        color: SurfaceLevel.page.colorOf(context.colorScheme),
+        color: fill,
         child: SafeArea(
           bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: EdgeInsetsDirectional.only(
-                  top: mobile ? 18 : TjSpace.md,
-                  start: mobile ? TjSpace.sm : gutter - TjSpace.xxs,
-                  end: mobile ? TjSpace.sm : gutter - TjSpace.xxs,
+                padding: const EdgeInsetsDirectional.only(
+                  top: 18,
+                  start: TjSpace.sm,
+                  end: TjSpace.sm,
                 ),
                 child: TjSubpageHeader(
                   key: const ValueKey('appearance-header'),
-                  title: context.appLocalizations.businessPersonalizationTitle,
+                  title: l10n.businessPersonalizationTitle,
                   onBack: () => context.safeNestedPop(),
                 ),
               ),
