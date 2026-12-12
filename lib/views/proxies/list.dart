@@ -214,7 +214,7 @@ class _ProxiesListViewState extends ConsumerState<ProxiesListView> {
                 onChange: _handleChange,
                 onScrollToSelected: _scrollToGroupSelected,
               );
-              return Scrollbar(
+              return TjScrollbar(
                 controller: _controller,
                 thumbVisibility: true,
                 child: CustomScrollView(

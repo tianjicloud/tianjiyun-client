@@ -167,30 +167,44 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
                 top: context.sectionsTopPadding,
                 bottom: 16 + context.bottomInset,
               )
-            : EdgeInsets.only(bottom: 16 + context.bottomInset),
-        children: [
-          TjDetailGroup(
-            children: [
-              TjRow.toggle(
-                title: appLocalizations.autoUpdate,
-                value: autoUpdate,
-                onChanged: _updateAutoUpdate,
+            : ViewScope.isMobileOf(context)
+            ? EdgeInsets.only(bottom: 16 + context.bottomInset)
+            : EdgeInsets.fromLTRB(
+                TjSpace.pageGutter(context),
+                0,
+                TjSpace.pageGutter(context),
+                16 + context.bottomInset,
               ),
-              if (autoUpdate)
-                TjRow.nav(
-                  title: appLocalizations.resourceUpdateInterval,
-                  value: '$updateInterval ${appLocalizations.hours}',
-                  onTap: _updateInterval,
+        children: [
+          TjDesktopContent(
+            child: TjDetailGroup(
+              children: [
+                TjRow.toggle(
+                  title: appLocalizations.autoUpdate,
+                  value: autoUpdate,
+                  onChanged: _updateAutoUpdate,
                 ),
-            ],
+                if (autoUpdate)
+                  TjRow.nav(
+                    title: appLocalizations.resourceUpdateInterval,
+                    value: '$updateInterval ${appLocalizations.hours}',
+                    onTap: _updateInterval,
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: TjDetailPage.groupGap),
-          TjDetailGroup(
-            title: appLocalizations.geoResources,
-            children: [
-              for (final geoResource in GeoResource.values)
-                _GeoResourceItem(geoResource, preloaded: fileInfos ?? const {}),
-            ],
+          TjDesktopContent(
+            child: TjDetailGroup(
+              title: appLocalizations.geoResources,
+              children: [
+                for (final geoResource in GeoResource.values)
+                  _GeoResourceItem(
+                    geoResource,
+                    preloaded: fileInfos ?? const {},
+                  ),
+              ],
+            ),
           ),
         ],
       ),

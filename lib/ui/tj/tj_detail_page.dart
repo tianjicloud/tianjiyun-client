@@ -59,6 +59,26 @@ class TjHeaderAction extends StatelessWidget {
   }
 }
 
+/// Keeps a scrollable's viewport wide while its desktop content stays aligned
+/// to the shared left edge and width.
+class TjDesktopContent extends StatelessWidget {
+  const TjDesktopContent({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (ViewScope.isMobileOf(context)) return child;
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: TjSpace.contentMaxWidth),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// The one-line risk note at the head of a T3 page.
 class TjFootnote extends StatelessWidget {
   const TjFootnote(this.text, {super.key});
@@ -195,6 +215,18 @@ class TjDetailPage extends StatelessWidget {
     );
   }
 
+  Widget _desktopListContents(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(height: groupGap),
+          children[i],
+        ],
+      ],
+    );
+  }
+
   Widget _desktopPage(BuildContext context, String crumb) {
     final scheme = context.colorScheme;
     final gutter = TjSpace.pageGutter(context);
@@ -205,47 +237,54 @@ class TjDetailPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: TjSpace.contentMaxWidth + gutter * 2,
-            child: TjDesktopSubpageBar(
-              title: title,
-              crumb: crumb,
-              actions: [for (final a in actions) TjHeaderAction.fromData(a)],
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: TjSpace.contentMaxWidth + gutter * 2,
+              child: TjDesktopSubpageBar(
+                title: title,
+                crumb: crumb,
+                actions: [for (final a in actions) TjHeaderAction.fromData(a)],
+              ),
             ),
           ),
           if (footnote != null)
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, TjSpace.xs, gutter, 0),
-              child: Text(
-                footnote,
-                style: TjText.captionRegular(context).copyWith(height: 17 / 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: TjSpace.contentMaxWidth + gutter * 2,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, TjSpace.xs, gutter, 0),
+                  child: Text(
+                    footnote,
+                    style: TjText.captionRegular(
+                      context,
+                    ).copyWith(height: 17 / 12),
+                  ),
+                ),
               ),
             ),
           const SizedBox(height: TjSpace.sm),
           Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: TjSpace.contentMaxWidth + gutter * 2,
-                ),
-                child: body == null
-                    ? _list(
-                        context,
-                        padding: EdgeInsets.fromLTRB(
-                          gutter,
-                          0,
-                          gutter,
-                          16 + context.bottomInset,
+            child:
+                body ??
+                ListView(
+                  padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: TjSpace.contentMaxWidth + gutter * 2,
                         ),
-                        withFootnote: false,
-                      )
-                    : Padding(
-                        padding: EdgeInsets.symmetric(horizontal: gutter),
-                        child: body,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: gutter),
+                          child: _desktopListContents(context),
+                        ),
                       ),
-              ),
-            ),
+                    ),
+                  ],
+                ),
           ),
         ],
       ),

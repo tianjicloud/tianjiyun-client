@@ -616,7 +616,7 @@ class _PackageListState extends ConsumerState<_PackageList>
     final selected = ref
         .watch(accessControlStateProvider.select((state) => state.currentList))
         .toSet();
-    return Scrollbar(
+    return TjScrollbar(
       controller: _controller,
       child: PrismListView(
         controller: _controller,

@@ -74,29 +74,36 @@ class AdvancedConfigView extends StatelessWidget {
       desktopCrumb: desktopCrumb,
       children: [
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            // A desktop page keeps the 680 column of the T3 pages.
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: ListView(
-                padding: EdgeInsets.only(bottom: 16 + context.bottomInset),
-                children: [
-                  TjNotice(
-                    dense: true,
-                    level: TjNoticeLevel.warn,
-                    title: appLocalizations.advancedConfigNotice,
-                  ),
-                  const SizedBox(height: 10),
-                  _Group(
-                    title: appLocalizations.advancedConfigGroup,
-                    items: items,
-                  ),
-                  const SizedBox(height: 10),
-                  _Group(title: appLocalizations.resources, items: customItems),
-                ],
-              ),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              ViewScope.isMobileOf(context) ? 0 : TjSpace.pageGutter(context),
+              0,
+              ViewScope.isMobileOf(context) ? 0 : TjSpace.pageGutter(context),
+              16 + context.bottomInset,
             ),
+            children: [
+              TjDesktopContent(
+                child: TjNotice(
+                  dense: true,
+                  level: TjNoticeLevel.warn,
+                  title: appLocalizations.advancedConfigNotice,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TjDesktopContent(
+                child: _Group(
+                  title: appLocalizations.advancedConfigGroup,
+                  items: items,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TjDesktopContent(
+                child: _Group(
+                  title: appLocalizations.resources,
+                  items: customItems,
+                ),
+              ),
+            ],
           ),
         ),
       ],

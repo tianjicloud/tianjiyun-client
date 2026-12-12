@@ -170,31 +170,37 @@ class TjSubpageLayout extends StatelessWidget {
               0.0,
               constraints.maxWidth,
             );
-            return Align(
-              alignment: AlignmentDirectional.topStart,
-              child: SizedBox(
-                width: contentWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TjDesktopSubpageBar(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(
+                    width: contentWidth,
+                    child: TjDesktopSubpageBar(
                       title: title,
                       crumb: desktopCrumb,
                       actions: actions,
                     ),
-                    const SizedBox(height: TjSpace.sm),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: gutter),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: children,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: TjSpace.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final child in children)
+                        if (child is Expanded || child is Flexible)
+                          child
+                        else
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: gutter),
+                            child: child,
+                          ),
+                    ],
+                  ),
+                ),
+              ],
             );
           },
         ),

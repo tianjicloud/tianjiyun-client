@@ -43,7 +43,9 @@ class LogRecordsView extends ConsumerWidget {
       ],
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
+          padding: EdgeInsets.symmetric(
+            horizontal: ViewScope.isMobileOf(context) ? TjSpace.xxs : 0,
+          ),
           child: Text(
             l10n.logRecordsDescription,
             style: TjText.footnote(context),
@@ -51,12 +53,14 @@ class LogRecordsView extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: TjSpace.contentMaxWidth,
-              ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              ViewScope.isMobileOf(context) ? 0 : TjSpace.pageGutter(context),
+              0,
+              ViewScope.isMobileOf(context) ? 0 : TjSpace.pageGutter(context),
+              MediaQuery.paddingOf(context).bottom + TjSpace.xl,
+            ),
+            child: TjDesktopContent(
               child: data.when(
                 loading: () => const Center(child: ActivityIndicator.page()),
                 error: (_, _) => _RetryMessage(
@@ -73,35 +77,30 @@ class LogRecordsView extends ConsumerWidget {
                     }
                     return TjEmpty(message: l10n.logRecordsEmpty);
                   }
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + TjSpace.xl,
-                    ),
-                    child: SurfaceScope(
-                      level: level,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: level.colorOf(scheme),
-                          shape: TjRadius.cardShape,
-                          shadows: TjElevation.card(context),
-                        ),
-                        child: Column(
-                          children: [
-                            for (
-                              var index = 0;
-                              index < value.items.length;
-                              index++
-                            ) ...[
-                              if (index > 0) const _FullWidthDivider(),
-                              _LogRecordRow(
-                                key: ValueKey(
-                                  'log-record:${value.items[index].code}',
-                                ),
-                                record: value.items[index],
+                  return SurfaceScope(
+                    level: level,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: level.colorOf(scheme),
+                        shape: TjRadius.cardShape,
+                        shadows: TjElevation.card(context),
+                      ),
+                      child: Column(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < value.items.length;
+                            index++
+                          ) ...[
+                            if (index > 0) const _FullWidthDivider(),
+                            _LogRecordRow(
+                              key: ValueKey(
+                                'log-record:${value.items[index].code}',
                               ),
-                            ],
+                              record: value.items[index],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   );

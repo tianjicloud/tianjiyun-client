@@ -114,17 +114,38 @@ class DiagnosticsView extends ConsumerWidget {
     final isLoading = _isLoading(ref);
     final hasResult = _hasDiagnosticResult(ref);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    Widget logUploadAction() => _FooterButton(
+      label: strings.logUploadAction,
+      isPrimary: false,
+      onPressed: () => showLogUploadSheet(context: context, ref: ref),
+    );
+    Widget primaryAction() => KeyedSubtree(
+      key: const ValueKey('diagnosticsRunButtonLabel'),
+      child: _FooterButton(
+        label: isLoading
+            ? null
+            : hasResult
+            ? strings.diagnosticsRunAgain
+            : strings.diagnosticsStart,
+        isPrimary: true,
+        enabled: !isLoading,
+        onPressed: isLoading ? null : () => refreshDiagnostics(ref),
+      ),
+    );
     return TjSubpageLayout(
       title: strings.diagnosticsTitle,
       desktopCrumb: desktopCrumb,
       children: [
         Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: TjSpace.xs),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: TjSpace.xs),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: ViewScope.isMobileOf(context)
+                    ? 0
+                    : TjSpace.pageGutter(context),
+              ),
+              child: TjDesktopContent(
                 child: DiagnosticsPanel(
                   onRun: () => refreshDiagnostics(ref),
                   isLoading: isLoading,
@@ -145,37 +166,22 @@ class DiagnosticsView extends ConsumerWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox(
-              width: ViewScope.isMobileOf(context) ? double.infinity : 560,
-              child: Row(
-                spacing: 10,
-                children: [
-                  Expanded(
-                    child: _FooterButton(
-                      label: strings.logUploadAction,
-                      isPrimary: false,
-                      onPressed: () =>
-                          showLogUploadSheet(context: context, ref: ref),
+              width: ViewScope.isMobileOf(context)
+                  ? double.infinity
+                  : TjSpace.contentMaxWidth,
+              child: ViewScope.isMobileOf(context)
+                  ? Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(child: logUploadAction()),
+                        Expanded(child: primaryAction()),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: TjSpace.xs,
+                      children: [logUploadAction(), primaryAction()],
                     ),
-                  ),
-                  Expanded(
-                    child: KeyedSubtree(
-                      key: const ValueKey('diagnosticsRunButtonLabel'),
-                      child: _FooterButton(
-                        label: isLoading
-                            ? null
-                            : hasResult
-                            ? strings.diagnosticsRunAgain
-                            : strings.diagnosticsStart,
-                        isPrimary: true,
-                        enabled: !isLoading,
-                        onPressed: isLoading
-                            ? null
-                            : () => refreshDiagnostics(ref),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -463,6 +469,7 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
     final list = SurfaceScope(
       level: level,
       child: DecoratedBox(
+        key: const ValueKey('diagnostics-checks-card'),
         decoration: ShapeDecoration(
           color: level.colorOf(scheme),
           shape: TjRadius.cardShape,
@@ -488,24 +495,18 @@ class _DiagnosticsPanelState extends ConsumerState<DiagnosticsPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (isLoading) ...[
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: TjSpace.xxs),
-            child: Text(
-              strings.diagnosticsRunning,
-              style: TjText.footnote(context),
-            ),
-          ),
+          Text(strings.diagnosticsRunning, style: TjText.footnote(context)),
           const SizedBox(height: 10),
           list,
         ] else ...[
-          _SummaryBanner(failed: failed, summary: summary),
+          KeyedSubtree(
+            key: const ValueKey('diagnostics-summary'),
+            child: _SummaryBanner(failed: failed, summary: summary),
+          ),
           const SizedBox(height: 10),
           list,
           const SizedBox(height: TjSpace.xs),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: TjSpace.md),
-            child: Text(footnote, style: TjText.caption(context)),
-          ),
+          Text(footnote, style: TjText.caption(context)),
         ],
         if (widget.showRunButton) ...[
           const SizedBox(height: TjSpace.sm),
