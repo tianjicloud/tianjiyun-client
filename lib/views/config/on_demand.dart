@@ -7,7 +7,6 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:prism_ui/prism_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +46,7 @@ class _OnDemandViewState extends ConsumerState<OnDemandView> {
       dialogs.showAlert(
         title: appLocalizations.locationPermissionRequired,
         message: TextSpan(
-          style: AppTextStyle.subheadline.of(context),
+          style: TjText.rowTitle(context),
           text: appLocalizations.locationPermissionGuide(appName),
         ),
       );

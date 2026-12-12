@@ -451,20 +451,16 @@ class _InlineSearchField extends StatelessWidget {
                     autofocus: true,
                     maxLines: 1,
                     textAlignVertical: TextAlignVertical.center,
-                    style: AppTextStyle.custom(
+                    style: TjText.rowTitle(
                       context,
-                      size: 15,
-                      leading: 20,
                     ).copyWith(color: scheme.onSurface),
                     onChanged: onChanged,
                     decoration: InputDecoration.collapsed(
                       hintText: controller.text.isEmpty
                           ? context.appLocalizations.businessSearchHint
                           : null,
-                      hintStyle: AppTextStyle.custom(
+                      hintStyle: TjText.rowTitle(
                         context,
-                        size: 15,
-                        leading: 20,
                       ).copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ),
@@ -474,10 +470,8 @@ class _InlineSearchField extends StatelessWidget {
                   Text(
                     context.appLocalizations.businessSearchEscClose,
                     maxLines: 1,
-                    style: AppTextStyle.custom(
+                    style: TjText.captionRegular(
                       context,
-                      size: 12,
-                      leading: 16,
                     ).copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ],
@@ -503,10 +497,8 @@ class _SearchResultCount extends StatelessWidget {
         context.appLocalizations.businessSearchResultCount(count),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.custom(
+        style: TjText.captionRegular(
           context,
-          size: 12,
-          leading: 17,
         ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
     );
@@ -655,10 +647,8 @@ class _SearchFilterHint extends StatelessWidget {
           Text(
             context.appLocalizations.businessSearchFilterHint,
             textAlign: TextAlign.center,
-            style: AppTextStyle.custom(
+            style: TjText.footnote(
               context,
-              size: 13,
-              leading: 18,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
@@ -698,12 +688,9 @@ class _LinesHeader extends StatelessWidget {
         ? TjPageToolbar.topOf(context)
         : 14.0;
     final gutter = desktop ? 32.0 : 12.0;
-    final titleStyle = AppTextStyle.custom(
-      context,
-      size: desktop ? 22 : 26,
-      leading: desktop ? 28 : 32,
-      weight: FontWeight.w700,
-    ).copyWith(color: context.colorScheme.onSurface);
+    final titleStyle =
+        (desktop ? TjText.desktopTitle(context) : TjText.title1(context))
+            .copyWith(color: context.colorScheme.onSurface);
     return MacOSWindowDragArea(
       enabled: MacOSStyle.of(context),
       child: Padding(
@@ -793,18 +780,14 @@ class _DesktopSearchField extends StatelessWidget {
                   focusNode: focusNode,
                   maxLines: 1,
                   textAlignVertical: TextAlignVertical.center,
-                  style: AppTextStyle.custom(
+                  style: TjText.footnote(
                     context,
-                    size: 13,
-                    leading: 18,
                   ).copyWith(color: scheme.onSurface),
                   onChanged: onChanged,
                   decoration: InputDecoration.collapsed(
                     hintText: context.appLocalizations.businessSearchHint,
-                    hintStyle: AppTextStyle.custom(
+                    hintStyle: TjText.footnote(
                       context,
-                      size: 13,
-                      leading: 18,
                     ).copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
@@ -899,10 +882,8 @@ class _DelayTestAction extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Text(
                     l10n.businessDelayTestShort,
-                    style: AppTextStyle.custom(
+                    style: TjText.footnote(
                       context,
-                      size: 13,
-                      leading: 18,
                     ).copyWith(color: context.colorScheme.onSurface),
                   ),
                 ],
@@ -1086,7 +1067,7 @@ class _MoreButton extends ConsumerWidget {
         width: 220,
         itemHeight: 38,
         glyphSize: 16,
-        labelSize: 13.5,
+        labelSize: 13,
         labelLeading: 18,
         rowPadding: 10,
         items: [
@@ -1399,10 +1380,8 @@ class _PanelNavRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(
+                  style: TjText.rowTitle(
                     context,
-                    size: 15,
-                    leading: 20,
                   ).copyWith(color: scheme.onSurface),
                 ),
               ),
@@ -1482,10 +1461,8 @@ class _DesktopGroupCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
                 context.appLocalizations.businessGroupHeader,
-                style: AppTextStyle.custom(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 17,
                 ).copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
@@ -1534,21 +1511,17 @@ class _DesktopGroupRow extends StatelessWidget {
                   _cleanGroupName(group.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(
+                  style: BusinessText.sidebarNav(
                     context,
-                    size: 13.5,
-                    leading: 18,
-                    weight: selected ? FontWeight.w600 : FontWeight.w400,
+                    selected: selected,
                   ).copyWith(color: scheme.onSurface),
                 ),
               ),
               const SizedBox(width: 10),
               Text(
                 '${group.all.length}',
-                style: AppTextStyle.custom(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(width: 6),
@@ -1850,22 +1823,15 @@ class _ExitNoticeBar extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     message,
-                    style: AppTextStyle.custom(
-                      context,
-                      size: 13,
-                      leading: 18,
-                    ).copyWith(color: foreground),
+                    style: TjText.footnote(context).copyWith(color: foreground),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   l10n.selectionRecheck,
                   maxLines: 1,
-                  style: AppTextStyle.custom(
+                  style: TjText.footnoteStrong(
                     context,
-                    size: 13,
-                    leading: 18,
-                    weight: FontWeight.w600,
                   ).copyWith(color: foreground),
                 ),
               ],

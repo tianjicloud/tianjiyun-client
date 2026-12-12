@@ -274,13 +274,8 @@ class _BusinessSettingsCategoryItem extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      AppTextStyle.custom(
-                        context,
-                        size: 13.5,
-                        leading: 18,
-                        weight: selected ? FontWeight.w600 : FontWeight.w400,
-                      ).copyWith(
+                  style: BusinessText.sidebarNav(context, selected: selected)
+                      .copyWith(
                         color: selected
                             ? scheme.onSurface
                             : scheme.onSurfaceVariant,
@@ -437,11 +432,8 @@ class _BusinessSettingsHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(
+                style: TjText.title2(
                   context,
-                  size: 17,
-                  leading: 22,
-                  weight: FontWeight.w600,
                 ).copyWith(color: context.colorScheme.onSurface),
               ),
             ),

@@ -61,8 +61,11 @@ class TestApp extends StatelessWidget {
       remoteFocus: remoteFocus,
       liquidGlass: liquidGlass,
       debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-      builder: (context, child) =>
-          MacOSPlatformStyle(child: wrapViewScopes(context, child!)),
+      builder: (context, child) => BannerHost(
+        stacked: false,
+        topInset: 0,
+        child: MacOSPlatformStyle(child: wrapViewScopes(context, child!)),
+      ),
       home: homeBuilder(child),
     );
     return overrides.isNotEmpty || wrapInProviderScope
@@ -126,7 +129,11 @@ class HostApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       home: home,
       onGenerateRoute: onGenerateRoute,
-      builder: builder,
+      builder: (context, child) => BannerHost(
+        stacked: false,
+        topInset: 0,
+        child: builder?.call(context, child) ?? child!,
+      ),
       theme: theme,
       darkTheme: darkTheme,
       themeMode: themeMode,

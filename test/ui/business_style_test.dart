@@ -61,10 +61,8 @@ void main() {
     final context = await _context(tester);
     final mono = FontFamily.jetBrainsMono.value;
     for (final style in [
-      BusinessText.dnsDomain(context),
       BusinessText.proxyProtocol(context),
       BusinessText.customRuleContent(context),
-      BusinessText.mobileSubscriptionMetric(context),
       BusinessText.inlineIp(context),
     ]) {
       expect(style.fontFamily, mono);
@@ -73,9 +71,8 @@ void main() {
       BusinessText.quickLineDelay(context),
       BusinessText.dnsPreviewTitle(context),
       BusinessText.customEditorTitle(context),
-      BusinessText.mobileSubscriptionTitle(context),
-      BusinessText.mobileSubscriptionLargeUnit(context),
-      BusinessText.mobileSubscriptionUnit(context),
+      BusinessText.subscriptionPlanName(context),
+      BusinessText.subscriptionMetricValue(context),
       BusinessText.quickMetaCompact(context),
     ]) {
       expect(style.fontFamily, isNot(mono));
@@ -143,8 +140,13 @@ void main() {
       BusinessText.countryCode(context),
       BusinessText.proxyProtocol(context),
       BusinessText.subscriptionTitle(context),
-      BusinessText.subscriptionMetric(context),
-      BusinessText.subscriptionSecondaryValue(context),
+      BusinessText.subscriptionPlanName(context, desktop: true),
+      BusinessText.subscriptionMetricValue(context, desktop: true),
+      BusinessText.homeBrand(context),
+      BusinessText.homeLineName(context, desktop: false),
+      BusinessText.homeMetricValue(context, desktop: false),
+      BusinessText.homeUsageValue(context, desktop: true),
+      BusinessText.appInitial(context, size: 30),
       BusinessText.linesNodeTitle(context, emphasized: false),
       BusinessText.linesNodeTitle(context, emphasized: true),
       BusinessText.notice(context),
@@ -156,7 +158,6 @@ void main() {
       BusinessText.diagnosticsCheckTitle(context, mobile: true),
       BusinessText.controlLabel(context),
       BusinessText.sceneNote(context),
-      BusinessText.toggleTitle(context),
     ];
     for (final style in styles) {
       expect(style.fontSize, isNotNull);

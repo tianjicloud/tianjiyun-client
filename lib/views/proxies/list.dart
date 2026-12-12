@@ -828,7 +828,9 @@ class _SelectedProxyName extends ConsumerWidget {
       proxyName,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTextStyle.caption1.of(context, emphasized: true).toLight,
+      style: TjText.captionStrong(
+        context,
+      ).copyWith(color: context.colorScheme.onSurface).toLight,
     );
   }
 }
@@ -876,9 +878,9 @@ class _GroupActions extends StatelessWidget {
           else
             Text(
               _groupTypeLabel(context, groupType),
-              style: AppTextStyle.caption1
-                  .of(context, emphasized: true)
-                  .toLight,
+              style: TjText.captionStrong(
+                context,
+              ).copyWith(color: context.colorScheme.onSurface).toLight,
             ),
           const SizedBox(width: 6),
           MacOSPressFeedback(

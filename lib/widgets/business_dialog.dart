@@ -75,13 +75,8 @@ class BusinessDialogBody extends StatelessWidget {
   final TextAlign textAlign;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: textAlign,
-    style: TjText.bodySmall(
-      context,
-    ).copyWith(color: context.colorScheme.onSurfaceVariant),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, textAlign: textAlign, style: TjText.subheadline(context));
 }
 
 class BusinessDialogButton extends StatelessWidget {

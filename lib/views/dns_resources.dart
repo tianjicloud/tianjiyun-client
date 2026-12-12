@@ -7,6 +7,7 @@ import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_clash/ui/tj/tj.dart';
 
 class DnsResourcesView extends ConsumerWidget {
   const DnsResourcesView({super.key});
@@ -67,17 +68,13 @@ class DnsResourcesView extends ConsumerWidget {
                                   context
                                       .appLocalizations
                                       .routingResourcesDesktop,
-                                  style: AppTextStyle.subheadline.of(
-                                    context,
-                                    emphasized: true,
-                                  ),
+                                  style: TjText.subheadlineStrong(context),
                                 ),
                                 Text(
                                   context
                                       .appLocalizations
                                       .routingResourcesSubtitle,
-                                  style: AppTextStyle.caption1
-                                      .of(context)
+                                  style: TjText.captionRegular(context)
                                       .copyWith(
                                         color: context
                                             .colorScheme
@@ -113,11 +110,9 @@ class DnsResourcesView extends ConsumerWidget {
                           context.appLocalizations.desktopResourceUpdateNote(
                             updateHours,
                           ),
-                          style: AppTextStyle.caption1
-                              .of(context)
-                              .copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
+                          style: TjText.captionRegular(context).copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                   ],
@@ -179,9 +174,9 @@ class _HeaderLabel extends StatelessWidget {
     padding: const EdgeInsetsDirectional.only(start: 12),
     child: Text(
       label,
-      style: AppTextStyle.caption1
-          .of(context)
-          .copyWith(color: context.colorScheme.onSurfaceVariant),
+      style: TjText.captionRegular(
+        context,
+      ).copyWith(color: context.colorScheme.onSurfaceVariant),
     ),
   );
 }
@@ -204,13 +199,11 @@ class _HeaderChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: Text(
         label,
-        style: AppTextStyle.caption1
-            .of(context)
-            .copyWith(
-              color: selected
-                  ? context.colorScheme.onPrimaryContainer
-                  : context.colorScheme.onSurface,
-            ),
+        style: TjText.captionRegular(context).copyWith(
+          color: selected
+              ? context.colorScheme.onPrimaryContainer
+              : context.colorScheme.onSurface,
+        ),
       ),
     ),
   );

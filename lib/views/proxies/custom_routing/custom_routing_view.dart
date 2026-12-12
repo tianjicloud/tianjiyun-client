@@ -528,10 +528,8 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
                       l10n.customRoutingDescription,
-                      style: AppTextStyle.custom(
+                      style: TjText.footnote(
                         context,
-                        size: 13,
-                        leading: 19,
                       ).copyWith(color: context.colorScheme.onSurfaceVariant),
                     ),
                   ),
@@ -609,10 +607,8 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
                     route.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.custom(
+                    style: TjText.rowTitle(
                       context,
-                      size: 15,
-                      leading: 20,
                     ).copyWith(color: context.colorScheme.onSurface),
                   ),
                   subtitle: route.unavailable
@@ -744,8 +740,8 @@ class _RulesPageHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: desktop
-                    ? AppTextStyle.title2.of(context, emphasized: true)
-                    : AppTextStyle.headline.of(context),
+                    ? TjText.desktopTitle(context)
+                    : TjText.title2(context),
               ),
             ),
             if (action != null) ...[const SizedBox(width: TjSpace.sm), action],
@@ -788,10 +784,8 @@ class _AddRuleButton extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: AppTextStyle.custom(
+                style: TjText.footnote(
                   context,
-                  size: 13,
-                  leading: 18,
                 ).copyWith(color: scheme.onSurface),
               ),
             ],
@@ -826,11 +820,7 @@ class _TunNoticeBar extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.customRoutingTunNotice,
-                style: AppTextStyle.custom(
-                  context,
-                  size: 13,
-                  leading: 18,
-                ).copyWith(color: foreground),
+                style: TjText.footnote(context).copyWith(color: foreground),
               ),
             ),
             const SizedBox(width: TjSpace.xs),
@@ -841,11 +831,8 @@ class _TunNoticeBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: Text(
                 l10n.customRoutingTunEnable,
-                style: AppTextStyle.custom(
+                style: TjText.footnoteStrong(
                   context,
-                  size: 13,
-                  leading: 18,
-                  weight: FontWeight.w600,
                 ).copyWith(color: foreground),
               ),
             ),
@@ -874,11 +861,7 @@ class _SyncStatusRow extends StatelessWidget {
       ),
       _SyncState.local => scheme.onSurfaceVariant,
     };
-    final style = AppTextStyle.custom(
-      context,
-      size: 12,
-      leading: 16,
-    ).copyWith(color: color);
+    final style = TjText.captionRegular(context).copyWith(color: color);
     return Row(
       children: [
         if (state == _SyncState.synced) ...[
@@ -915,10 +898,8 @@ class _ExitSheetFooter extends StatelessWidget {
       Text(
         preview,
         textAlign: TextAlign.center,
-        style: AppTextStyle.custom(
+        style: TjText.captionRegular(
           context,
-          size: 12,
-          leading: 16,
         ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
       const SizedBox(height: TjSpace.xs),
@@ -1213,20 +1194,16 @@ class SiteRulesSection extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.custom(
+        style: TjText.rowTitle(
           context,
-          size: 15,
-          leading: 20,
         ).copyWith(color: context.colorScheme.onSurface),
       ),
       subtitle: Text(
         _siteTargetName(data, rule.target, l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.custom(
+        style: TjText.captionRegular(
           context,
-          size: 12,
-          leading: 17,
         ).copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
       trailing: RulesSwitch(
@@ -1654,10 +1631,8 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.customRoutingInstalledCount(total, selected),
-            style: AppTextStyle.custom(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
@@ -1725,10 +1700,8 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.appProxyManualInlineLabel,
-            style: AppTextStyle.custom(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ),
@@ -1788,10 +1761,8 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               l10n.siteRulesDomainLabel,
-              style: AppTextStyle.custom(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 16,
               ).copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
@@ -1802,7 +1773,7 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
               key: const ValueKey('rules-domain-field'),
               controller: _domainController,
               autocorrect: false,
-              style: AppTextStyle.custom(context, size: 15, leading: 20),
+              style: TjText.rowTitle(context),
               decoration: InputDecoration(
                 filled: true,
                 fillColor: SurfaceLevel.block.colorOf(scheme),
@@ -1824,10 +1795,9 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               _domainError ?? l10n.customRoutingDomainHelper,
-              style: AppTextStyle.custom(context, size: 12, leading: 16)
-                  .copyWith(
-                    color: hasError ? scheme.error : scheme.onSurfaceVariant,
-                  ),
+              style: TjText.captionRegular(context).copyWith(
+                color: hasError ? scheme.error : scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -1867,10 +1837,8 @@ class _AddRuleSheetState extends ConsumerState<_AddRuleSheet> {
         const SizedBox(height: TjSpace.sm),
         Text(
           l10n.customRoutingServicesHint,
-          style: AppTextStyle.custom(
+          style: TjText.captionRegular(
             context,
-            size: 12,
-            leading: 16,
           ).copyWith(color: context.colorScheme.onSurfaceVariant),
         ),
       ],
@@ -1939,14 +1907,12 @@ class _RulesInputFieldState extends State<_RulesInputField> {
         controller: widget.controller,
         focusNode: _focusNode,
         autocorrect: false,
-        style: AppTextStyle.custom(context, size: 15, leading: 20),
+        style: TjText.rowTitle(context),
         onChanged: widget.onChanged,
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: AppTextStyle.custom(
+          hintStyle: TjText.rowTitle(
             context,
-            size: 15,
-            leading: 20,
           ).copyWith(color: scheme.onSurfaceVariant),
           filled: true,
           fillColor: SurfaceLevel.block.colorOf(scheme),
@@ -2055,17 +2021,15 @@ class _InstalledAppRow extends StatelessWidget {
                   candidate.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(context, size: 15, leading: 20),
+                  style: TjText.rowTitle(context),
                 ),
                 if (candidate.subtitle.isNotEmpty)
                   Text(
                     candidate.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.custom(
+                    style: TjText.micro(
                       context,
-                      size: 11.5,
-                      leading: 14,
                     ).toJetBrainsMono.copyWith(color: scheme.onSurfaceVariant),
                   ),
               ],
@@ -2075,10 +2039,8 @@ class _InstalledAppRow extends StatelessWidget {
           if (added)
             Text(
               context.appLocalizations.appProxyAddedBadge,
-              style: AppTextStyle.custom(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 16,
               ).copyWith(color: scheme.onSurfaceVariant),
             )
           else
@@ -2131,21 +2093,14 @@ class _PermissionPrompt extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTextStyle.custom(
-              context,
-              size: 18,
-              leading: 24,
-              weight: FontWeight.w700,
-            ),
+            style: TjText.sheetTitle(context),
           ),
           const SizedBox(height: 12),
           Text(
             description,
             textAlign: TextAlign.center,
-            style: AppTextStyle.custom(
+            style: TjText.bodySmall(
               context,
-              size: 14,
-              leading: 21,
             ).copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
@@ -2179,11 +2134,7 @@ class _RulesInfoNotice extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: AppTextStyle.custom(
-                  context,
-                  size: 13,
-                  leading: 18,
-                ).copyWith(color: accent),
+                style: TjText.footnote(context).copyWith(color: accent),
               ),
             ),
           ],
@@ -2211,7 +2162,7 @@ class _AddPickRow extends StatelessWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyle.subheadline.of(context),
+        style: TjText.rowTitle(context),
       ),
       trailing: RulesSelectionMark(selected: selected, size: 22),
       onTap: onTap,
@@ -2249,16 +2200,14 @@ class _ServiceTile extends StatelessWidget {
               preset.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.custom(context, size: 14, leading: 20),
+              style: TjText.bodySmall(context),
             ),
           ),
           if (added)
             Text(
               context.appLocalizations.appProxyAddedBadge,
-              style: AppTextStyle.custom(
+              style: TjText.micro(
                 context,
-                size: 11,
-                leading: 14,
               ).copyWith(color: scheme.onSurfaceVariant),
             )
           else
@@ -2365,10 +2314,8 @@ class _ExitPickerState extends ConsumerState<CustomRoutingExitPicker> {
               const SizedBox(height: TjSpace.md),
               Text(
                 context.appLocalizations.customRoutingByRegion,
-                style: AppTextStyle.custom(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: context.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: TjSpace.xs),
@@ -2551,10 +2498,8 @@ class _SiteExitOptionsState extends State<_SiteExitOptions> {
               const SizedBox(height: TjSpace.md),
               Text(
                 l10n.customRoutingByRegion,
-                style: AppTextStyle.custom(
+                style: TjText.captionRegular(
                   context,
-                  size: 12,
-                  leading: 16,
                 ).copyWith(color: context.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: TjSpace.xs),

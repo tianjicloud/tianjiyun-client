@@ -11,7 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/test_app.dart';
 import 'helpers/test_profiles.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:fl_clash/ui/alert_dialog.dart';
+import 'package:fl_clash/ui/banner.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

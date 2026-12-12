@@ -542,10 +542,8 @@ class ProxyGroupsSummaryCard extends ConsumerWidget {
             Text(
               appLocalizations.proxyGroup,
               maxLines: 1,
-              style: AppTextStyle.custom(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 16,
               ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
             if (groups.isEmpty) ...[
@@ -553,17 +551,17 @@ class ProxyGroupsSummaryCard extends ConsumerWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(context, size: 12, leading: 16),
+                style: TjText.captionRegular(
+                  context,
+                ).copyWith(color: context.colorScheme.onSurface),
               ),
               if (subtitle != null)
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.custom(
+                  style: TjText.micro(
                     context,
-                    size: 11,
-                    leading: 15,
                   ).copyWith(color: context.colorScheme.onSurfaceVariant),
                 ),
             ] else

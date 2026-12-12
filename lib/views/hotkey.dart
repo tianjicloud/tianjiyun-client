@@ -221,8 +221,10 @@ class _KeyCap extends StatelessWidget {
         ? colorScheme.onErrorContainer
         : colorScheme.onSurfaceVariant;
     final textStyle = isLarge
-        ? AppTextStyle.headline.of(context)
-        : AppTextStyle.caption1.of(context, emphasized: true);
+        ? TjText.title2(context)
+        : TjText.captionStrong(
+            context,
+          ).copyWith(color: context.colorScheme.onSurface);
     return Container(
       constraints: BoxConstraints(minWidth: side, minHeight: side),
       padding: EdgeInsets.symmetric(horizontal: isLarge ? 12 : 7),
@@ -360,9 +362,9 @@ class _HotKeyRecorderState extends ConsumerState<HotKeyRecorder> {
       content = Text(
         context.appLocalizations.pressKeyboard,
         textAlign: TextAlign.center,
-        style: AppTextStyle.body
-            .of(context)
-            .copyWith(color: colorScheme.onSurfaceVariant),
+        style: TjText.body(
+          context,
+        ).copyWith(color: colorScheme.onSurfaceVariant),
       );
     }
     final level = context.raisedSurfaceLevel;
@@ -410,10 +412,7 @@ class _HotKeyRecorderState extends ConsumerState<HotKeyRecorder> {
     }
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Text(
-        text,
-        style: AppTextStyle.subheadline.of(context).copyWith(color: color),
-      ),
+      child: Text(text, style: TjText.rowTitle(context).copyWith(color: color)),
     );
   }
 

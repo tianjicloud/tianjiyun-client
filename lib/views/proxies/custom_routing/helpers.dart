@@ -93,11 +93,9 @@ class CustomRoutingAppIcon extends StatelessWidget {
               child: Center(
                 child: Text(
                   displayInitial,
-                  style: AppTextStyle.custom(
+                  style: BusinessText.appInitial(
                     context,
-                    size: size * 0.47,
-                    leading: size * 0.6,
-                    weight: FontWeight.w700,
+                    size: size,
                   ).copyWith(color: BusinessPalette.onBlue),
                 ),
               ),

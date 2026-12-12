@@ -318,10 +318,8 @@ class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
               const SizedBox(width: 6),
               Text(
                 l10n.copy,
-                style: AppTextStyle.custom(
+                style: TjText.footnote(
                   context,
-                  size: 13,
-                  leading: 18,
                 ).copyWith(color: accentInkOf(context.colorScheme)),
               ),
             ],
@@ -346,10 +344,8 @@ class _IpPurePanelState extends ConsumerState<_IpPurePanel> {
   }
 
   TextStyle _valueStyle(BuildContext context, {Color? color}) =>
-      AppTextStyle.custom(
+      TjText.bodySmall(
         context,
-        size: 14,
-        leading: 20,
       ).copyWith(color: color ?? context.colorScheme.onSurfaceVariant);
 }
 
@@ -449,10 +445,8 @@ class _IpPureRow extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.custom(
+                style: TjText.rowTitle(
                   context,
-                  size: 15,
-                  leading: 20,
                 ).copyWith(color: error ? scheme.error : scheme.onSurface),
               ),
             ),
@@ -468,10 +462,8 @@ class _IpPureRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: AppTextStyle.custom(
+                      style: TjText.bodySmall(
                         context,
-                        size: 14,
-                        leading: 20,
                       ).copyWith(color: scheme.onSurfaceVariant),
                     ),
               ),
@@ -508,7 +500,7 @@ class _RetryLink extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Text(
           label,
-          style: AppTextStyle.custom(context, size: 13, leading: 19).copyWith(
+          style: TjText.footnote(context).copyWith(
             color: onPressed == null
                 ? scheme.onSurfaceVariant
                 : accentInkOf(scheme),

@@ -11,6 +11,7 @@ import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/views/theme_presets.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -372,35 +373,59 @@ void main() {
   });
 
   group('page header', () {
-    for (final size in const [Size(390, 844), Size(1280, 800)]) {
-      testWidgets('uses the shared T2 header at ${size.width}', (tester) async {
-        system.isDesktopOverride = size.width > 800;
-        await pumpAt(tester, size);
-        final header = find.byKey(const ValueKey('appearance-header'));
-        expect(header, findsOneWidget);
-        expect(tester.widget(header), isA<TjSubpageHeader>());
-        final back = find.descendant(
+    testWidgets('uses the shared T2 header at 390', (tester) async {
+      system.isDesktopOverride = false;
+      await pumpAt(tester, const Size(390, 844));
+      final header = find.byKey(const ValueKey('appearance-header'));
+      expect(header, findsOneWidget);
+      expect(tester.widget(header), isA<TjSubpageHeader>());
+      final back = find.descendant(
+        of: header,
+        matching: find.byType(TjSubpageBackButton),
+      );
+      expect(
+        tester.getSize(
+          find.descendant(of: back, matching: find.byType(PressSurface)),
+        ),
+        const Size(36, 36),
+      );
+      expect(
+        find.descendant(of: header, matching: find.byTooltip('Back')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
           of: header,
-          matching: find.byType(TjSubpageBackButton),
-        );
-        expect(
-          tester.getSize(
-            find.descendant(of: back, matching: find.byType(PressSurface)),
-          ),
-          const Size(36, 36),
-        );
-        expect(
-          find.descendant(of: header, matching: find.byTooltip('Back')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: header,
-            matching: find.text('Appearance and personalization'),
-          ),
-          findsOneWidget,
-        );
-      });
-    }
+          matching: find.text('Appearance and personalization'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('uses the desktop "Settings / title" bar at 22/700 at 1280', (
+      tester,
+    ) async {
+      system.isDesktopOverride = true;
+      addTearDown(() => system.isDesktopOverride = null);
+      await pumpAt(tester, const Size(1280, 800));
+      final header = find.byKey(const ValueKey('appearance-header'));
+      expect(header, findsOneWidget);
+      expect(tester.widget(header), isA<TjDesktopSubpageBar>());
+      expect(
+        find.descendant(
+          of: header,
+          matching: find.byType(TjDesktopBackChevron),
+        ),
+        findsOneWidget,
+      );
+      final title = find.descendant(
+        of: header,
+        matching: find.text('Settings / Appearance and personalization'),
+      );
+      expect(title, findsOneWidget);
+      final style = tester.renderObject<RenderParagraph>(title).text.style!;
+      expect(style.fontSize, 22);
+      expect(style.fontWeight, FontWeight.w700);
+    });
   });
 }

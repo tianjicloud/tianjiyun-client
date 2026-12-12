@@ -165,9 +165,9 @@ class TrackerInfoItem extends ConsumerWidget {
   Widget _buildHeader(BuildContext context) {
     final network = Text(
       trackerInfo.metadata.network.toUpperCase(),
-      style: AppTextStyle.caption1
-          .of(context, emphasized: true)
-          .copyWith(color: context.colorScheme.onSurfaceVariant),
+      style: TjText.captionStrong(
+        context,
+      ).copyWith(color: context.colorScheme.onSurfaceVariant),
     );
     final mitm = trackerInfo.metadata.mitm;
     if (!isLive) {
@@ -589,9 +589,9 @@ class _BusinessTrackerInfoDetailView extends ConsumerWidget {
                   child: Center(
                     child: Text(
                       initials.toUpperCase(),
-                      style: AppTextStyle.subheadline
-                          .of(context, emphasized: true)
-                          .copyWith(color: BusinessPalette.onBlue),
+                      style: TjText.subheadlineStrong(
+                        context,
+                      ).copyWith(color: BusinessPalette.onBlue),
                     ),
                   ),
                 ),
@@ -616,10 +616,9 @@ class _BusinessTrackerInfoDetailView extends ConsumerWidget {
                 '$endpoint · $network',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .toJetBrainsMono
-                    .copyWith(color: secondary),
+                style: TjText.footnote(
+                  context,
+                ).toJetBrainsMono.copyWith(color: secondary),
               ),
             ],
           ),
@@ -669,9 +668,9 @@ class _BusinessTrackerInfoDetailView extends ConsumerWidget {
           children: [
             Text(
               context.appLocalizations.connectionTrafficPath,
-              style: AppTextStyle.footnote
-                  .of(context)
-                  .copyWith(color: scheme.onSurfaceVariant),
+              style: TjText.footnote(
+                context,
+              ).copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             _PathLine(
@@ -935,9 +934,9 @@ class _PathLine extends StatelessWidget {
                                 value,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTextStyle.caption1
-                                    .of(context)
-                                    .copyWith(color: scheme.onPrimaryContainer),
+                                style: TjText.captionRegular(
+                                  context,
+                                ).copyWith(color: scheme.onPrimaryContainer),
                               ),
                             ),
                           ),
@@ -1013,26 +1012,28 @@ class _ConnectionHeading extends StatelessWidget {
                     process,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.title3.of(context, emphasized: true),
+                    style: TjText.title3(context),
                   ),
                 Text(
                   target,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context),
+                  style: TjText.rowTitle(context),
                 ),
                 if (metadata.host.isNotEmpty)
                   Text(
                     metadata.host,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.footnote.of(context),
+                    style: TjText.footnote(
+                      context,
+                    ).copyWith(color: context.colorScheme.onSurface),
                   ),
                 Text(
                   '${metadata.network.toUpperCase()} · ${trackerInfo.start.showFull}',
-                  style: AppTextStyle.footnote
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  style: TjText.footnote(
+                    context,
+                  ).copyWith(color: context.colorScheme.onSurfaceVariant),
                 ),
                 if (source.isNotEmpty)
                   Row(
@@ -1040,18 +1041,18 @@ class _ConnectionHeading extends StatelessWidget {
                     children: [
                       Text(
                         '${context.appLocalizations.source} ·',
-                        style: AppTextStyle.footnote
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
+                        style: TjText.footnote(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       ),
                       Flexible(
                         child: Text(
                           source,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.footnote.of(context),
+                          style: TjText.footnote(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface),
                         ),
                       ),
                     ],
@@ -1062,18 +1063,18 @@ class _ConnectionHeading extends StatelessWidget {
                     children: [
                       Text(
                         '${context.appLocalizations.destination} ·',
-                        style: AppTextStyle.footnote
-                            .of(context)
-                            .copyWith(
-                              color: context.colorScheme.onSurfaceVariant,
-                            ),
+                        style: TjText.footnote(
+                          context,
+                        ).copyWith(color: context.colorScheme.onSurfaceVariant),
                       ),
                       Flexible(
                         child: Text(
                           destination,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.footnote.of(context),
+                          style: TjText.footnote(
+                            context,
+                          ).copyWith(color: context.colorScheme.onSurface),
                         ),
                       ),
                     ],
@@ -1103,7 +1104,7 @@ class _ConnectionRouteCard extends StatelessWidget {
         children: [
           Text(
             context.appLocalizations.proxyChains,
-            style: AppTextStyle.subheadline.of(context, emphasized: true),
+            style: TjText.subheadlineStrong(context),
           ),
           for (final (index, (label, value)) in route.indexed)
             Row(

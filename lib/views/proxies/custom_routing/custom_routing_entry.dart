@@ -67,11 +67,8 @@ class CustomRoutingEntryCard extends StatelessWidget {
                       l10n.customRoutingTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.custom(
+                      style: TjText.subheadlineStrong(
                         context,
-                        size: 15,
-                        leading: 21,
-                        weight: FontWeight.w600,
                       ).copyWith(color: scheme.onSurface),
                     ),
                     const SizedBox(height: 2),
@@ -79,10 +76,8 @@ class CustomRoutingEntryCard extends StatelessWidget {
                       customRoutingEntrySubtitle(l10n, names),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.custom(
+                      style: TjText.captionRegular(
                         context,
-                        size: 12,
-                        leading: 17,
                       ).copyWith(color: scheme.onSurfaceVariant),
                     ),
                   ],

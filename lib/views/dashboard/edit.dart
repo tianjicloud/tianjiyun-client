@@ -237,10 +237,8 @@ class _BusinessSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             label,
-            style: AppTextStyle.custom(
+            style: TjText.captionRegular(
               context,
-              size: 12,
-              leading: 16,
             ).copyWith(color: context.colorScheme.onSurfaceVariant),
           ),
         ),
@@ -315,10 +313,8 @@ class _BusinessRowTitle extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.custom(
+            style: TjText.rowTitle(
               context,
-              size: 15,
-              leading: 20,
             ).copyWith(color: context.colorScheme.onSurface),
           ),
           if (description != null)
@@ -326,10 +322,8 @@ class _BusinessRowTitle extends StatelessWidget {
               description,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.custom(
+              style: TjText.captionRegular(
                 context,
-                size: 12,
-                leading: 16,
               ).copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
         ],
@@ -384,10 +378,8 @@ class _BusinessFixedRow extends StatelessWidget {
     description: description,
     trailing: Text(
       context.appLocalizations.docked,
-      style: AppTextStyle.custom(
+      style: TjText.captionRegular(
         context,
-        size: 12,
-        leading: 16,
       ).copyWith(color: context.colorScheme.onSurfaceVariant),
     ),
   );
@@ -1133,7 +1125,7 @@ class _AddRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.subheadline.of(context, emphasized: true),
+                  style: TjText.subheadlineStrong(context),
                 ),
                 if (description != null)
                   Text(
