@@ -333,13 +333,13 @@ void main() {
     );
     final runLabel = find.byKey(const ValueKey('diagnosticsRunButtonLabel'));
     expect(rows, findsNWidgets(8));
-    expect(runLabel, findsNothing);
+    expect(runLabel, findsOneWidget);
     expect(
       find.text('Checking each item. This takes about 10 seconds.'),
       findsOneWidget,
     );
     expect(find.text('Diagnosing…'), findsOneWidget);
-    expect(find.text('Upload logs to support'), findsNothing);
+    expect(find.text('Upload logs to support'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     for (final target in [

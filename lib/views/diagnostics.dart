@@ -120,7 +120,7 @@ class DiagnosticsView extends ConsumerWidget {
       children: [
         Expanded(
           child: Align(
-            alignment: Alignment.topCenter,
+            alignment: AlignmentDirectional.topStart,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: SingleChildScrollView(
@@ -142,33 +142,42 @@ class DiagnosticsView extends ConsumerWidget {
             0,
             TjSpace.xxl - TjSpace.xs + bottomInset,
           ),
-          child: isLoading
-              ? const _FooterButton(isPrimary: false, enabled: false)
-              : Row(
-                  spacing: 10,
-                  children: [
-                    Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(
+              width: ViewScope.isMobileOf(context) ? double.infinity : 560,
+              child: Row(
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: _FooterButton(
+                      label: strings.logUploadAction,
+                      isPrimary: false,
+                      onPressed: () =>
+                          showLogUploadSheet(context: context, ref: ref),
+                    ),
+                  ),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: const ValueKey('diagnosticsRunButtonLabel'),
                       child: _FooterButton(
-                        label: strings.logUploadAction,
-                        isPrimary: false,
-                        onPressed: () =>
-                            showLogUploadSheet(context: context, ref: ref),
+                        label: isLoading
+                            ? null
+                            : hasResult
+                            ? strings.diagnosticsRunAgain
+                            : strings.diagnosticsStart,
+                        isPrimary: true,
+                        enabled: !isLoading,
+                        onPressed: isLoading
+                            ? null
+                            : () => refreshDiagnostics(ref),
                       ),
                     ),
-                    Expanded(
-                      child: KeyedSubtree(
-                        key: const ValueKey('diagnosticsRunButtonLabel'),
-                        child: _FooterButton(
-                          label: hasResult
-                              ? strings.diagnosticsRunAgain
-                              : strings.diagnosticsStart,
-                          isPrimary: true,
-                          onPressed: () => refreshDiagnostics(ref),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );

@@ -506,9 +506,8 @@ class _CustomRoutingViewState extends ConsumerState<CustomRoutingView> {
         children: [
           _RulesPageHeader(
             desktop: !mobile,
-            title: mobile
-                ? l10n.customRoutingTitle
-                : '‹ ${l10n.businessLines} / ${l10n.customRoutingTitle}',
+            title: l10n.customRoutingTitle,
+            crumb: mobile ? null : l10n.businessLines,
             action: mobile
                 ? null
                 : _AddRuleButton(label: l10n.customRoutingAdd, onTap: _addRule),
@@ -704,19 +703,28 @@ class _RulesPageHeader extends StatelessWidget {
   const _RulesPageHeader({
     required this.desktop,
     required this.title,
+    this.crumb,
     this.action,
   });
 
   final bool desktop;
   final String title;
+  final String? crumb;
   final Widget? action;
 
   @override
   Widget build(BuildContext context) {
+    final action = this.action;
+    if (desktop) {
+      return TjDesktopSubpageBar(
+        title: title,
+        crumb: crumb,
+        actions: [?action],
+      );
+    }
     final gutter = desktop ? TjSpace.pageGutter(context) : 12.0;
     final navigator = Navigator.maybeOf(context);
     final canPop = navigator?.canPop() ?? false;
-    final action = this.action;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         gutter,

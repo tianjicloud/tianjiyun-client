@@ -205,10 +205,13 @@ class TjDetailPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TjDesktopSubpageBar(
-            title: title,
-            crumb: crumb,
-            actions: [for (final a in actions) TjHeaderAction.fromData(a)],
+          SizedBox(
+            width: TjSpace.contentMaxWidth + gutter * 2,
+            child: TjDesktopSubpageBar(
+              title: title,
+              crumb: crumb,
+              actions: [for (final a in actions) TjHeaderAction.fromData(a)],
+            ),
           ),
           if (footnote != null)
             Padding(
@@ -223,7 +226,9 @@ class TjDetailPage extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.topStart,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 680 + gutter * 2),
+                constraints: BoxConstraints(
+                  maxWidth: TjSpace.contentMaxWidth + gutter * 2,
+                ),
                 child: body == null
                     ? _list(
                         context,

@@ -161,29 +161,42 @@ class TjSubpageLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final fill = SurfaceLevel.page.colorOf(context.colorScheme);
     if (!ViewScope.isMobileOf(context)) {
+      final gutter = TjSpace.pageGutter(context);
       return ColoredBox(
         color: fill,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TjDesktopSubpageBar(
-              title: title,
-              crumb: desktopCrumb,
-              actions: actions,
-            ),
-            const SizedBox(height: TjSpace.sm),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: TjSpace.pageGutter(context),
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final contentWidth = (TjSpace.contentMaxWidth + gutter * 2).clamp(
+              0.0,
+              constraints.maxWidth,
+            );
+            return Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: contentWidth,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
+                  children: [
+                    TjDesktopSubpageBar(
+                      title: title,
+                      crumb: desktopCrumb,
+                      actions: actions,
+                    ),
+                    const SizedBox(height: TjSpace.sm),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: gutter),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            );
+          },
         ),
       );
     }

@@ -35,21 +35,16 @@ class BusinessDashboardEditPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              desktop ? gutter : 12,
-              desktop ? 10 : top + 20,
-              desktop ? gutter : 12,
-              0,
-            ),
-            child: desktop
-                ? _DesktopHeader(onReset: reset)
-                : _MobileHeader(
+          desktop
+              ? _DesktopHeader(onReset: reset)
+              : Padding(
+                  padding: EdgeInsets.fromLTRB(12, top + 20, 12, 0),
+                  child: _MobileHeader(
                     title: strings.homeCardsTitle,
                     resetLabel: strings.reset,
                     onReset: reset,
                   ),
-          ),
+                ),
           Padding(
             padding: EdgeInsets.fromLTRB(
               desktop ? gutter : 16,
@@ -160,20 +155,8 @@ class _DesktopHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.appLocalizations;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(
-            '‹ ${strings.businessHome} / ${strings.homeCardsTitle}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BusinessText.pageTitle(context),
-          ),
-        ),
-        if (!MacOSStyle.of(context))
-          FocusRing(
+    final reset = !MacOSStyle.of(context)
+        ? FocusRing(
             shape: AppShape.all(12),
             child: PressRegion(
               onTap: onReset,
@@ -206,8 +189,12 @@ class _DesktopHeader extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-      ],
+          )
+        : null;
+    return TjDesktopSubpageBar(
+      title: strings.homeCardsTitle,
+      crumb: strings.businessHome,
+      actions: [?reset],
     );
   }
 }

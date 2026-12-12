@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -25,9 +26,21 @@ class LogRecordsView extends ConsumerWidget {
     final data = ref.watch(logRecordsProvider);
     final scheme = context.colorScheme;
     final level = context.raisedSurfaceLevel;
+    Future<void> uploadLogs() async {
+      await showLogUploadSheet(context: context, ref: ref);
+      ref.invalidate(logRecordsProvider);
+    }
+
     return TjSubpageLayout(
       title: l10n.logUploadRecords,
       desktopCrumb: desktopCrumb,
+      actions: [
+        TjHeaderAction(
+          glyph: AppGlyphs.upload,
+          tooltip: l10n.logUploadAction,
+          onPressed: uploadLogs,
+        ),
+      ],
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
@@ -39,9 +52,11 @@ class LogRecordsView extends ConsumerWidget {
         const SizedBox(height: 10),
         Expanded(
           child: Align(
-            alignment: Alignment.topCenter,
+            alignment: AlignmentDirectional.topStart,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
+              constraints: const BoxConstraints(
+                maxWidth: TjSpace.contentMaxWidth,
+              ),
               child: data.when(
                 loading: () => const Center(child: ActivityIndicator.page()),
                 error: (_, _) => _RetryMessage(

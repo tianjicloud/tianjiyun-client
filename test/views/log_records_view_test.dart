@@ -2,6 +2,7 @@ import 'package:fl_clash/core/health/log_records.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/views/log_records.dart';
+import 'package:fl_clash/views/log_upload.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,11 +48,15 @@ void main() {
     expect(code.top, greaterThanOrEqualTo(description.bottom));
 
     expect(find.text('复制'), findsOneWidget);
+    expect(find.byTooltip('上传日志给客服'), findsOneWidget);
     await tester.tap(find.text('TJ-ABC123'));
     await tester.pump();
     expect(find.byType(DrawnCheck), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text('复制'), findsOneWidget);
+    await tester.tap(find.byTooltip('上传日志给客服'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LogUploadDialog), findsOneWidget);
   });
 }

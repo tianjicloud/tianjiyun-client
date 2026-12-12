@@ -217,14 +217,15 @@ class AboutView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TjPageToolbar(
-            leading: null,
-            title: Text(
-              '‹ ${l10n.settings} / ${l10n.about}',
-              style: TjText.desktopTitle(context),
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: TjSpace.contentMaxWidth + TjSpace.pageGutter(context) * 2,
+              child: TjDesktopSubpageBar(
+                title: l10n.about,
+                crumb: l10n.settings,
+              ),
             ),
-            actions: const [],
-            top: TjPageToolbar.topOf(context),
           ),
           Expanded(
             child: ListView(
@@ -235,9 +236,12 @@ class AboutView extends ConsumerWidget {
                 context.bottomInset + TjSpace.xxl,
               ),
               children: [
-                Center(
+                Align(
+                  alignment: AlignmentDirectional.topStart,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
+                    constraints: const BoxConstraints(
+                      maxWidth: TjSpace.contentMaxWidth,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 18,
