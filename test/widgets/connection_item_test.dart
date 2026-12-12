@@ -383,7 +383,15 @@ void main() {
       expect(find.text('192.168.1.2:50000'), findsOneWidget);
       expect(find.text('/usr/bin/chrome'), findsOneWidget);
       expect(find.text('2 KB / 512 B'), findsOneWidget);
-      expect(find.textContaining('02:0'), findsOneWidget);
+      // The duration reads mm:ss; the start time beside it reads hh:mm:ss and
+      // can also hold "02:0" when the clock is just past 02:00.
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text && RegExp(r'^02:0\d$').hasMatch(widget.data ?? ''),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
