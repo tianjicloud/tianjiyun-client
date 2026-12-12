@@ -5,6 +5,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/search_field.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
@@ -12,7 +13,7 @@ import 'package:fl_clash/views/dns_queries.dart';
 import 'package:fl_clash/views/logs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_ui.dart';
+import 'package:prism_ui/prism_ui.dart' hide SearchField;
 
 class ActivityView extends ConsumerStatefulWidget {
   const ActivityView({super.key, @visibleForTesting this.connectionsReader});

@@ -38,6 +38,7 @@ class BatchSection<T> extends StatelessWidget {
             keyboardType: TextInputType.multiline,
             autocorrect: false,
             onChanged: onChanged,
+            style: TjText.field(context),
             decoration: InputDecoration.collapsed(
               border: const NoInputBorder(),
               hintText: batch.formatTip,

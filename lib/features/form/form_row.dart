@@ -1,6 +1,8 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tj_measure.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -118,7 +120,9 @@ class FormRow extends StatelessWidget {
                     ),
                     child: Container(
                       alignment: Alignment.centerRight,
-                      height: globalState.measure.listRowHeight,
+                      height:
+                          globalState.measure.lineHeight(TjText.rowTitle) +
+                          2 * listRowVerticalPadding,
                       child: DefaultTextStyle.merge(
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -202,6 +206,7 @@ class FormRowTextField extends StatelessWidget {
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       textAlign: TextAlign.end,
+      style: TjText.field(context),
       cursorWidth: _cursorWidth,
       decoration: InputDecoration.collapsed(
         border: const NoInputBorder(),
@@ -215,9 +220,7 @@ class FormRowTextField extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: AppTextStyle.body
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  style: TjText.footnote(context),
                 ),
               ),
       ),

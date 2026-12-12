@@ -156,9 +156,9 @@ class _MitmExchangeItem extends ConsumerWidget {
           exchange.pending
               ? context.appLocalizations.inProgress
               : _millis(exchange.duration),
-          style: AppTextStyle.subheadline
-              .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+          style: TjText.rowTitle(
+            context,
+          ).copyWith(color: colorScheme.onSurfaceVariant),
         ),
         onTap: () => showInSheet<void>(
           context,

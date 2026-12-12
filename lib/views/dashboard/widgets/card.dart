@@ -588,10 +588,9 @@ class DashboardChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style:
                   labelStyle ??
-                  AppTextStyle.caption1
-                      .of(context, emphasized: true)
-                      .toTabular
-                      .copyWith(color: chipForeground),
+                  TjText.captionStrong(
+                    context,
+                  ).toTabular.copyWith(color: chipForeground),
             ),
           ),
         ],

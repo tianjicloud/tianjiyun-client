@@ -63,6 +63,7 @@ class _AllEntriesFailedDialog extends ConsumerWidget {
           child: Text(l10n.logUploadFeedbackSubmit),
         ),
       ],
+      messageAlign: alertMessageAlignOf(l10n.subscriptionAllEntriesFailed),
       child: Text(l10n.subscriptionAllEntriesFailed),
     );
   }
@@ -207,7 +208,7 @@ class _UploadDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: TjDialog.gap,
         children: [
           BusinessDialogTitle(l10n.logUploadSheetTitle),
           BusinessDialogBody(l10n.logUploadPrivacyNote),
@@ -307,7 +308,7 @@ class LogUploadDoneDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: TjDialog.gap,
         children: [
           BusinessDialogTitle(l10n.logUploadSuccess),
           Align(

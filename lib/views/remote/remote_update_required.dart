@@ -57,7 +57,7 @@ class RemoteUpdateRequiredPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
+              spacing: TjDialog.gap,
               children: [
                 BusinessDialogTitle(strings.remoteUpdateRequiredTitle),
                 BusinessDialogBody(text),

@@ -164,6 +164,12 @@ double overlayTopOffset(Ref ref) {
     version: version,
     isMobileView: isMobileView,
   );
-  // The window controls over a page sit within its app bar.
-  return (showsHeader ? kHeaderHeight : 0) + bannerBarClearance;
+  final header = showsHeader ? kHeaderHeight : 0.0;
+  if (isMobileView) {
+    // A narrow desktop window still carries its header above the app bar.
+    return header + bannerBarClearance;
+  }
+  // Below the window header and the page's title row, so a desktop banner
+  // never covers the title or the page actions at the end of that row.
+  return header + pageToolbarHeight + 12;
 }

@@ -69,14 +69,14 @@ class UpdateReleaseDialog extends ConsumerWidget {
       (_, _, true) => l10n.betaReleaseTitle,
       _ => l10n.discoverNewVersion,
     };
-    final width = context.isMobileView ? 330.0 : 420.0;
+    final width = context.isMobileView ? TjDialog.width : TjDialog.desktopWidth;
 
     return BusinessDialogCard(
       width: width,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
+        spacing: TjDialog.gap,
         children: [
           BusinessDialogTitle(title),
           Align(

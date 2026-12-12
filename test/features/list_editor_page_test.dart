@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/glyph_finders.dart';
 import '../helpers/test_app.dart';
-import 'package:prism_ui/prism_ui.dart';
 import '../helpers/host_scaffold.dart';
 
 class _EditorHarness extends StatelessWidget {

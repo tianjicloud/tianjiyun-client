@@ -3,6 +3,7 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/clash_config.dart';
 import 'package:fl_clash/ui/feedback/feedback.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 
@@ -136,10 +137,9 @@ class _PresetSubtitle extends StatelessWidget {
             raw,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.footnote
-                .of(context)
-                .toJetBrainsMono
-                .copyWith(color: context.colorScheme.tertiary),
+            style: TjText.footnote(
+              context,
+            ).toJetBrainsMono.copyWith(color: context.colorScheme.tertiary),
           ),
       ],
     );

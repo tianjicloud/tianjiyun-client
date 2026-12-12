@@ -7,6 +7,7 @@ export 'package:prism_ui/prism_ui.dart'
         InputDialog,
         NullStatusSwitcher,
         ListFooter,
+        SearchField,
         generateSection,
         generateSliverSection;
 
@@ -23,4 +24,5 @@ export 'prism_type.dart';
 export 'profile_id.dart';
 export 'qr_code.dart';
 export 'scaffold/scaffold.dart';
+export 'search_field.dart';
 export 'setting_text_card.dart';

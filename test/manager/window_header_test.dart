@@ -777,9 +777,13 @@ void main() {
 
         final isMobileView = viewSize.width <= maxMobileWidth;
         final shows = _hostShowsHeader(version: 15, isMobileView: isMobileView);
+        final header = shows ? kHeaderHeight : 0;
         expect(
           container.read(overlayTopOffsetProvider),
-          (shows ? kHeaderHeight : 0) + bannerBarClearance,
+          isMobileView
+              ? header + bannerBarClearance
+              // A wide window drops banners below the page's title row too.
+              : header + pageToolbarHeight + 12,
           reason: 'view size $viewSize',
         );
       }

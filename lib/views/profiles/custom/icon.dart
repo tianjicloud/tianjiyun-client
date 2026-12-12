@@ -500,7 +500,7 @@ class SliverIconGrid extends StatelessWidget {
           mainAxisExtent:
               _iconPlateSize +
               _iconLabelGap +
-              globalState.measure.textHeight(AppTextStyle.footnote),
+              globalState.measure.lineHeight(TjText.footnote),
         ),
         itemCount: icons.length,
         itemBuilder: (context, index) {

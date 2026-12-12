@@ -65,6 +65,7 @@ class BannerHost extends StatefulWidget {
     super.key,
     required this.stacked,
     required this.topInset,
+    this.leftInset = 0,
     required this.child,
   });
 
@@ -73,6 +74,10 @@ class BannerHost extends StatefulWidget {
   /// What the app keeps clear below the safe area at the top, such as a
   /// window's own header and the page's app bar.
   final double topInset;
+
+  /// What the app keeps clear at the start, such as a desktop window's
+  /// sidebar: the banner centres in the content beside it.
+  final double leftInset;
 
   final Widget child;
 
@@ -286,7 +291,7 @@ class BannerHostState extends State<BannerHost> {
     _BannerEntry entry, {
     required double top,
     required double width,
-    required double areaWidth,
+    required double left,
   }) {
     final message = entry.message;
     final onTap = message.onTap;
@@ -297,7 +302,7 @@ class BannerHostState extends State<BannerHost> {
       level: message.level,
       top: top,
       width: width,
-      areaWidth: areaWidth,
+      left: left,
       onHidden: () => _remove(entry.id),
       onDismiss: () => _dismiss(entry.id),
       onTap: onTap == null
@@ -326,25 +331,23 @@ class BannerHostState extends State<BannerHost> {
             builder: (_, entries, _) => LayoutBuilder(
               builder: (_, constraints) {
                 final areaWidth = constraints.maxWidth;
-                final width = (areaWidth - _bannerInset * 2).clamp(
+                final leftInset = widget.leftInset.clamp(0.0, areaWidth);
+                final contentWidth = areaWidth - leftInset;
+                final width = (contentWidth - _bannerInset * 2).clamp(
                   0.0,
                   _bannerMaxWidth,
                 );
+                final left = leftInset + (contentWidth - width) / 2;
                 final banners = [
                   for (final entry in entries)
-                    _buildBanner(
-                      entry,
-                      top: top,
-                      width: width,
-                      areaWidth: areaWidth,
-                    ),
+                    _buildBanner(entry, top: top, width: width, left: left),
                 ];
                 return Stack(
                   children: widget.stacked
                       ? [
                           Positioned(
                             top: top,
-                            left: (areaWidth - width) / 2,
+                            left: left,
                             width: width,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -384,7 +387,7 @@ class _Banner extends StatefulWidget {
     required this.level,
     required this.top,
     required this.width,
-    required this.areaWidth,
+    required this.left,
     required this.onHidden,
     required this.onDismiss,
     required this.onTap,
@@ -397,7 +400,7 @@ class _Banner extends StatefulWidget {
   final BannerLevel level;
   final double top;
   final double width;
-  final double areaWidth;
+  final double left;
   final VoidCallback onHidden;
   final VoidCallback onDismiss;
   final VoidCallback? onTap;
@@ -565,7 +568,7 @@ class _BannerState extends State<_Banner> with TickerProviderStateMixin {
         // unknown until layout, to its rest.
         return Positioned(
           top: widget.top * drop + _drag.value,
-          left: (widget.areaWidth - widget.width) / 2,
+          left: widget.left,
           width: widget.width,
           child: FractionalTranslation(
             translation: Offset(0, drop - 1),
@@ -631,7 +634,7 @@ class _BannerContent extends StatelessWidget {
         child: Text(
           message.text,
           maxLines: 3,
-          style: TjText.footnoteStrong(
+          style: TjText.footnote(
             context,
           ).copyWith(color: message.level.contentOf(context.colorScheme)),
           overflow: TextOverflow.ellipsis,

@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
@@ -686,7 +687,7 @@ class _HexColorFieldState extends State<HexColorField> {
         controller: _controller,
         autocorrect: false,
         textCapitalization: TextCapitalization.characters,
-        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+        style: TjText.number(TjText.field(context)),
         decoration: InputDecoration(
           hintText: context.appLocalizations.hex,
           prefixText: '#',
