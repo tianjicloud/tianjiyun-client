@@ -238,6 +238,10 @@ const remoteConfigNoticeHistoryKey = 'remoteConfigNoticeHistory';
 const remoteConfigRefreshInterval = Duration(minutes: 60);
 const remoteConfigForegroundRefreshInterval = Duration(minutes: 15);
 
+const inboxCacheKey = 'inboxCache';
+const inboxEtagKey = 'inboxEtag';
+const inboxForegroundRefreshInterval = Duration(minutes: 15);
+
 const healthTelemetryEnabledKey = 'healthTelemetryEnabled';
 const healthTelemetryBacklogKey = 'healthTelemetryBacklog';
 const healthHandledLogRequestsKey = 'healthHandledLogRequests';

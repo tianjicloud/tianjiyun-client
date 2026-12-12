@@ -18840,6 +18840,31 @@ class AppLocalizations {
     );
   }
 
+  /// `Messages`
+  String get messages {
+    return Intl.message('Messages', name: 'messages', desc: '', args: []);
+  }
+
+  /// `No messages`
+  String get messagesEmpty {
+    return Intl.message(
+      'No messages',
+      name: 'messagesEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark all as read`
+  String get messagesAllRead {
+    return Intl.message(
+      'Mark all as read',
+      name: 'messagesAllRead',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Notices`
   String get notices {
     return Intl.message('Notices', name: 'notices', desc: '', args: []);

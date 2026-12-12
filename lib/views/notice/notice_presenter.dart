@@ -7,6 +7,7 @@ import 'package:fl_clash/ui/alert_dialog.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
+import 'package:fl_clash/views/notice/notice_detail_panel.dart';
 import 'package:fl_clash/views/notice/notice_list_view.dart';
 import 'package:fl_clash/views/notice/notice_style.dart';
 import 'package:flutter/widgets.dart';
@@ -102,9 +103,6 @@ class _CriticalNoticeDialog extends StatelessWidget {
   }
 }
 
-/// The warning or info notice's panel: a bottom sheet on a phone, a dialog on
-/// a desktop, with the level, the whole body, when it runs and the way to the
-/// whole list.
 Future<void> showNoticeDetail(
   BuildContext context,
   WidgetRef ref,
@@ -119,60 +117,22 @@ Future<void> showNoticeDetail(
   final heading = title.isEmpty ? l10n.notices : title;
   final url = notice.url?.trim();
   final hasUrl = url != null && url.isNotEmpty;
-  if (context.isMobileView) {
-    return showTjSheet<void>(
-      context,
-      title: heading,
-      mobileClose: true,
-      child: _NoticeDetailBody(
-        notice: notice,
-        count: count,
-        includeChip: true,
-        onOpenDetail: hasUrl ? () => unawaited(dialogs.openUrl(url)) : null,
-        onOpenAll: onOpenAll,
-      ),
-    );
-  }
-  return dialogs.showCommonDialog<void>(
-    child: Builder(
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: heading,
-          header: TjChip(
-            label: noticeLevelLabel(dialogContext, notice.levelValue),
-            tone: noticeLevelTone(notice.levelValue),
-          ),
-          maxWidth: TjDialog.desktopWidth,
-          actions: hasUrl
-              ? [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-                      unawaited(dialogs.openUrl(url));
-                    },
-                    child: Text(l10n.noticeViewDetails),
-                  ),
-                ]
-              : null,
-          footer: onOpenAll == null
-              ? null
-              : TjButton.plain(
-                  label: l10n.noticesAllCount(count),
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    onOpenAll();
-                  },
-                ),
-          child: _NoticeDetailBody(
-            notice: notice,
-            count: count,
-            includeChip: false,
-            onOpenDetail: null,
-            onOpenAll: null,
-          ),
-        );
-      },
+  return showDetailPanel(
+    context,
+    title: heading,
+    body: notice.body,
+    chip: TjChip(
+      label: noticeLevelLabel(context, notice.levelValue),
+      tone: noticeLevelTone(notice.levelValue),
     ),
+    meta: [
+      ?noticePublishedText(context, notice),
+      ?noticeValidityText(context, notice),
+    ],
+    actionLabel: hasUrl ? l10n.noticeViewDetails : null,
+    actionUrl: hasUrl ? url : null,
+    footerLabel: onOpenAll == null ? null : l10n.noticesAllCount(count),
+    onFooter: onOpenAll,
   );
 }
 
@@ -199,79 +159,6 @@ class _CriticalMark extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _NoticeDetailBody extends StatelessWidget {
-  const _NoticeDetailBody({
-    required this.notice,
-    required this.count,
-    required this.includeChip,
-    required this.onOpenDetail,
-    required this.onOpenAll,
-  });
-
-  final NoticeRecord notice;
-  final int count;
-  final bool includeChip;
-  final VoidCallback? onOpenDetail;
-  final VoidCallback? onOpenAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.appLocalizations;
-    final scheme = context.colorScheme;
-    final body = notice.body?.trim();
-    final published = noticePublishedText(context, notice);
-    final validity = noticeValidityText(context, notice);
-    final onOpenDetail = this.onOpenDetail;
-    final onOpenAll = this.onOpenAll;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (includeChip)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TjChip(
-              label: noticeLevelLabel(context, notice.levelValue),
-              tone: noticeLevelTone(notice.levelValue),
-            ),
-          ),
-        if (includeChip) const SizedBox(height: TjSpace.sm),
-        if (body != null && body.isNotEmpty)
-          Text(
-            body,
-            style: TjText.subheadline(
-              context,
-            ).copyWith(color: scheme.onSurface),
-          ),
-        if (published != null) ...[
-          const SizedBox(height: TjSpace.md),
-          Text(published, style: TjText.captionRegular(context)),
-        ],
-        if (validity != null) ...[
-          const SizedBox(height: TjSpace.xxs),
-          Text(validity, style: TjText.captionRegular(context)),
-        ],
-        if (onOpenDetail != null) ...[
-          const SizedBox(height: TjSpace.lg),
-          TjButton.primary(
-            label: l10n.noticeViewDetails,
-            onPressed: onOpenDetail,
-          ),
-        ],
-        if (onOpenAll != null) ...[
-          const SizedBox(height: TjSpace.sm),
-          Center(
-            child: TjButton.plain(
-              label: l10n.noticesAllCount(count),
-              onPressed: onOpenAll,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

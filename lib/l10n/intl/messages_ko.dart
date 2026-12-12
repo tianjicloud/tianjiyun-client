@@ -2681,6 +2681,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "menuWindow": MessageLookupByLibrary.simpleMessage("윈도우"),
     "messageTest": MessageLookupByLibrary.simpleMessage("메시지 테스트"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("이것은 메시지입니다."),
+    "messages": MessageLookupByLibrary.simpleMessage("메시지"),
+    "messagesAllRead": MessageLookupByLibrary.simpleMessage("모두 읽음으로 표시"),
+    "messagesEmpty": MessageLookupByLibrary.simpleMessage("메시지가 없습니다"),
     "method": MessageLookupByLibrary.simpleMessage("메서드"),
     "mihomoCompatibleUserAgent": MessageLookupByLibrary.simpleMessage(
       "Mihomo 호환",
