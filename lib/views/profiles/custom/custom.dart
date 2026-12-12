@@ -131,9 +131,7 @@ Widget _sectionRow(
       children: [
         Flexible(
           child: DefaultTextStyle.merge(
-            style: context.listTitleStyle.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            style: TjText.rowValue(context),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             child: state,

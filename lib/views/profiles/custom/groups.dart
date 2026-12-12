@@ -1163,12 +1163,7 @@ class _EditProxyGroupViewState extends ConsumerState<EditProxyGroupView> {
               ),
             )
           else
-            Text(
-              appLocalizations.optional,
-              style: context.listTitleStyle.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            Text(appLocalizations.optional, style: TjText.rowValue(context)),
           const GlyphIcon(AppGlyphs.chevronForward),
         ],
       ),

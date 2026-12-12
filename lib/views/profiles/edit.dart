@@ -1516,7 +1516,7 @@ class _ProfileFileItem extends StatelessWidget {
   final VoidCallback onUpload;
 
   Widget _buildSubtitle(BuildContext context, FileInfo fileInfo) {
-    final style = context.listCaptionStyle;
+    final style = TjText.rowSubtitle(context);
     final lastModified = fileInfo.lastModified;
     if (lastModified == null) {
       return Text(context.appLocalizations.unknown, style: style);
@@ -1561,7 +1561,7 @@ class _ProfileFileItem extends StatelessWidget {
                       children: [
                         Text(
                           fileInfo.size.traffic.show,
-                          style: context.listCaptionStyle,
+                          style: TjText.rowValue(context),
                         ),
                         const DisclosureIndicator(),
                       ],

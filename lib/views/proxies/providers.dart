@@ -484,7 +484,7 @@ class _ExternalProviderItem extends StatelessWidget {
                     ? updateAt
                     : null,
                 compact: true,
-                style: context.listCaptionStyle,
+                style: TjText.rowValue(context),
               ),
       ),
     );

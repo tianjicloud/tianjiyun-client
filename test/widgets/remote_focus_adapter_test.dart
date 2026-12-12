@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../helpers/host_scaffold.dart';
-import 'package:prism_ui/prism_ui.dart';
 import '../helpers/test_app.dart';
 
 Widget _buildApp({

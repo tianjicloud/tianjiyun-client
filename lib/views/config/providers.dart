@@ -337,7 +337,7 @@ class _ClashProvidersViewState extends ConsumerState<ClashProvidersView> {
               provider.isRemote
                   ? context.appLocalizations.remote
                   : context.appLocalizations.local,
-              style: context.listCaptionStyle,
+              style: TjText.rowSubtitle(context),
             ),
             trailing: _RuleSetUpdateTime(provider: provider),
             onPressed: () {
@@ -759,7 +759,7 @@ class _RuleSetUpdateTimeState extends ConsumerState<_RuleSetUpdateTime> {
         builder: (context, snapshot) => LastUpdateTimeText(
           lastUpdateDate: snapshot.data?.lastModified,
           compact: true,
-          style: context.listCaptionStyle,
+          style: TjText.rowValue(context),
         ),
       ),
     );

@@ -22,7 +22,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
-import 'package:prism_ui/prism_ui.dart';
 
 class _RecordingRules extends ProfileRules {
   final List<Rule> initial;

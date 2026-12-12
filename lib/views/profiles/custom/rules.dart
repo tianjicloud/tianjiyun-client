@@ -536,9 +536,7 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                 action.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.listTitleStyle.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
+                style: TjText.rowValue(context),
               ),
             ),
           ),
@@ -639,7 +637,9 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                 ruleProvider ?? appLocalizations.selectRuleSet,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.listTitleStyle.copyWith(color: foregroundColor),
+                style: TjText.rowValue(
+                  context,
+                ).copyWith(color: foregroundColor),
               ),
             ),
           ),
@@ -736,9 +736,9 @@ class _AddOrEditRuleViewState extends ConsumerState<_AddOrEditRuleView> {
                     target ?? appLocalizations.selectSplitStrategy,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.listTitleStyle.copyWith(
-                      color: foregroundColor,
-                    ),
+                    style: TjText.rowValue(
+                      context,
+                    ).copyWith(color: foregroundColor),
                   ),
                 ),
               ),
