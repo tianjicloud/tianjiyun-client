@@ -32,6 +32,7 @@ class TjSheet extends StatelessWidget {
     this.mobileClose = false,
     this.fixedHeight,
     this.scrollBody = true,
+    this.fillBody = false,
   });
 
   final String title;
@@ -51,6 +52,10 @@ class TjSheet extends StatelessWidget {
   /// not, it is laid out inside the room the panel leaves it.
   final bool scrollBody;
 
+  /// Lays the body out inside the room the sheet leaves it instead of wrapping
+  /// it in a scroll view, for a body that owns its scrolling.
+  final bool fillBody;
+
   @override
   Widget build(BuildContext context) {
     final mobile = context.isMobileView;
@@ -61,10 +66,15 @@ class TjSheet extends StatelessWidget {
     final showMobileClose = mobile && mobileClose && routed;
     final showDesktopClose = !mobile && routed;
     final showClose = showMobileClose || showDesktopClose;
-    final body = SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: TjSpace.lg),
-      child: child,
-    );
+    final body = fillBody
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.lg),
+            child: child,
+          )
+        : SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: TjSpace.lg),
+            child: child,
+          );
     final footer = (primary != null || secondary != null)
         ? SafeArea(
             top: false,
