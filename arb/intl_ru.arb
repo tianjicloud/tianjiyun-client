@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "Вставить ссылку на подписку из буфера обмена",
   "onboardingScanQr": "Сканировать QR-код на панели",
   "onboardingPrivacyNote": "Буфер обмена читается только при нажатии кнопки. Ссылка на подписку хранится только на этом устройстве.",
-  "onboardingNoSubscription": "Ещё нет кода привязки? Открыть панель пользователя ›",
+  "onboardingNoSubscription": "Ещё нет кода привязки? Открыть панель пользователя",
   "onboardingClipboardEmpty": "В буфере обмена ничего нет",
   "onboardingConfirmTitle": "Получение линий",
   "onboardingConfirmNote": "Перед импортом проверьте полную ссылку на подписку выше.",

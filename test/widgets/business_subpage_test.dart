@@ -331,7 +331,7 @@ void main() {
       tester.element(find.byType(TjRow)),
     ).colorScheme.onSurfaceVariant;
     for (final arrow in arrows) {
-      expect(arrow.size, 16);
+      expect(arrow.size, TjChevron.rowSize);
       expect(arrow.color, color);
     }
   });

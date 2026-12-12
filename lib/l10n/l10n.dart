@@ -9513,10 +9513,10 @@ class AppLocalizations {
     );
   }
 
-  /// `No binding code yet? Open the user panel ›`
+  /// `No binding code yet? Open the user panel`
   String get onboardingNoSubscription {
     return Intl.message(
-      'No binding code yet? Open the user panel ›',
+      'No binding code yet? Open the user panel',
       name: 'onboardingNoSubscription',
       desc: '',
       args: [],

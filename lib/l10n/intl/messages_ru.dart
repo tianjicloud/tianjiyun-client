@@ -3662,7 +3662,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Доступ в интернет · проверено",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Ещё нет кода привязки? Открыть панель пользователя ›",
+      "Ещё нет кода привязки? Открыть панель пользователя",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Текущий узел может быть временно недоступен. Обычно помогает смена узла.",

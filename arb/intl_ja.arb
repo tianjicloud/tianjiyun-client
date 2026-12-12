@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "クリップボードからサブスクリプションリンクを貼り付け",
   "onboardingScanQr": "パネルの QR コードをスキャン",
   "onboardingPrivacyNote": "クリップボードを読み取るのはボタンを押したときだけです。サブスクリプションリンクはこの端末にのみ保存されます。",
-  "onboardingNoSubscription": "バインドコードがまだありませんか？ユーザーパネルを開く ›",
+  "onboardingNoSubscription": "バインドコードがまだありませんか？ユーザーパネルを開く",
   "onboardingClipboardEmpty": "クリップボードに内容がありません",
   "onboardingConfirmTitle": "回線を取得",
   "onboardingConfirmNote": "上のサブスクリプションリンク全体を確認してからインポートしてください。",

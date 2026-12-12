@@ -3500,7 +3500,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Internet access · verified",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "No binding code yet? Open the user panel ›",
+      "No binding code yet? Open the user panel",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "The current node may be temporarily unavailable. Switching nodes usually fixes this.",

@@ -197,15 +197,7 @@ class DashboardCardHeader extends StatelessWidget {
         : mobile
         ? DashboardText.mobileCardTitle(context)
         : DashboardText.cardTitle(context);
-    final end = [
-      ...trailing,
-      if (chevron)
-        GlyphIcon(
-          AppGlyphs.chevronForward,
-          size: 18,
-          color: colorScheme.onSurfaceVariant,
-        ),
-    ];
+    final end = [...trailing, if (chevron) const TjChevron.row()];
     final start = Row(
       spacing: 8,
       children: [
@@ -957,14 +949,23 @@ class DashboardIconButton extends StatelessWidget {
     required this.glyph,
     required this.tooltip,
     required this.onPressed,
-  });
+  }) : _chevron = false;
+
+  /// A details button that opens the card: the app's one right arrow.
+  const DashboardIconButton.chevron({
+    super.key,
+    required this.tooltip,
+    required this.onPressed,
+  }) : glyph = null,
+       _chevron = true;
 
   static const size = 32.0;
   static const glyphSize = 18.0;
 
-  final Glyph glyph;
+  final Glyph? glyph;
   final String tooltip;
   final VoidCallback? onPressed;
+  final bool _chevron;
 
   @override
   Widget build(BuildContext context) {
@@ -986,7 +987,9 @@ class DashboardIconButton extends StatelessWidget {
             foregroundColor: context.colorScheme.onSurfaceVariant,
           ),
           onPressed: onPressed,
-          icon: GlyphIcon(glyph, size: glyphSize),
+          icon: _chevron
+              ? const TjChevron.row()
+              : GlyphIcon(glyph!, size: glyphSize),
         ),
       ),
     );

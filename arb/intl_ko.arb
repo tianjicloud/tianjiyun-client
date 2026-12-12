@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "클립보드에서 구독 링크 붙여넣기",
   "onboardingScanQr": "패널의 QR 코드 스캔",
   "onboardingPrivacyNote": "클립보드는 버튼을 누를 때만 읽습니다. 구독 링크는 이 기기에만 저장됩니다.",
-  "onboardingNoSubscription": "바인딩 코드가 없나요? 사용자 패널 열기 ›",
+  "onboardingNoSubscription": "바인딩 코드가 없나요? 사용자 패널 열기",
   "onboardingClipboardEmpty": "클립보드에 내용이 없습니다",
   "onboardingConfirmTitle": "회선 가져오기",
   "onboardingConfirmNote": "가져오기 전에 위의 전체 구독 링크가 올바른지 확인하세요.",

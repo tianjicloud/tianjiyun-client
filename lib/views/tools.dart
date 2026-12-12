@@ -722,7 +722,7 @@ class _TunSettingsView extends ConsumerWidget {
                               '${excludedRoutes.length} ${l10n.businessTunRouteCount}',
                             ),
                             const SizedBox(width: 4),
-                            const DisclosureIndicator(),
+                            const TjChevron.row(),
                           ],
                         ),
                         widget: TunView(profile.id),

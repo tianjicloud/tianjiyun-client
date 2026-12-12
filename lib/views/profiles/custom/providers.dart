@@ -812,7 +812,7 @@ class _ProxyProviderOptionsViewState
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const GlyphIcon(AppGlyphs.chevronForward),
+            const TjChevron.row(),
           ],
         ),
       ),

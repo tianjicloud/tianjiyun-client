@@ -124,7 +124,9 @@ class _NotificationBannerRow extends StatelessWidget {
             style: TjText.footnoteStrong(context).copyWith(color: color),
           ),
           const SizedBox(width: TjSpace.xxs),
-          TjChevron(size: 16, color: color),
+          TjChevron.inline(
+            style: TjText.footnoteStrong(context).copyWith(color: color),
+          ),
         ],
       ),
     );

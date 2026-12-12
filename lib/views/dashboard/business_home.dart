@@ -772,7 +772,7 @@ class _ChevronLabel extends StatelessWidget {
       spacing: 3,
       children: [
         Text(label, maxLines: 1, style: style.copyWith(color: color)),
-        GlyphIcon(AppGlyphs.chevronForward, size: 16, color: color),
+        TjChevron.inline(style: style, color: color),
       ],
     );
     return onTap == null
@@ -838,7 +838,7 @@ class _LineRow extends ConsumerWidget {
                   context,
                 ).copyWith(color: secondary),
               ),
-              GlyphIcon(AppGlyphs.chevronForward, size: 16, color: secondary),
+              TjChevron.row(color: secondary),
             ],
           ],
         ),

@@ -3155,11 +3155,7 @@ class _FontFamilyItem extends ConsumerWidget {
               ),
             ),
           ),
-          GlyphIcon(
-            AppGlyphs.chevronForward,
-            size: 20,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          const TjChevron.row(),
         ],
       ),
     );

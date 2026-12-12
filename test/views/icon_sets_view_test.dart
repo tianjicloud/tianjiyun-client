@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/icon_sets.dart';
+import 'package:fl_clash/ui/tj/tj_chevron.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,7 +135,7 @@ void main() {
     expect(find.text('Mine'), findsOne);
     expect(find.text('1'), findsOne);
     expect(find.text('Local'), findsOne);
-    expect(find.byType(DisclosureIndicator), findsNWidgets(2));
+    expect(find.byType(TjChevron), findsNWidgets(2));
   });
 
   testWidgets('a url import hands over the url and the optional name', (

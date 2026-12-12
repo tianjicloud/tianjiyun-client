@@ -2986,7 +2986,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "인터넷 접속 · 확인됨",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "바인딩 코드가 없나요? 사용자 패널 열기 ›",
+      "바인딩 코드가 없나요? 사용자 패널 열기",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "현재 노드가 일시적으로 사용할 수 없을 수 있습니다. 노드를 바꾸면 보통 해결됩니다.",

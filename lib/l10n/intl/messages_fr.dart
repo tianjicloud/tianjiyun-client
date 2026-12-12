@@ -3714,7 +3714,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Accès internet · vérifié",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "Pas encore de code de liaison ? Ouvrir le panneau utilisateur ›",
+      "Pas encore de code de liaison ? Ouvrir le panneau utilisateur",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "Le nœud actuel est peut-être temporairement indisponible. Changer de nœud résout généralement le problème.",

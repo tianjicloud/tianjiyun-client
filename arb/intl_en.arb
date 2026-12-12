@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "Paste subscription link from clipboard",
   "onboardingScanQr": "Scan the QR code on your panel",
   "onboardingPrivacyNote": "The clipboard is read only when you tap the button. Your subscription link stays on this device.",
-  "onboardingNoSubscription": "No binding code yet? Open the user panel ›",
+  "onboardingNoSubscription": "No binding code yet? Open the user panel",
   "onboardingClipboardEmpty": "There is nothing in the clipboard",
   "onboardingConfirmTitle": "Get your routes",
   "onboardingConfirmNote": "Check the full subscription link above before importing.",

@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "Coller le lien d’abonnement depuis le presse-papiers",
   "onboardingScanQr": "Scanner le QR code du panneau",
   "onboardingPrivacyNote": "Le presse-papiers n’est lu que lorsque vous appuyez sur le bouton. Le lien d’abonnement reste sur cet appareil.",
-  "onboardingNoSubscription": "Pas encore de code de liaison ? Ouvrir le panneau utilisateur ›",
+  "onboardingNoSubscription": "Pas encore de code de liaison ? Ouvrir le panneau utilisateur",
   "onboardingClipboardEmpty": "Le presse-papiers est vide",
   "onboardingConfirmTitle": "Obtenir les lignes",
   "onboardingConfirmNote": "Vérifiez le lien d’abonnement complet ci-dessus avant de l’importer.",

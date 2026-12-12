@@ -184,8 +184,7 @@ class _MemoryInfoState extends ConsumerState<MemoryInfo>
               if (!mobile)
                 Transform.translate(
                   offset: const Offset(8, 0),
-                  child: DashboardIconButton(
-                    glyph: AppGlyphs.chevronForward,
+                  child: DashboardIconButton.chevron(
                     tooltip: appLocalizations.details(
                       appLocalizations.memoryInfo,
                     ),

@@ -1147,7 +1147,7 @@
   "onboardingPasteFromClipboard": "从剪贴板粘贴订阅链接",
   "onboardingScanQr": "扫描面板上的二维码",
   "onboardingPrivacyNote": "只在你点按钮时读取剪贴板。订阅链接只保存在这台设备上。",
-  "onboardingNoSubscription": "还没有绑定码？打开用户面板 ›",
+  "onboardingNoSubscription": "还没有绑定码？打开用户面板",
   "onboardingClipboardEmpty": "剪贴板里没有内容",
   "onboardingConfirmTitle": "获取线路",
   "onboardingConfirmNote": "请核对上方完整订阅链接，确认无误后导入。",

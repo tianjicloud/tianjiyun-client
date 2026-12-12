@@ -2670,7 +2670,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "外网访问 · 已验证可用",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "还没有绑定码？打开用户面板 ›",
+      "还没有绑定码？打开用户面板",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "当前节点可能暂时不可用。换一个节点通常就能解决。",

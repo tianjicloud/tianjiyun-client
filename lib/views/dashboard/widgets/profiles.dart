@@ -269,8 +269,7 @@ class ProfilesCard extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ?sync,
-                      DashboardIconButton(
-                        glyph: AppGlyphs.chevronForward,
+                      DashboardIconButton.chevron(
                         tooltip: appLocalizations.details(cardTitle),
                         onPressed: () => _openProfile(context, profile),
                       ),
