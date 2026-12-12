@@ -164,6 +164,7 @@ class Dialogs {
           return AlertDialog(
             title: title ?? appLocalizations.tip,
             destructive: destructive,
+            messageAlign: alertMessageAlignOf(message.toPlainText()),
             actions: [
               if (cancelable)
                 TextButton(
@@ -181,6 +182,7 @@ class Dialogs {
             ],
             child: SelectableText.rich(
               TextSpan(children: [message]),
+              textAlign: alertMessageAlignOf(message.toPlainText()),
               style: const TextStyle(overflow: TextOverflow.visible),
             ),
           );

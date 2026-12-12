@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/common.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -102,6 +103,7 @@ class _EntryDialogState<T> extends State<EntryDialog<T>> {
             : TextInputLimits.limit(widget.valueMaxLength!),
         keyboardType: TextInputType.text,
         controller: _valueController,
+        style: TjText.field(context),
         decoration: InputDecoration(hintText: valueField.label),
         onFieldSubmitted: (_) {
           _submit();

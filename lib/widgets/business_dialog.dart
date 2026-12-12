@@ -2,10 +2,14 @@ import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-/// The card shared by every customer dialog: 34 corner, 22/20/18 inset, a
-/// 14 gap between its blocks.
+/// The card shared by every customer dialog, on [TjDialog]'s geometry as an
+/// alert is.
 class BusinessDialogCard extends StatelessWidget {
-  const BusinessDialogCard({super.key, required this.child, this.width = 330});
+  const BusinessDialogCard({
+    super.key,
+    required this.child,
+    this.width = TjDialog.width,
+  });
 
   final Widget child;
   final double width;
@@ -15,7 +19,7 @@ class BusinessDialogCard extends StatelessWidget {
     final level = SurfaceLevel.floatingOf(context.colorScheme);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: TjSpace.xl),
+        padding: const EdgeInsets.symmetric(horizontal: TjDialog.screenInset),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width),
           child: SurfaceScope(
@@ -23,28 +27,12 @@ class BusinessDialogCard extends StatelessWidget {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: level.colorOf(context.colorScheme),
-                shape: AppShape.all(AppCorner.alert),
-                shadows: const [
-                  BoxShadow(
-                    color: Color(0x40000000),
-                    offset: Offset(0, 24),
-                    blurRadius: 60,
-                  ),
-                ],
+                shape: AppShape.all(TjDialog.corner),
+                shadows: TjDialog.shadows,
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  TjSpace.lg,
-                  22,
-                  TjSpace.lg,
-                  18,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 14,
-                  children: [child],
-                ),
+                padding: TjDialog.padding,
+                child: SizedBox(width: double.infinity, child: child),
               ),
             ),
           ),
@@ -90,7 +78,7 @@ class BusinessDialogButton extends StatelessWidget {
   const BusinessDialogButton.primary({
     required String label,
     VoidCallback? onPressed,
-    double height = 44,
+    double height = TjDialog.actionHeight,
   }) : this._(
          label: label,
          isPrimary: true,
@@ -101,7 +89,7 @@ class BusinessDialogButton extends StatelessWidget {
   const BusinessDialogButton.secondary({
     required String label,
     VoidCallback? onPressed,
-    double height = 44,
+    double height = TjDialog.actionHeight,
   }) : this._(
          label: label,
          isPrimary: false,
@@ -168,7 +156,7 @@ class BusinessDialogActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    spacing: 10,
+    spacing: TjDialog.actionGap,
     children: [
       Expanded(child: secondary),
       Expanded(child: primary),

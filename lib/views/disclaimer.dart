@@ -647,6 +647,7 @@ class _RestateDialogState extends State<_RestateDialog> {
               controller: _controller,
               minLines: 3,
               maxLines: null,
+              style: TjText.field(context),
               decoration: InputDecoration(
                 hintText: appLocalizations.disclaimerRestateHint,
                 errorText: restatement == _Restatement.diverged

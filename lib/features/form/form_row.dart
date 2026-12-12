@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/tj/tokens.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -202,6 +203,7 @@ class FormRowTextField extends StatelessWidget {
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       textAlign: TextAlign.end,
+      style: TjText.field(context),
       cursorWidth: _cursorWidth,
       decoration: InputDecoration.collapsed(
         border: const NoInputBorder(),
@@ -215,9 +217,7 @@ class FormRowTextField extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: AppTextStyle.body
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  style: TjText.subheadline(context),
                 ),
               ),
       ),

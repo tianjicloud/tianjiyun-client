@@ -173,6 +173,14 @@ abstract final class TjText {
     weight: FontWeight.w700,
   ).copyWith(color: context.colorScheme.onSurface, letterSpacing: 2);
 
+  /// What is typed in a field; the field's hint takes it in the secondary
+  /// colour.
+  static TextStyle field(BuildContext context) => _style(
+    context,
+    size: 15,
+    leading: 22,
+  ).copyWith(color: context.colorScheme.onSurface);
+
   /// A list row's title: 15, one step under [body].
   static TextStyle rowTitle(BuildContext context) => _style(
     context,
@@ -314,6 +322,24 @@ abstract final class TjElevation {
   static const _controlDark = [
     BoxShadow(color: Color(0x14FFFFFF), spreadRadius: 0.5),
     BoxShadow(color: Color(0x40000000), offset: Offset(0, 1), blurRadius: 3),
+  ];
+}
+
+/// One geometry for the alert, the input dialog and the customer dialogs.
+abstract final class TjDialog {
+  static const corner = AppCorner.alert;
+  static const padding = EdgeInsets.fromLTRB(20, 22, 20, 18);
+  static const gap = 14.0;
+  static const actionHeight = 44.0;
+  static const actionGap = 10.0;
+  static const width = 330.0;
+
+  static const desktopWidth = 420.0;
+
+  static const screenInset = TjSpace.xl;
+
+  static const shadows = [
+    BoxShadow(color: Color(0x40000000), offset: Offset(0, 24), blurRadius: 60),
   ];
 }
 

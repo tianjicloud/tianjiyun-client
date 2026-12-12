@@ -631,7 +631,7 @@ class _BannerContent extends StatelessWidget {
         child: Text(
           message.text,
           maxLines: 3,
-          style: TjText.footnoteStrong(
+          style: TjText.footnote(
             context,
           ).copyWith(color: message.level.contentOf(context.colorScheme)),
           overflow: TextOverflow.ellipsis,

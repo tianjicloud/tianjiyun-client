@@ -191,6 +191,9 @@ class _ErrorPageBodyState extends State<ErrorPageBody> {
                 child: Text(appLocalizations.confirm),
               ),
             ],
+            messageAlign: alertMessageAlignOf(
+              appLocalizations.clearDataAndExitTip,
+            ),
             child: Text(appLocalizations.clearDataAndExitTip),
           );
         },

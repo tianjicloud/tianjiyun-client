@@ -668,6 +668,7 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
                                 width: 180,
                                 child: TextField(
                                   onChanged: _handleSearch,
+                                  style: TjText.field(context),
                                   decoration: InputDecoration(
                                     hintText: appLocalizations.search,
                                   ),
@@ -1074,6 +1075,7 @@ class _ShareLinkDialogState extends State<_ShareLinkDialog> {
         minLines: 3,
         maxLines: null,
         keyboardType: TextInputType.url,
+        style: TjText.field(context),
         decoration: InputDecoration(
           hintText: 'vless://…',
           errorText: _error,

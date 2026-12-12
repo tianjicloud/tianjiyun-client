@@ -233,6 +233,7 @@ class _CustomRulesViewState extends ConsumerState<CustomRulesView> {
                       width: 180,
                       child: TextField(
                         onChanged: _handleSearch,
+                        style: TjText.field(context),
                         decoration: InputDecoration(
                           hintText: appLocalizations.search,
                         ),
