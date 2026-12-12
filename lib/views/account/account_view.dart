@@ -675,7 +675,10 @@ class _ManageSubscriptionRow extends ConsumerWidget {
       glyph: AppGlyphs.businessReceipt,
       title: l10n.residentialManageSubscription,
       subtitle: summary,
-      onTap: () => BaseNavigator.push(context, const ProfilesView()),
+      onTap: () => BaseNavigator.push(
+        context,
+        ProfilesView(desktopCrumb: l10n.businessAccount),
+      ),
     );
   }
 }
@@ -696,7 +699,10 @@ class _HelpSection extends ConsumerWidget {
         _NavRow(
           glyph: AppGlyphs.businessPulse,
           title: l10n.diagnosticsTitle,
-          onTap: () => BaseNavigator.push(context, const DiagnosticsView()),
+          onTap: () => BaseNavigator.push(
+            context,
+            DiagnosticsView(desktopCrumb: l10n.businessAccount),
+          ),
         ),
         _NavRow(
           glyph: AppGlyphs.businessChat,
@@ -723,7 +729,10 @@ class _HelpSection extends ConsumerWidget {
           _NavRow(
             glyph: AppGlyphs.businessUpload,
             title: l10n.logUploadRecords,
-            onTap: () => BaseNavigator.push(context, const LogRecordsView()),
+            onTap: () => BaseNavigator.push(
+              context,
+              LogRecordsView(desktopCrumb: l10n.businessAccount),
+            ),
           ),
       ],
     );

@@ -345,7 +345,7 @@ abstract final class BusinessText {
     size: 22,
     leading: 28,
     weight: FontWeight.w700,
-  ).copyWith(letterSpacing: 0.5);
+  );
 
   static TextStyle customEditorTitle(BuildContext context) =>
       AppTextStyle.custom(

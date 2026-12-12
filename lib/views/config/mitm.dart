@@ -16,7 +16,6 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
 import 'package:fl_clash/views/business_settings_card.dart'
     show BusinessWarningBanner;
-import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/tj/tj.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
@@ -119,9 +118,8 @@ class _MitmViewState extends ConsumerState<MitmView> {
           padding: const EdgeInsets.only(bottom: 14),
           child: Row(
             children: [
-              Expanded(
-                child: Text(l10n.mitm, style: BusinessText.pageTitle(context)),
-              ),
+              // The bar already names the page.
+              const Spacer(),
               SizedBox(
                 width: 190,
                 child: ListItem.toggle(

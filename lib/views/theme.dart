@@ -1664,9 +1664,8 @@ class _AppearanceDiyPanel extends ConsumerWidget {
           Expanded(
             child: Text(
               l10n.custom,
-              style: mobile
-                  ? TjText.sheetTitle(context)
-                  : TjText.title2Strong(context),
+              // design/appearance: the panel title is 18·700 on both.
+              style: TjText.sheetTitle(context),
             ),
           ),
           done,

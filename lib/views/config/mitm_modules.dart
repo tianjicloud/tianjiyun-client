@@ -214,6 +214,7 @@ class MitmModulesView extends ConsumerWidget {
     final modules = state.value ?? const <MitmModule>[];
     return Scaffold(
       title: appLocalizations.mitmModules,
+      desktopCrumb: appLocalizations.mitm,
       canSort: modules.length > 1,
       isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       actions: [
@@ -608,6 +609,7 @@ class MitmModuleView extends ConsumerWidget {
     final issues = details.value?.issues ?? const {};
     return Scaffold(
       title: module?.name ?? appLocalizations.mitmModule,
+      desktopCrumb: appLocalizations.mitmModules,
       body: NullStatusSwitcher(
         isLoading: module == null || details.isLoading && !details.hasValue,
         child: module == null

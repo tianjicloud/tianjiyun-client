@@ -14,7 +14,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 class LogRecordsView extends ConsumerWidget {
-  const LogRecordsView({super.key});
+  const LogRecordsView({super.key, this.desktopCrumb});
+
+  /// The parent a desktop page's bar names before the title.
+  final String? desktopCrumb;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,95 +25,77 @@ class LogRecordsView extends ConsumerWidget {
     final data = ref.watch(logRecordsProvider);
     final scheme = context.colorScheme;
     final level = context.raisedSurfaceLevel;
-    return ColoredBox(
-      color: SurfaceLevel.page.colorOf(scheme),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            TjSpace.sm,
-            18,
-            TjSpace.sm,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TjSubpageHeader(title: l10n.logUploadRecords),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
-                child: Text(
-                  l10n.logRecordsDescription,
-                  style: TjText.footnote(context),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: data.when(
-                      loading: () =>
-                          const Center(child: ActivityIndicator.page()),
-                      error: (_, _) => _RetryMessage(
-                        message: l10n.logRecordsUnavailable,
-                        onRetry: () => ref.invalidate(logRecordsProvider),
-                      ),
-                      data: (value) {
-                        if (value.items.isEmpty) {
-                          if (value.remoteFailed) {
-                            return _RetryMessage(
-                              message: l10n.logRecordsUnavailable,
-                              onRetry: () => ref.invalidate(logRecordsProvider),
-                            );
-                          }
-                          return TjEmpty(message: l10n.logRecordsEmpty);
-                        }
-                        return SingleChildScrollView(
-                          padding: EdgeInsets.only(
-                            bottom:
-                                MediaQuery.paddingOf(context).bottom +
-                                TjSpace.xl,
-                          ),
-                          child: SurfaceScope(
-                            level: level,
-                            child: DecoratedBox(
-                              decoration: ShapeDecoration(
-                                color: level.colorOf(scheme),
-                                shape: TjRadius.cardShape,
-                                shadows: TjElevation.card(context),
-                              ),
-                              child: Column(
-                                children: [
-                                  for (
-                                    var index = 0;
-                                    index < value.items.length;
-                                    index++
-                                  ) ...[
-                                    if (index > 0) const _FullWidthDivider(),
-                                    _LogRecordRow(
-                                      key: ValueKey(
-                                        'log-record:${value.items[index].code}',
-                                      ),
-                                      record: value.items[index],
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    return TjSubpageLayout(
+      title: l10n.logUploadRecords,
+      desktopCrumb: desktopCrumb,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: TjSpace.xxs),
+          child: Text(
+            l10n.logRecordsDescription,
+            style: TjText.footnote(context),
           ),
         ),
-      ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: data.when(
+                loading: () => const Center(child: ActivityIndicator.page()),
+                error: (_, _) => _RetryMessage(
+                  message: l10n.logRecordsUnavailable,
+                  onRetry: () => ref.invalidate(logRecordsProvider),
+                ),
+                data: (value) {
+                  if (value.items.isEmpty) {
+                    if (value.remoteFailed) {
+                      return _RetryMessage(
+                        message: l10n.logRecordsUnavailable,
+                        onRetry: () => ref.invalidate(logRecordsProvider),
+                      );
+                    }
+                    return TjEmpty(message: l10n.logRecordsEmpty);
+                  }
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.paddingOf(context).bottom + TjSpace.xl,
+                    ),
+                    child: SurfaceScope(
+                      level: level,
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: level.colorOf(scheme),
+                          shape: TjRadius.cardShape,
+                          shadows: TjElevation.card(context),
+                        ),
+                        child: Column(
+                          children: [
+                            for (
+                              var index = 0;
+                              index < value.items.length;
+                              index++
+                            ) ...[
+                              if (index > 0) const _FullWidthDivider(),
+                              _LogRecordRow(
+                                key: ValueKey(
+                                  'log-record:${value.items[index].code}',
+                                ),
+                                record: value.items[index],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
