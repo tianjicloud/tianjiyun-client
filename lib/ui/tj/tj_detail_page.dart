@@ -1,7 +1,7 @@
-import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/ui/business_style.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/scaffold/scaffold.dart';
+import 'package:fl_clash/ui/tj/tj_strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -256,7 +256,7 @@ class TjDetailPage extends StatelessWidget {
         ViewScope.isMobileOf(context) && !ScaffoldSurface.of(context).isModal;
     final body = this.body;
     final modal = ScaffoldSurface.of(context).isModal;
-    final crumb = desktopCrumb ?? context.appLocalizations.settings;
+    final crumb = desktopCrumb ?? context.tjStrings.settings;
     if (!mobile && !modal && searchState == null) {
       return _desktopPage(context, crumb);
     }

@@ -20,6 +20,7 @@ import 'package:fl_clash/views/font_family.dart';
 import 'package:fl_clash/views/dashboard/widgets/segmented.dart';
 import 'package:fl_clash/views/theme_preview.dart';
 import 'package:fl_clash/views/theme_presets.dart';
+import 'package:fl_clash/widgets/palette.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
