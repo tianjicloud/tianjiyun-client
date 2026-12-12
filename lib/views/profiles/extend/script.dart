@@ -53,6 +53,7 @@ class ScriptContent extends ConsumerWidget {
         SliverToBoxAdapter(
           child: MoreActionButton(
             label: appLocalizations.goToConfigureScript,
+            trailing: const TjChevron.row(),
             onPressed: () {
               showInSheet<void>(context, builder: (_) => const ScriptsView());
             },

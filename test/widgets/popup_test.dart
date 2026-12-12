@@ -737,7 +737,7 @@ void main() {
     open();
     await tester.pumpAndSettle();
 
-    expect(find.byGlyph(AppGlyphs.chevronForward), findsOneWidget);
+    expect(find.byGlyph(Glyphs.chevronForward), findsOneWidget);
 
     await tester.tap(find.text('parent'));
     await tester.pumpAndSettle();

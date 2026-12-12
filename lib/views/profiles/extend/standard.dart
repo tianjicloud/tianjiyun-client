@@ -185,6 +185,7 @@ class _StandardContentState extends ConsumerState<StandardContent> {
           SliverToBoxAdapter(
             child: MoreActionButton(
               label: appLocalizations.controlGlobalAddedRules,
+              trailing: const TjChevron.row(),
               onPressed: _handleToEditGlobalAddedRules,
             ),
           ),
@@ -378,6 +379,7 @@ class _EditGlobalAddedRulesState extends ConsumerState<_EditGlobalAddedRules> {
                 SliverToBoxAdapter(
                   child: MoreActionButton(
                     label: appLocalizations.goToConfigureAddedRules,
+                    trailing: const TjChevron.row(),
                     onPressed: _handleToAddedRules,
                   ),
                 ),

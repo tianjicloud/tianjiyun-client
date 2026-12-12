@@ -46,7 +46,7 @@ class QuickLines extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 2,
+              spacing: 3,
               children: [
                 Text(
                   context.appLocalizations.businessAllLines,
@@ -54,9 +54,8 @@ class QuickLines extends ConsumerWidget {
                     context,
                   ).copyWith(color: accentInkOf(context.colorScheme)),
                 ),
-                GlyphIcon(
-                  AppGlyphs.chevronForward,
-                  size: 14,
+                TjChevron.inline(
+                  style: BusinessText.quickMetaMobile(context),
                   color: accentInkOf(context.colorScheme),
                 ),
               ],

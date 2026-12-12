@@ -293,8 +293,7 @@ class _GroupsHeader extends StatelessWidget {
         if (!mobile)
           Transform.translate(
             offset: const Offset(8, 0),
-            child: DashboardIconButton(
-              glyph: AppGlyphs.chevronForward,
+            child: DashboardIconButton.chevron(
               tooltip: appLocalizations.proxyGroup,
               onPressed: groups.isEmpty
                   ? null

@@ -1,5 +1,6 @@
 export 'tj_beta_badge.dart';
 export 'tj_button.dart';
+export 'tj_chevron.dart';
 export 'tj_chip.dart';
 export 'tj_detail_page.dart';
 export 'tj_list_page.dart';

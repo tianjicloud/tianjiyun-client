@@ -227,7 +227,7 @@ class _TitleMenuButton extends StatelessWidget {
         children: [
           Flexible(child: Text(title)),
           GlyphIcon(
-            Glyphs.chevronDown,
+            AppGlyphs.chevronDown,
             size: compact ? 16 : 20,
             color: context.colorScheme.onSurfaceVariant,
           ),

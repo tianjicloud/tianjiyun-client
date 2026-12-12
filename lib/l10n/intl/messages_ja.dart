@@ -2971,7 +2971,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "インターネットアクセス · 確認済み",
     ),
     "onboardingNoSubscription": MessageLookupByLibrary.simpleMessage(
-      "バインドコードがまだありませんか？ユーザーパネルを開く ›",
+      "バインドコードがまだありませんか？ユーザーパネルを開く",
     ),
     "onboardingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
       "現在のノードが一時的に利用できない可能性があります。ノードを切り替えると解決することがほとんどです。",
